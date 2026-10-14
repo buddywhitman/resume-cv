@@ -199,6 +199,16 @@ def company_profile(conn, company: str) -> dict:
             FROM jobs WHERE is_active AND company = %s GROUP BY 1 ORDER BY n DESC LIMIT 12;
         """, (company,))
         prof["function_mix"] = {r["function"]: r["n"] for r in _rows(cur)}
+        # Counts do not compare across employers of different size: 40 engineering roles is
+        # most of one company and a sliver of another. Shares of each employer's own open
+        # roles are what a peer comparison needs (MCPJam analyst, 2026-10-14: "the first
+        # comparison did not line up").
+        total = prof.get("open_roles") or 0
+        if total:
+            prof["function_mix_pct"] = {k: round(100.0 * v / total, 1)
+                                        for k, v in prof["function_mix"].items()}
+            prof["seniority_mix_pct"] = {k: round(100.0 * v / total, 1)
+                                         for k, v in prof["seniority_mix"].items()}
 
         cur.execute("""
             SELECT LOWER(TRIM(split_part(location, ',', 1))) AS city, COUNT(*) AS n

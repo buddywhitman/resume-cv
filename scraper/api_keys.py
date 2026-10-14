@@ -249,7 +249,12 @@ def verify(conn, raw_key: str) -> dict:
         if not tok:
             raise AuthError("Invalid or expired OAuth access token.", 401)
         clerk_id = tok["clerk_id"]
-        ent = entitlements_for(conn, clerk_id, "")
+        # An org seat wins over a personal plan (entitlements_for says so), and an OAuth
+        # connection is the person, so it must see their seat too. It resolved with no org
+        # at all, which left every seat holder on the connector with `signals: False` and a
+        # 403 on market_signal (MCPJam analyst persona, 2026-10-14).
+        org_key = _seat_org_key(conn, clerk_id)
+        ent = entitlements_for(conn, clerk_id, org_key)
         if not ent or ent.get("api_calls_per_day") == 0:
             raise AuthError(
                 "The API is available on the Pro and Ultimate plans, and on every "
@@ -259,7 +264,7 @@ def verify(conn, raw_key: str) -> dict:
         return {
             "key_id": 0,
             "clerk_id": clerk_id,
-            "org_key": None,
+            "org_key": org_key or None,
             "name": "oauth_token",
             "entitlements": ent,
             "calls_today": used,
@@ -308,6 +313,26 @@ def verify(conn, raw_key: str) -> dict:
     return {"key_id": key_id, "key_name": name, "clerk_id": clerk_id or "",
             "org_key": org_key or "", "entitlements": ent,
             "calls_today": used, "quota": limit}
+
+
+def _seat_org_key(conn, clerk_id: str) -> str:
+    """The org this person holds an active seat in, or "". Matched exactly as the profile
+    endpoint does: on the bound clerk_id, or the Clerk-verified email for a seat nobody has
+    claimed yet."""
+    if not clerk_id:
+        return ""
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT verified_email FROM users WHERE clerk_id = %s;", (clerk_id,))
+            row = cur.fetchone()
+        m = orgs.membership_for(conn, clerk_id, (row[0] if row else "") or "")
+        return (m or {}).get("org_key") or ""
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return ""
 
 
 def identify(conn, raw_key: str) -> str:

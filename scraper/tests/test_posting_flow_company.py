@@ -58,3 +58,36 @@ class TestPostingFlowCompany(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCompanyProfileShares(unittest.TestCase):
+    def test_profile_has_comparable_shares(self):
+        class Cur:
+            def __init__(self):
+                self.q = 0
+                self.description = None
+                self.rowcount = 1
+                self._rows = []
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, sql, params=None):
+                self.q += 1
+                if "COUNT(DISTINCT COALESCE" in sql:
+                    self.description = [("open_roles",), ("distinct_locations",), ("avg_days_open",)]
+                    self._rows = [(200, 5, 10)]
+                elif "AS seniority" in sql:
+                    self.description = [("seniority",), ("n",)]
+                    self._rows = [("senior", 50), ("mid", 150)]
+                elif "AS function" in sql:
+                    self.description = [("function",), ("n",)]
+                    self._rows = [("engineering", 120), ("operations", 20)]
+                else:
+                    self.description = [("a",), ("n",)]
+                    self._rows = []
+            def fetchall(self): return self._rows
+        class Conn:
+            def cursor(self): return Cur()
+        out = signals.company_profile(Conn(), "Acme")
+        self.assertEqual(out["function_mix_pct"]["engineering"], 60.0)
+        self.assertEqual(out["function_mix_pct"]["operations"], 10.0)
+        self.assertEqual(out["seniority_mix_pct"]["senior"], 25.0)

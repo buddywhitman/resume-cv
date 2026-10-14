@@ -185,7 +185,11 @@ TOOLS = [
         "description": "Use this to research one employer. Returns its hiring profile: "
                        "open roles, seniority mix, function mix, top cities, "
                        "technologies, longest-open roles, and the flow of postings over "
-                       "recent weeks.",
+                       "recent weeks. To compare employers, use function_mix_pct and "
+                       "seniority_mix_pct (each employer's share of its own open roles): the "
+                       "raw counts in function_mix reflect company size, not emphasis. "
+                       "Function names are the top level of the category tree, for example "
+                       "engineering, product, operations, data_ai, sales.",
         "inputSchema": {"type": "object",
                         "properties": {"name": {"type": "string"}},
                         "required": ["name"]},
@@ -441,6 +445,7 @@ _OUTPUT_SCHEMAS = {
     "company_profile": {"type": "object", "properties": {
         "company": {"type": "string"}, "open_roles": {"type": "integer"},
         "seniority_mix": {"type": "object"}, "function_mix": {"type": "object"},
+        "function_mix_pct": {"type": "object"}, "seniority_mix_pct": {"type": "object"},
         "top_cities": {"type": "object"}, "tech_stack": {"type": "object"},
         "longest_open_roles": {"type": "array"}, "posting_flow": {"type": "object"}},
         "required": ["company"]},
