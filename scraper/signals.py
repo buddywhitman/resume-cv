@@ -277,11 +277,21 @@ def posting_flow(conn, company: Optional[str] = None, weeks: int = 6) -> dict:
             WHERE ts IS NOT NULL
               AND ts >= NOW() - (%(days)s || ' days')::interval
               AND ts <= NOW()
-              {"AND company = %(company)s" if company else ""}
+              {"AND lower(company) = lower(%(company)s)" if company else ""}
             GROUP BY 1 ORDER BY 1;
         """, {"days": capped, "company": company})
         series = _rows(cur)
-    return {
+        suggestions: list = []
+        if company and not series:
+            # An empty series for a name that matches nothing reads as "no hiring"; say which
+            # case it is and offer the closest stored spellings instead.
+            cur.execute("""
+                SELECT company, COUNT(*) AS n FROM jobs
+                WHERE is_active AND company ILIKE %(pat)s
+                GROUP BY company ORDER BY n DESC LIMIT 5;
+            """, {"pat": "%" + company.strip() + "%"})
+            suggestions = [r["company"] for r in _rows(cur)]
+    out = {
         "company": company,
         "series": series,
         "window_days": capped,
@@ -293,6 +303,14 @@ def posting_flow(conn, company: Optional[str] = None, weeks: int = 6) -> dict:
             "must not be read as a decline."
         ),
     }
+    if company and not series:
+        out["note"] = (
+            "No postings with an employer-stated date in this window for that exact company "
+            "name." + (" Closest stored names: " + ", ".join(suggestions) + "." if suggestions
+                       else " No company with a similar name is in the index.")
+        )
+        out["closest_companies"] = suggestions
+    return out
 
 
 # ---------------------------------------------------------------------------
