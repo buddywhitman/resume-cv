@@ -113,7 +113,11 @@ def _unsign(blob: str) -> Optional[dict[str, Any]]:
     try:
         body, mac = blob.split(".", 1)
         want = hmac.new(_secret(), body.encode("ascii"), hashlib.sha256).digest()
-        if not hmac.compare_digest(want, _unb64(mac)):
+        # The MAC must be the canonical encoding of the digest. base64 ignores the spare bits
+        # of the last character, so without this several different strings decode to the same
+        # valid MAC, and a token revoked by its exact string (see _REVOKED) could be presented
+        # again with its last character altered.
+        if mac != _b64(want) or not hmac.compare_digest(want, _unb64(mac)):
             return None
         data = json.loads(_unb64(body).decode("utf-8"))
         return data if isinstance(data, dict) else None

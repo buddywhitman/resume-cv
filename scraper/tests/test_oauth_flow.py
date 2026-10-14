@@ -94,3 +94,40 @@ class TestRegistrationAbuse(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTokenStringIsCanonical(unittest.TestCase):
+    """A revoked token must not come back as a different string that decodes to the same MAC."""
+
+    def _variants(self, token):
+        import base64
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        head, last = token[:-1], token[-1]
+        pad = "=" * (-len(token) % 4)
+        want = base64.urlsafe_b64decode(token.split(".", 1)[1] + pad)
+        out = []
+        for ch in alphabet:
+            if ch == last:
+                continue
+            cand = head + ch
+            try:
+                if base64.urlsafe_b64decode(cand.split(".", 1)[1] + pad) == want:
+                    out.append(cand)
+            except Exception:
+                pass
+        return out
+
+    def test_altered_last_character_is_not_accepted(self):
+        code = oauth_flow.issue_auth_code("user_canon", "test_client", "https://example.com/cb")
+        token = oauth_flow.exchange_auth_code(code, "test_client", "https://example.com/cb")["access_token"]
+        variants = self._variants(token)
+        self.assertTrue(variants, "test needs a non-canonical spelling of the same MAC")
+        for v in variants:
+            self.assertIsNone(oauth_flow.validate_oauth_token(v))
+
+    def test_revoked_token_cannot_return_as_a_variant(self):
+        code = oauth_flow.issue_auth_code("user_canon2", "test_client", "https://example.com/cb")
+        token = oauth_flow.exchange_auth_code(code, "test_client", "https://example.com/cb")["access_token"]
+        self.assertTrue(oauth_flow.revoke_oauth_token(token))
+        for v in self._variants(token):
+            self.assertIsNone(oauth_flow.validate_oauth_token(v))
