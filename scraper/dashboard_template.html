@@ -658,11 +658,11 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .fpane-resizer:hover::after,.fpane-resizer.drag::after{background:var(--ink,#111)}
 .shell.no-filters .fpane-resizer{display:none}
 @media (max-width:900px){.fpane-resizer{display:none}}
-.fgate{position:relative}
-.fgate-body{opacity:.35;filter:grayscale(.6);pointer-events:none;user-select:none}
-.fgate-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(255,255,255,.55);backdrop-filter:blur(1.5px)}
+.fgate{position:relative;min-height:128px;overflow:hidden;border-radius:10px}
+.fgate-body{opacity:.16;filter:grayscale(.6) blur(1.5px);pointer-events:none;user-select:none}
+.fgate-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(255,255,255,.84);backdrop-filter:blur(3px)}
 .fgate-cta p{margin:0;font-weight:700;font-size:14px;color:var(--text);overflow-wrap:anywhere}
-:root[data-theme="dark"] .fgate-cta{background:rgba(20,17,15,.62)}
+:root[data-theme="dark"] .fgate-cta{background:rgba(20,17,15,.86)}
 /* Filter pane: counts on chips, the tree rows and toggles, info lines and the cleared banner. */
 .fpanel-lead{margin:0 0 10px;font-size:12.5px}
 .opt .fcnt{margin-left:6px;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -3663,8 +3663,14 @@ function initPostHog(){
     before_send: function(ev){
       try {
         if (ev && ev.event === "$exception") {
-          var v = JSON.stringify((ev.properties || {}).$exception_values || "");
+          var pr = ev.properties || {};
+          var v = JSON.stringify(pr.$exception_values || "");
           if (/Java object is gone|^\["Script error\.?"\]$/.test(v)) return null;
+          // Someone else's code, nothing here can fix it: Google Sign-In's client script
+          // ("pa in .gsi.client") and the WebView bridge rejection "Object Not Found
+          // Matching Id:N, MethodName:update".
+          var all = v + JSON.stringify(pr.$exception_list || "") + String(pr.$exception_message || "");
+          if (/Object Not Found Matching Id|\.gsi\.client|accounts\.google\.com\/gsi/i.test(all)) return null;
         }
       } catch (e) {}
       return ev;
