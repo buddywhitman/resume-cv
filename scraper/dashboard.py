@@ -6958,9 +6958,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     conn = db_pool.getconn()
                     with conn.cursor() as cur:
                         role = self.platform_role(cur, clerk_id)
+                    # An organisation seat counts exactly as /api/user/profile treats it
+                    # (org_admin and analyst seats are analysts). This gate used the stored
+                    # platform role alone, so a seat holder was shown the org workspace by
+                    # the profile and then refused every data call in it: a page of empty
+                    # cards under a "requires an analyst role" banner.
+                    if role not in ("admin", "analyst") and clerk_id not in SYNTHETIC_IDENTITIES:
+                        seat = org_membership(conn, clerk_id)
+                        if seat and seat.get("role") in ("org_admin", "analyst"):
+                            role = "analyst"
                 if role not in ("admin", "analyst") and not ENABLE_DEV_BYPASS:
                     self.send_json({"error": "forbidden",
-                                    "message": "Hiring intelligence requires an analyst or admin role."},
+                                    "message": "Hiring intelligence needs an analyst or organisation-admin seat. "
+                                               "Ask your organisation admin to add your email as an analyst."},
                                    status=403)
                     return
                 if not conn:
@@ -6990,6 +7000,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     payload["categories"] = sorted(CATEGORY_MEMBERS)
                 elif sub == "technologies":
                     payload = {"technologies": _sig.technology_adoption(conn, limit=40)}
+                elif sub == "flow":
+                    # Roles posted per week (the employer's own posted date), market-wide or
+                    # for one company. Survivorship-bounded inside posting_flow.
+                    try:
+                        weeks = max(1, min(int(query.get("weeks", ["6"])[0]), 12))
+                    except ValueError:
+                        weeks = 6
+                    payload = _sig.posting_flow(conn, company=query.get("company", [""])[0] or None,
+                                                weeks=weeks)
                 else:
                     self.send_json({"error": "unknown intel endpoint"}, status=404)
                     return

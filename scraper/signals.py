@@ -304,11 +304,18 @@ def posting_flow(conn, company: Optional[str] = None, weeks: int = 6) -> dict:
         ),
     }
     if company and not series:
-        out["note"] = (
-            "No postings with an employer-stated date in this window for that exact company "
-            "name." + (" Closest stored names: " + ", ".join(suggestions) + "." if suggestions
-                       else " No company with a similar name is in the index.")
-        )
+        exact = any(s.strip().lower() == company.strip().lower() for s in suggestions)
+        if exact:
+            # The employer is in the index; it just has no postings carrying a posted date in
+            # this window (many boards publish none), which is not the same as "not found".
+            out["note"] = ("This employer has no postings with a stated posted date in the last "
+                           f"{capped} days, so there is no weekly series to chart.")
+        else:
+            out["note"] = (
+                "No postings with an employer-stated date in this window for that exact company "
+                "name." + (" Closest stored names: " + ", ".join(suggestions) + "." if suggestions
+                           else " No company with a similar name is in the index.")
+            )
         out["closest_companies"] = suggestions
     return out
 

@@ -48,6 +48,12 @@ class TestPostingFlowCompany(unittest.TestCase):
         out = signals.posting_flow(conn, company="Stripe", weeks=4)
         self.assertEqual(out["closest_companies"], ["Stripe, Inc."])
         self.assertIn("Stripe, Inc.", out["note"])
+    def test_existing_company_without_dates_is_not_reported_as_unknown(self):
+        conn = _Conn([(["week", "posted"], []),
+                      (["company", "n"], [("NVIDIA", 12)])])
+        out = signals.posting_flow(conn, company="nvidia", weeks=4)
+        self.assertIn("no postings with a stated posted date", out["note"].lower())
+        self.assertNotIn("exact company name", out["note"])
 
 
 if __name__ == "__main__":
