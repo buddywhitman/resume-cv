@@ -196,13 +196,22 @@ TOOLS = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Aggregate hiring-market intelligence derived from the whole "
                        "index, for analysts. Only available to organisation accounts; "
-                       "other accounts get an explanatory message. Signals: overview, "
-                       "technologies, vendors, flow, india, gcc, quant, it_services, "
-                       "semis, baskets, sector, function_mix.",
+                       "other accounts get an explanatory message. Signals and their "
+                       "arguments: overview (none); technologies (none); vendors (category); "
+                       "flow (company optional, weeks; counts roles by the employer's posting "
+                       "date and covers at most the last 45 days, because older weeks of "
+                       "postings that are no longer live are missing); india, gcc, semis, "
+                       "baskets, it_services (none); quant (city optional); sector (tickers, "
+                       "comma-separated); function_mix (ticker). The index holds live postings "
+                       "only, so year-over-year hiring trends and visa-sponsorship history are "
+                       "not available.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "signal": {"type": "string", "description": "Which signal to fetch."},
+                "signal": {"type": "string", "description": "Which signal to fetch.",
+                           "enum": ["overview", "technologies", "vendors", "flow", "india", "gcc",
+                                    "quant", "it_services", "semis", "baskets", "sector",
+                                    "function_mix"]},
                 "company": {"type": "string"}, "city": {"type": "string"},
                 "category": {"type": "string"}, "ticker": {"type": "string"},
                 "tickers": {"type": "string", "description": "Comma-separated."},
@@ -703,6 +712,10 @@ def handle(g: Guaq, msg: dict):
             # reply. The account page is where the person manages their own plan.
             if e.payload.get("trial_exhausted") or e.payload.get("tier") == "free":
                 hint = " Account details: https://jobs.guaqai.me/profile"
+            elif e.payload.get("reconnect"):
+                hint = (" The search and job tools still work on this connection. To use the profile, "
+                        "feed, tracker and alert tools, disconnect Employed in your assistant's "
+                        "settings and connect it again, approving account access.")
             elif e.payload.get("upgrade_required") and name in ACCOUNT_TOOLS:
                 hint = " Account details: https://jobs.guaqai.me/profile"
             elif e.payload.get("upgrade_required"):
@@ -712,6 +725,9 @@ def handle(g: Guaq, msg: dict):
                 hint = " The daily quota resets at 00:00 UTC."
             elif e.status == 401:
                 hint = " Run 'npx -y employed-mcp login' (or click Authenticate in your agent) or set GUAQ_API_KEY from https://jobs.guaqai.me/profile."
+            valid = e.payload.get("signals")
+            if valid and "Valid signals" not in hint:
+                hint += " Valid signals: " + ", ".join(valid) + "."
             return _error(f"{e}{hint}")
         except Exception as e:
             return _error(f"{type(e).__name__}: {e}")

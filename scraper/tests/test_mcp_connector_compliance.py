@@ -495,3 +495,70 @@ class TestOAuthServer(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLegacyScopeConnection(unittest.TestCase):
+    """MCPJam swarm 2026-10-14: personas on a connection approved before account access got
+    profile tools advertised, called them, and met a 403 (#182)."""
+
+    class _C:
+        def __init__(self, key):
+            self.api_key = key
+
+    def _tools(self, scope):
+        import oauth_flow
+        import mcp_transport
+        orig = oauth_flow.validate_oauth_token
+        oauth_flow.validate_oauth_token = lambda k: {"clerk_id": "u", "scope": scope}
+        try:
+            return {t["name"] for t in mcp_transport.remote_tools(self._C("guaq_oauth_x"))}
+        finally:
+            oauth_flow.validate_oauth_token = orig
+
+    def test_legacy_connection_is_not_offered_account_tools(self):
+        import guaq_mcp
+        names = self._tools("read:jobs")
+        self.assertIn("search_jobs", names)
+        self.assertFalse(names & guaq_mcp.ACCOUNT_TOOLS)
+
+    def test_account_scope_sees_everything(self):
+        import guaq_mcp
+        self.assertTrue(guaq_mcp.ACCOUNT_TOOLS <= self._tools("read:jobs account"))
+
+    def test_api_keys_see_everything(self):
+        import guaq_mcp
+        import mcp_transport
+        names = {t["name"] for t in mcp_transport.remote_tools(self._C("guaq_sk_abc"))}
+        self.assertTrue(guaq_mcp.ACCOUNT_TOOLS <= names)
+
+    def test_reconnect_error_says_what_still_works(self):
+        import guaq_mcp
+        class G:
+            api_key = "guaq_oauth_x"
+            def my_profile(self):
+                raise guaq_mcp.GuaqError("This connection was approved before Employed could edit your profile.", 403, {"reconnect": True})
+        out = guaq_mcp.handle(G(), {"method": "tools/call", "params": {"name": "get_my_profile", "arguments": {}}})
+        text = json.dumps(out)
+        self.assertIn("still work", text)
+        self.assertIn("connect it again", text)
+
+
+class TestMarketSignalIsSelfCorrecting(unittest.TestCase):
+    def test_signal_names_are_an_enum_and_limits_are_stated(self):
+        import guaq_mcp
+        spec = next(t for t in guaq_mcp.TOOLS if t["name"] == "market_signal")
+        enum = spec["inputSchema"]["properties"]["signal"]["enum"]
+        self.assertIn("function_mix", enum)
+        self.assertIn("45 days", spec["description"])
+        self.assertIn("visa-sponsorship history", spec["description"])
+
+    def test_unknown_signal_error_lists_the_valid_ones(self):
+        import guaq_mcp
+        class G:
+            api_key = "guaq_sk_x"
+            def signal(self, name, **kw):
+                raise guaq_mcp.GuaqError("Unknown signal 'hiring_rotation'", 404,
+                                         {"signals": ["overview", "flow"]})
+        out = guaq_mcp.handle(G(), {"method": "tools/call",
+                                    "params": {"name": "market_signal", "arguments": {"signal": "overview"}}})
+        self.assertIn("Valid signals: overview, flow", json.dumps(out))
