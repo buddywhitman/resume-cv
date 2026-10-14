@@ -1,0 +1,126 @@
+"""market-os export: symbol mapping, point-in-time honesty, and the write scope."""
+import datetime as dt
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT))
+
+import market_export as M  # noqa: E402
+
+
+def _series(n=40, start=100.0, step=0.5, level=200, end=dt.date(2026, 10, 15), **last):
+    out = []
+    for i in range(n):
+        d = end - dt.timedelta(days=n - 1 - i)
+        out.append({"d": d.isoformat(), "index": round(start + step * i, 2), "level": level,
+                    "opened": 3, "closed": 2, "new_boards": 0, "coverage_steps": 0})
+    out[-1].update(last)
+    return out
+
+
+class FakeCursor:
+    def __init__(self, log):
+        self.log = log
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def execute(self, sql, params=None):
+        self.log.append((" ".join(sql.split()), params))
+
+
+class FakeConn:
+    def __init__(self):
+        self.log = []
+
+    def cursor(self):
+        return FakeCursor(self.log)
+
+
+class TestSymbols(unittest.TestCase):
+    def test_us_suffix_is_mapped_back(self):
+        self.assertEqual(M.to_market_symbol("HAL.US"), "HAL")
+
+    def test_bare_symbols_pass(self):
+        self.assertEqual(M.to_market_symbol("nvda"), "NVDA")
+
+    def test_other_exchanges_are_skipped(self):
+        for s in ("SIE.DE", "BA.L", "0700.HK", "", None):
+            self.assertIsNone(M.to_market_symbol(s))
+
+
+class TestFeatureRow(unittest.TestCase):
+    def test_changes_use_the_chained_index(self):
+        f = M.build_feature_row(_series(), n_companies=2)
+        self.assertEqual(f["idx_same_store"], 119.5)
+        self.assertEqual(f["chg_7d_pct"], round(100 * (119.5 / 116.0 - 1), 2))
+        self.assertEqual(f["chg_28d_pct"], round(100 * (119.5 / 105.5 - 1), 2))
+        self.assertEqual(f["opened_7d"], 21)
+        self.assertEqual(f["n_companies"], 2)
+
+    def test_small_entities_are_dropped(self):
+        self.assertIsNone(M.build_feature_row(_series(level=M.MIN_ROLES - 1)))
+        self.assertIsNone(M.build_feature_row([]))
+
+    def test_short_history_gives_no_change_not_zero(self):
+        f = M.build_feature_row(_series(n=3))
+        self.assertIsNone(f["chg_7d_pct"])
+        self.assertIsNone(f["chg_28d_pct"])
+
+    def test_flags_are_booleans(self):
+        f = M.build_feature_row(_series(coverage_steps=2, new_boards=1))
+        self.assertIs(f["coverage_step_today"], True)
+        self.assertIs(f["first_seen_today"], True)
+
+    def test_function_shares(self):
+        s = M.function_shares({"eng": 60, "sales": 30, "ops": 10, "zero": 0}, 100)
+        self.assertEqual(s, {"eng": 60.0, "sales": 30.0, "ops": 10.0})
+        self.assertEqual(M.function_shares({"eng": 5}, 0), {})
+        f = M.build_feature_row(_series(), {"eng": 60.0})
+        self.assertEqual(f["share_eng"], 60.0)
+
+
+class TestPointInTime(unittest.TestCase):
+    def test_knowledge_ts_is_not_the_asof_day(self):
+        now = dt.datetime(2026, 10, 16, 6, 40, tzinfo=dt.timezone.utc)
+        r = M.to_rows("NVDA", dt.date(2026, 10, 15), {"open_roles": 5}, now)
+        self.assertEqual(r["knowledge_ts"], now)
+        self.assertGreater(r["knowledge_ts"], r["asof_ts"])
+        self.assertTrue(r["features"]["backfilled"])
+
+    def test_same_day_row_is_not_flagged(self):
+        now = dt.datetime(2026, 10, 15, 6, 40, tzinfo=dt.timezone.utc)
+        r = M.to_rows("NVDA", dt.date(2026, 10, 15), {"open_roles": 5}, now)
+        self.assertNotIn("backfilled", r["features"])
+        self.assertEqual(r["family"], "employed_hiring")
+
+
+class TestWriter(unittest.TestCase):
+    def _row(self, family="employed_hiring"):
+        now = dt.datetime(2026, 10, 15, 6, tzinfo=dt.timezone.utc)
+        r = M.to_rows("AMD", dt.date(2026, 10, 15), {"open_roles": 12}, now)
+        r["family"] = family
+        return r
+
+    def test_upsert_touches_only_our_family(self):
+        c = FakeConn()
+        self.assertEqual(M.write_features(c, [self._row()]), 1)
+        sql, params = c.log[1]
+        self.assertIn("ON CONFLICT (symbol, asof_ts, family) DO UPDATE", sql)
+        self.assertEqual(params[3], "employed_hiring")
+        self.assertEqual(params[-1], "employed_hiring")
+
+    def test_other_families_are_refused(self):
+        c = FakeConn()
+        with self.assertRaises(ValueError):
+            M.write_features(c, [self._row("ohlcv")])
+        self.assertEqual(len(c.log), 1)  # only the search_path statement ran
+
+
+if __name__ == "__main__":
+    unittest.main()

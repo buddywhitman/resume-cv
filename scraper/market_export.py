@@ -1,0 +1,190 @@
+"""Per-ticker hiring features for market-os (`marketos.features`, family `employed_hiring`).
+
+WHY
+---
+A fund buys a hiring signal only if it can be joined to prices and tested point in time.
+market-os keeps prices and its feature store in the same Postgres instance under the
+`marketos` database; this module turns the same-store chain that the workspace draws
+(`intel.series`) into one row per (symbol, snapshot date).
+
+POINT-IN-TIME HONESTY
+---------------------
+`asof_ts` is the snapshot day (end of day UTC). `knowledge_ts` is when WE computed the row,
+never the asof day, because a backtest that sees a number before it existed is worthless.
+Rows computed for days that already passed carry `"backfilled": true`.
+
+SCOPE OF THE WRITE
+------------------
+Only family `employed_hiring` is ever touched. Symbols are bare US and bare NSE, the same
+convention market-os uses for prices (`X.US` is mapped back to `X`). Listings on other
+exchanges carry a Yahoo suffix here and are skipped: market-os has no prices for them, and
+a row nobody can join is just noise in someone else's table.
+
+The pure builder (`build_feature_row`) takes plain dicts so it is unit-tested without a
+database; `write_features` takes any DB-API connection.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import json
+from typing import Any, Iterable, Optional
+
+FAMILY = "employed_hiring"
+MIN_ROLES = 10          # below this a percentage change is mostly noise
+_WEEK, _MONTH = 7, 28
+
+
+def to_market_symbol(sym: Optional[str]) -> Optional[str]:
+    """Our unique symbol -> market-os's, or None when market-os would not know it."""
+    if not sym:
+        return None
+    s = sym.strip().upper()
+    if s.endswith(".US"):
+        return s[:-3]
+    if "." in s:
+        return None
+    return s
+
+
+def _at_or_before(series: list[dict], day: _dt.date) -> Optional[dict]:
+    best = None
+    for r in series:
+        if _dt.date.fromisoformat(r["d"]) <= day:
+            best = r
+        else:
+            break
+    return best
+
+
+def _pct(then: Optional[float], now: Optional[float]) -> Optional[float]:
+    if then is None or now is None or not then:
+        return None
+    return round(100.0 * (float(now) - float(then)) / float(then), 2)
+
+
+def build_feature_row(series: list[dict], shares: Optional[dict] = None,
+                      n_companies: int = 0) -> Optional[dict]:
+    """Features for the LAST day of `series` (`intel.series(...)["series"]`, oldest first).
+
+    Returns None when the entity is too small or there is no history to chain. Changes use
+    the chained same-store index, so a board we added mid-window cannot read as hiring.
+    """
+    if not series:
+        return None
+    last = series[-1]
+    level = last.get("level")
+    if level is None or level < MIN_ROLES:
+        return None
+    day = _dt.date.fromisoformat(last["d"])
+    idx = last.get("index")
+    ago7 = _at_or_before(series, day - _dt.timedelta(days=_WEEK))
+    ago28 = _at_or_before(series, day - _dt.timedelta(days=_MONTH))
+    week = [r for r in series if day - _dt.timedelta(days=_WEEK) < _dt.date.fromisoformat(r["d"]) <= day]
+    f: dict[str, Any] = {
+        "idx_same_store": idx,
+        "open_roles": int(level),
+        "chg_7d_pct": _pct(ago7["index"], idx) if ago7 and ago7 is not last else None,
+        "chg_28d_pct": _pct(ago28["index"], idx) if ago28 and ago28 is not last else None,
+        "opened_7d": int(sum(r.get("opened") or 0 for r in week)),
+        "closed_7d": int(sum(r.get("closed") or 0 for r in week)),
+        "coverage_step_today": bool(last.get("coverage_steps")),
+        "first_seen_today": bool(last.get("new_boards")),
+        "n_companies": int(n_companies),
+        "history_days": len(series),
+    }
+    for k, v in sorted((shares or {}).items()):
+        f[f"share_{k}"] = v
+    return f
+
+
+def function_shares(by_function: dict, total: int, top: int = 8) -> dict:
+    """{function: percent of open roles}, top N only, so the jsonb stays small."""
+    if not total:
+        return {}
+    ranked = sorted(by_function.items(), key=lambda kv: -int(kv[1] or 0))[:top]
+    return {k: round(100.0 * int(v or 0) / total, 1) for k, v in ranked if v}
+
+
+def to_rows(symbol: str, asof: _dt.date, features: dict, knowledge_ts: _dt.datetime) -> dict:
+    """The row exactly as it is written. `backfilled` is set whenever the asof day is over."""
+    asof_ts = _dt.datetime.combine(asof, _dt.time(23, 59, 59), tzinfo=_dt.timezone.utc)
+    f = dict(features)
+    if knowledge_ts.date() > asof:
+        f["backfilled"] = True
+    return {"symbol": symbol, "asof_ts": asof_ts, "knowledge_ts": knowledge_ts,
+            "family": FAMILY, "features": f}
+
+
+_UPSERT = """
+INSERT INTO features (symbol, asof_ts, knowledge_ts, family, features)
+VALUES (%s, %s, %s, %s, %s::jsonb)
+ON CONFLICT (symbol, asof_ts, family) DO UPDATE
+   SET features = EXCLUDED.features, knowledge_ts = EXCLUDED.knowledge_ts
+ WHERE features.family = %s;
+"""
+
+
+def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
+    """Upsert rows into `<schema>.features`. Refuses any family but `employed_hiring`."""
+    n = 0
+    with conn.cursor() as cur:
+        cur.execute(f"SET LOCAL search_path TO {schema}, public;")
+        for r in rows:
+            if r["family"] != FAMILY:
+                raise ValueError(f"market_export only writes family {FAMILY!r}, got {r['family']!r}")
+            cur.execute(_UPSERT, (r["symbol"], r["asof_ts"], r["knowledge_ts"], r["family"],
+                                  json.dumps(r["features"], sort_keys=True), FAMILY))
+            n += 1
+    return n
+
+
+def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] = None,
+               dry_run: bool = True) -> dict:
+    """Build one row per exportable ticker for the latest snapshot and (optionally) write it.
+
+    `src_conn` is the job_alerts database, `dst_conn` the marketos one. dry_run defaults to
+    True so a first run only reports what it would write.
+    """
+    import intel
+    now = now or _dt.datetime.now(_dt.timezone.utc)
+    listing = intel.tickers(src_conn, 7)
+    out, skipped = [], []
+    for t in listing.get("tickers", []):
+        sym = to_market_symbol(t["ticker"])
+        if not sym:
+            skipped.append(t["ticker"])
+            continue
+        ent = intel.resolve_entity(src_conn, "T:" + t["ticker"])
+        ser = intel.series(src_conn, ent["companies"], days)["series"]
+        mix = intel.mix(src_conn, ent["companies"])
+        feat = build_feature_row(ser, function_shares(mix.get("function", {}), mix["open_roles"]),
+                                 t.get("companies", 0))
+        if feat is None:
+            continue
+        out.append(to_rows(sym, _dt.date.fromisoformat(ser[-1]["d"]), feat, now))
+    written = 0 if dry_run else write_features(dst_conn, out)
+    return {"rows": len(out), "written": written, "skipped_symbols": len(skipped),
+            "dry_run": dry_run}
+
+
+def main() -> None:
+    """Daily job: DATABASE_URL is the source; MARKETOS_DATABASE_URL, when set, is written to.
+    Without it the run is a dry-run that only reports the row count."""
+    import os
+    import psycopg2
+    src = psycopg2.connect(os.getenv("DATABASE_URL"))
+    src.autocommit = True
+    url = os.getenv("MARKETOS_DATABASE_URL")
+    if not url:
+        print(export_all(src, None, dry_run=True))
+        return
+    dst = psycopg2.connect(url)
+    try:
+        print(export_all(src, dst, dry_run=False))
+        dst.commit()
+    finally:
+        dst.close()
+
+
+if __name__ == "__main__":
+    main()
