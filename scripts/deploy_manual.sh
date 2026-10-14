@@ -38,7 +38,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/x"
 # --strip-components drops the leading scraper/ so the bundle matches what remote.sh expects.
-git archive --format=tar HEAD $PATHS | tar x --strip-components=1 -C "$TMP/x"
+# core.autocrlf/eol are forced: with autocrlf=true (Windows) git archive would otherwise
+# convert the repository's LF to CRLF, and CI has always shipped LF.
+git -c core.autocrlf=false -c core.eol=lf archive --format=tar HEAD $PATHS | tar x --strip-components=1 -C "$TMP/x"
 (cd "$TMP/x" && tar czf "$TMP/bundle.tgz" .)
 echo "$FILES" > "$TMP/files.txt"
 
