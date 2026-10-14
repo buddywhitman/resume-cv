@@ -363,6 +363,9 @@ CREATE TABLE IF NOT EXISTS panel_coverage (
     notes             TEXT,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- Stated visa sponsorship per day (market_panel: never the inferred likelihood).
+ALTER TABLE company_daily ADD COLUMN IF NOT EXISTS by_visa JSONB;
+ALTER TABLE company_daily ADD COLUMN IF NOT EXISTS by_country_visa JSONB;
 """
 
 # Live progress for the ops console. One row per long-running job (a scrape run today),

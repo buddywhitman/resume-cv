@@ -55,7 +55,8 @@ live AS (
         j.tech_stack,
         j.scraped_at,
         j.last_seen_at,
-        j.is_active
+        j.is_active,
+        j.visa_supported
     FROM jobs j
     WHERE j.company IS NOT NULL AND j.company <> ''
 ),
@@ -99,6 +100,22 @@ city AS (
         FROM live WHERE is_active AND COALESCE(location, '') <> '' GROUP BY 1, 2
     ) t GROUP BY company
 ),
+-- Stated sponsorship only (the posting says yes / says no / says nothing). The inferred
+-- likelihood is deliberately not snapshotted: a trend in our own inference is not a trend
+-- in employer behaviour.
+vis AS (
+    SELECT company, jsonb_build_object(
+               'stated_yes', COUNT(*) FILTER (WHERE visa_supported IS TRUE),
+               'stated_no',  COUNT(*) FILTER (WHERE visa_supported IS FALSE),
+               'unstated',   COUNT(*) FILTER (WHERE visa_supported IS NULL)) AS by_visa
+    FROM live WHERE is_active GROUP BY company
+),
+cvis AS (
+    SELECT company, jsonb_object_agg(k, n) AS by_country_visa FROM (
+        SELECT company, COALESCE(NULLIF(location_scope, ''), 'unspecified') AS k, COUNT(*) n
+        FROM live WHERE is_active AND visa_supported IS TRUE GROUP BY 1, 2
+    ) t GROUP BY company
+),
 sk AS (
     SELECT company, jsonb_object_agg(k, n) AS by_skill FROM (
         SELECT company, skill AS k, COUNT(*) n
@@ -109,11 +126,13 @@ sk AS (
 INSERT INTO company_daily (
     snapshot_date, company, open_roles, opened, closed,
     by_function, by_seniority, by_country, by_city, by_skill,
+    by_visa, by_country_visa,
     median_age_days, observed
 )
 SELECT
     %(as_of)s::date, a.company, a.open_roles, a.opened, a.closed,
     fn.by_function, sen.by_seniority, ctry.by_country, city.by_city, sk.by_skill,
+    vis.by_visa, cvis.by_country_visa,
     ROUND(a.median_age_days::numeric, 1),
     COALESCE(a.observed, FALSE)
 FROM agg a
@@ -122,6 +141,8 @@ LEFT JOIN sen  ON sen.company  = a.company
 LEFT JOIN ctry ON ctry.company = a.company
 LEFT JOIN city ON city.company = a.company
 LEFT JOIN sk   ON sk.company   = a.company
+LEFT JOIN vis  ON vis.company  = a.company
+LEFT JOIN cvis ON cvis.company = a.company
 ON CONFLICT (snapshot_date, company) DO UPDATE SET
     open_roles      = EXCLUDED.open_roles,
     opened          = EXCLUDED.opened,
@@ -131,6 +152,8 @@ ON CONFLICT (snapshot_date, company) DO UPDATE SET
     by_country      = EXCLUDED.by_country,
     by_city         = EXCLUDED.by_city,
     by_skill        = EXCLUDED.by_skill,
+    by_visa         = EXCLUDED.by_visa,
+    by_country_visa = EXCLUDED.by_country_visa,
     median_age_days = EXCLUDED.median_age_days,
     -- Once observed, always observed for that date: a later partial run must not
     -- downgrade a day we genuinely measured.

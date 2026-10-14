@@ -342,6 +342,181 @@ def _build_taxonomy_payload():
     }
 
 
+INTEL_FORBIDDEN = {"error": "forbidden",
+                   "message": "Hiring intelligence needs an analyst or organisation-admin seat. "
+                              "Ask your organisation admin to add your email as an analyst."}
+# Seconds each answer is reused. The daily panel moves once per scrape, so its views keep
+# for half an hour; the role explorer reads live rows and keeps for two minutes.
+INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 900,
+             "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
+             "geography": 1800, "visa": 1800, "visa_series": 1800, "entity": 1800,
+             "roles": 120, "facets": 180, "news": 900}
+_INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
+
+
+def intel_cache_key(sub: str, query: dict) -> str:
+    items = sorted((k, ",".join(sorted(v))) for k, v in query.items()
+                   if k not in _INTEL_IGNORED_PARAMS)
+    return "intel:" + sub + ":" + "&".join(f"{k}={v}" for k, v in items)
+
+
+def _q1(query: dict, key: str, default: str = "") -> str:
+    return (query.get(key) or [default])[0] or default
+
+
+def _intel_compute(conn, sub: str, query: dict):
+    import intel as _intel
+    import signals as _sig
+    ents = [e for v in query.get("entity", []) for e in v.split(",") if e.strip()]
+
+    def companies_of(keys):
+        cos = []
+        for k in keys:
+            cos += _intel.resolve_entity(conn, k)["companies"]
+        return cos or None
+
+    if sub == "overview":
+        from market_panel import panel_health
+        payload = _sig.market_overview(conn)
+        payload["panel"] = panel_health(conn, days=14)
+        return payload
+    if sub == "company":
+        name = _q1(query, "name")
+        if not name:
+            raise ValueError("name is required")
+        payload = _sig.company_profile(conn, name)
+        payload["talent_competitors"] = _sig.talent_competitors(conn, name, limit=10)
+        payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=6)
+        from market_panel import company_series
+        payload["panel_series"] = company_series(conn, name, days=120)
+        return payload
+    if sub == "vendors":
+        payload = _sig.category_share(conn, _q1(query, "category", "data_platform"))
+        from vendors import CATEGORY_MEMBERS
+        payload["categories"] = sorted(CATEGORY_MEMBERS)
+        return payload
+    if sub == "technologies":
+        return {"technologies": _sig.technology_adoption(conn, limit=40)}
+    if sub == "flow":
+        try:
+            weeks = max(1, min(int(_q1(query, "weeks", "6")), 12))
+        except ValueError:
+            weeks = 6
+        return _sig.posting_flow(conn, company=_q1(query, "company") or None, weeks=weeks)
+    if sub == "tickers":
+        return _intel.tickers(conn, days=_q1(query, "days", "30"))
+    if sub == "entity":
+        e = _intel.resolve_entity(conn, _q1(query, "key"))
+        e["companies"] = e["companies"][:50]
+        return e
+    if sub == "series":
+        return _intel.series(conn, companies_of(ents), days=_q1(query, "days", "30"),
+                             dim=_q1(query, "dim", "total"), key=_q1(query, "key"))
+    if sub == "compare":
+        return _intel.compare(conn, ents, days=_q1(query, "days", "30"),
+                              dim=_q1(query, "dim", "total"), key=_q1(query, "key"))
+    if sub == "movers":
+        return _intel.movers(conn, kind=_q1(query, "kind", "total"), days=_q1(query, "days", "7"),
+                             group=_q1(query, "group", "company"),
+                             min_base=_q1(query, "min_base", "10"), limit=_q1(query, "limit", "25"),
+                             companies=companies_of(ents), key=_q1(query, "key"),
+                             include_coverage=_q1(query, "include_coverage") in ("1", "true"))
+    if sub == "geography":
+        return _intel.geography(conn, companies_of(ents), days=_q1(query, "days", "30"),
+                                level=_q1(query, "level", "country"))
+    if sub == "visa":
+        return _intel.visa(conn, group=_q1(query, "group", "country"),
+                           country=_q1(query, "country"), min_roles=_q1(query, "min_roles", "50"),
+                           limit=_q1(query, "limit", "60"), companies=companies_of(ents))
+    if sub == "visa_series":
+        return _intel.visa_series(conn, companies_of(ents), country=_q1(query, "country"),
+                                  days=_q1(query, "days", "60"))
+    if sub == "roles":
+        return _intel.roles(conn, dict(query))
+    if sub == "facets":
+        return _intel.role_facets(conn, dict(query))
+    if sub == "news":
+        name = _q1(query, "name")
+        if not name and ents:
+            e = _intel.resolve_entity(conn, ents[0])
+            name = e.get("canonical") or e["label"]
+        return _intel.news(conn, name, topic=_q1(query, "topic", "workforce"))
+    return None
+
+
+def intel_cached(conn, sub: str, query: dict):
+    """(status, payload) for one /api/intel/<sub> read, from the cache when it can be.
+
+    Single-flight per key, so five tabs opening the same view cost one query."""
+    if sub not in INTEL_TTL:
+        return 404, {"error": f"Unknown intel endpoint {sub!r}.", "endpoints": sorted(INTEL_TTL)}
+    key = intel_cache_key(sub, query)
+    hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
+    if hit is not None:
+        return 200, hit
+    with _single_flight(key):
+        hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
+        if hit is not None:
+            return 200, hit
+        try:
+            payload = _intel_compute(conn, sub, query)
+        except LookupError as e:
+            return 404, {"error": str(e).strip("'\"")}
+        except ValueError as e:
+            return 400, {"error": str(e)}
+        if payload is None:
+            return 404, {"error": f"Unknown intel endpoint {sub!r}."}
+        set_cached_response(key, payload, ttl_seconds=INTEL_TTL[sub])
+        return 200, payload
+
+
+# The workspace's landing views, computed ahead of the first analyst who asks.
+INTEL_WARM_QUERIES = [
+    ("tickers", {"days": ["30"]}),
+    ("series", {"days": ["30"], "dim": ["total"]}),
+    ("movers", {"kind": ["total"], "days": ["7"], "group": ["company"]}),
+    ("movers", {"kind": ["total"], "days": ["7"], "group": ["ticker"]}),
+    ("movers", {"kind": ["country"], "days": ["7"], "group": ["market"]}),
+    ("movers", {"kind": ["city"], "days": ["7"], "group": ["market"]}),
+    ("movers", {"kind": ["function"], "days": ["7"], "group": ["market"]}),
+    ("visa", {"group": ["country"]}),
+    ("overview", {}),
+]
+
+
+def _warm_intel_once():
+    if not db_pool:
+        return
+    conn = db_pool.getconn()
+    try:
+        for sub, q in INTEL_WARM_QUERIES:
+            try:
+                key = intel_cache_key(sub, q)
+                with _single_flight(key):
+                    payload = _intel_compute(conn, sub, q)
+                    if payload is not None:
+                        set_cached_response(key, payload, ttl_seconds=INTEL_TTL[sub])
+                conn.commit()
+            except Exception as e:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+                log.warning(f"intel warm {sub}: {e}")
+    finally:
+        db_pool.putconn(conn)
+
+
+def _warm_intel_forever(interval=1500, first_delay=60):
+    time.sleep(first_delay)
+    while True:
+        try:
+            _warm_intel_once()
+        except Exception as e:  # never let the warmer die
+            log.warning(f"intel warmer: {e}")
+        time.sleep(interval)
+
+
 def _warm_public_caches_once():
     with _single_flight("stats_live"):
         payload, ok = _build_stats_live()
@@ -5159,6 +5334,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # plan_tier is the only entitlement. is_pro is a stale legacy flag (see the feed).
         return tier or "free"
 
+    def intel_role(self, conn, clerk_id: str):
+        """`admin` / `analyst` when this caller may use hiring intelligence, else None.
+
+        Staff roles, or an org_admin/analyst seat - exactly what /api/user/profile treats
+        as an analyst, so the workspace is never shown to someone its data calls refuse.
+        """
+        with conn.cursor() as cur:
+            role = self.platform_role(cur, clerk_id)
+        conn.commit()
+        if role in ("admin", "analyst"):
+            return role
+        if clerk_id not in SYNTHETIC_IDENTITIES:
+            seat = org_membership(conn, clerk_id)
+            if seat and seat.get("role") in ("org_admin", "analyst"):
+                return "analyst"
+        return "analyst" if ENABLE_DEV_BYPASS else None
+
     def platform_role(self, cur, clerk_id: str) -> str:
         """This account's role: member | analyst | admin. Resolved SERVER-side.
 
@@ -6951,81 +7143,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # the browser's copy is a routing hint, never an authorisation.
         elif path.startswith("/api/intel/"):
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
-            role = "member"
             conn = None
             try:
-                if db_pool:
-                    conn = db_pool.getconn()
-                    with conn.cursor() as cur:
-                        role = self.platform_role(cur, clerk_id)
-                    # An organisation seat counts exactly as /api/user/profile treats it
-                    # (org_admin and analyst seats are analysts). This gate used the stored
-                    # platform role alone, so a seat holder was shown the org workspace by
-                    # the profile and then refused every data call in it: a page of empty
-                    # cards under a "requires an analyst role" banner.
-                    if role not in ("admin", "analyst") and clerk_id not in SYNTHETIC_IDENTITIES:
-                        seat = org_membership(conn, clerk_id)
-                        if seat and seat.get("role") in ("org_admin", "analyst"):
-                            role = "analyst"
-                if role not in ("admin", "analyst") and not ENABLE_DEV_BYPASS:
-                    self.send_json({"error": "forbidden",
-                                    "message": "Hiring intelligence needs an analyst or organisation-admin seat. "
-                                               "Ask your organisation admin to add your email as an analyst."},
-                                   status=403)
-                    return
-                if not conn:
+                if not db_pool:
                     self.send_json({"error": "database unavailable"}, status=503)
                     return
-
-                import signals as _sig
-                sub = path[len("/api/intel/"):]
-                # Each of these is a full-table aggregate (several seconds over ~600k rows),
-                # the workspace fires five at once, and the answer only moves with the scrape.
-                # Five minutes is invisible to an analyst and cuts a page load from ~15 s to
-                # one read per card.
-                _ikey = "intel:" + sub + ":" + "|".join(
-                    k + "=" + ",".join(v) for k, v in sorted(query.items())
-                    if k in ("name", "category", "weeks", "company"))
-                _hit = get_cached_response(_ikey)
-                if _hit is not None:
-                    self.send_json(dict(_hit, _role=role))
+                conn = db_pool.getconn()
+                role = self.intel_role(conn, clerk_id)
+                if role is None:
+                    self.send_json(INTEL_FORBIDDEN, status=403)
                     return
-                if sub == "overview":
-                    from market_panel import panel_health
-                    payload = _sig.market_overview(conn)
-                    payload["panel"] = panel_health(conn, days=14)
-                elif sub == "company":
-                    name = query.get("name", [""])[0]
-                    if not name:
-                        self.send_json({"error": "name is required"}, status=400)
-                        return
-                    payload = _sig.company_profile(conn, name)
-                    payload["talent_competitors"] = _sig.talent_competitors(conn, name, limit=10)
-                    payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=6)
-                    from market_panel import company_series
-                    payload["panel_series"] = company_series(conn, name, days=120)
-                elif sub == "vendors":
-                    cat = query.get("category", ["data_platform"])[0]
-                    payload = _sig.category_share(conn, cat)
-                    from vendors import CATEGORY_MEMBERS
-                    payload["categories"] = sorted(CATEGORY_MEMBERS)
-                elif sub == "technologies":
-                    payload = {"technologies": _sig.technology_adoption(conn, limit=40)}
-                elif sub == "flow":
-                    # Roles posted per week (the employer's own posted date), market-wide or
-                    # for one company. Survivorship-bounded inside posting_flow.
-                    try:
-                        weeks = max(1, min(int(query.get("weeks", ["6"])[0]), 12))
-                    except ValueError:
-                        weeks = 6
-                    payload = _sig.posting_flow(conn, company=query.get("company", [""])[0] or None,
-                                                weeks=weeks)
-                else:
-                    self.send_json({"error": "unknown intel endpoint"}, status=404)
+                sub = path[len("/api/intel/"):].strip("/")
+                if sub == "settings":
+                    import intel as _intel
+                    self.send_json({"settings": _intel.get_settings(conn, clerk_id),
+                                    "role": role})
                     return
-                set_cached_response(_ikey, dict(payload), ttl_seconds=300)
-                payload["_role"] = role
-                self.send_json(payload)
+                status, payload = intel_cached(conn, sub, query)
+                if status != 200:
+                    self.send_json(payload, status=status)
+                    return
+                # Private: per-seat data. A reload within two minutes is served by the
+                # browser; everything older is a server cache read (intel_cached).
+                self.send_json(dict(payload, _role=role), cache_control="private, max-age=120")
             except Exception as e:
                 log.warning("intel endpoint %s failed: %s", path, e)
                 self.send_json({"error": str(e)}, status=500)
@@ -8847,6 +8987,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 with conn.cursor() as cur:
                     prefs = notification_prefs.all_prefs(cur, row[1], email=email)
                 self.send_json({"success": True, "prefs": prefs}, 200)
+            finally:
+                db_pool.putconn(conn)
+            return
+        if path == "/api/intel/settings":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            conn = db_pool.getconn()
+            try:
+                if self.intel_role(conn, clerk_id) is None:
+                    self.send_json(INTEL_FORBIDDEN, 403)
+                    return
+                import intel as _intel
+                try:
+                    saved = _intel.save_settings(conn, clerk_id, body.get("settings"))
+                except ValueError as e:
+                    self.send_json({"error": str(e)}, 400)
+                    return
+                self.send_json({"settings": saved}, 200)
             finally:
                 db_pool.putconn(conn)
             return
@@ -13612,6 +13771,7 @@ def run_server(port=8050):
     _first.start()
     _first.join(timeout=12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
+    threading.Thread(target=_warm_intel_forever, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")

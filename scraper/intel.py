@@ -1,0 +1,912 @@
+"""Hiring intelligence for organisation seats: time series, peers, movers, geography, visa.
+
+WHY A SEPARATE MODULE
+---------------------
+`signals.py` answers cross-sectional questions over the live corpus ("what does NVIDIA
+hire for today"). This module answers the questions a fund actually trades on, which are
+all about CHANGE: is this ticker hiring faster than its peers, which cities just surged,
+which employers stopped stating visa sponsorship. Those need the daily panel
+(`company_daily`, written after every scrape by market_panel.write_daily_snapshot), not a
+scan of 600k job rows per click.
+
+THE SAME-STORE RULE
+-------------------
+Raw totals of `company_daily` rise every time a new employer board is added, so a naive
+"open roles over time" chart is mostly a chart of our coverage growth. Every trend here is
+a SAME-STORE chain index, the way retail reports like-for-like sales: the change from one
+snapshot to the next is measured only over companies observed on BOTH days, and the daily
+ratios are chained into an index (first day = 100). A company we did not crawl on a day
+(`observed = FALSE`) contributes nothing to that day's ratio instead of a fake zero.
+
+COST
+----
+Every public function here is a bounded aggregate over `company_daily` (one row per
+company per day, ~30k rows a day) or, for the role explorer and visa view, one indexed
+scan of `jobs`. The HTTP layer caches each answer by its normalised query (see
+dashboard.py, /api/intel/*) and a warmer pre-computes the defaults, so filter changes and
+reloads in the workspace are cache reads.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import json
+import math
+import re
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from typing import Any, Optional
+
+import public_api
+
+# Dimensions stored as JSONB maps on company_daily. Interpolated into SQL only through
+# this whitelist.
+DIM_COLUMNS = {
+    "function": "by_function",
+    "seniority": "by_seniority",
+    "country": "by_country",
+    "city": "by_city",
+    "skill": "by_skill",
+    "visa": "by_visa",
+    "country_visa": "by_country_visa",
+}
+MAX_DAYS = 180
+MAX_ENTITIES = 8          # series on one chart; more folds into small multiples client-side
+
+
+def _rows(cur) -> list[dict]:
+    cols = [d[0] for d in cur.description]
+    out = []
+    for r in cur.fetchall():
+        row = {}
+        for c, v in zip(cols, r):
+            if isinstance(v, (_dt.date, _dt.datetime)):
+                v = v.isoformat()
+            elif v is not None and not isinstance(v, (int, float, str, bool, list, dict)):
+                v = float(v)
+            row[c] = v
+        out.append(row)
+    return out
+
+
+def _days(v, default=30) -> int:
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        n = default
+    return max(2, min(n, MAX_DAYS))
+
+
+def _dim(kind: Optional[str]) -> Optional[str]:
+    if not kind or kind == "total":
+        return None
+    col = DIM_COLUMNS.get(kind)
+    if not col:
+        raise ValueError(f"Unknown dimension {kind!r}. Use one of: total, "
+                         + ", ".join(DIM_COLUMNS))
+    return col
+
+
+# --------------------------------------------------------------------------------------
+# Entities: a ticker, a canonical issuer, or a raw company string -> raw company strings
+# --------------------------------------------------------------------------------------
+
+def resolve_entity(conn, key: str) -> dict:
+    """`T:NVDA` (a ticker), `P:Blackstone` (a curated parent), or a company name.
+
+    Only curated mappings in company_entities roll several strings into one entity; a
+    plain company name matches its own spelling(s) case-insensitively and nothing else
+    (entities.py: never guess a merge).
+    """
+    key = (key or "").strip()
+    if not key:
+        raise ValueError("empty entity")
+    with conn.cursor() as cur:
+        if key[:2].upper() == "T:":
+            t = key[2:].strip().upper()
+            cur.execute("SELECT raw_company, canonical FROM company_entities "
+                        "WHERE upper(ticker) = %s;", (t,))
+            rows = cur.fetchall()
+            if not rows:
+                raise LookupError(f"No company in the index is mapped to ticker {t}.")
+            return {"key": "T:" + t, "label": t, "ticker": t, "canonical": rows[0][1],
+                    "companies": sorted({r[0] for r in rows})}
+        if key[:2].upper() == "P:":
+            p = key[2:].strip()
+            cur.execute("SELECT raw_company FROM company_entities WHERE lower(parent) = lower(%s);",
+                        (p,))
+            rows = cur.fetchall()
+            if not rows:
+                raise LookupError(f"No company in the index has the parent {p!r}.")
+            return {"key": "P:" + p, "label": p, "ticker": None, "canonical": p,
+                    "companies": sorted({r[0] for r in rows})}
+        name = key[2:].strip() if key[:2].upper() == "C:" else key
+        cur.execute("SELECT DISTINCT company FROM company_daily "
+                    "WHERE lower(company) = lower(%s) "
+                    "AND snapshot_date >= CURRENT_DATE - 14;", (name,))
+        cos = [r[0] for r in cur.fetchall()]
+        if not cos:
+            cur.execute("SELECT DISTINCT company FROM jobs WHERE is_active "
+                        "AND lower(company) = lower(%s) LIMIT 5;", (name,))
+            cos = [r[0] for r in cur.fetchall()]
+        if not cos:
+            raise LookupError(f"No employer named {name!r} in the index.")
+        cur.execute("SELECT ticker FROM company_entities WHERE raw_company = ANY(%s) "
+                    "AND ticker IS NOT NULL LIMIT 1;", (cos,))
+        t = cur.fetchone()
+    return {"key": "C:" + cos[0], "label": cos[0], "ticker": t[0] if t else None,
+            "canonical": cos[0], "companies": cos}
+
+
+def tickers(conn, days: int = 30) -> dict:
+    """The ticker universe with today's open roles and same-store change over 7 and N days."""
+    days = _days(days)
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        if not d1:
+            return {"as_of": None, "tickers": []}
+        cur.execute("""
+            WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent
+                       FROM company_entities WHERE ticker IS NOT NULL),
+            d AS (SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7)  AS d7,
+                         max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s) AS dn
+                  FROM company_daily),
+            snap AS (
+                SELECT m.ticker, c.snapshot_date, c.company, c.open_roles, c.observed
+                FROM m JOIN company_daily c ON c.company = m.raw_company
+                WHERE c.snapshot_date IN (%(d1)s, (SELECT d7 FROM d), (SELECT dn FROM d))
+            ),
+            now_ AS (SELECT ticker, company, open_roles FROM snap WHERE snapshot_date = %(d1)s),
+            w7 AS (SELECT ticker, company, open_roles FROM snap
+                   WHERE snapshot_date = (SELECT d7 FROM d) AND observed),
+            wn AS (SELECT ticker, company, open_roles FROM snap
+                   WHERE snapshot_date = (SELECT dn FROM d) AND observed)
+            SELECT m.ticker, MIN(m.canonical) AS name, MIN(m.exchange) AS exchange,
+                   MIN(m.country) AS country, MIN(m.parent) AS parent,
+                   COUNT(DISTINCT m.raw_company) AS companies,
+                   (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.ticker = m.ticker) AS open_roles,
+                   (SELECT SUM(n.open_roles) FROM now_ n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
+                   (SELECT SUM(w7.open_roles) FROM now_ n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS then_7,
+                   (SELECT SUM(n.open_roles) FROM now_ n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
+                   (SELECT SUM(wn.open_roles) FROM now_ n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
+            FROM m GROUP BY m.ticker ORDER BY open_roles DESC;
+        """, {"d1": d1, "n": days})
+        rows = _rows(cur)
+    for r in rows:
+        r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
+        r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
+    return {"as_of": d1.isoformat(), "window_days": days, "tickers": rows,
+            "note": "Changes are same-store: only companies observed on both dates count."}
+
+
+def _pct(before, after) -> Optional[float]:
+    if before is None or after is None or not before:
+        return None
+    return round(100.0 * (float(after) - float(before)) / float(before), 1)
+
+
+# --------------------------------------------------------------------------------------
+# Time series
+# --------------------------------------------------------------------------------------
+
+# A day-over-day change that at least doubles or halves a company's open roles, with at
+# least STEP_MIN roles moving, is treated as a COVERAGE event (our reader started or stopped
+# seeing part of a board: pagination fixed, a feed truncated, a board repaired), not hiring.
+# Real employers do not double or halve their open requisitions overnight at that size.
+STEP_MIN = 50
+_STEP_SQL = ("((cu.tot >= 2 * p.tot AND cu.tot - p.tot >= {m}) OR "
+             "(cu.tot * 2 <= p.tot AND p.tot - cu.tot >= {m}))").format(m=STEP_MIN)
+
+
+def _value_sql(col: Optional[str]) -> str:
+    return "c.open_roles" if not col else f"COALESCE((c.{col} ->> %(key)s)::int, 0)"
+
+
+def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional[str] = None,
+           key: str = "") -> dict:
+    """Daily same-store index plus raw level for one entity (or the whole market).
+
+    `level` is the plain sum over companies observed that day; `index` is the chained
+    same-store index; `opened`/`closed` are gross flows (whole-entity only).
+    """
+    days = _days(days)
+    col = _dim(dim)
+    if col and not key:
+        raise ValueError(f"{dim} needs a key, for example key=engineering")
+    val = _value_sql(col)
+    co_filter = "AND c.company = ANY(%(cos)s)" if companies else ""
+    jobs_filter = "AND company = ANY(%(cos)s)" if companies else ""
+    params = {"days": days, "key": key, "cos": companies or []}
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            WITH d AS (
+                SELECT c.snapshot_date, c.company, {val} AS v, c.open_roles AS tot,
+                       c.opened, c.closed, c.observed
+                FROM company_daily c
+                WHERE c.snapshot_date >= CURRENT_DATE - %(days)s {co_filter}
+            ),
+            dates AS (
+                SELECT snapshot_date, LAG(snapshot_date) OVER (ORDER BY snapshot_date) AS prev
+                FROM (SELECT DISTINCT snapshot_date FROM d) x
+            ),
+            lvl AS (
+                SELECT snapshot_date, SUM(v) FILTER (WHERE observed) AS level,
+                       SUM(opened) FILTER (WHERE observed) AS opened,
+                       SUM(closed) FILTER (WHERE observed) AS closed,
+                       COUNT(*) FILTER (WHERE observed) AS observed_companies,
+                       COUNT(*) AS companies
+                FROM d GROUP BY 1
+            ),
+            -- The day each careers board first produced a posting, per company. On that day
+            -- a company's count jumps because WE started reading a new source (or repaired
+            -- a broken one), so its ratio for that day is left out of the chain.
+            nb AS (
+                SELECT company, (MIN(scraped_at))::date AS d
+                FROM jobs
+                WHERE target_id IS NOT NULL {jobs_filter}
+                GROUP BY company, target_id
+                HAVING MIN(scraped_at) >= CURRENT_DATE - (%(days)s + 1)
+            ),
+            ss AS (
+                SELECT dt.snapshot_date, SUM(p.v) AS before, SUM(cu.v) AS after
+                FROM dates dt
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.observed
+                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.observed
+                WHERE NOT EXISTS (SELECT 1 FROM nb WHERE nb.company = cu.company
+                                    AND nb.d > dt.prev AND nb.d <= dt.snapshot_date)
+                  AND NOT {_STEP_SQL}
+                GROUP BY 1
+            ),
+            st AS (
+                SELECT dt.snapshot_date, COUNT(*) AS steps
+                FROM dates dt
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.observed
+                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.observed
+                WHERE {_STEP_SQL}
+                GROUP BY 1
+            ),
+            br AS (
+                SELECT dt.snapshot_date, COUNT(DISTINCT nb.company) AS new_board_companies
+                FROM dates dt JOIN nb ON nb.d > dt.prev AND nb.d <= dt.snapshot_date
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.company = nb.company
+                GROUP BY 1
+            )
+            SELECT l.snapshot_date AS d, l.level, l.opened, l.closed, l.observed_companies,
+                   l.companies, ss.before, ss.after, COALESCE(br.new_board_companies, 0) AS breaks,
+                   COALESCE(st.steps, 0) AS steps
+            FROM lvl l LEFT JOIN ss USING (snapshot_date) LEFT JOIN br USING (snapshot_date)
+            LEFT JOIN st USING (snapshot_date)
+            ORDER BY 1;
+        """, params)
+        rows = _rows(cur)
+    idx = 100.0
+    out = []
+    for i, r in enumerate(rows):
+        if i > 0:
+            b, a = r.get("before"), r.get("after")
+            if b and a is not None and b > 0:
+                idx *= float(a) / float(b)
+        out.append({"d": r["d"], "index": round(idx, 2), "level": r["level"],
+                    "opened": r["opened"], "closed": r["closed"],
+                    "new_boards": int(r.get("breaks") or 0),
+                    "coverage_steps": int(r.get("steps") or 0),
+                    "coverage": (round(r["observed_companies"] / r["companies"], 3)
+                                 if r["companies"] else None)})
+    return {"dim": dim or "total", "key": key, "days": days, "series": out,
+            "method": ("Chained same-store index. Left out of the chain: a company's change on "
+                       "the day one of its careers boards first produced postings (new_boards), "
+                       "and any overnight change that doubles or halves a company's open roles "
+                       f"with at least {STEP_MIN} moving (coverage_steps). Both are our reading "
+                       "of a board changing, not the employer hiring.")}
+
+
+def compare(conn, keys: list[str], days: int = 30, dim: Optional[str] = None, key: str = "") -> dict:
+    """Same-store series for up to MAX_ENTITIES entities, plus each one's current mix."""
+    keys = [k for k in keys if k.strip()][:MAX_ENTITIES]
+    if not keys:
+        raise ValueError("Give at least one entity (a ticker as T:NVDA or a company name).")
+    ents, missing = [], []
+    for k in keys:
+        try:
+            e = resolve_entity(conn, k)
+        except LookupError as ex:
+            missing.append({"key": k, "error": str(ex)})
+            continue
+        e["series"] = series(conn, e["companies"], days, dim, key)["series"]
+        e["mix"] = mix(conn, e["companies"])
+        e["companies_n"] = len(e.pop("companies"))
+        ents.append(e)
+    return {"days": _days(days), "dim": dim or "total", "key": key, "entities": ents,
+            "missing": missing}
+
+
+def mix(conn, companies: list) -> dict:
+    """Latest snapshot's function / seniority / country / visa mix as counts and shares, so
+    employers of different size compare on emphasis, not scale."""
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT open_roles, by_function, by_seniority, by_country, by_visa
+            FROM company_daily
+            WHERE company = ANY(%s)
+              AND snapshot_date = (SELECT MAX(snapshot_date) FROM company_daily WHERE company = ANY(%s));
+        """, (companies, companies))
+        rows = cur.fetchall()
+    total = sum(r[0] or 0 for r in rows)
+    out: dict[str, Any] = {"open_roles": total}
+    for i, name in enumerate(("function", "seniority", "country", "visa"), start=1):
+        agg: dict[str, int] = {}
+        for r in rows:
+            for k, v in (r[i] or {}).items():
+                agg[k] = agg.get(k, 0) + int(v or 0)
+        out[name] = dict(sorted(agg.items(), key=lambda kv: -kv[1])[:15])
+        out[name + "_pct"] = {k: round(100.0 * v / total, 1) for k, v in out[name].items()} if total else {}
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# Movers: sudden surges and declines, by company, ticker or the whole market
+# --------------------------------------------------------------------------------------
+
+# Location strings that are not places ("2 Locations" from Workday, empty, "multiple").
+_JUNK_KEY_RE = re.compile(r"^(?:\d+\s+locations?|multiple(?: locations?)?|various|n/?a|unspecified|)$", re.I)
+
+
+def coverage_flags(conn, companies: list, since) -> dict:
+    """Why a company's change may be OUR coverage rather than THEIR hiring.
+
+    new_board  most of its live roles come from a board whose first posting we read on or
+               after `since` (a board we just added or repaired): a jump from 3 to 3,366 is
+               a new source, not a hiring spree.
+    failing    one of its boards failed its last run, so a drop may be a read failure.
+    """
+    companies = [c for c in dict.fromkeys(companies) if c][:400]
+    if not companies:
+        return {}
+    with conn.cursor() as cur:
+        cur.execute("""
+            WITH t AS (SELECT DISTINCT target_id FROM jobs
+                       WHERE is_active AND company = ANY(%(cos)s) AND target_id IS NOT NULL),
+                 f AS (SELECT j.target_id, MIN(j.scraped_at) AS first_seen
+                       FROM jobs j WHERE j.target_id IN (SELECT target_id FROM t) GROUP BY 1)
+            SELECT j.company,
+                   COUNT(*) FILTER (WHERE f.first_seen >= %(since)s) AS new_roles,
+                   COUNT(*) AS roles,
+                   BOOL_OR(COALESCE(h.consecutive_failures, 0) > 0) AS failing
+            FROM jobs j JOIN f USING (target_id)
+            LEFT JOIN target_health h ON h.target_id = j.target_id
+            WHERE j.is_active AND j.company = ANY(%(cos)s)
+            GROUP BY 1;
+        """, {"cos": companies, "since": since})
+        out = {}
+        for co, new_roles, roles, failing in cur.fetchall():
+            if roles and new_roles / roles > 0.5:
+                out[co] = "new_board"
+            elif failing:
+                out[co] = "failing"
+        cur.execute(f"""
+            SELECT DISTINCT cu.company
+            FROM company_daily cu JOIN company_daily p
+              ON p.company = cu.company AND p.snapshot_date = cu.snapshot_date - 1
+            WHERE cu.company = ANY(%(cos)s) AND cu.snapshot_date > %(since)s
+              AND cu.observed AND p.observed
+              AND ((cu.open_roles >= 2 * p.open_roles AND cu.open_roles - p.open_roles >= {STEP_MIN})
+                OR (cu.open_roles * 2 <= p.open_roles AND p.open_roles - cu.open_roles >= {STEP_MIN}));
+        """, {"cos": companies, "since": since})
+        for (co,) in cur.fetchall():
+            if out.get(co) != "new_board":
+                out[co] = "coverage_step"
+    return out
+
+
+def _new_board_companies(conn, d0, d1) -> list:
+    """Companies whose total moved enough to matter AND whose move is a new source. Their
+    rows are left out of market-wide sums so one added board cannot fake a country surge."""
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT a.company FROM company_daily a JOIN company_daily b USING (company)
+            WHERE a.snapshot_date = %s AND b.snapshot_date = %s AND a.observed AND b.observed
+              AND a.open_roles - b.open_roles >= 30 AND a.open_roles >= 2 * b.open_roles
+            ORDER BY a.open_roles - b.open_roles DESC LIMIT 400;
+        """, (d1, d0))
+        cands = [r[0] for r in cur.fetchall()]
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT a.company FROM company_daily a JOIN company_daily b USING (company)
+            WHERE a.snapshot_date = %s AND b.snapshot_date = %s AND a.observed AND b.observed
+              AND b.open_roles - a.open_roles >= 30 AND a.open_roles * 2 <= b.open_roles
+            ORDER BY b.open_roles - a.open_roles DESC LIMIT 400;
+        """, (d1, d0))
+        cands += [r[0] for r in cur.fetchall()]
+    flags = coverage_flags(conn, cands, d0)
+    return [c for c, why in flags.items() if why in ("new_board", "coverage_step")]
+
+
+def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min_base: int = 10,
+           limit: int = 25, companies: Optional[list] = None, key: str = "",
+           include_coverage: bool = False) -> dict:
+    """Largest same-store changes between the latest snapshot and the one `days` before.
+
+    kind   total | function | seniority | country | city | skill | visa
+    group  company | ticker | market (market sums every company per key: "which countries
+           surged", independent of who drove it)
+    Ranked by a Poisson-style score (delta / sqrt(base + 1)) so a move from 2 to 6 does not
+    outrank one from 400 to 520; the percentage is returned alongside.
+    """
+    days = max(1, min(int(days or 7), MAX_DAYS))
+    min_base = max(1, min(int(min_base or 10), 100000))
+    limit = max(1, min(int(limit or 25), 200))
+    col = _dim(kind)
+    if group not in ("company", "ticker", "market"):
+        raise ValueError("group must be company, ticker or market")
+    if group == "market" and not col:
+        raise ValueError("market movers need a dimension (country, city, function, ...)")
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date <= %s::date - %s;",
+                    (d1, days))
+        d0 = cur.fetchone()[0] if d1 else None
+        if not d1 or not d0:
+            return {"as_of": d1.isoformat() if d1 else None, "since": None, "surges": [],
+                    "declines": [], "note": "Not enough snapshot history yet for this window."}
+        co_filter = "AND company = ANY(%(cos)s)" if companies else ""
+        excl = [] if include_coverage else _new_board_companies(conn, d0, d1)
+        if excl:
+            co_filter += " AND company <> ALL(%(excl)s)"
+        p = {"d1": d1, "d0": d0, "cos": companies or [], "key": key, "excl": excl}
+        gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g", "market": "'market' AS g"}[group]
+        gjoin = ("JOIN company_entities e ON e.raw_company = m.company AND e.ticker IS NOT NULL"
+                 if group == "ticker" else "")
+        if not col:
+            sql = f"""
+                WITH a AS (SELECT company, open_roles n FROM company_daily
+                           WHERE snapshot_date = %(d1)s AND observed {co_filter}),
+                     b AS (SELECT company, open_roles n FROM company_daily
+                           WHERE snapshot_date = %(d0)s AND observed {co_filter}),
+                     m AS (SELECT a.company, b.n AS before, a.n AS after FROM a JOIN b USING (company))
+                SELECT {gsel}, 'total' AS k, SUM(m.before) AS before, SUM(m.after) AS after
+                FROM m {gjoin} GROUP BY 1, 2;
+            """
+        else:
+            kf = "WHERE k = %(key)s" if key else ""
+            sql = f"""
+                WITH a AS (SELECT company, {col} j FROM company_daily
+                           WHERE snapshot_date = %(d1)s AND observed {co_filter}),
+                     b AS (SELECT company, {col} j FROM company_daily
+                           WHERE snapshot_date = %(d0)s AND observed {co_filter}),
+                     bo AS (SELECT a.company, a.j AS ja, b.j AS jb FROM a JOIN b USING (company)),
+                     ka AS (SELECT company, k, v::int AS n FROM bo, jsonb_each_text(COALESCE(ja, '{{}}'::jsonb)) e(k, v)),
+                     kb AS (SELECT company, k, v::int AS n FROM bo, jsonb_each_text(COALESCE(jb, '{{}}'::jsonb)) e(k, v)),
+                     m0 AS (SELECT COALESCE(ka.company, kb.company) AS company, COALESCE(ka.k, kb.k) AS k,
+                                   COALESCE(kb.n, 0) AS before, COALESCE(ka.n, 0) AS after
+                            FROM ka FULL JOIN kb ON ka.company = kb.company AND ka.k = kb.k),
+                     m AS (SELECT * FROM m0 {kf})
+                SELECT {gsel}, m.k, SUM(m.before) AS before, SUM(m.after) AS after
+                FROM m {gjoin} GROUP BY 1, 2;
+            """
+        cur.execute(sql, p)
+        rows = cur.fetchall()
+    scored = []
+    for g, k, before, after in rows:
+        before, after = int(before or 0), int(after or 0)
+        if max(before, after) < min_base or before == after or g is None:
+            continue
+        if kind in ("city", "country") and _JUNK_KEY_RE.match((k or "").strip()):
+            continue
+        delta = after - before
+        scored.append({"group": g, "key": k, "before": before, "after": after, "delta": delta,
+                       "pct": _pct(before, after) if before else None,
+                       "new": before == 0, "gone": after == 0,
+                       "score": round(delta / math.sqrt(before + 1), 2)})
+    # A key going from nothing to something (or the reverse) is listed on its own: ranked
+    # with the rest, a reclassified country with 40 roles outranks a real 10% move in the US.
+    appeared = sorted([r for r in scored if r["new"]], key=lambda r: -r["after"])[:limit]
+    disappeared = sorted([r for r in scored if r["gone"]], key=lambda r: -r["before"])[:limit]
+    ranked = [r for r in scored if not r["new"] and not r["gone"]]
+    surges = sorted([r for r in ranked if r["delta"] > 0], key=lambda r: -r["score"])[:limit * 2]
+    declines = sorted([r for r in ranked if r["delta"] < 0], key=lambda r: r["score"])[:limit * 2]
+    if group in ("company", "ticker") and (surges or declines):
+        groups = {r["group"] for r in surges + declines}
+        if group == "ticker":
+            with conn.cursor() as cur:
+                cur.execute("SELECT upper(ticker), raw_company FROM company_entities "
+                            "WHERE upper(ticker) = ANY(%s);", ([str(g).upper() for g in groups],))
+                by_t: dict = {}
+                for tk, co in cur.fetchall():
+                    by_t.setdefault(tk, []).append(co)
+            flags = coverage_flags(conn, [c for cs in by_t.values() for c in cs], d0)
+            gflag = {tk: next((flags[c] for c in cs if c in flags), None) for tk, cs in by_t.items()}
+        else:
+            gflag = coverage_flags(conn, list(groups), d0)
+        for r in surges + declines:
+            r["flag"] = gflag.get(str(r["group"]).upper() if group == "ticker" else r["group"])
+        if not include_coverage:
+            surges = [r for r in surges if r.get("flag") not in ("new_board", "coverage_step")]
+            declines = [r for r in declines if r.get("flag") not in ("new_board", "coverage_step")]
+    return {"as_of": d1.isoformat(), "since": d0.isoformat(), "kind": kind, "group": group,
+            "min_base": min_base, "surges": surges[:limit], "declines": declines[:limit],
+            "appeared": appeared, "disappeared": disappeared,
+            "excluded_new_boards": len(excl),
+            "note": ("Same-store: only employers observed on both dates. Moves that come from "
+                     "a board we added or repaired inside the window are left out (flag "
+                     "new_board); 'failing' marks an employer whose board failed its last "
+                     "read. Ranked by delta / sqrt(before + 1).")}
+
+
+def geography(conn, companies: Optional[list] = None, days: int = 30, level: str = "country") -> dict:
+    """Where an entity (or the market) hires now, what changed, and which locations are new."""
+    kind = "city" if level == "city" else "country"
+    m = movers(conn, kind=kind, days=days, group="market", min_base=1, limit=200,
+               companies=companies)
+    rows = m.get("surges", []) + m.get("declines", []) + m.get("appeared", []) + m.get("disappeared", [])
+    return {"as_of": m.get("as_of"), "since": m.get("since"), "level": kind,
+            "rows": sorted(rows, key=lambda r: -r["after"])[:150],
+            "new_locations": [r for r in rows if r["new"]][:40],
+            "exited_locations": [r for r in rows if r["gone"]][:40]}
+
+
+# --------------------------------------------------------------------------------------
+# Visa and labour signals
+# --------------------------------------------------------------------------------------
+
+_VISA_GROUPS = {
+    "country": "COALESCE(NULLIF(j.location_scope, ''), 'unspecified')",
+    "company": "j.company",
+    "ticker": "e.ticker",
+    "function": "split_part(COALESCE(NULLIF(j.category_path, ''), 'unclassified'), '/', 1)",
+}
+
+
+def visa(conn, group: str = "country", country: str = "", min_roles: int = 50, limit: int = 60,
+         companies: Optional[list] = None) -> dict:
+    """Where sponsorship is STATED, refused, or only inferred, from live postings.
+
+    Stated yes / stated no come from the posting text; `likely` is the inference in
+    inference.py and is reported separately, never added to the stated count.
+    """
+    g = _VISA_GROUPS.get(group)
+    if not g:
+        raise ValueError("group must be one of: " + ", ".join(_VISA_GROUPS))
+    min_roles = max(1, min(int(min_roles or 50), 100000))
+    limit = max(1, min(int(limit or 60), 500))
+    join = ("JOIN company_entities e ON e.raw_company = j.company AND e.ticker IS NOT NULL"
+            if group == "ticker" else "")
+    where = ["j.is_active"]
+    args: list[Any] = []
+    if country:
+        where.append("j.location_scope = %s")
+        args.append(country)
+    if companies:
+        where.append("j.company = ANY(%s)")
+        args.append(companies)
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT {g} AS g, COUNT(*) AS roles,
+                   COUNT(*) FILTER (WHERE j.visa_supported IS TRUE)  AS stated_yes,
+                   COUNT(*) FILTER (WHERE j.visa_supported IS FALSE) AS stated_no,
+                   COUNT(*) FILTER (WHERE j.visa_supported IS NULL AND j.visa_likelihood >= 0.5) AS likely
+            FROM jobs j {join}
+            WHERE {' AND '.join(where)}
+            GROUP BY 1 HAVING COUNT(*) >= %s
+            ORDER BY COUNT(*) FILTER (WHERE j.visa_supported IS TRUE) DESC, COUNT(*) DESC
+            LIMIT %s;
+        """, args + [min_roles, limit])
+        rows = _rows(cur)
+    for r in rows:
+        n = r["roles"] or 1
+        r["stated_yes_pct"] = round(100.0 * r["stated_yes"] / n, 2)
+        r["stated_no_pct"] = round(100.0 * r["stated_no"] / n, 2)
+        r["likely_pct"] = round(100.0 * r["likely"] / n, 2)
+    return {"group": group, "country": country, "rows": rows,
+            "note": ("Stated = the posting says so. Likely = inferred from employer history "
+                     "and role, never counted as stated. The daily panel records stated "
+                     "sponsorship from 2026-10-15, so trends build from then.")}
+
+
+def visa_series(conn, companies: Optional[list] = None, country: str = "", days: int = 60) -> dict:
+    """Stated-sponsorship share over time from the daily panel (accrues from 2026-10-15)."""
+    days = _days(days, 60)
+    co_filter = "AND company = ANY(%(cos)s)" if companies else ""
+    with conn.cursor() as cur:
+        if country:
+            cur.execute(f"""
+                SELECT snapshot_date AS d,
+                       SUM(COALESCE((by_country_visa ->> %(c)s)::int, 0)) AS stated_yes,
+                       SUM(COALESCE((by_country ->> %(c)s)::int, 0)) AS roles
+                FROM company_daily
+                WHERE snapshot_date >= CURRENT_DATE - %(days)s AND observed
+                  AND by_country_visa IS NOT NULL {co_filter}
+                GROUP BY 1 ORDER BY 1;
+            """, {"c": country, "days": days, "cos": companies or []})
+        else:
+            cur.execute(f"""
+                SELECT snapshot_date AS d,
+                       SUM(COALESCE((by_visa ->> 'stated_yes')::int, 0)) AS stated_yes,
+                       SUM(COALESCE((by_visa ->> 'stated_no')::int, 0)) AS stated_no,
+                       SUM(open_roles) AS roles
+                FROM company_daily
+                WHERE snapshot_date >= CURRENT_DATE - %(days)s AND observed
+                  AND by_visa IS NOT NULL {co_filter}
+                GROUP BY 1 ORDER BY 1;
+            """, {"days": days, "cos": companies or []})
+        rows = _rows(cur)
+    for r in rows:
+        r["stated_yes_pct"] = round(100.0 * (r["stated_yes"] or 0) / r["roles"], 2) if r["roles"] else None
+    return {"country": country, "series": rows}
+
+
+# --------------------------------------------------------------------------------------
+# Role explorer: every tag on every role, filterable and sortable
+# --------------------------------------------------------------------------------------
+
+_SORTS = {
+    "newest": "j.scraped_at DESC, j.id DESC",
+    "oldest": "j.scraped_at ASC, j.id ASC",
+    "posted": "j.posted_at DESC NULLS LAST, j.id DESC",
+    "company": "j.company ASC, j.id DESC",
+    "title": "j.title ASC, j.id DESC",
+    "visa": "j.visa_supported DESC NULLS LAST, j.visa_likelihood DESC NULLS LAST, j.id DESC",
+    "experience": "j.yoe_min DESC NULLS LAST, j.id DESC",
+}
+ROLE_FIELDS = ["id", "company", "title", "url", "location", "location_scope", "posted_at",
+               "scraped_at", "category_path", "role_type", "seniority_label", "employment_type",
+               "work_arrangement", "education_req", "yoe_min", "visa_supported",
+               "visa_likelihood", "clearance_req", "org_type", "tech_stack"]
+
+
+def _expand_entity_params(conn, params: dict) -> dict:
+    """`entity=T:NVDA` (repeatable) becomes the company filter build_where already speaks."""
+    params = {k: (v if isinstance(v, list) else [v]) for k, v in params.items()}
+    ents = [e for v in params.pop("entity", []) for e in str(v).split(",") if e.strip()]
+    if ents:
+        cos: list[str] = list(params.get("company", []))
+        for e in ents[:20]:
+            cos += resolve_entity(conn, e)["companies"]
+        params["company"] = cos
+    return params
+
+
+def roles(conn, params: dict) -> dict:
+    p = _expand_entity_params(conn, params)
+    where, args = public_api.build_where(p)
+    sort = (p.get("sort") or ["newest"])[0]
+    order = _SORTS.get(sort, _SORTS["newest"])
+    try:
+        limit = max(1, min(int((p.get("limit") or ["50"])[0]), 100))
+        offset = max(0, min(int((p.get("offset") or ["0"])[0]), 10000))
+    except ValueError:
+        raise ValueError("limit and offset must be numbers")
+    cols = ", ".join("j." + c for c in ROLE_FIELDS)
+    with conn.cursor() as cur:
+        cur.execute(f"SELECT {cols} FROM jobs j WHERE {where} ORDER BY {order} LIMIT %s OFFSET %s;",
+                    args + [limit + 1, offset])
+        rows = _rows(cur)
+    has_more = len(rows) > limit
+    return {"rows": rows[:limit], "offset": offset, "limit": limit, "has_more": has_more,
+            "sort": sort if sort in _SORTS else "newest", "sorts": sorted(_SORTS)}
+
+
+def role_facets(conn, params: dict) -> dict:
+    """Counts behind the explorer's filters, for the current filter, in one scan."""
+    p = _expand_entity_params(conn, params)
+    where, args = public_api.build_where(p)
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT COUNT(*) FROM jobs j WHERE {where};
+        """, args)
+        total = cur.fetchone()[0]
+        cur.execute(f"""
+            SELECT GROUPING(j.company) AS gc, GROUPING(j.location_scope) AS gl,
+                   GROUPING(split_part(j.category_path, '/', 1)) AS gf, GROUPING(j.role_type) AS gr,
+                   GROUPING(j.work_arrangement) AS gw, GROUPING(j.employment_type) AS ge,
+                   j.company, j.location_scope, split_part(j.category_path, '/', 1) AS fn,
+                   j.role_type, j.work_arrangement, j.employment_type, COUNT(*) AS n
+            FROM jobs j WHERE {where}
+            GROUP BY GROUPING SETS ((j.company), (j.location_scope),
+                                    (split_part(j.category_path, '/', 1)), (j.role_type),
+                                    (j.work_arrangement), (j.employment_type));
+        """, args)
+        facet: dict[str, list] = {k: [] for k in
+                                  ("company", "location_scope", "function", "role_type",
+                                   "work_mode", "employment_type")}
+        for (gc, gl, gf, gr, gw, ge, co, ls, fn, rt, wa, et, n) in cur.fetchall():
+            if not gc:
+                facet["company"].append((co, n))
+            elif not gl:
+                facet["location_scope"].append((ls, n))
+            elif not gf:
+                facet["function"].append((fn, n))
+            elif not gr:
+                facet["role_type"].append((rt, n))
+            elif not gw:
+                facet["work_mode"].append((wa, n))
+            elif not ge:
+                facet["employment_type"].append((et, n))
+    return {"total": total,
+            "facets": {k: [{"value": v or "unspecified", "n": n}
+                           for v, n in sorted(lst, key=lambda x: -x[1])[:15]]
+                       for k, lst in facet.items()}}
+
+
+# --------------------------------------------------------------------------------------
+# News: Google News RSS, cached in Postgres so a page view never fetches
+# --------------------------------------------------------------------------------------
+
+NEWS_TTL_HOURS = 3
+NEWS_TOPICS = {
+    "all": "",
+    "workforce": " (hiring OR layoffs OR jobs OR headcount OR \"hiring freeze\" OR restructuring)",
+    "expansion": " (expansion OR \"new office\" OR \"opens\" OR acquisition OR investment)",
+}
+NEWS_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS intel_news_cache (
+    cache_key  TEXT PRIMARY KEY,
+    fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    items      JSONB NOT NULL
+);
+"""
+
+
+def _clean_query(q: str) -> str:
+    q = re.sub(r"[^\w\s&.\-']", " ", q or "", flags=re.U)
+    return re.sub(r"\s+", " ", q).strip()[:80]
+
+
+def _fetch_google_news(query: str, timeout: float = 6.0) -> list[dict]:
+    url = ("https://news.google.com/rss/search?" +
+           urllib.parse.urlencode({"q": query + " when:30d", "hl": "en-US", "gl": "US",
+                                   "ceid": "US:en"}))
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (EmployedIntel)"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:      # fixed host, no user URL
+        body = resp.read(1_500_000)
+    # An RSS feed never needs a DTD. Refusing any DOCTYPE/ENTITY declaration before parsing
+    # rules out entity-expansion ("billion laughs") payloads; expat does not fetch external
+    # entities, so nothing else in the document can reach out.
+    head = body[:4096].lower()
+    if b"<!doctype" in head or b"<!entity" in body.lower():
+        raise ValueError("news feed contained a DTD; refused")
+    root = ET.fromstring(body)
+    items = []
+    for it in root.iter("item"):
+        src = it.find("source")
+        link = (it.findtext("link") or "").strip()
+        if not link.startswith("https://"):
+            continue
+        items.append({"title": (it.findtext("title") or "").strip()[:300],
+                      "url": link,
+                      "source": (src.text or "").strip()[:80] if src is not None else "",
+                      "published": (it.findtext("pubDate") or "").strip()})
+        if len(items) >= 30:
+            break
+    return items
+
+
+def news(conn, name: str, topic: str = "workforce", fetch=_fetch_google_news) -> dict:
+    q = _clean_query(name)
+    if not q:
+        raise ValueError("A company or ticker name is required for news.")
+    topic = topic if topic in NEWS_TOPICS else "workforce"
+    key = f"{topic}:{q.lower()}"
+    with conn.cursor() as cur:
+        cur.execute(NEWS_SCHEMA_SQL)
+        cur.execute("SELECT fetched_at, items FROM intel_news_cache WHERE cache_key = %s "
+                    "AND fetched_at > NOW() - make_interval(hours => %s);", (key, NEWS_TTL_HOURS))
+        row = cur.fetchone()
+    conn.commit()
+    if row:
+        return {"query": q, "topic": topic, "fetched_at": row[0].isoformat(), "items": row[1],
+                "cached": True}
+    try:
+        items = fetch(f'"{q}"' + NEWS_TOPICS[topic])
+    except Exception as e:
+        return {"query": q, "topic": topic, "items": [], "error": f"News source unavailable: {e}"}
+    with conn.cursor() as cur:
+        cur.execute("""
+            INSERT INTO intel_news_cache (cache_key, fetched_at, items) VALUES (%s, NOW(), %s)
+            ON CONFLICT (cache_key) DO UPDATE SET fetched_at = NOW(), items = EXCLUDED.items;
+        """, (key, json.dumps(items)))
+    conn.commit()
+    return {"query": q, "topic": topic, "fetched_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+            "items": items, "cached": False}
+
+
+# --------------------------------------------------------------------------------------
+# Per-user workspace settings
+# --------------------------------------------------------------------------------------
+
+SETTINGS_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS intel_user_settings (
+    clerk_id   TEXT PRIMARY KEY,
+    settings   JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+"""
+TABS = ("overview", "watchlist", "compare", "movers", "geography", "visa", "roles", "news",
+        "settings")
+DEFAULT_SETTINGS = {
+    "default_tab": "overview",
+    "window_days": 30,
+    "movers_days": 7,
+    "normalize": "index",          # index | level | share
+    "min_base": 10,
+    "surge_threshold_pct": 25,
+    "density": "comfortable",      # comfortable | compact
+    "news_topic": "workforce",
+    "home_dimension": "total",
+    "watchlists": [{"id": "default", "name": "My watchlist", "entities": []}],
+    "saved_views": [],
+    "hidden_cards": [],
+}
+
+
+def _s(v, n=80) -> str:
+    return re.sub(r"[\x00-\x1f]", "", str(v or ""))[:n]
+
+
+def clean_settings(doc: Any) -> dict:
+    """Validate a settings document field by field; unknown keys are dropped."""
+    if not isinstance(doc, dict):
+        raise ValueError("settings must be an object")
+    out = json.loads(json.dumps(DEFAULT_SETTINGS))
+    if doc.get("default_tab") in TABS:
+        out["default_tab"] = doc["default_tab"]
+    for k, lo, hi in (("window_days", 7, MAX_DAYS), ("movers_days", 1, 60),
+                      ("min_base", 1, 10000), ("surge_threshold_pct", 1, 1000)):
+        if k in doc:
+            try:
+                out[k] = max(lo, min(int(doc[k]), hi))
+            except (TypeError, ValueError):
+                raise ValueError(f"{k} must be a number")
+    for k, allowed in (("normalize", ("index", "level", "share")),
+                       ("density", ("comfortable", "compact")),
+                       ("news_topic", tuple(NEWS_TOPICS)),
+                       ("home_dimension", ("total",) + tuple(DIM_COLUMNS))):
+        if doc.get(k) in allowed:
+            out[k] = doc[k]
+    if isinstance(doc.get("watchlists"), list):
+        wls = []
+        for w in doc["watchlists"][:20]:
+            if not isinstance(w, dict) or not _s(w.get("name")):
+                continue
+            ents = [_s(e, 120) for e in (w.get("entities") or [])[:50] if _s(e, 120)]
+            wls.append({"id": _s(w.get("id") or w.get("name"), 40), "name": _s(w.get("name"), 60),
+                        "entities": list(dict.fromkeys(ents))})
+        out["watchlists"] = wls or out["watchlists"]
+    if isinstance(doc.get("saved_views"), list):
+        views = []
+        for v in doc["saved_views"][:50]:
+            if not isinstance(v, dict) or v.get("tab") not in TABS or not _s(v.get("name")):
+                continue
+            params = v.get("params") if isinstance(v.get("params"), dict) else {}
+            params = {_s(k, 40): _s(x, 400) for k, x in list(params.items())[:30]}
+            views.append({"id": _s(v.get("id") or v.get("name"), 40), "name": _s(v.get("name"), 60),
+                          "tab": v["tab"], "params": params})
+        out["saved_views"] = views
+    if isinstance(doc.get("hidden_cards"), list):
+        out["hidden_cards"] = [_s(c, 40) for c in doc["hidden_cards"][:40]]
+    return out
+
+
+def get_settings(conn, clerk_id: str) -> dict:
+    with conn.cursor() as cur:
+        cur.execute(SETTINGS_SCHEMA_SQL)
+        cur.execute("SELECT settings FROM intel_user_settings WHERE clerk_id = %s;", (clerk_id,))
+        row = cur.fetchone()
+    conn.commit()
+    try:
+        return clean_settings(row[0] if row else {})
+    except ValueError:
+        return json.loads(json.dumps(DEFAULT_SETTINGS))
+
+
+def save_settings(conn, clerk_id: str, doc: Any) -> dict:
+    clean = clean_settings(doc)
+    with conn.cursor() as cur:
+        cur.execute(SETTINGS_SCHEMA_SQL)
+        cur.execute("""
+            INSERT INTO intel_user_settings (clerk_id, settings, updated_at) VALUES (%s, %s, NOW())
+            ON CONFLICT (clerk_id) DO UPDATE SET settings = EXCLUDED.settings, updated_at = NOW();
+        """, (clerk_id, json.dumps(clean)))
+    conn.commit()
+    return clean

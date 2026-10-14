@@ -63,7 +63,7 @@ $Files = @(
     "verify_targets.py",
     "merge_accounts.py",
     "market_panel.py",
-    "signals.py",
+    "signals.py", "intel.py",
     "device_manager.py",
     "entities.py",
     "organizations.py",

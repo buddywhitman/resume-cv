@@ -99,8 +99,10 @@ class TestRoleIsEnforcedServerSide(unittest.TestCase):
         anyone could read the intelligence product by editing a variable."""
         i = DASH.index('path.startswith("/api/intel/")')
         block = DASH[i:i + 1600]
-        self.assertIn("self.platform_role(cur, clerk_id)", block)
+        self.assertIn("self.intel_role(conn, clerk_id)", block)
         self.assertIn("403", block)
+        gate = DASH.split("def intel_role(self, conn, clerk_id")[1].split("\n    def ")[0]
+        self.assertIn("self.platform_role(cur, clerk_id)", gate)
 
     def test_intel_endpoints_resolve_identity_before_trusting_it(self):
         i = DASH.index('path.startswith("/api/intel/")')

@@ -1477,6 +1477,95 @@ body.detail-open{overflow:hidden}
 .intel-flow .fval{fill:var(--text);font-size:11px;font-weight:700;font-family:inherit}
 .intel-wait,.intel-note{font-size:13px;color:var(--muted)}
 .intel-note button{margin-left:8px;padding:3px 10px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--text);cursor:pointer}
+/* Hiring-intel suite. Series colours are the dataviz reference palette, validated against
+   this page's card surface in both themes (light #FFFFFF, dark #211D19): every hard gate
+   passes; light slots 3-5 sit under 3:1, so every chart ships direct labels and a table. */
+#view-org{--ia-s1:#2a78d6;--ia-s2:#eb6834;--ia-s3:#1baf7a;--ia-s4:#eda100;--ia-s5:#e87ba4;--ia-s6:#008300;--ia-s7:#6250d6;--ia-s8:#e34948;
+  --ia-up:#2a78d6;--ia-dn:#e34948;--ia-seq:#2a78d6;--ia-grid:#e1e0d9;--ia-axis:#898781}
+:root[data-theme="dark"] #view-org{--ia-s1:#3987e5;--ia-s2:#d95926;--ia-s3:#199e70;--ia-s4:#c98500;--ia-s5:#d55181;--ia-s6:#008300;--ia-s7:#9085e9;--ia-s8:#e66767;
+  --ia-up:#3987e5;--ia-dn:#e66767;--ia-seq:#3987e5;--ia-grid:#2c2c2a;--ia-axis:#898781}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #view-org{--ia-s1:#3987e5;--ia-s2:#d95926;--ia-s3:#199e70;--ia-s4:#c98500;--ia-s5:#d55181;--ia-s6:#008300;--ia-s7:#9085e9;--ia-s8:#e66767;
+  --ia-up:#3987e5;--ia-dn:#e66767;--ia-seq:#3987e5;--ia-grid:#2c2c2a;--ia-axis:#898781}}
+.ia-nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;max-width:100%}
+.ia-nav .tab{white-space:nowrap}
+.ia-nav .tab[aria-current="true"]{background:var(--lime-soft,#eaffb0)}
+#view-org .nav{gap:8px;min-width:0}
+#intelScreen > section[hidden]{display:none}
+.ia-head h3{font-size:24px;letter-spacing:-.5px;margin:0 0 4px}
+.ia-head .sub{margin:0 0 14px;max-width:820px}
+.ia-card{padding:20px;margin-bottom:20px;min-width:0}
+.ia-cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ia-inline{display:flex;gap:6px;flex-wrap:wrap}
+.ia-inline select,.ia-inline input,.ia-f select,.ia-f input,.ia-ent input,.ia-wlname{padding:7px 9px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;min-width:0;max-width:100%}
+.ia-controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:0 0 14px}
+.ia-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.ia-f > span:first-child{font-weight:600}
+.ia-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.ia-chk{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+.ia-btn{padding:7px 12px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ia-btn.primary{background:var(--ink);color:var(--bg)}
+.ia-btn:disabled{opacity:.45;cursor:default}
+.ia-views{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:-4px 0 14px;padding:10px 12px;border:1px dashed var(--line-soft,rgba(20,17,15,.3));border-radius:10px}
+.ia-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.ia-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--ink);border-radius:999px;font-size:13px;background:var(--surface)}
+.ia-chip i,.ia-legend i,.ia-tip i,.ia-sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.ia-chip button{border:0;background:transparent;color:var(--text);cursor:pointer;font:inherit;padding:0 4px}
+.ia-chip .ia-wl{font-size:11px;color:var(--muted)}
+.ia-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:4px 0 6px}
+.ia-legend span{display:inline-flex;align-items:center;gap:6px}
+.ia-chartbar{display:flex;justify-content:flex-end}
+.ia-plot{position:relative}
+.ia-svg{width:100%;height:auto;display:block}
+.ia-grid{stroke:var(--ia-grid);stroke-width:1}
+.ia-base{stroke:var(--ia-axis);stroke-width:1}
+.ia-annot{stroke:var(--ia-axis);stroke-width:1;stroke-dasharray:4 4}
+.ia-ax{fill:var(--ia-axis);font-size:11px;font-variant-numeric:tabular-nums}
+.ia-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ia-dot{stroke:var(--surface);stroke-width:2}
+.ia-lbl{fill:var(--text);font-size:11px;font-weight:600}
+.ia-cross{stroke:var(--ia-axis);stroke-width:1}
+.ia-hit{fill:transparent;cursor:crosshair}
+.ia-tip{display:none;position:absolute;top:8px;min-width:150px;max-width:260px;padding:8px 10px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;pointer-events:none;box-shadow:var(--sh)}
+.ia-tip div{display:flex;align-items:center;gap:6px}
+.ia-tip b{margin-left:auto;font-variant-numeric:tabular-nums}
+.ia-tipd{font-weight:700;margin-bottom:4px}
+.ia-tipnote{color:var(--muted);font-size:11px;margin-top:4px}
+.ia-spark{width:80px;height:22px;display:block}
+.ia-spark path{fill:none;stroke:var(--ia-s1);stroke-width:1.6}
+.ia-tablewrap{overflow-x:auto;max-width:100%}
+.ia-table{width:100%;border-collapse:collapse;font-size:13px}
+.ia-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-soft,rgba(20,17,15,.3));cursor:pointer;white-space:nowrap;user-select:none}
+.ia-table td{padding:7px 8px;border-bottom:1px solid var(--surface-2);vertical-align:middle}
+.ia-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ia-table a{color:inherit;font-weight:600}
+.ia-table tr.ia-click{cursor:pointer}
+.ia-table tr.ia-click:hover td{background:var(--surface-2)}
+.ia-heat td{min-width:72px}
+.ia-csv{margin-top:10px}
+.ia-div{position:relative;display:inline-block;width:70px;height:8px;vertical-align:middle;background:var(--surface-2);border-radius:4px;margin-right:6px}
+.ia-div i{position:absolute;top:0;height:8px;border-radius:4px}
+.ia-div i.up{background:var(--ia-up)}
+.ia-div i.dn{background:var(--ia-dn)}
+.ia-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--ink);margin-left:4px}
+.ia-tag.warn{border-style:dashed}
+.ia-sub{font-size:11px;color:var(--muted);margin-left:4px}
+.ia-small{font-size:12px;margin:8px 0 0}
+.ia-facets{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:13px}
+.ia-fchip{border:1px solid var(--ink);background:var(--surface);color:var(--text);border-radius:999px;padding:3px 9px;margin:2px;font:inherit;font-size:12px;cursor:pointer}
+.ia-fchip span{color:var(--muted)}
+.ia-pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px}
+.ia-news{list-style:none;margin:8px 0 0;padding:0}
+.ia-news li{padding:9px 0;border-bottom:1px solid var(--surface-2);display:flex;flex-direction:column;gap:2px}
+.ia-news a{color:inherit;font-weight:600}
+.ia-news span{font-size:12px;color:var(--muted)}
+.ia-ent{display:inline-flex}
+.ia-compact .ia-card{padding:12px;margin-bottom:12px}
+.ia-navsel{display:none;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 14px}
+.ia-navsel select{padding:9px 10px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}
+@media (max-width:900px){.ia-navsel{display:flex}#iaNav{display:none !important}}
+.ia-compact .ia-table td{padding:4px 6px}
+@media (max-width:700px){#intelScreen{padding:16px !important}.ia-head h3{font-size:20px}.ia-div{width:44px}}
+@media (forced-colors: active){.ia-line{stroke:CanvasText}.ia-div i{background:CanvasText}}
 
 /* Landing header's enterprise link. Deliberately a plain nav link (.n), not a .btn -
    styled as a button it sat directly beside "Sign in" and read as a second auth action,
@@ -2122,8 +2211,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <header class="site-header">
     <div class="nav">
       <a href="#" class="logo" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
-      <nav class="tabs">
-        <button class="tab" aria-current="true">Hiring intel</button>
+      <nav class="tabs ia-nav" id="iaNav" aria-label="Hiring intelligence sections">
+        <button class="tab" aria-current="true" data-itab="overview">Overview</button>
       </nav>
       <div style="flex:1"></div>
       <div id="clerk-org-switcher-b2b" style="margin-left:8px;"></div>
@@ -2131,6 +2220,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </header>
   <div class="screen on" id="intelScreen" style="padding:32px; max-width:1280px; margin:0 auto; height:100vh; overflow-y:auto;">
+    <label class="ia-navsel"><span>Section</span><select id="iaNavSel" aria-label="Hiring intelligence section"></select></label>
+    <section data-itab="overview">
     <div style="display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
       <div style="flex:1; min-width:260px;">
         <h2 style="font-size:30px; letter-spacing:-1px; margin-bottom:6px;">Hiring intel</h2>
@@ -2152,7 +2243,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="pf"><div><span class="k">Employers covered</span><div class="v" id="intelCos">–</div></div></div>
     </div>
 
-    <div class="card" style="padding:20px; margin-bottom:24px;">
+    <div class="card ia-card" data-iacard="ov-index">
+      <div class="ia-cardhead"><div class="sec-h">Same-store hiring index</div>
+        <div class="ia-inline"><select id="iaOvDim" aria-label="Measure"><option value="total">All roles</option><option value="function">Function</option><option value="country">Country</option><option value="city">City</option><option value="seniority">Seniority</option><option value="skill">Skill</option></select>
+        <input id="iaOvKey" placeholder="e.g. engineering" aria-label="Value" disabled></div></div>
+      <div id="iaOvIndex"></div>
+      <p class="sub ia-small" id="iaOvIndexNote"></p>
+      <p class="sub ia-small">Each day's change is measured only over employers we read on both days, then chained (start of window = 100), so adding new employers to the index never shows up as hiring. Dashed lines mark days the index's own tagging changed.</p>
+    </div>
+    <div class="card ia-card" data-iacard="ov-movers">
+      <div class="sec-h">Countries that moved most this week</div>
+      <div id="iaOvMovers"></div>
+    </div>
+    <div class="card" style="padding:20px; margin-bottom:24px;" data-iacard="ov-flow">
       <div class="sec-h" style="margin-bottom:4px;" id="intelFlowHead">Roles posted per week</div>
       <div id="intelFlow" class="intel-flow"><span class="intel-wait">Loading…</span></div>
     </div>
@@ -2191,7 +2294,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="intel-grid">
-      <div class="card" style="padding:20px;">
+      <div class="card" style="padding:20px;" data-iacard="ov-vendors">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div class="sec-h">Vendor share of wallet</div>
           <select id="intelVendorCat" aria-label="Vendor category" style="padding:6px 8px; border:1px solid var(--ink); border-radius:6px; max-width:55%; display:none;"></select>
@@ -2199,16 +2302,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div id="intelVendors" class="kvlist"></div>
         <p class="sub" style="font-size:12px; margin-top:10px;">Share of employers who run <em>any</em> product in the category - the competitive number, not a restatement of customer size.</p>
       </div>
-      <div class="card" style="padding:20px;">
+      <div class="card" style="padding:20px;" data-iacard="ov-market">
         <div class="sec-h" style="margin-bottom:10px;">Market structure</div>
         <div id="intelMarket" class="kvlist"><span class="intel-wait">Loading…</span></div>
       </div>
-      <div class="card" style="padding:20px;">
+      <div class="card" style="padding:20px;" data-iacard="ov-tech">
         <div class="sec-h" style="margin-bottom:10px;">Technologies employers hire for</div>
         <div id="intelTech" class="kvlist"><span class="intel-wait">Loading…</span></div>
         <p class="sub" style="font-size:12px; margin-top:10px;">Counted in distinct employers, not postings, so one large employer cannot outweigh many adopters.</p>
       </div>
     </div>
+    </section>
+    <section data-itab="watchlist" hidden></section>
+    <section data-itab="compare" hidden></section>
+    <section data-itab="movers" hidden></section>
+    <section data-itab="geography" hidden></section>
+    <section data-itab="visa" hidden></section>
+    <section data-itab="roles" hidden></section>
+    <section data-itab="news" hidden></section>
+    <section data-itab="settings" hidden></section>
   </div>
 </div>
 
@@ -12647,15 +12759,933 @@ window.showSuspended = function(susp, email){
   };
 };
 
+// ---- Hiring intelligence workspace (organisation seats) -----------------------------
+// One module, nine tabs. Data comes from /api/intel/* (scraper/intel.py), which reads the
+// daily panel rather than the raw jobs table, and is cached three times: the server keeps
+// each answer by its normalised query (30 min for panel views), the browser keeps it for
+// two minutes (Cache-Control: private), and this module keeps every promise it made for
+// five minutes, so switching tabs, changing a filter back, or reloading costs nothing.
+var IA = window.IA = { tab: "", settings: null, cache: {}, ctl: {}, tickers: null, built: {},
+                       compare: [], roleOffset: 0, wl: "default" };
+var IA_TABS = [["overview", "Overview"], ["watchlist", "Watchlist"], ["compare", "Compare"],
+               ["movers", "Movers"], ["geography", "Geography"], ["visa", "Visa & labour"],
+               ["roles", "Role explorer"], ["news", "News"], ["settings", "Settings"]];
+// Days the corpus itself changed (re-tags, coverage pushes). Drawn on every time chart so
+// a step on those dates is read as our method changing, not employer behaviour.
+var IA_ANNOT = [
+  { d: "2026-10-13", t: "Re-tag: seniority from titles, apprenticeship years (#181, #184)" },
+  { d: "2026-10-14", t: "Re-tag: domains and engagement type from descriptions" }
+];
+var IA_DIMS = [["total", "All roles"], ["function", "Function"], ["country", "Country"],
+               ["city", "City"], ["seniority", "Seniority"], ["skill", "Skill"]];
+
+function iaQS(params){
+  var parts = [];
+  Object.keys(params || {}).sort().forEach(function(k){
+    var v = params[k];
+    if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) return;
+    (Array.isArray(v) ? v : [v]).forEach(function(x){
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(x)));
+    });
+  });
+  return parts.length ? "?" + parts.join("&") : "";
+}
+function iaGet(sub, params, slot){
+  var url = "/api/intel/" + sub + iaQS(params);
+  var hit = IA.cache[url];
+  if (hit && Date.now() - hit.t < 300000) return hit.p;
+  var opts = {};
+  if (slot && window.AbortController) {
+    if (IA.ctl[slot]) { try { IA.ctl[slot].abort(); } catch (e) {} }
+    IA.ctl[slot] = new AbortController();
+    opts.signal = IA.ctl[slot].signal;
+  }
+  var full = url + (url.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
+             encodeURIComponent(state.user ? state.user.id : "dev_admin");
+  var p = authFetch(full, opts).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (!r.ok) {
+        var e = new Error(d.message || d.error || ("Request failed (" + r.status + ")"));
+        e.status = r.status; throw e;
+      }
+      return d;
+    });
+  });
+  IA.cache[url] = { t: Date.now(), p: p };
+  p.catch(function(){ delete IA.cache[url]; });
+  return p;
+}
+function iaDebounce(fn, ms){
+  var t; return function(){ var a = arguments, s = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(s, a); }, ms || 300); };
+}
+function iaFmt(n, d){
+  if (n === null || n === undefined || n === "" || isNaN(n)) return "–";
+  n = Number(n);
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (Math.abs(n) >= 1e4) return (n / 1e3).toFixed(1) + "k";
+  return d != null ? n.toFixed(d) : n.toLocaleString();
+}
+function iaPct(n){
+  if (n === null || n === undefined || isNaN(n)) return "–";
+  return (n > 0 ? "+" : "") + Number(n).toFixed(1) + "%";
+}
+function iaErr(el, e, retry){
+  if (!el) return;
+  if (e && e.name === "AbortError") return;
+  el.innerHTML = "<div class='intel-note'>" + esc((e && e.message) || "Could not load this.") +
+    (retry ? " <button type='button' class='ia-retry'>Retry</button>" : "") + "</div>";
+  var b = el.querySelector(".ia-retry");
+  if (b) b.onclick = function(){ el.innerHTML = "<span class='intel-wait'>Loading…</span>"; retry(); };
+}
+// Links come from scraped data and a news feed: only http(s) may become an href.
+function iaHref(u){ u = String(u || ""); return /^https?:\/\//i.test(u) ? u : "#"; }
+function iaWait(el){ if (el) el.innerHTML = "<span class='intel-wait'>Loading…</span>"; }
+function iaEntityLabel(key){
+  key = String(key || "");
+  if (key.slice(0, 2) === "T:") {
+    var t = key.slice(2), m = (IA.tickers || []).filter(function(x){ return x.ticker === t; })[0];
+    return t + (m && m.name ? " · " + m.name : "");
+  }
+  return key.slice(0, 2) === "C:" || key.slice(0, 2) === "P:" ? key.slice(2) : key;
+}
+
+// ---- CSV and tables --------------------------------------------------------------------
+function iaCsv(name, cols, rows){
+  var lines = [cols.map(function(c){ return '"' + c.label.replace(/"/g, '""') + '"'; }).join(",")];
+  rows.forEach(function(r){
+    lines.push(cols.map(function(c){
+      var v = c.csv ? c.csv(r) : r[c.key];
+      if (v === null || v === undefined) v = "";
+      return '"' + String(v).replace(/"/g, '""') + '"';
+    }).join(","));
+  });
+  var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+// cols: [{key, label, fmt(row)->html, num:true, csv(row)}]. Click a header to sort.
+function iaTable(el, cols, rows, opts){
+  opts = opts || {};
+  var sortKey = opts.sortKey || null, dir = -1;
+  function draw(){
+    var data = rows.slice();
+    if (sortKey) {
+      var col = cols.filter(function(c){ return c.key === sortKey; })[0] || {};
+      data.sort(function(a, b){
+        var x = col.sortv ? col.sortv(a) : a[sortKey], y = col.sortv ? col.sortv(b) : b[sortKey];
+        if (x === y) return 0;
+        if (x === null || x === undefined) return 1;
+        if (y === null || y === undefined) return -1;
+        return (x > y ? 1 : -1) * dir;
+      });
+    }
+    var h = "<div class='ia-tablewrap'><table class='ia-table'><thead><tr>" + cols.map(function(c){
+      return "<th data-k='" + esc(c.key) + "'" + (c.num ? " class='num'" : "") + " tabindex='0' aria-sort='" +
+        (sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none") + "'>" + esc(c.label) +
+        (sortKey === c.key ? (dir > 0 ? " ▲" : " ▼") : "") + "</th>";
+    }).join("") + "</tr></thead><tbody>" + (data.length ? data.map(function(r){
+      return "<tr>" + cols.map(function(c){
+        var v = c.fmt ? c.fmt(r) : esc(r[c.key] == null ? "–" : String(r[c.key]));
+        return "<td" + (c.num ? " class='num'" : "") + ">" + v + "</td>";
+      }).join("") + "</tr>";
+    }).join("") : "<tr><td colspan='" + cols.length + "' class='intel-note'>" + esc(opts.empty || "Nothing matches.") + "</td></tr>") +
+      "</tbody></table></div>";
+    if (opts.csv) h += "<button type='button' class='ia-btn ia-csv'>Download CSV</button>";
+    el.innerHTML = h;
+    el.querySelectorAll("th").forEach(function(th){
+      var go = function(){ var k = th.getAttribute("data-k"); dir = sortKey === k ? -dir : -1; sortKey = k; draw(); };
+      th.onclick = go;
+      th.onkeydown = function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    });
+    var b = el.querySelector(".ia-csv");
+    if (b) b.onclick = function(){ iaCsv(opts.csv, cols, data); };
+    if (opts.onRow) el.querySelectorAll("tbody tr").forEach(function(tr, i){ tr.classList.add("ia-click"); tr.onclick = function(){ opts.onRow(data[i]); }; });
+  }
+  draw();
+}
+
+// ---- Charts ------------------------------------------------------------------------------
+// Line chart, one y-axis. series: [{name, slot (1-8), points: [{d, v}]}]. Crosshair +
+// tooltip on hover, legend for 2+ series, direct end labels for up to 4, annotations as
+// dashed rules, and a table view of the same numbers.
+function iaLine(el, series, opts){
+  opts = opts || {};
+  series = (series || []).filter(function(s){ return s.points && s.points.length; });
+  if (!series.length) { el.innerHTML = "<div class='intel-note'>" + esc(opts.empty || "No data in this window yet.") + "</div>"; return; }
+  var dates = [];
+  series.forEach(function(s){ s.points.forEach(function(p){ if (dates.indexOf(p.d) < 0) dates.push(p.d); }); });
+  dates.sort();
+  var vals = [];
+  series.forEach(function(s){ s.points.forEach(function(p){ if (p.v !== null && p.v !== undefined) vals.push(Number(p.v)); }); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), allPos = lo >= 0;
+  if (opts.zero) lo = Math.min(0, lo);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  var pad = (hi - lo) * 0.08; lo -= opts.zero ? 0 : pad; hi += pad;
+  if (allPos && lo < 0) lo = 0;          // counts and indices never go below zero
+  var tickFmt = opts.yfmt || function(v){ return Math.abs(hi - lo) < 20 ? Number(v).toFixed(1) : iaFmt(Math.round(v)); };
+  var W = Math.max(320, Math.min(1100, el.clientWidth || 720)), H = opts.height || 240;
+  var ml = 52, mr = series.length >= 2 && series.length <= 4 ? 96 : 14, mt = 12, mb = 26;
+  var x = function(i){ return ml + (dates.length < 2 ? 0 : i * (W - ml - mr) / (dates.length - 1)); };
+  var y = function(v){ return mt + (H - mt - mb) * (1 - (v - lo) / (hi - lo)); };
+  var ticks = [], step = (hi - lo) / 4;
+  for (var k = 0; k <= 4; k++) ticks.push(lo + step * k);
+  var svg = ["<svg class='ia-svg' viewBox='0 0 " + W + " " + H + "' role='img' aria-label='" + esc(opts.title || "Time series") + "'>"];
+  ticks.forEach(function(t){
+    svg.push("<line class='ia-grid' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + y(t).toFixed(1) + "' y2='" + y(t).toFixed(1) + "'/>");
+    svg.push("<text class='ia-ax' x='" + (ml - 6) + "' y='" + (y(t) + 4).toFixed(1) + "' text-anchor='end'>" + esc(tickFmt(t)) + "</text>");
+  });
+  [0, Math.floor((dates.length - 1) / 2), dates.length - 1].forEach(function(i, n, arr){
+    if (n > 0 && i === arr[n - 1]) return;
+    svg.push("<text class='ia-ax' x='" + x(i).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='" + (n === 0 ? "start" : n === 2 ? "end" : "middle") + "'>" + esc(String(dates[i]).slice(5)) + "</text>");
+  });
+  if (opts.ref !== undefined && opts.ref > lo && opts.ref < hi)
+    svg.push("<line class='ia-base' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + y(opts.ref).toFixed(1) + "' y2='" + y(opts.ref).toFixed(1) + "'/>");
+  IA_ANNOT.forEach(function(a){
+    var i = dates.indexOf(a.d); if (i < 0) return;
+    svg.push("<line class='ia-annot' x1='" + x(i).toFixed(1) + "' x2='" + x(i).toFixed(1) + "' y1='" + mt + "' y2='" + (H - mb) + "'><title>" + esc(a.d + ": " + a.t) + "</title></line>");
+  });
+  var ends = [];
+  series.forEach(function(s){
+    var path = "", started = false;
+    dates.forEach(function(d, i){
+      var p = s.points.filter(function(q){ return q.d === d; })[0];
+      if (!p || p.v === null || p.v === undefined) { started = false; return; }
+      path += (started ? "L" : "M") + x(i).toFixed(1) + "," + y(Number(p.v)).toFixed(1);
+      started = true;
+    });
+    svg.push("<path class='ia-line' style='stroke:var(--ia-s" + s.slot + ")' d='" + path + "'/>");
+    var last = s.points[s.points.length - 1];
+    if (last && last.v !== null && last.v !== undefined) {
+      var lx = x(dates.indexOf(last.d)), ly = y(Number(last.v));
+      svg.push("<circle cx='" + lx.toFixed(1) + "' cy='" + ly.toFixed(1) + "' r='4' class='ia-dot' style='fill:var(--ia-s" + s.slot + ")'/>");
+      ends.push({ x: lx, y: ly, name: String(s.name).slice(0, 12) });
+    }
+  });
+  // Direct labels for 2-4 series, nudged apart so two lines that end together stay legible.
+  if (series.length >= 2 && series.length <= 4) {
+    ends.sort(function(a, b){ return a.y - b.y; });
+    for (var e = 1; e < ends.length; e++) if (ends[e].y - ends[e - 1].y < 13) ends[e].y = ends[e - 1].y + 13;
+    ends.forEach(function(en){ svg.push("<text class='ia-lbl' x='" + (en.x + 8).toFixed(1) + "' y='" + (en.y + 4).toFixed(1) + "'>" + esc(en.name) + "</text>"); });
+  }
+  svg.push("<line class='ia-cross' x1='0' x2='0' y1='" + mt + "' y2='" + (H - mb) + "' style='display:none'/>");
+  svg.push("<rect class='ia-hit' x='" + ml + "' y='" + mt + "' width='" + (W - ml - mr) + "' height='" + (H - mt - mb) + "'/>");
+  svg.push("</svg>");
+  var legend = series.length >= 2 ? "<div class='ia-legend'>" + series.map(function(s){
+    return "<span><i style='background:var(--ia-s" + s.slot + ")'></i>" + esc(s.name) + "</span>";
+  }).join("") + "</div>" : "";
+  el.innerHTML = "<div class='ia-chartbar'><button type='button' class='ia-btn ia-tview' aria-pressed='false'>Table</button></div>" +
+    legend + "<div class='ia-plot'>" + svg.join("") + "<div class='ia-tip' role='status'></div></div><div class='ia-tbl' hidden></div>";
+  var plot = el.querySelector(".ia-plot"), tip = el.querySelector(".ia-tip"), cross = el.querySelector(".ia-cross"),
+      hit = el.querySelector(".ia-hit"), svgEl = el.querySelector("svg");
+  function at(evt){
+    var r = svgEl.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width;
+    var i = Math.round((px - ml) / ((W - ml - mr) / Math.max(1, dates.length - 1)));
+    i = Math.max(0, Math.min(dates.length - 1, i));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.style.display = "";
+    var rows = series.map(function(s){
+      var p = s.points.filter(function(q){ return q.d === dates[i]; })[0];
+      return "<div><i style='background:var(--ia-s" + s.slot + ")'></i>" + esc(s.name) + " <b>" +
+        esc(p && p.v !== null && p.v !== undefined ? (opts.yfmt ? opts.yfmt(p.v) : iaFmt(p.v)) : "–") + "</b></div>";
+    }).join("");
+    var an = IA_ANNOT.filter(function(a){ return a.d === dates[i]; }).map(function(a){ return "<div class='ia-tipnote'>" + esc(a.t) + "</div>"; }).join("");
+    tip.innerHTML = "<div class='ia-tipd'>" + esc(dates[i]) + "</div>" + rows + an;
+    tip.style.display = "block";
+    var left = (x(i) / W) * r.width;
+    tip.style.left = Math.min(Math.max(0, left + 12), r.width - tip.offsetWidth - 4) + "px";
+  }
+  hit.addEventListener("mousemove", at);
+  hit.addEventListener("mouseleave", function(){ tip.style.display = "none"; cross.style.display = "none"; });
+  var tb = el.querySelector(".ia-tview"), tbl = el.querySelector(".ia-tbl");
+  tb.onclick = function(){
+    var on = tbl.hidden;
+    tbl.hidden = !on; plot.hidden = on; tb.setAttribute("aria-pressed", String(on));
+    if (on && !tbl.innerHTML) {
+      var cols = [{ key: "d", label: "Date" }].concat(series.map(function(s, j){
+        return { key: "s" + j, label: s.name, num: true, fmt: function(r){ return esc(r["s" + j] == null ? "–" : (opts.yfmt ? opts.yfmt(r["s" + j]) : iaFmt(r["s" + j]))); } };
+      }));
+      var rows = dates.map(function(d){
+        var r = { d: d };
+        series.forEach(function(s, j){ var p = s.points.filter(function(q){ return q.d === d; })[0]; r["s" + j] = p ? p.v : null; });
+        return r;
+      });
+      iaTable(tbl, cols, rows, { csv: (opts.title || "series").replace(/\W+/g, "_") });
+    }
+  };
+}
+function iaSpark(points){
+  points = (points || []).filter(function(p){ return p.v !== null && p.v !== undefined; });
+  if (points.length < 2) return "";
+  var vs = points.map(function(p){ return Number(p.v); }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  var d = points.map(function(p, i){
+    return (i ? "L" : "M") + (i * 78 / (points.length - 1) + 1).toFixed(1) + "," + (21 - 20 * (p.v - lo) / (hi - lo)).toFixed(1);
+  }).join("");
+  return "<svg class='ia-spark' viewBox='0 0 80 22' aria-hidden='true'><path d='" + d + "'/></svg>";
+}
+// Diverging bar cell: blue to the right for growth, red to the left for decline.
+function iaDiv(v, max){
+  if (v === null || v === undefined || !max) return "";
+  var w = Math.min(50, Math.abs(v) / max * 50);
+  return "<span class='ia-div'><i class='" + (v >= 0 ? "up" : "dn") + "' style='width:" + w.toFixed(1) + "%;" +
+    (v >= 0 ? "left:50%" : "right:50%") + "'></i></span>";
+}
+
+// ---- Settings ------------------------------------------------------------------------------
+function iaS(k){ return (IA.settings || {})[k]; }
+function iaSaveSettings(next, quiet){
+  return authFetch("/api/intel/settings", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", settings: next })
+  }).then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || d.message || "Could not save."); return d; }); })
+    .then(function(d){ IA.settings = d.settings; iaApplyDensity(); if (!quiet) toast("Settings saved"); return d.settings; })
+    .catch(function(e){ toast(e.message || "Could not save settings."); throw e; });
+}
+function iaApplyDensity(){
+  var root = $("view-org"); if (root) root.classList.toggle("ia-compact", iaS("density") === "compact");
+  (iaS("hidden_cards") || []).forEach(function(id){ var c = document.querySelector("[data-iacard='" + id + "']"); if (c) c.style.display = "none"; });
+}
+function iaWatchlist(){
+  var wls = iaS("watchlists") || [];
+  return wls.filter(function(w){ return w.id === IA.wl; })[0] || wls[0] || { id: "default", name: "My watchlist", entities: [] };
+}
+function iaAddToWatchlist(key){
+  var s = JSON.parse(JSON.stringify(IA.settings)), w = s.watchlists.filter(function(x){ return x.id === iaWatchlist().id; })[0];
+  if (!w) { w = { id: "default", name: "My watchlist", entities: [] }; s.watchlists.push(w); }
+  if (w.entities.indexOf(key) >= 0) { toast("Already in " + w.name); return; }
+  w.entities.push(key);
+  iaSaveSettings(s, true).then(function(){ toast("Added to " + w.name); if (IA.tab === "watchlist") iaRenderWatchlist(); });
+}
+
+// Saved views: a name, a tab and that tab's parameters. Applied by re-opening the tab
+// with the parameters filled in.
+function iaViewBar(tab, getParams, apply){
+  var bar = document.createElement("div");
+  bar.className = "ia-views";
+  function draw(){
+    var views = (iaS("saved_views") || []).filter(function(v){ return v.tab === tab; });
+    bar.innerHTML = "<label class='ia-f'><span>Saved views</span><select class='ia-vsel'><option value=''>" +
+      (views.length ? "Choose a saved view" : "None saved yet") + "</option>" +
+      views.map(function(v){ return "<option value='" + esc(v.id) + "'>" + esc(v.name) + "</option>"; }).join("") +
+      "</select></label><label class='ia-f'><span>Save these settings as</span><input class='ia-vname' maxlength='60' placeholder='View name'></label>" +
+      "<button type='button' class='ia-btn ia-vsave'>Save view</button>" +
+      (views.length ? "<button type='button' class='ia-btn ia-vdel'>Delete selected</button>" : "");
+    bar.querySelector(".ia-vsel").onchange = function(){
+      var v = views.filter(function(x){ return x.id === this.value; }.bind(this))[0];
+      if (v) apply(v.params || {});
+    };
+    bar.querySelector(".ia-vsave").onclick = function(){
+      var name = bar.querySelector(".ia-vname").value.trim();
+      if (!name) { toast("Name the view first."); return; }
+      var s = JSON.parse(JSON.stringify(IA.settings));
+      var params = getParams(), id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36) + "-" + tab;
+      s.saved_views = (s.saved_views || []).filter(function(v){ return v.id !== id; });
+      var flat = {}; Object.keys(params).forEach(function(k){ flat[k] = Array.isArray(params[k]) ? params[k].join(",") : String(params[k] == null ? "" : params[k]); });
+      s.saved_views.push({ id: id, name: name, tab: tab, params: flat });
+      iaSaveSettings(s, true).then(function(){ toast("Saved view: " + name); draw(); });
+    };
+    var del = bar.querySelector(".ia-vdel");
+    if (del) del.onclick = function(){
+      var id = bar.querySelector(".ia-vsel").value;
+      if (!id) { toast("Choose a saved view to delete."); return; }
+      var s = JSON.parse(JSON.stringify(IA.settings));
+      s.saved_views = (s.saved_views || []).filter(function(v){ return v.id !== id; });
+      iaSaveSettings(s, true).then(function(){ toast("View deleted"); draw(); });
+    };
+  }
+  draw();
+  return bar;
+}
+
+// Entity input: tickers as T:XXX (with suggestions) or any employer name.
+function iaEntityInput(placeholder){
+  var id = "iaDl" + Math.random().toString(36).slice(2, 7);
+  var wrap = document.createElement("span");
+  wrap.className = "ia-ent";
+  wrap.innerHTML = "<input list='" + id + "' placeholder='" + esc(placeholder || "Ticker (NVDA) or company") + "' aria-label='Ticker or company'>" +
+    "<datalist id='" + id + "'>" + (IA.tickers || []).slice(0, 400).map(function(t){
+      return "<option value='T:" + esc(t.ticker) + "'>" + esc(t.ticker + " · " + (t.name || "")) + "</option>";
+    }).join("") + "</datalist>";
+  wrap.value = function(){
+    var v = wrap.querySelector("input").value.trim();
+    if (!v) return "";
+    if (/^[A-Za-z.]{1,6}$/.test(v) && (IA.tickers || []).some(function(t){ return t.ticker === v.toUpperCase(); })) return "T:" + v.toUpperCase();
+    return v;
+  };
+  wrap.clear = function(){ wrap.querySelector("input").value = ""; };
+  return wrap;
+}
+function iaSec(tab){ return document.querySelector("#intelScreen [data-itab='" + tab + "']"); }
+
+// ---- Tabs ----------------------------------------------------------------------------------
+function iaShow(tab){
+  if (!IA_TABS.some(function(t){ return t[0] === tab; })) tab = "overview";
+  IA.tab = tab;
+  document.querySelectorAll("#iaNav [data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === tab ? "true" : "false"); });
+  if ($("iaNavSel")) $("iaNavSel").value = tab;
+  document.querySelectorAll("#intelScreen > [data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
+  try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
+  var fn = { overview: iaRenderOverview, watchlist: iaRenderWatchlist, compare: iaRenderCompare, movers: iaRenderMovers,
+             geography: iaRenderGeography, visa: iaRenderVisa, roles: iaRenderRoles, news: iaRenderNews,
+             settings: iaRenderSettings }[tab];
+  if (fn) fn();
+  var sc = $("intelScreen"); if (sc) sc.scrollTop = 0;
+}
+
+function iaRenderOverview(){
+  if (IA.built.overview) return;
+  IA.built.overview = true;
+  var dimSel = $("iaOvDim"), keyIn = $("iaOvKey");
+  function load(){
+    var dim = dimSel.value, key = keyIn.value.trim().toLowerCase(), el = $("iaOvIndex");
+    keyIn.disabled = dim === "total";
+    if (dim !== "total" && !key) { el.innerHTML = "<div class='intel-note'>Type a " + esc(dim) + " (for example " + esc({ function: "engineering", country: "india", city: "bangalore", seniority: "senior", skill: "python" }[dim] || "value") + ").</div>"; return; }
+    iaWait(el);
+    iaGet("series", { days: iaS("window_days") || 30, dim: dim, key: dim === "total" ? "" : key }, "ovIndex").then(function(d){
+      var pts = (d.series || []).map(function(p){ return { d: p.d, v: p.index }; });
+      iaLine(el, [{ name: "Same-store index", slot: 1, points: pts }], { title: "Same-store hiring index", yfmt: function(v){ return Number(v).toFixed(1); }, ref: 100 });
+      var last = (d.series || [])[(d.series || []).length - 1];
+      var breaks = (d.series || []).reduce(function(a, p){ return a + (p.new_boards || 0); }, 0);
+      $("iaOvIndexNote").textContent = (breaks ? breaks + " employer-days with a newly added careers board were left out of the chain. " : "") +
+        (last ? "Index " + Number(last.index).toFixed(1) + " (start of window = 100). Level today: " : "") +
+        (last ? iaFmt(last.level) + " open roles across employers observed today (" + Math.round((last.coverage || 0) * 100) + "% of the panel)." : "");
+    }).catch(function(e){ iaErr(el, e, load); });
+  }
+  dimSel.onchange = load;
+  keyIn.oninput = iaDebounce(load, 500);
+  load();
+  // Movers snapshot: biggest same-store moves this week.
+  var mv = $("iaOvMovers");
+  iaWait(mv);
+  iaGet("movers", { kind: "country", days: iaS("movers_days") || 7, group: "market" }).then(function(d){
+    var rows = (d.surges || []).slice(0, 5).concat((d.declines || []).slice(0, 5));
+    var max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.delta); }).concat([1]));
+    iaTable(mv, [
+      { key: "key", label: "Country", fmt: function(r){ return esc(r.key) + (r.new ? " <span class='ia-tag'>new</span>" : ""); } },
+      { key: "before", label: d.since, num: true, fmt: function(r){ return iaFmt(r.before); } },
+      { key: "after", label: d.as_of, num: true, fmt: function(r){ return iaFmt(r.after); } },
+      { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
+      { key: "pct", label: "%", num: true, fmt: function(r){ return iaPct(r.pct); } }
+    ], rows, { sortKey: "delta", csv: "country_movers" });
+  }).catch(function(e){ iaErr(mv, e); });
+}
+
+function iaRenderWatchlist(){
+  var sec = iaSec("watchlist");
+  if (!IA.built.watchlist) {
+    IA.built.watchlist = true;
+    sec.innerHTML = "<div class='ia-head'><h3>Watchlists</h3><p class='sub'>Your tickers and employers, with same-store change. Click a row to compare.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>List</span><select id='iaWlSel'></select></label>" +
+      "<label class='ia-f'><span>Add</span><span id='iaWlEnt'></span></label><button type='button' class='ia-btn' id='iaWlAdd'>Add</button>" +
+      "<label class='ia-f'><span>New list</span><input id='iaWlNew' maxlength='60' placeholder='List name'></label><button type='button' class='ia-btn' id='iaWlCreate'>Create</button>" +
+      "<button type='button' class='ia-btn' id='iaWlCompare'>Compare this list</button></div>" +
+      "<div class='card ia-card' id='iaWlBody'></div>";
+    var ent = iaEntityInput(); $("iaWlEnt").appendChild(ent);
+    $("iaWlAdd").onclick = function(){ var k = ent.value(); if (!k) { toast("Type a ticker or company."); return; } ent.clear(); iaAddToWatchlist(k); };
+    $("iaWlCreate").onclick = function(){
+      var name = $("iaWlNew").value.trim(); if (!name) { toast("Name the list first."); return; }
+      var s = JSON.parse(JSON.stringify(IA.settings)), id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36) || "list";
+      if (s.watchlists.some(function(w){ return w.id === id; })) { toast("A list with that name exists."); return; }
+      s.watchlists.push({ id: id, name: name, entities: [] });
+      iaSaveSettings(s, true).then(function(){ IA.wl = id; $("iaWlNew").value = ""; toast("List created"); iaRenderWatchlist(); });
+    };
+    $("iaWlSel").onchange = function(){ IA.wl = this.value; iaRenderWatchlist(); };
+    $("iaWlCompare").onclick = function(){ IA.compare = iaWatchlist().entities.slice(0, 8); IA.built.compareLoaded = false; iaShow("compare"); };
+  }
+  var sel = $("iaWlSel");
+  sel.innerHTML = (iaS("watchlists") || []).map(function(w){ return "<option value='" + esc(w.id) + "'>" + esc(w.name) + " (" + w.entities.length + ")</option>"; }).join("");
+  sel.value = iaWatchlist().id;
+  var body = $("iaWlBody"), w = iaWatchlist();
+  if (!w.entities.length) { body.innerHTML = "<div class='intel-note'>This list is empty. Add a ticker (for example T:NVDA) or an employer name above.</div>"; return; }
+  iaWait(body);
+  Promise.all(w.entities.map(function(k){
+    return iaGet("series", { entity: k, days: iaS("window_days") || 30 }).then(function(d){ return { key: k, d: d }; })
+      .catch(function(e){ return { key: k, err: e.message }; });
+  })).then(function(list){
+    var rows = list.map(function(x){
+      var s = (x.d && x.d.series) || [], last = s[s.length - 1] || {}, wk = s[Math.max(0, s.length - 8)] || {};
+      return { key: x.key, name: iaEntityLabel(x.key), err: x.err, level: last.level, index: last.index,
+               chg7: wk.index ? 100 * (last.index - wk.index) / wk.index : null, spark: s.map(function(p){ return { d: p.d, v: p.index }; }) };
+    });
+    var max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.chg7 || 0); }).concat([1]));
+    iaTable(body, [
+      { key: "name", label: "Ticker / employer", fmt: function(r){ return esc(r.name) + (r.err ? " <span class='ia-tag warn'>" + esc(r.err) + "</span>" : ""); } },
+      { key: "level", label: "Open roles", num: true, fmt: function(r){ return iaFmt(r.level); } },
+      { key: "index", label: "Index (" + (iaS("window_days") || 30) + "d)", num: true, fmt: function(r){ return r.index == null ? "–" : Number(r.index).toFixed(1); } },
+      { key: "chg7", label: "7-day", num: true, fmt: function(r){ return iaDiv(r.chg7, max) + " " + iaPct(r.chg7); } },
+      { key: "spark", label: "Trend", fmt: function(r){ return iaSpark(r.spark); }, csv: function(){ return ""; } },
+      { key: "rm", label: "", fmt: function(r){ return "<button type='button' class='ia-btn ia-rm' data-k='" + esc(r.key) + "' aria-label='Remove " + esc(r.name) + "'>Remove</button>"; }, csv: function(){ return ""; } }
+    ], rows, { sortKey: "level", csv: "watchlist_" + w.id, onRow: function(r){ IA.compare = [r.key]; IA.built.compareLoaded = false; iaShow("compare"); } });
+    body.querySelectorAll(".ia-rm").forEach(function(b){
+      b.onclick = function(ev){
+        ev.stopPropagation();
+        var s = JSON.parse(JSON.stringify(IA.settings)), wl = s.watchlists.filter(function(x){ return x.id === w.id; })[0];
+        wl.entities = wl.entities.filter(function(k){ return k !== b.getAttribute("data-k"); });
+        iaSaveSettings(s, true).then(function(){ toast("Removed"); iaRenderWatchlist(); });
+      };
+    });
+  });
+}
+
+function iaRenderCompare(){
+  var sec = iaSec("compare");
+  if (!IA.built.compare) {
+    IA.built.compare = true;
+    sec.innerHTML = "<div class='ia-head'><h3>Compare peers</h3><p class='sub'>Up to eight tickers or employers on one axis. Index mode rebases each to 100 at the start of the window, so a 400-role and a 40,000-role employer compare on growth, not size.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Add</span><span id='iaCmpEnt'></span></label><button type='button' class='ia-btn' id='iaCmpAdd'>Add</button>" +
+      "<label class='ia-f'><span>Window</span><select id='iaCmpDays'><option>14</option><option>30</option><option>60</option><option>90</option><option>180</option></select></label>" +
+      "<label class='ia-f'><span>Measure</span><select id='iaCmpDim'>" + IA_DIMS.map(function(d){ return "<option value='" + d[0] + "'>" + esc(d[1]) + "</option>"; }).join("") + "</select></label>" +
+      "<label class='ia-f'><span>Value</span><input id='iaCmpKey' placeholder='engineering' disabled></label>" +
+      "<label class='ia-f'><span>Show</span><select id='iaCmpNorm'><option value='index'>Index (start = 100)</option><option value='level'>Open roles</option></select></label></div>" +
+      "<div id='iaCmpChips' class='ia-chips'></div><div id='iaCmpViews'></div>" +
+      "<div class='card ia-card' data-iacard='compare-chart'><div class='sec-h'>Hiring over time</div><div id='iaCmpChart'></div></div>" +
+      "<div class='card ia-card' data-iacard='compare-mix'><div class='sec-h'>Where each one is hiring now (share of its own open roles)</div><div id='iaCmpMix'></div></div>";
+    var ent = iaEntityInput(); $("iaCmpEnt").appendChild(ent);
+    $("iaCmpDays").value = String(iaS("window_days") || 30);
+    $("iaCmpNorm").value = iaS("normalize") === "level" ? "level" : "index";
+    $("iaCmpAdd").onclick = function(){
+      var k = ent.value(); if (!k) return;
+      if (IA.compare.indexOf(k) >= 0) return;
+      if (IA.compare.length >= 8) { toast("Eight at most on one chart."); return; }
+      IA.compare.push(k); ent.clear(); load();
+    };
+    ["iaCmpDays", "iaCmpDim", "iaCmpNorm"].forEach(function(id){ $(id).onchange = load; });
+    $("iaCmpKey").oninput = iaDebounce(load, 500);
+    $("iaCmpViews").appendChild(iaViewBar("compare", function(){
+      return { entity: IA.compare, days: $("iaCmpDays").value, dim: $("iaCmpDim").value, key: $("iaCmpKey").value, norm: $("iaCmpNorm").value };
+    }, function(p){
+      IA.compare = (p.entity || "").split(",").filter(Boolean); $("iaCmpDays").value = p.days || "30";
+      $("iaCmpDim").value = p.dim || "total"; $("iaCmpKey").value = p.key || ""; $("iaCmpNorm").value = p.norm || "index"; load();
+    }));
+  }
+  function load(){
+    var chips = $("iaCmpChips"), dim = $("iaCmpDim").value, key = $("iaCmpKey").value.trim().toLowerCase();
+    $("iaCmpKey").disabled = dim === "total";
+    chips.innerHTML = IA.compare.map(function(k, i){
+      return "<span class='ia-chip'><i style='background:var(--ia-s" + (i + 1) + ")'></i>" + esc(iaEntityLabel(k)) +
+        "<button type='button' data-k='" + esc(k) + "' aria-label='Remove " + esc(iaEntityLabel(k)) + "'>×</button>" +
+        "<button type='button' class='ia-wl' data-k='" + esc(k) + "' title='Add to watchlist'>+ watch</button></span>";
+    }).join("") || "<span class='intel-note'>Add two or more tickers (T:NVDA, T:AMD) or employers to compare them.</span>";
+    chips.querySelectorAll("button[data-k]:not(.ia-wl)").forEach(function(b){ b.onclick = function(){ IA.compare = IA.compare.filter(function(k){ return k !== b.getAttribute("data-k"); }); load(); }; });
+    chips.querySelectorAll(".ia-wl").forEach(function(b){ b.onclick = function(){ iaAddToWatchlist(b.getAttribute("data-k")); }; });
+    var el = $("iaCmpChart"), mixEl = $("iaCmpMix");
+    if (!IA.compare.length) { el.innerHTML = ""; mixEl.innerHTML = ""; return; }
+    if (dim !== "total" && !key) { el.innerHTML = "<div class='intel-note'>Type the " + esc(dim) + " to measure, for example engineering.</div>"; return; }
+    iaWait(el); iaWait(mixEl);
+    var norm = $("iaCmpNorm").value;
+    iaGet("compare", { entity: IA.compare, days: $("iaCmpDays").value, dim: dim, key: dim === "total" ? "" : key }, "compare").then(function(d){
+      var slotOf = {}; IA.compare.forEach(function(k, i){ slotOf[k.toLowerCase()] = i + 1; });
+      var series = (d.entities || []).map(function(e, i){
+        return { name: e.ticker || e.label, slot: i + 1, points: (e.series || []).map(function(p){ return { d: p.d, v: norm === "level" ? p.level : p.index }; }) };
+      });
+      iaLine(el, series, { title: "Peer comparison", ref: norm === "index" ? 100 : undefined, yfmt: norm === "index" ? function(v){ return Number(v).toFixed(1); } : null });
+      if ((d.missing || []).length) el.insertAdjacentHTML("beforeend", "<div class='intel-note'>" + d.missing.map(function(m){ return esc(m.error); }).join(" ") + "</div>");
+      // Mix heat table: rows = function, columns = entities, cells = share of that entity's roles.
+      var fns = {};
+      (d.entities || []).forEach(function(e){ Object.keys((e.mix || {}).function_pct || {}).forEach(function(f){ fns[f] = 1; }); });
+      var fnList = Object.keys(fns);
+      var h = "<div class='ia-tablewrap'><table class='ia-table ia-heat'><thead><tr><th>Function</th>" + (d.entities || []).map(function(e, i){
+        return "<th class='num'><i class='ia-sw' style='background:var(--ia-s" + (i + 1) + ")'></i>" + esc(e.ticker || e.label) + "</th>";
+      }).join("") + "</tr></thead><tbody>" + fnList.map(function(f){
+        return "<tr><td>" + esc(f.replace(/_/g, " ")) + "</td>" + (d.entities || []).map(function(e){
+          var v = ((e.mix || {}).function_pct || {})[f];
+          return "<td class='num' style='background:" + (v ? "color-mix(in srgb, var(--ia-seq) " + Math.min(85, Math.round(v * 1.2)) + "%, transparent)" : "transparent") + "'>" + (v == null ? "–" : v.toFixed(1) + "%") + "</td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div><p class='sub ia-small'>Shares of each employer's own open roles today, so size does not drive the comparison. Open roles: " +
+        (d.entities || []).map(function(e){ return esc((e.ticker || e.label) + " " + iaFmt((e.mix || {}).open_roles)); }).join(" · ") + ".</p>";
+      mixEl.innerHTML = h;
+    }).catch(function(e){ iaErr(el, e, load); mixEl.innerHTML = ""; });
+  }
+  load();
+}
+
+function iaRenderMovers(){
+  var sec = iaSec("movers");
+  if (!IA.built.movers) {
+    IA.built.movers = true;
+    sec.innerHTML = "<div class='ia-head'><h3>Movers</h3><p class='sub'>The largest same-store changes between two daily snapshots: which employers, tickers, countries, cities or functions suddenly hired more or less. Moves that come from a careers board we added or repaired are left out unless you ask for them.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>What moved</span><select id='iaMvKind'>" + IA_DIMS.map(function(d){ return "<option value='" + d[0] + "'>" + esc(d[1]) + "</option>"; }).join("") + "</select></label>" +
+      "<label class='ia-f'><span>Group by</span><select id='iaMvGroup'><option value='company'>Employer</option><option value='ticker'>Ticker</option><option value='market'>Whole market</option></select></label>" +
+      "<label class='ia-f'><span>Over</span><select id='iaMvDays'><option value='1'>1 day</option><option value='3'>3 days</option><option value='7'>7 days</option><option value='14'>14 days</option><option value='30'>30 days</option></select></label>" +
+      "<label class='ia-f'><span>Only this value</span><input id='iaMvKey' placeholder='e.g. india' disabled></label>" +
+      "<label class='ia-f'><span>Minimum roles</span><input id='iaMvMin' type='number' min='1' max='10000'></label>" +
+      "<label class='ia-f'><span>Within</span><span id='iaMvEnt'></span></label>" +
+      "<label class='ia-chk'><input type='checkbox' id='iaMvCov'> Include coverage changes</label></div><div id='iaMvViews'></div>" +
+      "<div class='card ia-card'><div class='sec-h'>Surges</div><div id='iaMvUp'></div></div>" +
+      "<div class='card ia-card'><div class='sec-h'>Declines</div><div id='iaMvDn'></div></div>" +
+      "<div class='intel-grid'><div class='card ia-card'><div class='sec-h'>Appeared (none before)</div><div id='iaMvNew'></div></div>" +
+      "<div class='card ia-card'><div class='sec-h'>Disappeared (none now)</div><div id='iaMvGone'></div></div></div><p class='sub ia-small' id='iaMvNote'></p>";
+    var ent = iaEntityInput("Optional: ticker or employer"); $("iaMvEnt").appendChild(ent); IA.mvEnt = ent;
+    $("iaMvDays").value = String(iaS("movers_days") || 7);
+    $("iaMvMin").value = String(iaS("min_base") || 10);
+    ["iaMvKind", "iaMvGroup", "iaMvDays", "iaMvCov"].forEach(function(id){ $(id).onchange = loadMovers; });
+    ["iaMvKey", "iaMvMin"].forEach(function(id){ $(id).oninput = iaDebounce(loadMovers, 500); });
+    ent.querySelector("input").onchange = loadMovers;
+    $("iaMvViews").appendChild(iaViewBar("movers", function(){
+      return { kind: $("iaMvKind").value, group: $("iaMvGroup").value, days: $("iaMvDays").value, key: $("iaMvKey").value, min_base: $("iaMvMin").value, entity: ent.value(), cov: $("iaMvCov").checked ? "1" : "" };
+    }, function(p){
+      $("iaMvKind").value = p.kind || "total"; $("iaMvGroup").value = p.group || "company"; $("iaMvDays").value = p.days || "7";
+      $("iaMvKey").value = p.key || ""; $("iaMvMin").value = p.min_base || "10"; ent.querySelector("input").value = p.entity || ""; $("iaMvCov").checked = p.cov === "1"; loadMovers();
+    }));
+  }
+  loadMovers();
+}
+function loadMovers(){
+  var kind = $("iaMvKind").value, group = $("iaMvGroup").value;
+  $("iaMvKey").disabled = kind === "total";
+  if (group === "market" && kind === "total") { $("iaMvGroup").value = group = "company"; }
+  var up = $("iaMvUp"), dn = $("iaMvDn"); iaWait(up); iaWait(dn);
+  var params = { kind: kind, group: group, days: $("iaMvDays").value, key: kind === "total" ? "" : $("iaMvKey").value.trim().toLowerCase(),
+                 min_base: $("iaMvMin").value, entity: IA.mvEnt ? IA.mvEnt.value() : "", include_coverage: $("iaMvCov").checked ? "1" : "", limit: 40 };
+  iaGet("movers", params, "movers").then(function(d){
+    var all = (d.surges || []).concat(d.declines || []);
+    var max = Math.max.apply(null, all.map(function(r){ return Math.abs(r.delta); }).concat([1]));
+    var label = group === "market" ? (IA_DIMS.filter(function(x){ return x[0] === kind; })[0] || ["", "Key"])[1] : (group === "ticker" ? "Ticker" : "Employer");
+    var cols = [
+      { key: "group", label: label, fmt: function(r){
+          var name = group === "market" ? r.key : r.group;
+          return esc(name) + (group !== "market" && kind !== "total" ? " <span class='ia-sub'>" + esc(r.key) + "</span>" : "") +
+            (r.new ? " <span class='ia-tag'>new</span>" : "") + (r.gone ? " <span class='ia-tag'>gone</span>" : "") +
+            (r.flag === "failing" ? " <span class='ia-tag warn' title='A careers board for this employer failed its last read'>board failing</span>" : "") +
+            (r.flag === "new_board" ? " <span class='ia-tag warn' title='Most roles come from a board added inside this window'>new board</span>" : "") +
+            (r.flag === "coverage_step" ? " <span class='ia-tag warn' title='Open roles doubled or halved overnight: our read of a board changed'>coverage step</span>" : "");
+        }, sortv: function(r){ return group === "market" ? r.key : r.group; } },
+      { key: "before", label: d.since || "Before", num: true, fmt: function(r){ return iaFmt(r.before); } },
+      { key: "after", label: d.as_of || "After", num: true, fmt: function(r){ return iaFmt(r.after); } },
+      { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
+      { key: "pct", label: "%", num: true, fmt: function(r){ return iaPct(r.pct); } },
+      { key: "score", label: "Score", num: true }
+    ];
+    var onRow = group === "market" ? null : function(r){ IA.compare = [group === "ticker" ? "T:" + r.group : r.group]; IA.built.compareLoaded = false; iaShow("compare"); };
+    iaTable(up, cols, d.surges || [], { csv: "surges_" + kind + "_" + group, onRow: onRow, empty: "No surges above the minimum in this window." });
+    iaTable(dn, cols, d.declines || [], { csv: "declines_" + kind + "_" + group, onRow: onRow, empty: "No declines above the minimum in this window." });
+    iaTable($("iaMvNew"), cols.slice(0, 3), d.appeared || [], { csv: "appeared_" + kind, onRow: onRow, empty: "Nothing new above the minimum." });
+    iaTable($("iaMvGone"), cols.slice(0, 3), d.disappeared || [], { csv: "disappeared_" + kind, onRow: onRow, empty: "Nothing vanished above the minimum." });
+    var thr = iaS("surge_threshold_pct") || 25;
+    var hot = (d.surges || []).filter(function(r){ return r.pct !== null && r.pct >= thr; }).length;
+    $("iaMvNote").textContent = (d.note || "") + " " + hot + " surges at or above your " + thr + "% alert threshold." +
+      (d.excluded_new_boards ? " " + d.excluded_new_boards + " employers whose change was a coverage event (a new board, or a board read starting or stopping) were left out." : "");
+  }).catch(function(e){ iaErr(up, e, loadMovers); dn.innerHTML = ""; });
+}
+
+function iaRenderGeography(){
+  var sec = iaSec("geography");
+  if (!IA.built.geography) {
+    IA.built.geography = true;
+    sec.innerHTML = "<div class='ia-head'><h3>Geography</h3><p class='sub'>Where the market, or one ticker or employer, is hiring, what changed, and which locations appeared or disappeared in the window.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Ticker or employer</span><span id='iaGeoEnt'></span></label>" +
+      "<label class='ia-f'><span>Level</span><select id='iaGeoLevel'><option value='country'>Country</option><option value='city'>City</option></select></label>" +
+      "<label class='ia-f'><span>Window</span><select id='iaGeoDays'><option>7</option><option>14</option><option selected>30</option><option>60</option><option>90</option></select></label>" +
+      "<button type='button' class='ia-btn' id='iaGeoGo'>Show</button></div><div id='iaGeoViews'></div>" +
+      "<div class='card ia-card'><div class='sec-h' id='iaGeoTitle'>Locations</div><div id='iaGeoTable'></div></div>" +
+      "<div class='intel-grid'><div class='card ia-card'><div class='sec-h'>New in this window</div><div id='iaGeoNew'></div></div>" +
+      "<div class='card ia-card'><div class='sec-h'>No longer hiring there</div><div id='iaGeoGone'></div></div></div>";
+    var ent = iaEntityInput("Blank = whole market"); $("iaGeoEnt").appendChild(ent); IA.geoEnt = ent;
+    $("iaGeoGo").onclick = loadGeo; $("iaGeoLevel").onchange = loadGeo; $("iaGeoDays").onchange = loadGeo;
+    ent.querySelector("input").onchange = loadGeo;
+    $("iaGeoViews").appendChild(iaViewBar("geography", function(){ return { entity: ent.value(), level: $("iaGeoLevel").value, days: $("iaGeoDays").value }; },
+      function(p){ ent.querySelector("input").value = p.entity || ""; $("iaGeoLevel").value = p.level || "country"; $("iaGeoDays").value = p.days || "30"; loadGeo(); }));
+  }
+  loadGeo();
+}
+function loadGeo(){
+  var t = $("iaGeoTable"), n = $("iaGeoNew"), g = $("iaGeoGone"); iaWait(t); iaWait(n); iaWait(g);
+  var e = IA.geoEnt.value(), level = $("iaGeoLevel").value;
+  $("iaGeoTitle").textContent = (e ? iaEntityLabel(e) : "Whole market") + " by " + level;
+  iaGet("geography", { entity: e, level: level, days: $("iaGeoDays").value }, "geo").then(function(d){
+    var rows = d.rows || [], max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.delta); }).concat([1]));
+    var cols = [
+      { key: "key", label: level === "city" ? "City" : "Country" },
+      { key: "before", label: d.since || "Before", num: true, fmt: function(r){ return iaFmt(r.before); } },
+      { key: "after", label: d.as_of || "Now", num: true, fmt: function(r){ return iaFmt(r.after); } },
+      { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
+      { key: "pct", label: "%", num: true, fmt: function(r){ return iaPct(r.pct); } }
+    ];
+    iaTable(t, cols, rows, { sortKey: "after", csv: "geography_" + level, empty: "No changed locations in this window." });
+    iaTable(n, cols.slice(0, 3), d.new_locations || [], { csv: "new_locations", empty: "None." });
+    iaTable(g, cols.slice(0, 3), d.exited_locations || [], { csv: "exited_locations", empty: "None." });
+  }).catch(function(err){ iaErr(t, err, loadGeo); n.innerHTML = ""; g.innerHTML = ""; });
+}
+
+function iaRenderVisa(){
+  var sec = iaSec("visa");
+  if (!IA.built.visa) {
+    IA.built.visa = true;
+    sec.innerHTML = "<div class='ia-head'><h3>Visa and labour signals</h3><p class='sub'>Where employers state they sponsor, state they do not, or say nothing. A rising share of stated sponsorship in a country is a labour-shortage signal; a falling one can lead a policy change. Stated and inferred are never mixed.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Group by</span><select id='iaVsGroup'><option value='country'>Country</option><option value='ticker'>Ticker</option><option value='company'>Employer</option><option value='function'>Function</option></select></label>" +
+      "<label class='ia-f'><span>In country</span><input id='iaVsCountry' placeholder='e.g. uk, us, india'></label>" +
+      "<label class='ia-f'><span>Minimum roles</span><input id='iaVsMin' type='number' min='1' value='50'></label>" +
+      "<label class='ia-f'><span>Within</span><span id='iaVsEnt'></span></label></div><div id='iaVsViews'></div>" +
+      "<div class='card ia-card'><div class='sec-h'>Stated sponsorship share over time</div><div id='iaVsChart'></div></div>" +
+      "<div class='card ia-card'><div class='sec-h'>Sponsorship today</div><div id='iaVsTable'></div><p class='sub ia-small' id='iaVsNote'></p></div>";
+    var ent = iaEntityInput("Optional: ticker or employer"); $("iaVsEnt").appendChild(ent); IA.vsEnt = ent;
+    $("iaVsGroup").onchange = loadVisa; ent.querySelector("input").onchange = loadVisa;
+    ["iaVsCountry", "iaVsMin"].forEach(function(id){ $(id).oninput = iaDebounce(loadVisa, 500); });
+    $("iaVsViews").appendChild(iaViewBar("visa", function(){ return { group: $("iaVsGroup").value, country: $("iaVsCountry").value, min_roles: $("iaVsMin").value, entity: ent.value() }; },
+      function(p){ $("iaVsGroup").value = p.group || "country"; $("iaVsCountry").value = p.country || ""; $("iaVsMin").value = p.min_roles || "50"; ent.querySelector("input").value = p.entity || ""; loadVisa(); }));
+  }
+  loadVisa();
+}
+function loadVisa(){
+  var t = $("iaVsTable"), c = $("iaVsChart"); iaWait(t); iaWait(c);
+  var group = $("iaVsGroup").value, country = $("iaVsCountry").value.trim().toLowerCase(), e = IA.vsEnt.value();
+  iaGet("visa", { group: group, country: country, min_roles: $("iaVsMin").value, entity: e }, "visa").then(function(d){
+    iaTable(t, [
+      { key: "g", label: group === "country" ? "Country" : group === "ticker" ? "Ticker" : group === "function" ? "Function" : "Employer" },
+      { key: "roles", label: "Live roles", num: true, fmt: function(r){ return iaFmt(r.roles); } },
+      { key: "stated_yes_pct", label: "States sponsorship", num: true, fmt: function(r){ return r.stated_yes_pct.toFixed(1) + "%"; } },
+      { key: "stated_no_pct", label: "States no sponsorship", num: true, fmt: function(r){ return r.stated_no_pct.toFixed(1) + "%"; } },
+      { key: "likely_pct", label: "Inferred likely", num: true, fmt: function(r){ return r.likely_pct.toFixed(1) + "%"; } }
+    ], d.rows || [], { sortKey: "stated_yes_pct", csv: "visa_" + group });
+    $("iaVsNote").textContent = d.note || "";
+  }).catch(function(err){ iaErr(t, err, loadVisa); });
+  iaGet("visa_series", { country: country, entity: e, days: 90 }).then(function(d){
+    var pts = (d.series || []).map(function(p){ return { d: p.d, v: p.stated_yes_pct }; });
+    iaLine(c, [{ name: "Stated sponsorship", slot: 1, points: pts }], { title: "Stated sponsorship share", yfmt: function(v){ return Number(v).toFixed(2) + "%"; },
+      empty: "The daily panel starts recording stated sponsorship with the scrape after 2026-10-15. This chart fills from then; the table below is today's cross-section." });
+  }).catch(function(err){ iaErr(c, err); });
+}
+
+var IA_ROLE_FILTERS = [
+  ["q", "Title or company contains", "text"], ["company", "Employer (exact)", "text"],
+  ["location_scope", "Country", "facet"], ["city", "City", "text"], ["category", "Category path", "text"],
+  ["role_type", "Level", "facet"], ["employment_type", "Engagement", "facet"], ["work_mode", "Work mode", "facet"],
+  ["visa", "Visa", "select:|stated|likely|refused"], ["education", "Education", "select:|bachelors|masters|phd|unspecified"],
+  ["tech", "Skill", "text"], ["posted_after", "Posted after", "date"]
+];
+function iaRenderRoles(){
+  var sec = iaSec("roles");
+  if (!IA.built.roles) {
+    IA.built.roles = true;
+    sec.innerHTML = "<div class='ia-head'><h3>Role explorer</h3><p class='sub'>Every live role in the index with every tag, filterable and sortable, rolled up by ticker when you pick one. Counts beside each filter are for your current filter.</p></div>" +
+      "<div class='ia-controls' id='iaRlForm'><label class='ia-f'><span>Ticker or employer group</span><span id='iaRlEnt'></span></label>" +
+      IA_ROLE_FILTERS.map(function(f){
+        var input;
+        if (f[2] === "facet") input = "<select data-f='" + f[0] + "'><option value=''>Any</option></select>";
+        else if (f[2].indexOf("select:") === 0) input = "<select data-f='" + f[0] + "'>" + f[2].slice(7).split("|").map(function(v){ return "<option value='" + v + "'>" + (v || "Any") + "</option>"; }).join("") + "</select>";
+        else input = "<input data-f='" + f[0] + "' type='" + (f[2] === "date" ? "date" : "text") + "'>";
+        return "<label class='ia-f'><span>" + esc(f[1]) + "</span>" + input + "</label>";
+      }).join("") +
+      "<label class='ia-f'><span>Sort</span><select id='iaRlSort'><option value='newest'>Newest</option><option value='posted'>Posted date</option><option value='oldest'>Open longest</option><option value='company'>Employer</option><option value='title'>Title</option><option value='visa'>Sponsorship</option><option value='experience'>Most experience</option></select></label>" +
+      "<label class='ia-f'><span>Per page</span><select id='iaRlLimit'><option>25</option><option selected>50</option><option>100</option></select></label>" +
+      "<button type='button' class='ia-btn' id='iaRlReset'>Clear filters</button></div><div id='iaRlViews'></div>" +
+      "<div class='ia-facets' id='iaRlFacets'></div><div class='card ia-card'><div class='sec-h' id='iaRlCount'>Roles</div><div id='iaRlTable'></div>" +
+      "<div class='ia-pager'><button type='button' class='ia-btn' id='iaRlPrev'>Previous</button><span id='iaRlPage'></span><button type='button' class='ia-btn' id='iaRlNext'>Next</button></div></div>";
+    var ent = iaEntityInput("Optional: T:NVDA"); $("iaRlEnt").appendChild(ent); IA.rlEnt = ent;
+    var reload = iaDebounce(function(){ IA.roleOffset = 0; loadRoles(); }, 400);
+    sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.oninput = reload; i.onchange = reload; });
+    ent.querySelector("input").onchange = reload;
+    $("iaRlSort").onchange = reload; $("iaRlLimit").onchange = reload;
+    $("iaRlReset").onclick = function(){ sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.value = ""; }); ent.clear(); reload(); };
+    $("iaRlPrev").onclick = function(){ IA.roleOffset = Math.max(0, IA.roleOffset - Number($("iaRlLimit").value)); loadRoles(); };
+    $("iaRlNext").onclick = function(){ IA.roleOffset += Number($("iaRlLimit").value); loadRoles(); };
+    $("iaRlViews").appendChild(iaViewBar("roles", iaRoleParams, function(p){
+      sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.value = p[i.getAttribute("data-f")] || ""; });
+      ent.querySelector("input").value = p.entity || ""; $("iaRlSort").value = p.sort || "newest"; IA.roleOffset = 0; loadRoles();
+    }));
+  }
+  loadRoles();
+}
+function iaRoleParams(){
+  var p = { entity: IA.rlEnt ? IA.rlEnt.value() : "", sort: $("iaRlSort").value };
+  document.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ if (i.value) p[i.getAttribute("data-f")] = i.value.trim(); });
+  return p;
+}
+function loadRoles(){
+  var t = $("iaRlTable"); iaWait(t);
+  var p = iaRoleParams(), limit = Number($("iaRlLimit").value);
+  iaGet("roles", Object.assign({}, p, { limit: limit, offset: IA.roleOffset }), "roles").then(function(d){
+    iaTable(t, [
+      { key: "title", label: "Role", fmt: function(r){ return "<a href='" + esc(iaHref(r.url)) + "' target='_blank' rel='noopener'>" + esc(r.title) + "</a>"; }, csv: function(r){ return r.title; } },
+      { key: "company", label: "Employer" },
+      { key: "location", label: "Location", fmt: function(r){ return esc(r.location || "–") + (r.location_scope ? " <span class='ia-sub'>" + esc(r.location_scope) + "</span>" : ""); } },
+      { key: "category_path", label: "Category", fmt: function(r){ return esc((r.category_path || "–").replace(/_/g, " ")); } },
+      { key: "role_type", label: "Level" },
+      { key: "employment_type", label: "Engagement" },
+      { key: "work_arrangement", label: "Mode" },
+      { key: "visa_supported", label: "Visa", fmt: function(r){ return r.visa_supported === true ? "Stated yes" : r.visa_supported === false ? "Stated no" : (r.visa_likelihood >= 0.5 ? "Likely (inferred)" : "–"); },
+        csv: function(r){ return r.visa_supported === true ? "stated_yes" : r.visa_supported === false ? "stated_no" : (r.visa_likelihood >= 0.5 ? "likely" : ""); } },
+      { key: "posted_at", label: "Posted", fmt: function(r){ return esc(String(r.posted_at || r.scraped_at || "").slice(0, 10)); } }
+    ], d.rows || [], { csv: "roles_page", empty: "No live roles match these filters." });
+    $("iaRlPage").textContent = "Rows " + (IA.roleOffset + 1) + "–" + (IA.roleOffset + (d.rows || []).length);
+    $("iaRlPrev").disabled = IA.roleOffset === 0; $("iaRlNext").disabled = !d.has_more;
+  }).catch(function(e){ iaErr(t, e, loadRoles); });
+  iaGet("facets", p, "facets").then(function(d){
+    $("iaRlCount").textContent = Number(d.total || 0).toLocaleString() + " live roles match";
+    var map = { location_scope: "location_scope", role_type: "role_type", employment_type: "employment_type", work_mode: "work_mode" };
+    Object.keys(map).forEach(function(f){
+      var sel = document.querySelector("#iaRlForm select[data-f='" + f + "']"); if (!sel) return;
+      var cur = sel.value;
+      sel.innerHTML = "<option value=''>Any</option>" + ((d.facets || {})[map[f]] || []).filter(function(x){ return x.value !== "unspecified"; }).map(function(x){
+        return "<option value='" + esc(x.value) + "'>" + esc(x.value + " (" + Number(x.n).toLocaleString() + ")") + "</option>";
+      }).join("");
+      if (cur && !sel.querySelector("option[value='" + cur + "']")) sel.insertAdjacentHTML("beforeend", "<option value='" + esc(cur) + "'>" + esc(cur) + "</option>");
+      sel.value = cur;
+    });
+    var fx = $("iaRlFacets");
+    fx.innerHTML = [["company", "Top employers"], ["function", "Functions"]].map(function(pair){
+      return "<div><b>" + esc(pair[1]) + "</b> " + ((d.facets || {})[pair[0]] || []).slice(0, 10).map(function(x){
+        return "<button type='button' class='ia-fchip' data-fk='" + pair[0] + "' data-fv='" + esc(x.value) + "'>" + esc(x.value) + " <span>" + iaFmt(x.n) + "</span></button>";
+      }).join("") + "</div>";
+    }).join("");
+    fx.querySelectorAll(".ia-fchip").forEach(function(b){
+      b.onclick = function(){
+        var k = b.getAttribute("data-fk"), v = b.getAttribute("data-fv");
+        var input = document.querySelector("#iaRlForm [data-f='" + (k === "function" ? "category" : "company") + "']");
+        if (input) { input.value = v; IA.roleOffset = 0; loadRoles(); }
+      };
+    });
+  }).catch(function(){});
+}
+
+function iaRenderNews(){
+  var sec = iaSec("news");
+  if (!IA.built.news) {
+    IA.built.news = true;
+    sec.innerHTML = "<div class='ia-head'><h3>News</h3><p class='sub'>Recent headlines for a ticker or employer from Google News, fetched at most every few hours and cached, so reading here never adds load.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Ticker or employer</span><span id='iaNwEnt'></span></label>" +
+      "<label class='ia-f'><span>Topic</span><select id='iaNwTopic'><option value='workforce'>Hiring, layoffs, headcount</option><option value='expansion'>Expansion, offices, deals</option><option value='all'>Everything</option></select></label>" +
+      "<button type='button' class='ia-btn' id='iaNwGo'>Show</button></div><div id='iaNwQuick' class='ia-chips'></div><div class='card ia-card' id='iaNwList'></div>";
+    var ent = iaEntityInput(); $("iaNwEnt").appendChild(ent); IA.nwEnt = ent;
+    $("iaNwTopic").value = iaS("news_topic") || "workforce";
+    $("iaNwGo").onclick = function(){ loadNews(ent.value()); };
+    $("iaNwTopic").onchange = function(){ if (IA.nwKey) loadNews(IA.nwKey); };
+  }
+  var q = $("iaNwQuick"), wl = iaWatchlist().entities;
+  q.innerHTML = wl.length ? "<span class='ia-sub'>Your watchlist:</span> " + wl.map(function(k){ return "<button type='button' class='ia-fchip' data-k='" + esc(k) + "'>" + esc(iaEntityLabel(k)) + "</button>"; }).join("") : "";
+  q.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ loadNews(b.getAttribute("data-k")); }; });
+  if (!IA.nwKey && wl.length) loadNews(wl[0]);
+  else if (!IA.nwKey) $("iaNwList").innerHTML = "<div class='intel-note'>Pick a ticker or employer.</div>";
+}
+function loadNews(key){
+  if (!key) return;
+  IA.nwKey = key;
+  var el = $("iaNwList"); iaWait(el);
+  iaGet("news", { entity: key, topic: $("iaNwTopic").value }, "news").then(function(d){
+    if (d.error) { iaErr(el, { message: d.error }); return; }
+    el.innerHTML = "<div class='sec-h'>" + esc(iaEntityLabel(key)) + "</div>" + ((d.items || []).length ? "<ul class='ia-news'>" + d.items.map(function(n){
+      return "<li><a href='" + esc(iaHref(n.url)) + "' target='_blank' rel='noopener nofollow'>" + esc(n.title) + "</a><span>" + esc(n.source || "") + (n.published ? " · " + esc(n.published.slice(0, 16)) : "") + "</span></li>";
+    }).join("") + "</ul>" : "<div class='intel-note'>No recent headlines for this topic.</div>") +
+      "<p class='sub ia-small'>Fetched " + esc(String(d.fetched_at || "").slice(0, 16).replace("T", " ")) + " UTC" + (d.cached ? " (cached)" : "") + ". Headlines link to the publisher.</p>";
+  }).catch(function(e){ iaErr(el, e, function(){ loadNews(key); }); });
+}
+
+function iaRenderSettings(){
+  var sec = iaSec("settings"), s = IA.settings || {};
+  var u = (window.Clerk && Clerk.user) || null, org = (window.Clerk && Clerk.organization) || null;
+  var cards = [["compare-chart", "Compare: chart"], ["compare-mix", "Compare: mix table"], ["ov-index", "Overview: same-store index"],
+               ["ov-movers", "Overview: country movers"], ["ov-flow", "Overview: weekly postings"], ["ov-vendors", "Overview: vendors"],
+               ["ov-market", "Overview: market structure"], ["ov-tech", "Overview: technologies"]];
+  sec.innerHTML = "<div class='ia-head'><h3>Settings</h3><p class='sub'>These follow your account, on every device.</p></div>" +
+    "<div class='intel-grid'><div class='card ia-card'><div class='sec-h'>Account</div>" +
+    "<div class='kvrow'><span class='kvk'>Signed in as</span><span class='kvv'>" + esc(u && u.primaryEmailAddress ? u.primaryEmailAddress.emailAddress : "–") + "</span></div>" +
+    "<div class='kvrow'><span class='kvk'>Organisation</span><span class='kvv'>" + esc(org ? org.name : "–") + "</span></div>" +
+    "<div class='kvrow'><span class='kvk'>Access</span><span class='kvv'>" + esc(IA.role || "analyst") + "</span></div>" +
+    "<p class='sub ia-small'>Seats and billing are managed by your organisation admin. Profile and password: use the account menu, top right.</p></div>" +
+    "<div class='card ia-card'><div class='sec-h'>Defaults</div><div class='ia-form'>" +
+    "<label class='ia-f'><span>Open on</span><select data-s='default_tab'>" + IA_TABS.map(function(t){ return "<option value='" + t[0] + "'>" + esc(t[1]) + "</option>"; }).join("") + "</select></label>" +
+    "<label class='ia-f'><span>Chart window (days)</span><input data-s='window_days' type='number' min='7' max='180'></label>" +
+    "<label class='ia-f'><span>Movers window (days)</span><input data-s='movers_days' type='number' min='1' max='60'></label>" +
+    "<label class='ia-f'><span>Comparison shows</span><select data-s='normalize'><option value='index'>Index (start = 100)</option><option value='level'>Open roles</option></select></label>" +
+    "<label class='ia-f'><span>Ignore moves smaller than (roles)</span><input data-s='min_base' type='number' min='1' max='10000'></label>" +
+    "<label class='ia-f'><span>Surge alert threshold (%)</span><input data-s='surge_threshold_pct' type='number' min='1' max='1000'></label>" +
+    "<label class='ia-f'><span>News topic</span><select data-s='news_topic'><option value='workforce'>Hiring, layoffs, headcount</option><option value='expansion'>Expansion, offices, deals</option><option value='all'>Everything</option></select></label>" +
+    "<label class='ia-f'><span>Density</span><select data-s='density'><option value='comfortable'>Comfortable</option><option value='compact'>Compact</option></select></label>" +
+    "</div></div><div class='card ia-card'><div class='sec-h'>Cards</div><p class='sub ia-small'>Untick a card to hide it.</p>" +
+    cards.map(function(c){ return "<label class='ia-chk'><input type='checkbox' data-card='" + c[0] + "'" + ((s.hidden_cards || []).indexOf(c[0]) >= 0 ? "" : " checked") + "> " + esc(c[1]) + "</label>"; }).join("") +
+    "</div><div class='card ia-card'><div class='sec-h'>Watchlists</div><div id='iaStWl'></div></div>" +
+    "<div class='card ia-card'><div class='sec-h'>Saved views</div><div id='iaStViews'></div></div></div>" +
+    "<div class='ia-controls'><button type='button' class='ia-btn primary' id='iaStSave'>Save settings</button><button type='button' class='ia-btn' id='iaStReset'>Reset to defaults</button></div>";
+  sec.querySelectorAll("[data-s]").forEach(function(i){ var v = s[i.getAttribute("data-s")]; if (v !== undefined) i.value = String(v); });
+  var wl = $("iaStWl");
+  wl.innerHTML = (s.watchlists || []).map(function(w, i){
+    return "<div class='kvrow'><input class='ia-wlname' data-i='" + i + "' value='" + esc(w.name) + "' maxlength='60' aria-label='List name'><span class='kvv'>" + w.entities.length + " items <button type='button' class='ia-btn ia-wldel' data-i='" + i + "'>Delete</button></span></div>";
+  }).join("") || "<div class='intel-note'>No lists.</div>";
+  var vw = $("iaStViews");
+  vw.innerHTML = (s.saved_views || []).map(function(v, i){
+    return "<div class='kvrow'><span class='kvk'>" + esc(v.name) + " <span class='ia-sub'>" + esc(v.tab) + "</span></span><span class='kvv'><button type='button' class='ia-btn ia-vopen' data-i='" + i + "'>Open</button> <button type='button' class='ia-btn ia-vrm' data-i='" + i + "'>Delete</button></span></div>";
+  }).join("") || "<div class='intel-note'>Save a view from Compare, Movers, Geography, Visa or the role explorer.</div>";
+  function collect(){
+    var next = JSON.parse(JSON.stringify(IA.settings));
+    sec.querySelectorAll("[data-s]").forEach(function(i){ var k = i.getAttribute("data-s"); next[k] = i.type === "number" ? Number(i.value) : i.value; });
+    next.hidden_cards = []; sec.querySelectorAll("[data-card]").forEach(function(c){ if (!c.checked) next.hidden_cards.push(c.getAttribute("data-card")); });
+    sec.querySelectorAll(".ia-wlname").forEach(function(i){ var w = next.watchlists[Number(i.getAttribute("data-i"))]; if (w && i.value.trim()) w.name = i.value.trim(); });
+    return next;
+  }
+  $("iaStSave").onclick = function(){
+    iaSaveSettings(collect()).then(function(){
+      IA.built = {}; document.querySelectorAll("[data-iacard]").forEach(function(c){ c.style.display = ""; });
+      iaApplyDensity(); iaRenderSettings();
+    }).catch(function(){});
+  };
+  $("iaStReset").onclick = function(){
+    iaSaveSettings({ watchlists: IA.settings.watchlists, saved_views: IA.settings.saved_views }).then(function(){
+      IA.built = {}; document.querySelectorAll("[data-iacard]").forEach(function(c){ c.style.display = ""; }); iaRenderSettings();
+    }).catch(function(){});
+  };
+  sec.querySelectorAll(".ia-wldel").forEach(function(b){ b.onclick = function(){
+    var next = collect(); next.watchlists.splice(Number(b.getAttribute("data-i")), 1);
+    if (!next.watchlists.length) next.watchlists = [{ id: "default", name: "My watchlist", entities: [] }];
+    iaSaveSettings(next, true).then(function(){ IA.wl = next.watchlists[0].id; toast("List deleted"); iaRenderSettings(); });
+  }; });
+  sec.querySelectorAll(".ia-vrm").forEach(function(b){ b.onclick = function(){
+    var next = collect(); next.saved_views.splice(Number(b.getAttribute("data-i")), 1);
+    iaSaveSettings(next, true).then(function(){ toast("View deleted"); iaRenderSettings(); });
+  }; });
+  sec.querySelectorAll(".ia-vopen").forEach(function(b){ b.onclick = function(){
+    var v = (IA.settings.saved_views || [])[Number(b.getAttribute("data-i"))]; if (!v) return;
+    iaShow(v.tab);
+    var sel = document.querySelector("#intelScreen [data-itab='" + v.tab + "'] .ia-vsel");
+    if (sel) { sel.value = v.id; sel.dispatchEvent(new Event("change")); }
+  }; });
+}
+
+// Entry point: called when the org workspace opens. Loads settings and the ticker list
+// once, builds the tab bar, then opens the remembered (or default) tab.
+function iaInit(){
+  if (IA.inited) { iaShow(IA.tab || "overview"); return; }
+  IA.inited = true;
+  var nav = $("iaNav");
+  if (nav) {
+    nav.innerHTML = IA_TABS.map(function(t){ return "<button type='button' class='tab' data-itab='" + t[0] + "'>" + esc(t[1]) + "</button>"; }).join("");
+    nav.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
+  }
+  var nsel = $("iaNavSel");
+  if (nsel) {
+    nsel.innerHTML = IA_TABS.map(function(t){ return "<option value='" + t[0] + "'>" + esc(t[1]) + "</option>"; }).join("");
+    nsel.onchange = function(){ iaShow(nsel.value); };
+  }
+  var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
+  Promise.all([
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
+    iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; })
+  ]).then(function(){
+    delete IA.cache["/api/intel/settings"];
+    iaApplyDensity();
+    iaShow(remembered || iaS("default_tab") || "overview");
+  });
+}
+
 window.enterIntel = function(){
   $("view-app").style.display = "none";
   $("view-org").style.display = "block";
+  // Opened from two places (an analyst role on sign-in, and Clerk's organisation event);
+  // the loaders below run once per page.
+  if (window._intelEntered) { iaInit(); return; }
+  window._intelEntered = true;
+  var osw = $("clerk-org-switcher-b2b");
+  if (osw && !osw.dataset.mounted && window.Clerk && Clerk.user && Clerk.mountOrganizationSwitcher) {
+    osw.dataset.mounted = "1";
+    Clerk.mountOrganizationSwitcher(osw, { hidePersonal: true });
+  }
   var ub = $("clerk-user-button-b2b");
   if (ub && window.Clerk && Clerk.user) Clerk.mountUserButton(ub);
   loadIntelOverview();
   loadIntelFlow("");
   loadTech();
   loadVendors("data_platform");
+  iaInit();
   var go = $("intelGo"), inp = $("intelCompany");
   if (go) go.onclick = function(){ loadCompany(inp.value.trim()); };
   if (inp) inp.onkeydown = function(e){ if (e.key === "Enter") loadCompany(inp.value.trim()); };
@@ -14047,7 +15077,8 @@ async function bootApp(){
         var orgSwitcherDiv = $("clerk-org-switcher");
         if (orgSwitcherDiv && hasOrgs) {
           orgSwitcherDiv.style.display = "block";
-          Clerk.mountOrganizationSwitcher(orgSwitcherDiv);
+          // hidePersonal: an organisation seat is not a way into the personal product.
+          Clerk.mountOrganizationSwitcher(orgSwitcherDiv, { hidePersonal: true });
         }
 
         Clerk.addListener(function(ev){
@@ -14059,7 +15090,11 @@ async function bootApp(){
             if (userBtnDivB2B) Clerk.mountUserButton(userBtnDivB2B);
             
             var orgSwitcherDivB2B = $("clerk-org-switcher-b2b");
-            if (orgSwitcherDivB2B) Clerk.mountOrganizationSwitcher(orgSwitcherDivB2B);
+            if (orgSwitcherDivB2B && !orgSwitcherDivB2B.dataset.mounted) {
+              orgSwitcherDivB2B.dataset.mounted = "1";
+              Clerk.mountOrganizationSwitcher(orgSwitcherDivB2B, { hidePersonal: true });
+            }
+            if (window.enterIntel) enterIntel();
 
             // Fetch Market Intel. authFetch: the endpoint now needs a verified identity
             // with an org seat (or analyst/admin role) and answers 403 otherwise - which

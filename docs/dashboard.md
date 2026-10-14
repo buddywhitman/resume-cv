@@ -464,3 +464,34 @@ Eligibility is pragmatic, not only the stated degree level:
 - **Parser** (`resume_parser.py`): skills in the picker's spelling; "graduated, looking for my first job" (degree finished in the last two years, at most internships, `inferred: ["stage"]`); field of study inferred from work only for non-licence-gated fields; graduation month from the country's academic calendar when only the year is stated; experience is month-aware, merges overlaps, ignores study and gaps, and is not returned for students. `inferred` lists what was guessed and the summary labels those rows "our best guess".
 - **Mobile**: stage and degree are separate screens on a phone (`isMobileWizard`), "What are you studying?" being its own; desktop keeps the merged screen.
 - **Profile tab**: every onboarding screen has a card; the Résumé card's "Re-upload" runs the CV flow (`state.ob.reupload`) and returns to the profile; no referral card or screen after a first onboarding. Saving payout details re-renders the Profile card ("Not added yet" no longer sticks).
+
+## Hiring intelligence suite for organisation seats (issue #78, 2026-10-14)
+
+The org workspace (`#view-org`) has nine tabs: Overview, Watchlist, Compare, Movers, Geography,
+Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; routes
+`GET /api/intel/<sub>` and `POST /api/intel/settings` in `dashboard.py`.
+
+- **Access**: `DashboardHandler.intel_role()` - staff roles, or an `org_admin`/`analyst` seat
+  (the same rule `/api/user/profile` uses to open the workspace). Clerk's organisation switchers
+  are mounted with `hidePersonal: true`, so a seat is never a way into the personal product.
+- **Data**: everything over time reads `company_daily` (one row per company per day, written by
+  `market_panel.write_daily_snapshot`), never a per-click scan of `jobs`. Since 2026-10-15 the
+  snapshot also stores `by_visa` and `by_country_visa` (stated sponsorship only).
+- **Same-store index**: a day's change counts only companies observed on both days, then chains.
+  Two coverage events are left out of the chain and out of Movers by default, because they are
+  our reading changing, not the employer hiring: the day a company's careers board first produced
+  postings (`new_boards`), and any overnight change that doubles or halves a company's open roles
+  with at least `intel.STEP_MIN` (50) moving (`coverage_steps`). Days the corpus was re-tagged are
+  drawn as dashed lines (`IA_ANNOT` in the template).
+- **Tickers**: `T:NVDA` resolves through curated `company_entities` rows only (entities.py never
+  guesses a merge); `P:<parent>` rolls up a curated parent; anything else is an exact company name.
+- **Caching**: `intel_cached()` keys each answer by its normalised query (identity excluded) with
+  per-endpoint TTLs (`INTEL_TTL`: 30 min for panel views, 2 min for the role explorer), single-flight
+  per key; `_warm_intel_forever` precomputes the landing views every 25 min; responses carry
+  `Cache-Control: private, max-age=120`; the browser module keeps every promise for 5 min and aborts
+  superseded requests. News is Google News RSS cached in `intel_news_cache` for 3 h (DTDs refused).
+- **Settings** (`intel_user_settings`, validated by `intel.clean_settings`): default tab, windows,
+  normalisation, surge threshold, minimum base, density, news topic, hidden cards, up to 20
+  watchlists of 50 entities, up to 50 saved views.
+- **Charts** use the dataviz reference palette, validated against the card surface in both themes
+  (light slots 3-5 are under 3:1, so every chart has direct labels and a Table view).
