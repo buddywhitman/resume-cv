@@ -21,6 +21,8 @@ def _series(n=40, start=100.0, step=0.5, level=200, end=dt.date(2026, 10, 15), *
 
 
 class FakeCursor:
+    rowcount = 0
+
     def __init__(self, log):
         self.log = log
 
@@ -129,6 +131,26 @@ class TestUrl(unittest.TestCase):
 
     def test_explicit_wins(self):
         self.assertEqual(M.marketos_url("postgresql://a@h/x", "postgresql://b@h2/m"), "postgresql://b@h2/m")
+
+
+class TestQuality(unittest.TestCase):
+    def test_collapsed_chain_is_not_exported(self):
+        self.assertIsNone(M.build_feature_row(_series(start=0.0, step=0.0)))
+
+    def test_coverage_events_suppress_the_28d_change(self):
+        s = _series()
+        s[-10]["coverage_steps"] = 1
+        f = M.build_feature_row(s)
+        self.assertIsNone(f["chg_28d_pct"])
+        self.assertEqual(f["coverage_events_28d"], 1)
+        self.assertIsNotNone(f["chg_7d_pct"])
+
+    def test_stale_delete_is_family_scoped(self):
+        c = FakeConn()
+        M.delete_stale(c, dt.datetime(2026, 10, 14, tzinfo=dt.timezone.utc), ["AMD"])
+        sql, params = c.log[1]
+        self.assertIn("family = %s", sql)
+        self.assertEqual(params[0], "employed_hiring")
 
 
 if __name__ == "__main__":
