@@ -96,18 +96,62 @@ def board_has_jobs(kind, slug):
     An unverified guess here would repeat that, so a board that 404s or returns an empty
     list is not added - it costs nothing to rediscover it later from a fresh URL.
     """
+    return board_check(kind, slug)[0]
+
+
+def board_check(kind, slug):
+    """(has open roles, the employer name the ATS itself reports or None).
+
+    The ATS's own name is the only trustworthy one. The name on the ingested row is
+    whatever target produced that row, and when that target is a different board the
+    name is simply wrong (see `name_from_row`)."""
     spec = ATS[kind]
     try:
         data = fetch_json(spec["verify"].format(slug=slug))
     except Exception:
-        return False
+        return False, None
     if spec["keys"] is None:
-        return isinstance(data, list) and len(data) > 0
+        return isinstance(data, list) and len(data) > 0, None
     for k in spec["keys"]:
         v = data.get(k) if isinstance(data, dict) else None
         if isinstance(v, list) and v:
-            return True
-    return False
+            if kind == "smartrecruiters_api":
+                company = (v[0].get("company") or {}) if isinstance(v[0], dict) else {}
+                # A feed whose postings belong to another company is not this board.
+                if (company.get("identifier") or slug).lower() != slug.lower():
+                    return False, None
+                return True, (company.get("name") or "").strip() or None
+            if kind == "greenhouse_api":
+                try:
+                    meta = fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}")
+                    return True, (meta.get("name") or "").strip() or None
+                except Exception:
+                    return True, None
+            return True, None
+    return False, None
+
+
+def name_from_row(kind, slug, company, row_method, row_board):
+    """The name an ingested row may lend to the board its URL points at, or None.
+
+    Aggregator rows (LinkedIn, RemoteOK, a careers page linking out) name the employer
+    whose board they link to, which is why discovery reads them. A row produced by a
+    scraper of the SAME ATS for a DIFFERENT board is the opposite case: its company is
+    the scraping target's name, not the linked board's. SmartRecruiters served other
+    companies' postings under optimus-prime and visteon, and this function's absence
+    named 102 new boards "Optimus Prime", "Visteon", "Prodrive", "Segger" and
+    "Wandelbots"; the next scrape filed ~40,000 roles under them."""
+    if not company:
+        return None
+    if row_method == kind and row_board and row_board != slug:
+        return None
+    return company
+
+
+def _slug_title(slug):
+    """Last-resort display name from a board slug: 'greene-king2' -> 'Greene King'."""
+    s = re.sub(r"\d+$", "", slug.split("|")[0])
+    return " ".join(w.capitalize() for w in re.split(r"[-_]+", s) if w) or slug
 
 
 def workday_has_jobs(tenant, dc, site):
@@ -261,24 +305,40 @@ def main():
 
     conn = psycopg2.connect(DB_DSN, connect_timeout=10)
     with conn.cursor() as cur:
-        cur.execute("SELECT url, company FROM jobs WHERE is_active AND url ~ '^https?://';")
+        cur.execute("SELECT url, company, target_id FROM jobs "
+                    "WHERE is_active AND url ~ '^https?://';")
         rows = cur.fetchall()
     print(f"scanning {len(rows)} ingested job URLs for employer boards")
 
+    # Which board each row's own target scrapes, so a same-ATS row pointing at a
+    # different board cannot lend that board its target's name (name_from_row).
+    own_board = {}
+    for t in targets:
+        k = board_key(t.get("scrape_url"))
+        own_board[t["id"]] = (t.get("scrape_method"), k[1] if k else None)
+
     # slug -> a company name seen with it, for a human-readable target name
     candidates = {}
-    for url, company in rows:
+    for url, company, target_id in rows:
+        row_method, row_board = own_board.get(target_id, (None, None))
         for kind, spec in ATS.items():
             m = re.search(spec["pattern"], url)
             if m:
                 slug = m.group(1).lower()
                 if (kind, slug) not in configured:
-                    candidates.setdefault((kind, slug), company or slug)
+                    name = name_from_row(kind, slug, company, row_method, row_board)
+                    if candidates.get((kind, slug)) is None:
+                        candidates[(kind, slug)] = name
         m = WORKDAY_RE.search(url)
         if m:
             tenant, dc, site = m.group(1).lower(), m.group(2).lower(), m.group(3)
             if ("workday_api", f"{tenant}/{site.lower()}") not in configured:
-                candidates.setdefault(("workday_api", f"{tenant}|{dc}|{site}"), company or tenant)
+                # Workday board keys are tenant/site; another site of the SAME tenant is
+                # the same employer, so only a different tenant withholds the name.
+                rb = (row_board or "").split("/")[0] or None
+                name = name_from_row("workday_api", tenant, company, row_method, rb)
+                if candidates.get(("workday_api", f"{tenant}|{dc}|{site}")) is None:
+                    candidates[("workday_api", f"{tenant}|{dc}|{site}")] = name
 
     print(f"candidate boards not already configured: {len(candidates)}")
     items = list(candidates.items())
@@ -289,13 +349,16 @@ def main():
         (kind, slug), name = item
         if kind == "workday_api":
             tenant, dc, site = slug.split("|")
-            return (item, workday_has_jobs(tenant, dc, site))
-        return (item, board_has_jobs(kind, slug))
+            return (item, workday_has_jobs(tenant, dc, site), None)
+        ok, ats_name = board_check(kind, slug)
+        return (item, ok, ats_name)
 
     with cf.ThreadPoolExecutor(args.workers) as ex:
         verified = list(ex.map(verify, items))
 
-    good = [it for it, ok in verified if ok]
+    # The ATS's own name wins, then a row's name, then the slug.
+    good = [((kind, slug), ats_name or name or _slug_title(slug))
+            for ((kind, slug), name), ok, ats_name in verified if ok]
     print(f"verified as live boards with open roles: {len(good)} of {len(items)}")
 
     new_targets = []
