@@ -7,8 +7,9 @@
 # files if the smoke test fails. The file list is read from that workflow's FILES= line, so
 # there is one list (scraper/tests/test_deploy_manifest.py keeps it in step with deploy.ps1).
 #
-# Run it from a CLEAN checkout of origin/main (a worktree is fine), never from a tree with
-# someone's uncommitted edits: it ships whatever is on disk.
+# Ships the COMMITTED files of HEAD (git archive), not the working tree: uncommitted edits
+# cannot leak into production, and the bytes are the repository's LF content even when this
+# runs from a Windows checkout with CRLF working-tree files. Run it with HEAD at origin/main.
 #
 #   scripts/deploy_manual.sh                 # from a laptop: scp to the edge node, swap there
 #   EDGE_LOCAL=1 scripts/deploy_manual.sh    # on the edge node itself (the blog publisher does)
@@ -23,14 +24,22 @@ WF="$ROOT/.github/workflows/scraper-ci.yml"
 FILES="$(grep -o 'FILES="[^"]*"' "$WF" | head -1 | sed 's/^FILES="//; s/"$//')"
 [ -n "$FILES" ] || { echo "could not read FILES= from $WF" >&2; exit 2; }
 
-cd "$ROOT/scraper"
+cd "$ROOT"
+if [ -n "$(git status --porcelain --untracked-files=no -- scraper)" ]; then
+  echo "note: uncommitted changes under scraper/ are NOT deployed (only HEAD is)" >&2
+fi
+PATHS=""
 for f in $FILES; do
-  [ -e "$f" ] || { echo "missing file: scraper/$f" >&2; exit 2; }
+  git cat-file -e "HEAD:scraper/$f" 2>/dev/null || { echo "not in HEAD: scraper/$f" >&2; exit 2; }
+  PATHS="$PATHS scraper/$f"
 done
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-tar czf "$TMP/bundle.tgz" $FILES
+mkdir -p "$TMP/x"
+# --strip-components drops the leading scraper/ so the bundle matches what remote.sh expects.
+git archive --format=tar HEAD $PATHS | tar x --strip-components=1 -C "$TMP/x"
+(cd "$TMP/x" && tar czf "$TMP/bundle.tgz" .)
 echo "$FILES" > "$TMP/files.txt"
 
 cat > "$TMP/remote.sh" <<'REMOTE'
