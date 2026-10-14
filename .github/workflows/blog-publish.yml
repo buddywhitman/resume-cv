@@ -48,4 +48,6 @@ jobs:
           git add scraper/blog_data.py
           git commit -m "content(blog): publish scheduled post(s)"
           git push origin HEAD:main
-          gh workflow run scraper-ci.yml --ref main -f deploy_only=true
+          # Deploy from this runner directly: it is the edge node, so no hosted minutes are
+          # spent on a unit-test job just to copy one regenerated file.
+          EDGE_LOCAL=1 bash scripts/deploy_manual.sh

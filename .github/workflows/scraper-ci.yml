@@ -3,18 +3,14 @@ name: Scraper CI
 # Only runs when scraper/ code actually changes - the rest of this repo is a personal
 # job-search reference vault (empty folders, résumé LaTeX sources), not something CI
 # needs to touch.
+#
+# PAUSED to dispatch-only (2026-10-14): the account's Actions minutes are used up for the
+# month, so every push and PR run was failing in 2 s and nothing deployed. Until the quota
+# resets, run the suites locally (ship-and-verify skill) and deploy with
+# scripts/deploy_manual.sh. To re-enable, restore the push/pull_request triggers:
+#   push: {branches: [main], paths: ["scraper/**", "deploy.ps1", ".github/workflows/scraper-ci.yml"]}
+#   pull_request: {paths: [same]}
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scraper/**"
-      - "deploy.ps1"
-      - ".github/workflows/scraper-ci.yml"
-  pull_request:
-    paths:
-      - "scraper/**"
-      - "deploy.ps1"
-      - ".github/workflows/scraper-ci.yml"
   # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
   # workflows; it dispatches this one instead, and the deploy job accepts that event.
   workflow_dispatch:

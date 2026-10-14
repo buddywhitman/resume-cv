@@ -46,3 +46,19 @@ The workflow operates as a parallel DAG with concurrency cancellation on PRs (`c
   human-run setup step, not something to automate from CI itself.
   *(See ADR 027 for test runner consolidation and ADR 028 for CI parallelism & caching architecture).*
 
+## Manual deploy while Actions minutes are exhausted (2026-10-14)
+
+`scraper-ci.yml` is dispatch-only until the monthly quota resets: with no minutes every push and
+PR run failed in 2 s and nothing deployed. Procedure:
+
+1. Run the CI test steps locally from a clean worktree of `origin/main` (ship-and-verify skill):
+   `python tests/run_fast_tests.py`, plus the integration/browser suites for UI or DB changes.
+2. `scripts/deploy_manual.sh` (laptop: scp to the edge node) or `EDGE_LOCAL=1 scripts/deploy_manual.sh`
+   on the edge node. It reads the file list from the workflow's `FILES=` line, swaps files by
+   rename keeping `.prev`, restarts `job-scraper-dashboard`, smoke-tests `/healthz`, `/v1` and
+   `/api/pricing`, and rolls back on failure. Never add `/v1/jobs/count` to the smoke test (401).
+3. The scheduled blog publisher now deploys through the same script on the edge runner instead of
+   dispatching CI.
+
+To restore push/PR CI after the quota resets, put the `push`/`pull_request` triggers back (kept in
+the comment at the top of the workflow).
