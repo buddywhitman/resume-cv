@@ -165,3 +165,26 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
     written = 0 if dry_run else write_features(dst_conn, out)
     return {"rows": len(out), "written": written, "skipped_symbols": len(skipped),
             "dry_run": dry_run}
+
+
+def main() -> None:
+    """Daily job: DATABASE_URL is the source; MARKETOS_DATABASE_URL, when set, is written to.
+    Without it the run is a dry-run that only reports the row count."""
+    import os
+    import psycopg2
+    src = psycopg2.connect(os.getenv("DATABASE_URL"))
+    src.autocommit = True
+    url = os.getenv("MARKETOS_DATABASE_URL")
+    if not url:
+        print(export_all(src, None, dry_run=True))
+        return
+    dst = psycopg2.connect(url)
+    try:
+        print(export_all(src, dst, dry_run=False))
+        dst.commit()
+    finally:
+        dst.close()
+
+
+if __name__ == "__main__":
+    main()
