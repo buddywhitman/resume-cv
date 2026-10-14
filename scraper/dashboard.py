@@ -10130,7 +10130,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         billing_email=body.get("billing_email", ""),
                         created_by=ADMIN_EMAIL,
                         seats=body.get("seats"),
-                        deal_ref=body.get("deal_ref", ""))
+                        deal_ref=body.get("deal_ref", ""),
+                        slug=body.get("slug", ""))
                     self.send_json({"organization": org})
                 elif action == "seats":
                     org_key = body.get("org_key", "")
@@ -12578,6 +12579,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<input id="orgName" placeholder="Firm name">' +
         '<input id="orgEmail" placeholder="Billing email">' +
         '<input id="orgDeal" placeholder="Deal ref (receipt / agreement no.)">' +
+        '<input id="orgSlug" placeholder="URL slug (optional, e.g. acme-corp)" maxlength="48">' +
         '<select id="orgTier"></select>' +
         '<button class="abtn" id="orgCreate">Create</button>' +
       '</div>' +
@@ -12788,7 +12790,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           name: document.getElementById("orgName").value.trim(),
           billing_email: document.getElementById("orgEmail").value.trim(),
           tier: document.getElementById("orgTier").value,
-          deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim()
+          deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim(),
+          slug: (document.getElementById("orgSlug") || {value: ""}).value.trim()
         }, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("seatAdd")) {
