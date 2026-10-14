@@ -102,6 +102,18 @@ def _bool(params: dict, key: str):
     raise ApiError(f"{key} must be true or false, got {v!r}")
 
 
+# jobs.posted_at is TEXT in four formats (ISO date or datetime, epoch seconds, epoch millis).
+# Compared raw against a timestamptz it is a COALESCE type error, so it is parsed here, the
+# same way signals._POSTED_AT_TS does for the flow series; unparseable values fall back to
+# scraped_at.
+_POSTED_TS = (
+    "(CASE WHEN j.posted_at ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' "
+    "THEN to_timestamp(substring(j.posted_at from 1 for 10), 'YYYY-MM-DD') "
+    "WHEN j.posted_at ~ '^[0-9]{13}$' THEN to_timestamp(j.posted_at::bigint / 1000.0) "
+    "WHEN j.posted_at ~ '^[0-9]{10}$' THEN to_timestamp(j.posted_at::bigint) END)"
+)
+
+
 def _date(params: dict, key: str):
     v = _one(params, key)
     if not v:
@@ -219,11 +231,11 @@ def build_where(params: dict) -> tuple[str, list]:
     # (the MCPJam analyst wanted roles posted before a date; only seen_after existed).
     posted_after = _date(params, "posted_after")
     if posted_after:
-        where.append("COALESCE(j.posted_at, j.scraped_at) >= %s")
+        where.append(f"COALESCE({_POSTED_TS}, j.scraped_at) >= %s")
         args.append(posted_after)
     posted_before = _date(params, "posted_before")
     if posted_before:
-        where.append("COALESCE(j.posted_at, j.scraped_at) < %s")
+        where.append(f"COALESCE({_POSTED_TS}, j.scraped_at) < %s")
         args.append(posted_before)
     seen_before = _date(params, "seen_before")
     if seen_before:
