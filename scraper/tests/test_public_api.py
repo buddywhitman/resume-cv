@@ -682,3 +682,62 @@ class TestOrgSlug(unittest.TestCase):
                 self.assertRegex(seen["slug"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
         finally:
             clerk_orgs.configured, clerk_orgs.create_organization = orig_conf, orig_create
+
+
+class TestOrgCustomSlug(unittest.TestCase):
+    def test_clean_slug_accepts_and_refuses(self):
+        import organizations
+        self.assertEqual(organizations.clean_slug(" Acme-Corp "), "acme-corp")
+        self.assertEqual(organizations.clean_slug(""), "")
+        for bad in ("a", "Acme Corp!", "-acme", "acme--corp", "x" * 49):
+            with self.assertRaises(ValueError, msg=bad):
+                organizations.clean_slug(bad)
+
+    def _create(self, name, slug="", fail_first=False, db_fails=False):
+        import organizations
+        import clerk_orgs
+        calls = []
+        orig = (clerk_orgs.configured, clerk_orgs.create_organization, clerk_orgs.delete_organization)
+
+        def create(n, s):
+            calls.append(("create", s))
+            if fail_first and len([c for c in calls if c[0] == "create"]) == 1:
+                raise clerk_orgs.ClerkError(422, "taken")
+            return "org_clerk_1"
+        clerk_orgs.configured = lambda: True
+        clerk_orgs.create_organization = create
+        clerk_orgs.delete_organization = lambda i: calls.append(("delete", i))
+
+        class Cur:
+            description = [(c,) for c in ("id", "org_key", "name", "tier", "seats_limit", "billing_email",
+                                          "is_active", "created_at", "clerk_org_id", "suspended", "deal_ref")]
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, *a, **k):
+                if db_fails:
+                    raise RuntimeError("db down")
+            def fetchone(self): return (1, "k", "n", "trial", 5, "", True, None, "org_clerk_1", False, None)
+        class Conn:
+            def cursor(self): return Cur()
+            def commit(self): pass
+            def rollback(self): pass
+        try:
+            try:
+                organizations.create_org(Conn(), name, slug=slug)
+            except Exception:
+                pass
+        finally:
+            clerk_orgs.configured, clerk_orgs.create_organization, clerk_orgs.delete_organization = orig
+        return calls
+
+    def test_operator_slug_is_used_verbatim(self):
+        self.assertEqual(self._create("Guaq AI", slug="guaq")[0], ("create", "guaq"))
+
+    def test_default_slug_comes_from_the_name_and_retries_once(self):
+        calls = self._create("Guaq AI", fail_first=True)
+        self.assertEqual(calls[0], ("create", "guaq-ai"))
+        self.assertTrue(calls[1][1].startswith("guaq-ai-"))
+
+    def test_orphan_clerk_org_is_removed_when_the_insert_fails(self):
+        calls = self._create("Guaq AI", db_fails=True)
+        self.assertIn(("delete", "org_clerk_1"), calls)

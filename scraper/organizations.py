@@ -102,8 +102,24 @@ def _rows(cur) -> list[dict]:
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
+_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def clean_slug(raw: str) -> str:
+    """The operator's chosen Clerk organisation slug, or "" for none. Clerk takes lowercase
+    letters, digits and single hyphens; anything else is refused here with a message the
+    console can show, rather than as an opaque 422 from Clerk."""
+    s = (raw or "").strip().lower()
+    if not s:
+        return ""
+    if not (3 <= len(s) <= 48) or not _SLUG_RE.match(s):
+        raise ValueError("Slug must be 3-48 characters: lowercase letters, digits and single hyphens.")
+    return s
+
+
 def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
-               created_by: str = "", seats: Optional[int] = None, deal_ref: str = "") -> dict:
+               created_by: str = "", seats: Optional[int] = None, deal_ref: str = "",
+               slug: str = "") -> dict:
     tier = tier if tier in TIERS else "trial"
     seats = seats if seats is not None else TIERS[tier]["seats"]
     org_key = "org_" + secrets.token_urlsafe(9)
@@ -113,22 +129,47 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
         # Clerk accepts lowercase letters, digits and "-" only. token_urlsafe emits upper case
         # and "_", so the key must be lowered and cleaned or every create answers 422 (141
         # failures in Sentry before this).
-        slug = re.sub(r"[^a-z0-9]+", "-", org_key.lower()).strip("-")
-        tail = "".join(c for c in name.lower() if c.isascii() and c.isalnum())[:30]
-        if tail:
-            slug += "-" + tail
-        clerk_org_id = clerk_orgs.create_organization(name, slug)
-    with conn.cursor() as cur:
-        cur.execute("""
-            INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
-                                       clerk_org_id, deal_ref)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-            RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
-                      clerk_org_id, suspended, deal_ref;
-        """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
-              clerk_org_id, (deal_ref or "").strip()[:200] or None))
-        org = _row(cur)
-    conn.commit()
+        chosen = clean_slug(slug)
+        if chosen:
+            # The operator named it: a clash is theirs to resolve, so it is reported as is.
+            clerk_org_id = clerk_orgs.create_organization(name, chosen)
+        else:
+            base = "".join(c if c.isascii() and c.isalnum() else "-" for c in name.lower())
+            base = re.sub(r"-+", "-", base).strip("-")[:40]
+            suffix = re.sub(r"[^a-z0-9]+", "", org_key.lower())[3:9]
+            first = base if len(base) >= 3 else (base + "-org" if base else "org-" + suffix)
+            try:
+                clerk_org_id = clerk_orgs.create_organization(name, first)
+            except clerk_orgs.ClerkError as e:
+                if e.status != 422:
+                    raise
+                # Most likely a name already taken: retry once with a random tail.
+                clerk_org_id = clerk_orgs.create_organization(name, f"{first}-{suffix}")
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
+                                           clerk_org_id, deal_ref)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
+                          clerk_org_id, suspended, deal_ref;
+            """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
+                  clerk_org_id, (deal_ref or "").strip()[:200] or None))
+            org = _row(cur)
+        conn.commit()
+    except Exception:
+        # Keep Clerk and our table in step: an organisation only Clerk knows about is an
+        # orphan nobody can see or delete from the console.
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        if clerk_org_id:
+            try:
+                clerk_orgs.delete_organization(clerk_org_id)
+            except Exception:
+                log.warning("could not remove orphan Clerk org %s", clerk_org_id)
+        raise
     log.info("org created: %s (%s, tier=%s, seats=%s)", name, org_key, tier, seats)
     return org
 
