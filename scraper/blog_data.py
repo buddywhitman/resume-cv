@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-14T10:05:35Z'
+BLOG_AS_OF = '2026-10-14T15:05:48Z'
 
-BLOG_SCHEDULED = (('10th-12th-percentage-criteria-it-companies-india', '2026-10-14T15:30:00Z'), ('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bca-bsc-cs-graduates-sde-eligibility-india', '2026-10-15T03:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('education-gap-rules-indian-it-companies', '2026-10-14T11:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('immediate-joiner-notice-period-freshers-explained', '2026-10-15T07:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('10th-12th-percentage-criteria-it-companies-india', '2026-10-14T15:30:00Z'), ('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bca-bsc-cs-graduates-sde-eligibility-india', '2026-10-15T03:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('immediate-joiner-notice-period-freshers-explained', '2026-10-15T07:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -5011,6 +5011,441 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'posting '
                                                                  'before '
                                                                  'applying.</p>'},
+  'education-gap-rules-indian-it-companies': { 'slug': 'education-gap-rules-indian-it-companies',
+                                               'title': 'How Much Education '
+                                                        'Gap Is Allowed for IT '
+                                                        'Placements in India?',
+                                               'description': 'A one-year gap '
+                                                              'rarely '
+                                                              'disqualifies '
+                                                              'you. Beyond two '
+                                                              'years '
+                                                              'cumulative, '
+                                                              'across 10th '
+                                                              'through '
+                                                              'graduation, is '
+                                                              'where most '
+                                                              'major '
+                                                              "employers' "
+                                                              'stated '
+                                                              'tolerance ends.',
+                                               'seo_title': 'Education Gap '
+                                                            'Rules for IT '
+                                                            'Placements in '
+                                                            'India',
+                                               'seo_description': 'A one-year '
+                                                                  'gap rarely '
+                                                                  'disqualifies '
+                                                                  'you. Beyond '
+                                                                  'two years '
+                                                                  'cumulative, '
+                                                                  'across 10th '
+                                                                  'through '
+                                                                  'graduation, '
+                                                                  'is where '
+                                                                  'most major '
+                                                                  "employers' "
+                                                                  'stated '
+                                                                  'tolerance '
+                                                                  'ends.',
+                                               'published_at': '2026-10-14T11:30:00Z',
+                                               'updated_at': '2026-10-14T11:30:00Z',
+                                               'author': { 'name': 'Guaq AI '
+                                                                   'Research '
+                                                                   'Team',
+                                                           'role': 'Career and '
+                                                                   'Hiring '
+                                                                   'Research',
+                                                           'url': 'https://jobs.guaqai.me',
+                                                           'avatar_url': '/assets/brand/wordmark-light.png'},
+                                               'category': 'Career & Hiring',
+                                               'tags': [ 'freshers',
+                                                         'eligibility',
+                                                         'education-gap',
+                                                         'off-campus'],
+                                               'reading_time_minutes': 5,
+                                               'word_count': 475,
+                                               'featured': False,
+                                               'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                               'faqs': [ { 'question': 'Is an '
+                                                                       'education '
+                                                                       'gap '
+                                                                       'allowed '
+                                                                       'in IT '
+                                                                       'companies?',
+                                                           'answer': 'Yes, '
+                                                                     'within '
+                                                                     'limits. '
+                                                                     'A '
+                                                                     'cumulative '
+                                                                     'gap of '
+                                                                     'up to '
+                                                                     'roughly '
+                                                                     'two '
+                                                                     'years — '
+                                                                     'across '
+                                                                     '10th, '
+                                                                     '12th and '
+                                                                     'graduation '
+                                                                     'combined '
+                                                                     '— is the '
+                                                                     'pattern '
+                                                                     'most '
+                                                                     'commonly '
+                                                                     'reported '
+                                                                     'for '
+                                                                     'large IT '
+                                                                     'services '
+                                                                     'employers. '
+                                                                     'Beyond '
+                                                                     'that, '
+                                                                     'eligibility '
+                                                                     'becomes '
+                                                                     'employer- '
+                                                                     'and '
+                                                                     'case-specific, '
+                                                                     'and a '
+                                                                     'documented '
+                                                                     'reason '
+                                                                     '(medical, '
+                                                                     'academic '
+                                                                     'repeat) '
+                                                                     'matters.'},
+                                                         { 'question': 'Is a '
+                                                                       '1-year '
+                                                                       'gap '
+                                                                       'after '
+                                                                       '12th '
+                                                                       'for '
+                                                                       'JEE '
+                                                                       'preparation '
+                                                                       'allowed '
+                                                                       'in '
+                                                                       'placements?',
+                                                           'answer': 'Generally '
+                                                                     'yes. A '
+                                                                     'single '
+                                                                     "year's "
+                                                                     'gap for '
+                                                                     'competitive '
+                                                                     'exam '
+                                                                     'preparation '
+                                                                     'is '
+                                                                     'common '
+                                                                     'enough '
+                                                                     'that '
+                                                                     "it's "
+                                                                     'rarely '
+                                                                     'treated '
+                                                                     'as '
+                                                                     'disqualifying '
+                                                                     'on its '
+                                                                     'own, as '
+                                                                     'long as '
+                                                                     'the '
+                                                                     'total '
+                                                                     'cumulative '
+                                                                     'gap '
+                                                                     'across '
+                                                                     'your '
+                                                                     'education '
+                                                                     'stays '
+                                                                     'within '
+                                                                     'the '
+                                                                     'roughly '
+                                                                     'two-year '
+                                                                     'pattern '
+                                                                     'most '
+                                                                     'employers '
+                                                                     'report '
+                                                                     'tolerating.'},
+                                                         { 'question': 'What '
+                                                                       'is '
+                                                                       "TCS's "
+                                                                       'maximum '
+                                                                       'education '
+                                                                       'gap '
+                                                                       'policy?',
+                                                           'answer': 'TCS NQT '
+                                                                     'eligibility '
+                                                                     'notifications '
+                                                                     'are '
+                                                                     'commonly '
+                                                                     'reported '
+                                                                     'to allow '
+                                                                     'a '
+                                                                     'cumulative '
+                                                                     'gap of '
+                                                                     'up to 2 '
+                                                                     'years '
+                                                                     'across '
+                                                                     'the full '
+                                                                     'academic '
+                                                                     'record, '
+                                                                     'with a '
+                                                                     'requirement '
+                                                                     'to '
+                                                                     'declare '
+                                                                     'any gap '
+                                                                     'on the '
+                                                                     'application. '
+                                                                     'Gaps '
+                                                                     'beyond '
+                                                                     'that are '
+                                                                     'reported '
+                                                                     'to '
+                                                                     'require '
+                                                                     'a '
+                                                                     'reasonable, '
+                                                                     'documented '
+                                                                     'explanation.'}],
+                                               'cross_links': [ { 'label': 'Backlog '
+                                                                           'policy '
+                                                                           'explained',
+                                                                  'url': '/blogs/backlog-rules-off-campus-hiring-drives-india'},
+                                                                { 'label': 'Browse '
+                                                                           'live '
+                                                                           'roles',
+                                                                  'url': '/feed'}],
+                                               'data_sources': [ 'TCS NQT '
+                                                                 'eligibility '
+                                                                 'notifications '
+                                                                 'and '
+                                                                 'Careers360 '
+                                                                 'candidate-question '
+                                                                 'threads, '
+                                                                 'accessed 12 '
+                                                                 'October '
+                                                                 '2026'],
+                                               'toc': [ { 'id': '1-gap-is-usually-measured-cumulatively-not-per-incident',
+                                                          'text': '1. "Gap" is '
+                                                                  'usually '
+                                                                  'measured '
+                                                                  'cumulatively, '
+                                                                  'not per '
+                                                                  'incident',
+                                                          'level': 2},
+                                                        { 'id': '2-whats-reported-as-tolerated-and-what-isnt',
+                                                          'text': "2. What's "
+                                                                  'reported as '
+                                                                  'tolerated, '
+                                                                  'and what '
+                                                                  "isn't",
+                                                          'level': 2},
+                                                        { 'id': '3-why-declaring-the-gap-matters-more-than-the-gap-itself',
+                                                          'text': '3. Why '
+                                                                  'declaring '
+                                                                  'the gap '
+                                                                  'matters '
+                                                                  'more than '
+                                                                  'the gap '
+                                                                  'itself',
+                                                          'level': 2},
+                                                        { 'id': '4-what-this-means-if-your-gap-is-longer-than-two-years',
+                                                          'text': '4. What '
+                                                                  'this means '
+                                                                  'if your gap '
+                                                                  'is longer '
+                                                                  'than two '
+                                                                  'years',
+                                                          'level': 2},
+                                                        { 'id': 'sources-and-limitations',
+                                                          'text': 'Sources and '
+                                                                  'limitations',
+                                                          'level': 2}],
+                                               'html': '<p><strong>A '
+                                                       'cumulative education '
+                                                       'gap of up to roughly '
+                                                       'two years — summed '
+                                                       'across 10th, 12th and '
+                                                       'your degree — is the '
+                                                       'pattern most commonly '
+                                                       'reported as tolerated '
+                                                       'by large Indian IT '
+                                                       'employers.</strong> A '
+                                                       'single year for a '
+                                                       'specific, explainable '
+                                                       'reason (a '
+                                                       'competitive-exam '
+                                                       'attempt, a documented '
+                                                       'medical issue) is '
+                                                       'rarely treated as '
+                                                       'disqualifying on its '
+                                                       'own. Beyond two years '
+                                                       'cumulative, expect '
+                                                       'case-by-case scrutiny '
+                                                       'rather than an '
+                                                       'automatic pass.</p>\n'
+                                                       '<h2 '
+                                                       'id="1-gap-is-usually-measured-cumulatively-not-per-incident" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#1-gap-is-usually-measured-cumulatively-not-per-incident" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '1. &quot;Gap&quot; is '
+                                                       'usually measured '
+                                                       'cumulatively, not per '
+                                                       'incident</h2>\n'
+                                                       '<p>The commonly '
+                                                       'reported rule '
+                                                       'isn&#x27;t &quot;one '
+                                                       'gap of one year is '
+                                                       'fine, two gaps of one '
+                                                       'year each is not&quot; '
+                                                       '— it&#x27;s a running '
+                                                       'total across your '
+                                                       'entire academic '
+                                                       'record. A one-year gap '
+                                                       'after 12th plus a '
+                                                       'repeated semester '
+                                                       'during your degree can '
+                                                       'add up to the same '
+                                                       'cumulative figure as a '
+                                                       'single two-year break, '
+                                                       'and employers applying '
+                                                       'this criterion tend to '
+                                                       'look at the sum.</p>\n'
+                                                       '<h2 '
+                                                       'id="2-whats-reported-as-tolerated-and-what-isnt" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#2-whats-reported-as-tolerated-and-what-isnt" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '2. What&#x27;s '
+                                                       'reported as tolerated, '
+                                                       'and what '
+                                                       'isn&#x27;t</h2>\n'
+                                                       '<div '
+                                                       'class="table-wrap"><table '
+                                                       'class="reftable"><thead><tr><th>Scenario</th><th>Commonly '
+                                                       'reported '
+                                                       'outcome</th></tr></thead><tbody><tr><td>1-year '
+                                                       'gap after 12th (exam '
+                                                       'prep, documented '
+                                                       'reason)</td><td>Generally '
+                                                       'not disqualifying on '
+                                                       'its '
+                                                       'own</td></tr><tr><td>Cumulative '
+                                                       'gap up to ~2 years '
+                                                       'across the full '
+                                                       'record</td><td>Within '
+                                                       'the pattern several '
+                                                       'large employers report '
+                                                       'tolerating</td></tr><tr><td>Cumulative '
+                                                       'gap beyond 2 '
+                                                       'years</td><td>Case-by-case; '
+                                                       'a documented reason '
+                                                       '(medical, family) '
+                                                       'carries more '
+                                                       'weight</td></tr><tr><td>Undeclared '
+                                                       'gap discovered '
+                                                       'later</td><td>Treated '
+                                                       'more harshly than a '
+                                                       'declared one — honesty '
+                                                       'on the application '
+                                                       'matters</td></tr></tbody></table></div>\n'
+                                                       '<h2 '
+                                                       'id="3-why-declaring-the-gap-matters-more-than-the-gap-itself" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#3-why-declaring-the-gap-matters-more-than-the-gap-itself" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '3. Why declaring the '
+                                                       'gap matters more than '
+                                                       'the gap itself</h2>\n'
+                                                       '<p>Several '
+                                                       'employers&#x27; '
+                                                       'eligibility '
+                                                       'notifications '
+                                                       'explicitly require '
+                                                       'declaring any gap, '
+                                                       'backlog or arrear on '
+                                                       'the application. An '
+                                                       'undisclosed gap that '
+                                                       'surfaces during '
+                                                       'document verification '
+                                                       'is reported to cause '
+                                                       'more serious problems '
+                                                       'than the same gap '
+                                                       'disclosed upfront — it '
+                                                       'shifts the issue from '
+                                                       '&quot;a gap we '
+                                                       'tolerate&quot; to '
+                                                       '&quot;an application '
+                                                       'we can&#x27;t '
+                                                       'trust.&quot; If you '
+                                                       'have a gap, the safer '
+                                                       'path is stating it '
+                                                       'plainly with whatever '
+                                                       'documentation you '
+                                                       'have, not hoping it '
+                                                       'goes unnoticed.</p>\n'
+                                                       '<h2 '
+                                                       'id="4-what-this-means-if-your-gap-is-longer-than-two-years" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#4-what-this-means-if-your-gap-is-longer-than-two-years" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '4. What this means if '
+                                                       'your gap is longer '
+                                                       'than two years</h2>\n'
+                                                       '<p>This is the point '
+                                                       'where generic guidance '
+                                                       'runs out and your '
+                                                       'specific case matters '
+                                                       'more than any '
+                                                       'published rule. A '
+                                                       'well-documented reason '
+                                                       '— a medical condition, '
+                                                       'a family emergency, a '
+                                                       'second attempt at a '
+                                                       'competitive exam — is '
+                                                       'reported to carry real '
+                                                       'weight in these '
+                                                       'reviews. An '
+                                                       'unexplained multi-year '
+                                                       'gap is harder to get '
+                                                       'past a standard '
+                                                       'eligibility screen, '
+                                                       'though it doesn&#x27;t '
+                                                       'universally disqualify '
+                                                       'you from every '
+                                                       'employer; smaller '
+                                                       'companies and startups '
+                                                       'are generally more '
+                                                       'flexible than '
+                                                       'large-scale, '
+                                                       'high-volume drives '
+                                                       'where screening has to '
+                                                       'stay mechanical to '
+                                                       'handle application '
+                                                       'volume.</p>\n'
+                                                       '<h2 '
+                                                       'id="sources-and-limitations" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#sources-and-limitations" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       'Sources and '
+                                                       'limitations</h2>\n'
+                                                       '<p>These figures are '
+                                                       'drawn from eligibility '
+                                                       'notifications and '
+                                                       'candidate-question '
+                                                       'threads as of 12 '
+                                                       'October 2026, not a '
+                                                       'single primary policy '
+                                                       'document — gap '
+                                                       'tolerance is applied '
+                                                       'with some discretion '
+                                                       'even where a number is '
+                                                       'published, and your '
+                                                       'specific circumstances '
+                                                       'and documentation '
+                                                       'matter more here than '
+                                                       'in most other '
+                                                       'eligibility criteria '
+                                                       'in this series.</p>'},
   'reapplication-cooldown-period-indian-it-companies': { 'slug': 'reapplication-cooldown-period-indian-it-companies',
                                                          'title': 'Rejected '
                                                                   'Once? The '
@@ -5695,26 +6130,30 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'relying on '
                                                                  'them.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'reapplication-cooldown-period-indian-it-companies',
+BLOG_TAGS = { 'freshers': [ 'education-gap-rules-indian-it-companies',
+                'reapplication-cooldown-period-indian-it-companies',
                 'batch-year-eligibility-cutoffs-indian-tech-hiring',
                 'backlog-rules-off-campus-hiring-drives-india',
                 'tech-companies-all-branches-allowed-directory',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'reapplication-cooldown-period-indian-it-companies',
+  'eligibility': [ 'education-gap-rules-indian-it-companies',
+                   'reapplication-cooldown-period-indian-it-companies',
                    'batch-year-eligibility-cutoffs-indian-tech-hiring',
                    'backlog-rules-off-campus-hiring-drives-india',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'reapplication': ['reapplication-cooldown-period-indian-it-companies'],
-  'off-campus': [ 'reapplication-cooldown-period-indian-it-companies',
+  'education-gap': ['education-gap-rules-indian-it-companies'],
+  'off-campus': [ 'education-gap-rules-indian-it-companies',
+                  'reapplication-cooldown-period-indian-it-companies',
                   'batch-year-eligibility-cutoffs-indian-tech-hiring',
                   'backlog-rules-off-campus-hiring-drives-india',
                   'tech-companies-no-cgpa-cutoff-freshers',
                   'non-cs-engineering-branches-software-jobs-eligibility',
                   'best-job-portals-for-freshers-india'],
+  'reapplication': ['reapplication-cooldown-period-indian-it-companies'],
   'batch-year': ['batch-year-eligibility-cutoffs-indian-tech-hiring'],
   'backlogs': ['backlog-rules-off-campus-hiring-drives-india'],
   'branch-eligibility': [ 'tech-companies-all-branches-allowed-directory',
@@ -5736,7 +6175,8 @@ BLOG_TAGS = { 'freshers': [ 'reapplication-cooldown-period-indian-it-companies',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'reapplication-cooldown-period-indian-it-companies',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'education-gap-rules-indian-it-companies',
+                       'reapplication-cooldown-period-indian-it-companies',
                        'batch-year-eligibility-cutoffs-indian-tech-hiring',
                        'backlog-rules-off-campus-hiring-drives-india',
                        'tech-companies-all-branches-allowed-directory',
@@ -8279,6 +8719,210 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        'batch eligibility on '
                                                        'the specific posting '
                                                        'before applying.\n',
+  'education-gap-rules-indian-it-companies': '---\n'
+                                             'title: "How Much Education Gap '
+                                             'Is Allowed for IT Placements in '
+                                             'India?"\n'
+                                             'slug: '
+                                             '"education-gap-rules-indian-it-companies"\n'
+                                             'description: "A one-year gap '
+                                             'rarely disqualifies you. Beyond '
+                                             'two years cumulative, across '
+                                             '10th through graduation, is '
+                                             "where most major employers' "
+                                             'stated tolerance ends."\n'
+                                             'seo_title: "Education Gap Rules '
+                                             'for IT Placements in India"\n'
+                                             'published_at: '
+                                             '"2026-10-14T11:30:00Z"\n'
+                                             'updated_at: '
+                                             '"2026-10-14T11:30:00Z"\n'
+                                             'author:\n'
+                                             '  name: "Guaq AI Research Team"\n'
+                                             '  role: "Career and Hiring '
+                                             'Research"\n'
+                                             '  url: "https://jobs.guaqai.me"\n'
+                                             '  avatar_url: '
+                                             '"/assets/brand/wordmark-light.png"\n'
+                                             'category: "Career & Hiring"\n'
+                                             'tags:\n'
+                                             '  - "freshers"\n'
+                                             '  - "eligibility"\n'
+                                             '  - "education-gap"\n'
+                                             '  - "off-campus"\n'
+                                             'reading_time_minutes: 5\n'
+                                             'featured: false\n'
+                                             'og_image: '
+                                             '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                             'faqs:\n'
+                                             '  - question: "Is an education '
+                                             'gap allowed in IT companies?"\n'
+                                             '    answer: "Yes, within limits. '
+                                             'A cumulative gap of up to '
+                                             'roughly two years — across 10th, '
+                                             '12th and graduation combined — '
+                                             'is the pattern most commonly '
+                                             'reported for large IT services '
+                                             'employers. Beyond that, '
+                                             'eligibility becomes employer- '
+                                             'and case-specific, and a '
+                                             'documented reason (medical, '
+                                             'academic repeat) matters."\n'
+                                             '  - question: "Is a 1-year gap '
+                                             'after 12th for JEE preparation '
+                                             'allowed in placements?"\n'
+                                             '    answer: "Generally yes. A '
+                                             "single year's gap for "
+                                             'competitive exam preparation is '
+                                             "common enough that it's rarely "
+                                             'treated as disqualifying on its '
+                                             'own, as long as the total '
+                                             'cumulative gap across your '
+                                             'education stays within the '
+                                             'roughly two-year pattern most '
+                                             'employers report tolerating."\n'
+                                             '  - question: "What is TCS\'s '
+                                             'maximum education gap policy?"\n'
+                                             '    answer: "TCS NQT eligibility '
+                                             'notifications are commonly '
+                                             'reported to allow a cumulative '
+                                             'gap of up to 2 years across the '
+                                             'full academic record, with a '
+                                             'requirement to declare any gap '
+                                             'on the application. Gaps beyond '
+                                             'that are reported to require a '
+                                             'reasonable, documented '
+                                             'explanation."\n'
+                                             'cross_links:\n'
+                                             '  - label: "Backlog policy '
+                                             'explained"\n'
+                                             '    url: '
+                                             '"/blogs/backlog-rules-off-campus-hiring-drives-india"\n'
+                                             '  - label: "Browse live roles"\n'
+                                             '    url: "/feed"\n'
+                                             'data_sources:\n'
+                                             '  - "TCS NQT eligibility '
+                                             'notifications and Careers360 '
+                                             'candidate-question threads, '
+                                             'accessed 12 October 2026"\n'
+                                             '---\n'
+                                             '\n'
+                                             '**A cumulative education gap of '
+                                             'up to roughly two years — summed '
+                                             'across 10th, 12th and your '
+                                             'degree — is the pattern most '
+                                             'commonly reported as tolerated '
+                                             'by large Indian IT employers.** '
+                                             'A single year for a specific, '
+                                             'explainable reason (a '
+                                             'competitive-exam attempt, a '
+                                             'documented medical issue) is '
+                                             'rarely treated as disqualifying '
+                                             'on its own. Beyond two years '
+                                             'cumulative, expect case-by-case '
+                                             'scrutiny rather than an '
+                                             'automatic pass.\n'
+                                             '\n'
+                                             '## 1. "Gap" is usually measured '
+                                             'cumulatively, not per incident\n'
+                                             '\n'
+                                             "The commonly reported rule isn't "
+                                             '"one gap of one year is fine, '
+                                             'two gaps of one year each is '
+                                             'not" — it\'s a running total '
+                                             'across your entire academic '
+                                             'record. A one-year gap after '
+                                             '12th plus a repeated semester '
+                                             'during your degree can add up to '
+                                             'the same cumulative figure as a '
+                                             'single two-year break, and '
+                                             'employers applying this '
+                                             'criterion tend to look at the '
+                                             'sum.\n'
+                                             '\n'
+                                             "## 2. What's reported as "
+                                             "tolerated, and what isn't\n"
+                                             '\n'
+                                             '| Scenario | Commonly reported '
+                                             'outcome |\n'
+                                             '| :--- | :--- |\n'
+                                             '| 1-year gap after 12th (exam '
+                                             'prep, documented reason) | '
+                                             'Generally not disqualifying on '
+                                             'its own |\n'
+                                             '| Cumulative gap up to ~2 years '
+                                             'across the full record | Within '
+                                             'the pattern several large '
+                                             'employers report tolerating |\n'
+                                             '| Cumulative gap beyond 2 years '
+                                             '| Case-by-case; a documented '
+                                             'reason (medical, family) carries '
+                                             'more weight |\n'
+                                             '| Undeclared gap discovered '
+                                             'later | Treated more harshly '
+                                             'than a declared one — honesty on '
+                                             'the application matters |\n'
+                                             '\n'
+                                             '## 3. Why declaring the gap '
+                                             'matters more than the gap '
+                                             'itself\n'
+                                             '\n'
+                                             "Several employers' eligibility "
+                                             'notifications explicitly require '
+                                             'declaring any gap, backlog or '
+                                             'arrear on the application. An '
+                                             'undisclosed gap that surfaces '
+                                             'during document verification is '
+                                             'reported to cause more serious '
+                                             'problems than the same gap '
+                                             'disclosed upfront — it shifts '
+                                             'the issue from "a gap we '
+                                             'tolerate" to "an application we '
+                                             'can\'t trust." If you have a '
+                                             'gap, the safer path is stating '
+                                             'it plainly with whatever '
+                                             'documentation you have, not '
+                                             'hoping it goes unnoticed.\n'
+                                             '\n'
+                                             '## 4. What this means if your '
+                                             'gap is longer than two years\n'
+                                             '\n'
+                                             'This is the point where generic '
+                                             'guidance runs out and your '
+                                             'specific case matters more than '
+                                             'any published rule. A '
+                                             'well-documented reason — a '
+                                             'medical condition, a family '
+                                             'emergency, a second attempt at a '
+                                             'competitive exam — is reported '
+                                             'to carry real weight in these '
+                                             'reviews. An unexplained '
+                                             'multi-year gap is harder to get '
+                                             'past a standard eligibility '
+                                             "screen, though it doesn't "
+                                             'universally disqualify you from '
+                                             'every employer; smaller '
+                                             'companies and startups are '
+                                             'generally more flexible than '
+                                             'large-scale, high-volume drives '
+                                             'where screening has to stay '
+                                             'mechanical to handle application '
+                                             'volume.\n'
+                                             '\n'
+                                             '## Sources and limitations\n'
+                                             '\n'
+                                             'These figures are drawn from '
+                                             'eligibility notifications and '
+                                             'candidate-question threads as of '
+                                             '12 October 2026, not a single '
+                                             'primary policy document — gap '
+                                             'tolerance is applied with some '
+                                             'discretion even where a number '
+                                             'is published, and your specific '
+                                             'circumstances and documentation '
+                                             'matter more here than in most '
+                                             'other eligibility criteria in '
+                                             'this series.\n',
   'reapplication-cooldown-period-indian-it-companies': '---\n'
                                                        'title: "Rejected Once? '
                                                        'The Reapplication '
@@ -8599,9 +9243,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 9,
-  "generated_at": "2026-10-14T07:30:00Z",
+  "total_posts": 10,
+  "generated_at": "2026-10-14T11:30:00Z",
   "posts": [
+    {
+      "slug": "education-gap-rules-indian-it-companies",
+      "title": "How Much Education Gap Is Allowed for IT Placements in India?",
+      "description": "A one-year gap rarely disqualifies you. Beyond two years cumulative, across 10th through graduation, is where most major employers' stated tolerance ends.",
+      "published_at": "2026-10-14T11:30:00Z",
+      "updated_at": "2026-10-14T11:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/education-gap-rules-indian-it-companies",
+      "markdown_url": "https://jobs.guaqai.me/blogs/education-gap-rules-indian-it-companies.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "education-gap",
+        "off-campus"
+      ],
+      "word_count": 475,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "reapplication-cooldown-period-indian-it-companies",
       "title": "Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others",
@@ -8832,8 +9500,27 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 14 Oct 2026 07:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 14 Oct 2026 11:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How Much Education Gap Is Allowed for IT Placements in India?</title>
+      <link>https://jobs.guaqai.me/blogs/education-gap-rules-indian-it-companies</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/education-gap-rules-indian-it-companies</guid>
+      <pubDate>Wed, 14 Oct 2026 11:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>A one-year gap rarely disqualifies you. Beyond two years cumulative, across 10th through graduation, is where most major employers&#x27; stated tolerance ends.</description>
+      <content:encoded><![CDATA[<p><strong>A cumulative education gap of up to roughly two years — summed across 10th, 12th and your degree — is the pattern most commonly reported as tolerated by large Indian IT employers.</strong> A single year for a specific, explainable reason (a competitive-exam attempt, a documented medical issue) is rarely treated as disqualifying on its own. Beyond two years cumulative, expect case-by-case scrutiny rather than an automatic pass.</p>
+<h2 id="1-gap-is-usually-measured-cumulatively-not-per-incident" class="blog-heading"><a href="#1-gap-is-usually-measured-cumulatively-not-per-incident" class="heading-anchor" aria-hidden="true">#</a> 1. &quot;Gap&quot; is usually measured cumulatively, not per incident</h2>
+<p>The commonly reported rule isn&#x27;t &quot;one gap of one year is fine, two gaps of one year each is not&quot; — it&#x27;s a running total across your entire academic record. A one-year gap after 12th plus a repeated semester during your degree can add up to the same cumulative figure as a single two-year break, and employers applying this criterion tend to look at the sum.</p>
+<h2 id="2-whats-reported-as-tolerated-and-what-isnt" class="blog-heading"><a href="#2-whats-reported-as-tolerated-and-what-isnt" class="heading-anchor" aria-hidden="true">#</a> 2. What&#x27;s reported as tolerated, and what isn&#x27;t</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Scenario</th><th>Commonly reported outcome</th></tr></thead><tbody><tr><td>1-year gap after 12th (exam prep, documented reason)</td><td>Generally not disqualifying on its own</td></tr><tr><td>Cumulative gap up to ~2 years across the full record</td><td>Within the pattern several large employers report tolerating</td></tr><tr><td>Cumulative gap beyond 2 years</td><td>Case-by-case; a documented reason (medical, family) carries more weight</td></tr><tr><td>Undeclared gap discovered later</td><td>Treated more harshly than a declared one — honesty on the application matters</td></tr></tbody></table></div>
+<h2 id="3-why-declaring-the-gap-matters-more-than-the-gap-itself" class="blog-heading"><a href="#3-why-declaring-the-gap-matters-more-than-the-gap-itself" class="heading-anchor" aria-hidden="true">#</a> 3. Why declaring the gap matters more than the gap itself</h2>
+<p>Several employers&#x27; eligibility notifications explicitly require declaring any gap, backlog or arrear on the application. An undisclosed gap that surfaces during document verification is reported to cause more serious problems than the same gap disclosed upfront — it shifts the issue from &quot;a gap we tolerate&quot; to &quot;an application we can&#x27;t trust.&quot; If you have a gap, the safer path is stating it plainly with whatever documentation you have, not hoping it goes unnoticed.</p>
+<h2 id="4-what-this-means-if-your-gap-is-longer-than-two-years" class="blog-heading"><a href="#4-what-this-means-if-your-gap-is-longer-than-two-years" class="heading-anchor" aria-hidden="true">#</a> 4. What this means if your gap is longer than two years</h2>
+<p>This is the point where generic guidance runs out and your specific case matters more than any published rule. A well-documented reason — a medical condition, a family emergency, a second attempt at a competitive exam — is reported to carry real weight in these reviews. An unexplained multi-year gap is harder to get past a standard eligibility screen, though it doesn&#x27;t universally disqualify you from every employer; smaller companies and startups are generally more flexible than large-scale, high-volume drives where screening has to stay mechanical to handle application volume.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>These figures are drawn from eligibility notifications and candidate-question threads as of 12 October 2026, not a single primary policy document — gap tolerance is applied with some discretion even where a number is published, and your specific circumstances and documentation matter more here than in most other eligibility criteria in this series.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others</title>
       <link>https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies</link>
