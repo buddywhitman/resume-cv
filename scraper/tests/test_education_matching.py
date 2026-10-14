@@ -27,7 +27,7 @@ class TestEducationDetection(unittest.TestCase):
     def test_english_forms(self):
         for desc, want in [("Bachelor's degree in CS required", "bachelors"),
                            ("Requires a Master's degree", "masters"),
-                           ("PhD preferred", "phd"),
+                           ("PhD preferred", "unspecified"),
                            ("MBA required", "masters"),
                            ("B.Tech in ECE", "bachelors"),
                            ("Diploma in Mechanical Engineering", "diploma"),

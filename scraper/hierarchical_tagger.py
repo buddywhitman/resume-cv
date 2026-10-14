@@ -805,6 +805,12 @@ DOMAIN_CLAIM_CATEGORIES = {
                      "education/edtech", "engineering", "data_ai"},
     "tech": {"engineering", "data_ai", "product", "business", "finance", "design", "media",
              "operations", "education/edtech", "people"},
+    # Added after reading 310 real descriptions against their stored tags (a wellbeing
+    # practitioner and a Cook filed as finance off "payment" and "budget" in the text).
+    "finance": {"finance", "business", "legal", "operations", "data_ai", "product", "people"},
+    "marketing": {"business", "design", "media", "product", "people", "hospitality/travel",
+                  "hospitality/events"},
+    "hardware_engineering": {"engineering", "trades", "operations", "product", "data_ai", "design"},
 }
 # Neutral home when the title names no domain. Categories with no domain bucket of their own
 # (hospitality, trades, education) land in the broad domains the fallbacks already use.
@@ -864,6 +870,30 @@ def _domain_text(description: str) -> str:
         return text.lower()
     parts = re.split(r"(?<=[.!?;\n])\s+", text)
     return " ".join(p for p in parts if not _DOMAIN_FOOTER_RE.search(p)).lower()
+
+
+# A degree the posting names as preferred, ideal or "a plus" is a preference and not a
+# requirement; counting it filed "Master's degree preferred" as needing a master's and hid the
+# role from every bachelor's holder. The soft word must belong to the same clause (no comma or
+# full stop between), so "Bachelor's degree or equivalent, master's preferred" still reads
+# bachelors. (Measured: 8 of 10 sampled stored `masters` rows were wrong, from "mastery",
+# "master of your craft" and preferences.)
+_EDU_SOFT_AFTER = re.compile(
+    r"^[^.,;\n]{0,34}?\b(?:preferred|preferably|desirable|desired|an?\s+(?:plus|asset|advantage|bonus)|"
+    r"nice[\s-]to[\s-]have|would\s+be\s+(?:an?\s+)?(?:advantage|asset|plus|beneficial))\b", re.I)
+_EDU_SOFT_BEFORE = re.compile(
+    r"\b(?:preferably|ideally|desirable|desired|nice[\s-]to[\s-]have|bonus)\b[^.;\n]{0,40}$", re.I)
+
+
+def _edu_stated(pattern, text: str) -> bool:
+    """True when `pattern` matches somewhere as a stated requirement (not a preference)."""
+    for m in pattern.finditer(text):
+        if _EDU_SOFT_AFTER.match(text[m.end():m.end() + 70]):
+            continue
+        if _EDU_SOFT_BEFORE.search(text[max(0, m.start() - 60):m.start()]):
+            continue
+        return True
+    return False
 
 
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
@@ -1209,7 +1239,13 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                          r"|\bjd\b(?=\s+(?:degree|required|preferred))", re.I),
         # "Master" alone is a job word (Master Electrician, Scrum Master, master data), so
         # the degree sense needs the possessive or a degree word after it.
-        "masters": re.compile(r"\bmaster['’]s\b|\bmasters?\s+(?:degree|of\s+\w+|in|level|program(?:me)?)\b"
+        "masters": re.compile(r"\bmaster['’]s\b|\bmasters?\s+(?:degree|level|program(?:me)?)\b"
+                              r"|\bmasters?\s+of\s+(?:science|sciences|arts|the\s+arts|business|engineering|technology|"
+                              r"education|laws?|public|fine|social|computer|applied|management|philosophy|"
+                              r"architecture|research|studies|accountancy|finance|information|health|nursing|"
+                              r"data|library|music|urban|commerce|economics|mathematics|statistics|"
+                              r"international|professional)\b"
+                              r"|\bmasters?\s+in\s+(?!charge\b|the\b|your\b|a\b|an\b|chief\b)\w+"
                               r"|\bm\.?sc\b|\bmba\b|\bm\.?\s?tech\b|\bll\.?m\b|\bmca\b|\bm\.com\b|\bpgdm\b"
                               r"|\bm\.?\s?s\.?\s+(?:degree|in)\b|\bm\.?s\.?\s*(?:,|/|or)\s*ph\.?d\b|\bm\.?e\.?\s*/\s*m\.?\s?tech\b"
                               r"|\bpost[\s-]?graduate\s+(?:degree|diploma)\b"
@@ -1278,7 +1314,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         # over every level, without running the master's and doctorate patterns (~15ms
         # each on a long posting) once a lower requirement has already been found.
         for lvl in sorted(EDU_PATTERNS, key=lambda lvl: (_EDU_RANK[lvl], list(EDU_PATTERNS).index(lvl))):
-            if EDU_PATTERNS[lvl].search(text_all):
+            if _edu_stated(EDU_PATTERNS[lvl], text_all):
                 edu_req = lvl
                 break
             

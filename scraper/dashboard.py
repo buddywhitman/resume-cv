@@ -261,6 +261,104 @@ def set_cached_response(key: str, val, ttl_seconds: int = 30):
             while len(RESPONSE_CACHE) > RESPONSE_CACHE_MAX:
                 RESPONSE_CACHE.popitem(last=False)
 
+_PUBLIC_CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+_flight_locks: dict = {}
+_flight_guard = threading.Lock()
+
+
+def _single_flight(key: str):
+    """One lock per cache key: when an entry expires, one request rebuilds it and the rest
+    wait for that result instead of each running the same multi-second scan (the cold
+    p95 of /api/stats/live was 3.3 s and /api/taxonomy 1.4 s under exactly that stampede)."""
+    with _flight_guard:
+        lock = _flight_locks.setdefault(key, threading.Lock())
+    return lock
+
+
+def _build_stats_live():
+    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok."""
+    total_jobs = total_targets = scraped_24h = 0
+    ok = False
+    try:
+        if db_pool:
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
+                    total_jobs = cur.fetchone()[0]
+                    cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
+                    total_targets = cur.fetchone()[0]
+                    # Active rows only: an inactive row re-touched by the purge is not a live listing.
+                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
+                    scraped_24h = cur.fetchone()[0]
+                ok = True
+            finally:
+                db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"Error fetching live stats: {e}")
+    return ({"total_jobs": total_jobs, "total_targets": total_targets,
+             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h}, ok)
+
+
+def _build_taxonomy_payload():
+    """The /api/taxonomy body. Module level so the cache warmer can rebuild it off the request path."""
+    return {
+        "categories": taxonomy.ui_tree(),
+        "regions": taxonomy.REGIONS,
+        "visa_labels": taxonomy.VISA_LABEL,
+        "education": [[v, lbl, hint]
+                      for v, lbl, hint in taxonomy.EDUCATION_LEVELS],
+        "fields_of_study": [[fid, name, [[c, cn] for c, cn in kids]]
+                            for fid, name, kids in taxonomy.FIELDS_OF_STUDY],
+        "employment_types": [[v, lbl, grp]
+                             for v, lbl, grp in taxonomy.EMPLOYMENT_TYPES],
+        "work_arrangements": [[v, lbl]
+                              for v, lbl in taxonomy.WORK_ARRANGEMENTS_UI],
+        "seniority": [[v, lbl] for v, lbl in taxonomy.SENIORITY_UI],
+        # Skills for every discipline the index actually classifies, not the
+        # four programming-shaped lists that used to be hardcoded in the
+        # template. Two-level tree (area -> skill) so the client renders it
+        # with the same Cascade component as categories/work-auth/location.
+        # See taxonomy.SKILL_AREAS.
+        "skill_areas": [[aid, label, items]
+                        for aid, label, items in taxonomy.SKILL_AREAS],
+        "skill_area_for_category": taxonomy.SKILL_AREA_FOR_CATEGORY,
+        # Spellings the picker should fold onto its own labels ("postgres").
+        "skill_aliases": taxonomy.SKILL_ALIASES,
+        "org_types": [["startup", "Startup / early stage"],
+                      ["mnc", "Large company / MNC"]],
+        # Top-level field -> the fields next to it, for the filter pane's
+        # "related fields" and the same order the empty-feed loosening uses.
+        "adjacent_roots": taxonomy.ADJACENT_ROOTS,
+        # Real cities from the live index, so no city card can return zero.
+        "cities": _live_city_options(),
+        # Same "only offer what exists" reasoning, for the Source filter.
+        "sources": _live_source_options(),
+        # ...and for the engagement chips: live roles per chip, and the floor
+        # under which onboarding does not offer one. Empty until the first build
+        # lands, which the client reads as "offer everything".
+        "employment_counts": _live_employment_counts(),
+        "employment_min_roles": MIN_ROLES_FOR_ENGAGEMENT_CHIP,
+    }
+
+
+def _warm_public_caches_forever(interval=240):
+    """Rebuild the two public payloads before they expire, so no visitor pays for a miss.
+    Runs in-process (no HTTP), under the same single-flight lock the handlers use."""
+    time.sleep(20)
+    while True:
+        try:
+            with _single_flight("stats_live"):
+                payload, ok = _build_stats_live()
+                if ok:
+                    set_cached_response("stats_live", payload, ttl_seconds=900)
+            with _single_flight("taxonomy_payload"):
+                set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+        except Exception as e:  # never let the warmer die
+            log.warning(f"cache warmer: {e}")
+        time.sleep(interval)
+
+
 # The shell's one big inline <script> (~560KB of its ~740KB), served as its own file.
 # Inline, every visit re-downloaded it inside the HTML (~150KB brotli), and the HTML can't
 # be revalidated: Cloudflare drops ETags from uncached HTML on this zone. As a
@@ -2171,7 +2269,7 @@ def api_index() -> dict:
                             "domain, category, role_type, employment_type, seniority, "
                             "leadership, org_type, education, location_scope, city, "
                             "work_mode, tech, visa, campus, yoe_min, yoe_max, grad_year, "
-                            "seen_after, scraped_after, active, limit, cursor",
+                            "seen_after, seen_before, posted_after, posted_before, scraped_after, active, limit, cursor",
             "GET /v1/jobs/count": "How many rows the same filters match",
             "GET /v1/jobs/{id}": "One posting",
             "GET /v1/companies": "Employers with live role counts",
@@ -5221,7 +5319,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         before it existed, so each of their error paths crashed into a 502 instead."""
         self.send_json({"error": message}, status=status)
 
-    def send_json(self, data, status=200):
+    def _is_cache_warm(self, query) -> bool:
+        """Loopback-only flag kept for ops probes: ?_warm=1 forces a rebuild."""
+        try:
+            return bool(query.get("_warm")) and self.client_address[0] in ("127.0.0.1", "::1")
+        except Exception:
+            return False
+
+    def send_json(self, data, status=200, cache_control=None):
         # About thirty handlers end in `send_json({"error": str(e)}, 500)`, which handed
         # raw psycopg2 text (column types, constraint names, SQL fragments) to whoever
         # made the request. Fixed here, where every handler routes, rather than at each
@@ -5238,9 +5343,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
+        if cache_control and status == 200:
+            self.send_header("Cache-Control", cache_control)
+        else:
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
@@ -6026,36 +6134,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # full-table scans (COUNT DISTINCT company in particular) per request.
             # These numbers don't need to be fresher than a minute for a marketing
             # ticker.
-            cached = get_cached_response("stats_live", ttl_seconds=600)
+            warm = self._is_cache_warm(query)
+            cached = None if warm else get_cached_response("stats_live", ttl_seconds=900)
             if cached is not None:
-                self.send_json(cached)
+                self.send_json(cached, cache_control=_PUBLIC_CACHE)
                 return
-
-            total_jobs = total_targets = scraped_24h = 0
-            try:
-                if db_pool:
-                    conn = db_pool.getconn()
-                    with conn.cursor() as cur:
-                        cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
-                        total_jobs = cur.fetchone()[0]
-                        cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
-                        total_targets = cur.fetchone()[0]
-                        # Active rows only: an inactive row re-touched by the purge is not a live listing.
-                        cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
-                        scraped_24h = cur.fetchone()[0]
-                    db_pool.putconn(conn)
-            except Exception as e:
-                log.warning(f"Error fetching live stats: {e}")
-
-            payload = {
-                "total_jobs": total_jobs,
-                "total_targets": total_targets,
-                "scraped_24h": scraped_24h,
-                "fresh_jobs": scraped_24h
-            }
-            # 10 minutes: these totals move slowly and cost ~1.3s cold on the live index.
-            set_cached_response("stats_live", payload, ttl_seconds=600)
-            self.send_json(payload)
+            with _single_flight("stats_live"):
+                cached = None if warm else get_cached_response("stats_live", ttl_seconds=900)
+                if cached is None:
+                    cached, ok = _build_stats_live()
+                    # A failed read is returned (as absent, not as a number) but never cached.
+                    if ok:
+                        set_cached_response("stats_live", cached, ttl_seconds=900)
+            self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 
         # 4. Feedback Ideas API
@@ -6256,48 +6347,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # second hand-maintained copy of a 226-node tree is guaranteed to drift, and a
         # category the UI offers that the classifier can't emit returns zero rows for ever.
         elif path == "/api/taxonomy":
-            cached = get_cached_response("taxonomy_payload", ttl_seconds=300)
+            warm = self._is_cache_warm(query)
+            cached = None if warm else get_cached_response("taxonomy_payload", ttl_seconds=900)
             if cached is None:
-                cached = {
-                    "categories": taxonomy.ui_tree(),
-                    "regions": taxonomy.REGIONS,
-                    "visa_labels": taxonomy.VISA_LABEL,
-                    "education": [[v, lbl, hint]
-                                  for v, lbl, hint in taxonomy.EDUCATION_LEVELS],
-                    "fields_of_study": [[fid, name, [[c, cn] for c, cn in kids]]
-                                        for fid, name, kids in taxonomy.FIELDS_OF_STUDY],
-                    "employment_types": [[v, lbl, grp]
-                                         for v, lbl, grp in taxonomy.EMPLOYMENT_TYPES],
-                    "work_arrangements": [[v, lbl]
-                                          for v, lbl in taxonomy.WORK_ARRANGEMENTS_UI],
-                    "seniority": [[v, lbl] for v, lbl in taxonomy.SENIORITY_UI],
-                    # Skills for every discipline the index actually classifies, not the
-                    # four programming-shaped lists that used to be hardcoded in the
-                    # template. Two-level tree (area -> skill) so the client renders it
-                    # with the same Cascade component as categories/work-auth/location.
-                    # See taxonomy.SKILL_AREAS.
-                    "skill_areas": [[aid, label, items]
-                                    for aid, label, items in taxonomy.SKILL_AREAS],
-                    "skill_area_for_category": taxonomy.SKILL_AREA_FOR_CATEGORY,
-                    # Spellings the picker should fold onto its own labels ("postgres").
-                    "skill_aliases": taxonomy.SKILL_ALIASES,
-                    "org_types": [["startup", "Startup / early stage"],
-                                  ["mnc", "Large company / MNC"]],
-                    # Top-level field -> the fields next to it, for the filter pane's
-                    # "related fields" and the same order the empty-feed loosening uses.
-                    "adjacent_roots": taxonomy.ADJACENT_ROOTS,
-                    # Real cities from the live index, so no city card can return zero.
-                    "cities": _live_city_options(),
-                    # Same "only offer what exists" reasoning, for the Source filter.
-                    "sources": _live_source_options(),
-                    # ...and for the engagement chips: live roles per chip, and the floor
-                    # under which onboarding does not offer one. Empty until the first build
-                    # lands, which the client reads as "offer everything".
-                    "employment_counts": _live_employment_counts(),
-                    "employment_min_roles": MIN_ROLES_FOR_ENGAGEMENT_CHIP,
-                }
-                set_cached_response("taxonomy_payload", cached, ttl_seconds=300)
-            self.send_json(cached)
+                with _single_flight("taxonomy_payload"):
+                    cached = None if warm else get_cached_response("taxonomy_payload", ttl_seconds=900)
+                    if cached is None:
+                        cached = _build_taxonomy_payload()
+                        set_cached_response("taxonomy_payload", cached, ttl_seconds=900)
+            self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 
         # Click counts backing "sort onboarding cards by popularity". Nested
@@ -13501,6 +13559,7 @@ def run_server(port=8050):
     # Warm the slow caches off the request path, so the first visitor after a deploy
     # does not pay for them.
     threading.Thread(target=_live_city_options, daemon=True).start()
+    threading.Thread(target=_warm_public_caches_forever, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")

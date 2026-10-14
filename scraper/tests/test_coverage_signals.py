@@ -314,3 +314,122 @@ class TestCategoryWordSenses(unittest.TestCase):
         self.assertEqual(c("Insurance Loss Control Surveyor"), "finance/insurance")
         self.assertEqual(c("Quantity Surveyor"), "engineering/core_eng/civil")
 
+
+class TestStrictEngagementEvidence(unittest.TestCase):
+    """The description may claim contract / part_time / permanent / freelance only through a
+    phrase about THIS job (#183). Cases are real footers and widgets from live postings."""
+
+    def emp(self, text, title="Analyst"):
+        import taxonomy
+        return taxonomy.classify_employment_type(text, title=title, entry_level=False)
+
+    def test_boilerplate_is_not_an_engagement(self):
+        for text in (
+                "As a government contractor subject to the Vietnam Era Veterans Readjustment Act we",
+                "We are a federal contractor or subcontractor. The law requires equal opportunity",
+                "support Value-Based Care (VBC) contracts, including ACO initiatives",
+                "Country All Location All Type of contract All Entry level All",
+                "Full-time and part-time employees are eligible for benefits",
+                "Permanent residents of the United States may apply",
+                "Release of Annual maintenance contract to maintain the equipment"):
+            self.assertEqual(self.emp(text), "full_time", text)
+
+    def test_labelled_and_phrased_engagement_is_read(self):
+        self.assertEqual(self.emp("Contract Permanent Working pattern Full-time Reference number 050"), "permanent")
+        self.assertEqual(self.emp("Global Contract type: Permanent Region: APAC"), "permanent")
+        self.assertEqual(self.emp("Type of contract ASSYSTEM: Fixed-Term Contract Sector"), "contract")
+        self.assertEqual(self.emp("Employment: Part time"), "part_time")
+        self.assertEqual(self.emp("This is a part-time position, 20 hours a week."), "part_time")
+        self.assertEqual(self.emp("A 12 month fixed-term contract covering maternity leave"), "contract")
+        self.assertEqual(self.emp("Contract, 6 months. We also hire interns."), "contract")
+        self.assertEqual(self.emp("Independent contractor position, 1099, paid per project"), "freelance")
+
+    def test_title_still_wins(self):
+        self.assertEqual(self.emp("Employment Type: Full-time", title="Contract Data Analyst"), "contract")
+
+
+class TestForeignEngagementTitles(unittest.TestCase):
+    """A title in another language names its engagement; the classifier used to read nothing, so
+    a title-only repair would have demoted these (#183)."""
+
+    def emp(self, title):
+        import taxonomy
+        return taxonomy.classify_employment_type("", title=title, entry_level=True)
+
+    def test_internships(self):
+        for t in ("Praktikum Human Resources / Personalmanagement (m/w/d)",
+                  "Werkstudent (m/w/d) Finance", "Stage - Assistant(e) Revenue Manager",
+                  "Stage Ing\u00e9nieur Qualit\u00e9 H/F", "Est\u00e1gio em Projetos", "Becario Calidad"):
+            self.assertEqual(self.emp(t), "internship", t)
+
+    def test_apprenticeships(self):
+        for t in ("Duales Studium | Getr\u00e4nketechnologie ab 01.08.2027", "Alternant tuyauteur F/H",
+                  "Ausbildung zum Mechatroniker (m/w/d)", "Contrat d'apprentissage Gestionnaire paie"):
+            self.assertEqual(self.emp(t), "apprenticeship", t)
+
+    def test_contract_part_time_permanent(self):
+        self.assertEqual(self.emp("CDD Technicien de maintenance"), "contract")
+        self.assertEqual(self.emp("Mitarbeiter befristet auf 3 Jahre"), "contract")
+        self.assertEqual(self.emp("Vendeur temps partiel"), "part_time")
+        self.assertEqual(self.emp("Techniker (m/w/d) unbefristet"), "permanent")
+
+    def test_english_stage_is_not_an_internship(self):
+        for t in ("Stage Manager", "Stage 3 Cancer Nurse", "Stage II Rehab Aide", "Stage Lighting Technician"):
+            self.assertEqual(self.emp(t), "full_time", t)
+
+
+class TestEducationWordSenses(unittest.TestCase):
+    """Stored `masters` rows were mostly the word "master" in another sense, or a preference
+    (#183). Real fragments from live postings."""
+
+    def edu(self, text):
+        from hierarchical_tagger import tag_job_hierarchical
+        return tag_job_hierarchical("Analyst", description=text)["education_req"]
+
+    def test_master_as_a_job_or_a_boast_is_not_a_degree(self):
+        for text in ("Master of Ceremonies for client events", "You will be master of your craft",
+                     "Unique mastery and recognized authority on the subject", "Master in charge of the shift",
+                     "Maintain master data and the master schedule"):
+            self.assertEqual(self.edu(text), "unspecified", text)
+
+    def test_stated_degrees_still_count(self):
+        self.assertEqual(self.edu("Master of Science in Engineering or related field"), "masters")
+        self.assertEqual(self.edu("Requires a Master's degree"), "masters")
+        self.assertEqual(self.edu("MBA required"), "masters")
+        self.assertEqual(self.edu("Bachelor's degree or equivalent experience, master's preferred"), "bachelors")
+
+    def test_a_preference_is_not_a_requirement(self):
+        for text in ("Master's degree preferred", "Preferably a Master's degree in finance",
+                     "A PhD is a plus", "Bachelor's degree is preferred"):
+            self.assertEqual(self.edu(text), "unspecified", text)
+        self.assertEqual(self.edu("PhD in physics is a plus. Bachelor's degree required"), "bachelors")
+
+
+class TestAssistantToIsNotTheBossRank(unittest.TestCase):
+    def level(self, title):
+        from hierarchical_tagger import tag_job_hierarchical
+        return tag_job_hierarchical(title)["exp_level"]
+
+    def test_assistant_to_a_senior_post_is_not_senior(self):
+        for t in ("Executive Assistant to General Manager", "Assistant to the Engineering Manager",
+                  "Secretary to the General Manager", "Personal Assistant to Director"):
+            self.assertNotIn(self.level(t), ("senior", "lead_exec"), t)
+
+    def test_real_senior_titles_stay(self):
+        self.assertEqual(self.level("General Manager | Novotel Melbourne"), "senior")
+        self.assertEqual(self.level("Senior Executive Assistant"), "senior")
+
+
+class TestDomainClaimsFinanceMarketingHardware(unittest.TestCase):
+    def test_description_only_claims_in_a_contradicting_category_move(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("finance", "Cook", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("marketing", "Global Engineering Specialist", "engineering"), "business")
+
+    def test_title_backed_or_home_category_claims_stay(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("finance", "Senior Accountant", "finance/accounting"), "finance")
+        self.assertEqual(rd("finance", "Plant Controller", "operations/manufacturing"), "finance")
+        self.assertEqual(rd("marketing", "Brand Manager", "business/marketing"), "marketing")
+        self.assertEqual(rd("hardware_engineering", "Mechanical Design Engineer", "engineering/core_eng"),
+                         "hardware_engineering")

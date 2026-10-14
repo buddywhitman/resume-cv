@@ -537,6 +537,17 @@ class TestCli(unittest.TestCase):
             self.assertNotEqual(where, "j.is_active = %s",
                                 f"--{name} is advertised by the CLI but ignored by the API")
 
+    def test_posted_and_seen_before_filters_are_real_predicates(self):
+        """#182: an analyst comparing today's roles with an earlier period needs a way to say
+        "posted before"; only seen_after existed."""
+        where, args = public_api.build_where({"posted_before": ["2026-09-01"]})
+        self.assertIn("COALESCE(j.posted_at, j.scraped_at) < %s", where)
+        where, _ = public_api.build_where({"posted_after": ["2026-09-01"], "seen_before": ["2026-10-01"]})
+        self.assertIn("COALESCE(j.posted_at, j.scraped_at) >= %s", where)
+        self.assertIn("j.last_seen_at < %s", where)
+        with self.assertRaises(public_api.ApiError):
+            public_api.build_where({"posted_before": ["yesterday"]})
+
     def test_no_key_is_a_clear_message_not_a_traceback(self):
         rc = guaq_cli.main(["jobs"])
         self.assertEqual(rc, 2)
