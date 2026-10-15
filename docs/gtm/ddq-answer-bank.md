@@ -11,6 +11,8 @@ and carries a `[STATUS]`; do not soften it. Re-verify on the day it is used.
 | What does the Data contain? | Public job postings read from employers' own applicant-tracking systems, a daily per-company panel of counts by function, seniority, country, city, skill and stated visa, and reviewed ticker mapping. | true |
 | Is it derived from MNPI or inside information? | No. Inputs are postings the employer has published. Nothing is read from behind a login. | true; `[FOUNDER: counsel to approve wording]` |
 | Does it contain personal information? | Postings may name a recruiter or contact. `[TO VERIFY: what fields are stored and what is stripped before a feed is licensed.]` | open |
+| Entity and jurisdiction | Guaq AI Private Limited, India. `[FOUNDER: registered address, CIN]` | true |
+| Data protection law | India DPDP Act and Rules 2025 apply to user accounts; position on publicly posted recruiter details pending counsel (docs/gtm/india-fundraising-and-structure.md). | open |
 | Do you use generative AI on the Data? | Tagging and classification are deterministic pattern matching, no language model (docs/classification.md). `[TO VERIFY: any model use elsewhere in the pipeline.]` | true; verify |
 | History | Panel since 2026-09-06 `[LEDGER]`. Source postings retained since 2026-07 `[LEDGER: earliest scraped_at]`. | true |
 | Point-in-time | `asof_ts` and `knowledge_ts` stored; backfilled rows are flagged; a dated restatement log is kept. | true |

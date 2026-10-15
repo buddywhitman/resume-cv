@@ -50,7 +50,7 @@ business model, traction, team, ask), summarised from a fetched page, so check t
 ## Changes made to our drafts because of this
 | Change | Where |
 |---|---|
-| Traction slide leads with the weekly cohort chart: a step change in the week of 2026-10-05 (108 signups, 11 now paid) after 6 to 29 a week before | seed deck slide 6 |
+| Traction slide leads with the weekly cohort chart: closed beta at 6 to 29 signups a week, public launch 2026-10-05 with 108 signups (11 now paid) | seed deck slide 6 |
 | Honest-limits slide moved earlier in the buyer deck; compliance status shown as status | buyer deck 9, 11 |
 | Design-partner and pilot commitments given their own traction row | seed deck 6 |
 | Listing on discovery platforms added to go-to-market | seed deck 9 |
