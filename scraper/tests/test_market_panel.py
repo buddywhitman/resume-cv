@@ -69,7 +69,7 @@ class TestPartialRunsDoNotWriteThePanel(unittest.TestCase):
         """--target/--methods/--sample touch a slice of the catalogue. Writing that as
         the day's panel records a fake collapse for everyone not reached."""
         src = (Path(__file__).parent.parent / "scraper.py").read_text(encoding="utf-8")
-        i = src.index("write_daily_snapshot")
+        i = src.rindex("write_daily_snapshot")
         guard = src[max(0, i - 900):i]
         for flag in ("only_target", "only_methods", "sample_n", "targets_file"):
             self.assertIn(flag, guard,
@@ -80,7 +80,7 @@ class TestPartialRunsDoNotWriteThePanel(unittest.TestCase):
     def test_snapshot_failure_cannot_fail_a_scrape(self):
         """Ingestion is worth more than analytics: a panel bug must never cost a crawl."""
         src = (Path(__file__).parent.parent / "scraper.py").read_text(encoding="utf-8")
-        i = src.index("write_daily_snapshot")
+        i = src.rindex("write_daily_snapshot")
         self.assertIn("except Exception", src[i:i + 600])
 
 

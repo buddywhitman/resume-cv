@@ -7935,6 +7935,97 @@ async def scrape_target(
 
 
 STATE_FILE = Path(__file__).parent / "scraper_state.json"
+
+# One scrape process is one event loop: on 2026-10-14 it sat at 100% of a single core for
+# the whole 11.5h run (193 CPU-minutes, the host 72% idle), which stretched a 16s
+# SuccessFactors read to 194-348s and turned healthy targets into 300s timeouts. With
+# SCRAPE_SHARDS=N the full run is split across N processes by scrape method.
+SCRAPE_SHARDS = int(os.getenv("SCRAPE_SHARDS", "1"))
+# Seconds a target of each method costs (measured, run 2026-10-14); only the ratios matter.
+_SHARD_COST = {
+    "playwright_html": 43.0, "jazzhr_api": 3.6, "hiringthing_html": 3.4, "workday_api": 43.0,
+    "greenhouse_api": 27.0, "successfactors_api": 81.0, "linkedin_jobs_api": 295.0,
+    "neogov_html": 71.0, "smartrecruiters_api": 15.0, "naukri_api": 2062.0,
+    "eightfold_api": 238.0, "nhs_jobs_api": 1201.0,
+}
+
+
+def plan_shards(targets: list[dict], n: int) -> dict[str, int]:
+    """scrape_method -> shard index, balanced by estimated cost.
+
+    Whole methods, never single targets: the per-vendor gates (LinkedIn's one-IP turn,
+    JazzHR/HiringThing concurrency, Workable's throttle, Playwright page slots) live inside
+    a process, so a vendor split across two processes would double the pressure those
+    gates exist to cap. Deterministic for a given target list so every shard computes the
+    same plan.
+    """
+    cost: dict[str, float] = {}
+    for t in targets:
+        m = t.get("scrape_method") or "?"
+        cost[m] = cost.get(m, 0.0) + _SHARD_COST.get(m, 20.0)
+    load = [0.0] * n
+    plan: dict[str, int] = {}
+    for m, c in sorted(cost.items(), key=lambda kv: (-kv[1], kv[0])):
+        i = min(range(n), key=lambda k: (load[k], k))
+        plan[m] = i
+        load[i] += c
+    return plan
+
+
+def shard_state_file(shard: Optional[tuple[int, int]]) -> Path:
+    return STATE_FILE if not shard else STATE_FILE.with_name(f"scraper_state.shard{shard[0]}.json")
+
+
+async def run_sharded(n: int, targets: list[dict]) -> None:
+    """Parent of a sharded run: holds the run lock, starts the shards, waits for them, then
+    does the once-per-run work (skill sync, market panel, analytics, Chromium cleanup)
+    that a shard must not do for its slice only."""
+    run_lock = acquire_run_lock(RUN_LOCK_FILE)
+    if run_lock is None:
+        log.warning(f"another full scrape holds {RUN_LOCK_FILE}; not starting a second one")
+        return
+    plan = plan_shards(targets, n)
+    per = {k: sum(1 for t in targets if plan.get(t.get("scrape_method") or "?") == k) for k in range(n)}
+    log.info(f"Sharded run: {n} processes, targets per shard {per}")
+    procs = []
+    for k in range(n):
+        procs.append(await asyncio.create_subprocess_exec(
+            sys.executable, str(Path(__file__).resolve()), "--shard", f"{k}/{n}"))
+    codes = await asyncio.gather(*(p.wait() for p in procs))
+    log.info(f"Shards finished with exit codes {list(codes)}")
+    db = None
+    try:
+        db = DB(DB_DSN)
+        try:
+            from skill_syncer import sync_custom_skills
+            promoted = sync_custom_skills(db.conn)
+            if promoted:
+                log.info(f"Skill dictionary: promoted {len(promoted)} new canonical skills")
+        except Exception as e:
+            log.warning(f"Skill sync skipped: {e}")
+        try:
+            from market_panel import write_daily_snapshot
+            summary = write_daily_snapshot(db.conn, targets_total=len(targets), notes="scrape run")
+            log.info(f"Market panel: {summary['companies']} companies, "
+                     f"coverage {summary['coverage_ratio']}")
+        except Exception as e:
+            log.warning(f"Market panel snapshot skipped: {e}")
+    except Exception as e:
+        log.warning(f"post-run steps skipped: {e}")
+    finally:
+        if db:
+            db.close()
+    try:
+        analytics.capture("scrape_run_completed", "cron", targets_configured=len(targets),
+                          shards=n, role_type=os.getenv("SCRAPE_ROLE_TYPE", "all").lower())
+        analytics.flush()
+    except Exception:
+        pass
+    try:
+        import subprocess
+        subprocess.run(["pkill", "-f", "chrome"], capture_output=True)
+    except Exception:
+        pass
 RUN_LOCK_FILE = Path(os.getenv("SCRAPER_LOCK_FILE", "/tmp/job_scraper_run.lock"))
 # How long an interrupted full run may be resumed. Shorter than the 8h cron interval, so
 # the next scheduled run always starts a fresh pass; this only saves a manual restart
@@ -8015,13 +8106,14 @@ def acquire_run_lock(path: Path):
 
 async def main(dry_run: bool = False, only_target: Optional[str] = None,
                only_methods: Optional[str] = None, sample_n: int = 0,
-               targets_file: Optional[str] = None):
+               targets_file: Optional[str] = None,
+               shard: Optional[tuple[int, int]] = None):
     # Target auto-expansion is a whole-catalogue concern: it scans the vault, resolves
     # every unresolved folder over the network and rewrites targets.json. None of that
     # belongs in `--target one-company`, which is the debugging path - it made a single
     # target's dry run take minutes, and, worse, let a read-only-looking debug command
     # mutate the file that decides what production scrapes.
-    if only_target or targets_file:
+    if only_target or targets_file or shard:
         log.info("skipping target auto-expansion (explicit target selection)")
     else:
         await sync_targets()
@@ -8067,9 +8159,14 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # Only an unfiltered, writing run resumes or records resume state: a --target or
     # --methods pass marking its targets "completed" would make the next cron skip them.
     persist_state = full_run and not dry_run
+    if persist_state and shard is None and SCRAPE_SHARDS > 1:
+        await run_sharded(SCRAPE_SHARDS, targets)
+        return
+    state_file = shard_state_file(shard)
     run_lock = None
     if persist_state:
-        run_lock = acquire_run_lock(RUN_LOCK_FILE)
+        run_lock = acquire_run_lock(
+            RUN_LOCK_FILE if not shard else RUN_LOCK_FILE.with_name(f"{RUN_LOCK_FILE.name}.{shard[0]}"))
         if run_lock is None:
             log.warning(f"another full scrape holds {RUN_LOCK_FILE}; not starting a second one")
             return
@@ -8181,13 +8278,20 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
             # Resume state: only a full run resumes, and only its own unfinished pass.
             # See load_resume_state for why it is no longer keyed by date.
-            state = load_resume_state(STATE_FILE) if persist_state else {"completed": []}
+            state = load_resume_state(state_file) if persist_state else {"completed": []}
 
             all_new: list[JobPosting] = []
 
             target_count = 0
 
             pending = [t for t in targets if t["id"] not in state.get("completed", [])]
+            if shard:
+                # Sliced after resume and from the FULL list: `targets` stays whole so the
+                # health-row prune above never sees one shard's slice as the catalogue.
+                plan = plan_shards(targets, shard[1])
+                pending = [t for t in pending
+                           if plan.get(t.get("scrape_method") or "?") == shard[0]]
+                log.info(f"Shard {shard[0] + 1}/{shard[1]}: {len(pending)} targets")
             skipped = len(targets) - len(pending)
             if skipped:
                 log.info(f"Resuming an interrupted run: skipping {skipped} targets it already scraped")
@@ -8253,7 +8357,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # have no database to report into.
             tracker = None
             if db is not None and not dry_run:
-                tracker = ops_progress.RunTracker(db.conn, "scrape", "full scrape", len(pending),
+                tracker = ops_progress.RunTracker(db.conn, "scrape",
+                                                  "full scrape" if not shard else f"full scrape, shard {shard[0] + 1}/{shard[1]}",
+                                                  len(pending),
                                                   run_id, SCRAPE_CONCURRENCY)
                 tracker.close_orphans()
                 tracker.flush(force=True)
@@ -8571,7 +8677,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         if target["id"] not in state.setdefault("completed", []):
                             state["completed"].append(target["id"])
                         try:
-                            STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+                            state_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
                         except Exception as e:
                             log.warning(f"Failed to save scraper state: {e}")
 
@@ -8602,7 +8708,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             if persist_state:
                 state["finished"] = True
                 try:
-                    STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+                    state_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
                 except Exception as e:
                     log.warning(f"Failed to save scraper state: {e}")
 
@@ -8612,7 +8718,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # dictionary only ever knew the terms hardcoded into suitability_scorer. Runs at the
     # end of a scrape because that is the process that already runs on a schedule and
     # already holds a DB connection. Never fatal: a failure here must not fail a scrape.
-    if db and not dry_run:
+    if db and not dry_run and not shard:
         try:
             from skill_syncer import sync_custom_skills
             promoted = sync_custom_skills(db.conn)
@@ -8638,7 +8744,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # Same full-run condition prune_stale_target_health uses above, for the same
     # reason: a subset run must not be recorded as the day's whole-market state.
     if (db and not dry_run and not only_target and not only_methods
-            and not sample_n and not targets_file):
+            and not sample_n and not targets_file and not shard):
         try:
             from market_panel import write_daily_snapshot
             summary = write_daily_snapshot(db.conn, targets_total=len(targets),
@@ -8668,6 +8774,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # on a background thread - without it the run-completed event, which by definition
     # only ever fires at exit, would be the least reliable event in the system.
     try:
+        if shard:
+            raise RuntimeError("the parent reports a sharded run")
         analytics.capture(
             "scrape_run_completed", "cron",
             new_roles=len(all_new),
@@ -8687,7 +8795,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # Clean up lingering orphan Chrome/Playwright processes
     try:
         import subprocess
-        subprocess.run(["pkill", "-f", "chrome"], capture_output=True)
+        if not shard:
+            subprocess.run(["pkill", "-f", "chrome"], capture_output=True)
         subprocess.run(["pkill", "-f", "chromium"], capture_output=True)
         subprocess.run(["pkill", "-f", "playwright"], capture_output=True)
     except Exception:
@@ -8707,7 +8816,13 @@ if __name__ == "__main__":
                              "for a whole-catalogue run.")
     parser.add_argument("--sample", type=int, default=0,
                         help="Scrape a deterministic stratified sample of N targets (even across methods)")
+    parser.add_argument("--shard", help="internal: K/N, scrape only this process's slice of a "
+                                        "sharded full run (started by SCRAPE_SHARDS=N)")
     args = parser.parse_args()
+    shard = None
+    if args.shard:
+        k, _, n = args.shard.partition("/")
+        shard = (int(k), int(n))
     asyncio.run(main(dry_run=args.dry_run, only_target=args.target,
                      only_methods=args.methods, sample_n=args.sample,
-                     targets_file=args.targets_file))
+                     targets_file=args.targets_file, shard=shard))
