@@ -299,18 +299,19 @@ class TestLifecycle(unittest.TestCase):
 
     def test_payload_shape_and_rates(self):
         import intel
-        conn = self._Conn([(200, 21.04, 9.0, 40.0, 50, 30), (1000, 35.0, 400)])
+        conn = self._Conn([(200, 21.04, 9.0, 40.0, 50, 10, 30), (1000, 35.0, 400)])
         r = intel.lifecycle(conn, ["NVIDIA"], 90)
         self.assertEqual(r["closed"]["median_days_open"], 21.0)
         self.assertEqual(r["closed"]["share_closed_within_14d"], 0.25)
         self.assertEqual(r["closed"]["repost_rate"], 0.15)
+        self.assertEqual(r["closed"]["share_closed_same_day"], 0.05)
         self.assertEqual(r["open"]["share_older_than_60d"], 0.4)
 
     def test_empty_entity_and_zero_rows(self):
         import intel
         with self.assertRaises(ValueError):
             intel.lifecycle(self._Conn([]), [], 90)
-        r = intel.lifecycle(self._Conn([(0, None, None, None, 0, 0), (0, None, 0)]), ["X"], 90)
+        r = intel.lifecycle(self._Conn([(0, None, None, None, 0, 0, 0), (0, None, 0)]), ["X"], 90)
         self.assertIsNone(r["closed"]["repost_rate"])
         self.assertIsNone(r["open"]["share_older_than_60d"])
 
