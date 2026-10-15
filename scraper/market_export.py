@@ -69,6 +69,11 @@ def build_feature_row(series: list[dict], shares: Optional[dict] = None,
     Returns None when the entity is too small or there is no history to chain. Changes use
     the chained same-store index, so a board we added mid-window cannot read as hiring.
     """
+    # A snapshot written before the scrape has touched anything has no observed companies
+    # (level None). The feature day is the latest day that was actually read.
+    series = list(series)
+    while series and series[-1].get("level") is None:
+        series.pop()
     if not series:
         return None
     last = series[-1]
@@ -179,7 +184,8 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
                                  t.get("companies", 0))
         if feat is None:
             continue
-        out.append(to_rows(sym, _dt.date.fromisoformat(ser[-1]["d"]), feat, now))
+        observed = [r for r in ser if r.get("level") is not None]
+        out.append(to_rows(sym, _dt.date.fromisoformat(observed[-1]["d"]), feat, now))
     written = removed = 0
     if not dry_run:
         written = write_features(dst_conn, out)

@@ -153,5 +153,18 @@ class TestQuality(unittest.TestCase):
         self.assertEqual(params[0], "employed_hiring")
 
 
+class TestUnobservedTail(unittest.TestCase):
+    def test_features_use_the_last_observed_day(self):
+        s = _series()
+        s.append({"d": "2026-10-16", "index": 119.5, "level": None, "opened": None,
+                  "closed": None, "new_boards": 0, "coverage_steps": 0})
+        f = M.build_feature_row(s)
+        self.assertIsNotNone(f)
+        self.assertEqual(f["open_roles"], 200)
+
+    def test_nothing_observed_gives_nothing(self):
+        self.assertIsNone(M.build_feature_row([{"d": "2026-10-15", "index": 100, "level": None}]))
+
+
 if __name__ == "__main__":
     unittest.main()
