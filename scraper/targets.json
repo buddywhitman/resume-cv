@@ -170861,6 +170861,27 @@
     "discovered_from": "linkedin-slice"
   },
   {
+    "id": "linkedin-media-india",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "name": "LinkedIn journalism, film & creator roles (India)",
+    "tier": 1,
+    "track": [
+      "india_creative",
+      "india_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api",
+    "linkedin_keywords": "Journalist,Reporter,Sub Editor,News Anchor,Video Producer,Film Editor,Cinematographer,Assistant Director,Photographer,Sound Designer,Scriptwriter,Podcast Producer,Influencer Marketing Manager,Creator Partnerships,Production Executive",
+    "linkedin_location": "India",
+    "linkedin_depth": 40,
+    "timeout_seconds": 1800,
+    "discovered_from": "linkedin-slice"
+  },
+  {
     "id": "belkins",
     "name": "Belkins",
     "tier": 2,

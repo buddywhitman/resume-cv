@@ -238,7 +238,9 @@ class TestWorkdayPaginationTerminates(unittest.TestCase):
     def test_paging_is_bounded_by_the_per_target_cap(self):
         import inspect
         src = inspect.getsource(S.WorkdayScraper)
-        self.assertIn("min(total, MAX_JOBS_PER_TARGET)", src)
+        # the cap is MAX_JOBS_PER_TARGET unless the target sets its own `max_jobs`
+        self.assertIn("min(total, cap)", src)
+        self.assertIn('target.get("max_jobs") or MAX_JOBS_PER_TARGET', src)
 
     def test_short_and_empty_page_exits_are_retained(self):
         """Belt and braces: a tenant that does end its pages properly must still stop."""
