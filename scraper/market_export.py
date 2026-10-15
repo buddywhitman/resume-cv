@@ -318,6 +318,46 @@ def forward_spread(signal: dict, closes: dict, horizon: int = 5, min_names: int 
             "names_per_date": round(statistics.mean(r["n"] for r in per_date), 1)}
 
 
+def upcoming_reports(dst_conn, today: Optional[_dt.date] = None, within_days: int = 45) -> list[dict]:
+    """Tickers reporting within `within_days`, with their latest hiring features.
+
+    Reads market-os only: the latest `earnings_calendar` row per symbol whose report date is
+    still ahead, joined to the newest `employed_hiring` row. The hiring panel is weeks old,
+    so no z-score is claimed; the change figures are the same-store ones the workspace shows.
+    A report date that moved between snapshots is reported as the latest one known.
+    """
+    today = today or _dt.datetime.now(_dt.timezone.utc).date()
+    horizon = today + _dt.timedelta(days=within_days)
+    with dst_conn.cursor() as cur:
+        cur.execute("""
+            WITH cal AS (
+                SELECT DISTINCT ON (symbol) symbol, features
+                FROM marketos.features WHERE family = 'earnings_calendar'
+                ORDER BY symbol, asof_ts DESC),
+            hire AS (
+                SELECT DISTINCT ON (symbol) symbol, asof_ts, features
+                FROM marketos.features WHERE family = %s
+                ORDER BY symbol, asof_ts DESC)
+            SELECT c.symbol, c.features ->> 'report_date', c.features ->> 'eps_estimated',
+                   h.asof_ts::date, h.features
+            FROM cal c LEFT JOIN hire h USING (symbol)
+            WHERE (c.features ->> 'report_date')::date BETWEEN %s AND %s
+            ORDER BY (c.features ->> 'report_date')::date, c.symbol;
+        """, (FAMILY, today, horizon))
+        rows = cur.fetchall()
+    out = []
+    for sym, rd, eps, asof, f in rows:
+        f = f or {}
+        out.append({"symbol": sym, "report_date": rd,
+                    "days_to_report": (_dt.date.fromisoformat(rd) - today).days,
+                    "eps_estimated": float(eps) if eps not in (None, "") else None,
+                    "hiring_asof": asof.isoformat() if asof else None,
+                    "open_roles": f.get("open_roles"), "chg_7d_pct": f.get("chg_7d_pct"),
+                    "chg_28d_pct": f.get("chg_28d_pct"),
+                    "coverage_events_28d": f.get("coverage_events_28d")})
+    return out
+
+
 def marketos_url(database_url: str, explicit: Optional[str] = None) -> str:
     """The marketos database lives in the same Postgres instance, so with no explicit URL it
     is DATABASE_URL pointed at database `marketos` (same host, same role)."""
