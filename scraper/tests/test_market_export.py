@@ -258,5 +258,29 @@ class TestStaleScope(unittest.TestCase):
         self.assertEqual(deletes[0][1].date().isoformat(), "2026-10-14")
 
 
+class TestUpcomingReports(unittest.TestCase):
+    def test_join_shape_and_days_to_report(self):
+        class Cur(FakeCursor):
+            def execute(self, sql, params=None):
+                super().execute(sql, params)
+                self.params = params
+
+            def fetchall(self):
+                return [("MSFT", "2026-10-28", "4.71", dt.date(2026, 10, 14),
+                         {"open_roles": 900, "chg_7d_pct": 4.2, "chg_28d_pct": None,
+                          "coverage_events_28d": 1}),
+                        ("COIN", "2026-10-29", None, None, None)]
+
+        class Conn(FakeConn):
+            def cursor(self):
+                return Cur(self.log)
+        out = M.upcoming_reports(Conn(), today=dt.date(2026, 10, 15), within_days=30)
+        self.assertEqual(out[0]["days_to_report"], 13)
+        self.assertEqual(out[0]["eps_estimated"], 4.71)
+        self.assertEqual(out[0]["chg_7d_pct"], 4.2)
+        self.assertIsNone(out[1]["open_roles"])       # no hiring row yet: kept, not hidden
+        self.assertIsNone(out[1]["eps_estimated"])
+
+
 if __name__ == "__main__":
     unittest.main()
