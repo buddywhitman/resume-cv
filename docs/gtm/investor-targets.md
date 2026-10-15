@@ -21,6 +21,12 @@ move; the research task is to find the person who writes seed cheques in this th
 - A fund's brand does not signal alternative-data fit; check its portfolio (a Sky9 guide says
   the same).
 
+## Sequencing note (2026-10-16)
+Given zero burn and no B2B proof, the first round is angels, syndicates, incubators and the
+seed fund scheme (round-recommendation.md). The institutional seed funds below are for the
+round after it, once there are B2B pilots and 12+ weeks of history. Reaching out to them now
+spends their first impression.
+
 ## Lanes and first leads (verify each)
 | Lane | Why it fits | Leads from sources | Check before outreach |
 |---|---|---|---|

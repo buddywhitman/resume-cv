@@ -88,6 +88,10 @@ Bios, relevant experience, advisors, hiring plan. State the single-operator risk
 mitigation: documented architecture, ADRs, test suite, handoff files.
 
 ## 13. Ask and use of funds `[FOUNDER]`
+Recommended frame (see [round-recommendation.md](../round-recommendation.md)): INR 1 to 1.5 crore
+from angels and syndicates, plus a seed-fund-scheme grant, priced equity at one price.
+Use of funds: founder pay at modest levels with a step-up on milestones, a managed production
+host, independent counsel for rights and the round, and a small go-to-market budget.
 Round size, instrument, runway, and three milestones the money buys, for example:
 (1) 12 weeks of clean history plus a priced universe, (2) first paid B2B logos,
 (3) API and marketplace listings. Tie each to a date and a measurable.
