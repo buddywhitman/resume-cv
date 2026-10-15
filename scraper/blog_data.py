@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-15T14:55:35Z'
+BLOG_AS_OF = '2026-10-15T19:04:35Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -6762,6 +6762,484 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'case before '
                                                                  'relying on '
                                                                  'them.</p>'},
+  'aicte-ugc-degree-recognition-off-campus-jobs': { 'slug': 'aicte-ugc-degree-recognition-off-campus-jobs',
+                                                    'title': 'Does Your '
+                                                             'College Need '
+                                                             'AICTE Approval '
+                                                             'for Off-Campus '
+                                                             'Placements?',
+                                                    'description': 'AICTE '
+                                                                   'approval '
+                                                                   'applies to '
+                                                                   'institute-run '
+                                                                   'technical '
+                                                                   'courses. A '
+                                                                   'UGC-recognised '
+                                                                   'university '
+                                                                   'degree '
+                                                                   "doesn't "
+                                                                   'need it '
+                                                                   'separately '
+                                                                   "— here's "
+                                                                   'the actual '
+                                                                   'distinction '
+                                                                   'and why it '
+                                                                   'rarely '
+                                                                   'blocks a '
+                                                                   'placement.',
+                                                    'seo_title': 'Do '
+                                                                 'Off-Campus '
+                                                                 'Jobs Need an '
+                                                                 'AICTE-Approved '
+                                                                 'College?',
+                                                    'seo_description': 'AICTE '
+                                                                       'approval '
+                                                                       'covers '
+                                                                       'institute-run '
+                                                                       'technical '
+                                                                       'courses; '
+                                                                       'a '
+                                                                       'UGC-recognised '
+                                                                       'university '
+                                                                       'degree '
+                                                                       'does '
+                                                                       'not '
+                                                                       'need '
+                                                                       'it. '
+                                                                       'Why it '
+                                                                       'rarely '
+                                                                       'blocks '
+                                                                       'a '
+                                                                       'placement.',
+                                                    'published_at': '2026-10-15T15:30:00Z',
+                                                    'updated_at': '2026-10-15T15:30:00Z',
+                                                    'author': { 'name': 'Guaq '
+                                                                        'AI '
+                                                                        'Research '
+                                                                        'Team',
+                                                                'role': 'Career '
+                                                                        'and '
+                                                                        'Hiring '
+                                                                        'Research',
+                                                                'url': 'https://jobs.guaqai.me',
+                                                                'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                    'category': 'Career & '
+                                                                'Hiring',
+                                                    'tags': [ 'freshers',
+                                                              'eligibility',
+                                                              'accreditation',
+                                                              'off-campus'],
+                                                    'reading_time_minutes': 5,
+                                                    'word_count': 334,
+                                                    'featured': False,
+                                                    'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                    'faqs': [ { 'question': 'Is '
+                                                                            'AICTE '
+                                                                            'approval '
+                                                                            'mandatory '
+                                                                            'for '
+                                                                            'off-campus '
+                                                                            'jobs?',
+                                                                'answer': 'AICTE '
+                                                                          'approval '
+                                                                          'is '
+                                                                          'specifically '
+                                                                          'required '
+                                                                          'for '
+                                                                          'technical '
+                                                                          'courses '
+                                                                          'run '
+                                                                          'by '
+                                                                          'an '
+                                                                          'institute. '
+                                                                          'If '
+                                                                          'your '
+                                                                          'institution '
+                                                                          'is '
+                                                                          'a '
+                                                                          'UGC-recognised '
+                                                                          'university, '
+                                                                          'AICTE '
+                                                                          'approval '
+                                                                          'is '
+                                                                          'not '
+                                                                          'required '
+                                                                          'separately '
+                                                                          '— '
+                                                                          'the '
+                                                                          'UGC '
+                                                                          'recognition '
+                                                                          'itself '
+                                                                          'is '
+                                                                          'what '
+                                                                          'most '
+                                                                          'employers '
+                                                                          'check, '
+                                                                          'when '
+                                                                          'they '
+                                                                          'check '
+                                                                          'accreditation '
+                                                                          'at '
+                                                                          'all.'},
+                                                              { 'question': 'Can '
+                                                                            'students '
+                                                                            'from '
+                                                                            'autonomous '
+                                                                            'or '
+                                                                            'private '
+                                                                            'colleges '
+                                                                            'sit '
+                                                                            'for '
+                                                                            'off-campus '
+                                                                            'drives?',
+                                                                'answer': 'Yes '
+                                                                          '— '
+                                                                          'autonomous '
+                                                                          'status '
+                                                                          'affects '
+                                                                          'how '
+                                                                          'a '
+                                                                          'college '
+                                                                          'runs '
+                                                                          'its '
+                                                                          'curriculum '
+                                                                          'and '
+                                                                          'exams, '
+                                                                          'not '
+                                                                          'whether '
+                                                                          'its '
+                                                                          'degree '
+                                                                          'is '
+                                                                          'recognised. '
+                                                                          'What '
+                                                                          'matters '
+                                                                          'to '
+                                                                          'an '
+                                                                          'employer '
+                                                                          'is '
+                                                                          'whether '
+                                                                          'the '
+                                                                          'awarding '
+                                                                          'university '
+                                                                          '(not '
+                                                                          'necessarily '
+                                                                          'the '
+                                                                          'specific '
+                                                                          'college) '
+                                                                          'holds '
+                                                                          'valid '
+                                                                          'UGC '
+                                                                          'or '
+                                                                          'AICTE '
+                                                                          'recognition.'},
+                                                              { 'question': 'Does '
+                                                                            'an '
+                                                                            'unapproved '
+                                                                            "college's "
+                                                                            'degree '
+                                                                            'get '
+                                                                            'rejected '
+                                                                            'at '
+                                                                            'the '
+                                                                            'document-verification '
+                                                                            'stage?',
+                                                                'answer': 'This '
+                                                                          'is '
+                                                                          'the '
+                                                                          'stage '
+                                                                          'where '
+                                                                          'accreditation '
+                                                                          'issues '
+                                                                          'actually '
+                                                                          'surface, '
+                                                                          'if '
+                                                                          "they're "
+                                                                          'going '
+                                                                          'to '
+                                                                          '— '
+                                                                          'not '
+                                                                          'at '
+                                                                          'application '
+                                                                          'or '
+                                                                          'interview. '
+                                                                          'A '
+                                                                          'degree '
+                                                                          'from '
+                                                                          'an '
+                                                                          'institution '
+                                                                          'without '
+                                                                          'valid '
+                                                                          'recognition '
+                                                                          'can '
+                                                                          'create '
+                                                                          'problems '
+                                                                          'here, '
+                                                                          'which '
+                                                                          'is '
+                                                                          'why '
+                                                                          'checking '
+                                                                          'your '
+                                                                          "university's "
+                                                                          'accreditation '
+                                                                          'status '
+                                                                          'before '
+                                                                          "you're "
+                                                                          'deep '
+                                                                          'into '
+                                                                          'a '
+                                                                          'hiring '
+                                                                          'process '
+                                                                          'matters '
+                                                                          'more '
+                                                                          'than '
+                                                                          'worrying '
+                                                                          'about '
+                                                                          'it '
+                                                                          'mid-application.'}],
+                                                    'cross_links': [ { 'label': 'Distance '
+                                                                                'and '
+                                                                                'online '
+                                                                                'degree '
+                                                                                'validity',
+                                                                       'url': '/blogs/online-distance-degrees-validity-it-jobs-india'},
+                                                                     { 'label': 'Browse '
+                                                                                'live '
+                                                                                'roles',
+                                                                       'url': '/feed'}],
+                                                    'data_sources': [ 'UGC and '
+                                                                      'AICTE '
+                                                                      'recognition '
+                                                                      'guidelines, '
+                                                                      'Careers360 '
+                                                                      'candidate-question '
+                                                                      'threads, '
+                                                                      'accessed '
+                                                                      '12 '
+                                                                      'October '
+                                                                      '2026'],
+                                                    'toc': [ { 'id': '1-the-distinction-that-actually-matters',
+                                                               'text': '1. The '
+                                                                       'distinction '
+                                                                       'that '
+                                                                       'actually '
+                                                                       'matters',
+                                                               'level': 2},
+                                                             { 'id': '2-why-autonomous-college-worries-are-usually-misplaced',
+                                                               'text': '2. Why '
+                                                                       '"autonomous '
+                                                                       'college" '
+                                                                       'worries '
+                                                                       'are '
+                                                                       'usually '
+                                                                       'misplaced',
+                                                               'level': 2},
+                                                             { 'id': '3-where-this-actually-bites',
+                                                               'text': '3. '
+                                                                       'Where '
+                                                                       'this '
+                                                                       'actually '
+                                                                       'bites',
+                                                               'level': 2},
+                                                             { 'id': 'sources-and-limitations',
+                                                               'text': 'Sources '
+                                                                       'and '
+                                                                       'limitations',
+                                                               'level': 2}],
+                                                    'html': '<p><strong>AICTE '
+                                                            'approval is '
+                                                            'required for '
+                                                            'technical courses '
+                                                            'run directly by '
+                                                            'an institute — '
+                                                            'not for a degree '
+                                                            'from a '
+                                                            'UGC-recognised '
+                                                            'university.</strong> '
+                                                            'If your '
+                                                            'college&#x27;s '
+                                                            'degree is awarded '
+                                                            'by a university '
+                                                            'that holds UGC '
+                                                            'recognition, '
+                                                            'AICTE approval is '
+                                                            'generally not a '
+                                                            'separate '
+                                                            'requirement '
+                                                            'employers check '
+                                                            'for. Autonomous '
+                                                            'college status '
+                                                            'affects how the '
+                                                            'college runs its '
+                                                            'own curriculum '
+                                                            'and exams, not '
+                                                            'the validity of '
+                                                            'the degree '
+                                                            'itself.</p>\n'
+                                                            '<h2 '
+                                                            'id="1-the-distinction-that-actually-matters" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#1-the-distinction-that-actually-matters" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '1. The '
+                                                            'distinction that '
+                                                            'actually '
+                                                            'matters</h2>\n'
+                                                            '<ul><li><strong>AICTE</strong> '
+                                                            'regulates '
+                                                            'technical '
+                                                            'education at the '
+                                                            'institute level — '
+                                                            'engineering '
+                                                            'colleges running '
+                                                            'their own '
+                                                            'diploma/degree '
+                                                            'programmes '
+                                                            'typically need '
+                                                            'this.</li><li><strong>UGC</strong> '
+                                                            'recognises '
+                                                            'universities. A '
+                                                            'degree from a '
+                                                            'UGC-recognised '
+                                                            'university is '
+                                                            'valid regardless '
+                                                            'of whether the '
+                                                            'specific '
+                                                            'affiliated '
+                                                            'college '
+                                                            'separately holds '
+                                                            'AICTE approval, '
+                                                            'because the '
+                                                            'degree is '
+                                                            'conferred by the '
+                                                            'university.</li></ul>\n'
+                                                            '<p>Most confusion '
+                                                            'comes from '
+                                                            'treating these as '
+                                                            'the same gate, '
+                                                            'when they apply '
+                                                            'to different '
+                                                            'levels of the '
+                                                            'education '
+                                                            'system.</p>\n'
+                                                            '<h2 '
+                                                            'id="2-why-autonomous-college-worries-are-usually-misplaced" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#2-why-autonomous-college-worries-are-usually-misplaced" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '2. Why '
+                                                            '&quot;autonomous '
+                                                            'college&quot; '
+                                                            'worries are '
+                                                            'usually '
+                                                            'misplaced</h2>\n'
+                                                            '<p>Autonomous '
+                                                            'status means the '
+                                                            'college sets its '
+                                                            'own curriculum '
+                                                            'and conducts its '
+                                                            'own exams, under '
+                                                            'the affiliating '
+                                                            'university&#x27;s '
+                                                            'oversight — it '
+                                                            'does not mean the '
+                                                            'degree is '
+                                                            'unrecognised. '
+                                                            'Employers are '
+                                                            'checking the '
+                                                            'university&#x27;s '
+                                                            'recognition '
+                                                            'status, not '
+                                                            'whether your '
+                                                            'specific college '
+                                                            'runs '
+                                                            'autonomously. '
+                                                            'This gets '
+                                                            'conflated '
+                                                            'constantly in '
+                                                            'placement-anxiety '
+                                                            'discussions, but '
+                                                            'the two are '
+                                                            'separate '
+                                                            'questions.</p>\n'
+                                                            '<h2 '
+                                                            'id="3-where-this-actually-bites" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#3-where-this-actually-bites" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '3. Where this '
+                                                            'actually '
+                                                            'bites</h2>\n'
+                                                            '<p>If it&#x27;s '
+                                                            'going to be a '
+                                                            'problem, it '
+                                                            'surfaces at '
+                                                            '<strong>document '
+                                                            'verification</strong>, '
+                                                            'not application '
+                                                            'or interview. '
+                                                            'Employers that '
+                                                            'formally check '
+                                                            'accreditation do '
+                                                            'it when verifying '
+                                                            'your degree '
+                                                            'certificate, not '
+                                                            'earlier in the '
+                                                            'funnel. If '
+                                                            'you&#x27;re '
+                                                            'unsure about your '
+                                                            'university&#x27;s '
+                                                            'status, checking '
+                                                            'the UGC&#x27;s '
+                                                            'list of '
+                                                            'recognised '
+                                                            'universities '
+                                                            'directly — rather '
+                                                            'than relying on '
+                                                            'placement-group '
+                                                            'rumour — is the '
+                                                            'more reliable '
+                                                            'move, and '
+                                                            'it&#x27;s worth '
+                                                            'doing before '
+                                                            'you&#x27;re deep '
+                                                            'into any single '
+                                                            'hiring '
+                                                            'process.</p>\n'
+                                                            '<h2 '
+                                                            'id="sources-and-limitations" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#sources-and-limitations" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            'Sources and '
+                                                            'limitations</h2>\n'
+                                                            '<p>Based on '
+                                                            'UGC/AICTE '
+                                                            'recognition '
+                                                            'structure and '
+                                                            'candidate-reported '
+                                                            'experiences as of '
+                                                            '12 October 2026. '
+                                                            'Accreditation '
+                                                            'status is a '
+                                                            'university-level '
+                                                            'fact you can '
+                                                            'verify directly '
+                                                            'against '
+                                                            'UGC&#x27;s '
+                                                            'published list — '
+                                                            'this guide '
+                                                            'explains the '
+                                                            'structure, not a '
+                                                            'substitute for '
+                                                            'checking your '
+                                                            'specific '
+                                                            'university&#x27;s '
+                                                            'current '
+                                                            'status.</p>'},
   'bca-bsc-cs-graduates-sde-eligibility-india': { 'slug': 'bca-bsc-cs-graduates-sde-eligibility-india',
                                                   'title': 'Can BCA and B.Sc '
                                                            'CS Graduates Apply '
@@ -8272,7 +8750,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                            'eligibility either '
                                                            'way.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'mtech-freshers-off-campus-eligibility-rules',
+BLOG_TAGS = { 'freshers': [ 'aicte-ugc-degree-recognition-off-campus-jobs',
+                'mtech-freshers-off-campus-eligibility-rules',
                 'immediate-joiner-notice-period-freshers-explained',
                 'bca-bsc-cs-graduates-sde-eligibility-india',
                 '10th-12th-percentage-criteria-it-companies-india',
@@ -8284,7 +8763,8 @@ BLOG_TAGS = { 'freshers': [ 'mtech-freshers-off-campus-eligibility-rules',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'mtech-freshers-off-campus-eligibility-rules',
+  'eligibility': [ 'aicte-ugc-degree-recognition-off-campus-jobs',
+                   'mtech-freshers-off-campus-eligibility-rules',
                    'immediate-joiner-notice-period-freshers-explained',
                    'bca-bsc-cs-graduates-sde-eligibility-india',
                    '10th-12th-percentage-criteria-it-companies-india',
@@ -8295,8 +8775,9 @@ BLOG_TAGS = { 'freshers': [ 'mtech-freshers-off-campus-eligibility-rules',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'mtech': ['mtech-freshers-off-campus-eligibility-rules'],
-  'off-campus': [ 'mtech-freshers-off-campus-eligibility-rules',
+  'accreditation': ['aicte-ugc-degree-recognition-off-campus-jobs'],
+  'off-campus': [ 'aicte-ugc-degree-recognition-off-campus-jobs',
+                  'mtech-freshers-off-campus-eligibility-rules',
                   '10th-12th-percentage-criteria-it-companies-india',
                   'education-gap-rules-indian-it-companies',
                   'reapplication-cooldown-period-indian-it-companies',
@@ -8305,6 +8786,7 @@ BLOG_TAGS = { 'freshers': [ 'mtech-freshers-off-campus-eligibility-rules',
                   'tech-companies-no-cgpa-cutoff-freshers',
                   'non-cs-engineering-branches-software-jobs-eligibility',
                   'best-job-portals-for-freshers-india'],
+  'mtech': ['mtech-freshers-off-campus-eligibility-rules'],
   'notice-period': ['immediate-joiner-notice-period-freshers-explained'],
   'applications': ['immediate-joiner-notice-period-freshers-explained'],
   'bca': ['bca-bsc-cs-graduates-sde-eligibility-india'],
@@ -8333,7 +8815,8 @@ BLOG_TAGS = { 'freshers': [ 'mtech-freshers-off-campus-eligibility-rules',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'mtech-freshers-off-campus-eligibility-rules',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'aicte-ugc-degree-recognition-off-campus-jobs',
+                       'mtech-freshers-off-campus-eligibility-rules',
                        'immediate-joiner-notice-period-freshers-explained',
                        'bca-bsc-cs-graduates-sde-eligibility-india',
                        '10th-12th-percentage-criteria-it-companies-india',
@@ -11700,6 +12183,230 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        'against your specific '
                                                        'case before relying on '
                                                        'them.\n',
+  'aicte-ugc-degree-recognition-off-campus-jobs': '---\n'
+                                                  'title: "Does Your College '
+                                                  'Need AICTE Approval for '
+                                                  'Off-Campus Placements?"\n'
+                                                  'slug: '
+                                                  '"aicte-ugc-degree-recognition-off-campus-jobs"\n'
+                                                  'description: "AICTE '
+                                                  'approval applies to '
+                                                  'institute-run technical '
+                                                  'courses. A UGC-recognised '
+                                                  "university degree doesn't "
+                                                  "need it separately — here's "
+                                                  'the actual distinction and '
+                                                  'why it rarely blocks a '
+                                                  'placement."\n'
+                                                  'seo_title: "Do Off-Campus '
+                                                  'Jobs Need an AICTE-Approved '
+                                                  'College?"\n'
+                                                  'seo_description: "AICTE '
+                                                  'approval covers '
+                                                  'institute-run technical '
+                                                  'courses; a UGC-recognised '
+                                                  'university degree does not '
+                                                  'need it. Why it rarely '
+                                                  'blocks a placement."\n'
+                                                  'published_at: '
+                                                  '"2026-10-15T15:30:00Z"\n'
+                                                  'updated_at: '
+                                                  '"2026-10-15T15:30:00Z"\n'
+                                                  'author:\n'
+                                                  '  name: "Guaq AI Research '
+                                                  'Team"\n'
+                                                  '  role: "Career and Hiring '
+                                                  'Research"\n'
+                                                  '  url: '
+                                                  '"https://jobs.guaqai.me"\n'
+                                                  '  avatar_url: '
+                                                  '"/assets/brand/wordmark-light.png"\n'
+                                                  'category: "Career & '
+                                                  'Hiring"\n'
+                                                  'tags:\n'
+                                                  '  - "freshers"\n'
+                                                  '  - "eligibility"\n'
+                                                  '  - "accreditation"\n'
+                                                  '  - "off-campus"\n'
+                                                  'reading_time_minutes: 5\n'
+                                                  'featured: false\n'
+                                                  'og_image: '
+                                                  '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                  'faqs:\n'
+                                                  '  - question: "Is AICTE '
+                                                  'approval mandatory for '
+                                                  'off-campus jobs?"\n'
+                                                  '    answer: "AICTE approval '
+                                                  'is specifically required '
+                                                  'for technical courses run '
+                                                  'by an institute. If your '
+                                                  'institution is a '
+                                                  'UGC-recognised university, '
+                                                  'AICTE approval is not '
+                                                  'required separately — the '
+                                                  'UGC recognition itself is '
+                                                  'what most employers check, '
+                                                  'when they check '
+                                                  'accreditation at all."\n'
+                                                  '  - question: "Can students '
+                                                  'from autonomous or private '
+                                                  'colleges sit for off-campus '
+                                                  'drives?"\n'
+                                                  '    answer: "Yes — '
+                                                  'autonomous status affects '
+                                                  'how a college runs its '
+                                                  'curriculum and exams, not '
+                                                  'whether its degree is '
+                                                  'recognised. What matters to '
+                                                  'an employer is whether the '
+                                                  'awarding university (not '
+                                                  'necessarily the specific '
+                                                  'college) holds valid UGC or '
+                                                  'AICTE recognition."\n'
+                                                  '  - question: "Does an '
+                                                  "unapproved college's degree "
+                                                  'get rejected at the '
+                                                  'document-verification '
+                                                  'stage?"\n'
+                                                  '    answer: "This is the '
+                                                  'stage where accreditation '
+                                                  'issues actually surface, if '
+                                                  "they're going to — not at "
+                                                  'application or interview. A '
+                                                  'degree from an institution '
+                                                  'without valid recognition '
+                                                  'can create problems here, '
+                                                  'which is why checking your '
+                                                  "university's accreditation "
+                                                  "status before you're deep "
+                                                  'into a hiring process '
+                                                  'matters more than worrying '
+                                                  'about it mid-application."\n'
+                                                  'cross_links:\n'
+                                                  '  - label: "Distance and '
+                                                  'online degree validity"\n'
+                                                  '    url: '
+                                                  '"/blogs/online-distance-degrees-validity-it-jobs-india"\n'
+                                                  '  - label: "Browse live '
+                                                  'roles"\n'
+                                                  '    url: "/feed"\n'
+                                                  'data_sources:\n'
+                                                  '  - "UGC and AICTE '
+                                                  'recognition guidelines, '
+                                                  'Careers360 '
+                                                  'candidate-question threads, '
+                                                  'accessed 12 October 2026"\n'
+                                                  '---\n'
+                                                  '\n'
+                                                  '**AICTE approval is '
+                                                  'required for technical '
+                                                  'courses run directly by an '
+                                                  'institute — not for a '
+                                                  'degree from a '
+                                                  'UGC-recognised '
+                                                  'university.** If your '
+                                                  "college's degree is awarded "
+                                                  'by a university that holds '
+                                                  'UGC recognition, AICTE '
+                                                  'approval is generally not a '
+                                                  'separate requirement '
+                                                  'employers check for. '
+                                                  'Autonomous college status '
+                                                  'affects how the college '
+                                                  'runs its own curriculum and '
+                                                  'exams, not the validity of '
+                                                  'the degree itself.\n'
+                                                  '\n'
+                                                  '## 1. The distinction that '
+                                                  'actually matters\n'
+                                                  '\n'
+                                                  '- **AICTE** regulates '
+                                                  'technical education at the '
+                                                  'institute level — '
+                                                  'engineering colleges '
+                                                  'running their own '
+                                                  'diploma/degree programmes '
+                                                  'typically need this.\n'
+                                                  '- **UGC** recognises '
+                                                  'universities. A degree from '
+                                                  'a UGC-recognised university '
+                                                  'is valid regardless of '
+                                                  'whether the specific '
+                                                  'affiliated college '
+                                                  'separately holds AICTE '
+                                                  'approval, because the '
+                                                  'degree is conferred by the '
+                                                  'university.\n'
+                                                  '\n'
+                                                  'Most confusion comes from '
+                                                  'treating these as the same '
+                                                  'gate, when they apply to '
+                                                  'different levels of the '
+                                                  'education system.\n'
+                                                  '\n'
+                                                  '## 2. Why "autonomous '
+                                                  'college" worries are '
+                                                  'usually misplaced\n'
+                                                  '\n'
+                                                  'Autonomous status means the '
+                                                  'college sets its own '
+                                                  'curriculum and conducts its '
+                                                  'own exams, under the '
+                                                  "affiliating university's "
+                                                  'oversight — it does not '
+                                                  'mean the degree is '
+                                                  'unrecognised. Employers are '
+                                                  "checking the university's "
+                                                  'recognition status, not '
+                                                  'whether your specific '
+                                                  'college runs autonomously. '
+                                                  'This gets conflated '
+                                                  'constantly in '
+                                                  'placement-anxiety '
+                                                  'discussions, but the two '
+                                                  'are separate questions.\n'
+                                                  '\n'
+                                                  '## 3. Where this actually '
+                                                  'bites\n'
+                                                  '\n'
+                                                  "If it's going to be a "
+                                                  'problem, it surfaces at '
+                                                  '**document verification**, '
+                                                  'not application or '
+                                                  'interview. Employers that '
+                                                  'formally check '
+                                                  'accreditation do it when '
+                                                  'verifying your degree '
+                                                  'certificate, not earlier in '
+                                                  "the funnel. If you're "
+                                                  'unsure about your '
+                                                  "university's status, "
+                                                  "checking the UGC's list of "
+                                                  'recognised universities '
+                                                  'directly — rather than '
+                                                  'relying on placement-group '
+                                                  'rumour — is the more '
+                                                  "reliable move, and it's "
+                                                  "worth doing before you're "
+                                                  'deep into any single hiring '
+                                                  'process.\n'
+                                                  '\n'
+                                                  '## Sources and limitations\n'
+                                                  '\n'
+                                                  'Based on UGC/AICTE '
+                                                  'recognition structure and '
+                                                  'candidate-reported '
+                                                  'experiences as of 12 '
+                                                  'October 2026. Accreditation '
+                                                  'status is a '
+                                                  'university-level fact you '
+                                                  'can verify directly against '
+                                                  "UGC's published list — this "
+                                                  'guide explains the '
+                                                  'structure, not a substitute '
+                                                  'for checking your specific '
+                                                  "university's current "
+                                                  'status.\n',
   'bca-bsc-cs-graduates-sde-eligibility-india': '---\n'
                                                 'title: "Can BCA and B.Sc CS '
                                                 'Graduates Apply for B.Tech '
@@ -12396,9 +13103,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 14,
-  "generated_at": "2026-10-15T11:30:00Z",
+  "total_posts": 15,
+  "generated_at": "2026-10-15T15:30:00Z",
   "posts": [
+    {
+      "slug": "aicte-ugc-degree-recognition-off-campus-jobs",
+      "title": "Does Your College Need AICTE Approval for Off-Campus Placements?",
+      "description": "AICTE approval applies to institute-run technical courses. A UGC-recognised university degree doesn't need it separately \u2014 here's the actual distinction and why it rarely blocks a placement.",
+      "published_at": "2026-10-15T15:30:00Z",
+      "updated_at": "2026-10-15T15:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/aicte-ugc-degree-recognition-off-campus-jobs",
+      "markdown_url": "https://jobs.guaqai.me/blogs/aicte-ugc-degree-recognition-off-campus-jobs.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "accreditation",
+        "off-campus"
+      ],
+      "word_count": 334,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "mtech-freshers-off-campus-eligibility-rules",
       "title": "Can M.Tech Students Apply for B.Tech Fresher Drives, or Are They Overqualified?",
@@ -12749,8 +13480,26 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 15 Oct 2026 11:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 15 Oct 2026 15:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Does Your College Need AICTE Approval for Off-Campus Placements?</title>
+      <link>https://jobs.guaqai.me/blogs/aicte-ugc-degree-recognition-off-campus-jobs</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/aicte-ugc-degree-recognition-off-campus-jobs</guid>
+      <pubDate>Thu, 15 Oct 2026 15:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>AICTE approval applies to institute-run technical courses. A UGC-recognised university degree doesn&#x27;t need it separately — here&#x27;s the actual distinction and why it rarely blocks a placement.</description>
+      <content:encoded><![CDATA[<p><strong>AICTE approval is required for technical courses run directly by an institute — not for a degree from a UGC-recognised university.</strong> If your college&#x27;s degree is awarded by a university that holds UGC recognition, AICTE approval is generally not a separate requirement employers check for. Autonomous college status affects how the college runs its own curriculum and exams, not the validity of the degree itself.</p>
+<h2 id="1-the-distinction-that-actually-matters" class="blog-heading"><a href="#1-the-distinction-that-actually-matters" class="heading-anchor" aria-hidden="true">#</a> 1. The distinction that actually matters</h2>
+<ul><li><strong>AICTE</strong> regulates technical education at the institute level — engineering colleges running their own diploma/degree programmes typically need this.</li><li><strong>UGC</strong> recognises universities. A degree from a UGC-recognised university is valid regardless of whether the specific affiliated college separately holds AICTE approval, because the degree is conferred by the university.</li></ul>
+<p>Most confusion comes from treating these as the same gate, when they apply to different levels of the education system.</p>
+<h2 id="2-why-autonomous-college-worries-are-usually-misplaced" class="blog-heading"><a href="#2-why-autonomous-college-worries-are-usually-misplaced" class="heading-anchor" aria-hidden="true">#</a> 2. Why &quot;autonomous college&quot; worries are usually misplaced</h2>
+<p>Autonomous status means the college sets its own curriculum and conducts its own exams, under the affiliating university&#x27;s oversight — it does not mean the degree is unrecognised. Employers are checking the university&#x27;s recognition status, not whether your specific college runs autonomously. This gets conflated constantly in placement-anxiety discussions, but the two are separate questions.</p>
+<h2 id="3-where-this-actually-bites" class="blog-heading"><a href="#3-where-this-actually-bites" class="heading-anchor" aria-hidden="true">#</a> 3. Where this actually bites</h2>
+<p>If it&#x27;s going to be a problem, it surfaces at <strong>document verification</strong>, not application or interview. Employers that formally check accreditation do it when verifying your degree certificate, not earlier in the funnel. If you&#x27;re unsure about your university&#x27;s status, checking the UGC&#x27;s list of recognised universities directly — rather than relying on placement-group rumour — is the more reliable move, and it&#x27;s worth doing before you&#x27;re deep into any single hiring process.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Based on UGC/AICTE recognition structure and candidate-reported experiences as of 12 October 2026. Accreditation status is a university-level fact you can verify directly against UGC&#x27;s published list — this guide explains the structure, not a substitute for checking your specific university&#x27;s current status.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Can M.Tech Students Apply for B.Tech Fresher Drives, or Are They Overqualified?</title>
       <link>https://jobs.guaqai.me/blogs/mtech-freshers-off-campus-eligibility-rules</link>
