@@ -212,5 +212,16 @@ class TestCleanCloses(unittest.TestCase):
         self.assertEqual(why, {"carry": 0, "spike": 0})
 
 
+class TestBroadcast(unittest.TestCase):
+    def test_flat_keys_per_slice(self):
+        f = M.broadcast_features({"all": _series(), "in": _series(level=5)})
+        self.assertEqual(f["all_open_roles"], 200)
+        self.assertIn("all_chg_7d_pct", f)
+        self.assertNotIn("in_idx", f)        # too small: left out, not zero
+
+    def test_nothing_buildable_is_none(self):
+        self.assertIsNone(M.broadcast_features({"all": []}))
+
+
 if __name__ == "__main__":
     unittest.main()

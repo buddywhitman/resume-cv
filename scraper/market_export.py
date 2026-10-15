@@ -161,6 +161,27 @@ def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
     return n
 
 
+BROADCAST_SYMBOL = "_employed"
+BROADCAST_SLICES = (("all", None, ""), ("us", "country", "US"), ("in", "country", "IN"),
+                    ("eng", "function", "engineering"))
+
+
+def broadcast_features(series_by_slice: dict) -> Optional[dict]:
+    """Market-level hiring indices as one flat dict: `<slice>_idx`, `<slice>_chg_7d_pct`,
+    `<slice>_chg_28d_pct`, `<slice>_open_roles`. Slices that cannot be built are left out.
+    market-os merges `_hiring` the same way into every symbol's composite."""
+    out: dict[str, Any] = {}
+    for name, ser in series_by_slice.items():
+        f = build_feature_row(ser, None, 0)
+        if f is None:
+            continue
+        out[f"{name}_idx"] = f["idx_same_store"]
+        out[f"{name}_open_roles"] = f["open_roles"]
+        out[f"{name}_chg_7d_pct"] = f["chg_7d_pct"]
+        out[f"{name}_chg_28d_pct"] = f["chg_28d_pct"]
+    return out or None
+
+
 def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] = None,
                dry_run: bool = True, history: bool = False) -> dict:
     """Build one row per exportable ticker for the latest snapshot and (optionally) write it.
@@ -194,6 +215,18 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
                     out.append(to_rows(sym, _dt.date.fromisoformat(observed[i]["d"]), hist, now))
             continue
         out.append(to_rows(sym, _dt.date.fromisoformat(observed[-1]["d"]), feat, now))
+    if not history:
+        sl = {}
+        for name, dim, key in BROADCAST_SLICES:
+            try:
+                sl[name] = intel.series(src_conn, None, days, dim, key)["series"]
+            except Exception:           # a slice must never block the ticker rows
+                continue
+        bf = broadcast_features(sl)
+        if bf is not None:
+            last = [r for r in sl.get("all", []) if r.get("level") is not None]
+            if last:
+                out.append(to_rows(BROADCAST_SYMBOL, _dt.date.fromisoformat(last[-1]["d"]), bf, now))
     written = removed = 0
     if not dry_run:
         written = write_features(dst_conn, out)

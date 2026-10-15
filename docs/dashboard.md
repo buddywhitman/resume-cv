@@ -503,3 +503,17 @@ Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; rout
   watchlists of 50 entities, up to 50 saved views.
 - **Charts** use the dataviz reference palette, validated against the card surface in both themes
   (light slots 3-5 are under 3:1, so every chart has direct labels and a Table view).
+
+### market-os export (`market_export.py`, #78)
+
+One `employed_hiring` row per exportable ticker per observed day goes into `marketos.features`
+(same Postgres instance, database `marketos`, derived from `DATABASE_URL`; `MARKETOS_EXPORT=0`
+turns the write off). Symbols are bare US and bare NSE (`X.US` maps back to `X`); other
+exchanges are skipped because market-os has no prices for them. `asof_ts` is the snapshot day,
+`knowledge_ts` is when we computed it, and backfilled rows carry `backfilled: true`, so a
+backtest never sees a number before it existed. Rules: no row below 10 open roles, no row
+whose chained index collapsed to 1 or below, the 28-day change is blank when a coverage step
+or new board falls inside the window. A `_employed` broadcast row carries market, US, India
+and engineering indices. The daily step runs after `panel_snapshot` in `scripts/maintenance.sh`
+(the host copy is installed by hand). `scripts/audits/hiring_backtest.py` is the read-only
+sanity backtest; its price cleaner drops market-os's weekend carry-forward and spike rows.
