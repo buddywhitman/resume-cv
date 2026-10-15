@@ -504,6 +504,14 @@ Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; rout
 - **Charts** use the dataviz reference palette, validated against the card surface in both themes
   (light slots 3-5 are under 3:1, so every chart has direct labels and a Table view).
 
+### Skill and vendor momentum (`/api/intel/skills`, #78 item 7)
+
+`intel.skill_momentum` takes `skills=aws,azure,gcp` (panel keys, lowercase, up to 8; optional
+entity scope and `days`) and returns, per skill, the chained same-store `index` of postings
+mentioning it and `share_pct` of all open roles on the same observed set. Order is by index;
+a key with no mentions is listed in `missing`. Use the index for change and the share for
+size: a share can move because our coverage moved.
+
 ### market-os export (`market_export.py`, #78)
 
 One `employed_hiring` row per exportable ticker per observed day goes into `marketos.features`

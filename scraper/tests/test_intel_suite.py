@@ -200,5 +200,40 @@ class TestChainStep(unittest.TestCase):
             self.assertEqual(intel._chain_step(100.0, b, a), 100.0)
 
 
+class TestSkillMomentum(unittest.TestCase):
+    def _fake(self):
+        import intel
+        pts = lambda lv, ix: [{"d": f"2026-10-{i + 1:02d}", "index": ix[i], "level": lv[i],
+                               "opened": 0, "closed": 0, "new_boards": 0, "coverage_steps": 0}
+                              for i in range(len(lv))]
+        data = {None: pts([1000, 1000, 1000], [100, 100, 100]),
+                "aws": pts([100, 120, 150], [100, 120, 150]),
+                "azure": pts([200, 190, 180], [100, 95, 90]),
+                "cobol": pts([0, 0, 0], [100, 100, 100])}
+
+        def series(conn, companies, days, dim=None, key=""):
+            return {"series": data[key if dim else None]}
+        return intel, series
+
+    def test_share_index_order_and_missing(self):
+        intel, series = self._fake()
+        orig = intel.series
+        intel.series = series
+        try:
+            r = intel.skill_momentum(None, ["AWS", "azure", "cobol"], None, 30)
+        finally:
+            intel.series = orig
+        self.assertEqual([s["skill"] for s in r["skills"]], ["aws", "azure"])  # by index, high first
+        self.assertEqual(r["missing"], ["cobol"])
+        aws = r["skills"][0]
+        self.assertEqual(aws["share_now"], 15.0)
+        self.assertEqual(aws["share_change_pts"], 5.0)
+
+    def test_needs_a_skill(self):
+        import intel
+        with self.assertRaises(ValueError):
+            intel.skill_momentum(None, [" "], None, 30)
+
+
 if __name__ == "__main__":
     unittest.main()
