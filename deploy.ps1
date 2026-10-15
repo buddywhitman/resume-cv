@@ -65,6 +65,7 @@ $Files = @(
     "market_panel.py",
     "market_export.py",
     "intel_alerts.py",
+    "city_resolver.py",
     "signals.py", "intel.py",
     "device_manager.py",
     "entities.py",
