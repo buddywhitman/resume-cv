@@ -38,7 +38,7 @@ class NotificationPrefs(unittest.TestCase):
     def test_everything_defaults_to_enabled(self):
         with self.conn.cursor() as cur:
             prefs = np.all_prefs(cur, self.clerk, email=self.email)
-        on = {"digest": True, "campaign": True, "role_alerts": True}
+        on = {"digest": True, "campaign": True, "role_alerts": True, "intel_alerts": True}
         self.assertEqual(prefs, {"email": on, "telegram": on, "in_app": on})
 
     def test_turning_off_telegram_digest_does_not_touch_other_cells(self):

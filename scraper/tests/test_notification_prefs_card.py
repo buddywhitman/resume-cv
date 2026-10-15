@@ -15,7 +15,7 @@ class NotificationPrefsCard(unittest.TestCase):
 
     def test_all_three_channels_and_both_categories_are_offered(self):
         self.assertIn('NOTIF_CHANNELS = [["email", "Email"], ["telegram", "Telegram"], ["in_app", "In-app"]]', TPL)
-        self.assertIn('NOTIF_CATEGORIES = [["digest", "Job digest"], ["campaign", "Product updates"], ["role_alerts", "New-role alerts"]]', TPL)
+        self.assertIn('NOTIF_CATEGORIES = [["digest", "Job digest"], ["campaign", "Product updates"], ["role_alerts", "New-role alerts"], ["intel_alerts", "Hiring surge alerts"]]', TPL)
 
     def test_account_and_security_notices_are_explicitly_not_in_the_matrix(self):
         start = TPL.index("function renderNotifPrefsCard(){")
