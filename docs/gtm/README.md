@@ -37,6 +37,7 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | [financial-model.md](financial-model.md) | #228 | model structure and inputs |
 | [data-room.md](data-room.md) | #228 | checklist with owner and state |
 | [comparables-and-deck-lessons.md](comparables-and-deck-lessons.md) | #228 | comparable raises, deck lessons applied |
+| [india-fundraising-and-structure.md](india-fundraising-and-structure.md) | #228 | instruments, tax, DPDP, questions for counsel |
 | [fund-contacts.md](fund-contacts.md) | #228, #227 | named investing people and platforms, with sources |
 | [coverage-and-cases-2026-10-16.md](coverage-and-cases-2026-10-16.md) | #227 | coverage tiers, worked cases, cohorts |
 
@@ -49,8 +50,12 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | Contacts on the site | hello@, support@, privacy@ guaqai.me | dashboard.py |
 | Public web footprint | none found for "Guaq AI" in a web search on 2026-10-16 | web search |
 
-Still unknown and needed: jurisdiction and registered address, founders and bios, cap table,
-round terms, revenue export, burn, references, and the cause of the 2026-10-05 signup step.
+| Jurisdiction | India (Guaq AI Private Limited) | founder, 2026-10-16 |
+| Launch | closed beta until 2026-10-05; live production since | founder, 2026-10-16 |
+
+Still unknown and needed: registered address, founders and bios, cap table, round size and
+instrument (see [india-fundraising-and-structure.md](india-fundraising-and-structure.md)),
+revenue export, burn, references, and which channels drove launch week.
 
 ## How to turn a draft into a sendable asset
 1. Run the ledger; paste the dated figures into the `[LEDGER]` slots.

@@ -41,12 +41,12 @@ data both a candidate and an analyst can trust. One pipeline serves both.
 | Signups, last 7 / 30 days | 84 / 160 |
 | Onboarding completed | 172 |
 | Paid plans | 14 (10 pro, 4 ultimate), monthly billing |
-| Weekly signups | 6 to 29 a week until 2026-09-28, then 108 in the week of 2026-10-05 and 31 in the week of 2026-10-12 |
-| Paid by cohort | 0 of 77 signups before 2026-10-05; 14 of 139 since (11 of the 108) |
+| Weekly signups | 6 to 29 a week in closed beta, then 108 in the week of 2026-10-05 (public launch) and 31 in the week of 2026-10-12 |
+| Paid by cohort | 0 of 77 beta signups; 14 of 139 since launch (11 of the 108 in launch week) |
 | Live postings | 605,653 across 13,416 boards |
 | Tickers mapped | 695 |
 | Point-in-time export | 7,461 rows, 300 symbols, 31 days |
-`[FOUNDER: what caused the step change in the week of 2026-10-05 (launch, press, a channel, a promotion); revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
+Frame: closed beta until 2026-10-05, live production since. Launch-week conversion of 11 in 108 (about 10%) is the first live-product read; one week is not a rate. `[FOUNDER: launch channels that drove the 108 (for example which post or listing), revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
 
 *Notes*: 216 users in about eight weeks with 84 in the last seven days is the shape to talk
 to. Do not call it product-market fit; call it early and accelerating, and show the cohort
