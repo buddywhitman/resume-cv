@@ -217,12 +217,14 @@ class TestSkillMomentum(unittest.TestCase):
 
     def test_share_index_order_and_missing(self):
         intel, series = self._fake()
-        orig = intel.series
+        orig = (intel.series, intel._total_mentions)
         intel.series = series
+        intel._total_mentions = lambda c, cos, d: {"2026-10-01": 2000, "2026-10-02": 2000,
+                                                   "2026-10-03": 2000}
         try:
             r = intel.skill_momentum(None, ["AWS", "azure", "cobol"], None, 30)
         finally:
-            intel.series = orig
+            intel.series, intel._total_mentions = orig
         self.assertEqual([s["skill"] for s in r["skills"]], ["aws", "azure"])  # by index, high first
         self.assertEqual(r["missing"], ["cobol"])
         aws = r["skills"][0]
@@ -241,7 +243,9 @@ class TestTagStepRule(unittest.TestCase):
         import intel
         q = (f"SELECT {intel._TAG_STEP_SQL} FROM (SELECT {cu_tot} AS tot, {cu_v} AS v) cu, "
              f"(SELECT {p_tot} AS tot, {p_v} AS v) p")
-        return bool(sqlite3.connect(":memory:").execute(q).fetchone()[0])
+        db = sqlite3.connect(":memory:")
+        db.create_function("GREATEST", 2, max)       # Postgres has it, SQLite does not
+        return bool(db.execute(q).fetchone()[0])
 
     def test_databricks_retag_is_a_tag_step(self):
         self.assertTrue(self._is_tag_step(883, 882, 324, 879))
