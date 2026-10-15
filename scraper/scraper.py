@@ -2748,13 +2748,19 @@ class SmartRecruitersScraper:
         content = []
         offset, page = 0, 100
         while len(content) < MAX_JOBS_PER_TARGET:
-            try:
-                r = await self.client.get(f"{base}?limit={page}&offset={offset}",
-                                          timeout=REQUEST_TIMEOUT)
-                r.raise_for_status()
-                data = r.json()
-            except Exception as e:
-                log.warning(f"[smartrecruiters:{company_id}] fetch error: {e}")
+            data, err = None, None
+            for attempt in range(3):   # a throttled/dropped page under scrape load is transient (tieto2: 406 -> 32 via fallback)
+                try:
+                    r = await self.client.get(f"{base}?limit={page}&offset={offset}",
+                                              timeout=REQUEST_TIMEOUT)
+                    r.raise_for_status()
+                    data = r.json()
+                    break
+                except Exception as e:
+                    err = e
+                    await asyncio.sleep(2 * (attempt + 1))
+            if data is None:
+                log.warning(f"[smartrecruiters:{company_id}] fetch error: {err!r}")
                 if offset == 0:
                     return None          # nothing fetched at all - a real failure
                 break                    # partial page failed; keep what we already have
