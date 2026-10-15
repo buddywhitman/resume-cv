@@ -235,5 +235,24 @@ class TestSkillMomentum(unittest.TestCase):
             intel.skill_momentum(None, [" "], None, 30)
 
 
+class TestTagStepRule(unittest.TestCase):
+    def _is_tag_step(self, p_tot, cu_tot, p_v, cu_v):
+        import sqlite3
+        import intel
+        q = (f"SELECT {intel._TAG_STEP_SQL} FROM (SELECT {cu_tot} AS tot, {cu_v} AS v) cu, "
+             f"(SELECT {p_tot} AS tot, {p_v} AS v) p")
+        return bool(sqlite3.connect(":memory:").execute(q).fetchone()[0])
+
+    def test_databricks_retag_is_a_tag_step(self):
+        self.assertTrue(self._is_tag_step(883, 882, 324, 879))
+
+    def test_real_hiring_in_a_skill_is_not(self):
+        self.assertFalse(self._is_tag_step(500, 620, 40, 70))     # roles grew 24%
+        self.assertFalse(self._is_tag_step(1000, 1010, 100, 108))  # under both thresholds
+
+    def test_small_counts_are_ignored(self):
+        self.assertFalse(self._is_tag_step(100, 100, 2, 8))        # under TAG_STEP_MIN
+
+
 if __name__ == "__main__":
     unittest.main()
