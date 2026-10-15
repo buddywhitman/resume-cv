@@ -484,6 +484,7 @@ def lifecycle(conn, companies: list, days: int = 90) -> dict:
                    PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY open_days),
                    PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY open_days),
                    COUNT(*) FILTER (WHERE open_days < 14),
+                   COUNT(*) FILTER (WHERE open_days < 1),
                    COUNT(*) FILTER (WHERE EXISTS (
                        SELECT 1 FROM j j2
                        WHERE j2.company = c.company AND j2.t = c.t AND j2.l = c.l
@@ -491,7 +492,7 @@ def lifecycle(conn, companies: list, days: int = 90) -> dict:
                          AND j2.scraped_at <= c.last_seen_at + INTERVAL '30 days'))
             FROM c;
         """, {"cos": companies, "d": days})
-        n, med, p25, p75, fast, reposted = cur.fetchone()
+        n, med, p25, p75, fast, same_day, reposted = cur.fetchone()
         cur.execute("""
             SELECT COUNT(*),
                    PERCENTILE_CONT(0.5) WITHIN GROUP
@@ -507,13 +508,16 @@ def lifecycle(conn, companies: list, days: int = 90) -> dict:
             "closed": {"n": int(n or 0), "median_days_open": r1(med), "p25_days_open": r1(p25),
                        "p75_days_open": r1(p75),
                        "share_closed_within_14d": (round(fast / n, 3) if n else None),
+                       "share_closed_same_day": (round(same_day / n, 3) if n else None),
                        "repost_rate": (round(reposted / n, 3) if n else None)},
             "open": {"n": int(na or 0), "median_age_days": r1(age_med),
                      "share_older_than_60d": (round(old / na, 3) if na else None)},
             "method": ("Closed postings only, last seen within the window. Time open is last_seen_at "
                        "minus first seen: a lower bound, quantised by scrape cadence. A repost is "
                        "the same company, title and location reappearing within 30 days of a "
-                       "close. Neither is a measured time-to-fill.")}
+                       "close. Neither is a measured time-to-fill. A high share_closed_same_day "
+                       "means the employer's feed rotates or is truncated (rows appear and vanish "
+                       "between reads), so the durations say nothing about hiring speed.")}
 
 
 def compare(conn, keys: list[str], days: int = 30, dim: Optional[str] = None, key: str = "") -> dict:
