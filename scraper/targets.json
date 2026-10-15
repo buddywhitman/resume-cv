@@ -6888,7 +6888,9 @@
     "scrape_url": "https://cvshealth.wd1.myworkdayjobs.com/wday/cxs/cvshealth/CVS_Health_Careers/jobs",
     "scrape_method": "workday_api",
     "region": "us_pharma_healthcare",
-    "repaired_from": "playwright_html"
+    "repaired_from": "playwright_html",
+    "max_jobs": 25000,
+    "timeout_seconds": 1200
   },
   {
     "id": "cynlr",

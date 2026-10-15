@@ -2623,12 +2623,15 @@ class WorkdayScraper:
             if total is None or len(postings) < limit:
                 continue
 
-            wanted = min(total, MAX_JOBS_PER_TARGET)
-            if total > MAX_JOBS_PER_TARGET:
-                log.info(f"[workday:{target['id']}] capping at {MAX_JOBS_PER_TARGET} "
+            # `max_jobs` in targets.json raises the cap for one employer whose catalogue is
+            # genuinely larger (CVS Health: 19,807 roles, ~1,000 pages at 20/page).
+            cap = int(target.get("max_jobs") or MAX_JOBS_PER_TARGET)
+            wanted = min(total, cap)
+            if total > cap:
+                log.info(f"[workday:{target['id']}] capping at {cap} "
                          f"of {total} roles (per-target cap)")
                 # A capped read is a partial read: the roles past the cap are live.
-                mark_read_incomplete(f"capped at {MAX_JOBS_PER_TARGET} of {total} roles")
+                mark_read_incomplete(f"capped at {cap} of {total} roles")
             offsets = list(range(limit, wanted, limit))
             if not offsets:
                 continue
