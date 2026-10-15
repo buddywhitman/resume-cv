@@ -5219,7 +5219,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def _handle_unsubscribe(self, email: str, scope: str, token: str) -> None:
         """Public: anyone with the signed link (GET) or a mail client's one-click POST can use
         this, and that is the point - it proves itself from the token, not from a session."""
-        ok = scope in ("campaign", "digest", "role_alerts") and email and email_unsubscribe.verify(email, scope, token)
+        ok = scope in ("campaign", "digest", "role_alerts", "intel_alerts") and email and email_unsubscribe.verify(email, scope, token)
         if ok and db_pool:
             conn = db_pool.getconn()
             try:
@@ -5229,7 +5229,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
         what = {"campaign": "announcements like this one", "digest": "the job digest email",
-                "role_alerts": "new-role alert emails"}.get(scope, "this")
+                "role_alerts": "new-role alert emails",
+                "intel_alerts": "hiring surge alert emails"}.get(scope, "this")
         msg = (f"You will not get {what} again." if ok
                else "That unsubscribe link is not valid. Write to privacy@guaqai.me and we will take care of it.")
         body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
