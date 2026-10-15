@@ -212,6 +212,17 @@ _STEP_SQL = ("((cu.tot >= 2 * p.tot AND cu.tot - p.tot >= {m}) OR "
              "(cu.tot * 3 <= 2 * p.tot AND p.tot - cu.tot >= {b}))").format(m=STEP_MIN, b=BIG_STEP_MIN)
 
 
+# A company whose TOTAL open roles barely moved (within 5%) while the count under this
+# dimension key jumped by 25% and at least TAG_STEP_MIN is a TAGGING change, not hiring: a
+# description re-read or re-tag changed what the tags say about roles we already had
+# (Databricks: 883 -> 882 roles, "databricks" mentions 324 -> 879). Applied to dimension
+# series only; the company-day is left out of that chain exactly like a coverage step.
+TAG_STEP_MIN = 10
+_TAG_STEP_SQL = ("(cu.tot * 20 BETWEEN p.tot * 19 AND p.tot * 21 "
+                 "AND ABS(cu.v - p.v) >= {m} AND ABS(cu.v - p.v) * 4 >= GREATEST(p.v, 1))"
+                 ).format(m=TAG_STEP_MIN)
+
+
 def _value_sql(col: Optional[str]) -> str:
     return "c.open_roles" if not col else f"COALESCE((c.{col} ->> %(key)s)::int, 0)"
 
@@ -245,6 +256,7 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
     co_filter = "AND c.company = ANY(%(cos)s)" if companies else ""
     jobs_filter = "AND company = ANY(%(cos)s)" if companies else ""
     params = {"days": days, "key": key, "cos": companies or []}
+    tag_filter = f"AND NOT {_TAG_STEP_SQL}" if col else ""
     with conn.cursor() as cur:
         cur.execute(f"""
             WITH d AS (
@@ -283,6 +295,15 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
                 WHERE NOT EXISTS (SELECT 1 FROM nb WHERE nb.company = cu.company
                                     AND nb.d > dt.prev AND nb.d <= dt.snapshot_date)
                   AND NOT {_STEP_SQL}
+                  {tag_filter}
+                GROUP BY 1
+            ),
+            ts AS (
+                SELECT dt.snapshot_date, COUNT(*) AS tag_steps
+                FROM dates dt
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.observed
+                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.observed
+                WHERE {_TAG_STEP_SQL if col else "FALSE"}
                 GROUP BY 1
             ),
             st AS (
@@ -301,9 +322,9 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
             )
             SELECT l.snapshot_date AS d, l.level, l.opened, l.closed, l.observed_companies,
                    l.companies, ss.before, ss.after, COALESCE(br.new_board_companies, 0) AS breaks,
-                   COALESCE(st.steps, 0) AS steps
+                   COALESCE(st.steps, 0) AS steps, COALESCE(ts.tag_steps, 0) AS tag_steps
             FROM lvl l LEFT JOIN ss USING (snapshot_date) LEFT JOIN br USING (snapshot_date)
-            LEFT JOIN st USING (snapshot_date)
+            LEFT JOIN st USING (snapshot_date) LEFT JOIN ts USING (snapshot_date)
             ORDER BY 1;
         """, params)
         rows = _rows(cur)
@@ -316,6 +337,7 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
                     "opened": r["opened"], "closed": r["closed"],
                     "new_boards": int(r.get("breaks") or 0),
                     "coverage_steps": int(r.get("steps") or 0),
+                    "tag_steps": int(r.get("tag_steps") or 0),
                     "coverage": (round(r["observed_companies"] / r["companies"], 3)
                                  if r["companies"] else None)})
     return {"dim": dim or "total", "key": key, "days": days, "series": out,
