@@ -222,5 +222,7 @@ services:
           # Raised from 1.5G after the 2026-10-12 10:30 UTC scrape was OOM-killed at 1,523/12,958
           # targets (cgroup oom_kill=3) with a retag running beside it. Host has 7.6G; postgres
           # ~1.4G, dashboard 1.25G.
-          cpus: '1.5'
-          memory: 2.5G
+          # Sharded scrape (SCRAPE_SHARDS=2, #205) runs two processes, each its own event loop
+          # and Chromium: 3 cores and 3.5G (single-process peak was 2.3G of 2.5G).
+          cpus: '3'
+          memory: 3.5G
