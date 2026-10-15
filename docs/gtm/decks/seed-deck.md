@@ -1,0 +1,103 @@
+> Part of the GTM pack, issue #228. Index: [README](../README.md). Legend and rules there.
+
+# Seed deck (13 slides + appendix)
+
+Audience: seed investors. 10-minute pitch, 20 minutes questions. Facts are `[LEDGER]` or
+placeholders; claims about the future are labelled as plans.
+
+---
+
+## 1. Title
+**Employed by Guaq AI.** Verified hiring data from employers' own systems: a job-search product
+for people and a trusted hiring-intelligence feed for finance and enterprise.
+`[FOUNDER: name, one-line, contact, date, round]`
+
+## 2. Problem
+- People: job search is spam and stale listings; the right role is hidden among duplicates and
+  ineligible postings (visa, seniority, location).
+- Buyers: hiring data is noisy and hard to audit, so the signal is discounted.
+
+## 3. Insight
+Employers publish accurate, current roles on their own applicant-tracking systems. Reading
+those directly, verifying each source, and being strict about what is a hiring change produces
+data both a candidate and an analyst can trust. One pipeline serves both.
+
+## 4. Product
+- **Candidates**: feed filtered by eligibility (visa, seniority, location, domain), tracker,
+  email and Telegram alerts, referral contacts, résumé import, MCP and API access for AI agents.
+- **Organisations**: workspace of tickers, compare, movers, geography, visa, skills, lifecycle,
+  upcoming reports, watchlists and surge alerts; point-in-time export to a feature store.
+`[FOUNDER: screenshots chosen from production]`
+
+## 5. Why now
+- AI agents are a new distribution channel for job search and research (MCP and marketplaces).
+- Buy-side demand for alternative data is established and buyers now demand audit trails.
+- Reading structured applicant-tracking data at scale is now cheap enough for a small team.
+
+## 6. Traction `[LEDGER]`
+| | |
+|---|---|
+| Registered users | 216 (first signup 2026-08-19) |
+| Signups, last 7 / 30 days | 84 / 160 |
+| Onboarding completed | 172 |
+| Paid plans | 14 (10 pro, 4 ultimate) |
+| Live postings | 605,653 across 13,416 boards |
+| Tickers mapped | 695 |
+| Point-in-time export | 7,461 rows, 300 symbols, 31 days |
+`[FOUNDER: revenue and MRR from the billing provider's dashboard; confirm internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
+
+*Notes*: 216 users in about eight weeks with 84 in the last seven days is the shape to talk
+to. Do not call it product-market fit; call it early and accelerating, and show the cohort
+table once built.
+
+## 7. The data moat (and its honest limits)
+- A verified catalogue of employer boards, each proven live before it is kept.
+- Reviewed entity and ticker mapping with enforced rejections.
+- A correction history: when we are wrong we fix it, date it and publish the size.
+- Limits: panel history is weeks; coverage differs by source; some sources need agreements.
+`[STATUS: SmartRecruiters data-sharing agreement requested, response pending.]`
+
+## 8. Business model
+- **B2C**: free tier; paid plans priced in six currency bands (USD 19 and 79 for pro and ultimate at the
+  headline `[TO VERIFY: billing period]`, localised by billing country); referral payouts.
+- **B2B**: organisation seats and data feeds. `[FOUNDER: price points and packaging.]`
+  Today organisation seats are provisioned by hand; self-serve B2B checkout is not built.
+- **Distribution**: SEO and blog, agent marketplaces and MCP, referrals, outbound to funds.
+
+## 9. Go-to-market
+1. B2C wedge for volume and proof of data quality.
+2. B2B finance: design partners, a pilot programme with success criteria set in advance
+   (see the buyer deck), then data-marketplace listings.
+3. Developer and agent channel through the MCP server and public API.
+
+## 10. Market `[FOUNDER or TO VERIFY]`
+Bottom-up, not top-down: B2C = reachable job seekers per country band x paid conversion x
+price; B2B = number of funds and corporate teams that buy hiring data x average contract.
+Source every count; do not use a single global figure.
+
+## 11. Competition
+Table: Revelio Labs, LinkUp, Coresignal, Lightcast, Thinknum, consumer job boards.
+Columns: source of postings, point-in-time, delivery, buyer. Facts per
+[high-finance-research.md](../high-finance-research.md) `[TO VERIFY: on the day]`. No
+competitor price is shown unless confirmed.
+
+## 12. Team `[FOUNDER]`
+Bios, relevant experience, advisors, hiring plan. State the single-operator risk and the
+mitigation: documented architecture, ADRs, test suite, handoff files.
+
+## 13. Ask and use of funds `[FOUNDER]`
+Round size, instrument, runway, and three milestones the money buys, for example:
+(1) 12 weeks of clean history plus a priced universe, (2) first paid B2B logos,
+(3) API and marketplace listings. Tie each to a date and a measurable.
+
+---
+
+## Appendix
+A. Architecture and data flow (docs/ARCHITECTURE.md). B. Method and data-quality ledger.
+C. Restatement log. D. Unit economics `[FOUNDER + ledger]`. E. Cohorts and retention (to be
+generated). F. Security and operations. G. Risks and mitigations (data rights, dependencies,
+single operator, infrastructure). H. Roadmap (issue #78 items).
+
+## Pitch script (10 minutes)
+0:00 problem and insight; 1:30 product demo (90 seconds, scripted); 3:00 traction with the
+honest framing; 4:30 moat and limits; 6:00 model and go-to-market; 7:30 ask; 8:30 questions.
