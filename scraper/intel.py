@@ -323,6 +323,43 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
                        "of a board changing, not the employer hiring.")}
 
 
+def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, days: int = 60) -> dict:
+    """Share-of-wallet and same-store momentum for up to MAX_ENTITIES skills or vendors.
+
+    `index` is the chained same-store index of postings mentioning the skill (the momentum
+    reading; coverage steps and new boards are left out as everywhere else). `share_pct` is
+    mentions over all open roles on the same observed set that day, so it says how big the
+    skill is, not whether the change is hiring. Skill keys are the panel's lowercase names
+    (`python`, `aws`, `snowflake`); a key with no mentions is returned in `missing`.
+    """
+    skills = [s.strip().lower() for s in skills if s and s.strip()][:MAX_ENTITIES]
+    if not skills:
+        raise ValueError("Give at least one skill, for example skills=aws,azure,gcp.")
+    total = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
+    out, missing = [], []
+    for k in skills:
+        pts = []
+        for r in series(conn, companies, days, "skill", k)["series"]:
+            tot = total.get(r["d"])
+            share = (round(100.0 * r["level"] / tot, 2)
+                     if tot and r["level"] is not None else None)
+            pts.append({"d": r["d"], "index": r["index"], "level": r["level"], "share_pct": share,
+                        "coverage_steps": r["coverage_steps"], "new_boards": r["new_boards"]})
+        seen = [p for p in pts if p["level"]]
+        if not seen:
+            missing.append(k)
+            continue
+        shares = [p["share_pct"] for p in pts if p["share_pct"] is not None]
+        out.append({"skill": k, "series": pts, "index_now": pts[-1]["index"],
+                    "share_now": shares[-1] if shares else None,
+                    "share_change_pts": (round(shares[-1] - shares[0], 2) if len(shares) > 1 else None)})
+    out.sort(key=lambda r: -(r["index_now"] or 0))
+    return {"days": _days(days), "skills": out, "missing": missing,
+            "method": ("index: chained same-store index of postings mentioning the skill. "
+                       "share_pct: mentions over all open roles on the same observed set. "
+                       "A share can move because our coverage moved; trust the index for change.")}
+
+
 def compare(conn, keys: list[str], days: int = 30, dim: Optional[str] = None, key: str = "") -> dict:
     """Same-store series for up to MAX_ENTITIES entities, plus each one's current mix."""
     keys = [k for k in keys if k.strip()][:MAX_ENTITIES]
