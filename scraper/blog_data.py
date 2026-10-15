@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-15T09:48:42Z'
+BLOG_AS_OF = '2026-10-15T14:55:35Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -7801,9 +7801,479 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'final '
                                                                  'authority on '
                                                                  'what to '
-                                                                 'enter.</p>'}}
+                                                                 'enter.</p>'},
+  'mtech-freshers-off-campus-eligibility-rules': { 'slug': 'mtech-freshers-off-campus-eligibility-rules',
+                                                   'title': 'Can M.Tech '
+                                                            'Students Apply '
+                                                            'for B.Tech '
+                                                            'Fresher Drives, '
+                                                            'or Are They '
+                                                            'Overqualified?',
+                                                   'description': 'Some '
+                                                                  'employers '
+                                                                  'accept '
+                                                                  'M.Tech for '
+                                                                  'standard '
+                                                                  'fresher '
+                                                                  'roles; '
+                                                                  'others '
+                                                                  'avoid it '
+                                                                  'over salary '
+                                                                  'expectations '
+                                                                  'and '
+                                                                  'retention '
+                                                                  'risk. '
+                                                                  "Here's "
+                                                                  'which '
+                                                                  'pattern '
+                                                                  'applies '
+                                                                  'where.',
+                                                   'seo_title': 'Can M.Tech '
+                                                                'Students '
+                                                                'Apply for '
+                                                                'Fresher '
+                                                                'Drives?',
+                                                   'seo_description': 'Some '
+                                                                      'employers '
+                                                                      'accept '
+                                                                      'M.Tech '
+                                                                      'for '
+                                                                      'standard '
+                                                                      'fresher '
+                                                                      'roles; '
+                                                                      'others '
+                                                                      'avoid '
+                                                                      'it over '
+                                                                      'salary '
+                                                                      'expectations '
+                                                                      'and '
+                                                                      'retention '
+                                                                      'risk. '
+                                                                      "Here's "
+                                                                      'which '
+                                                                      'pattern '
+                                                                      'applies '
+                                                                      'where.',
+                                                   'published_at': '2026-10-15T11:30:00Z',
+                                                   'updated_at': '2026-10-15T11:30:00Z',
+                                                   'author': { 'name': 'Guaq '
+                                                                       'AI '
+                                                                       'Research '
+                                                                       'Team',
+                                                               'role': 'Career '
+                                                                       'and '
+                                                                       'Hiring '
+                                                                       'Research',
+                                                               'url': 'https://jobs.guaqai.me',
+                                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                   'category': 'Career & '
+                                                               'Hiring',
+                                                   'tags': [ 'freshers',
+                                                             'eligibility',
+                                                             'mtech',
+                                                             'off-campus'],
+                                                   'reading_time_minutes': 5,
+                                                   'word_count': 335,
+                                                   'featured': False,
+                                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                   'faqs': [ { 'question': 'Can '
+                                                                           'M.Tech '
+                                                                           'students '
+                                                                           'apply '
+                                                                           'for '
+                                                                           'B.Tech '
+                                                                           'off-campus '
+                                                                           'jobs?',
+                                                               'answer': 'Several '
+                                                                         'large '
+                                                                         'IT '
+                                                                         'services '
+                                                                         'and '
+                                                                         'engineering '
+                                                                         'employers '
+                                                                         'explicitly '
+                                                                         'include '
+                                                                         'M.Tech/M.E. '
+                                                                         'alongside '
+                                                                         'B.Tech/B.E. '
+                                                                         'in '
+                                                                         'their '
+                                                                         'standard '
+                                                                         'fresher '
+                                                                         'eligibility '
+                                                                         'list. '
+                                                                         'Some '
+                                                                         'employers '
+                                                                         'are '
+                                                                         'reported '
+                                                                         'to '
+                                                                         'be '
+                                                                         'reluctant '
+                                                                         'to '
+                                                                         'hire '
+                                                                         'M.Tech '
+                                                                         'freshers '
+                                                                         'into '
+                                                                         'entry-level '
+                                                                         'roles '
+                                                                         'over '
+                                                                         'salary-expectation '
+                                                                         'and '
+                                                                         'retention '
+                                                                         'concerns '
+                                                                         '— '
+                                                                         'but '
+                                                                         'this '
+                                                                         'is '
+                                                                         'employer-specific, '
+                                                                         'not '
+                                                                         'a '
+                                                                         'blanket '
+                                                                         'exclusion.'},
+                                                             { 'question': 'Is '
+                                                                           'M.Tech '
+                                                                           'considered '
+                                                                           'a '
+                                                                           'fresher '
+                                                                           'in '
+                                                                           'India?',
+                                                               'answer': 'For '
+                                                                         'hiring '
+                                                                         'purposes, '
+                                                                         'generally '
+                                                                         'yes '
+                                                                         'if '
+                                                                         'you '
+                                                                         'have '
+                                                                         'no '
+                                                                         'full-time '
+                                                                         'work '
+                                                                         'experience '
+                                                                         '— '
+                                                                         'M.Tech '
+                                                                         'is a '
+                                                                         'qualification '
+                                                                         'level, '
+                                                                         'not '
+                                                                         'a '
+                                                                         'work-experience '
+                                                                         'marker. '
+                                                                         'Where '
+                                                                         'an '
+                                                                         "employer's "
+                                                                         'drive '
+                                                                         'is '
+                                                                         'open '
+                                                                         'to '
+                                                                         'M.Tech, '
+                                                                         "you'd "
+                                                                         'typically '
+                                                                         'apply '
+                                                                         'through '
+                                                                         'the '
+                                                                         'standard '
+                                                                         'fresher '
+                                                                         'track '
+                                                                         'rather '
+                                                                         'than '
+                                                                         'an '
+                                                                         'experienced-hire '
+                                                                         'one.'},
+                                                             { 'question': 'Why '
+                                                                           'do '
+                                                                           'some '
+                                                                           'companies '
+                                                                           'avoid '
+                                                                           'hiring '
+                                                                           'M.Tech '
+                                                                           'freshers?',
+                                                               'answer': 'The '
+                                                                         'concern '
+                                                                         'reported '
+                                                                         'most '
+                                                                         'often '
+                                                                         'is a '
+                                                                         'mismatch '
+                                                                         'in '
+                                                                         'expectations: '
+                                                                         'M.Tech '
+                                                                         'graduates '
+                                                                         'are '
+                                                                         'seen '
+                                                                         'as '
+                                                                         'likely '
+                                                                         'to '
+                                                                         'expect '
+                                                                         'a '
+                                                                         'higher '
+                                                                         'starting '
+                                                                         'salary '
+                                                                         'than '
+                                                                         'the '
+                                                                         'standard '
+                                                                         'fresher '
+                                                                         'offer, '
+                                                                         'and '
+                                                                         'some '
+                                                                         'employers '
+                                                                         'worry '
+                                                                         'about '
+                                                                         'retention '
+                                                                         'if '
+                                                                         'the '
+                                                                         'role '
+                                                                         "doesn't "
+                                                                         'match '
+                                                                         'the '
+                                                                         'specialisation '
+                                                                         'the '
+                                                                         'M.Tech '
+                                                                         'was '
+                                                                         'built '
+                                                                         'around.'}],
+                                                   'cross_links': [ { 'label': 'Batch-year '
+                                                                               'eligibility '
+                                                                               'rules',
+                                                                      'url': '/blogs/batch-year-eligibility-cutoffs-indian-tech-hiring'},
+                                                                    { 'label': 'Browse '
+                                                                               'live '
+                                                                               'roles',
+                                                                      'url': '/feed'}],
+                                                   'data_sources': [ 'Mahindra '
+                                                                     'and '
+                                                                     'LTI-L&T '
+                                                                     'Infotech '
+                                                                     'off-campus '
+                                                                     'eligibility '
+                                                                     'notifications, '
+                                                                     'Careers360 '
+                                                                     'candidate '
+                                                                     'threads, '
+                                                                     'accessed '
+                                                                     '12 '
+                                                                     'October '
+                                                                     '2026'],
+                                                   'toc': [ { 'id': '1-where-mtech-is-explicitly-included',
+                                                              'text': '1. '
+                                                                      'Where '
+                                                                      'M.Tech '
+                                                                      'is '
+                                                                      'explicitly '
+                                                                      'included',
+                                                              'level': 2},
+                                                            { 'id': '2-why-overqualified-gets-raised-as-an-issue',
+                                                              'text': '2. Why '
+                                                                      '"overqualified" '
+                                                                      'gets '
+                                                                      'raised '
+                                                                      'as an '
+                                                                      'issue',
+                                                              'level': 2},
+                                                            { 'id': '3-what-this-means-in-practice',
+                                                              'text': '3. What '
+                                                                      'this '
+                                                                      'means '
+                                                                      'in '
+                                                                      'practice',
+                                                              'level': 2},
+                                                            { 'id': 'sources-and-limitations',
+                                                              'text': 'Sources '
+                                                                      'and '
+                                                                      'limitations',
+                                                              'level': 2}],
+                                                   'html': '<p><strong>It '
+                                                           'depends on the '
+                                                           'employer and the '
+                                                           'specific drive — '
+                                                           'there&#x27;s no '
+                                                           'industry-wide rule '
+                                                           'either '
+                                                           'way.</strong> Some '
+                                                           'fresher drives '
+                                                           'explicitly list '
+                                                           'M.Tech/M.E. '
+                                                           'alongside '
+                                                           'B.Tech/B.E. in '
+                                                           'their eligibility '
+                                                           '(Mahindra&#x27;s '
+                                                           'Graduate Engineer '
+                                                           'Trainee programme '
+                                                           'and L&amp;T '
+                                                           'Infotech/LTIMindtree '
+                                                           'drives are '
+                                                           'documented '
+                                                           'examples). Others '
+                                                           'are reported to '
+                                                           'avoid M.Tech '
+                                                           'freshers for '
+                                                           'entry-level roles '
+                                                           'over '
+                                                           'salary-expectation '
+                                                           'and retention '
+                                                           'concerns. Check '
+                                                           'the specific '
+                                                           'posting rather '
+                                                           'than assuming '
+                                                           'either pattern '
+                                                           'applies '
+                                                           'everywhere.</p>\n'
+                                                           '<h2 '
+                                                           'id="1-where-mtech-is-explicitly-included" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#1-where-mtech-is-explicitly-included" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '1. Where M.Tech is '
+                                                           'explicitly '
+                                                           'included</h2>\n'
+                                                           '<div '
+                                                           'class="table-wrap"><table '
+                                                           'class="reftable"><thead><tr><th>Employer '
+                                                           '/ '
+                                                           'programme</th><th>M.Tech '
+                                                           'explicitly '
+                                                           'eligible?</th></tr></thead><tbody><tr><td>Mahindra '
+                                                           '(Graduate Engineer '
+                                                           'Trainee)</td><td>Yes, '
+                                                           'documented '
+                                                           'alongside '
+                                                           'B.E./B.Tech</td></tr><tr><td>LTIMindtree '
+                                                           '/ L&amp;T '
+                                                           'Infotech</td><td>Yes, '
+                                                           'documented for '
+                                                           'engineering '
+                                                           'roles</td></tr><tr><td>Standard '
+                                                           'services-sector '
+                                                           'entry '
+                                                           'drives</td><td>Varies '
+                                                           '— check the '
+                                                           'specific '
+                                                           'notification</td></tr><tr><td>Roles '
+                                                           'specifically '
+                                                           'seeking deep '
+                                                           'specialisation</td><td>M.Tech '
+                                                           'often preferred, '
+                                                           'not '
+                                                           'excluded</td></tr></tbody></table></div>\n'
+                                                           '<h2 '
+                                                           'id="2-why-overqualified-gets-raised-as-an-issue" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#2-why-overqualified-gets-raised-as-an-issue" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '2. Why '
+                                                           '&quot;overqualified&quot; '
+                                                           'gets raised as an '
+                                                           'issue</h2>\n'
+                                                           '<p>The concern '
+                                                           'reported across '
+                                                           'placement forums '
+                                                           'isn&#x27;t about '
+                                                           'capability — '
+                                                           'it&#x27;s about '
+                                                           'fit. An M.Tech '
+                                                           'graduate applying '
+                                                           'to a standard '
+                                                           'B.Tech-level '
+                                                           'fresher role is '
+                                                           'sometimes seen as '
+                                                           'likely to expect a '
+                                                           'salary above the '
+                                                           'standard fresher '
+                                                           'band, or to leave '
+                                                           'once a role '
+                                                           'matching their '
+                                                           'specialisation '
+                                                           'appears elsewhere. '
+                                                           'This is a '
+                                                           'business-risk '
+                                                           'judgment some '
+                                                           'recruiters make, '
+                                                           'not a stated '
+                                                           'policy most '
+                                                           'employers '
+                                                           'publish.</p>\n'
+                                                           '<h2 '
+                                                           'id="3-what-this-means-in-practice" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#3-what-this-means-in-practice" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '3. What this means '
+                                                           'in practice</h2>\n'
+                                                           '<ol><li><strong>Check '
+                                                           'whether the '
+                                                           'posting names '
+                                                           'M.Tech/M.E. '
+                                                           'explicitly</strong> '
+                                                           '— where it does, '
+                                                           'you&#x27;re '
+                                                           'eligible through '
+                                                           'the standard '
+                                                           'process.</li><li><strong>Where '
+                                                           'it&#x27;s silent '
+                                                           'on '
+                                                           'M.Tech</strong>, '
+                                                           'you may still be '
+                                                           'eligible, but '
+                                                           'you&#x27;re more '
+                                                           'likely to face a '
+                                                           'judgment call '
+                                                           'about expected '
+                                                           'compensation '
+                                                           'during the '
+                                                           'interview rather '
+                                                           'than an automatic '
+                                                           'filter.</li><li><strong>A '
+                                                           'specialised role '
+                                                           'that matches your '
+                                                           'M.Tech '
+                                                           'focus</strong> is '
+                                                           'generally a '
+                                                           'stronger fit than '
+                                                           'a generic '
+                                                           'entry-level drive '
+                                                           '— target roles '
+                                                           'where the '
+                                                           'specialisation is '
+                                                           'an asset, not a '
+                                                           'mismatch to '
+                                                           'explain '
+                                                           'away.</li></ol>\n'
+                                                           '<h2 '
+                                                           'id="sources-and-limitations" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#sources-and-limitations" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           'Sources and '
+                                                           'limitations</h2>\n'
+                                                           '<p>Drawn from '
+                                                           'specific employer '
+                                                           'eligibility '
+                                                           'notifications and '
+                                                           'candidate-reported '
+                                                           'experiences as of '
+                                                           '12 October 2026 — '
+                                                           'this is one of the '
+                                                           'more '
+                                                           'inconsistently '
+                                                           'documented '
+                                                           'criteria in '
+                                                           'off-campus hiring, '
+                                                           'varying by '
+                                                           'employer, role and '
+                                                           'even individual '
+                                                           'recruiter '
+                                                           'judgment. Confirm '
+                                                           'against the '
+                                                           'specific drive '
+                                                           'before assuming '
+                                                           'eligibility either '
+                                                           'way.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'immediate-joiner-notice-period-freshers-explained',
+BLOG_TAGS = { 'freshers': [ 'mtech-freshers-off-campus-eligibility-rules',
+                'immediate-joiner-notice-period-freshers-explained',
                 'bca-bsc-cs-graduates-sde-eligibility-india',
                 '10th-12th-percentage-criteria-it-companies-india',
                 'education-gap-rules-indian-it-companies',
@@ -7814,7 +8284,8 @@ BLOG_TAGS = { 'freshers': [ 'immediate-joiner-notice-period-freshers-explained',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'immediate-joiner-notice-period-freshers-explained',
+  'eligibility': [ 'mtech-freshers-off-campus-eligibility-rules',
+                   'immediate-joiner-notice-period-freshers-explained',
                    'bca-bsc-cs-graduates-sde-eligibility-india',
                    '10th-12th-percentage-criteria-it-companies-india',
                    'education-gap-rules-indian-it-companies',
@@ -7824,12 +8295,9 @@ BLOG_TAGS = { 'freshers': [ 'immediate-joiner-notice-period-freshers-explained',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'notice-period': ['immediate-joiner-notice-period-freshers-explained'],
-  'applications': ['immediate-joiner-notice-period-freshers-explained'],
-  'bca': ['bca-bsc-cs-graduates-sde-eligibility-india'],
-  'degree-equivalency': ['bca-bsc-cs-graduates-sde-eligibility-india'],
-  'percentage-criteria': ['10th-12th-percentage-criteria-it-companies-india'],
-  'off-campus': [ '10th-12th-percentage-criteria-it-companies-india',
+  'mtech': ['mtech-freshers-off-campus-eligibility-rules'],
+  'off-campus': [ 'mtech-freshers-off-campus-eligibility-rules',
+                  '10th-12th-percentage-criteria-it-companies-india',
                   'education-gap-rules-indian-it-companies',
                   'reapplication-cooldown-period-indian-it-companies',
                   'batch-year-eligibility-cutoffs-indian-tech-hiring',
@@ -7837,6 +8305,11 @@ BLOG_TAGS = { 'freshers': [ 'immediate-joiner-notice-period-freshers-explained',
                   'tech-companies-no-cgpa-cutoff-freshers',
                   'non-cs-engineering-branches-software-jobs-eligibility',
                   'best-job-portals-for-freshers-india'],
+  'notice-period': ['immediate-joiner-notice-period-freshers-explained'],
+  'applications': ['immediate-joiner-notice-period-freshers-explained'],
+  'bca': ['bca-bsc-cs-graduates-sde-eligibility-india'],
+  'degree-equivalency': ['bca-bsc-cs-graduates-sde-eligibility-india'],
+  'percentage-criteria': ['10th-12th-percentage-criteria-it-companies-india'],
   'education-gap': ['education-gap-rules-indian-it-companies'],
   'reapplication': ['reapplication-cooldown-period-indian-it-companies'],
   'batch-year': ['batch-year-eligibility-cutoffs-indian-tech-hiring'],
@@ -7860,7 +8333,8 @@ BLOG_TAGS = { 'freshers': [ 'immediate-joiner-notice-period-freshers-explained',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'immediate-joiner-notice-period-freshers-explained',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'mtech-freshers-off-campus-eligibility-rules',
+                       'immediate-joiner-notice-period-freshers-explained',
                        'bca-bsc-cs-graduates-sde-eligibility-india',
                        '10th-12th-percentage-criteria-it-companies-india',
                        'education-gap-rules-indian-it-companies',
@@ -11707,13 +12181,248 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        "employer's application "
                                                        'form is the final '
                                                        'authority on what to '
-                                                       'enter.\n'}
+                                                       'enter.\n',
+  'mtech-freshers-off-campus-eligibility-rules': '---\n'
+                                                 'title: "Can M.Tech Students '
+                                                 'Apply for B.Tech Fresher '
+                                                 'Drives, or Are They '
+                                                 'Overqualified?"\n'
+                                                 'slug: '
+                                                 '"mtech-freshers-off-campus-eligibility-rules"\n'
+                                                 'description: "Some employers '
+                                                 'accept M.Tech for standard '
+                                                 'fresher roles; others avoid '
+                                                 'it over salary expectations '
+                                                 "and retention risk. Here's "
+                                                 'which pattern applies '
+                                                 'where."\n'
+                                                 'seo_title: "Can M.Tech '
+                                                 'Students Apply for Fresher '
+                                                 'Drives?"\n'
+                                                 'published_at: '
+                                                 '"2026-10-15T11:30:00Z"\n'
+                                                 'updated_at: '
+                                                 '"2026-10-15T11:30:00Z"\n'
+                                                 'author:\n'
+                                                 '  name: "Guaq AI Research '
+                                                 'Team"\n'
+                                                 '  role: "Career and Hiring '
+                                                 'Research"\n'
+                                                 '  url: '
+                                                 '"https://jobs.guaqai.me"\n'
+                                                 '  avatar_url: '
+                                                 '"/assets/brand/wordmark-light.png"\n'
+                                                 'category: "Career & Hiring"\n'
+                                                 'tags:\n'
+                                                 '  - "freshers"\n'
+                                                 '  - "eligibility"\n'
+                                                 '  - "mtech"\n'
+                                                 '  - "off-campus"\n'
+                                                 'reading_time_minutes: 5\n'
+                                                 'featured: false\n'
+                                                 'og_image: '
+                                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                 'faqs:\n'
+                                                 '  - question: "Can M.Tech '
+                                                 'students apply for B.Tech '
+                                                 'off-campus jobs?"\n'
+                                                 '    answer: "Several large '
+                                                 'IT services and engineering '
+                                                 'employers explicitly include '
+                                                 'M.Tech/M.E. alongside '
+                                                 'B.Tech/B.E. in their '
+                                                 'standard fresher eligibility '
+                                                 'list. Some employers are '
+                                                 'reported to be reluctant to '
+                                                 'hire M.Tech freshers into '
+                                                 'entry-level roles over '
+                                                 'salary-expectation and '
+                                                 'retention concerns — but '
+                                                 'this is employer-specific, '
+                                                 'not a blanket exclusion."\n'
+                                                 '  - question: "Is M.Tech '
+                                                 'considered a fresher in '
+                                                 'India?"\n'
+                                                 '    answer: "For hiring '
+                                                 'purposes, generally yes if '
+                                                 'you have no full-time work '
+                                                 'experience — M.Tech is a '
+                                                 'qualification level, not a '
+                                                 'work-experience marker. '
+                                                 "Where an employer's drive is "
+                                                 "open to M.Tech, you'd "
+                                                 'typically apply through the '
+                                                 'standard fresher track '
+                                                 'rather than an '
+                                                 'experienced-hire one."\n'
+                                                 '  - question: "Why do some '
+                                                 'companies avoid hiring '
+                                                 'M.Tech freshers?"\n'
+                                                 '    answer: "The concern '
+                                                 'reported most often is a '
+                                                 'mismatch in expectations: '
+                                                 'M.Tech graduates are seen as '
+                                                 'likely to expect a higher '
+                                                 'starting salary than the '
+                                                 'standard fresher offer, and '
+                                                 'some employers worry about '
+                                                 'retention if the role '
+                                                 "doesn't match the "
+                                                 'specialisation the M.Tech '
+                                                 'was built around."\n'
+                                                 'cross_links:\n'
+                                                 '  - label: "Batch-year '
+                                                 'eligibility rules"\n'
+                                                 '    url: '
+                                                 '"/blogs/batch-year-eligibility-cutoffs-indian-tech-hiring"\n'
+                                                 '  - label: "Browse live '
+                                                 'roles"\n'
+                                                 '    url: "/feed"\n'
+                                                 'data_sources:\n'
+                                                 '  - "Mahindra and LTI-L&T '
+                                                 'Infotech off-campus '
+                                                 'eligibility notifications, '
+                                                 'Careers360 candidate '
+                                                 'threads, accessed 12 October '
+                                                 '2026"\n'
+                                                 '---\n'
+                                                 '\n'
+                                                 '**It depends on the employer '
+                                                 'and the specific drive — '
+                                                 "there's no industry-wide "
+                                                 'rule either way.** Some '
+                                                 'fresher drives explicitly '
+                                                 'list M.Tech/M.E. alongside '
+                                                 'B.Tech/B.E. in their '
+                                                 "eligibility (Mahindra's "
+                                                 'Graduate Engineer Trainee '
+                                                 'programme and L&T '
+                                                 'Infotech/LTIMindtree drives '
+                                                 'are documented examples). '
+                                                 'Others are reported to avoid '
+                                                 'M.Tech freshers for '
+                                                 'entry-level roles over '
+                                                 'salary-expectation and '
+                                                 'retention concerns. Check '
+                                                 'the specific posting rather '
+                                                 'than assuming either pattern '
+                                                 'applies everywhere.\n'
+                                                 '\n'
+                                                 '## 1. Where M.Tech is '
+                                                 'explicitly included\n'
+                                                 '\n'
+                                                 '| Employer / programme | '
+                                                 'M.Tech explicitly eligible? '
+                                                 '|\n'
+                                                 '| :--- | :--- |\n'
+                                                 '| Mahindra (Graduate '
+                                                 'Engineer Trainee) | Yes, '
+                                                 'documented alongside '
+                                                 'B.E./B.Tech |\n'
+                                                 '| LTIMindtree / L&T Infotech '
+                                                 '| Yes, documented for '
+                                                 'engineering roles |\n'
+                                                 '| Standard services-sector '
+                                                 'entry drives | Varies — '
+                                                 'check the specific '
+                                                 'notification |\n'
+                                                 '| Roles specifically seeking '
+                                                 'deep specialisation | M.Tech '
+                                                 'often preferred, not '
+                                                 'excluded |\n'
+                                                 '\n'
+                                                 '## 2. Why "overqualified" '
+                                                 'gets raised as an issue\n'
+                                                 '\n'
+                                                 'The concern reported across '
+                                                 "placement forums isn't about "
+                                                 "capability — it's about fit. "
+                                                 'An M.Tech graduate applying '
+                                                 'to a standard B.Tech-level '
+                                                 'fresher role is sometimes '
+                                                 'seen as likely to expect a '
+                                                 'salary above the standard '
+                                                 'fresher band, or to leave '
+                                                 'once a role matching their '
+                                                 'specialisation appears '
+                                                 'elsewhere. This is a '
+                                                 'business-risk judgment some '
+                                                 'recruiters make, not a '
+                                                 'stated policy most employers '
+                                                 'publish.\n'
+                                                 '\n'
+                                                 '## 3. What this means in '
+                                                 'practice\n'
+                                                 '\n'
+                                                 '1. **Check whether the '
+                                                 'posting names M.Tech/M.E. '
+                                                 'explicitly** — where it '
+                                                 "does, you're eligible "
+                                                 'through the standard '
+                                                 'process.\n'
+                                                 "2. **Where it's silent on "
+                                                 'M.Tech**, you may still be '
+                                                 "eligible, but you're more "
+                                                 'likely to face a judgment '
+                                                 'call about expected '
+                                                 'compensation during the '
+                                                 'interview rather than an '
+                                                 'automatic filter.\n'
+                                                 '3. **A specialised role that '
+                                                 'matches your M.Tech focus** '
+                                                 'is generally a stronger fit '
+                                                 'than a generic entry-level '
+                                                 'drive — target roles where '
+                                                 'the specialisation is an '
+                                                 'asset, not a mismatch to '
+                                                 'explain away.\n'
+                                                 '\n'
+                                                 '## Sources and limitations\n'
+                                                 '\n'
+                                                 'Drawn from specific employer '
+                                                 'eligibility notifications '
+                                                 'and candidate-reported '
+                                                 'experiences as of 12 October '
+                                                 '2026 — this is one of the '
+                                                 'more inconsistently '
+                                                 'documented criteria in '
+                                                 'off-campus hiring, varying '
+                                                 'by employer, role and even '
+                                                 'individual recruiter '
+                                                 'judgment. Confirm against '
+                                                 'the specific drive before '
+                                                 'assuming eligibility either '
+                                                 'way.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 13,
-  "generated_at": "2026-10-15T07:30:00Z",
+  "total_posts": 14,
+  "generated_at": "2026-10-15T11:30:00Z",
   "posts": [
+    {
+      "slug": "mtech-freshers-off-campus-eligibility-rules",
+      "title": "Can M.Tech Students Apply for B.Tech Fresher Drives, or Are They Overqualified?",
+      "description": "Some employers accept M.Tech for standard fresher roles; others avoid it over salary expectations and retention risk. Here's which pattern applies where.",
+      "published_at": "2026-10-15T11:30:00Z",
+      "updated_at": "2026-10-15T11:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/mtech-freshers-off-campus-eligibility-rules",
+      "markdown_url": "https://jobs.guaqai.me/blogs/mtech-freshers-off-campus-eligibility-rules.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "mtech",
+        "off-campus"
+      ],
+      "word_count": 335,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "immediate-joiner-notice-period-freshers-explained",
       "title": "'Immediate Joiner' and 'Notice Period 0 Days' \u2014 What to Put as a Fresher",
@@ -12040,8 +12749,25 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 15 Oct 2026 07:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 15 Oct 2026 11:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Can M.Tech Students Apply for B.Tech Fresher Drives, or Are They Overqualified?</title>
+      <link>https://jobs.guaqai.me/blogs/mtech-freshers-off-campus-eligibility-rules</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/mtech-freshers-off-campus-eligibility-rules</guid>
+      <pubDate>Thu, 15 Oct 2026 11:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Some employers accept M.Tech for standard fresher roles; others avoid it over salary expectations and retention risk. Here&#x27;s which pattern applies where.</description>
+      <content:encoded><![CDATA[<p><strong>It depends on the employer and the specific drive — there&#x27;s no industry-wide rule either way.</strong> Some fresher drives explicitly list M.Tech/M.E. alongside B.Tech/B.E. in their eligibility (Mahindra&#x27;s Graduate Engineer Trainee programme and L&amp;T Infotech/LTIMindtree drives are documented examples). Others are reported to avoid M.Tech freshers for entry-level roles over salary-expectation and retention concerns. Check the specific posting rather than assuming either pattern applies everywhere.</p>
+<h2 id="1-where-mtech-is-explicitly-included" class="blog-heading"><a href="#1-where-mtech-is-explicitly-included" class="heading-anchor" aria-hidden="true">#</a> 1. Where M.Tech is explicitly included</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer / programme</th><th>M.Tech explicitly eligible?</th></tr></thead><tbody><tr><td>Mahindra (Graduate Engineer Trainee)</td><td>Yes, documented alongside B.E./B.Tech</td></tr><tr><td>LTIMindtree / L&amp;T Infotech</td><td>Yes, documented for engineering roles</td></tr><tr><td>Standard services-sector entry drives</td><td>Varies — check the specific notification</td></tr><tr><td>Roles specifically seeking deep specialisation</td><td>M.Tech often preferred, not excluded</td></tr></tbody></table></div>
+<h2 id="2-why-overqualified-gets-raised-as-an-issue" class="blog-heading"><a href="#2-why-overqualified-gets-raised-as-an-issue" class="heading-anchor" aria-hidden="true">#</a> 2. Why &quot;overqualified&quot; gets raised as an issue</h2>
+<p>The concern reported across placement forums isn&#x27;t about capability — it&#x27;s about fit. An M.Tech graduate applying to a standard B.Tech-level fresher role is sometimes seen as likely to expect a salary above the standard fresher band, or to leave once a role matching their specialisation appears elsewhere. This is a business-risk judgment some recruiters make, not a stated policy most employers publish.</p>
+<h2 id="3-what-this-means-in-practice" class="blog-heading"><a href="#3-what-this-means-in-practice" class="heading-anchor" aria-hidden="true">#</a> 3. What this means in practice</h2>
+<ol><li><strong>Check whether the posting names M.Tech/M.E. explicitly</strong> — where it does, you&#x27;re eligible through the standard process.</li><li><strong>Where it&#x27;s silent on M.Tech</strong>, you may still be eligible, but you&#x27;re more likely to face a judgment call about expected compensation during the interview rather than an automatic filter.</li><li><strong>A specialised role that matches your M.Tech focus</strong> is generally a stronger fit than a generic entry-level drive — target roles where the specialisation is an asset, not a mismatch to explain away.</li></ol>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Drawn from specific employer eligibility notifications and candidate-reported experiences as of 12 October 2026 — this is one of the more inconsistently documented criteria in off-campus hiring, varying by employer, role and even individual recruiter judgment. Confirm against the specific drive before assuming eligibility either way.</p>]]></content:encoded>
+    </item>
     <item>
       <title>&#x27;Immediate Joiner&#x27; and &#x27;Notice Period 0 Days&#x27; — What to Put as a Fresher</title>
       <link>https://jobs.guaqai.me/blogs/immediate-joiner-notice-period-freshers-explained</link>
