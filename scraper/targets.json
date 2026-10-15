@@ -174338,5 +174338,278 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "zr-akasaair",
+    "name": "Akasa Air",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://akasaair.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://akasaair.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-allen",
+    "name": "ALLEN Career Institute",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://allen.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://allen.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-bajajfinserv",
+    "name": "Bajaj Finserv",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://bajajfinserv.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://bajajfinserv.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-condenast",
+    "name": "Condé Nast",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://condenast.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://condenast.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-confluencr",
+    "name": "Confluencr",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://confluencr.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://confluencr.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-creativefuel",
+    "name": "Creativefuel",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://creativefuel.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://creativefuel.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-godrejproperties",
+    "name": "Godrej Properties",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://godrejproperties.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://godrejproperties.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-growthx",
+    "name": "GrowthX",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://growthx.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://growthx.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-heritagefoods",
+    "name": "Heritage Foods",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://heritagefoods.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://heritagefoods.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-iifl",
+    "name": "IIFL",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://iifl.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://iifl.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-itcportal",
+    "name": "ITC",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://itcportal.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://itcportal.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-lemontreehotels",
+    "name": "Lemon Tree Hotels",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://lemontreehotels.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://lemontreehotels.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-merillife",
+    "name": "Meril Life Sciences",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://merillife.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://merillife.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-newslaundry",
+    "name": "Newslaundry",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://newslaundry.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://newslaundry.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-oml",
+    "name": "OML Entertainment",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://oml.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://oml.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-qure",
+    "name": "Qure.ai",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://qure.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://qure.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-sarovarhotels",
+    "name": "Sarovar Hotels",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://sarovarhotels.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://sarovarhotels.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-socialbeat",
+    "name": "Social Beat",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://socialbeat.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://socialbeat.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-stage",
+    "name": "STAGE",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://stage.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://stage.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-vedantu",
+    "name": "Vedantu",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://vedantu.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://vedantu.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "zr-zoominfo",
+    "name": "ZoomInfo",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://zoominfo.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://zoominfo.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "zoho_slug_probe"
   }
 ]
