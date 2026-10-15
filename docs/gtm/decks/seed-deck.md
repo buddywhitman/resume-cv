@@ -42,7 +42,7 @@ data both a candidate and an analyst can trust. One pipeline serves both.
 | Onboarding completed | 172 |
 | Paid plans | 14 (10 pro, 4 ultimate), monthly billing |
 | Weekly signups | 6 to 29 a week until 2026-09-28, then 108 in the week of 2026-10-05 and 31 in the week of 2026-10-12 |
-| Paid by cohort | 0 of 80 signups before 2026-10-05; 14 of 139 since (11 of the 108) |
+| Paid by cohort | 0 of 77 signups before 2026-10-05; 14 of 139 since (11 of the 108) |
 | Live postings | 605,653 across 13,416 boards |
 | Tickers mapped | 695 |
 | Point-in-time export | 7,461 rows, 300 symbols, 31 days |
