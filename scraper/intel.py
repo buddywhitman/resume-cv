@@ -349,6 +349,22 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
                        "of a board changing, not the employer hiring.")}
 
 
+def _total_mentions(conn, companies: Optional[list], days: int) -> dict:
+    """{date: all skill mentions on the observed set}. The denominator that cancels a
+    systemic change in tagging density (a description re-read adds mentions everywhere)."""
+    co = "AND c.company = ANY(%(cos)s)" if companies else ""
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT c.snapshot_date, COALESCE(SUM(s.v), 0)
+            FROM company_daily c
+            CROSS JOIN LATERAL (SELECT COALESCE(SUM(x::int), 0) AS v
+                                FROM jsonb_each_text(c.by_skill) t(k, x)) s
+            WHERE c.observed AND c.snapshot_date >= CURRENT_DATE - %(days)s {co}
+            GROUP BY 1;
+        """, {"days": days, "cos": companies or []})
+        return {r[0].isoformat(): int(r[1]) for r in cur.fetchall()}
+
+
 def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, days: int = 60) -> dict:
     """Share-of-wallet and same-store momentum for up to MAX_ENTITIES skills or vendors.
 
@@ -361,6 +377,8 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
     skills = [s.strip().lower() for s in skills if s and s.strip()][:MAX_ENTITIES]
     if not skills:
         raise ValueError("Give at least one skill, for example skills=aws,azure,gcp.")
+    days = min(_days(days), 90)           # the mention total expands every row's jsonb
+    mentions = _total_mentions(conn, companies, days)
     tot_series = series(conn, companies, days)["series"]
     total = {r["d"]: r["level"] for r in tot_series}
     tot_idx = {r["d"]: r["index"] for r in tot_series}
@@ -372,7 +390,10 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             share = (round(100.0 * r["level"] / tot, 2)
                      if tot and r["level"] is not None else None)
             base = tot_idx.get(r["d"])
+            m = mentions.get(r["d"])
+            ms = (round(100.0 * r["level"] / m, 3) if m and r["level"] is not None else None)
             pts.append({"d": r["d"], "index": r["index"], "level": r["level"], "share_pct": share,
+                        "mention_share_pct": ms,
                         "relative_index": (round(100.0 * r["index"] / base, 2) if base else None),
                         "coverage_steps": r["coverage_steps"], "new_boards": r["new_boards"]})
         seen = [p for p in pts if p["level"]]
@@ -381,15 +402,22 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             continue
         shares = [p["share_pct"] for p in pts if p["share_pct"] is not None]
         events = sum(1 for p in pts if p["coverage_steps"] or p["new_boards"])
+        ms = [p["mention_share_pct"] for p in pts if p["mention_share_pct"]]
+        share_index = (round(100.0 * ms[-1] / ms[0], 2) if len(ms) > 1 else None)
         out.append({"skill": k, "series": pts, "index_now": pts[-1]["index"],
                     "relative_index_now": pts[-1]["relative_index"],
+                    "mention_share_now": ms[-1] if ms else None,
+                    "share_index_now": share_index,
                     "event_days": events,
                     "share_now": shares[-1] if shares else None,
                     "share_change_pts": (round(shares[-1] - shares[0], 2) if len(shares) > 1 else None)})
-    out.sort(key=lambda r: -(r["relative_index_now"] or r["index_now"] or 0))
+    out.sort(key=lambda r: -(r["share_index_now"] or r["relative_index_now"] or r["index_now"] or 0))
     return {"days": _days(days), "skills": out, "missing": missing,
             "method": ("index: chained same-store index of postings mentioning the skill. "
                        "share_pct: mentions over all open roles on the same observed set. "
+                       "mention_share_pct / share_index: the skill's mentions over ALL skill mentions "
+                       "(first day = 100): a description re-read that raises tagging density "
+                       "everywhere cancels out, so this is the momentum reading. "
                        "relative_index: the skill's index over the all-roles index, so a move "
                        "that the whole market shares cancels out. A skill index that jumps while "
                        "the all-roles index is flat can be a tagging change (a re-tag adds "
