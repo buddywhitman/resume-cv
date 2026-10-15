@@ -34,14 +34,19 @@ def main() -> None:
         for k in SIGNALS:
             if f.get(k) is not None and not f.get("coverage_step_today"):
                 sig[k][d][sym] = float(f[k])
-    cur.execute("SELECT symbol, asof_ts::date, features->>'close' FROM marketos.features "
+    cur.execute("SELECT symbol, asof_ts::date, features->>'close', features->>'volume' "
+                "FROM marketos.features "
                 "WHERE family = 'ohlcv' AND symbol = ANY(%s)",
                 (sorted({s for k in SIGNALS for d in sig[k] for s in sig[k][d]}),))
-    closes = defaultdict(dict)
-    for sym, d, px in cur.fetchall():
+    raw = defaultdict(dict)
+    for sym, d, px, vol in cur.fetchall():
         if px is not None:
-            closes[sym][d] = float(px)
-    out = {"signal_rows": n_rows, "priced_symbols": len(closes), "results": []}
+            raw[sym][d] = (float(px), float(vol) if vol is not None else None)
+    closes, dropped = {}, {}
+    for sym, series in raw.items():
+        closes[sym], dropped[sym] = M.clean_closes(series)
+    out = {"signal_rows": n_rows, "priced_symbols": len(closes), "price_rows_dropped": dropped,
+           "results": []}
     for k in SIGNALS:
         for h in HORIZONS:
             r = M.forward_spread(sig[k], closes, horizon=h, min_names=4)
