@@ -162,11 +162,13 @@ def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
 
 
 def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] = None,
-               dry_run: bool = True) -> dict:
+               dry_run: bool = True, history: bool = False) -> dict:
     """Build one row per exportable ticker for the latest snapshot and (optionally) write it.
 
     `src_conn` is the job_alerts database, `dst_conn` the marketos one. dry_run defaults to
-    True so a first run only reports what it would write.
+    True so a first run only reports what it would write. `history=True` emits a row for
+    every observed day in the window (a backfill; rows are flagged `backfilled`) instead of
+    only the latest one, and never deletes anything.
     """
     import intel
     now = now or _dt.datetime.now(_dt.timezone.utc)
@@ -178,22 +180,74 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
             skipped.append(t["ticker"])
             continue
         ent = intel.resolve_entity(src_conn, "T:" + t["ticker"])
-        ser = intel.series(src_conn, ent["companies"], days)["series"]
+        ser = intel.series(src_conn, ent["companies"], 180 if history else days)["series"]
         mix = intel.mix(src_conn, ent["companies"])
         feat = build_feature_row(ser, function_shares(mix.get("function", {}), mix["open_roles"]),
                                  t.get("companies", 0))
         if feat is None:
             continue
         observed = [r for r in ser if r.get("level") is not None]
+        if history:
+            for i in range(len(observed)):
+                hist = build_feature_row(observed[:i + 1], None, t.get("companies", 0))
+                if hist is not None:
+                    out.append(to_rows(sym, _dt.date.fromisoformat(observed[i]["d"]), hist, now))
+            continue
         out.append(to_rows(sym, _dt.date.fromisoformat(observed[-1]["d"]), feat, now))
     written = removed = 0
     if not dry_run:
         written = write_features(dst_conn, out)
-        for asof_ts in {r["asof_ts"] for r in out}:
+        for asof_ts in ([] if history else {r["asof_ts"] for r in out}):
             removed += delete_stale(dst_conn, asof_ts,
                                     [r["symbol"] for r in out if r["asof_ts"] == asof_ts])
     return {"rows": len(out), "written": written, "removed_stale": removed, "skipped_symbols": len(skipped),
             "dry_run": dry_run}
+
+
+# --------------------------------------------------------------------------------------
+# Backtest: does the signal rank forward returns? (pure; the runner supplies the data)
+# --------------------------------------------------------------------------------------
+
+def forward_spread(signal: dict, closes: dict, horizon: int = 5, min_names: int = 6) -> dict:
+    """Top-third minus bottom-third mean forward return, by signal, per date, then averaged.
+
+    signal: {date: {symbol: value}}; closes: {symbol: {date: close}}. The forward return
+    runs from the signal date's close to the close `horizon` TRADING days later in that
+    symbol's own series, so a date with no later price contributes nothing. Dates with fewer
+    than `min_names` priced names are skipped. Overlapping windows make the t-stat generous;
+    treat it as a ranking sanity check, not significance.
+    """
+    import statistics
+    days = {s: sorted(c) for s, c in closes.items()}
+    per_date = []
+    for d in sorted(signal):
+        rows = []
+        for sym, v in signal[d].items():
+            ds = days.get(sym)
+            if v is None or not ds or d not in closes[sym]:
+                continue
+            i = ds.index(d)
+            if i + horizon >= len(ds) or not closes[sym][d]:
+                continue
+            rows.append((v, closes[sym][ds[i + horizon]] / closes[sym][d] - 1.0))
+        if len(rows) < min_names:
+            continue
+        rows.sort(key=lambda r: r[0])
+        k = max(1, len(rows) // 3)
+        lo = statistics.mean(r[1] for r in rows[:k])
+        hi = statistics.mean(r[1] for r in rows[-k:])
+        per_date.append({"d": d, "n": len(rows), "spread": hi - lo})
+    if not per_date:
+        return {"horizon": horizon, "dates": 0, "mean_spread_pct": None, "t_stat": None,
+                "names_per_date": 0}
+    sp = [r["spread"] for r in per_date]
+    sd = statistics.pstdev(sp) if len(sp) > 1 else 0.0
+    t = (statistics.mean(sp) / (sd / len(sp) ** 0.5)) if sd else None
+    return {"horizon": horizon, "dates": len(per_date),
+            "mean_spread_pct": round(100 * statistics.mean(sp), 3),
+            "hit_rate": round(sum(1 for x in sp if x > 0) / len(sp), 3),
+            "t_stat": round(t, 2) if t is not None else None,
+            "names_per_date": round(statistics.mean(r["n"] for r in per_date), 1)}
 
 
 def marketos_url(database_url: str, explicit: Optional[str] = None) -> str:
@@ -214,12 +268,13 @@ def main() -> None:
     db = os.getenv("DATABASE_URL")
     src = psycopg2.connect(db)
     src.autocommit = True
+    history = "--backfill" in __import__("sys").argv
     if os.getenv("MARKETOS_EXPORT", "1") == "0":
-        print(export_all(src, None, dry_run=True))
+        print(export_all(src, None, dry_run=True, history=history))
         return
     dst = psycopg2.connect(marketos_url(db, os.getenv("MARKETOS_DATABASE_URL")))
     try:
-        print(export_all(src, dst, dry_run=False))
+        print(export_all(src, dst, dry_run=False, history=history))
         dst.commit()
     finally:
         dst.close()

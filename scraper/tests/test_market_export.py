@@ -166,5 +166,31 @@ class TestUnobservedTail(unittest.TestCase):
         self.assertIsNone(M.build_feature_row([{"d": "2026-10-15", "index": 100, "level": None}]))
 
 
+class TestForwardSpread(unittest.TestCase):
+    def _data(self, sign):
+        d0 = dt.date(2026, 10, 1)
+        days = [d0 + dt.timedelta(days=i) for i in range(12)]
+        closes, sig = {}, {days[0]: {}}
+        for n in range(9):
+            sym = f"S{n}"
+            drift = sign * (n - 4) * 0.002          # higher signal -> higher return (sign=+1)
+            closes[sym] = {d: 100 * (1 + drift) ** i for i, d in enumerate(days)}
+            sig[days[0]][sym] = float(n)
+        return sig, closes
+
+    def test_a_working_signal_has_positive_spread(self):
+        r = M.forward_spread(*self._data(+1), horizon=5)
+        self.assertGreater(r["mean_spread_pct"], 0)
+        self.assertEqual(r["dates"], 1)
+
+    def test_an_inverted_signal_is_negative(self):
+        self.assertLess(M.forward_spread(*self._data(-1), horizon=5)["mean_spread_pct"], 0)
+
+    def test_too_few_names_or_no_later_price_gives_nothing(self):
+        sig, closes = self._data(+1)
+        self.assertEqual(M.forward_spread(sig, closes, horizon=50)["dates"], 0)
+        self.assertEqual(M.forward_spread(sig, closes, min_names=20)["dates"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
