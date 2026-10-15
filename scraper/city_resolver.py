@@ -102,6 +102,28 @@ CURATED: dict[str, tuple[str, str, str]] = {
 }
 
 
+# The same words name different places for different employers. Keyed by (employer, key),
+# both lowercase; read from those employers' own full location strings on production
+# (2026-10-16), e.g. "Villa Haven, South Ari Atoll, Maldives", "Queenstown, Otago Region,
+# New Zealand", "Villa Park, IL". Without the employer these keys stay unresolved.
+CURATED_BY_COMPANY: dict[tuple[str, str], tuple[str, str, str]] = {
+    ("villa group", "villa haven"): ("South Ari Atoll", "maldives", "region"),
+    ("villa group", "villa nautica"): ("North Male Atoll", "maldives", "region"),
+    ("villa group", "royal island resort & spa"): ("Baa Atoll", "maldives", "region"),
+    # "Villa Park, , Maldives": the atoll is not stated, so only the country is known.
+    ("villa group", "villa park"): ("Maldives", "maldives", "country"),
+    ("accorhotel", "queenstown"): ("Queenstown", "new zealand", "city"),
+    ("minor international", "queenstown"): ("Queenstown", "new zealand", "city"),
+    ("the warehouse group", "queenstown"): ("Queenstown", "new zealand", "city"),
+    ("trojan holdings ltd", "queenstown"): ("Queenstown", "new zealand", "city"),
+    ("tapestry", "queenstown"): ("Queenstown", "us", "city"),
+    ("queenstown harbor golf resort", "queenstown"): ("Queenstown", "us", "city"),
+    ("jpmorgan chase", "villa park"): ("Villa Park", "us", "city"),
+    ("mint cannabis", "villa park"): ("Villa Park", "us", "city"),
+    ("transchicago truck group", "villa park"): ("Villa Park", "us", "city"),
+}
+
+
 def _norm(s: str) -> str:
     s = unicodedata.normalize("NFKC", s or "").replace("–", "-").replace("—", "-")
     s = re.sub(r"\s+", " ", s.strip().lower())
@@ -168,14 +190,21 @@ def _lookup(text: str) -> Optional[tuple[str, str]]:
     return None
 
 
-def resolve(raw: str) -> dict:
+def resolve(raw: str, company: Optional[str] = None) -> dict:
     """{city, country, kind, multi, via} for one raw location key. `kind` is one of
-    city | country | property | unresolved."""
+    city | region | country | property | unresolved. `company` (the employer the key came
+    from) disambiguates names that mean different places for different employers."""
     n = _norm(raw)
     base = {"raw": raw, "city": None, "country": None, "kind": "unresolved", "multi": False,
             "via": None}
     if not n:
         return base
+    if company:
+        hit = CURATED_BY_COMPANY.get((_norm(company), n))
+        if hit:
+            c, k, kind = hit
+            return {**base, "city": c if kind != "country" else None, "country": k,
+                    "kind": kind, "via": "company_context"}
     if n in CURATED:
         c, k, kind = CURATED[n]
         return {**base, "city": c if kind != "country" else None, "country": k, "kind": kind,
@@ -219,11 +248,15 @@ def resolve(raw: str) -> dict:
     return base
 
 
-def label(raw: str) -> str:
+def label(raw: str, company: Optional[str] = None) -> str:
     """The key to aggregate under: the resolved city (lowercase, like the panel's keys), the
     country for country-wide strings, otherwise the original key unchanged."""
-    r = resolve(raw)
+    r = resolve(raw, company)
     if r["kind"] in ("city", "region"):
+        # A name that two countries share is qualified, or Queenstown NZ and Queenstown MD
+        # would be summed into one place.
+        if r["via"] == "company_context":
+            return f"{r['city']}, {r['country']}".lower()
         return r["city"].lower()
     if r["kind"] == "country":
         return f"{r['country']} (country-wide)"

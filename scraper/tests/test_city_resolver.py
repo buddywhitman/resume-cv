@@ -71,5 +71,26 @@ class TestResolve(unittest.TestCase):
         self.assertEqual((r["kind"], r["city"], r["country"]), ("region", "Imo State", "nigeria"))
 
 
+class TestCompanyContext(unittest.TestCase):
+    def test_same_name_different_places(self):
+        nz = C.resolve("queenstown", "AccorHotel")
+        us = C.resolve("queenstown", "Tapestry")
+        self.assertEqual((nz["city"], nz["country"]), ("Queenstown", "new zealand"))
+        self.assertEqual((us["city"], us["country"]), ("Queenstown", "us"))
+        self.assertEqual(C.label("queenstown", "AccorHotel"), "queenstown, new zealand")
+        self.assertEqual(C.label("queenstown", "Tapestry"), "queenstown, us")
+
+    def test_without_the_employer_it_is_not_guessed(self):
+        self.assertEqual(C.resolve("queenstown")["kind"], "unresolved")
+
+    def test_maldives_properties_resolve_to_atolls(self):
+        r = C.resolve("villa haven", "Villa Group")
+        self.assertEqual((r["kind"], r["city"], r["country"]), ("region", "South Ari Atoll", "maldives"))
+        r = C.resolve("villa park", "Villa Group")
+        self.assertEqual((r["kind"], r["country"], r["city"]), ("country", "maldives", None))
+        r = C.resolve("villa park", "JPMorgan Chase")
+        self.assertEqual((r["city"], r["country"]), ("Villa Park", "us"))
+
+
 if __name__ == "__main__":
     unittest.main()

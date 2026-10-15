@@ -677,7 +677,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         if excl:
             co_filter += " AND company <> ALL(%(excl)s)"
         p = {"d1": d1, "d0": d0, "cos": companies or [], "key": key, "excl": excl}
-        gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g", "market": "'market' AS g"}[group]
+        per_company = kind == "city" and group == "market"
+        gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g",
+                "market": "'market' AS g"}["company" if per_company else group]
         gjoin = ("JOIN company_entities e ON e.raw_company = m.company AND e.ticker IS NOT NULL"
                  if group == "ticker" else "")
         if not col:
@@ -715,7 +717,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         # Seattle (first location, never double counted). city_resolver.py has the rules.
         merged: dict = {}
         for g, k, before, after in rows:
-            acc = merged.setdefault((g, city_resolver.label(k)), [0, 0])
+            # Market rows were fetched per company so a key can be read in its employer's
+            # context (a name that is Queenstown, NZ for one and Queenstown, MD for another).
+            lab = city_resolver.label(k, g if per_company else None)
+            acc = merged.setdefault(("market" if per_company else g, lab), [0, 0])
             acc[0] += int(before or 0)
             acc[1] += int(after or 0)
         rows = [(g, k, b, a) for (g, k), (b, a) in merged.items()]
