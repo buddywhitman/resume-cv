@@ -52,6 +52,10 @@ DIM_COLUMNS = {
     "country_visa": "by_country_visa",
 }
 MAX_DAYS = 180
+# Days on which a bulk re-tag changed what the tags say about existing roles (the workspace
+# draws the same days as annotations). Skill, function and seniority series jump on them
+# without any hiring change.
+RETAG_DAYS = ("2026-10-13", "2026-10-14")
 MAX_ENTITIES = 8          # series on one chart; more folds into small multiples client-side
 
 
@@ -335,7 +339,9 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
     skills = [s.strip().lower() for s in skills if s and s.strip()][:MAX_ENTITIES]
     if not skills:
         raise ValueError("Give at least one skill, for example skills=aws,azure,gcp.")
-    total = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
+    tot_series = series(conn, companies, days)["series"]
+    total = {r["d"]: r["level"] for r in tot_series}
+    tot_idx = {r["d"]: r["index"] for r in tot_series}
     out, missing = [], []
     for k in skills:
         pts = []
@@ -343,21 +349,30 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             tot = total.get(r["d"])
             share = (round(100.0 * r["level"] / tot, 2)
                      if tot and r["level"] is not None else None)
+            base = tot_idx.get(r["d"])
             pts.append({"d": r["d"], "index": r["index"], "level": r["level"], "share_pct": share,
+                        "relative_index": (round(100.0 * r["index"] / base, 2) if base else None),
                         "coverage_steps": r["coverage_steps"], "new_boards": r["new_boards"]})
         seen = [p for p in pts if p["level"]]
         if not seen:
             missing.append(k)
             continue
         shares = [p["share_pct"] for p in pts if p["share_pct"] is not None]
+        events = sum(1 for p in pts if p["coverage_steps"] or p["new_boards"])
         out.append({"skill": k, "series": pts, "index_now": pts[-1]["index"],
+                    "relative_index_now": pts[-1]["relative_index"],
+                    "event_days": events,
                     "share_now": shares[-1] if shares else None,
                     "share_change_pts": (round(shares[-1] - shares[0], 2) if len(shares) > 1 else None)})
-    out.sort(key=lambda r: -(r["index_now"] or 0))
+    out.sort(key=lambda r: -(r["relative_index_now"] or r["index_now"] or 0))
     return {"days": _days(days), "skills": out, "missing": missing,
             "method": ("index: chained same-store index of postings mentioning the skill. "
                        "share_pct: mentions over all open roles on the same observed set. "
-                       "A share can move because our coverage moved; trust the index for change.")}
+                       "relative_index: the skill's index over the all-roles index, so a move "
+                       "that the whole market shares cancels out. A skill index that jumps while "
+                       "the all-roles index is flat can be a tagging change (a re-tag adds "
+                       "mentions without adding roles): see retag_days.")
+            ,"retag_days": list(RETAG_DAYS)}
 
 
 def compare(conn, keys: list[str], days: int = 30, dim: Optional[str] = None, key: str = "") -> dict:
