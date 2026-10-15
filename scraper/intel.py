@@ -38,6 +38,7 @@ import xml.etree.ElementTree as ET
 from typing import Any, Optional
 
 import entities as E
+import city_resolver
 import public_api
 
 # Dimensions stored as JSONB maps on company_daily. Interpolated into SQL only through
@@ -708,6 +709,16 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
             """
         cur.execute(sql, p)
         rows = cur.fetchall()
+    if kind == "city":
+        # One office typed ten ways is one city: "london - the river building hq (remote)"
+        # and "london - tower place west" are London, "greater seattle area; denver" is
+        # Seattle (first location, never double counted). city_resolver.py has the rules.
+        merged: dict = {}
+        for g, k, before, after in rows:
+            acc = merged.setdefault((g, city_resolver.label(k)), [0, 0])
+            acc[0] += int(before or 0)
+            acc[1] += int(after or 0)
+        rows = [(g, k, b, a) for (g, k), (b, a) in merged.items()]
     scored = []
     for g, k, before, after in rows:
         before, after = int(before or 0), int(after or 0)
