@@ -13,7 +13,7 @@ page so the data room has one place to see where each number came from.
 | Signups last 7 / 30 days | 84 / 160 | users.created_at |
 | Paid plans | 14 (10 pro, 4 ultimate) | users.plan_tier (webhook-written) |
 | Free-to-paid conversion (to date) | 6.5% of registered | 14 / 216, immature cohort |
-| Headline plan prices | USD 19 and 79 (pro, ultimate), six currency bands; `[TO VERIFY: billing period]` | docs/billing.md |
+| Headline plan prices | USD 19 and 79 per month (pro, ultimate) at the headline, six currency bands (founder-confirmed monthly) | docs/billing.md |
 | Live postings / boards | 605,653 / 13,416 | metrics ledger |
 
 Do not annualise a 7-day signup count; treat it as a trend to watch, not a base rate.

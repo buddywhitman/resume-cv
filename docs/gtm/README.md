@@ -36,6 +36,21 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | [investor-targets.md](investor-targets.md) | #228 | research lanes and process |
 | [financial-model.md](financial-model.md) | #228 | model structure and inputs |
 | [data-room.md](data-room.md) | #228 | checklist with owner and state |
+| [comparables-and-deck-lessons.md](comparables-and-deck-lessons.md) | #228 | comparable raises, deck lessons applied |
+| [fund-contacts.md](fund-contacts.md) | #228, #227 | named investing people and platforms, with sources |
+| [coverage-and-cases-2026-10-16.md](coverage-and-cases-2026-10-16.md) | #227 | coverage tiers, worked cases, cohorts |
+
+## Founder inputs already established
+| Input | Value | Source |
+|---|---|---|
+| Legal entity | Guaq AI Private Limited | stated on the site's own pages (dashboard.py) |
+| Billing | monthly, USD 19 and 79 at the headline, six bands | founder, 2026-10-16; docs/billing.md |
+| SmartRecruiters | data-sharing agreement requested, pending | founder, 2026-10-16 |
+| Contacts on the site | hello@, support@, privacy@ guaqai.me | dashboard.py |
+| Public web footprint | none found for "Guaq AI" in a web search on 2026-10-16 | web search |
+
+Still unknown and needed: jurisdiction and registered address, founders and bios, cap table,
+round terms, revenue export, burn, references, and the cause of the 2026-10-05 signup step.
 
 ## How to turn a draft into a sendable asset
 1. Run the ledger; paste the dated figures into the `[LEDGER]` slots.

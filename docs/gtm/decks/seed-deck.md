@@ -10,7 +10,7 @@ placeholders; claims about the future are labelled as plans.
 ## 1. Title
 **Employed by Guaq AI.** Verified hiring data from employers' own systems: a job-search product
 for people and a trusted hiring-intelligence feed for finance and enterprise.
-`[FOUNDER: name, one-line, contact, date, round]`
+Company: Guaq AI Private Limited (as stated on the site's own pages). `[FOUNDER: name, one-line, contact, date, round]`
 
 ## 2. Problem
 - People: job search is spam and stale listings; the right role is hidden among duplicates and
@@ -40,11 +40,13 @@ data both a candidate and an analyst can trust. One pipeline serves both.
 | Registered users | 216 (first signup 2026-08-19) |
 | Signups, last 7 / 30 days | 84 / 160 |
 | Onboarding completed | 172 |
-| Paid plans | 14 (10 pro, 4 ultimate) |
+| Paid plans | 14 (10 pro, 4 ultimate), monthly billing |
+| Weekly signups | 6 to 29 a week until 2026-09-28, then 108 in the week of 2026-10-05 and 31 in the week of 2026-10-12 |
+| Paid by cohort | 0 of 80 signups before 2026-10-05; 14 of 139 since (11 of the 108) |
 | Live postings | 605,653 across 13,416 boards |
 | Tickers mapped | 695 |
 | Point-in-time export | 7,461 rows, 300 symbols, 31 days |
-`[FOUNDER: revenue and MRR from the billing provider's dashboard; confirm internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
+`[FOUNDER: what caused the step change in the week of 2026-10-05 (launch, press, a channel, a promotion); revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
 
 *Notes*: 216 users in about eight weeks with 84 in the last seven days is the shape to talk
 to. Do not call it product-market fit; call it early and accelerating, and show the cohort
@@ -58,8 +60,8 @@ table once built.
 `[STATUS: SmartRecruiters data-sharing agreement requested, response pending.]`
 
 ## 8. Business model
-- **B2C**: free tier; paid plans priced in six currency bands (USD 19 and 79 for pro and ultimate at the
-  headline `[TO VERIFY: billing period]`, localised by billing country); referral payouts.
+- **B2C**: free tier; paid plans, monthly, priced in six currency bands (USD 19 and 79 for pro and ultimate at the
+  headline, localised by billing country); referral payouts.
 - **B2B**: organisation seats and data feeds. `[FOUNDER: price points and packaging.]`
   Today organisation seats are provisioned by hand; self-serve B2B checkout is not built.
 - **Distribution**: SEO and blog, agent marketplaces and MCP, referrals, outbound to funds.
