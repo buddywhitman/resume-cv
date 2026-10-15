@@ -466,13 +466,18 @@ def lifecycle(conn, companies: list, days: int = 90) -> dict:
     days = _days(days)
     with conn.cursor() as cur:
         cur.execute("""
-            WITH c AS (
+            WITH j AS (
+                -- ONE pass over the entity's rows; every later step joins this small set,
+                -- never the 1.2M-row table (a correlated lookup per closed row took > 60 s).
                 SELECT id, company, lower(title) AS t, lower(COALESCE(location, '')) AS l,
-                       scraped_at, last_seen_at,
-                       EXTRACT(EPOCH FROM (last_seen_at - scraped_at)) / 86400.0 AS open_days
+                       scraped_at, last_seen_at, is_active
                 FROM jobs
-                WHERE company = ANY(%(cos)s) AND NOT is_active
-                  AND last_seen_at >= NOW() - %(d)s * INTERVAL '1 day'
+                WHERE company = ANY(%(cos)s)
+                  AND (last_seen_at >= NOW() - (%(d)s + 30) * INTERVAL '1 day' OR is_active)),
+            c AS (
+                SELECT *, EXTRACT(EPOCH FROM (last_seen_at - scraped_at)) / 86400.0 AS open_days
+                FROM j
+                WHERE NOT is_active AND last_seen_at >= NOW() - %(d)s * INTERVAL '1 day'
                   AND last_seen_at >= scraped_at)
             SELECT COUNT(*),
                    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY open_days),
@@ -480,11 +485,10 @@ def lifecycle(conn, companies: list, days: int = 90) -> dict:
                    PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY open_days),
                    COUNT(*) FILTER (WHERE open_days < 14),
                    COUNT(*) FILTER (WHERE EXISTS (
-                       SELECT 1 FROM jobs j
-                       WHERE j.company = c.company AND j.id <> c.id
-                         AND lower(j.title) = c.t AND lower(COALESCE(j.location, '')) = c.l
-                         AND j.scraped_at > c.last_seen_at
-                         AND j.scraped_at <= c.last_seen_at + INTERVAL '30 days'))
+                       SELECT 1 FROM j j2
+                       WHERE j2.company = c.company AND j2.t = c.t AND j2.l = c.l
+                         AND j2.id <> c.id AND j2.scraped_at > c.last_seen_at
+                         AND j2.scraped_at <= c.last_seen_at + INTERVAL '30 days'))
             FROM c;
         """, {"cos": companies, "d": days})
         n, med, p25, p75, fast, reposted = cur.fetchone()
