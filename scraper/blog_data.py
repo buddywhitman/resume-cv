@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-14T19:21:20Z'
+BLOG_AS_OF = '2026-10-15T04:28:10Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bca-bsc-cs-graduates-sde-eligibility-india', '2026-10-15T03:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('immediate-joiner-notice-period-freshers-explained', '2026-10-15T07:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('immediate-joiner-notice-period-freshers-explained', '2026-10-15T07:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -6761,9 +6761,527 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'specific '
                                                                  'case before '
                                                                  'relying on '
-                                                                 'them.</p>'}}
+                                                                 'them.</p>'},
+  'bca-bsc-cs-graduates-sde-eligibility-india': { 'slug': 'bca-bsc-cs-graduates-sde-eligibility-india',
+                                                  'title': 'Can BCA and B.Sc '
+                                                           'CS Graduates Apply '
+                                                           'for B.Tech SDE '
+                                                           'Roles in India?',
+                                                  'description': 'Often yes — '
+                                                                 'but not '
+                                                                 'universally, '
+                                                                 'and not '
+                                                                 'through '
+                                                                 'every route. '
+                                                                 "Here's where "
+                                                                 'BCA and B.Sc '
+                                                                 'CS graduates '
+                                                                 'are '
+                                                                 'explicitly '
+                                                                 'eligible, '
+                                                                 'and where a '
+                                                                 'posting '
+                                                                 'restricts to '
+                                                                 'B.Tech/B.E. '
+                                                                 'specifically.',
+                                                  'seo_title': 'Can BCA and '
+                                                               'B.Sc CS '
+                                                               'Graduates '
+                                                               'Apply for SDE '
+                                                               'Roles?',
+                                                  'seo_description': 'Often '
+                                                                     'yes, but '
+                                                                     'not '
+                                                                     'everywhere. '
+                                                                     'Where '
+                                                                     'BCA and '
+                                                                     'B.Sc CS '
+                                                                     'graduates '
+                                                                     'are '
+                                                                     'explicitly '
+                                                                     'eligible '
+                                                                     'for SDE '
+                                                                     'roles, '
+                                                                     'and '
+                                                                     'where '
+                                                                     'postings '
+                                                                     'ask for '
+                                                                     'a B.Tech '
+                                                                     'or B.E.',
+                                                  'published_at': '2026-10-15T03:30:00Z',
+                                                  'updated_at': '2026-10-15T03:30:00Z',
+                                                  'author': { 'name': 'Guaq AI '
+                                                                      'Research '
+                                                                      'Team',
+                                                              'role': 'Career '
+                                                                      'and '
+                                                                      'Hiring '
+                                                                      'Research',
+                                                              'url': 'https://jobs.guaqai.me',
+                                                              'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                  'category': 'Career & Hiring',
+                                                  'tags': [ 'freshers',
+                                                            'eligibility',
+                                                            'bca',
+                                                            'degree-equivalency'],
+                                                  'reading_time_minutes': 5,
+                                                  'word_count': 426,
+                                                  'featured': False,
+                                                  'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                  'faqs': [ { 'question': 'Can '
+                                                                          'a '
+                                                                          'BCA '
+                                                                          'student '
+                                                                          'apply '
+                                                                          'for '
+                                                                          'B.Tech '
+                                                                          'software '
+                                                                          'engineer '
+                                                                          'jobs?',
+                                                              'answer': 'At '
+                                                                        'several '
+                                                                        'large '
+                                                                        'employers, '
+                                                                        'yes — '
+                                                                        "Wipro's "
+                                                                        'Junior '
+                                                                        'Associate '
+                                                                        'Software '
+                                                                        'Engineer '
+                                                                        'role '
+                                                                        'and '
+                                                                        "Cognizant's "
+                                                                        'Analyst '
+                                                                        'Trainee '
+                                                                        'programme '
+                                                                        'are '
+                                                                        'documented '
+                                                                        'as '
+                                                                        'accepting '
+                                                                        'BCA '
+                                                                        'alongside '
+                                                                        'B.E./B.Tech. '
+                                                                        'Some '
+                                                                        'specific '
+                                                                        'tracks '
+                                                                        '(TCS '
+                                                                        "NQT's "
+                                                                        'standard '
+                                                                        'eligibility '
+                                                                        'list, '
+                                                                        'for '
+                                                                        'instance) '
+                                                                        'are '
+                                                                        'documented '
+                                                                        'as '
+                                                                        'listing '
+                                                                        'B.E./B.Tech/M.Tech/MCA/M.Sc '
+                                                                        'without '
+                                                                        'BCA — '
+                                                                        'so '
+                                                                        'the '
+                                                                        'answer '
+                                                                        'depends '
+                                                                        'on '
+                                                                        'the '
+                                                                        'specific '
+                                                                        'programme, '
+                                                                        'not a '
+                                                                        'blanket '
+                                                                        'industry '
+                                                                        'rule.'},
+                                                            { 'question': 'Is '
+                                                                          'BCA '
+                                                                          'eligible '
+                                                                          'for '
+                                                                          'SDE '
+                                                                          '1 '
+                                                                          'roles?',
+                                                              'answer': 'At '
+                                                                        'product '
+                                                                        'companies, '
+                                                                        'SDE '
+                                                                        'eligibility '
+                                                                        'is '
+                                                                        'typically '
+                                                                        'set '
+                                                                        'by '
+                                                                        'the '
+                                                                        'specific '
+                                                                        'job '
+                                                                        'requisition '
+                                                                        'rather '
+                                                                        'than '
+                                                                        'a '
+                                                                        'company-wide '
+                                                                        'degree '
+                                                                        'policy, '
+                                                                        'and '
+                                                                        'BCA '
+                                                                        'graduates '
+                                                                        'are '
+                                                                        'not '
+                                                                        'universally '
+                                                                        'excluded. '
+                                                                        'The '
+                                                                        'practical '
+                                                                        'filter '
+                                                                        'tends '
+                                                                        'to be '
+                                                                        'the '
+                                                                        'coding '
+                                                                        'assessment '
+                                                                        'and '
+                                                                        'project '
+                                                                        'experience '
+                                                                        'rather '
+                                                                        'than '
+                                                                        'the '
+                                                                        'degree '
+                                                                        'name '
+                                                                        'itself.'},
+                                                            { 'question': 'Which '
+                                                                          'companies '
+                                                                          'hire '
+                                                                          'BCA '
+                                                                          'graduates '
+                                                                          'as '
+                                                                          'developers?',
+                                                              'answer': 'Wipro '
+                                                                        'and '
+                                                                        'Cognizant '
+                                                                        'are '
+                                                                        'documented '
+                                                                        'as '
+                                                                        'accepting '
+                                                                        'BCA '
+                                                                        'for '
+                                                                        'entry-level '
+                                                                        'engineering '
+                                                                        'tracks. '
+                                                                        'Several '
+                                                                        'Work-Integrated '
+                                                                        'Learning '
+                                                                        'Programmes '
+                                                                        '(WILP-style '
+                                                                        'tracks) '
+                                                                        'are '
+                                                                        'specifically '
+                                                                        'built '
+                                                                        'for '
+                                                                        'BCA '
+                                                                        'and '
+                                                                        'B.Sc '
+                                                                        'graduates. '
+                                                                        'Check '
+                                                                        'each '
+                                                                        "employer's "
+                                                                        'specific '
+                                                                        'posting '
+                                                                        'rather '
+                                                                        'than '
+                                                                        'assuming '
+                                                                        'a '
+                                                                        'BCA-wide '
+                                                                        'exclusion '
+                                                                        'or '
+                                                                        'inclusion.'}],
+                                                  'cross_links': [ { 'label': 'Branch '
+                                                                              'eligibility '
+                                                                              'directory',
+                                                                     'url': '/blogs/tech-companies-all-branches-allowed-directory'},
+                                                                   { 'label': 'Browse '
+                                                                              'live '
+                                                                              'roles',
+                                                                     'url': '/feed'}],
+                                                  'data_sources': [ 'Wipro '
+                                                                    'WILP and '
+                                                                    'Junior '
+                                                                    'Associate '
+                                                                    'Software '
+                                                                    'Engineer '
+                                                                    'postings, '
+                                                                    'Cognizant '
+                                                                    'Analyst '
+                                                                    'Trainee '
+                                                                    'eligibility, '
+                                                                    'accessed '
+                                                                    '12 '
+                                                                    'October '
+                                                                    '2026',
+                                                                    'TCS NQT '
+                                                                    'eligibility '
+                                                                    'notifications, '
+                                                                    'accessed '
+                                                                    '12 '
+                                                                    'October '
+                                                                    '2026'],
+                                                  'toc': [ { 'id': '1-where-bca-is-explicitly-named',
+                                                             'text': '1. Where '
+                                                                     'BCA is '
+                                                                     'explicitly '
+                                                                     'named',
+                                                             'level': 2},
+                                                           { 'id': '2-why-this-varies-even-within-one-company',
+                                                             'text': '2. Why '
+                                                                     'this '
+                                                                     'varies '
+                                                                     'even '
+                                                                     'within '
+                                                                     'one '
+                                                                     'company',
+                                                             'level': 2},
+                                                           { 'id': '3-what-tends-to-matter-more-than-the-degree-name',
+                                                             'text': '3. What '
+                                                                     'tends to '
+                                                                     'matter '
+                                                                     'more '
+                                                                     'than the '
+                                                                     'degree '
+                                                                     'name',
+                                                             'level': 2},
+                                                           { 'id': '4-if-a-specific-posting-excludes-bca',
+                                                             'text': '4. If a '
+                                                                     'specific '
+                                                                     'posting '
+                                                                     'excludes '
+                                                                     'BCA',
+                                                             'level': 2},
+                                                           { 'id': 'sources-and-limitations',
+                                                             'text': 'Sources '
+                                                                     'and '
+                                                                     'limitations',
+                                                             'level': 2}],
+                                                  'html': '<p><strong>It '
+                                                          'depends on the '
+                                                          'specific programme, '
+                                                          'not a single '
+                                                          'industry '
+                                                          'answer.</strong> '
+                                                          'Wipro&#x27;s Junior '
+                                                          'Associate Software '
+                                                          'Engineer track and '
+                                                          'Cognizant&#x27;s '
+                                                          'Analyst Trainee '
+                                                          'programme are '
+                                                          'documented as '
+                                                          'explicitly '
+                                                          'accepting BCA '
+                                                          'alongside '
+                                                          'B.E./B.Tech '
+                                                          'degrees. Other '
+                                                          'tracks — TCS '
+                                                          'NQT&#x27;s standard '
+                                                          'eligibility list '
+                                                          'among them — are '
+                                                          'documented as '
+                                                          'naming B.E./B.Tech, '
+                                                          'M.Tech/M.E., MCA '
+                                                          'and M.Sc without '
+                                                          'listing BCA or B.Sc '
+                                                          'separately. Check '
+                                                          'the specific '
+                                                          'posting&#x27;s '
+                                                          'degree list before '
+                                                          'assuming either '
+                                                          'way.</p>\n'
+                                                          '<h2 '
+                                                          'id="1-where-bca-is-explicitly-named" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#1-where-bca-is-explicitly-named" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '1. Where BCA is '
+                                                          'explicitly '
+                                                          'named</h2>\n'
+                                                          '<div '
+                                                          'class="table-wrap"><table '
+                                                          'class="reftable"><thead><tr><th>Employer '
+                                                          '/ track</th><th>BCA '
+                                                          'named in '
+                                                          'eligibility?</th></tr></thead><tbody><tr><td>Wipro '
+                                                          '(Junior Associate '
+                                                          'Software '
+                                                          'Engineer)</td><td>Yes, '
+                                                          'documented '
+                                                          'alongside '
+                                                          'B.E./B.Tech/B.Sc/MCA</td></tr><tr><td>Wipro '
+                                                          'WILP '
+                                                          '(Work-Integrated '
+                                                          'Learning '
+                                                          'Programme)</td><td>Yes, '
+                                                          'specifically built '
+                                                          'for BCA/B.Sc '
+                                                          'graduates</td></tr><tr><td>Cognizant '
+                                                          '(Analyst '
+                                                          'Trainee)</td><td>Yes, '
+                                                          'documented as '
+                                                          'accepting BCA and '
+                                                          'B.Sc '
+                                                          'CS</td></tr><tr><td>TCS '
+                                                          'NQT (standard '
+                                                          'track)</td><td>Not '
+                                                          'listed in the '
+                                                          'standard '
+                                                          'B.E./B.Tech/M.Tech/MCA/M.Sc '
+                                                          'notification we '
+                                                          'reviewed</td></tr><tr><td>Product '
+                                                          'company SDE '
+                                                          'roles</td><td>Set '
+                                                          'per job '
+                                                          'requisition, not a '
+                                                          'company-wide '
+                                                          'rule</td></tr></tbody></table></div>\n'
+                                                          '<h2 '
+                                                          'id="2-why-this-varies-even-within-one-company" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#2-why-this-varies-even-within-one-company" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '2. Why this varies '
+                                                          'even within one '
+                                                          'company</h2>\n'
+                                                          '<p>A large employer '
+                                                          'often runs more '
+                                                          'than one '
+                                                          'entry-level track '
+                                                          'at once — a core '
+                                                          'engineering-degree '
+                                                          'programme and a '
+                                                          'separate, '
+                                                          'differently-branded '
+                                                          'track aimed at '
+                                                          'BCA/B.Sc candidates '
+                                                          '(Wipro&#x27;s WILP '
+                                                          'is the clearest '
+                                                          'documented '
+                                                          'example). If you '
+                                                          'only check the '
+                                                          'headline '
+                                                          '&quot;off-campus '
+                                                          'drive&quot; '
+                                                          'notification, you '
+                                                          'may miss a second, '
+                                                          'degree-specific '
+                                                          'track that&#x27;s '
+                                                          'actually the better '
+                                                          'fit. Search the '
+                                                          'employer&#x27;s '
+                                                          'careers page for '
+                                                          'programme names '
+                                                          'beyond the main one '
+                                                          'before concluding '
+                                                          'you&#x27;re not '
+                                                          'eligible anywhere '
+                                                          'at that '
+                                                          'company.</p>\n'
+                                                          '<h2 '
+                                                          'id="3-what-tends-to-matter-more-than-the-degree-name" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#3-what-tends-to-matter-more-than-the-degree-name" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '3. What tends to '
+                                                          'matter more than '
+                                                          'the degree '
+                                                          'name</h2>\n'
+                                                          '<ol><li><strong>The '
+                                                          'specific job '
+                                                          'requisition&#x27;s '
+                                                          'stated degree '
+                                                          'list</strong> — not '
+                                                          'a general company '
+                                                          'reputation. '
+                                                          '&quot;TCS hires '
+                                                          'BCA&quot; or '
+                                                          '&quot;TCS '
+                                                          'doesn&#x27;t hire '
+                                                          'BCA&quot; are both '
+                                                          'oversimplifications '
+                                                          'of a policy '
+                                                          'that&#x27;s set per '
+                                                          'track.</li><li><strong>A '
+                                                          'coding assessment '
+                                                          'or project '
+                                                          'portfolio</strong>, '
+                                                          'especially at '
+                                                          'product companies '
+                                                          'where SDE '
+                                                          'eligibility is '
+                                                          'rarely gated by '
+                                                          'degree type '
+                                                          'alone.</li><li><strong>MCA '
+                                                          'as a '
+                                                          'stronger-positioned '
+                                                          'alternative</strong> '
+                                                          'if you&#x27;re a '
+                                                          'BCA graduate '
+                                                          'considering further '
+                                                          'study — MCA is more '
+                                                          'consistently named '
+                                                          'alongside '
+                                                          'B.Tech/M.Tech '
+                                                          'across the drives '
+                                                          'we reviewed than '
+                                                          'BCA is.</li></ol>\n'
+                                                          '<h2 '
+                                                          'id="4-if-a-specific-posting-excludes-bca" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#4-if-a-specific-posting-excludes-bca" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          '4. If a specific '
+                                                          'posting excludes '
+                                                          'BCA</h2>\n'
+                                                          '<p>Some postings do '
+                                                          'restrict explicitly '
+                                                          'to B.E./B.Tech. '
+                                                          'Where that&#x27;s '
+                                                          'stated, it&#x27;s a '
+                                                          'hard filter for '
+                                                          'that specific '
+                                                          'requisition — the '
+                                                          'workaround is '
+                                                          'finding a different '
+                                                          'track or employer '
+                                                          'that explicitly '
+                                                          'includes your '
+                                                          'degree, not '
+                                                          'disputing the '
+                                                          'listed one.</p>\n'
+                                                          '<h2 '
+                                                          'id="sources-and-limitations" '
+                                                          'class="blog-heading"><a '
+                                                          'href="#sources-and-limitations" '
+                                                          'class="heading-anchor" '
+                                                          'aria-hidden="true">#</a> '
+                                                          'Sources and '
+                                                          'limitations</h2>\n'
+                                                          '<p>This reflects '
+                                                          'specific programme '
+                                                          'eligibility '
+                                                          'notifications as of '
+                                                          '12 October 2026, '
+                                                          'not a single '
+                                                          'industry-wide BCA '
+                                                          'policy — because '
+                                                          'none exists. '
+                                                          'Degree-eligibility '
+                                                          'lists are set per '
+                                                          'track and per '
+                                                          'employer, and the '
+                                                          'safest approach is '
+                                                          'checking the exact '
+                                                          'degree list on your '
+                                                          'target posting '
+                                                          'rather than '
+                                                          'generalising from '
+                                                          'one company&#x27;s '
+                                                          'policy to '
+                                                          'another&#x27;s.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ '10th-12th-percentage-criteria-it-companies-india',
+BLOG_TAGS = { 'freshers': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
+                '10th-12th-percentage-criteria-it-companies-india',
                 'education-gap-rules-indian-it-companies',
                 'reapplication-cooldown-period-indian-it-companies',
                 'batch-year-eligibility-cutoffs-indian-tech-hiring',
@@ -6772,7 +7290,8 @@ BLOG_TAGS = { 'freshers': [ '10th-12th-percentage-criteria-it-companies-india',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ '10th-12th-percentage-criteria-it-companies-india',
+  'eligibility': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
+                   '10th-12th-percentage-criteria-it-companies-india',
                    'education-gap-rules-indian-it-companies',
                    'reapplication-cooldown-period-indian-it-companies',
                    'batch-year-eligibility-cutoffs-indian-tech-hiring',
@@ -6780,6 +7299,8 @@ BLOG_TAGS = { 'freshers': [ '10th-12th-percentage-criteria-it-companies-india',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
+  'bca': ['bca-bsc-cs-graduates-sde-eligibility-india'],
+  'degree-equivalency': ['bca-bsc-cs-graduates-sde-eligibility-india'],
   'percentage-criteria': ['10th-12th-percentage-criteria-it-companies-india'],
   'off-campus': [ '10th-12th-percentage-criteria-it-companies-india',
                   'education-gap-rules-indian-it-companies',
@@ -6812,7 +7333,8 @@ BLOG_TAGS = { 'freshers': [ '10th-12th-percentage-criteria-it-companies-india',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ '10th-12th-percentage-criteria-it-companies-india',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
+                       '10th-12th-percentage-criteria-it-companies-india',
                        'education-gap-rules-indian-it-companies',
                        'reapplication-cooldown-period-indian-it-companies',
                        'batch-year-eligibility-cutoffs-indian-tech-hiring',
@@ -10175,13 +10697,278 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        'cluster; confirm '
                                                        'against your specific '
                                                        'case before relying on '
-                                                       'them.\n'}
+                                                       'them.\n',
+  'bca-bsc-cs-graduates-sde-eligibility-india': '---\n'
+                                                'title: "Can BCA and B.Sc CS '
+                                                'Graduates Apply for B.Tech '
+                                                'SDE Roles in India?"\n'
+                                                'slug: '
+                                                '"bca-bsc-cs-graduates-sde-eligibility-india"\n'
+                                                'description: "Often yes — but '
+                                                'not universally, and not '
+                                                "through every route. Here's "
+                                                'where BCA and B.Sc CS '
+                                                'graduates are explicitly '
+                                                'eligible, and where a posting '
+                                                'restricts to B.Tech/B.E. '
+                                                'specifically."\n'
+                                                'seo_title: "Can BCA and B.Sc '
+                                                'CS Graduates Apply for SDE '
+                                                'Roles?"\n'
+                                                'seo_description: "Often yes, '
+                                                'but not everywhere. Where BCA '
+                                                'and B.Sc CS graduates are '
+                                                'explicitly eligible for SDE '
+                                                'roles, and where postings ask '
+                                                'for a B.Tech or B.E."\n'
+                                                'published_at: '
+                                                '"2026-10-15T03:30:00Z"\n'
+                                                'updated_at: '
+                                                '"2026-10-15T03:30:00Z"\n'
+                                                'author:\n'
+                                                '  name: "Guaq AI Research '
+                                                'Team"\n'
+                                                '  role: "Career and Hiring '
+                                                'Research"\n'
+                                                '  url: '
+                                                '"https://jobs.guaqai.me"\n'
+                                                '  avatar_url: '
+                                                '"/assets/brand/wordmark-light.png"\n'
+                                                'category: "Career & Hiring"\n'
+                                                'tags:\n'
+                                                '  - "freshers"\n'
+                                                '  - "eligibility"\n'
+                                                '  - "bca"\n'
+                                                '  - "degree-equivalency"\n'
+                                                'reading_time_minutes: 5\n'
+                                                'featured: false\n'
+                                                'og_image: '
+                                                '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                'faqs:\n'
+                                                '  - question: "Can a BCA '
+                                                'student apply for B.Tech '
+                                                'software engineer jobs?"\n'
+                                                '    answer: "At several large '
+                                                "employers, yes — Wipro's "
+                                                'Junior Associate Software '
+                                                "Engineer role and Cognizant's "
+                                                'Analyst Trainee programme are '
+                                                'documented as accepting BCA '
+                                                'alongside B.E./B.Tech. Some '
+                                                "specific tracks (TCS NQT's "
+                                                'standard eligibility list, '
+                                                'for instance) are documented '
+                                                'as listing '
+                                                'B.E./B.Tech/M.Tech/MCA/M.Sc '
+                                                'without BCA — so the answer '
+                                                'depends on the specific '
+                                                'programme, not a blanket '
+                                                'industry rule."\n'
+                                                '  - question: "Is BCA '
+                                                'eligible for SDE 1 roles?"\n'
+                                                '    answer: "At product '
+                                                'companies, SDE eligibility is '
+                                                'typically set by the specific '
+                                                'job requisition rather than a '
+                                                'company-wide degree policy, '
+                                                'and BCA graduates are not '
+                                                'universally excluded. The '
+                                                'practical filter tends to be '
+                                                'the coding assessment and '
+                                                'project experience rather '
+                                                'than the degree name '
+                                                'itself."\n'
+                                                '  - question: "Which '
+                                                'companies hire BCA graduates '
+                                                'as developers?"\n'
+                                                '    answer: "Wipro and '
+                                                'Cognizant are documented as '
+                                                'accepting BCA for entry-level '
+                                                'engineering tracks. Several '
+                                                'Work-Integrated Learning '
+                                                'Programmes (WILP-style '
+                                                'tracks) are specifically '
+                                                'built for BCA and B.Sc '
+                                                'graduates. Check each '
+                                                "employer's specific posting "
+                                                'rather than assuming a '
+                                                'BCA-wide exclusion or '
+                                                'inclusion."\n'
+                                                'cross_links:\n'
+                                                '  - label: "Branch '
+                                                'eligibility directory"\n'
+                                                '    url: '
+                                                '"/blogs/tech-companies-all-branches-allowed-directory"\n'
+                                                '  - label: "Browse live '
+                                                'roles"\n'
+                                                '    url: "/feed"\n'
+                                                'data_sources:\n'
+                                                '  - "Wipro WILP and Junior '
+                                                'Associate Software Engineer '
+                                                'postings, Cognizant Analyst '
+                                                'Trainee eligibility, accessed '
+                                                '12 October 2026"\n'
+                                                '  - "TCS NQT eligibility '
+                                                'notifications, accessed 12 '
+                                                'October 2026"\n'
+                                                '---\n'
+                                                '\n'
+                                                '**It depends on the specific '
+                                                'programme, not a single '
+                                                "industry answer.** Wipro's "
+                                                'Junior Associate Software '
+                                                'Engineer track and '
+                                                "Cognizant's Analyst Trainee "
+                                                'programme are documented as '
+                                                'explicitly accepting BCA '
+                                                'alongside B.E./B.Tech '
+                                                'degrees. Other tracks — TCS '
+                                                "NQT's standard eligibility "
+                                                'list among them — are '
+                                                'documented as naming '
+                                                'B.E./B.Tech, M.Tech/M.E., MCA '
+                                                'and M.Sc without listing BCA '
+                                                'or B.Sc separately. Check the '
+                                                "specific posting's degree "
+                                                'list before assuming either '
+                                                'way.\n'
+                                                '\n'
+                                                '## 1. Where BCA is explicitly '
+                                                'named\n'
+                                                '\n'
+                                                '| Employer / track | BCA '
+                                                'named in eligibility? |\n'
+                                                '| :--- | :--- |\n'
+                                                '| Wipro (Junior Associate '
+                                                'Software Engineer) | Yes, '
+                                                'documented alongside '
+                                                'B.E./B.Tech/B.Sc/MCA |\n'
+                                                '| Wipro WILP (Work-Integrated '
+                                                'Learning Programme) | Yes, '
+                                                'specifically built for '
+                                                'BCA/B.Sc graduates |\n'
+                                                '| Cognizant (Analyst Trainee) '
+                                                '| Yes, documented as '
+                                                'accepting BCA and B.Sc CS |\n'
+                                                '| TCS NQT (standard track) | '
+                                                'Not listed in the standard '
+                                                'B.E./B.Tech/M.Tech/MCA/M.Sc '
+                                                'notification we reviewed |\n'
+                                                '| Product company SDE roles | '
+                                                'Set per job requisition, not '
+                                                'a company-wide rule |\n'
+                                                '\n'
+                                                '## 2. Why this varies even '
+                                                'within one company\n'
+                                                '\n'
+                                                'A large employer often runs '
+                                                'more than one entry-level '
+                                                'track at once — a core '
+                                                'engineering-degree programme '
+                                                'and a separate, '
+                                                'differently-branded track '
+                                                'aimed at BCA/B.Sc candidates '
+                                                "(Wipro's WILP is the clearest "
+                                                'documented example). If you '
+                                                'only check the headline '
+                                                '"off-campus drive" '
+                                                'notification, you may miss a '
+                                                'second, degree-specific track '
+                                                "that's actually the better "
+                                                "fit. Search the employer's "
+                                                'careers page for programme '
+                                                'names beyond the main one '
+                                                "before concluding you're not "
+                                                'eligible anywhere at that '
+                                                'company.\n'
+                                                '\n'
+                                                '## 3. What tends to matter '
+                                                'more than the degree name\n'
+                                                '\n'
+                                                '1. **The specific job '
+                                                "requisition's stated degree "
+                                                'list** — not a general '
+                                                'company reputation. "TCS '
+                                                'hires BCA" or "TCS doesn\'t '
+                                                'hire BCA" are both '
+                                                'oversimplifications of a '
+                                                "policy that's set per track.\n"
+                                                '2. **A coding assessment or '
+                                                'project portfolio**, '
+                                                'especially at product '
+                                                'companies where SDE '
+                                                'eligibility is rarely gated '
+                                                'by degree type alone.\n'
+                                                '3. **MCA as a '
+                                                'stronger-positioned '
+                                                "alternative** if you're a BCA "
+                                                'graduate considering further '
+                                                'study — MCA is more '
+                                                'consistently named alongside '
+                                                'B.Tech/M.Tech across the '
+                                                'drives we reviewed than BCA '
+                                                'is.\n'
+                                                '\n'
+                                                '## 4. If a specific posting '
+                                                'excludes BCA\n'
+                                                '\n'
+                                                'Some postings do restrict '
+                                                'explicitly to B.E./B.Tech. '
+                                                "Where that's stated, it's a "
+                                                'hard filter for that specific '
+                                                'requisition — the workaround '
+                                                'is finding a different track '
+                                                'or employer that explicitly '
+                                                'includes your degree, not '
+                                                'disputing the listed one.\n'
+                                                '\n'
+                                                '## Sources and limitations\n'
+                                                '\n'
+                                                'This reflects specific '
+                                                'programme eligibility '
+                                                'notifications as of 12 '
+                                                'October 2026, not a single '
+                                                'industry-wide BCA policy — '
+                                                'because none exists. '
+                                                'Degree-eligibility lists are '
+                                                'set per track and per '
+                                                'employer, and the safest '
+                                                'approach is checking the '
+                                                'exact degree list on your '
+                                                'target posting rather than '
+                                                'generalising from one '
+                                                "company's policy to "
+                                                "another's.\n"}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 11,
-  "generated_at": "2026-10-14T15:30:00Z",
+  "total_posts": 12,
+  "generated_at": "2026-10-15T03:30:00Z",
   "posts": [
+    {
+      "slug": "bca-bsc-cs-graduates-sde-eligibility-india",
+      "title": "Can BCA and B.Sc CS Graduates Apply for B.Tech SDE Roles in India?",
+      "description": "Often yes \u2014 but not universally, and not through every route. Here's where BCA and B.Sc CS graduates are explicitly eligible, and where a posting restricts to B.Tech/B.E. specifically.",
+      "published_at": "2026-10-15T03:30:00Z",
+      "updated_at": "2026-10-15T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/bca-bsc-cs-graduates-sde-eligibility-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/bca-bsc-cs-graduates-sde-eligibility-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "bca",
+        "degree-equivalency"
+      ],
+      "word_count": 426,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "10th-12th-percentage-criteria-it-companies-india",
       "title": "Do 10th and 12th Percentage Still Matter for IT Jobs in India?",
@@ -10460,8 +11247,27 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 14 Oct 2026 15:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 15 Oct 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Can BCA and B.Sc CS Graduates Apply for B.Tech SDE Roles in India?</title>
+      <link>https://jobs.guaqai.me/blogs/bca-bsc-cs-graduates-sde-eligibility-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/bca-bsc-cs-graduates-sde-eligibility-india</guid>
+      <pubDate>Thu, 15 Oct 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Often yes — but not universally, and not through every route. Here&#x27;s where BCA and B.Sc CS graduates are explicitly eligible, and where a posting restricts to B.Tech/B.E. specifically.</description>
+      <content:encoded><![CDATA[<p><strong>It depends on the specific programme, not a single industry answer.</strong> Wipro&#x27;s Junior Associate Software Engineer track and Cognizant&#x27;s Analyst Trainee programme are documented as explicitly accepting BCA alongside B.E./B.Tech degrees. Other tracks — TCS NQT&#x27;s standard eligibility list among them — are documented as naming B.E./B.Tech, M.Tech/M.E., MCA and M.Sc without listing BCA or B.Sc separately. Check the specific posting&#x27;s degree list before assuming either way.</p>
+<h2 id="1-where-bca-is-explicitly-named" class="blog-heading"><a href="#1-where-bca-is-explicitly-named" class="heading-anchor" aria-hidden="true">#</a> 1. Where BCA is explicitly named</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer / track</th><th>BCA named in eligibility?</th></tr></thead><tbody><tr><td>Wipro (Junior Associate Software Engineer)</td><td>Yes, documented alongside B.E./B.Tech/B.Sc/MCA</td></tr><tr><td>Wipro WILP (Work-Integrated Learning Programme)</td><td>Yes, specifically built for BCA/B.Sc graduates</td></tr><tr><td>Cognizant (Analyst Trainee)</td><td>Yes, documented as accepting BCA and B.Sc CS</td></tr><tr><td>TCS NQT (standard track)</td><td>Not listed in the standard B.E./B.Tech/M.Tech/MCA/M.Sc notification we reviewed</td></tr><tr><td>Product company SDE roles</td><td>Set per job requisition, not a company-wide rule</td></tr></tbody></table></div>
+<h2 id="2-why-this-varies-even-within-one-company" class="blog-heading"><a href="#2-why-this-varies-even-within-one-company" class="heading-anchor" aria-hidden="true">#</a> 2. Why this varies even within one company</h2>
+<p>A large employer often runs more than one entry-level track at once — a core engineering-degree programme and a separate, differently-branded track aimed at BCA/B.Sc candidates (Wipro&#x27;s WILP is the clearest documented example). If you only check the headline &quot;off-campus drive&quot; notification, you may miss a second, degree-specific track that&#x27;s actually the better fit. Search the employer&#x27;s careers page for programme names beyond the main one before concluding you&#x27;re not eligible anywhere at that company.</p>
+<h2 id="3-what-tends-to-matter-more-than-the-degree-name" class="blog-heading"><a href="#3-what-tends-to-matter-more-than-the-degree-name" class="heading-anchor" aria-hidden="true">#</a> 3. What tends to matter more than the degree name</h2>
+<ol><li><strong>The specific job requisition&#x27;s stated degree list</strong> — not a general company reputation. &quot;TCS hires BCA&quot; or &quot;TCS doesn&#x27;t hire BCA&quot; are both oversimplifications of a policy that&#x27;s set per track.</li><li><strong>A coding assessment or project portfolio</strong>, especially at product companies where SDE eligibility is rarely gated by degree type alone.</li><li><strong>MCA as a stronger-positioned alternative</strong> if you&#x27;re a BCA graduate considering further study — MCA is more consistently named alongside B.Tech/M.Tech across the drives we reviewed than BCA is.</li></ol>
+<h2 id="4-if-a-specific-posting-excludes-bca" class="blog-heading"><a href="#4-if-a-specific-posting-excludes-bca" class="heading-anchor" aria-hidden="true">#</a> 4. If a specific posting excludes BCA</h2>
+<p>Some postings do restrict explicitly to B.E./B.Tech. Where that&#x27;s stated, it&#x27;s a hard filter for that specific requisition — the workaround is finding a different track or employer that explicitly includes your degree, not disputing the listed one.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>This reflects specific programme eligibility notifications as of 12 October 2026, not a single industry-wide BCA policy — because none exists. Degree-eligibility lists are set per track and per employer, and the safest approach is checking the exact degree list on your target posting rather than generalising from one company&#x27;s policy to another&#x27;s.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Do 10th and 12th Percentage Still Matter for IT Jobs in India?</title>
       <link>https://jobs.guaqai.me/blogs/10th-12th-percentage-criteria-it-companies-india</link>
