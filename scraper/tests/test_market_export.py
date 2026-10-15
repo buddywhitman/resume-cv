@@ -192,5 +192,25 @@ class TestForwardSpread(unittest.TestCase):
         self.assertEqual(M.forward_spread(sig, closes, min_names=20)["dates"], 0)
 
 
+class TestCleanCloses(unittest.TestCase):
+    def test_weekend_carry_and_spikes_are_dropped(self):
+        d = [dt.date(2026, 10, 1) + dt.timedelta(days=i) for i in range(8)]
+        raw = {d[0]: (100.0, 10), d[1]: (101.0, 11), d[2]: (101.0, 11),  # carried
+               d[3]: (102.0, 12), d[4]: (219.0, 5),                       # spike
+               d[5]: (103.0, 13), d[6]: (104.0, 14), d[7]: (105.0, 15)}
+        out, why = M.clean_closes(raw)
+        self.assertEqual(why, {"carry": 1, "spike": 1})
+        self.assertNotIn(d[2], out)
+        self.assertNotIn(d[4], out)
+        self.assertEqual(out[d[3]], 102.0)
+
+    def test_clean_series_is_untouched(self):
+        d = [dt.date(2026, 10, 1) + dt.timedelta(days=i) for i in range(6)]
+        raw = {x: (100.0 + i, 10 + i) for i, x in enumerate(d)}
+        out, why = M.clean_closes(raw)
+        self.assertEqual(len(out), 6)
+        self.assertEqual(why, {"carry": 0, "spike": 0})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -208,6 +208,36 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
 # Backtest: does the signal rank forward returns? (pure; the runner supplies the data)
 # --------------------------------------------------------------------------------------
 
+def clean_closes(raw: dict) -> tuple[dict, dict]:
+    """{date: (close, volume)} -> ({date: close}, {"carry": n, "spike": n}).
+
+    The market-os price store writes a row every calendar day, so weekends and holidays
+    repeat the last session's bar (same close and volume), and some rows are plainly another
+    instrument or a partial bar. Neither is a trading day: carried bars are dropped, and a
+    close more than 30% off the median of its four nearest neighbours is dropped as a spike.
+    Reported, never written back: the price store is not ours.
+    """
+    import statistics
+    days = sorted(raw)
+    kept, carry = [], 0
+    for d in days:
+        c, v = raw[d]
+        if c is None or c <= 0:
+            continue
+        if kept and raw[kept[-1]] == (c, v):
+            carry += 1
+            continue
+        kept.append(d)
+    out, spikes = {}, 0
+    for i, d in enumerate(kept):
+        nb = [raw[kept[j]][0] for j in range(max(0, i - 2), min(len(kept), i + 3)) if j != i]
+        if len(nb) >= 2 and abs(raw[d][0] / statistics.median(nb) - 1) > 0.30:
+            spikes += 1
+            continue
+        out[d] = raw[d][0]
+    return out, {"carry": carry, "spike": spikes}
+
+
 def forward_spread(signal: dict, closes: dict, horizon: int = 5, min_names: int = 6) -> dict:
     """Top-third minus bottom-third mean forward return, by signal, per date, then averaged.
 
