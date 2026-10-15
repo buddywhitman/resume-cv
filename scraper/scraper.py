@@ -308,6 +308,18 @@ DEGRADED_HOST_DRIFT_MIN_JOBS = 10
 DEGRADED_COUNT_MIN_HISTORY = 10
 
 
+_SECOND_LEVEL = {"co", "com", "org", "net", "gov", "ac", "edu"}
+
+
+def _registrable(host: str) -> str:
+    """eTLD+1 by a deliberately small rule (no public-suffix list): the last two labels,
+    or three under a two-letter country code with a generic second level (acme.co.uk)."""
+    parts = [p for p in (host or "").lower().split(".") if p]
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in _SECOND_LEVEL:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
 def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
                            jobs_found_max: int, apply_host: str, prev_apply_host: str
                            ) -> tuple[str, str]:
@@ -327,7 +339,7 @@ def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
         return target_status, ""
 
     if (jobs_found_max >= DEGRADED_HOST_DRIFT_MIN_JOBS and apply_host and prev_apply_host
-            and apply_host != prev_apply_host):
+            and _registrable(apply_host) != _registrable(prev_apply_host)):
         return "degraded", f"apply host changed from {prev_apply_host} to {apply_host}"
 
     if (jobs_found_max >= DEGRADED_COUNT_MIN_HISTORY
@@ -722,6 +734,11 @@ classified_role_type_ctx = contextvars.ContextVar("classified_role_type", defaul
 # ContextVar because asyncio.wait_for runs the scrape in a child task with a *copy* of the
 # context: the child can append to the list the parent created, it cannot rebind the var.
 read_incomplete_ctx = contextvars.ContextVar("read_incomplete", default=None)
+
+
+# Set by a scraper whose empty answer is definitive, so scrape_target does not paper over it
+# with a generic page read.
+no_fallback_ctx: contextvars.ContextVar = contextvars.ContextVar("no_fallback", default=False)
 
 
 def mark_read_incomplete(reason: str) -> None:
@@ -2500,7 +2517,7 @@ class WorkdayScraper:
 
         limit = 20
 
-        async def fetch_page(offset: int, _retried: bool = False):
+        async def fetch_page(offset: int, _retried: bool = False, _net_tries: int = 0):
             payload = {"searchText": query_text, "limit": limit,
                        "offset": offset, "appliedFacets": {}}
             try:
@@ -2532,6 +2549,12 @@ class WorkdayScraper:
                 r.raise_for_status()
                 return r.json()
             except Exception as e:
+                # "Server disconnected without response" under load dropped whole pages of
+                # 1,000+ role boards (northrop, micron, genpact, ...): retry the transport
+                # failure itself twice before calling the read incomplete.
+                if isinstance(e, httpx.TransportError) and _net_tries < 2:
+                    await asyncio.sleep(1.5 * (_net_tries + 1))
+                    return await fetch_page(offset, _retried, _net_tries + 1)
                 log.warning(f"[workday:{target['id']}] fetch error at offset {offset}: {e}")
                 # The rows on this page are still on the board; we just didn't read them.
                 # Keep what the other pages returned, but the read is not the whole board.
@@ -4666,6 +4689,11 @@ class JazzHRScraper:
         if self._INACTIVE_RE.search(html):
             log.warning(f"[jazzhr:{target['id']}] board is an inactive career page - "
                         f"the tenant exists but no longer publishes roles")
+            # The warning is deliberate (recorded as `error`, not a healthy empty board),
+            # but this answer is definitive: the generic Playwright fallback it would
+            # otherwise trigger returned one navigation row for each of 121 lapsed tenants
+            # and filed them all as degraded.
+            no_fallback_ctx.set(True)
             return []
 
         company = self._org_name(html) or target.get("name") or target["id"]
@@ -7866,6 +7894,7 @@ async def scrape_target(
     # 404 for a while and the target just produced nothing, every run, in silence.
     # Treat "no rows *and* a warning was logged" as a failure too; that covers every
     # scraper regardless of which convention it follows.
+    no_fallback_ctx.set(False)
     with ScrapeWarningCapture(log) as api_warnings:
         try:
             res = await scraper.scrape(target)
@@ -7883,7 +7912,8 @@ async def scrape_target(
         api_failed = True
 
     # Fallback to Playwright if API failed and we have a careers_url
-    if api_failed and method != "playwright_html" and (target.get("careers_url") or target.get("scrape_url")):
+    if (api_failed and not no_fallback_ctx.get() and method != "playwright_html"
+            and (target.get("careers_url") or target.get("scrape_url"))):
         log.info(f"  -> Falling back to Playwright for {name} on {target.get('careers_url') or target.get('scrape_url')}")
         # Whatever the fallback returns is a generic page read, not this target's board -
         # never a basis for retiring the rows the board itself produced.

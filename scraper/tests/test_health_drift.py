@@ -35,6 +35,39 @@ class TestSmallBoardNoise(unittest.TestCase):
         self.assertNotIn("max(prev_max, jobs_found)", src)
 
 
+class TestHostDriftIsAboutTheSite(unittest.TestCase):
+    def test_country_subdomain_is_not_a_migration(self):
+        """linkedin-early-gurugram/mumbai read degraded on linkedin.com -> in.linkedin.com."""
+        status, _ = classify_health_status("ok", 300, 300, 330, "in.linkedin.com", "linkedin.com")
+        self.assertEqual(status, "ok")
+
+    def test_a_different_site_is_still_drift(self):
+        status, reason = classify_health_status("ok", 300, 300, 330, "ats.rippling.com", "thoughtspot.com")
+        self.assertEqual(status, "degraded")
+        self.assertIn("apply host changed", reason)
+
+    def test_two_level_country_domains(self):
+        from scraper import _registrable
+        self.assertEqual(_registrable("careers.acme.co.uk"), "acme.co.uk")
+        self.assertEqual(_registrable("jobs.in.linkedin.com"), "linkedin.com")
+
+
+class TestWorkdayTransportRetry(unittest.TestCase):
+    def test_transport_errors_are_retried_before_a_page_is_dropped(self):
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "scraper.py"), encoding="utf-8").read()
+        self.assertIn("isinstance(e, httpx.TransportError) and _net_tries < 2", src)
+
+
+class TestInactiveJazzhrBoard(unittest.TestCase):
+    def test_lapsed_tenant_warns_but_does_not_fall_back_to_a_page_read(self):
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "scraper.py"), encoding="utf-8").read()
+        i = src.index("board is an inactive career page")
+        self.assertIn("no_fallback_ctx.set(True)", src[i:i + 900])
+        self.assertIn("not no_fallback_ctx.get()", src)
+
+
 class FakeJob:
     def __init__(self, url):
         self.url = url
