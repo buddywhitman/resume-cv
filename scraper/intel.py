@@ -365,6 +365,26 @@ def _total_mentions(conn, companies: Optional[list], days: int) -> dict:
         return {r[0].isoformat(): int(r[1]) for r in cur.fetchall()}
 
 
+REGIME_JUMP = 0.20      # day-over-day change in mentions per role that marks a tagging regime
+
+
+def tagging_breaks(mentions: dict, roles: dict) -> list[str]:
+    """Days on which skill mentions per open role moved by more than REGIME_JUMP in one day.
+
+    Mention density only moves like that when the tagger changed (full descriptions read,
+    a vocabulary change), not when employers hire. Momentum is measured from the last such
+    day, because shares before and after a break are not comparable.
+    """
+    days = sorted(d for d in mentions if roles.get(d))
+    out, prev = [], None
+    for d in days:
+        dens = mentions[d] / roles[d]
+        if prev and abs(dens / prev - 1) > REGIME_JUMP:
+            out.append(d)
+        prev = dens
+    return out
+
+
 def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, days: int = 60) -> dict:
     """Share-of-wallet and same-store momentum for up to MAX_ENTITIES skills or vendors.
 
@@ -382,6 +402,8 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
     tot_series = series(conn, companies, days)["series"]
     total = {r["d"]: r["level"] for r in tot_series}
     tot_idx = {r["d"]: r["index"] for r in tot_series}
+    breaks = tagging_breaks(mentions, total)
+    valid_from = breaks[-1] if breaks else None
     out, missing = [], []
     for k in skills:
         pts = []
@@ -402,7 +424,8 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             continue
         shares = [p["share_pct"] for p in pts if p["share_pct"] is not None]
         events = sum(1 for p in pts if p["coverage_steps"] or p["new_boards"])
-        ms = [p["mention_share_pct"] for p in pts if p["mention_share_pct"]]
+        ms = [p["mention_share_pct"] for p in pts
+              if p["mention_share_pct"] and (valid_from is None or p["d"] >= valid_from)]
         share_index = (round(100.0 * ms[-1] / ms[0], 2) if len(ms) > 1 else None)
         out.append({"skill": k, "series": pts, "index_now": pts[-1]["index"],
                     "relative_index_now": pts[-1]["relative_index"],
@@ -413,11 +436,14 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
                     "share_change_pts": (round(shares[-1] - shares[0], 2) if len(shares) > 1 else None)})
     out.sort(key=lambda r: -(r["share_index_now"] or r["relative_index_now"] or r["index_now"] or 0))
     return {"days": _days(days), "skills": out, "missing": missing,
+            "tagging_breaks": breaks, "momentum_valid_from": valid_from or (tot_series[0]["d"] if tot_series else None),
             "method": ("index: chained same-store index of postings mentioning the skill. "
                        "share_pct: mentions over all open roles on the same observed set. "
                        "mention_share_pct / share_index: the skill's mentions over ALL skill mentions "
                        "(first day = 100): a description re-read that raises tagging density "
-                       "everywhere cancels out, so this is the momentum reading. "
+                       "everywhere cancels out, so this is the momentum reading. It is measured "
+                       "from momentum_valid_from, the last day mention density per role jumped "
+                       "(tagging_breaks): shares either side of a break are not comparable. "
                        "relative_index: the skill's index over the all-roles index, so a move "
                        "that the whole market shares cancels out. A skill index that jumps while "
                        "the all-roles index is flat can be a tagging change (a re-tag adds "
