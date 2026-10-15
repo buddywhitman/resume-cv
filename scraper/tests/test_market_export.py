@@ -223,5 +223,40 @@ class TestBroadcast(unittest.TestCase):
         self.assertIsNone(M.broadcast_features({"all": []}))
 
 
+class TestStaleScope(unittest.TestCase):
+    def test_slice_keys_are_the_panels_lowercase_vocabulary(self):
+        keys = {k for _n, _d, k in M.BROADCAST_SLICES}
+        self.assertTrue({"us", "india", "engineering"} <= keys)
+        self.assertFalse({"US", "IN"} & keys)
+
+    def test_only_the_newest_day_is_pruned(self):
+        import intel
+        calls = []
+
+        class Src:
+            pass
+        orig = (intel.tickers, intel.resolve_entity, intel.series, intel.mix)
+        days = {"AAA": ["2026-10-13", "2026-10-14"], "BBB": ["2026-10-12", "2026-10-13"]}
+        cur = {}
+
+        intel.tickers = lambda c, n: {"tickers": [{"ticker": t, "companies": 1} for t in days]}
+        intel.resolve_entity = lambda c, k: (cur.__setitem__("t", k[2:]) or {"companies": [k]})
+        intel.mix = lambda c, cos: {"open_roles": 100, "function": {}}
+
+        def series(c, cos, n, d=None, k=""):
+            t = cos[0][2:] if cos and cos[0].startswith("T:") else "AAA"
+            return {"series": [{**r, "d": day} for day in days.get(t, days["AAA"])
+                               for r in _series(n=1, level=100)]}
+        intel.series = series
+        try:
+            dst = FakeConn()
+            M.export_all(Src(), dst, dry_run=False)
+        finally:
+            intel.tickers, intel.resolve_entity, intel.series, intel.mix = orig
+        deletes = [p for sql, p in dst.log if sql.startswith("DELETE")]
+        self.assertEqual(len(deletes), 1)                      # one day pruned, not two
+        self.assertEqual(deletes[0][1].date().isoformat(), "2026-10-14")
+
+
 if __name__ == "__main__":
     unittest.main()

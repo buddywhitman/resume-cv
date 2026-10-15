@@ -162,7 +162,8 @@ def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
 
 
 BROADCAST_SYMBOL = "_employed"
-BROADCAST_SLICES = (("all", None, ""), ("us", "country", "US"), ("in", "country", "IN"),
+# Keys are the panel's own lowercase vocabulary (company_daily.by_country / by_function).
+BROADCAST_SLICES = (("all", None, ""), ("us", "country", "us"), ("in", "country", "india"),
                     ("eng", "function", "engineering"))
 
 
@@ -230,9 +231,13 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
     written = removed = 0
     if not dry_run:
         written = write_features(dst_conn, out)
-        for asof_ts in ([] if history else {r["asof_ts"] for r in out}):
-            removed += delete_stale(dst_conn, asof_ts,
-                                    [r["symbol"] for r in out if r["asof_ts"] == asof_ts])
+        # Only the NEWEST exported day can be stale: a straggler whose last observation was
+        # earlier writes that earlier day, and pruning there would delete other tickers'
+        # (backfilled) history for that day.
+        if out and not history:
+            newest = max(r["asof_ts"] for r in out)
+            removed = delete_stale(dst_conn, newest,
+                                   [r["symbol"] for r in out if r["asof_ts"] == newest])
     return {"rows": len(out), "written": written, "removed_stale": removed, "skipped_symbols": len(skipped),
             "dry_run": dry_run}
 
