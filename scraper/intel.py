@@ -212,6 +212,20 @@ def _value_sql(col: Optional[str]) -> str:
     return "c.open_roles" if not col else f"COALESCE((c.{col} ->> %(key)s)::int, 0)"
 
 
+def _chain_step(idx: float, before, after) -> float:
+    """One day's link in the chained index.
+
+    A ratio is only taken when the same-store set had roles on BOTH days. When the other
+    companies were excluded as coverage steps and the few that remain fall to zero (NVIDIA:
+    three boards, two excluded, a small one empty), `after` is 0 and the ratio 0 would zero
+    the whole index for every later day. Nobody's open roles go to zero overnight in a way
+    that deserves to erase the history, so that day is held flat instead.
+    """
+    if before and after is not None and before > 0 and after > 0:
+        return idx * float(after) / float(before)
+    return idx
+
+
 def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional[str] = None,
            key: str = "") -> dict:
     """Daily same-store index plus raw level for one entity (or the whole market).
@@ -293,9 +307,7 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
     out = []
     for i, r in enumerate(rows):
         if i > 0:
-            b, a = r.get("before"), r.get("after")
-            if b and a is not None and b > 0:
-                idx *= float(a) / float(b)
+            idx = _chain_step(idx, r.get("before"), r.get("after"))
         out.append({"d": r["d"], "index": round(idx, 2), "level": r["level"],
                     "opened": r["opened"], "closed": r["closed"],
                     "new_boards": int(r.get("breaks") or 0),
