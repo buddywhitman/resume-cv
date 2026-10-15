@@ -135,23 +135,37 @@ def _alias_index() -> dict[str, list[tuple[str, str]]]:
     return out
 
 
+_WORD = re.compile(r"[a-z0-9]+(?:['-][a-z0-9]+)*")
+
+
+@functools.lru_cache(maxsize=1)
+def _max_alias_words() -> int:
+    return max((len(a.split()) for a in _alias_index()), default=1)
+
+
 def _lookup(text: str) -> Optional[tuple[str, str]]:
-    """Best vocabulary hit for one cleaned segment, or None. Exact first, then the leftmost
-    longest alias on word boundaries (aliases under 4 letters never match inside a phrase)."""
+    """Best vocabulary hit for one cleaned segment, or None.
+
+    The whole segment first; then every run of words up to the longest alias, leftmost then
+    longest. Dictionary lookups only (O(words^2)), because a scan of all ~2,000 aliases per
+    key cost 240 ms and the panel has 100k+ distinct keys. Aliases under 4 letters match only
+    a whole segment.
+    """
     idx = _alias_index()
     t = _fold(text).strip(" .,-")
     if not t:
         return None
     if t in idx and len(idx[t]) == 1:
         return idx[t][0]
-    best = None
-    for a, hits in idx.items():
-        if len(a) < 4 or len(hits) != 1:
-            continue
-        m = re.search(r"(?<![a-z])" + re.escape(a) + r"(?![a-z])", t)
-        if m and (best is None or (m.start(), -len(a)) < (best[0], -len(best[1]))):
-            best = (m.start(), a, hits[0])
-    return best[2] if best else None
+    words = _WORD.findall(t)
+    longest = min(len(words), _max_alias_words())
+    for start in range(len(words)):
+        for n in range(min(longest, len(words) - start), 0, -1):
+            cand = " ".join(words[start:start + n])
+            hits = idx.get(cand)
+            if hits and len(hits) == 1 and len(cand) >= 4:
+                return hits[0]
+    return None
 
 
 def resolve(raw: str) -> dict:
