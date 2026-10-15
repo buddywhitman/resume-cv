@@ -198,8 +198,14 @@ def _pct(before, after) -> Optional[float]:
 # seeing part of a board: pagination fixed, a feed truncated, a board repaired), not hiring.
 # Real employers do not double or halve their open requisitions overnight at that size.
 STEP_MIN = 50
+# A second, wider net for BIG employers: a board of thousands of roles that moves by half
+# again overnight (NVIDIA 3,647 -> 2,099 on 2026-09-25) is a read change too, but never
+# crosses the x2 line. Needs both a x1.5 move and at least BIG_STEP_MIN roles moving.
+BIG_STEP_MIN = 200
 _STEP_SQL = ("((cu.tot >= 2 * p.tot AND cu.tot - p.tot >= {m}) OR "
-             "(cu.tot * 2 <= p.tot AND p.tot - cu.tot >= {m}))").format(m=STEP_MIN)
+             "(cu.tot * 2 <= p.tot AND p.tot - cu.tot >= {m}) OR "
+             "(cu.tot * 2 >= 3 * p.tot AND cu.tot - p.tot >= {b}) OR "
+             "(cu.tot * 3 <= 2 * p.tot AND p.tot - cu.tot >= {b}))").format(m=STEP_MIN, b=BIG_STEP_MIN)
 
 
 def _value_sql(col: Optional[str]) -> str:
@@ -300,7 +306,8 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
             "method": ("Chained same-store index. Left out of the chain: a company's change on "
                        "the day one of its careers boards first produced postings (new_boards), "
                        "and any overnight change that doubles or halves a company's open roles "
-                       f"with at least {STEP_MIN} moving (coverage_steps). Both are our reading "
+                       f"with at least {STEP_MIN} moving, or moves it by half again with at least "
+                       f"{BIG_STEP_MIN} moving (coverage_steps). Both are our reading "
                        "of a board changing, not the employer hiring.")}
 
 
@@ -394,7 +401,9 @@ def coverage_flags(conn, companies: list, since) -> dict:
             WHERE cu.company = ANY(%(cos)s) AND cu.snapshot_date > %(since)s
               AND cu.observed AND p.observed
               AND ((cu.open_roles >= 2 * p.open_roles AND cu.open_roles - p.open_roles >= {STEP_MIN})
-                OR (cu.open_roles * 2 <= p.open_roles AND p.open_roles - cu.open_roles >= {STEP_MIN}));
+                OR (cu.open_roles * 2 <= p.open_roles AND p.open_roles - cu.open_roles >= {STEP_MIN})
+                OR (cu.open_roles * 2 >= 3 * p.open_roles AND cu.open_roles - p.open_roles >= {BIG_STEP_MIN})
+                OR (cu.open_roles * 3 <= 2 * p.open_roles AND p.open_roles - cu.open_roles >= {BIG_STEP_MIN}));
         """, {"cos": companies, "since": since})
         for (co,) in cur.fetchall():
             if out.get(co) != "new_board":

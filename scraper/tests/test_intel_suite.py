@@ -161,5 +161,29 @@ class TestWorkspaceWiring(unittest.TestCase):
         self.assertIn('cache_control="private', get_block)
 
 
+class TestCoverageStepRule(unittest.TestCase):
+    """The step predicate is plain SQL arithmetic, so sqlite evaluates it exactly."""
+
+    def _is_step(self, prev, cur):
+        import sqlite3
+        import intel
+        q = (f"SELECT {intel._STEP_SQL} FROM (SELECT {cur} AS tot) cu, (SELECT {prev} AS tot) p")
+        return bool(sqlite3.connect(":memory:").execute(q).fetchone()[0])
+
+    def test_halving_and_doubling_still_count(self):
+        self.assertTrue(self._is_step(100, 200))
+        self.assertTrue(self._is_step(200, 100))
+
+    def test_big_board_losing_forty_percent_counts(self):
+        self.assertTrue(self._is_step(3647, 2099))   # NVIDIA, 2026-09-25
+        self.assertTrue(self._is_step(2099, 3861))
+
+    def test_ordinary_moves_do_not(self):
+        self.assertFalse(self._is_step(4002, 3647))  # -9%
+        self.assertFalse(self._is_step(300, 420))    # +40%, under x1.5
+        self.assertFalse(self._is_step(100, 140))
+        self.assertFalse(self._is_step(40, 85))      # +45, under STEP_MIN
+
+
 if __name__ == "__main__":
     unittest.main()
