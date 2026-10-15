@@ -258,5 +258,20 @@ class TestTagStepRule(unittest.TestCase):
         self.assertFalse(self._is_tag_step(100, 100, 2, 8))        # under TAG_STEP_MIN
 
 
+class TestTaggingBreaks(unittest.TestCase):
+    def test_density_jump_marks_a_break(self):
+        import intel
+        roles = {f"2026-10-0{i}": 1000 for i in range(1, 6)}
+        ment = {"2026-10-01": 2000, "2026-10-02": 2050, "2026-10-03": 6000,
+                "2026-10-04": 6100, "2026-10-05": 6150}
+        self.assertEqual(intel.tagging_breaks(ment, roles), ["2026-10-03"])
+
+    def test_steady_density_has_none(self):
+        import intel
+        roles = {f"2026-10-0{i}": 1000 + 10 * i for i in range(1, 6)}
+        ment = {d: 2.0 * r for d, r in roles.items()}
+        self.assertEqual(intel.tagging_breaks(ment, roles), [])
+
+
 if __name__ == "__main__":
     unittest.main()
