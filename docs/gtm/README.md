@@ -37,6 +37,7 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | [financial-model.md](financial-model.md) | #228 | model structure and inputs |
 | [data-room.md](data-room.md) | #228 | checklist with owner and state |
 | [comparables-and-deck-lessons.md](comparables-and-deck-lessons.md) | #228 | comparable raises, deck lessons applied |
+| [round-recommendation.md](round-recommendation.md) | #228 | sizing, instrument, milestones, risks (supersedes first-pass) |
 | [india-fundraising-and-structure.md](india-fundraising-and-structure.md) | #228 | instruments, tax, DPDP, questions for counsel |
 | [fund-contacts.md](fund-contacts.md) | #228, #227 | named investing people and platforms, with sources |
 | [coverage-and-cases-2026-10-16.md](coverage-and-cases-2026-10-16.md) | #227 | coverage tiers, worked cases, cohorts |
@@ -51,11 +52,18 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | Public web footprint | none found for "Guaq AI" in a web search on 2026-10-16 | web search |
 
 | Jurisdiction | India (Guaq AI Private Limited) | founder, 2026-10-16 |
-| Launch | closed beta until 2026-10-05; live production since | founder, 2026-10-16 |
+| Launch | closed beta until 2026-10-05; live production since; channels: social media and university word of mouth | founder, 2026-10-16 |
+| Incorporated | March 2026 | founder, 2026-10-16 |
+| Costs today | domain about INR 15,000 a year; hosted on a founder's spare laptop; no salaries | founder, 2026-10-16 |
+| Services revenue | under INR 1 lakh a month over 12 months; few retainers renewing | founder, 2026-10-16 |
+| GST | not registered | founder, 2026-10-16 |
+| Prior funding | none | founder, 2026-10-16 |
+| B2B | not advertised; no inbound interest expressed | founder, 2026-10-16 |
 
-Still unknown and needed: registered address, founders and bios, cap table, round size and
-instrument (see [india-fundraising-and-structure.md](india-fundraising-and-structure.md)),
-revenue export, burn, references, and which channels drove launch week.
+Still unknown and needed: registered address, founders' names, bios and pay expectations,
+cap table and any vesting, DPIIT status, billing export (MRR), references, and whether any
+services client is in finance or hiring. Round sizing is in
+[round-recommendation.md](round-recommendation.md).
 
 ## How to turn a draft into a sendable asset
 1. Run the ledger; paste the dated figures into the `[LEDGER]` slots.
