@@ -72,7 +72,10 @@ prediction.]`
 - History is weeks, not years. We are not claiming alpha.
 - The first backtest (10 priced names, 8 to 17 dates) is a pipeline check.
 - Time open is a lower bound quantised by scrape cadence; some feeds rotate.
-- Coverage differs by employer; each ticker carries a coverage score `[TO BUILD]`.
+- Coverage differs by employer. Each ticker carries a tier from the coverage report
+  ([coverage-and-cases-2026-10-16.md](../coverage-and-cases-2026-10-16.md)): of 414 tickers
+  with at least 25 live roles, 1 is tier A, 169 tier B and 244 tier C. Tier C is mostly large
+  employers whose roles come from sources whose access terms are still being confirmed.
 *Notes*: this slide is the product. Buyers who see it first trust the rest.
 
 ## 10. Delivery
