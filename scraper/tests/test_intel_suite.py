@@ -185,5 +185,20 @@ class TestCoverageStepRule(unittest.TestCase):
         self.assertFalse(self._is_step(40, 85))      # +45, under STEP_MIN
 
 
+class TestChainStep(unittest.TestCase):
+    def test_ordinary_ratio(self):
+        import intel
+        self.assertAlmostEqual(intel._chain_step(100.0, 200, 220), 110.0)
+
+    def test_a_zero_after_does_not_erase_the_index(self):
+        import intel
+        self.assertEqual(intel._chain_step(87.5, 5, 0), 87.5)
+
+    def test_missing_or_zero_before_holds_flat(self):
+        import intel
+        for b, a in ((None, 10), (0, 10), (10, None)):
+            self.assertEqual(intel._chain_step(100.0, b, a), 100.0)
+
+
 if __name__ == "__main__":
     unittest.main()
