@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-15T04:28:10Z'
+BLOG_AS_OF = '2026-10-15T09:48:42Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('immediate-joiner-notice-period-freshers-explained', '2026-10-15T07:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -7278,9 +7278,533 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                           'generalising from '
                                                           'one company&#x27;s '
                                                           'policy to '
-                                                          'another&#x27;s.</p>'}}
+                                                          'another&#x27;s.</p>'},
+  'immediate-joiner-notice-period-freshers-explained': { 'slug': 'immediate-joiner-notice-period-freshers-explained',
+                                                         'title': "'Immediate "
+                                                                  "Joiner' and "
+                                                                  "'Notice "
+                                                                  'Period 0 '
+                                                                  "Days' — "
+                                                                  'What to Put '
+                                                                  'as a '
+                                                                  'Fresher',
+                                                         'description': 'As a '
+                                                                        'fresher '
+                                                                        'with '
+                                                                        'no '
+                                                                        'current '
+                                                                        'job, '
+                                                                        'select '
+                                                                        'Immediate '
+                                                                        'or 0 '
+                                                                        'days '
+                                                                        '— '
+                                                                        "that's "
+                                                                        'the '
+                                                                        'honest '
+                                                                        'answer, '
+                                                                        'not a '
+                                                                        'trick. '
+                                                                        "Here's "
+                                                                        'when '
+                                                                        'it '
+                                                                        'actually '
+                                                                        'matters '
+                                                                        'and '
+                                                                        'when '
+                                                                        'a '
+                                                                        'final-year '
+                                                                        'student '
+                                                                        'should '
+                                                                        'say '
+                                                                        'otherwise.',
+                                                         'seo_title': 'Immediate '
+                                                                      'Joiner '
+                                                                      'or 0 '
+                                                                      'Days '
+                                                                      'Notice? '
+                                                                      'Answers '
+                                                                      'for '
+                                                                      'Freshers',
+                                                         'seo_description': 'With '
+                                                                            'no '
+                                                                            'current '
+                                                                            'job, '
+                                                                            'a '
+                                                                            'fresher '
+                                                                            'should '
+                                                                            'select '
+                                                                            'Immediate '
+                                                                            'or '
+                                                                            '0 '
+                                                                            'days. '
+                                                                            'When '
+                                                                            'the '
+                                                                            'answer '
+                                                                            'matters, '
+                                                                            'and '
+                                                                            'when '
+                                                                            'a '
+                                                                            'final-year '
+                                                                            'student '
+                                                                            'should '
+                                                                            'say '
+                                                                            'otherwise.',
+                                                         'published_at': '2026-10-15T07:30:00Z',
+                                                         'updated_at': '2026-10-15T07:30:00Z',
+                                                         'author': { 'name': 'Guaq '
+                                                                             'AI '
+                                                                             'Research '
+                                                                             'Team',
+                                                                     'role': 'Career '
+                                                                             'and '
+                                                                             'Hiring '
+                                                                             'Research',
+                                                                     'url': 'https://jobs.guaqai.me',
+                                                                     'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                         'category': 'Career & '
+                                                                     'Hiring',
+                                                         'tags': [ 'freshers',
+                                                                   'eligibility',
+                                                                   'notice-period',
+                                                                   'applications'],
+                                                         'reading_time_minutes': 4,
+                                                         'word_count': 311,
+                                                         'featured': False,
+                                                         'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                         'faqs': [ { 'question': 'What '
+                                                                                 'does '
+                                                                                 "'Immediate "
+                                                                                 "Joiner' "
+                                                                                 'mean '
+                                                                                 'for '
+                                                                                 'a '
+                                                                                 'fresher?',
+                                                                     'answer': 'It '
+                                                                               'means '
+                                                                               'you '
+                                                                               'can '
+                                                                               'start '
+                                                                               'work '
+                                                                               'without '
+                                                                               'serving '
+                                                                               'a '
+                                                                               'notice '
+                                                                               'period '
+                                                                               '— '
+                                                                               'the '
+                                                                               'normal '
+                                                                               'case '
+                                                                               'for '
+                                                                               'a '
+                                                                               'fresher '
+                                                                               'with '
+                                                                               'no '
+                                                                               'current '
+                                                                               'employer. '
+                                                                               'Select '
+                                                                               "'Immediate' "
+                                                                               'or '
+                                                                               "'0 "
+                                                                               "days' "
+                                                                               'unless '
+                                                                               'you '
+                                                                               'have '
+                                                                               'a '
+                                                                               'specific, '
+                                                                               'document-backed '
+                                                                               'reason '
+                                                                               'you '
+                                                                               "can't "
+                                                                               'start '
+                                                                               'right '
+                                                                               'away.'},
+                                                                   { 'question': 'Can '
+                                                                                 'a '
+                                                                                 'final-year '
+                                                                                 'student '
+                                                                                 'apply '
+                                                                                 'if '
+                                                                                 "'Immediate "
+                                                                                 "Joiner' "
+                                                                                 'is '
+                                                                                 'required?',
+                                                                     'answer': 'Not '
+                                                                               'accurately '
+                                                                               'as '
+                                                                               "'Immediate' "
+                                                                               '— '
+                                                                               'you '
+                                                                               'genuinely '
+                                                                               "can't "
+                                                                               'start '
+                                                                               'until '
+                                                                               "you've "
+                                                                               'completed '
+                                                                               'your '
+                                                                               'degree. '
+                                                                               'Look '
+                                                                               'for '
+                                                                               'postings '
+                                                                               'that '
+                                                                               'separately '
+                                                                               'list '
+                                                                               'a '
+                                                                               'batch-year '
+                                                                               'or '
+                                                                               'graduation-date '
+                                                                               'requirement '
+                                                                               'instead '
+                                                                               'of '
+                                                                               '(or '
+                                                                               'alongside) '
+                                                                               "'Immediate "
+                                                                               "Joiner,' "
+                                                                               'and '
+                                                                               'state '
+                                                                               'your '
+                                                                               'actual '
+                                                                               'availability '
+                                                                               'date '
+                                                                               'rather '
+                                                                               'than '
+                                                                               'selecting '
+                                                                               'Immediate '
+                                                                               'to '
+                                                                               'get '
+                                                                               'past '
+                                                                               'a '
+                                                                               'form '
+                                                                               'field.'},
+                                                                   { 'question': 'What '
+                                                                                 'should '
+                                                                                 'I '
+                                                                                 'select '
+                                                                                 'in '
+                                                                                 'the '
+                                                                                 'notice '
+                                                                                 'period '
+                                                                                 'field '
+                                                                                 'as '
+                                                                                 'a '
+                                                                                 'fresher?',
+                                                                     'answer': "'Immediate' "
+                                                                               'or '
+                                                                               "'0 "
+                                                                               "days' "
+                                                                               'if '
+                                                                               'you '
+                                                                               'have '
+                                                                               'no '
+                                                                               'current '
+                                                                               'job '
+                                                                               'and '
+                                                                               'no '
+                                                                               'pending '
+                                                                               'academic '
+                                                                               'commitment '
+                                                                               '(final '
+                                                                               'exams, '
+                                                                               'an '
+                                                                               'ongoing '
+                                                                               'internship, '
+                                                                               'a '
+                                                                               'pending '
+                                                                               'project '
+                                                                               'submission). '
+                                                                               'If '
+                                                                               'any '
+                                                                               'of '
+                                                                               'those '
+                                                                               'apply, '
+                                                                               'state '
+                                                                               'the '
+                                                                               'real '
+                                                                               'date '
+                                                                               "you'd "
+                                                                               'be '
+                                                                               'free '
+                                                                               '— '
+                                                                               'misrepresenting '
+                                                                               'it '
+                                                                               'creates '
+                                                                               'a '
+                                                                               'problem '
+                                                                               'later, '
+                                                                               'not '
+                                                                               'an '
+                                                                               'advantage '
+                                                                               'now.'}],
+                                                         'cross_links': [ { 'label': 'Applying '
+                                                                                     'before '
+                                                                                     'graduation '
+                                                                                     '— '
+                                                                                     'the '
+                                                                                     'timeline '
+                                                                                     'rules',
+                                                                            'url': '/blogs/applying-for-full-time-jobs-before-graduation-india'},
+                                                                          { 'label': 'Browse '
+                                                                                     'live '
+                                                                                     'roles',
+                                                                            'url': '/feed'}],
+                                                         'data_sources': [ 'Naukri '
+                                                                           'Campus '
+                                                                           'career '
+                                                                           'guidance '
+                                                                           'and '
+                                                                           'candidate '
+                                                                           'discussion '
+                                                                           'threads, '
+                                                                           'accessed '
+                                                                           '12 '
+                                                                           'October '
+                                                                           '2026'],
+                                                         'toc': [ { 'id': '1-what-the-field-is-actually-checking',
+                                                                    'text': '1. '
+                                                                            'What '
+                                                                            'the '
+                                                                            'field '
+                                                                            'is '
+                                                                            'actually '
+                                                                            'checking',
+                                                                    'level': 2},
+                                                                  { 'id': '2-when-immediate-stops-being-accurate',
+                                                                    'text': '2. '
+                                                                            'When '
+                                                                            '"Immediate" '
+                                                                            'stops '
+                                                                            'being '
+                                                                            'accurate',
+                                                                    'level': 2},
+                                                                  { 'id': '3-final-year-students-specifically',
+                                                                    'text': '3. '
+                                                                            'Final-year '
+                                                                            'students '
+                                                                            'specifically',
+                                                                    'level': 2},
+                                                                  { 'id': 'sources-and-limitations',
+                                                                    'text': 'Sources '
+                                                                            'and '
+                                                                            'limitations',
+                                                                    'level': 2}],
+                                                         'html': '<p><strong>As '
+                                                                 'a fresher '
+                                                                 'with no '
+                                                                 'current job, '
+                                                                 '&quot;Immediate&quot; '
+                                                                 'or &quot;0 '
+                                                                 'days&quot; '
+                                                                 'is the '
+                                                                 'honest '
+                                                                 'answer, not '
+                                                                 'a '
+                                                                 'loophole.</strong> '
+                                                                 'It&#x27;s '
+                                                                 'the field a '
+                                                                 'recruiter '
+                                                                 'uses to '
+                                                                 'separate '
+                                                                 'someone who '
+                                                                 'can start '
+                                                                 'right away '
+                                                                 'from someone '
+                                                                 'serving an '
+                                                                 'employer&#x27;s '
+                                                                 'notice '
+                                                                 'period — and '
+                                                                 'a fresher '
+                                                                 'with no '
+                                                                 'employer has '
+                                                                 'nothing to '
+                                                                 'serve.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="1-what-the-field-is-actually-checking" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#1-what-the-field-is-actually-checking" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '1. What the '
+                                                                 'field is '
+                                                                 'actually '
+                                                                 'checking</h2>\n'
+                                                                 '<p>Entry-level '
+                                                                 'notice '
+                                                                 'periods in '
+                                                                 'India for '
+                                                                 'people '
+                                                                 'already '
+                                                                 'employed '
+                                                                 'typically '
+                                                                 'run 15–30 '
+                                                                 'days; '
+                                                                 'mid-level '
+                                                                 'and senior '
+                                                                 'roles run '
+                                                                 'longer, '
+                                                                 '60–90 days. '
+                                                                 'The field '
+                                                                 'exists to '
+                                                                 'filter for '
+                                                                 'that. A '
+                                                                 'fresher has '
+                                                                 'no notice '
+                                                                 'period to '
+                                                                 'serve, which '
+                                                                 'is exactly '
+                                                                 'why '
+                                                                 '&quot;Immediate&quot; '
+                                                                 'is accurate, '
+                                                                 'not a trick '
+                                                                 'answer.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="2-when-immediate-stops-being-accurate" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#2-when-immediate-stops-being-accurate" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '2. When '
+                                                                 '&quot;Immediate&quot; '
+                                                                 'stops being '
+                                                                 'accurate</h2>\n'
+                                                                 '<p>If you '
+                                                                 'have a '
+                                                                 'pending '
+                                                                 'final exam, '
+                                                                 'an ongoing '
+                                                                 'internship '
+                                                                 'with a fixed '
+                                                                 'end date, or '
+                                                                 'a project '
+                                                                 'submission '
+                                                                 'you&#x27;re '
+                                                                 'committed '
+                                                                 'to, '
+                                                                 '&quot;Immediate&quot; '
+                                                                 'overstates '
+                                                                 'your real '
+                                                                 'availability. '
+                                                                 'State the '
+                                                                 'actual date '
+                                                                 'instead. A '
+                                                                 'recruiter '
+                                                                 'planning a '
+                                                                 'joining date '
+                                                                 'around a '
+                                                                 'false '
+                                                                 '&quot;Immediate&quot; '
+                                                                 'answer has a '
+                                                                 'worse '
+                                                                 'experience '
+                                                                 'than one '
+                                                                 'planning '
+                                                                 'around an '
+                                                                 'honest one — '
+                                                                 'and it '
+                                                                 'surfaces in '
+                                                                 'the '
+                                                                 'offer-and-joining '
+                                                                 'conversation '
+                                                                 'regardless.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="3-final-year-students-specifically" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#3-final-year-students-specifically" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '3. '
+                                                                 'Final-year '
+                                                                 'students '
+                                                                 'specifically</h2>\n'
+                                                                 '<p>If you '
+                                                                 'haven&#x27;t '
+                                                                 'graduated '
+                                                                 'yet, you are '
+                                                                 'not an '
+                                                                 'immediate '
+                                                                 'joiner in '
+                                                                 'the literal '
+                                                                 'sense, even '
+                                                                 'if the '
+                                                                 'posting&#x27;s '
+                                                                 '&quot;Immediate '
+                                                                 'Joiner&quot; '
+                                                                 'line is '
+                                                                 'really aimed '
+                                                                 'at '
+                                                                 'experienced '
+                                                                 'candidates '
+                                                                 'with notice '
+                                                                 'periods. '
+                                                                 'Most '
+                                                                 'fresher-targeted '
+                                                                 'postings '
+                                                                 'separate '
+                                                                 'this from '
+                                                                 'the '
+                                                                 'batch-year '
+                                                                 'requirement '
+                                                                 '— check '
+                                                                 'whether the '
+                                                                 'role is '
+                                                                 'asking for '
+                                                                 'someone who '
+                                                                 'can start '
+                                                                 'today, or '
+                                                                 'someone from '
+                                                                 'a specific '
+                                                                 'graduating '
+                                                                 'cohort '
+                                                                 'who&#x27;ll '
+                                                                 'be ready by '
+                                                                 'a stated '
+                                                                 'date. If '
+                                                                 'unclear, '
+                                                                 'state your '
+                                                                 'actual '
+                                                                 'availability '
+                                                                 'rather than '
+                                                                 'guessing '
+                                                                 'which the '
+                                                                 'recruiter '
+                                                                 'meant.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="sources-and-limitations" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#sources-and-limitations" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 'Sources and '
+                                                                 'limitations</h2>\n'
+                                                                 '<p>This '
+                                                                 'reflects '
+                                                                 'standard '
+                                                                 'usage across '
+                                                                 'Indian '
+                                                                 'fresher '
+                                                                 'hiring as '
+                                                                 'reported on '
+                                                                 'career-guidance '
+                                                                 'platforms '
+                                                                 'and '
+                                                                 'candidate '
+                                                                 'forums as of '
+                                                                 '12 October '
+                                                                 '2026 — it is '
+                                                                 'a '
+                                                                 'convention, '
+                                                                 'not a law, '
+                                                                 'and a '
+                                                                 'specific '
+                                                                 'employer&#x27;s '
+                                                                 'application '
+                                                                 'form is the '
+                                                                 'final '
+                                                                 'authority on '
+                                                                 'what to '
+                                                                 'enter.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
+BLOG_TAGS = { 'freshers': [ 'immediate-joiner-notice-period-freshers-explained',
+                'bca-bsc-cs-graduates-sde-eligibility-india',
                 '10th-12th-percentage-criteria-it-companies-india',
                 'education-gap-rules-indian-it-companies',
                 'reapplication-cooldown-period-indian-it-companies',
@@ -7290,7 +7814,8 @@ BLOG_TAGS = { 'freshers': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
+  'eligibility': [ 'immediate-joiner-notice-period-freshers-explained',
+                   'bca-bsc-cs-graduates-sde-eligibility-india',
                    '10th-12th-percentage-criteria-it-companies-india',
                    'education-gap-rules-indian-it-companies',
                    'reapplication-cooldown-period-indian-it-companies',
@@ -7299,6 +7824,8 @@ BLOG_TAGS = { 'freshers': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
+  'notice-period': ['immediate-joiner-notice-period-freshers-explained'],
+  'applications': ['immediate-joiner-notice-period-freshers-explained'],
   'bca': ['bca-bsc-cs-graduates-sde-eligibility-india'],
   'degree-equivalency': ['bca-bsc-cs-graduates-sde-eligibility-india'],
   'percentage-criteria': ['10th-12th-percentage-criteria-it-companies-india'],
@@ -7333,7 +7860,8 @@ BLOG_TAGS = { 'freshers': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'bca-bsc-cs-graduates-sde-eligibility-india',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'immediate-joiner-notice-period-freshers-explained',
+                       'bca-bsc-cs-graduates-sde-eligibility-india',
                        '10th-12th-percentage-criteria-it-companies-india',
                        'education-gap-rules-indian-it-companies',
                        'reapplication-cooldown-period-indian-it-companies',
@@ -10938,13 +11466,278 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                 'target posting rather than '
                                                 'generalising from one '
                                                 "company's policy to "
-                                                "another's.\n"}
+                                                "another's.\n",
+  'immediate-joiner-notice-period-freshers-explained': '---\n'
+                                                       'title: "\'Immediate '
+                                                       "Joiner' and 'Notice "
+                                                       "Period 0 Days' — What "
+                                                       'to Put as a Fresher"\n'
+                                                       'slug: '
+                                                       '"immediate-joiner-notice-period-freshers-explained"\n'
+                                                       'description: "As a '
+                                                       'fresher with no '
+                                                       'current job, select '
+                                                       'Immediate or 0 days — '
+                                                       "that's the honest "
+                                                       'answer, not a trick. '
+                                                       "Here's when it "
+                                                       'actually matters and '
+                                                       'when a final-year '
+                                                       'student should say '
+                                                       'otherwise."\n'
+                                                       'seo_title: "Immediate '
+                                                       'Joiner or 0 Days '
+                                                       'Notice? Answers for '
+                                                       'Freshers"\n'
+                                                       'seo_description: "With '
+                                                       'no current job, a '
+                                                       'fresher should select '
+                                                       'Immediate or 0 days. '
+                                                       'When the answer '
+                                                       'matters, and when a '
+                                                       'final-year student '
+                                                       'should say '
+                                                       'otherwise."\n'
+                                                       'published_at: '
+                                                       '"2026-10-15T07:30:00Z"\n'
+                                                       'updated_at: '
+                                                       '"2026-10-15T07:30:00Z"\n'
+                                                       'author:\n'
+                                                       '  name: "Guaq AI '
+                                                       'Research Team"\n'
+                                                       '  role: "Career and '
+                                                       'Hiring Research"\n'
+                                                       '  url: '
+                                                       '"https://jobs.guaqai.me"\n'
+                                                       '  avatar_url: '
+                                                       '"/assets/brand/wordmark-light.png"\n'
+                                                       'category: "Career & '
+                                                       'Hiring"\n'
+                                                       'tags:\n'
+                                                       '  - "freshers"\n'
+                                                       '  - "eligibility"\n'
+                                                       '  - "notice-period"\n'
+                                                       '  - "applications"\n'
+                                                       'reading_time_minutes: '
+                                                       '4\n'
+                                                       'featured: false\n'
+                                                       'og_image: '
+                                                       '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                       'faqs:\n'
+                                                       '  - question: "What '
+                                                       "does 'Immediate "
+                                                       "Joiner' mean for a "
+                                                       'fresher?"\n'
+                                                       '    answer: "It means '
+                                                       'you can start work '
+                                                       'without serving a '
+                                                       'notice period — the '
+                                                       'normal case for a '
+                                                       'fresher with no '
+                                                       'current employer. '
+                                                       "Select 'Immediate' or "
+                                                       "'0 days' unless you "
+                                                       'have a specific, '
+                                                       'document-backed reason '
+                                                       "you can't start right "
+                                                       'away."\n'
+                                                       '  - question: "Can a '
+                                                       'final-year student '
+                                                       "apply if 'Immediate "
+                                                       "Joiner' is "
+                                                       'required?"\n'
+                                                       '    answer: "Not '
+                                                       'accurately as '
+                                                       "'Immediate' — you "
+                                                       "genuinely can't start "
+                                                       "until you've completed "
+                                                       'your degree. Look for '
+                                                       'postings that '
+                                                       'separately list a '
+                                                       'batch-year or '
+                                                       'graduation-date '
+                                                       'requirement instead of '
+                                                       '(or alongside) '
+                                                       "'Immediate Joiner,' "
+                                                       'and state your actual '
+                                                       'availability date '
+                                                       'rather than selecting '
+                                                       'Immediate to get past '
+                                                       'a form field."\n'
+                                                       '  - question: "What '
+                                                       'should I select in the '
+                                                       'notice period field as '
+                                                       'a fresher?"\n'
+                                                       '    answer: '
+                                                       '"\'Immediate\' or \'0 '
+                                                       "days' if you have no "
+                                                       'current job and no '
+                                                       'pending academic '
+                                                       'commitment (final '
+                                                       'exams, an ongoing '
+                                                       'internship, a pending '
+                                                       'project submission). '
+                                                       'If any of those apply, '
+                                                       'state the real date '
+                                                       "you'd be free — "
+                                                       'misrepresenting it '
+                                                       'creates a problem '
+                                                       'later, not an '
+                                                       'advantage now."\n'
+                                                       'cross_links:\n'
+                                                       '  - label: "Applying '
+                                                       'before graduation — '
+                                                       'the timeline rules"\n'
+                                                       '    url: '
+                                                       '"/blogs/applying-for-full-time-jobs-before-graduation-india"\n'
+                                                       '  - label: "Browse '
+                                                       'live roles"\n'
+                                                       '    url: "/feed"\n'
+                                                       'data_sources:\n'
+                                                       '  - "Naukri Campus '
+                                                       'career guidance and '
+                                                       'candidate discussion '
+                                                       'threads, accessed 12 '
+                                                       'October 2026"\n'
+                                                       '---\n'
+                                                       '\n'
+                                                       '**As a fresher with no '
+                                                       'current job, '
+                                                       '"Immediate" or "0 '
+                                                       'days" is the honest '
+                                                       'answer, not a '
+                                                       "loophole.** It's the "
+                                                       'field a recruiter uses '
+                                                       'to separate someone '
+                                                       'who can start right '
+                                                       'away from someone '
+                                                       "serving an employer's "
+                                                       'notice period — and a '
+                                                       'fresher with no '
+                                                       'employer has nothing '
+                                                       'to serve.\n'
+                                                       '\n'
+                                                       '## 1. What the field '
+                                                       'is actually checking\n'
+                                                       '\n'
+                                                       'Entry-level notice '
+                                                       'periods in India for '
+                                                       'people already '
+                                                       'employed typically run '
+                                                       '15–30 days; mid-level '
+                                                       'and senior roles run '
+                                                       'longer, 60–90 days. '
+                                                       'The field exists to '
+                                                       'filter for that. A '
+                                                       'fresher has no notice '
+                                                       'period to serve, which '
+                                                       'is exactly why '
+                                                       '"Immediate" is '
+                                                       'accurate, not a trick '
+                                                       'answer.\n'
+                                                       '\n'
+                                                       '## 2. When "Immediate" '
+                                                       'stops being accurate\n'
+                                                       '\n'
+                                                       'If you have a pending '
+                                                       'final exam, an ongoing '
+                                                       'internship with a '
+                                                       'fixed end date, or a '
+                                                       'project submission '
+                                                       "you're committed to, "
+                                                       '"Immediate" overstates '
+                                                       'your real '
+                                                       'availability. State '
+                                                       'the actual date '
+                                                       'instead. A recruiter '
+                                                       'planning a joining '
+                                                       'date around a false '
+                                                       '"Immediate" answer has '
+                                                       'a worse experience '
+                                                       'than one planning '
+                                                       'around an honest one — '
+                                                       'and it surfaces in the '
+                                                       'offer-and-joining '
+                                                       'conversation '
+                                                       'regardless.\n'
+                                                       '\n'
+                                                       '## 3. Final-year '
+                                                       'students specifically\n'
+                                                       '\n'
+                                                       "If you haven't "
+                                                       'graduated yet, you are '
+                                                       'not an immediate '
+                                                       'joiner in the literal '
+                                                       'sense, even if the '
+                                                       'posting\'s "Immediate '
+                                                       'Joiner" line is really '
+                                                       'aimed at experienced '
+                                                       'candidates with notice '
+                                                       'periods. Most '
+                                                       'fresher-targeted '
+                                                       'postings separate this '
+                                                       'from the batch-year '
+                                                       'requirement — check '
+                                                       'whether the role is '
+                                                       'asking for someone who '
+                                                       'can start today, or '
+                                                       'someone from a '
+                                                       'specific graduating '
+                                                       "cohort who'll be ready "
+                                                       'by a stated date. If '
+                                                       'unclear, state your '
+                                                       'actual availability '
+                                                       'rather than guessing '
+                                                       'which the recruiter '
+                                                       'meant.\n'
+                                                       '\n'
+                                                       '## Sources and '
+                                                       'limitations\n'
+                                                       '\n'
+                                                       'This reflects standard '
+                                                       'usage across Indian '
+                                                       'fresher hiring as '
+                                                       'reported on '
+                                                       'career-guidance '
+                                                       'platforms and '
+                                                       'candidate forums as of '
+                                                       '12 October 2026 — it '
+                                                       'is a convention, not a '
+                                                       'law, and a specific '
+                                                       "employer's application "
+                                                       'form is the final '
+                                                       'authority on what to '
+                                                       'enter.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 12,
-  "generated_at": "2026-10-15T03:30:00Z",
+  "total_posts": 13,
+  "generated_at": "2026-10-15T07:30:00Z",
   "posts": [
+    {
+      "slug": "immediate-joiner-notice-period-freshers-explained",
+      "title": "'Immediate Joiner' and 'Notice Period 0 Days' \u2014 What to Put as a Fresher",
+      "description": "As a fresher with no current job, select Immediate or 0 days \u2014 that's the honest answer, not a trick. Here's when it actually matters and when a final-year student should say otherwise.",
+      "published_at": "2026-10-15T07:30:00Z",
+      "updated_at": "2026-10-15T07:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/immediate-joiner-notice-period-freshers-explained",
+      "markdown_url": "https://jobs.guaqai.me/blogs/immediate-joiner-notice-period-freshers-explained.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "notice-period",
+        "applications"
+      ],
+      "word_count": 311,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "bca-bsc-cs-graduates-sde-eligibility-india",
       "title": "Can BCA and B.Sc CS Graduates Apply for B.Tech SDE Roles in India?",
@@ -11247,8 +12040,25 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 15 Oct 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 15 Oct 2026 07:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>&#x27;Immediate Joiner&#x27; and &#x27;Notice Period 0 Days&#x27; — What to Put as a Fresher</title>
+      <link>https://jobs.guaqai.me/blogs/immediate-joiner-notice-period-freshers-explained</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/immediate-joiner-notice-period-freshers-explained</guid>
+      <pubDate>Thu, 15 Oct 2026 07:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>As a fresher with no current job, select Immediate or 0 days — that&#x27;s the honest answer, not a trick. Here&#x27;s when it actually matters and when a final-year student should say otherwise.</description>
+      <content:encoded><![CDATA[<p><strong>As a fresher with no current job, &quot;Immediate&quot; or &quot;0 days&quot; is the honest answer, not a loophole.</strong> It&#x27;s the field a recruiter uses to separate someone who can start right away from someone serving an employer&#x27;s notice period — and a fresher with no employer has nothing to serve.</p>
+<h2 id="1-what-the-field-is-actually-checking" class="blog-heading"><a href="#1-what-the-field-is-actually-checking" class="heading-anchor" aria-hidden="true">#</a> 1. What the field is actually checking</h2>
+<p>Entry-level notice periods in India for people already employed typically run 15–30 days; mid-level and senior roles run longer, 60–90 days. The field exists to filter for that. A fresher has no notice period to serve, which is exactly why &quot;Immediate&quot; is accurate, not a trick answer.</p>
+<h2 id="2-when-immediate-stops-being-accurate" class="blog-heading"><a href="#2-when-immediate-stops-being-accurate" class="heading-anchor" aria-hidden="true">#</a> 2. When &quot;Immediate&quot; stops being accurate</h2>
+<p>If you have a pending final exam, an ongoing internship with a fixed end date, or a project submission you&#x27;re committed to, &quot;Immediate&quot; overstates your real availability. State the actual date instead. A recruiter planning a joining date around a false &quot;Immediate&quot; answer has a worse experience than one planning around an honest one — and it surfaces in the offer-and-joining conversation regardless.</p>
+<h2 id="3-final-year-students-specifically" class="blog-heading"><a href="#3-final-year-students-specifically" class="heading-anchor" aria-hidden="true">#</a> 3. Final-year students specifically</h2>
+<p>If you haven&#x27;t graduated yet, you are not an immediate joiner in the literal sense, even if the posting&#x27;s &quot;Immediate Joiner&quot; line is really aimed at experienced candidates with notice periods. Most fresher-targeted postings separate this from the batch-year requirement — check whether the role is asking for someone who can start today, or someone from a specific graduating cohort who&#x27;ll be ready by a stated date. If unclear, state your actual availability rather than guessing which the recruiter meant.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>This reflects standard usage across Indian fresher hiring as reported on career-guidance platforms and candidate forums as of 12 October 2026 — it is a convention, not a law, and a specific employer&#x27;s application form is the final authority on what to enter.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Can BCA and B.Sc CS Graduates Apply for B.Tech SDE Roles in India?</title>
       <link>https://jobs.guaqai.me/blogs/bca-bsc-cs-graduates-sde-eligibility-india</link>
