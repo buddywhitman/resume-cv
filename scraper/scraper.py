@@ -2002,6 +2002,22 @@ class DB:
             log.debug(f"could not load target backoff state: {e}")
         return out
 
+    def load_quiet_ages(self) -> dict:
+        """{target_id: days since the newest posting we first saw for it} for targets that
+        have any. One grouped read per run; a target with no rows is simply absent."""
+        out = {}
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "SELECT target_id, EXTRACT(EPOCH FROM (NOW() - MAX(scraped_at))) / 86400.0 "
+                    "FROM jobs GROUP BY target_id;")
+                for tid, days in cur.fetchall():
+                    if days is not None:
+                        out[tid] = float(days)
+        except Exception as e:
+            log.debug(f"could not load quiet ages: {e}")
+        return out
+
     def prune_stale_target_health(self, configured_ids: set) -> int:
         """Drop health rows for targets that are no longer configured.
 
@@ -7941,6 +7957,56 @@ STATE_FILE = Path(__file__).parent / "scraper_state.json"
 # SuccessFactors read to 194-348s and turned healthy targets into 300s timeouts. With
 # SCRAPE_SHARDS=N the full run is split across N processes by scrape method.
 SCRAPE_SHARDS = int(os.getenv("SCRAPE_SHARDS", "1"))
+
+# Adaptive cadence. In the 2026-10-14 run only 1,551 of 13,311 targets produced a new
+# posting, and 23.4 of 35.7 slot-hours went to targets with nothing new; 72% of targets had
+# not produced a new row in a week. Re-reading a quiet single-employer board every 8h
+# confirms nothing a daily read would not, so the interval follows how recently the board
+# last gave us something new. Exempt: aggregators and rate-windowed sources (their own
+# windows decide), tier-1 employers, and anything never scraped.
+ADAPTIVE_CADENCE = os.getenv("ADAPTIVE_CADENCE", "1") != "0"
+CADENCE_METHODS = {
+    "jazzhr_api", "hiringthing_html", "playwright_html", "greenhouse_api", "lever_api",
+    "ashby_api", "workday_api", "smartrecruiters_api", "successfactors_api", "workable_api",
+    "oracle_api", "icims_api", "taleo_api", "brassring_api", "phenom_api", "eightfold_api",
+    "recruitee_api", "keka_api", "peoplestrong_api", "zwayam_api", "zappyhire_api",
+}
+# A run starts ~8h after the last; allow slack so a 16h interval is not missed by minutes.
+CADENCE_SLACK_HOURS = 1.5
+
+
+def quiet_interval_hours(days_quiet: Optional[float]) -> float:
+    """Hours between scrapes of a board whose newest posting we first saw `days_quiet`
+    days ago (None: it has never given us one)."""
+    if days_quiet is None:
+        return 48.0
+    if days_quiet < 2:
+        return 0.0
+    if days_quiet < 7:
+        return 16.0
+    if days_quiet < 30:
+        return 24.0
+    return 48.0
+
+
+def apply_quiet_cadence(pending: list[dict], hours_since: dict, days_quiet: dict
+                        ) -> tuple[list[dict], int]:
+    """(targets still due, number skipped). A target is skipped only when it was read
+    recently enough for its tier; unknown history always runs."""
+    kept, skipped = [], 0
+    for t in pending:
+        tid = t["id"]
+        if (t.get("scrape_method") not in CADENCE_METHODS or t.get("tier") == 1
+                or t.get("is_aggregator") or t.get("min_interval_hours")
+                or tid not in hours_since):
+            kept.append(t)
+            continue
+        want = quiet_interval_hours(days_quiet.get(tid))
+        if want and hours_since[tid] < want - CADENCE_SLACK_HOURS:
+            skipped += 1
+        else:
+            kept.append(t)
+    return kept, skipped
 # Seconds a target of each method costs (measured, run 2026-10-14); only the ratios matter.
 _SHARD_COST = {
     "playwright_html": 43.0, "jazzhr_api": 3.6, "hiringthing_html": 3.4, "workday_api": 43.0,
@@ -8313,6 +8379,14 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     log.info(f"Backing off {len(deferred)} repeatedly-failing targets this run "
                              f"(they are retried on a schedule, never disabled)")
                 pending = kept
+
+                if ADAPTIVE_CADENCE and persist_state:
+                    pending, quiet_skipped = apply_quiet_cadence(
+                        pending, {k: v[1] for k, v in health.items() if v[0] == 0},
+                        db.load_quiet_ages())
+                    if quiet_skipped:
+                        log.info(f"Adaptive cadence: {quiet_skipped} quiet targets not due this "
+                                 f"run ({len(pending)} to scrape)")
 
             # Round-robin the run across scrape methods so no one vendor is ever contiguous.
             # This is the same principle as the paragraph below, applied to the ordering of
