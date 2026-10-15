@@ -451,6 +451,67 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             ,"retag_days": list(RETAG_DAYS)}
 
 
+def lifecycle(conn, companies: list, days: int = 90) -> dict:
+    """How long postings stay open and how often they come back, for one entity.
+
+    Derived from columns `jobs` already has, with no new schema: `scraped_at` is the first
+    day we saw a posting, `last_seen_at` the last scrape that still listed it, and an
+    inactive row was gone by the next revisit. So time-open is a LOWER bound quantised by the
+    scrape cadence (8 hours, longer for boards read adaptively), never an exact fill time.
+    A repost is a later row with the same company, title and location that appears within
+    30 days of an earlier one closing: the usual ghost-job signature.
+    """
+    if not companies:
+        raise ValueError("lifecycle needs an entity (a ticker as T:NVDA or a company name).")
+    days = _days(days)
+    with conn.cursor() as cur:
+        cur.execute("""
+            WITH c AS (
+                SELECT id, company, lower(title) AS t, lower(COALESCE(location, '')) AS l,
+                       scraped_at, last_seen_at,
+                       EXTRACT(EPOCH FROM (last_seen_at - scraped_at)) / 86400.0 AS open_days
+                FROM jobs
+                WHERE company = ANY(%(cos)s) AND NOT is_active
+                  AND last_seen_at >= NOW() - %(d)s * INTERVAL '1 day'
+                  AND last_seen_at >= scraped_at)
+            SELECT COUNT(*),
+                   PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY open_days),
+                   PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY open_days),
+                   PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY open_days),
+                   COUNT(*) FILTER (WHERE open_days < 14),
+                   COUNT(*) FILTER (WHERE EXISTS (
+                       SELECT 1 FROM jobs j
+                       WHERE j.company = c.company AND j.id <> c.id
+                         AND lower(j.title) = c.t AND lower(COALESCE(j.location, '')) = c.l
+                         AND j.scraped_at > c.last_seen_at
+                         AND j.scraped_at <= c.last_seen_at + INTERVAL '30 days'))
+            FROM c;
+        """, {"cos": companies, "d": days})
+        n, med, p25, p75, fast, reposted = cur.fetchone()
+        cur.execute("""
+            SELECT COUNT(*),
+                   PERCENTILE_CONT(0.5) WITHIN GROUP
+                       (ORDER BY EXTRACT(EPOCH FROM (NOW() - scraped_at)) / 86400.0),
+                   COUNT(*) FILTER (WHERE scraped_at < NOW() - INTERVAL '60 days')
+            FROM jobs WHERE company = ANY(%s) AND is_active;
+        """, (companies,))
+        na, age_med, old = cur.fetchone()
+
+    def r1(v):
+        return round(float(v), 1) if v is not None else None
+    return {"days": days, "companies": len(companies),
+            "closed": {"n": int(n or 0), "median_days_open": r1(med), "p25_days_open": r1(p25),
+                       "p75_days_open": r1(p75),
+                       "share_closed_within_14d": (round(fast / n, 3) if n else None),
+                       "repost_rate": (round(reposted / n, 3) if n else None)},
+            "open": {"n": int(na or 0), "median_age_days": r1(age_med),
+                     "share_older_than_60d": (round(old / na, 3) if na else None)},
+            "method": ("Closed postings only, last seen within the window. Time open is last_seen_at "
+                       "minus first seen: a lower bound, quantised by scrape cadence. A repost is "
+                       "the same company, title and location reappearing within 30 days of a "
+                       "close. Neither is a measured time-to-fill.")}
+
+
 def compare(conn, keys: list[str], days: int = 30, dim: Optional[str] = None, key: str = "") -> dict:
     """Same-store series for up to MAX_ENTITIES entities, plus each one's current mix."""
     keys = [k for k in keys if k.strip()][:MAX_ENTITIES]

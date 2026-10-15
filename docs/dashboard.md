@@ -512,6 +512,16 @@ mentioning it and `share_pct` of all open roles on the same observed set. Order 
 a key with no mentions is listed in `missing`. Use the index for change and the share for
 size: a share can move because our coverage moved.
 
+### Posting lifecycle (`/api/intel/lifecycle`, #78 item 4)
+
+For one entity (`entities=T:NVDA`): median and quartile days open for postings that closed in
+the window, the share closed within 14 days, the repost rate (same company, title and location
+back within 30 days of a close), and the age of what is open now. No schema change: it uses
+`scraped_at` (first seen), `last_seen_at` and `is_active` on `jobs`. Time open is a lower bound
+quantised by scrape cadence, so call it "time open", never "time to fill". Skill series are
+measured from the last tagging regime break (`tagging_breaks`), because a description re-read
+changes mention density without any hiring change.
+
 ### market-os export (`market_export.py`, #78)
 
 One `employed_hiring` row per exportable ticker per observed day goes into `marketos.features`
