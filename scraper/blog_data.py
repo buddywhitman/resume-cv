@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-16T12:21:04Z'
+BLOG_AS_OF = '2026-10-16T17:21:38Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -10562,9 +10562,484 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                 'for your '
                                                                 'specific case '
                                                                 'or '
-                                                                'employer.</p>'}}
+                                                                'employer.</p>'},
+  'tech-jobs-without-coding-dsa-freshers-india': { 'slug': 'tech-jobs-without-coding-dsa-freshers-india',
+                                                   'title': 'IT Jobs for '
+                                                            'Freshers That '
+                                                            "Don't Require "
+                                                            'Coding or a DSA '
+                                                            'Round',
+                                                   'description': 'Technical '
+                                                                  'support, '
+                                                                  'QA/manual '
+                                                                  'testing, '
+                                                                  'business '
+                                                                  'analysis '
+                                                                  'and IT '
+                                                                  'operations '
+                                                                  'hire '
+                                                                  'freshers '
+                                                                  'without a '
+                                                                  'DSA '
+                                                                  'assessment. '
+                                                                  "Here's what "
+                                                                  'these roles '
+                                                                  'actually '
+                                                                  'involve and '
+                                                                  'what they '
+                                                                  'pay.',
+                                                   'seo_title': 'IT Jobs for '
+                                                                'Freshers '
+                                                                'Without '
+                                                                'Coding or DSA '
+                                                                'Rounds',
+                                                   'seo_description': 'Technical '
+                                                                      'support, '
+                                                                      'manual '
+                                                                      'testing, '
+                                                                      'business '
+                                                                      'analysis '
+                                                                      'and IT '
+                                                                      'operations '
+                                                                      'hire '
+                                                                      'freshers '
+                                                                      'without '
+                                                                      'a DSA '
+                                                                      'round. '
+                                                                      'What '
+                                                                      'these '
+                                                                      'roles '
+                                                                      'involve '
+                                                                      'and '
+                                                                      'what '
+                                                                      'they '
+                                                                      'pay.',
+                                                   'published_at': '2026-10-16T15:30:00Z',
+                                                   'updated_at': '2026-10-16T15:30:00Z',
+                                                   'author': { 'name': 'Guaq '
+                                                                       'AI '
+                                                                       'Research '
+                                                                       'Team',
+                                                               'role': 'Career '
+                                                                       'and '
+                                                                       'Hiring '
+                                                                       'Research',
+                                                               'url': 'https://jobs.guaqai.me',
+                                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                   'category': 'Career & '
+                                                               'Hiring',
+                                                   'tags': [ 'freshers',
+                                                             'eligibility',
+                                                             'non-coding',
+                                                             'assessment'],
+                                                   'reading_time_minutes': 5,
+                                                   'word_count': 378,
+                                                   'featured': False,
+                                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                   'faqs': [ { 'question': 'What '
+                                                                           'IT '
+                                                                           'jobs '
+                                                                           "don't "
+                                                                           'require '
+                                                                           'coding '
+                                                                           'for '
+                                                                           'freshers?',
+                                                               'answer': 'Technical/IT '
+                                                                         'support, '
+                                                                         'manual '
+                                                                         'QA '
+                                                                         'testing, '
+                                                                         'business '
+                                                                         'analysis, '
+                                                                         'network '
+                                                                         'and '
+                                                                         'database '
+                                                                         'administration, '
+                                                                         'and '
+                                                                         'IT '
+                                                                         'operations '
+                                                                         'roles '
+                                                                         'typically '
+                                                                         "don't "
+                                                                         'require '
+                                                                         'a '
+                                                                         'DSA-style '
+                                                                         'coding '
+                                                                         'round. '
+                                                                         "They're "
+                                                                         'assessed '
+                                                                         'instead '
+                                                                         'on '
+                                                                         'problem-solving, '
+                                                                         'domain '
+                                                                         'tools, '
+                                                                         'communication '
+                                                                         'and '
+                                                                         'process '
+                                                                         'knowledge.'},
+                                                             { 'question': 'Is '
+                                                                           'technical '
+                                                                           'support '
+                                                                           'a '
+                                                                           'real '
+                                                                           'tech '
+                                                                           'career '
+                                                                           'or '
+                                                                           'a '
+                                                                           'fallback?',
+                                                               'answer': "It's "
+                                                                         'a '
+                                                                         'legitimate '
+                                                                         'entry '
+                                                                         'point '
+                                                                         'with '
+                                                                         'its '
+                                                                         'own '
+                                                                         'progression '
+                                                                         '— '
+                                                                         'toward '
+                                                                         'systems '
+                                                                         'administration, '
+                                                                         'DevOps-adjacent '
+                                                                         'operations '
+                                                                         'roles, '
+                                                                         'or '
+                                                                         'cybersecurity '
+                                                                         '— '
+                                                                         'not '
+                                                                         'just '
+                                                                         'a '
+                                                                         'holding '
+                                                                         'pattern. '
+                                                                         'Reported '
+                                                                         'fresher '
+                                                                         'salaries '
+                                                                         'run '
+                                                                         'roughly '
+                                                                         '₹3-7 '
+                                                                         'LPA, '
+                                                                         'in a '
+                                                                         'similar '
+                                                                         'band '
+                                                                         'to '
+                                                                         'several '
+                                                                         'coding-first '
+                                                                         'entry '
+                                                                         'roles.'},
+                                                             { 'question': 'Can '
+                                                                           'I '
+                                                                           'move '
+                                                                           'from '
+                                                                           'a '
+                                                                           'non-coding '
+                                                                           'IT '
+                                                                           'role '
+                                                                           'into '
+                                                                           'development '
+                                                                           'later?',
+                                                               'answer': 'Candidates '
+                                                                         'do '
+                                                                         'make '
+                                                                         'this '
+                                                                         'move, '
+                                                                         'typically '
+                                                                         'by '
+                                                                         'building '
+                                                                         'coding '
+                                                                         'skill '
+                                                                         'alongside '
+                                                                         'a '
+                                                                         'non-coding '
+                                                                         'role '
+                                                                         '(QA '
+                                                                         'automation '
+                                                                         'is a '
+                                                                         'common '
+                                                                         'bridge, '
+                                                                         'since '
+                                                                         'it '
+                                                                         'sits '
+                                                                         'between '
+                                                                         'manual '
+                                                                         'testing '
+                                                                         'and '
+                                                                         'scripting/coding). '
+                                                                         "It's "
+                                                                         'a '
+                                                                         'deliberate '
+                                                                         'transition '
+                                                                         'you '
+                                                                         'build '
+                                                                         'toward, '
+                                                                         'not '
+                                                                         'an '
+                                                                         'automatic '
+                                                                         'progression '
+                                                                         'most '
+                                                                         'roles '
+                                                                         'include '
+                                                                         'by '
+                                                                         'default.'}],
+                                                   'cross_links': [ { 'label': 'Non-CS '
+                                                                               'branch '
+                                                                               'eligibility',
+                                                                      'url': '/blogs/non-cs-engineering-branches-software-jobs-eligibility'},
+                                                                    { 'label': 'Browse '
+                                                                               'live '
+                                                                               'roles',
+                                                                      'url': '/feed'}],
+                                                   'data_sources': [ 'Non-coding '
+                                                                     'IT '
+                                                                     'career '
+                                                                     'trackers '
+                                                                     '(BeInCareer, '
+                                                                     'PlacementPreparation), '
+                                                                     'accessed '
+                                                                     '12 '
+                                                                     'October '
+                                                                     '2026'],
+                                                   'toc': [ { 'id': '1-the-roles-and-what-they-actually-involve',
+                                                              'text': '1. The '
+                                                                      'roles '
+                                                                      'and '
+                                                                      'what '
+                                                                      'they '
+                                                                      'actually '
+                                                                      'involve',
+                                                              'level': 2},
+                                                            { 'id': '2-why-these-roles-skip-the-dsa-round',
+                                                              'text': '2. Why '
+                                                                      'these '
+                                                                      'roles '
+                                                                      'skip '
+                                                                      'the DSA '
+                                                                      'round',
+                                                              'level': 2},
+                                                            { 'id': '3-is-this-a-lesser-path',
+                                                              'text': '3. Is '
+                                                                      'this a '
+                                                                      'lesser '
+                                                                      'path?',
+                                                              'level': 2},
+                                                            { 'id': '4-if-you-eventually-want-to-move-into-development',
+                                                              'text': '4. If '
+                                                                      'you '
+                                                                      'eventually '
+                                                                      'want to '
+                                                                      'move '
+                                                                      'into '
+                                                                      'development',
+                                                              'level': 2},
+                                                            { 'id': 'sources-and-limitations',
+                                                              'text': 'Sources '
+                                                                      'and '
+                                                                      'limitations',
+                                                              'level': 2}],
+                                                   'html': '<p><strong>Technical/IT '
+                                                           'support, manual QA '
+                                                           'testing, business '
+                                                           'analysis, and IT '
+                                                           'operations/network/database '
+                                                           'administration are '
+                                                           'the clearest entry '
+                                                           'points that '
+                                                           'don&#x27;t require '
+                                                           'a DSA-style coding '
+                                                           'round.</strong> '
+                                                           'These roles are '
+                                                           'assessed on '
+                                                           'problem-solving, '
+                                                           'domain-specific '
+                                                           'tools, process '
+                                                           'knowledge and '
+                                                           'communication — '
+                                                           'not algorithmic '
+                                                           'coding — and '
+                                                           'they&#x27;re '
+                                                           'reported as '
+                                                           'accessible '
+                                                           'straight out of a '
+                                                           'fresher drive, not '
+                                                           'just as fallback '
+                                                           'options.</p>\n'
+                                                           '<h2 '
+                                                           'id="1-the-roles-and-what-they-actually-involve" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#1-the-roles-and-what-they-actually-involve" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '1. The roles and '
+                                                           'what they actually '
+                                                           'involve</h2>\n'
+                                                           '<div '
+                                                           'class="table-wrap"><table '
+                                                           'class="reftable"><thead><tr><th>Role</th><th>What '
+                                                           'it tests instead '
+                                                           'of '
+                                                           'DSA</th><th>Reported '
+                                                           'entry salary '
+                                                           'band</th></tr></thead><tbody><tr><td>IT '
+                                                           '/ Technical '
+                                                           'Support</td><td>Troubleshooting, '
+                                                           'customer handling, '
+                                                           'basic '
+                                                           'networking</td><td>₹3-7 '
+                                                           'LPA</td></tr><tr><td>Manual '
+                                                           'QA / '
+                                                           'Testing</td><td>Test-case '
+                                                           'design, bug '
+                                                           'tracking, '
+                                                           'application '
+                                                           'walkthroughs</td><td>Entry-level, '
+                                                           'varies by '
+                                                           'employer</td></tr><tr><td>Business '
+                                                           'Analyst</td><td>Requirements '
+                                                           'gathering, '
+                                                           'documentation, '
+                                                           'stakeholder '
+                                                           'communication</td><td>₹3-11 '
+                                                           'LPA</td></tr><tr><td>Network '
+                                                           '/ Database '
+                                                           'Administrator</td><td>Domain-specific '
+                                                           'tooling and '
+                                                           'troubleshooting</td><td>₹2-6 '
+                                                           'LPA</td></tr><tr><td>Technical '
+                                                           'Writer</td><td>Clear '
+                                                           'writing, '
+                                                           'understanding a '
+                                                           'product well '
+                                                           'enough to document '
+                                                           'it</td><td>Entry-level, '
+                                                           'varies by '
+                                                           'employer</td></tr></tbody></table></div>\n'
+                                                           '<h2 '
+                                                           'id="2-why-these-roles-skip-the-dsa-round" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#2-why-these-roles-skip-the-dsa-round" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '2. Why these roles '
+                                                           'skip the DSA '
+                                                           'round</h2>\n'
+                                                           '<p>The assessment '
+                                                           'in a coding-heavy '
+                                                           'SDE track exists '
+                                                           'to predict '
+                                                           'performance on '
+                                                           'tasks that are '
+                                                           'fundamentally '
+                                                           'algorithmic. These '
+                                                           'roles aren&#x27;t '
+                                                           '— success is '
+                                                           'measured by '
+                                                           'troubleshooting '
+                                                           'speed, '
+                                                           'documentation '
+                                                           'clarity, or '
+                                                           'stakeholder '
+                                                           'communication, so '
+                                                           'the hiring process '
+                                                           'tests those things '
+                                                           'directly '
+                                                           'instead.</p>\n'
+                                                           '<h2 '
+                                                           'id="3-is-this-a-lesser-path" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#3-is-this-a-lesser-path" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '3. Is this a '
+                                                           'lesser path?</h2>\n'
+                                                           '<p>Not inherently '
+                                                           '— it&#x27;s a '
+                                                           'different one, '
+                                                           'with its own skill '
+                                                           'ladder. Technical '
+                                                           'support can lead '
+                                                           'into systems '
+                                                           'administration or '
+                                                           'cybersecurity-adjacent '
+                                                           'work. Manual QA '
+                                                           'often bridges into '
+                                                           'QA automation '
+                                                           '(which does '
+                                                           'involve scripting) '
+                                                           'and from there '
+                                                           'into broader '
+                                                           'engineering roles. '
+                                                           'Business analysis '
+                                                           'is a track in its '
+                                                           'own right at both '
+                                                           'product and '
+                                                           'services '
+                                                           'companies. None of '
+                                                           'these require '
+                                                           'having avoided '
+                                                           'coding forever — '
+                                                           'they&#x27;re just '
+                                                           'a different '
+                                                           'starting '
+                                                           'gate.</p>\n'
+                                                           '<h2 '
+                                                           'id="4-if-you-eventually-want-to-move-into-development" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#4-if-you-eventually-want-to-move-into-development" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '4. If you '
+                                                           'eventually want to '
+                                                           'move into '
+                                                           'development</h2>\n'
+                                                           '<p>QA automation '
+                                                           'is the most '
+                                                           'commonly cited '
+                                                           'bridge — it sits '
+                                                           'between manual '
+                                                           'testing and '
+                                                           'scripting/coding, '
+                                                           'letting you build '
+                                                           'coding skill '
+                                                           'incrementally '
+                                                           'while still in a '
+                                                           'role that '
+                                                           'doesn&#x27;t '
+                                                           'demand it from day '
+                                                           'one. This is a '
+                                                           'deliberate move '
+                                                           'you build toward, '
+                                                           'not something that '
+                                                           'happens '
+                                                           'automatically.</p>\n'
+                                                           '<h2 '
+                                                           'id="sources-and-limitations" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#sources-and-limitations" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           'Sources and '
+                                                           'limitations</h2>\n'
+                                                           '<p>Role '
+                                                           'descriptions and '
+                                                           'salary bands are '
+                                                           'drawn from '
+                                                           'career-tracking '
+                                                           'sites (BeInCareer, '
+                                                           'PlacementPreparation) '
+                                                           'as of 12 October '
+                                                           '2026 — salary '
+                                                           'figures vary '
+                                                           'significantly by '
+                                                           'employer, city and '
+                                                           'specific company, '
+                                                           'and should be '
+                                                           'treated as a '
+                                                           'general band, not '
+                                                           'a quote for any '
+                                                           'specific '
+                                                           'role.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'applying-for-full-time-jobs-before-graduation-india',
+BLOG_TAGS = { 'freshers': [ 'tech-jobs-without-coding-dsa-freshers-india',
+                'applying-for-full-time-jobs-before-graduation-india',
                 'foreign-students-nri-eligibility-indian-it-jobs',
                 'medical-fitness-requirements-indian-it-companies',
                 'aicte-ugc-degree-recognition-off-campus-jobs',
@@ -10580,7 +11055,8 @@ BLOG_TAGS = { 'freshers': [ 'applying-for-full-time-jobs-before-graduation-india
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'applying-for-full-time-jobs-before-graduation-india',
+  'eligibility': [ 'tech-jobs-without-coding-dsa-freshers-india',
+                   'applying-for-full-time-jobs-before-graduation-india',
                    'foreign-students-nri-eligibility-indian-it-jobs',
                    'medical-fitness-requirements-indian-it-companies',
                    'aicte-ugc-degree-recognition-off-campus-jobs',
@@ -10595,6 +11071,8 @@ BLOG_TAGS = { 'freshers': [ 'applying-for-full-time-jobs-before-graduation-india
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
+  'non-coding': ['tech-jobs-without-coding-dsa-freshers-india'],
+  'assessment': ['tech-jobs-without-coding-dsa-freshers-india'],
   'final-year': ['applying-for-full-time-jobs-before-graduation-india'],
   'off-campus': [ 'applying-for-full-time-jobs-before-graduation-india',
                   'aicte-ugc-degree-recognition-off-campus-jobs',
@@ -10641,7 +11119,8 @@ BLOG_TAGS = { 'freshers': [ 'applying-for-full-time-jobs-before-graduation-india
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'applying-for-full-time-jobs-before-graduation-india',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'tech-jobs-without-coding-dsa-freshers-india',
+                       'applying-for-full-time-jobs-before-graduation-india',
                        'foreign-students-nri-eligibility-indian-it-jobs',
                        'medical-fitness-requirements-indian-it-companies',
                        'aicte-ugc-degree-recognition-off-campus-jobs',
@@ -15791,13 +16270,261 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                       'the common pattern, not '
                                                       'a guarantee for your '
                                                       'specific case or '
-                                                      'employer.\n'}
+                                                      'employer.\n',
+  'tech-jobs-without-coding-dsa-freshers-india': '---\n'
+                                                 'title: "IT Jobs for Freshers '
+                                                 "That Don't Require Coding or "
+                                                 'a DSA Round"\n'
+                                                 'slug: '
+                                                 '"tech-jobs-without-coding-dsa-freshers-india"\n'
+                                                 'description: "Technical '
+                                                 'support, QA/manual testing, '
+                                                 'business analysis and IT '
+                                                 'operations hire freshers '
+                                                 'without a DSA assessment. '
+                                                 "Here's what these roles "
+                                                 'actually involve and what '
+                                                 'they pay."\n'
+                                                 'seo_title: "IT Jobs for '
+                                                 'Freshers Without Coding or '
+                                                 'DSA Rounds"\n'
+                                                 'seo_description: "Technical '
+                                                 'support, manual testing, '
+                                                 'business analysis and IT '
+                                                 'operations hire freshers '
+                                                 'without a DSA round. What '
+                                                 'these roles involve and what '
+                                                 'they pay."\n'
+                                                 'published_at: '
+                                                 '"2026-10-16T15:30:00Z"\n'
+                                                 'updated_at: '
+                                                 '"2026-10-16T15:30:00Z"\n'
+                                                 'author:\n'
+                                                 '  name: "Guaq AI Research '
+                                                 'Team"\n'
+                                                 '  role: "Career and Hiring '
+                                                 'Research"\n'
+                                                 '  url: '
+                                                 '"https://jobs.guaqai.me"\n'
+                                                 '  avatar_url: '
+                                                 '"/assets/brand/wordmark-light.png"\n'
+                                                 'category: "Career & Hiring"\n'
+                                                 'tags:\n'
+                                                 '  - "freshers"\n'
+                                                 '  - "eligibility"\n'
+                                                 '  - "non-coding"\n'
+                                                 '  - "assessment"\n'
+                                                 'reading_time_minutes: 5\n'
+                                                 'featured: false\n'
+                                                 'og_image: '
+                                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                 'faqs:\n'
+                                                 '  - question: "What IT jobs '
+                                                 "don't require coding for "
+                                                 'freshers?"\n'
+                                                 '    answer: "Technical/IT '
+                                                 'support, manual QA testing, '
+                                                 'business analysis, network '
+                                                 'and database administration, '
+                                                 'and IT operations roles '
+                                                 "typically don't require a "
+                                                 'DSA-style coding round. '
+                                                 "They're assessed instead on "
+                                                 'problem-solving, domain '
+                                                 'tools, communication and '
+                                                 'process knowledge."\n'
+                                                 '  - question: "Is technical '
+                                                 'support a real tech career '
+                                                 'or a fallback?"\n'
+                                                 '    answer: "It\'s a '
+                                                 'legitimate entry point with '
+                                                 'its own progression — toward '
+                                                 'systems administration, '
+                                                 'DevOps-adjacent operations '
+                                                 'roles, or cybersecurity — '
+                                                 'not just a holding pattern. '
+                                                 'Reported fresher salaries '
+                                                 'run roughly ₹3-7 LPA, in a '
+                                                 'similar band to several '
+                                                 'coding-first entry roles."\n'
+                                                 '  - question: "Can I move '
+                                                 'from a non-coding IT role '
+                                                 'into development later?"\n'
+                                                 '    answer: "Candidates do '
+                                                 'make this move, typically by '
+                                                 'building coding skill '
+                                                 'alongside a non-coding role '
+                                                 '(QA automation is a common '
+                                                 'bridge, since it sits '
+                                                 'between manual testing and '
+                                                 "scripting/coding). It's a "
+                                                 'deliberate transition you '
+                                                 'build toward, not an '
+                                                 'automatic progression most '
+                                                 'roles include by default."\n'
+                                                 'cross_links:\n'
+                                                 '  - label: "Non-CS branch '
+                                                 'eligibility"\n'
+                                                 '    url: '
+                                                 '"/blogs/non-cs-engineering-branches-software-jobs-eligibility"\n'
+                                                 '  - label: "Browse live '
+                                                 'roles"\n'
+                                                 '    url: "/feed"\n'
+                                                 'data_sources:\n'
+                                                 '  - "Non-coding IT career '
+                                                 'trackers (BeInCareer, '
+                                                 'PlacementPreparation), '
+                                                 'accessed 12 October 2026"\n'
+                                                 '---\n'
+                                                 '\n'
+                                                 '**Technical/IT support, '
+                                                 'manual QA testing, business '
+                                                 'analysis, and IT '
+                                                 'operations/network/database '
+                                                 'administration are the '
+                                                 'clearest entry points that '
+                                                 "don't require a DSA-style "
+                                                 'coding round.** These roles '
+                                                 'are assessed on '
+                                                 'problem-solving, '
+                                                 'domain-specific tools, '
+                                                 'process knowledge and '
+                                                 'communication — not '
+                                                 'algorithmic coding — and '
+                                                 "they're reported as "
+                                                 'accessible straight out of a '
+                                                 'fresher drive, not just as '
+                                                 'fallback options.\n'
+                                                 '\n'
+                                                 '## 1. The roles and what '
+                                                 'they actually involve\n'
+                                                 '\n'
+                                                 '| Role | What it tests '
+                                                 'instead of DSA | Reported '
+                                                 'entry salary band |\n'
+                                                 '| :--- | :--- | :--- |\n'
+                                                 '| IT / Technical Support | '
+                                                 'Troubleshooting, customer '
+                                                 'handling, basic networking | '
+                                                 '₹3-7 LPA |\n'
+                                                 '| Manual QA / Testing | '
+                                                 'Test-case design, bug '
+                                                 'tracking, application '
+                                                 'walkthroughs | Entry-level, '
+                                                 'varies by employer |\n'
+                                                 '| Business Analyst | '
+                                                 'Requirements gathering, '
+                                                 'documentation, stakeholder '
+                                                 'communication | ₹3-11 LPA |\n'
+                                                 '| Network / Database '
+                                                 'Administrator | '
+                                                 'Domain-specific tooling and '
+                                                 'troubleshooting | ₹2-6 LPA '
+                                                 '|\n'
+                                                 '| Technical Writer | Clear '
+                                                 'writing, understanding a '
+                                                 'product well enough to '
+                                                 'document it | Entry-level, '
+                                                 'varies by employer |\n'
+                                                 '\n'
+                                                 '## 2. Why these roles skip '
+                                                 'the DSA round\n'
+                                                 '\n'
+                                                 'The assessment in a '
+                                                 'coding-heavy SDE track '
+                                                 'exists to predict '
+                                                 'performance on tasks that '
+                                                 'are fundamentally '
+                                                 'algorithmic. These roles '
+                                                 "aren't — success is measured "
+                                                 'by troubleshooting speed, '
+                                                 'documentation clarity, or '
+                                                 'stakeholder communication, '
+                                                 'so the hiring process tests '
+                                                 'those things directly '
+                                                 'instead.\n'
+                                                 '\n'
+                                                 '## 3. Is this a lesser '
+                                                 'path?\n'
+                                                 '\n'
+                                                 "Not inherently — it's a "
+                                                 'different one, with its own '
+                                                 'skill ladder. Technical '
+                                                 'support can lead into '
+                                                 'systems administration or '
+                                                 'cybersecurity-adjacent work. '
+                                                 'Manual QA often bridges into '
+                                                 'QA automation (which does '
+                                                 'involve scripting) and from '
+                                                 'there into broader '
+                                                 'engineering roles. Business '
+                                                 'analysis is a track in its '
+                                                 'own right at both product '
+                                                 'and services companies. None '
+                                                 'of these require having '
+                                                 'avoided coding forever — '
+                                                 "they're just a different "
+                                                 'starting gate.\n'
+                                                 '\n'
+                                                 '## 4. If you eventually want '
+                                                 'to move into development\n'
+                                                 '\n'
+                                                 'QA automation is the most '
+                                                 'commonly cited bridge — it '
+                                                 'sits between manual testing '
+                                                 'and scripting/coding, '
+                                                 'letting you build coding '
+                                                 'skill incrementally while '
+                                                 "still in a role that doesn't "
+                                                 'demand it from day one. This '
+                                                 'is a deliberate move you '
+                                                 'build toward, not something '
+                                                 'that happens automatically.\n'
+                                                 '\n'
+                                                 '## Sources and limitations\n'
+                                                 '\n'
+                                                 'Role descriptions and salary '
+                                                 'bands are drawn from '
+                                                 'career-tracking sites '
+                                                 '(BeInCareer, '
+                                                 'PlacementPreparation) as of '
+                                                 '12 October 2026 — salary '
+                                                 'figures vary significantly '
+                                                 'by employer, city and '
+                                                 'specific company, and should '
+                                                 'be treated as a general '
+                                                 'band, not a quote for any '
+                                                 'specific role.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 18,
-  "generated_at": "2026-10-16T11:30:00Z",
+  "total_posts": 19,
+  "generated_at": "2026-10-16T15:30:00Z",
   "posts": [
+    {
+      "slug": "tech-jobs-without-coding-dsa-freshers-india",
+      "title": "IT Jobs for Freshers That Don't Require Coding or a DSA Round",
+      "description": "Technical support, QA/manual testing, business analysis and IT operations hire freshers without a DSA assessment. Here's what these roles actually involve and what they pay.",
+      "published_at": "2026-10-16T15:30:00Z",
+      "updated_at": "2026-10-16T15:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/tech-jobs-without-coding-dsa-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/tech-jobs-without-coding-dsa-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "non-coding",
+        "assessment"
+      ],
+      "word_count": 378,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "applying-for-full-time-jobs-before-graduation-india",
       "title": "Applying for 'Bachelor's Degree Required' Jobs Before You've Graduated",
@@ -16244,8 +16971,27 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 16 Oct 2026 11:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 16 Oct 2026 15:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>IT Jobs for Freshers That Don&#x27;t Require Coding or a DSA Round</title>
+      <link>https://jobs.guaqai.me/blogs/tech-jobs-without-coding-dsa-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/tech-jobs-without-coding-dsa-freshers-india</guid>
+      <pubDate>Fri, 16 Oct 2026 15:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Technical support, QA/manual testing, business analysis and IT operations hire freshers without a DSA assessment. Here&#x27;s what these roles actually involve and what they pay.</description>
+      <content:encoded><![CDATA[<p><strong>Technical/IT support, manual QA testing, business analysis, and IT operations/network/database administration are the clearest entry points that don&#x27;t require a DSA-style coding round.</strong> These roles are assessed on problem-solving, domain-specific tools, process knowledge and communication — not algorithmic coding — and they&#x27;re reported as accessible straight out of a fresher drive, not just as fallback options.</p>
+<h2 id="1-the-roles-and-what-they-actually-involve" class="blog-heading"><a href="#1-the-roles-and-what-they-actually-involve" class="heading-anchor" aria-hidden="true">#</a> 1. The roles and what they actually involve</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Role</th><th>What it tests instead of DSA</th><th>Reported entry salary band</th></tr></thead><tbody><tr><td>IT / Technical Support</td><td>Troubleshooting, customer handling, basic networking</td><td>₹3-7 LPA</td></tr><tr><td>Manual QA / Testing</td><td>Test-case design, bug tracking, application walkthroughs</td><td>Entry-level, varies by employer</td></tr><tr><td>Business Analyst</td><td>Requirements gathering, documentation, stakeholder communication</td><td>₹3-11 LPA</td></tr><tr><td>Network / Database Administrator</td><td>Domain-specific tooling and troubleshooting</td><td>₹2-6 LPA</td></tr><tr><td>Technical Writer</td><td>Clear writing, understanding a product well enough to document it</td><td>Entry-level, varies by employer</td></tr></tbody></table></div>
+<h2 id="2-why-these-roles-skip-the-dsa-round" class="blog-heading"><a href="#2-why-these-roles-skip-the-dsa-round" class="heading-anchor" aria-hidden="true">#</a> 2. Why these roles skip the DSA round</h2>
+<p>The assessment in a coding-heavy SDE track exists to predict performance on tasks that are fundamentally algorithmic. These roles aren&#x27;t — success is measured by troubleshooting speed, documentation clarity, or stakeholder communication, so the hiring process tests those things directly instead.</p>
+<h2 id="3-is-this-a-lesser-path" class="blog-heading"><a href="#3-is-this-a-lesser-path" class="heading-anchor" aria-hidden="true">#</a> 3. Is this a lesser path?</h2>
+<p>Not inherently — it&#x27;s a different one, with its own skill ladder. Technical support can lead into systems administration or cybersecurity-adjacent work. Manual QA often bridges into QA automation (which does involve scripting) and from there into broader engineering roles. Business analysis is a track in its own right at both product and services companies. None of these require having avoided coding forever — they&#x27;re just a different starting gate.</p>
+<h2 id="4-if-you-eventually-want-to-move-into-development" class="blog-heading"><a href="#4-if-you-eventually-want-to-move-into-development" class="heading-anchor" aria-hidden="true">#</a> 4. If you eventually want to move into development</h2>
+<p>QA automation is the most commonly cited bridge — it sits between manual testing and scripting/coding, letting you build coding skill incrementally while still in a role that doesn&#x27;t demand it from day one. This is a deliberate move you build toward, not something that happens automatically.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Role descriptions and salary bands are drawn from career-tracking sites (BeInCareer, PlacementPreparation) as of 12 October 2026 — salary figures vary significantly by employer, city and specific company, and should be treated as a general band, not a quote for any specific role.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Applying for &#x27;Bachelor&#x27;s Degree Required&#x27; Jobs Before You&#x27;ve Graduated</title>
       <link>https://jobs.guaqai.me/blogs/applying-for-full-time-jobs-before-graduation-india</link>
