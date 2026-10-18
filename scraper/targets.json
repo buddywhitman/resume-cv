@@ -26992,9 +26992,10 @@
     ],
     "ats": "greenhouse",
     "careers_url": "https://boards.greenhouse.io/webflow",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/webflow/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "webflow"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/webflow",
+    "scrape_method": "ashby_api",
+    "greenhouse_id": "webflow",
+    "repaired_from": "greenhouse_api"
   },
   {
     "id": "wellfound",
@@ -174380,7 +174381,7 @@
   },
   {
     "id": "zr-condenast",
-    "name": "Condé Nast",
+    "name": "Cond\u00e9 Nast",
     "tier": 2,
     "track": [
       "india_sales"
