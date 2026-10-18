@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-18T10:56:30Z'
+BLOG_AS_OF = '2026-10-18T14:32:00Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'))
 
-BLOG_SLUGS = ('infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -13984,9 +13984,451 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                             'the current NQT '
                                                             'registration page '
                                                             'before relying on '
-                                                            'it.</p>'}}
+                                                            'it.</p>'},
+  'wipro-eligibility-branch-batch-degree-criteria': { 'slug': 'wipro-eligibility-branch-batch-degree-criteria',
+                                                      'title': 'Wipro '
+                                                               'Off-Campus '
+                                                               'Eligibility: '
+                                                               'Branch, Degree '
+                                                               'and Assessment '
+                                                               'Rules in One '
+                                                               'Place',
+                                                      'description': "Wipro's "
+                                                                     'National '
+                                                                     'Level '
+                                                                     'Talent '
+                                                                     'Hunt and '
+                                                                     'Junior '
+                                                                     'Associate '
+                                                                     'Software '
+                                                                     'Engineer '
+                                                                     'track '
+                                                                     'are '
+                                                                     'reported '
+                                                                     'as open '
+                                                                     'to all '
+                                                                     'branches '
+                                                                     'plus '
+                                                                     'BCA/B.Sc, '
+                                                                     'with an '
+                                                                     'AMCAT-based '
+                                                                     'assessment '
+                                                                     'as the '
+                                                                     'real '
+                                                                     'filter.',
+                                                      'seo_title': 'Wipro '
+                                                                   'Off-Campus '
+                                                                   'Eligibility: '
+                                                                   'Branch, '
+                                                                   'Degree, '
+                                                                   'Tests',
+                                                      'seo_description': "Wipro's "
+                                                                         'NLTH '
+                                                                         'and '
+                                                                         'Junior '
+                                                                         'Associate '
+                                                                         'Software '
+                                                                         'Engineer '
+                                                                         'tracks '
+                                                                         'are '
+                                                                         'reported '
+                                                                         'as '
+                                                                         'open '
+                                                                         'to '
+                                                                         'all '
+                                                                         'branches '
+                                                                         'plus '
+                                                                         'BCA '
+                                                                         'and '
+                                                                         'B.Sc, '
+                                                                         'with '
+                                                                         'an '
+                                                                         'AMCAT-based '
+                                                                         'test '
+                                                                         'as '
+                                                                         'the '
+                                                                         'filter.',
+                                                      'published_at': '2026-10-18T11:30:00Z',
+                                                      'updated_at': '2026-10-18T11:30:00Z',
+                                                      'author': { 'name': 'Guaq '
+                                                                          'AI '
+                                                                          'Research '
+                                                                          'Team',
+                                                                  'role': 'Career '
+                                                                          'and '
+                                                                          'Hiring '
+                                                                          'Research',
+                                                                  'url': 'https://jobs.guaqai.me',
+                                                                  'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                      'category': 'Career & '
+                                                                  'Hiring',
+                                                      'tags': [ 'freshers',
+                                                                'eligibility',
+                                                                'wipro',
+                                                                'companies'],
+                                                      'reading_time_minutes': 4,
+                                                      'word_count': 291,
+                                                      'featured': False,
+                                                      'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                      'faqs': [ { 'question': 'Does '
+                                                                              'Wipro '
+                                                                              'accept '
+                                                                              'all '
+                                                                              'engineering '
+                                                                              'branches '
+                                                                              'off-campus?',
+                                                                  'answer': 'The '
+                                                                            'Wipro '
+                                                                            'National '
+                                                                            'Level '
+                                                                            'Talent '
+                                                                            'Hunt '
+                                                                            'and '
+                                                                            'Junior '
+                                                                            'Associate '
+                                                                            'Software '
+                                                                            'Engineer '
+                                                                            'role '
+                                                                            'are '
+                                                                            'reported '
+                                                                            'as '
+                                                                            'not '
+                                                                            'branch-restricted '
+                                                                            '— '
+                                                                            'eligibility '
+                                                                            'is '
+                                                                            'commonly '
+                                                                            'reported '
+                                                                            'around '
+                                                                            'degree '
+                                                                            'type '
+                                                                            '(B.E./B.Tech/BCA/B.Sc/MCA) '
+                                                                            'rather '
+                                                                            'than '
+                                                                            'specialisation.'},
+                                                                { 'question': 'Does '
+                                                                              'Wipro '
+                                                                              'hire '
+                                                                              'BCA '
+                                                                              'and '
+                                                                              'B.Sc '
+                                                                              'graduates?',
+                                                                  'answer': 'Yes '
+                                                                            '— '
+                                                                            'the '
+                                                                            'Junior '
+                                                                            'Associate '
+                                                                            'Software '
+                                                                            'Engineer '
+                                                                            'role '
+                                                                            'is '
+                                                                            'documented '
+                                                                            'as '
+                                                                            'explicitly '
+                                                                            'including '
+                                                                            'BCA '
+                                                                            'and '
+                                                                            'B.Sc '
+                                                                            'alongside '
+                                                                            'B.E./B.Tech/MCA, '
+                                                                            'and '
+                                                                            "Wipro's "
+                                                                            'WILP '
+                                                                            '(Work-Integrated '
+                                                                            'Learning '
+                                                                            'Programme) '
+                                                                            'is '
+                                                                            'specifically '
+                                                                            'built '
+                                                                            'around '
+                                                                            'BCA/B.Sc '
+                                                                            'graduates.'},
+                                                                { 'question': 'What '
+                                                                              'is '
+                                                                              "Wipro's "
+                                                                              'assessment '
+                                                                              'process '
+                                                                              'for '
+                                                                              'off-campus '
+                                                                              'hiring?',
+                                                                  'answer': 'Commonly '
+                                                                            'reported '
+                                                                            'as '
+                                                                            'AMCAT-based '
+                                                                            'for '
+                                                                            'the '
+                                                                            'National '
+                                                                            'Level '
+                                                                            'Talent '
+                                                                            'Hunt '
+                                                                            '— '
+                                                                            'an '
+                                                                            'external '
+                                                                            'standardised '
+                                                                            'assessment '
+                                                                            'rather '
+                                                                            'than '
+                                                                            'a '
+                                                                            'Wipro-specific '
+                                                                            'test, '
+                                                                            'which '
+                                                                            'functions '
+                                                                            'as '
+                                                                            'the '
+                                                                            'main '
+                                                                            'selection '
+                                                                            'filter '
+                                                                            'given '
+                                                                            'the '
+                                                                            'relatively '
+                                                                            'open '
+                                                                            'degree/branch '
+                                                                            'eligibility.'}],
+                                                      'cross_links': [ { 'label': 'Branch '
+                                                                                  'eligibility '
+                                                                                  'directory',
+                                                                         'url': '/blogs/tech-companies-all-branches-allowed-directory'},
+                                                                       { 'label': 'Browse '
+                                                                                  'live '
+                                                                                  'roles',
+                                                                         'url': '/feed'}],
+                                                      'data_sources': [ 'Wipro '
+                                                                        'National '
+                                                                        'Level '
+                                                                        'Talent '
+                                                                        'Hunt '
+                                                                        'and '
+                                                                        'Junior '
+                                                                        'Associate '
+                                                                        'Software '
+                                                                        'Engineer '
+                                                                        'eligibility '
+                                                                        'notifications, '
+                                                                        'accessed '
+                                                                        '12 '
+                                                                        'October '
+                                                                        '2026'],
+                                                      'toc': [ { 'id': 'wipro-eligibility-at-a-glance',
+                                                                 'text': 'Wipro '
+                                                                         'eligibility '
+                                                                         'at a '
+                                                                         'glance',
+                                                                 'level': 2},
+                                                               { 'id': 'two-separate-entry-routes-worth-knowing-about',
+                                                                 'text': 'Two '
+                                                                         'separate '
+                                                                         'entry '
+                                                                         'routes '
+                                                                         'worth '
+                                                                         'knowing '
+                                                                         'about',
+                                                                 'level': 2},
+                                                               { 'id': 'what-the-amcat-based-assessment-actually-covers',
+                                                                 'text': 'What '
+                                                                         'the '
+                                                                         'AMCAT-based '
+                                                                         'assessment '
+                                                                         'actually '
+                                                                         'covers',
+                                                                 'level': 2},
+                                                               { 'id': 'sources-and-limitations',
+                                                                 'text': 'Sources '
+                                                                         'and '
+                                                                         'limitations',
+                                                                 'level': 2}],
+                                                      'html': '<p><strong>Wipro&#x27;s '
+                                                              'off-campus '
+                                                              'hiring is '
+                                                              'commonly '
+                                                              'reported as '
+                                                              'open across '
+                                                              'engineering '
+                                                              'branches, BCA, '
+                                                              'B.Sc and MCA — '
+                                                              'the real filter '
+                                                              'is the '
+                                                              'AMCAT-based '
+                                                              'assessment, not '
+                                                              'a degree or '
+                                                              'branch '
+                                                              'restriction.</strong> '
+                                                              'Wipro also runs '
+                                                              'a separate '
+                                                              'programme, '
+                                                              'WILP, '
+                                                              'specifically '
+                                                              'aimed at '
+                                                              'BCA/B.Sc '
+                                                              'graduates, in '
+                                                              'addition to its '
+                                                              'standard '
+                                                              'engineering '
+                                                              'track.</p>\n'
+                                                              '<h2 '
+                                                              'id="wipro-eligibility-at-a-glance" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#wipro-eligibility-at-a-glance" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              'Wipro '
+                                                              'eligibility at '
+                                                              'a glance</h2>\n'
+                                                              '<div '
+                                                              'class="table-wrap"><table '
+                                                              'class="reftable"><thead><tr><th>Criterion</th><th>Commonly '
+                                                              'reported '
+                                                              'rule</th></tr></thead><tbody><tr><td>Branch</td><td>Not '
+                                                              'restricted — '
+                                                              'any engineering '
+                                                              'specialisation</td></tr><tr><td>Degree</td><td>B.E./B.Tech/BCA/B.Sc/MCA, '
+                                                              'depending on '
+                                                              'the specific '
+                                                              'programme</td></tr><tr><td>Assessment</td><td>AMCAT-based '
+                                                              'for National '
+                                                              'Level Talent '
+                                                              'Hunt</td></tr><tr><td>Target '
+                                                              'batches</td><td>2024, '
+                                                              '2025 and 2026 '
+                                                              'reported as '
+                                                              'active target '
+                                                              'years</td></tr><tr><td>Intake '
+                                                              'scale</td><td>FY26 '
+                                                              'guidance '
+                                                              'reported around '
+                                                              '7,500-8,000 '
+                                                              'freshers</td></tr></tbody></table></div>\n'
+                                                              '<h2 '
+                                                              'id="two-separate-entry-routes-worth-knowing-about" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#two-separate-entry-routes-worth-knowing-about" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              'Two separate '
+                                                              'entry routes '
+                                                              'worth knowing '
+                                                              'about</h2>\n'
+                                                              '<ol><li><strong>National '
+                                                              'Level Talent '
+                                                              'Hunt</strong> — '
+                                                              'the broader '
+                                                              'off-campus '
+                                                              'drive, '
+                                                              'AMCAT-based, '
+                                                              'open across '
+                                                              'engineering '
+                                                              'branches.</li><li><strong>WILP '
+                                                              '(Work-Integrated '
+                                                              'Learning '
+                                                              'Programme)</strong> '
+                                                              '— specifically '
+                                                              'structured for '
+                                                              'BCA and B.Sc '
+                                                              'graduates, a '
+                                                              'route worth '
+                                                              'checking '
+                                                              'directly if '
+                                                              'your degree is '
+                                                              'outside the '
+                                                              'standard '
+                                                              'B.E./B.Tech '
+                                                              'track.</li></ol>\n'
+                                                              '<p>Checking '
+                                                              'only the '
+                                                              'headline drive '
+                                                              'can mean '
+                                                              'missing the '
+                                                              'second, more '
+                                                              'degree-specific '
+                                                              'route — worth '
+                                                              'searching '
+                                                              'Wipro&#x27;s '
+                                                              'careers page '
+                                                              'for both before '
+                                                              'concluding '
+                                                              'you&#x27;re not '
+                                                              'eligible for '
+                                                              'either.</p>\n'
+                                                              '<h2 '
+                                                              'id="what-the-amcat-based-assessment-actually-covers" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#what-the-amcat-based-assessment-actually-covers" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              'What the '
+                                                              'AMCAT-based '
+                                                              'assessment '
+                                                              'actually '
+                                                              'covers</h2>\n'
+                                                              '<p>AMCAT is a '
+                                                              'standardised, '
+                                                              'third-party '
+                                                              'employability '
+                                                              'test used '
+                                                              'across multiple '
+                                                              'Indian '
+                                                              'employers, not '
+                                                              'a '
+                                                              'Wipro-specific '
+                                                              'exam — it '
+                                                              'typically '
+                                                              'covers '
+                                                              'quantitative '
+                                                              'aptitude, '
+                                                              'logical '
+                                                              'reasoning, '
+                                                              'verbal ability '
+                                                              'and a '
+                                                              'technical/domain '
+                                                              'module. Because '
+                                                              'it&#x27;s '
+                                                              'standardised '
+                                                              'rather than '
+                                                              'company-specific, '
+                                                              'preparation '
+                                                              'resources built '
+                                                              'for AMCAT '
+                                                              'generally '
+                                                              'transfer across '
+                                                              'any employer '
+                                                              'using it, which '
+                                                              'is a genuine '
+                                                              'advantage if '
+                                                              'you&#x27;re '
+                                                              'also applying '
+                                                              'elsewhere '
+                                                              'through the '
+                                                              'same assessment '
+                                                              'platform.</p>\n'
+                                                              '<h2 '
+                                                              'id="sources-and-limitations" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#sources-and-limitations" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              'Sources and '
+                                                              'limitations</h2>\n'
+                                                              '<p>Compiled '
+                                                              'from '
+                                                              'Wipro&#x27;s '
+                                                              'drive '
+                                                              'notifications '
+                                                              'and placement '
+                                                              'trackers as of '
+                                                              '12 October '
+                                                              '2026. Intake '
+                                                              'volume and '
+                                                              'specific '
+                                                              'eligibility '
+                                                              'terms shift by '
+                                                              'hiring cycle — '
+                                                              'confirm against '
+                                                              'the current '
+                                                              'notification '
+                                                              'before '
+                                                              'applying.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'infosys-eligibility-branch-batch-degree-criteria',
+BLOG_TAGS = { 'freshers': [ 'wipro-eligibility-branch-batch-degree-criteria',
+                'infosys-eligibility-branch-batch-degree-criteria',
                 'tcs-eligibility-branch-batch-degree-criteria',
                 'cgpa-to-percentage-converter-indian-universities',
                 'bsc-it-mathematics-software-jobs-india',
@@ -14009,7 +14451,8 @@ BLOG_TAGS = { 'freshers': [ 'infosys-eligibility-branch-batch-degree-criteria',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'infosys-eligibility-branch-batch-degree-criteria',
+  'eligibility': [ 'wipro-eligibility-branch-batch-degree-criteria',
+                   'infosys-eligibility-branch-batch-degree-criteria',
                    'tcs-eligibility-branch-batch-degree-criteria',
                    'cgpa-to-percentage-converter-indian-universities',
                    'bsc-it-mathematics-software-jobs-india',
@@ -14031,10 +14474,12 @@ BLOG_TAGS = { 'freshers': [ 'infosys-eligibility-branch-batch-degree-criteria',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'infosys': ['infosys-eligibility-branch-batch-degree-criteria'],
-  'companies': [ 'infosys-eligibility-branch-batch-degree-criteria',
+  'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
+  'companies': [ 'wipro-eligibility-branch-batch-degree-criteria',
+                 'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
+  'infosys': ['infosys-eligibility-branch-batch-degree-criteria'],
   'tcs': ['tcs-eligibility-branch-batch-degree-criteria'],
   'cgpa': [ 'cgpa-to-percentage-converter-indian-universities',
             'tech-companies-no-cgpa-cutoff-freshers'],
@@ -14091,7 +14536,8 @@ BLOG_TAGS = { 'freshers': [ 'infosys-eligibility-branch-batch-degree-criteria',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'infosys-eligibility-branch-batch-degree-criteria',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'wipro-eligibility-branch-batch-degree-criteria',
+                       'infosys-eligibility-branch-batch-degree-criteria',
                        'tcs-eligibility-branch-batch-degree-criteria',
                        'cgpa-to-percentage-converter-indian-universities',
                        'bsc-it-mathematics-software-jobs-india',
@@ -20927,13 +21373,260 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                   'changes by hiring cycle; '
                                                   'verify against the current '
                                                   'NQT registration page '
-                                                  'before relying on it.\n'}
+                                                  'before relying on it.\n',
+  'wipro-eligibility-branch-batch-degree-criteria': '---\n'
+                                                    'title: "Wipro Off-Campus '
+                                                    'Eligibility: Branch, '
+                                                    'Degree and Assessment '
+                                                    'Rules in One Place"\n'
+                                                    'slug: '
+                                                    '"wipro-eligibility-branch-batch-degree-criteria"\n'
+                                                    'description: "Wipro\'s '
+                                                    'National Level Talent '
+                                                    'Hunt and Junior Associate '
+                                                    'Software Engineer track '
+                                                    'are reported as open to '
+                                                    'all branches plus '
+                                                    'BCA/B.Sc, with an '
+                                                    'AMCAT-based assessment as '
+                                                    'the real filter."\n'
+                                                    'seo_title: "Wipro '
+                                                    'Off-Campus Eligibility: '
+                                                    'Branch, Degree, Tests"\n'
+                                                    'seo_description: '
+                                                    '"Wipro\'s NLTH and Junior '
+                                                    'Associate Software '
+                                                    'Engineer tracks are '
+                                                    'reported as open to all '
+                                                    'branches plus BCA and '
+                                                    'B.Sc, with an AMCAT-based '
+                                                    'test as the filter."\n'
+                                                    'published_at: '
+                                                    '"2026-10-18T11:30:00Z"\n'
+                                                    'updated_at: '
+                                                    '"2026-10-18T11:30:00Z"\n'
+                                                    'author:\n'
+                                                    '  name: "Guaq AI Research '
+                                                    'Team"\n'
+                                                    '  role: "Career and '
+                                                    'Hiring Research"\n'
+                                                    '  url: '
+                                                    '"https://jobs.guaqai.me"\n'
+                                                    '  avatar_url: '
+                                                    '"/assets/brand/wordmark-light.png"\n'
+                                                    'category: "Career & '
+                                                    'Hiring"\n'
+                                                    'tags:\n'
+                                                    '  - "freshers"\n'
+                                                    '  - "eligibility"\n'
+                                                    '  - "wipro"\n'
+                                                    '  - "companies"\n'
+                                                    'reading_time_minutes: 4\n'
+                                                    'featured: false\n'
+                                                    'og_image: '
+                                                    '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                    'faqs:\n'
+                                                    '  - question: "Does Wipro '
+                                                    'accept all engineering '
+                                                    'branches off-campus?"\n'
+                                                    '    answer: "The Wipro '
+                                                    'National Level Talent '
+                                                    'Hunt and Junior Associate '
+                                                    'Software Engineer role '
+                                                    'are reported as not '
+                                                    'branch-restricted — '
+                                                    'eligibility is commonly '
+                                                    'reported around degree '
+                                                    'type '
+                                                    '(B.E./B.Tech/BCA/B.Sc/MCA) '
+                                                    'rather than '
+                                                    'specialisation."\n'
+                                                    '  - question: "Does Wipro '
+                                                    'hire BCA and B.Sc '
+                                                    'graduates?"\n'
+                                                    '    answer: "Yes — the '
+                                                    'Junior Associate Software '
+                                                    'Engineer role is '
+                                                    'documented as explicitly '
+                                                    'including BCA and B.Sc '
+                                                    'alongside '
+                                                    'B.E./B.Tech/MCA, and '
+                                                    "Wipro's WILP "
+                                                    '(Work-Integrated Learning '
+                                                    'Programme) is '
+                                                    'specifically built around '
+                                                    'BCA/B.Sc graduates."\n'
+                                                    '  - question: "What is '
+                                                    "Wipro's assessment "
+                                                    'process for off-campus '
+                                                    'hiring?"\n'
+                                                    '    answer: "Commonly '
+                                                    'reported as AMCAT-based '
+                                                    'for the National Level '
+                                                    'Talent Hunt — an external '
+                                                    'standardised assessment '
+                                                    'rather than a '
+                                                    'Wipro-specific test, '
+                                                    'which functions as the '
+                                                    'main selection filter '
+                                                    'given the relatively open '
+                                                    'degree/branch '
+                                                    'eligibility."\n'
+                                                    'cross_links:\n'
+                                                    '  - label: "Branch '
+                                                    'eligibility directory"\n'
+                                                    '    url: '
+                                                    '"/blogs/tech-companies-all-branches-allowed-directory"\n'
+                                                    '  - label: "Browse live '
+                                                    'roles"\n'
+                                                    '    url: "/feed"\n'
+                                                    'data_sources:\n'
+                                                    '  - "Wipro National Level '
+                                                    'Talent Hunt and Junior '
+                                                    'Associate Software '
+                                                    'Engineer eligibility '
+                                                    'notifications, accessed '
+                                                    '12 October 2026"\n'
+                                                    '---\n'
+                                                    '\n'
+                                                    "**Wipro's off-campus "
+                                                    'hiring is commonly '
+                                                    'reported as open across '
+                                                    'engineering branches, '
+                                                    'BCA, B.Sc and MCA — the '
+                                                    'real filter is the '
+                                                    'AMCAT-based assessment, '
+                                                    'not a degree or branch '
+                                                    'restriction.** Wipro also '
+                                                    'runs a separate '
+                                                    'programme, WILP, '
+                                                    'specifically aimed at '
+                                                    'BCA/B.Sc graduates, in '
+                                                    'addition to its standard '
+                                                    'engineering track.\n'
+                                                    '\n'
+                                                    '## Wipro eligibility at a '
+                                                    'glance\n'
+                                                    '\n'
+                                                    '| Criterion | Commonly '
+                                                    'reported rule |\n'
+                                                    '| :--- | :--- |\n'
+                                                    '| Branch | Not restricted '
+                                                    '— any engineering '
+                                                    'specialisation |\n'
+                                                    '| Degree | '
+                                                    'B.E./B.Tech/BCA/B.Sc/MCA, '
+                                                    'depending on the specific '
+                                                    'programme |\n'
+                                                    '| Assessment | '
+                                                    'AMCAT-based for National '
+                                                    'Level Talent Hunt |\n'
+                                                    '| Target batches | 2024, '
+                                                    '2025 and 2026 reported as '
+                                                    'active target years |\n'
+                                                    '| Intake scale | FY26 '
+                                                    'guidance reported around '
+                                                    '7,500-8,000 freshers |\n'
+                                                    '\n'
+                                                    '## Two separate entry '
+                                                    'routes worth knowing '
+                                                    'about\n'
+                                                    '\n'
+                                                    '1. **National Level '
+                                                    'Talent Hunt** — the '
+                                                    'broader off-campus drive, '
+                                                    'AMCAT-based, open across '
+                                                    'engineering branches.\n'
+                                                    '2. **WILP '
+                                                    '(Work-Integrated Learning '
+                                                    'Programme)** — '
+                                                    'specifically structured '
+                                                    'for BCA and B.Sc '
+                                                    'graduates, a route worth '
+                                                    'checking directly if your '
+                                                    'degree is outside the '
+                                                    'standard B.E./B.Tech '
+                                                    'track.\n'
+                                                    '\n'
+                                                    'Checking only the '
+                                                    'headline drive can mean '
+                                                    'missing the second, more '
+                                                    'degree-specific route — '
+                                                    "worth searching Wipro's "
+                                                    'careers page for both '
+                                                    "before concluding you're "
+                                                    'not eligible for either.\n'
+                                                    '\n'
+                                                    '## What the AMCAT-based '
+                                                    'assessment actually '
+                                                    'covers\n'
+                                                    '\n'
+                                                    'AMCAT is a standardised, '
+                                                    'third-party employability '
+                                                    'test used across multiple '
+                                                    'Indian employers, not a '
+                                                    'Wipro-specific exam — it '
+                                                    'typically covers '
+                                                    'quantitative aptitude, '
+                                                    'logical reasoning, verbal '
+                                                    'ability and a '
+                                                    'technical/domain module. '
+                                                    "Because it's standardised "
+                                                    'rather than '
+                                                    'company-specific, '
+                                                    'preparation resources '
+                                                    'built for AMCAT generally '
+                                                    'transfer across any '
+                                                    'employer using it, which '
+                                                    'is a genuine advantage if '
+                                                    "you're also applying "
+                                                    'elsewhere through the '
+                                                    'same assessment '
+                                                    'platform.\n'
+                                                    '\n'
+                                                    '## Sources and '
+                                                    'limitations\n'
+                                                    '\n'
+                                                    "Compiled from Wipro's "
+                                                    'drive notifications and '
+                                                    'placement trackers as of '
+                                                    '12 October 2026. Intake '
+                                                    'volume and specific '
+                                                    'eligibility terms shift '
+                                                    'by hiring cycle — confirm '
+                                                    'against the current '
+                                                    'notification before '
+                                                    'applying.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 25,
-  "generated_at": "2026-10-18T07:30:00Z",
+  "total_posts": 26,
+  "generated_at": "2026-10-18T11:30:00Z",
   "posts": [
+    {
+      "slug": "wipro-eligibility-branch-batch-degree-criteria",
+      "title": "Wipro Off-Campus Eligibility: Branch, Degree and Assessment Rules in One Place",
+      "description": "Wipro's National Level Talent Hunt and Junior Associate Software Engineer track are reported as open to all branches plus BCA/B.Sc, with an AMCAT-based assessment as the real filter.",
+      "published_at": "2026-10-18T11:30:00Z",
+      "updated_at": "2026-10-18T11:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/wipro-eligibility-branch-batch-degree-criteria",
+      "markdown_url": "https://jobs.guaqai.me/blogs/wipro-eligibility-branch-batch-degree-criteria.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "wipro",
+        "companies"
+      ],
+      "word_count": 291,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "infosys-eligibility-branch-batch-degree-criteria",
       "title": "Infosys Off-Campus Eligibility: Branch, Percentage and Backlog Rules in One Place",
@@ -21548,8 +22241,26 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 18 Oct 2026 07:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 18 Oct 2026 11:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Wipro Off-Campus Eligibility: Branch, Degree and Assessment Rules in One Place</title>
+      <link>https://jobs.guaqai.me/blogs/wipro-eligibility-branch-batch-degree-criteria</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/wipro-eligibility-branch-batch-degree-criteria</guid>
+      <pubDate>Sun, 18 Oct 2026 11:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Wipro&#x27;s National Level Talent Hunt and Junior Associate Software Engineer track are reported as open to all branches plus BCA/B.Sc, with an AMCAT-based assessment as the real filter.</description>
+      <content:encoded><![CDATA[<p><strong>Wipro&#x27;s off-campus hiring is commonly reported as open across engineering branches, BCA, B.Sc and MCA — the real filter is the AMCAT-based assessment, not a degree or branch restriction.</strong> Wipro also runs a separate programme, WILP, specifically aimed at BCA/B.Sc graduates, in addition to its standard engineering track.</p>
+<h2 id="wipro-eligibility-at-a-glance" class="blog-heading"><a href="#wipro-eligibility-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> Wipro eligibility at a glance</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Criterion</th><th>Commonly reported rule</th></tr></thead><tbody><tr><td>Branch</td><td>Not restricted — any engineering specialisation</td></tr><tr><td>Degree</td><td>B.E./B.Tech/BCA/B.Sc/MCA, depending on the specific programme</td></tr><tr><td>Assessment</td><td>AMCAT-based for National Level Talent Hunt</td></tr><tr><td>Target batches</td><td>2024, 2025 and 2026 reported as active target years</td></tr><tr><td>Intake scale</td><td>FY26 guidance reported around 7,500-8,000 freshers</td></tr></tbody></table></div>
+<h2 id="two-separate-entry-routes-worth-knowing-about" class="blog-heading"><a href="#two-separate-entry-routes-worth-knowing-about" class="heading-anchor" aria-hidden="true">#</a> Two separate entry routes worth knowing about</h2>
+<ol><li><strong>National Level Talent Hunt</strong> — the broader off-campus drive, AMCAT-based, open across engineering branches.</li><li><strong>WILP (Work-Integrated Learning Programme)</strong> — specifically structured for BCA and B.Sc graduates, a route worth checking directly if your degree is outside the standard B.E./B.Tech track.</li></ol>
+<p>Checking only the headline drive can mean missing the second, more degree-specific route — worth searching Wipro&#x27;s careers page for both before concluding you&#x27;re not eligible for either.</p>
+<h2 id="what-the-amcat-based-assessment-actually-covers" class="blog-heading"><a href="#what-the-amcat-based-assessment-actually-covers" class="heading-anchor" aria-hidden="true">#</a> What the AMCAT-based assessment actually covers</h2>
+<p>AMCAT is a standardised, third-party employability test used across multiple Indian employers, not a Wipro-specific exam — it typically covers quantitative aptitude, logical reasoning, verbal ability and a technical/domain module. Because it&#x27;s standardised rather than company-specific, preparation resources built for AMCAT generally transfer across any employer using it, which is a genuine advantage if you&#x27;re also applying elsewhere through the same assessment platform.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Compiled from Wipro&#x27;s drive notifications and placement trackers as of 12 October 2026. Intake volume and specific eligibility terms shift by hiring cycle — confirm against the current notification before applying.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Infosys Off-Campus Eligibility: Branch, Percentage and Backlog Rules in One Place</title>
       <link>https://jobs.guaqai.me/blogs/infosys-eligibility-branch-batch-degree-criteria</link>
