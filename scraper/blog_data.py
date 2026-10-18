@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-17T19:20:26Z'
+BLOG_AS_OF = '2026-10-18T05:48:21Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
+BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
-BLOG_SLUGS = ('cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -13058,9 +13058,427 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'status can '
                                                               'change between '
                                                               'academic '
-                                                              'sessions.</p>'}}
+                                                              'sessions.</p>'},
+  'tcs-eligibility-branch-batch-degree-criteria': { 'slug': 'tcs-eligibility-branch-batch-degree-criteria',
+                                                    'title': 'TCS Off-Campus '
+                                                             'Eligibility: '
+                                                             'Branch, Batch, '
+                                                             'Percentage and '
+                                                             'Backlog Rules in '
+                                                             'One Place',
+                                                    'description': "TCS NQT's "
+                                                                   'commonly '
+                                                                   'reported '
+                                                                   'criteria: '
+                                                                   'any '
+                                                                   'branch, '
+                                                                   '60% across '
+                                                                   '10th/12th/degree, '
+                                                                   'one active '
+                                                                   'backlog '
+                                                                   'allowed at '
+                                                                   'exam '
+                                                                   'stage, '
+                                                                   'two-year '
+                                                                   'gap limit, '
+                                                                   'six-month '
+                                                                   'reapplication '
+                                                                   'cooldown.',
+                                                    'seo_title': 'TCS NQT '
+                                                                 'Eligibility: '
+                                                                 'Branch, '
+                                                                 'Batch, '
+                                                                 'Marks, '
+                                                                 'Backlogs',
+                                                    'seo_description': 'TCS '
+                                                                       "NQT's "
+                                                                       'reported '
+                                                                       'criteria: '
+                                                                       'any '
+                                                                       'branch, '
+                                                                       '60% in '
+                                                                       '10th, '
+                                                                       '12th '
+                                                                       'and '
+                                                                       'degree, '
+                                                                       'one '
+                                                                       'active '
+                                                                       'backlog '
+                                                                       'at the '
+                                                                       'exam '
+                                                                       'stage, '
+                                                                       'a '
+                                                                       'two-year '
+                                                                       'gap '
+                                                                       'limit, '
+                                                                       'a '
+                                                                       '6-month '
+                                                                       'cooldown.',
+                                                    'published_at': '2026-10-18T03:30:00Z',
+                                                    'updated_at': '2026-10-18T03:30:00Z',
+                                                    'author': { 'name': 'Guaq '
+                                                                        'AI '
+                                                                        'Research '
+                                                                        'Team',
+                                                                'role': 'Career '
+                                                                        'and '
+                                                                        'Hiring '
+                                                                        'Research',
+                                                                'url': 'https://jobs.guaqai.me',
+                                                                'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                    'category': 'Career & '
+                                                                'Hiring',
+                                                    'tags': [ 'freshers',
+                                                              'eligibility',
+                                                              'tcs',
+                                                              'companies'],
+                                                    'reading_time_minutes': 4,
+                                                    'word_count': 371,
+                                                    'featured': False,
+                                                    'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                    'faqs': [ { 'question': 'What '
+                                                                            'is '
+                                                                            'TCS '
+                                                                            "NQT's "
+                                                                            'branch '
+                                                                            'eligibility?',
+                                                                'answer': 'B.Tech/B.E., '
+                                                                          'M.Tech/M.E., '
+                                                                          'MCA '
+                                                                          'or '
+                                                                          'M.Sc '
+                                                                          'in '
+                                                                          'any '
+                                                                          'specialisation '
+                                                                          'from '
+                                                                          'an '
+                                                                          'AICTE/UGC-recognised '
+                                                                          'institution, '
+                                                                          'commonly '
+                                                                          'reported '
+                                                                          'with '
+                                                                          'no '
+                                                                          'branch '
+                                                                          'restriction '
+                                                                          'on '
+                                                                          'the '
+                                                                          'standard '
+                                                                          'track.'},
+                                                              { 'question': 'What '
+                                                                            'percentage '
+                                                                            'does '
+                                                                            'TCS '
+                                                                            'require?',
+                                                                'answer': 'A '
+                                                                          'commonly '
+                                                                          'reported '
+                                                                          'minimum '
+                                                                          'of '
+                                                                          '60% '
+                                                                          'across '
+                                                                          '10th, '
+                                                                          '12th, '
+                                                                          'undergraduate '
+                                                                          'and '
+                                                                          'postgraduate '
+                                                                          'studies '
+                                                                          'independently '
+                                                                          '— a '
+                                                                          'single '
+                                                                          'score '
+                                                                          'below '
+                                                                          'that '
+                                                                          'line '
+                                                                          'is '
+                                                                          'reported '
+                                                                          'to '
+                                                                          'disqualify '
+                                                                          'the '
+                                                                          'application '
+                                                                          'regardless '
+                                                                          'of '
+                                                                          'the '
+                                                                          'others.'},
+                                                              { 'question': 'Does '
+                                                                            'TCS '
+                                                                            'allow '
+                                                                            'backlogs?',
+                                                                'answer': 'Commonly '
+                                                                          'reported '
+                                                                          'as '
+                                                                          'up '
+                                                                          'to '
+                                                                          'one '
+                                                                          'active '
+                                                                          'backlog '
+                                                                          'allowed '
+                                                                          'at '
+                                                                          'the '
+                                                                          'exam '
+                                                                          'stage, '
+                                                                          'with '
+                                                                          'zero '
+                                                                          'required '
+                                                                          'by '
+                                                                          'joining. '
+                                                                          'A '
+                                                                          'cleared '
+                                                                          'historical '
+                                                                          'backlog '
+                                                                          'is '
+                                                                          'generally '
+                                                                          'not '
+                                                                          'treated '
+                                                                          'as '
+                                                                          'disqualifying.'}],
+                                                    'cross_links': [ { 'label': 'Backlog '
+                                                                                'policy '
+                                                                                'explained',
+                                                                       'url': '/blogs/backlog-rules-off-campus-hiring-drives-india'},
+                                                                     { 'label': 'Browse '
+                                                                                'live '
+                                                                                'TCS-style '
+                                                                                'roles',
+                                                                       'url': '/feed'}],
+                                                    'data_sources': [ 'TCS NQT '
+                                                                      'eligibility '
+                                                                      'notifications '
+                                                                      'cross-referenced '
+                                                                      'across '
+                                                                      'PrepInsta, '
+                                                                      'PlacementPreparation '
+                                                                      'and '
+                                                                      'FreeJobAlert, '
+                                                                      'accessed '
+                                                                      '12 '
+                                                                      'October '
+                                                                      '2026'],
+                                                    'toc': [ { 'id': 'tcs-nqt-eligibility-at-a-glance',
+                                                               'text': 'TCS '
+                                                                       'NQT '
+                                                                       'eligibility '
+                                                                       'at a '
+                                                                       'glance',
+                                                               'level': 2},
+                                                             { 'id': 'what-this-means-in-practice',
+                                                               'text': 'What '
+                                                                       'this '
+                                                                       'means '
+                                                                       'in '
+                                                                       'practice',
+                                                               'level': 2},
+                                                             { 'id': 'why-these-figures-move-every-cycle',
+                                                               'text': 'Why '
+                                                                       'these '
+                                                                       'figures '
+                                                                       'move '
+                                                                       'every '
+                                                                       'cycle',
+                                                               'level': 2},
+                                                             { 'id': 'sources-and-limitations',
+                                                               'text': 'Sources '
+                                                                       'and '
+                                                                       'limitations',
+                                                               'level': 2}],
+                                                    'html': '<p><strong>TCS '
+                                                            'NQT is commonly '
+                                                            'reported as open '
+                                                            'to any '
+                                                            'engineering/MCA/M.Sc '
+                                                            'specialisation, '
+                                                            'with a 60% '
+                                                            'minimum across '
+                                                            '10th, 12th and '
+                                                            'degree '
+                                                            'independently, '
+                                                            'one active '
+                                                            'backlog allowed '
+                                                            'at the exam '
+                                                            'stage, a two-year '
+                                                            'cumulative gap '
+                                                            'limit, and a '
+                                                            'roughly six-month '
+                                                            'reapplication '
+                                                            'cooldown after a '
+                                                            'rejection.</strong> '
+                                                            'These are '
+                                                            'patterns reported '
+                                                            'across multiple '
+                                                            'placement '
+                                                            'trackers, not a '
+                                                            'single official '
+                                                            'TCS policy '
+                                                            'document — '
+                                                            'confirm against '
+                                                            'the current NQT '
+                                                            'notification '
+                                                            'before '
+                                                            'applying.</p>\n'
+                                                            '<h2 '
+                                                            'id="tcs-nqt-eligibility-at-a-glance" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#tcs-nqt-eligibility-at-a-glance" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            'TCS NQT '
+                                                            'eligibility at a '
+                                                            'glance</h2>\n'
+                                                            '<div '
+                                                            'class="table-wrap"><table '
+                                                            'class="reftable"><thead><tr><th>Criterion</th><th>Commonly '
+                                                            'reported '
+                                                            'rule</th></tr></thead><tbody><tr><td>Branch</td><td>Any '
+                                                            'specialisation — '
+                                                            'B.E./B.Tech/M.Tech/M.E./MCA/M.Sc</td></tr><tr><td>Percentage</td><td>60% '
+                                                            'across 10th, '
+                                                            '12th, UG and PG '
+                                                            'independently</td></tr><tr><td>Backlogs</td><td>Up '
+                                                            'to 1 active at '
+                                                            'exam stage; 0 '
+                                                            'required at '
+                                                            'joining</td></tr><tr><td>Education '
+                                                            'gap</td><td>Up to '
+                                                            '2 years '
+                                                            'cumulative</td></tr><tr><td>Age</td><td>16-26 '
+                                                            'years</td></tr><tr><td>Reapplication '
+                                                            'cooldown</td><td>~6 '
+                                                            'months after an '
+                                                            'attended '
+                                                            'exam/interview '
+                                                            'rejection</td></tr></tbody></table></div>\n'
+                                                            '<h2 '
+                                                            'id="what-this-means-in-practice" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#what-this-means-in-practice" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            'What this means '
+                                                            'in practice</h2>\n'
+                                                            '<ul><li><strong>Branch '
+                                                            'is not the '
+                                                            'filter</strong> — '
+                                                            'the NQT '
+                                                            'assessment itself '
+                                                            'is. See our <a '
+                                                            'href="/blogs/non-cs-engineering-branches-software-jobs-eligibility">full '
+                                                            'branch-eligibility '
+                                                            'explainer</a>.</li><li><strong>The '
+                                                            'percentage '
+                                                            'criterion is '
+                                                            'applied at three '
+                                                            'separate '
+                                                            'checkpoints</strong>, '
+                                                            'not just your '
+                                                            'most recent score '
+                                                            '— see our <a '
+                                                            'href="/blogs/10th-12th-percentage-criteria-it-companies-india">10th/12th '
+                                                            'percentage '
+                                                            'guide</a>.</li><li><strong>The '
+                                                            'cooldown only '
+                                                            'starts if you '
+                                                            'actually '
+                                                            'attended</strong> '
+                                                            'the exam or '
+                                                            'interview, not '
+                                                            'just '
+                                                            'registered.</li><li><strong>TCS '
+                                                            'runs more than '
+                                                            'one entry '
+                                                            'track.</strong> '
+                                                            'NQT is the '
+                                                            'primary '
+                                                            'off-campus route, '
+                                                            'but TCS also runs '
+                                                            'campus-specific '
+                                                            'drives and '
+                                                            'occasional '
+                                                            'specialised '
+                                                            'hiring programmes '
+                                                            '— if NQT&#x27;s '
+                                                            'criteria '
+                                                            'don&#x27;t fit '
+                                                            'your situation, '
+                                                            'it&#x27;s worth '
+                                                            'checking whether '
+                                                            'a different TCS '
+                                                            'track applies '
+                                                            'before assuming '
+                                                            'you&#x27;re '
+                                                            'ineligible '
+                                                            'company-wide.</li></ul>\n'
+                                                            '<h2 '
+                                                            'id="why-these-figures-move-every-cycle" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#why-these-figures-move-every-cycle" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            'Why these figures '
+                                                            'move every '
+                                                            'cycle</h2>\n'
+                                                            '<p>TCS runs NQT '
+                                                            'multiple times a '
+                                                            'year, and the '
+                                                            'specific cutoffs '
+                                                            '— particularly '
+                                                            'the percentage '
+                                                            'floor and the '
+                                                            'exact cooldown '
+                                                            'length — are '
+                                                            'reported to shift '
+                                                            'between cycles '
+                                                            'based on hiring '
+                                                            'volume and '
+                                                            'labour-market '
+                                                            'conditions. A '
+                                                            'figure that was '
+                                                            'accurate for the '
+                                                            'previous '
+                                                            'cycle&#x27;s '
+                                                            'drive is not a '
+                                                            'guarantee for the '
+                                                            'one you&#x27;re '
+                                                            'applying to. The '
+                                                            'patterns above '
+                                                            'are a reasonable '
+                                                            'starting '
+                                                            'expectation, not '
+                                                            'a fixed company '
+                                                            'policy you can '
+                                                            'rely on '
+                                                            'indefinitely.</p>\n'
+                                                            '<h2 '
+                                                            'id="sources-and-limitations" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#sources-and-limitations" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            'Sources and '
+                                                            'limitations</h2>\n'
+                                                            '<p>Compiled from '
+                                                            'drive '
+                                                            'notifications and '
+                                                            'placement-tracker '
+                                                            'data as of 12 '
+                                                            'October 2026, not '
+                                                            'a single official '
+                                                            'TCS policy page — '
+                                                            'TCS does not '
+                                                            'appear to publish '
+                                                            'one consolidated '
+                                                            'public document '
+                                                            'covering all '
+                                                            'these criteria '
+                                                            'together. Each '
+                                                            'figure changes by '
+                                                            'hiring cycle; '
+                                                            'verify against '
+                                                            'the current NQT '
+                                                            'registration page '
+                                                            'before relying on '
+                                                            'it.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'cgpa-to-percentage-converter-indian-universities',
+BLOG_TAGS = { 'freshers': [ 'tcs-eligibility-branch-batch-degree-criteria',
+                'cgpa-to-percentage-converter-indian-universities',
                 'bsc-it-mathematics-software-jobs-india',
                 'diploma-lateral-entry-btech-placement-eligibility',
                 'online-distance-degrees-validity-it-jobs-india',
@@ -13081,7 +13499,8 @@ BLOG_TAGS = { 'freshers': [ 'cgpa-to-percentage-converter-indian-universities',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'cgpa-to-percentage-converter-indian-universities',
+  'eligibility': [ 'tcs-eligibility-branch-batch-degree-criteria',
+                   'cgpa-to-percentage-converter-indian-universities',
                    'bsc-it-mathematics-software-jobs-india',
                    'diploma-lateral-entry-btech-placement-eligibility',
                    'online-distance-degrees-validity-it-jobs-india',
@@ -13101,6 +13520,9 @@ BLOG_TAGS = { 'freshers': [ 'cgpa-to-percentage-converter-indian-universities',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
+  'tcs': ['tcs-eligibility-branch-batch-degree-criteria'],
+  'companies': [ 'tcs-eligibility-branch-batch-degree-criteria',
+                 'tech-companies-all-branches-allowed-directory'],
   'cgpa': [ 'cgpa-to-percentage-converter-indian-universities',
             'tech-companies-no-cgpa-cutoff-freshers'],
   'tools': ['cgpa-to-percentage-converter-indian-universities'],
@@ -13141,7 +13563,6 @@ BLOG_TAGS = { 'freshers': [ 'cgpa-to-percentage-converter-indian-universities',
   'backlogs': ['backlog-rules-off-campus-hiring-drives-india'],
   'branch-eligibility': [ 'tech-companies-all-branches-allowed-directory',
                           'non-cs-engineering-branches-software-jobs-eligibility'],
-  'companies': ['tech-companies-all-branches-allowed-directory'],
   'career': ['early-career-tech-hiring-trends-2026'],
   'new-grad': ['early-career-tech-hiring-trends-2026'],
   'internships': ['early-career-tech-hiring-trends-2026'],
@@ -13157,7 +13578,8 @@ BLOG_TAGS = { 'freshers': [ 'cgpa-to-percentage-converter-indian-universities',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'cgpa-to-percentage-converter-indian-universities',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'tcs-eligibility-branch-batch-degree-criteria',
+                       'cgpa-to-percentage-converter-indian-universities',
                        'bsc-it-mathematics-software-jobs-india',
                        'diploma-lateral-entry-btech-placement-eligibility',
                        'online-distance-degrees-validity-it-jobs-india',
@@ -19510,13 +19932,258 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                     'secondhand reports — '
                                                     'entitlement status can '
                                                     'change between academic '
-                                                    'sessions.\n'}
+                                                    'sessions.\n',
+  'tcs-eligibility-branch-batch-degree-criteria': '---\n'
+                                                  'title: "TCS Off-Campus '
+                                                  'Eligibility: Branch, Batch, '
+                                                  'Percentage and Backlog '
+                                                  'Rules in One Place"\n'
+                                                  'slug: '
+                                                  '"tcs-eligibility-branch-batch-degree-criteria"\n'
+                                                  'description: "TCS NQT\'s '
+                                                  'commonly reported criteria: '
+                                                  'any branch, 60% across '
+                                                  '10th/12th/degree, one '
+                                                  'active backlog allowed at '
+                                                  'exam stage, two-year gap '
+                                                  'limit, six-month '
+                                                  'reapplication cooldown."\n'
+                                                  'seo_title: "TCS NQT '
+                                                  'Eligibility: Branch, Batch, '
+                                                  'Marks, Backlogs"\n'
+                                                  'seo_description: "TCS '
+                                                  "NQT's reported criteria: "
+                                                  'any branch, 60% in 10th, '
+                                                  '12th and degree, one active '
+                                                  'backlog at the exam stage, '
+                                                  'a two-year gap limit, a '
+                                                  '6-month cooldown."\n'
+                                                  'published_at: '
+                                                  '"2026-10-18T03:30:00Z"\n'
+                                                  'updated_at: '
+                                                  '"2026-10-18T03:30:00Z"\n'
+                                                  'author:\n'
+                                                  '  name: "Guaq AI Research '
+                                                  'Team"\n'
+                                                  '  role: "Career and Hiring '
+                                                  'Research"\n'
+                                                  '  url: '
+                                                  '"https://jobs.guaqai.me"\n'
+                                                  '  avatar_url: '
+                                                  '"/assets/brand/wordmark-light.png"\n'
+                                                  'category: "Career & '
+                                                  'Hiring"\n'
+                                                  'tags:\n'
+                                                  '  - "freshers"\n'
+                                                  '  - "eligibility"\n'
+                                                  '  - "tcs"\n'
+                                                  '  - "companies"\n'
+                                                  'reading_time_minutes: 4\n'
+                                                  'featured: false\n'
+                                                  'og_image: '
+                                                  '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                  'faqs:\n'
+                                                  '  - question: "What is TCS '
+                                                  "NQT's branch "
+                                                  'eligibility?"\n'
+                                                  '    answer: "B.Tech/B.E., '
+                                                  'M.Tech/M.E., MCA or M.Sc in '
+                                                  'any specialisation from an '
+                                                  'AICTE/UGC-recognised '
+                                                  'institution, commonly '
+                                                  'reported with no branch '
+                                                  'restriction on the standard '
+                                                  'track."\n'
+                                                  '  - question: "What '
+                                                  'percentage does TCS '
+                                                  'require?"\n'
+                                                  '    answer: "A commonly '
+                                                  'reported minimum of 60% '
+                                                  'across 10th, 12th, '
+                                                  'undergraduate and '
+                                                  'postgraduate studies '
+                                                  'independently — a single '
+                                                  'score below that line is '
+                                                  'reported to disqualify the '
+                                                  'application regardless of '
+                                                  'the others."\n'
+                                                  '  - question: "Does TCS '
+                                                  'allow backlogs?"\n'
+                                                  '    answer: "Commonly '
+                                                  'reported as up to one '
+                                                  'active backlog allowed at '
+                                                  'the exam stage, with zero '
+                                                  'required by joining. A '
+                                                  'cleared historical backlog '
+                                                  'is generally not treated as '
+                                                  'disqualifying."\n'
+                                                  'cross_links:\n'
+                                                  '  - label: "Backlog policy '
+                                                  'explained"\n'
+                                                  '    url: '
+                                                  '"/blogs/backlog-rules-off-campus-hiring-drives-india"\n'
+                                                  '  - label: "Browse live '
+                                                  'TCS-style roles"\n'
+                                                  '    url: "/feed"\n'
+                                                  'data_sources:\n'
+                                                  '  - "TCS NQT eligibility '
+                                                  'notifications '
+                                                  'cross-referenced across '
+                                                  'PrepInsta, '
+                                                  'PlacementPreparation and '
+                                                  'FreeJobAlert, accessed 12 '
+                                                  'October 2026"\n'
+                                                  '---\n'
+                                                  '\n'
+                                                  '**TCS NQT is commonly '
+                                                  'reported as open to any '
+                                                  'engineering/MCA/M.Sc '
+                                                  'specialisation, with a 60% '
+                                                  'minimum across 10th, 12th '
+                                                  'and degree independently, '
+                                                  'one active backlog allowed '
+                                                  'at the exam stage, a '
+                                                  'two-year cumulative gap '
+                                                  'limit, and a roughly '
+                                                  'six-month reapplication '
+                                                  'cooldown after a '
+                                                  'rejection.** These are '
+                                                  'patterns reported across '
+                                                  'multiple placement '
+                                                  'trackers, not a single '
+                                                  'official TCS policy '
+                                                  'document — confirm against '
+                                                  'the current NQT '
+                                                  'notification before '
+                                                  'applying.\n'
+                                                  '\n'
+                                                  '## TCS NQT eligibility at a '
+                                                  'glance\n'
+                                                  '\n'
+                                                  '| Criterion | Commonly '
+                                                  'reported rule |\n'
+                                                  '| :--- | :--- |\n'
+                                                  '| Branch | Any '
+                                                  'specialisation — '
+                                                  'B.E./B.Tech/M.Tech/M.E./MCA/M.Sc '
+                                                  '|\n'
+                                                  '| Percentage | 60% across '
+                                                  '10th, 12th, UG and PG '
+                                                  'independently |\n'
+                                                  '| Backlogs | Up to 1 active '
+                                                  'at exam stage; 0 required '
+                                                  'at joining |\n'
+                                                  '| Education gap | Up to 2 '
+                                                  'years cumulative |\n'
+                                                  '| Age | 16-26 years |\n'
+                                                  '| Reapplication cooldown | '
+                                                  '~6 months after an attended '
+                                                  'exam/interview rejection |\n'
+                                                  '\n'
+                                                  '## What this means in '
+                                                  'practice\n'
+                                                  '\n'
+                                                  '- **Branch is not the '
+                                                  'filter** — the NQT '
+                                                  'assessment itself is. See '
+                                                  'our [full '
+                                                  'branch-eligibility '
+                                                  'explainer](/blogs/non-cs-engineering-branches-software-jobs-eligibility).\n'
+                                                  '- **The percentage '
+                                                  'criterion is applied at '
+                                                  'three separate '
+                                                  'checkpoints**, not just '
+                                                  'your most recent score — '
+                                                  'see our [10th/12th '
+                                                  'percentage '
+                                                  'guide](/blogs/10th-12th-percentage-criteria-it-companies-india).\n'
+                                                  '- **The cooldown only '
+                                                  'starts if you actually '
+                                                  'attended** the exam or '
+                                                  'interview, not just '
+                                                  'registered.\n'
+                                                  '- **TCS runs more than one '
+                                                  'entry track.** NQT is the '
+                                                  'primary off-campus route, '
+                                                  'but TCS also runs '
+                                                  'campus-specific drives and '
+                                                  'occasional specialised '
+                                                  'hiring programmes — if '
+                                                  "NQT's criteria don't fit "
+                                                  "your situation, it's worth "
+                                                  'checking whether a '
+                                                  'different TCS track applies '
+                                                  "before assuming you're "
+                                                  'ineligible company-wide.\n'
+                                                  '\n'
+                                                  '## Why these figures move '
+                                                  'every cycle\n'
+                                                  '\n'
+                                                  'TCS runs NQT multiple times '
+                                                  'a year, and the specific '
+                                                  'cutoffs — particularly the '
+                                                  'percentage floor and the '
+                                                  'exact cooldown length — are '
+                                                  'reported to shift between '
+                                                  'cycles based on hiring '
+                                                  'volume and labour-market '
+                                                  'conditions. A figure that '
+                                                  'was accurate for the '
+                                                  "previous cycle's drive is "
+                                                  'not a guarantee for the one '
+                                                  "you're applying to. The "
+                                                  'patterns above are a '
+                                                  'reasonable starting '
+                                                  'expectation, not a fixed '
+                                                  'company policy you can rely '
+                                                  'on indefinitely.\n'
+                                                  '\n'
+                                                  '## Sources and limitations\n'
+                                                  '\n'
+                                                  'Compiled from drive '
+                                                  'notifications and '
+                                                  'placement-tracker data as '
+                                                  'of 12 October 2026, not a '
+                                                  'single official TCS policy '
+                                                  'page — TCS does not appear '
+                                                  'to publish one consolidated '
+                                                  'public document covering '
+                                                  'all these criteria '
+                                                  'together. Each figure '
+                                                  'changes by hiring cycle; '
+                                                  'verify against the current '
+                                                  'NQT registration page '
+                                                  'before relying on it.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 23,
-  "generated_at": "2026-10-17T15:30:00Z",
+  "total_posts": 24,
+  "generated_at": "2026-10-18T03:30:00Z",
   "posts": [
+    {
+      "slug": "tcs-eligibility-branch-batch-degree-criteria",
+      "title": "TCS Off-Campus Eligibility: Branch, Batch, Percentage and Backlog Rules in One Place",
+      "description": "TCS NQT's commonly reported criteria: any branch, 60% across 10th/12th/degree, one active backlog allowed at exam stage, two-year gap limit, six-month reapplication cooldown.",
+      "published_at": "2026-10-18T03:30:00Z",
+      "updated_at": "2026-10-18T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/tcs-eligibility-branch-batch-degree-criteria",
+      "markdown_url": "https://jobs.guaqai.me/blogs/tcs-eligibility-branch-batch-degree-criteria.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "tcs",
+        "companies"
+      ],
+      "word_count": 371,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "cgpa-to-percentage-converter-indian-universities",
       "title": "CGPA to Percentage: The Formula Your Application Form Actually Wants",
@@ -20083,8 +20750,25 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 17 Oct 2026 15:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 18 Oct 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>TCS Off-Campus Eligibility: Branch, Batch, Percentage and Backlog Rules in One Place</title>
+      <link>https://jobs.guaqai.me/blogs/tcs-eligibility-branch-batch-degree-criteria</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/tcs-eligibility-branch-batch-degree-criteria</guid>
+      <pubDate>Sun, 18 Oct 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>TCS NQT&#x27;s commonly reported criteria: any branch, 60% across 10th/12th/degree, one active backlog allowed at exam stage, two-year gap limit, six-month reapplication cooldown.</description>
+      <content:encoded><![CDATA[<p><strong>TCS NQT is commonly reported as open to any engineering/MCA/M.Sc specialisation, with a 60% minimum across 10th, 12th and degree independently, one active backlog allowed at the exam stage, a two-year cumulative gap limit, and a roughly six-month reapplication cooldown after a rejection.</strong> These are patterns reported across multiple placement trackers, not a single official TCS policy document — confirm against the current NQT notification before applying.</p>
+<h2 id="tcs-nqt-eligibility-at-a-glance" class="blog-heading"><a href="#tcs-nqt-eligibility-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> TCS NQT eligibility at a glance</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Criterion</th><th>Commonly reported rule</th></tr></thead><tbody><tr><td>Branch</td><td>Any specialisation — B.E./B.Tech/M.Tech/M.E./MCA/M.Sc</td></tr><tr><td>Percentage</td><td>60% across 10th, 12th, UG and PG independently</td></tr><tr><td>Backlogs</td><td>Up to 1 active at exam stage; 0 required at joining</td></tr><tr><td>Education gap</td><td>Up to 2 years cumulative</td></tr><tr><td>Age</td><td>16-26 years</td></tr><tr><td>Reapplication cooldown</td><td>~6 months after an attended exam/interview rejection</td></tr></tbody></table></div>
+<h2 id="what-this-means-in-practice" class="blog-heading"><a href="#what-this-means-in-practice" class="heading-anchor" aria-hidden="true">#</a> What this means in practice</h2>
+<ul><li><strong>Branch is not the filter</strong> — the NQT assessment itself is. See our <a href="/blogs/non-cs-engineering-branches-software-jobs-eligibility">full branch-eligibility explainer</a>.</li><li><strong>The percentage criterion is applied at three separate checkpoints</strong>, not just your most recent score — see our <a href="/blogs/10th-12th-percentage-criteria-it-companies-india">10th/12th percentage guide</a>.</li><li><strong>The cooldown only starts if you actually attended</strong> the exam or interview, not just registered.</li><li><strong>TCS runs more than one entry track.</strong> NQT is the primary off-campus route, but TCS also runs campus-specific drives and occasional specialised hiring programmes — if NQT&#x27;s criteria don&#x27;t fit your situation, it&#x27;s worth checking whether a different TCS track applies before assuming you&#x27;re ineligible company-wide.</li></ul>
+<h2 id="why-these-figures-move-every-cycle" class="blog-heading"><a href="#why-these-figures-move-every-cycle" class="heading-anchor" aria-hidden="true">#</a> Why these figures move every cycle</h2>
+<p>TCS runs NQT multiple times a year, and the specific cutoffs — particularly the percentage floor and the exact cooldown length — are reported to shift between cycles based on hiring volume and labour-market conditions. A figure that was accurate for the previous cycle&#x27;s drive is not a guarantee for the one you&#x27;re applying to. The patterns above are a reasonable starting expectation, not a fixed company policy you can rely on indefinitely.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Compiled from drive notifications and placement-tracker data as of 12 October 2026, not a single official TCS policy page — TCS does not appear to publish one consolidated public document covering all these criteria together. Each figure changes by hiring cycle; verify against the current NQT registration page before relying on it.</p>]]></content:encoded>
+    </item>
     <item>
       <title>CGPA to Percentage: The Formula Your Application Form Actually Wants</title>
       <link>https://jobs.guaqai.me/blogs/cgpa-to-percentage-converter-indian-universities</link>
