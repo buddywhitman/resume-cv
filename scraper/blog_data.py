@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-19T02:27:38Z'
+BLOG_AS_OF = '2026-10-19T07:41:28Z'
 
-BLOG_SCHEDULED = (('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'))
+BLOG_SCHEDULED = (('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'))
 
-BLOG_SLUGS = ('accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -14899,9 +14899,470 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'the current '
                                                               'notification '
                                                               'before '
-                                                              'applying.</p>'}}
+                                                              'applying.</p>'},
+  'cognizant-eligibility-branch-batch-degree-criteria': { 'slug': 'cognizant-eligibility-branch-batch-degree-criteria',
+                                                          'title': 'Cognizant '
+                                                                   'Off-Campus '
+                                                                   'Eligibility: '
+                                                                   'GenC, '
+                                                                   'Branch, '
+                                                                   'Degree and '
+                                                                   'Percentage '
+                                                                   'Rules',
+                                                          'description': "Cognizant's "
+                                                                         'GenC '
+                                                                         'programme '
+                                                                         'is '
+                                                                         'reported '
+                                                                         'as '
+                                                                         'open '
+                                                                         'to '
+                                                                         'all '
+                                                                         'engineering '
+                                                                         'branches '
+                                                                         'plus '
+                                                                         'BCA/B.Sc, '
+                                                                         'with '
+                                                                         'a '
+                                                                         '60% '
+                                                                         'aggregate '
+                                                                         'floor '
+                                                                         'and '
+                                                                         'a '
+                                                                         'two-tier '
+                                                                         'GenC/GenC '
+                                                                         'Next '
+                                                                         'structure.',
+                                                          'seo_title': 'Cognizant '
+                                                                       'GenC '
+                                                                       'Eligibility: '
+                                                                       'Branch, '
+                                                                       'Degree, '
+                                                                       'Marks',
+                                                          'seo_description': "Cognizant's "
+                                                                             'GenC '
+                                                                             'programme '
+                                                                             'is '
+                                                                             'reported '
+                                                                             'as '
+                                                                             'open '
+                                                                             'to '
+                                                                             'all '
+                                                                             'engineering '
+                                                                             'branches '
+                                                                             'plus '
+                                                                             'BCA/B.Sc, '
+                                                                             'with '
+                                                                             'a '
+                                                                             '60% '
+                                                                             'aggregate '
+                                                                             'floor '
+                                                                             'and '
+                                                                             'a '
+                                                                             'two-tier '
+                                                                             'GenC/GenC '
+                                                                             'Next '
+                                                                             'structure.',
+                                                          'published_at': '2026-10-19T03:30:00Z',
+                                                          'updated_at': '2026-10-19T03:30:00Z',
+                                                          'author': { 'name': 'Guaq '
+                                                                              'AI '
+                                                                              'Research '
+                                                                              'Team',
+                                                                      'role': 'Career '
+                                                                              'and '
+                                                                              'Hiring '
+                                                                              'Research',
+                                                                      'url': 'https://jobs.guaqai.me',
+                                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                          'category': 'Career '
+                                                                      '& '
+                                                                      'Hiring',
+                                                          'tags': [ 'freshers',
+                                                                    'eligibility',
+                                                                    'cognizant',
+                                                                    'companies'],
+                                                          'reading_time_minutes': 4,
+                                                          'word_count': 302,
+                                                          'featured': False,
+                                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                          'faqs': [ { 'question': 'What '
+                                                                                  'is '
+                                                                                  'Cognizant '
+                                                                                  "GenC's "
+                                                                                  'branch '
+                                                                                  'eligibility?',
+                                                                      'answer': 'Commonly '
+                                                                                'reported '
+                                                                                'as '
+                                                                                'open '
+                                                                                'to '
+                                                                                'all '
+                                                                                'engineering '
+                                                                                'streams '
+                                                                                '(B.E./B.Tech/M.E./M.Tech), '
+                                                                                'with '
+                                                                                'GenC '
+                                                                                'Next '
+                                                                                'as '
+                                                                                'a '
+                                                                                'second, '
+                                                                                'more '
+                                                                                'selective '
+                                                                                'track '
+                                                                                'for '
+                                                                                'candidates '
+                                                                                'meeting '
+                                                                                'a '
+                                                                                'higher '
+                                                                                'technical '
+                                                                                'bar.'},
+                                                                    { 'question': 'Does '
+                                                                                  'Cognizant '
+                                                                                  'hire '
+                                                                                  'BCA '
+                                                                                  'and '
+                                                                                  'B.Sc '
+                                                                                  'graduates?',
+                                                                      'answer': 'Yes '
+                                                                                '— '
+                                                                                "Cognizant's "
+                                                                                'Analyst '
+                                                                                'Trainee '
+                                                                                'programme '
+                                                                                'is '
+                                                                                'documented '
+                                                                                'as '
+                                                                                'accepting '
+                                                                                'BCA '
+                                                                                'and '
+                                                                                'B.Sc '
+                                                                                'Computer '
+                                                                                'Science '
+                                                                                'graduates '
+                                                                                'specifically, '
+                                                                                'separate '
+                                                                                'from '
+                                                                                'the '
+                                                                                'engineering-focused '
+                                                                                'GenC '
+                                                                                'track.'},
+                                                                    { 'question': 'What '
+                                                                                  'percentage '
+                                                                                  'does '
+                                                                                  'Cognizant '
+                                                                                  'require?',
+                                                                      'answer': 'Commonly '
+                                                                                'reported '
+                                                                                'at '
+                                                                                '60%+ '
+                                                                                'aggregate '
+                                                                                'across '
+                                                                                'academic '
+                                                                                'checkpoints '
+                                                                                '— '
+                                                                                'broadly '
+                                                                                'in '
+                                                                                'line '
+                                                                                'with '
+                                                                                'the '
+                                                                                'floor '
+                                                                                'reported '
+                                                                                'across '
+                                                                                'several '
+                                                                                'other '
+                                                                                'large '
+                                                                                'services '
+                                                                                'employers '
+                                                                                'in '
+                                                                                'this '
+                                                                                'series.'}],
+                                                          'cross_links': [ { 'label': 'BCA/B.Sc '
+                                                                                      'eligibility '
+                                                                                      'for '
+                                                                                      'SDE '
+                                                                                      'roles',
+                                                                             'url': '/blogs/bca-bsc-cs-graduates-sde-eligibility-india'},
+                                                                           { 'label': 'Browse '
+                                                                                      'live '
+                                                                                      'roles',
+                                                                             'url': '/feed'}],
+                                                          'data_sources': [ 'Cognizant '
+                                                                            'GenC, '
+                                                                            'GenC '
+                                                                            'Next '
+                                                                            'and '
+                                                                            'Analyst '
+                                                                            'Trainee '
+                                                                            'off-campus '
+                                                                            'drive '
+                                                                            'notifications, '
+                                                                            'accessed '
+                                                                            '12 '
+                                                                            'October '
+                                                                            '2026'],
+                                                          'toc': [ { 'id': 'cognizant-eligibility-at-a-glance',
+                                                                     'text': 'Cognizant '
+                                                                             'eligibility '
+                                                                             'at '
+                                                                             'a '
+                                                                             'glance',
+                                                                     'level': 2},
+                                                                   { 'id': 'why-checking-all-three-matters',
+                                                                     'text': 'Why '
+                                                                             'checking '
+                                                                             'all '
+                                                                             'three '
+                                                                             'matters',
+                                                                     'level': 2},
+                                                                   { 'id': 'how-to-tell-which-track-a-specific-posting-belongs-to',
+                                                                     'text': 'How '
+                                                                             'to '
+                                                                             'tell '
+                                                                             'which '
+                                                                             'track '
+                                                                             'a '
+                                                                             'specific '
+                                                                             'posting '
+                                                                             'belongs '
+                                                                             'to',
+                                                                     'level': 2},
+                                                                   { 'id': 'sources-and-limitations',
+                                                                     'text': 'Sources '
+                                                                             'and '
+                                                                             'limitations',
+                                                                     'level': 2}],
+                                                          'html': '<p><strong>Cognizant&#x27;s '
+                                                                  'GenC '
+                                                                  'programme '
+                                                                  'is commonly '
+                                                                  'reported as '
+                                                                  'open across '
+                                                                  'all '
+                                                                  'engineering '
+                                                                  'branches '
+                                                                  'with a 60%+ '
+                                                                  'aggregate '
+                                                                  'floor, and '
+                                                                  'the company '
+                                                                  'runs a '
+                                                                  'separate, '
+                                                                  'more '
+                                                                  'selective '
+                                                                  'GenC Next '
+                                                                  'track plus '
+                                                                  'an Analyst '
+                                                                  'Trainee '
+                                                                  'programme '
+                                                                  'explicitly '
+                                                                  'open to BCA '
+                                                                  'and B.Sc CS '
+                                                                  'graduates.</strong> '
+                                                                  'Three '
+                                                                  'distinct '
+                                                                  'entry '
+                                                                  'routes, not '
+                                                                  'one — worth '
+                                                                  'checking '
+                                                                  'which fits '
+                                                                  'your '
+                                                                  'profile '
+                                                                  'rather than '
+                                                                  'assuming '
+                                                                  'only the '
+                                                                  'headline '
+                                                                  'GenC drive '
+                                                                  'applies.</p>\n'
+                                                                  '<h2 '
+                                                                  'id="cognizant-eligibility-at-a-glance" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#cognizant-eligibility-at-a-glance" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Cognizant '
+                                                                  'eligibility '
+                                                                  'at a '
+                                                                  'glance</h2>\n'
+                                                                  '<div '
+                                                                  'class="table-wrap"><table '
+                                                                  'class="reftable"><thead><tr><th>Programme</th><th>Who '
+                                                                  'it '
+                                                                  'targets</th><th>Commonly '
+                                                                  'reported '
+                                                                  'criteria</th></tr></thead><tbody><tr><td>GenC</td><td>All '
+                                                                  'engineering '
+                                                                  'branches</td><td>60%+ '
+                                                                  'aggregate, '
+                                                                  'standard '
+                                                                  'engineering '
+                                                                  'entry '
+                                                                  'role</td></tr><tr><td>GenC '
+                                                                  'Next</td><td>More '
+                                                                  'selective, '
+                                                                  'technically '
+                                                                  'stronger '
+                                                                  'candidates</td><td>Higher '
+                                                                  'technical '
+                                                                  'bar than '
+                                                                  'standard '
+                                                                  'GenC</td></tr><tr><td>Analyst '
+                                                                  'Trainee</td><td>BCA, '
+                                                                  'B.Sc CS '
+                                                                  'graduates</td><td>Degree-specific '
+                                                                  'track '
+                                                                  'separate '
+                                                                  'from the '
+                                                                  'engineering '
+                                                                  'programmes</td></tr></tbody></table></div>\n'
+                                                                  '<h2 '
+                                                                  'id="why-checking-all-three-matters" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#why-checking-all-three-matters" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Why '
+                                                                  'checking '
+                                                                  'all three '
+                                                                  'matters</h2>\n'
+                                                                  '<p>A '
+                                                                  'candidate '
+                                                                  'outside '
+                                                                  'standard '
+                                                                  'engineering '
+                                                                  'branches — '
+                                                                  'a BCA or '
+                                                                  'B.Sc CS '
+                                                                  'graduate, '
+                                                                  'for '
+                                                                  'instance — '
+                                                                  'can be '
+                                                                  'fully '
+                                                                  'eligible at '
+                                                                  'Cognizant '
+                                                                  'through '
+                                                                  'Analyst '
+                                                                  'Trainee '
+                                                                  'even if '
+                                                                  'GenC&#x27;s '
+                                                                  'framing '
+                                                                  'reads as '
+                                                                  'engineering-focused. '
+                                                                  'Treating '
+                                                                  '&quot;Cognizant '
+                                                                  'hiring&quot; '
+                                                                  'as a single '
+                                                                  'undifferentiated '
+                                                                  'drive risks '
+                                                                  'missing the '
+                                                                  'track that '
+                                                                  'actually '
+                                                                  'fits.</p>\n'
+                                                                  '<h2 '
+                                                                  'id="how-to-tell-which-track-a-specific-posting-belongs-to" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#how-to-tell-which-track-a-specific-posting-belongs-to" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'How to tell '
+                                                                  'which track '
+                                                                  'a specific '
+                                                                  'posting '
+                                                                  'belongs '
+                                                                  'to</h2>\n'
+                                                                  '<p>Cognizant&#x27;s '
+                                                                  'postings '
+                                                                  'generally '
+                                                                  'name the '
+                                                                  'programme '
+                                                                  'directly — '
+                                                                  '&quot;GenC,&quot; '
+                                                                  '&quot;GenC '
+                                                                  'Next,&quot; '
+                                                                  'or '
+                                                                  '&quot;Analyst '
+                                                                  'Trainee&quot; '
+                                                                  '— in the '
+                                                                  'job title '
+                                                                  'or the '
+                                                                  'first lines '
+                                                                  'of the '
+                                                                  'description, '
+                                                                  'so the '
+                                                                  'fastest way '
+                                                                  'to check '
+                                                                  'which '
+                                                                  'criteria '
+                                                                  'apply is '
+                                                                  'reading the '
+                                                                  'programme '
+                                                                  'name on the '
+                                                                  'specific '
+                                                                  'listing '
+                                                                  'rather than '
+                                                                  'assuming '
+                                                                  'from the '
+                                                                  'role title '
+                                                                  'alone. A '
+                                                                  'posting '
+                                                                  'simply '
+                                                                  'titled '
+                                                                  '&quot;Programmer '
+                                                                  'Analyst&quot; '
+                                                                  'or similar '
+                                                                  'without a '
+                                                                  'named '
+                                                                  'programme '
+                                                                  'is more '
+                                                                  'likely a '
+                                                                  'lateral/experienced '
+                                                                  'posting '
+                                                                  'with '
+                                                                  'different '
+                                                                  'criteria '
+                                                                  'entirely, '
+                                                                  'not one of '
+                                                                  'the three '
+                                                                  'fresher '
+                                                                  'tracks '
+                                                                  'above.</p>\n'
+                                                                  '<h2 '
+                                                                  'id="sources-and-limitations" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#sources-and-limitations" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Sources and '
+                                                                  'limitations</h2>\n'
+                                                                  '<p>Compiled '
+                                                                  'from '
+                                                                  'Cognizant&#x27;s '
+                                                                  'programme-specific '
+                                                                  'eligibility '
+                                                                  'notifications '
+                                                                  'as of 12 '
+                                                                  'October '
+                                                                  '2026. Each '
+                                                                  'of the '
+                                                                  'three '
+                                                                  'tracks has '
+                                                                  'its own '
+                                                                  'specific '
+                                                                  'criteria '
+                                                                  'that shift '
+                                                                  'by hiring '
+                                                                  'cycle — '
+                                                                  'confirm '
+                                                                  'against the '
+                                                                  'current '
+                                                                  'notification '
+                                                                  'for the '
+                                                                  'specific '
+                                                                  'programme '
+                                                                  'you&#x27;re '
+                                                                  'targeting.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'accenture-eligibility-branch-batch-degree-criteria',
+BLOG_TAGS = { 'freshers': [ 'cognizant-eligibility-branch-batch-degree-criteria',
+                'accenture-eligibility-branch-batch-degree-criteria',
                 'wipro-eligibility-branch-batch-degree-criteria',
                 'infosys-eligibility-branch-batch-degree-criteria',
                 'tcs-eligibility-branch-batch-degree-criteria',
@@ -14926,7 +15387,8 @@ BLOG_TAGS = { 'freshers': [ 'accenture-eligibility-branch-batch-degree-criteria'
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'accenture-eligibility-branch-batch-degree-criteria',
+  'eligibility': [ 'cognizant-eligibility-branch-batch-degree-criteria',
+                   'accenture-eligibility-branch-batch-degree-criteria',
                    'wipro-eligibility-branch-batch-degree-criteria',
                    'infosys-eligibility-branch-batch-degree-criteria',
                    'tcs-eligibility-branch-batch-degree-criteria',
@@ -14950,12 +15412,14 @@ BLOG_TAGS = { 'freshers': [ 'accenture-eligibility-branch-batch-degree-criteria'
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'accenture': ['accenture-eligibility-branch-batch-degree-criteria'],
-  'companies': [ 'accenture-eligibility-branch-batch-degree-criteria',
+  'cognizant': ['cognizant-eligibility-branch-batch-degree-criteria'],
+  'companies': [ 'cognizant-eligibility-branch-batch-degree-criteria',
+                 'accenture-eligibility-branch-batch-degree-criteria',
                  'wipro-eligibility-branch-batch-degree-criteria',
                  'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
+  'accenture': ['accenture-eligibility-branch-batch-degree-criteria'],
   'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
   'infosys': ['infosys-eligibility-branch-batch-degree-criteria'],
   'tcs': ['tcs-eligibility-branch-batch-degree-criteria'],
@@ -15014,7 +15478,8 @@ BLOG_TAGS = { 'freshers': [ 'accenture-eligibility-branch-batch-degree-criteria'
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'accenture-eligibility-branch-batch-degree-criteria',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'cognizant-eligibility-branch-batch-degree-criteria',
+                       'accenture-eligibility-branch-batch-degree-criteria',
                        'wipro-eligibility-branch-batch-degree-criteria',
                        'infosys-eligibility-branch-batch-degree-criteria',
                        'tcs-eligibility-branch-batch-degree-criteria',
@@ -22331,13 +22796,266 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                     'by hiring cycle — confirm '
                                                     'against the current '
                                                     'notification before '
-                                                    'applying.\n'}
+                                                    'applying.\n',
+  'cognizant-eligibility-branch-batch-degree-criteria': '---\n'
+                                                        'title: "Cognizant '
+                                                        'Off-Campus '
+                                                        'Eligibility: GenC, '
+                                                        'Branch, Degree and '
+                                                        'Percentage Rules"\n'
+                                                        'slug: '
+                                                        '"cognizant-eligibility-branch-batch-degree-criteria"\n'
+                                                        'description: '
+                                                        '"Cognizant\'s GenC '
+                                                        'programme is reported '
+                                                        'as open to all '
+                                                        'engineering branches '
+                                                        'plus BCA/B.Sc, with a '
+                                                        '60% aggregate floor '
+                                                        'and a two-tier '
+                                                        'GenC/GenC Next '
+                                                        'structure."\n'
+                                                        'seo_title: "Cognizant '
+                                                        'GenC Eligibility: '
+                                                        'Branch, Degree, '
+                                                        'Marks"\n'
+                                                        'published_at: '
+                                                        '"2026-10-19T03:30:00Z"\n'
+                                                        'updated_at: '
+                                                        '"2026-10-19T03:30:00Z"\n'
+                                                        'author:\n'
+                                                        '  name: "Guaq AI '
+                                                        'Research Team"\n'
+                                                        '  role: "Career and '
+                                                        'Hiring Research"\n'
+                                                        '  url: '
+                                                        '"https://jobs.guaqai.me"\n'
+                                                        '  avatar_url: '
+                                                        '"/assets/brand/wordmark-light.png"\n'
+                                                        'category: "Career & '
+                                                        'Hiring"\n'
+                                                        'tags:\n'
+                                                        '  - "freshers"\n'
+                                                        '  - "eligibility"\n'
+                                                        '  - "cognizant"\n'
+                                                        '  - "companies"\n'
+                                                        'reading_time_minutes: '
+                                                        '4\n'
+                                                        'featured: false\n'
+                                                        'og_image: '
+                                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                        'faqs:\n'
+                                                        '  - question: "What '
+                                                        "is Cognizant GenC's "
+                                                        'branch eligibility?"\n'
+                                                        '    answer: "Commonly '
+                                                        'reported as open to '
+                                                        'all engineering '
+                                                        'streams '
+                                                        '(B.E./B.Tech/M.E./M.Tech), '
+                                                        'with GenC Next as a '
+                                                        'second, more '
+                                                        'selective track for '
+                                                        'candidates meeting a '
+                                                        'higher technical '
+                                                        'bar."\n'
+                                                        '  - question: "Does '
+                                                        'Cognizant hire BCA '
+                                                        'and B.Sc graduates?"\n'
+                                                        '    answer: "Yes — '
+                                                        "Cognizant's Analyst "
+                                                        'Trainee programme is '
+                                                        'documented as '
+                                                        'accepting BCA and '
+                                                        'B.Sc Computer Science '
+                                                        'graduates '
+                                                        'specifically, '
+                                                        'separate from the '
+                                                        'engineering-focused '
+                                                        'GenC track."\n'
+                                                        '  - question: "What '
+                                                        'percentage does '
+                                                        'Cognizant require?"\n'
+                                                        '    answer: "Commonly '
+                                                        'reported at 60%+ '
+                                                        'aggregate across '
+                                                        'academic checkpoints '
+                                                        '— broadly in line '
+                                                        'with the floor '
+                                                        'reported across '
+                                                        'several other large '
+                                                        'services employers in '
+                                                        'this series."\n'
+                                                        'cross_links:\n'
+                                                        '  - label: "BCA/B.Sc '
+                                                        'eligibility for SDE '
+                                                        'roles"\n'
+                                                        '    url: '
+                                                        '"/blogs/bca-bsc-cs-graduates-sde-eligibility-india"\n'
+                                                        '  - label: "Browse '
+                                                        'live roles"\n'
+                                                        '    url: "/feed"\n'
+                                                        'data_sources:\n'
+                                                        '  - "Cognizant GenC, '
+                                                        'GenC Next and Analyst '
+                                                        'Trainee off-campus '
+                                                        'drive notifications, '
+                                                        'accessed 12 October '
+                                                        '2026"\n'
+                                                        '---\n'
+                                                        '\n'
+                                                        "**Cognizant's GenC "
+                                                        'programme is commonly '
+                                                        'reported as open '
+                                                        'across all '
+                                                        'engineering branches '
+                                                        'with a 60%+ aggregate '
+                                                        'floor, and the '
+                                                        'company runs a '
+                                                        'separate, more '
+                                                        'selective GenC Next '
+                                                        'track plus an Analyst '
+                                                        'Trainee programme '
+                                                        'explicitly open to '
+                                                        'BCA and B.Sc CS '
+                                                        'graduates.** Three '
+                                                        'distinct entry '
+                                                        'routes, not one — '
+                                                        'worth checking which '
+                                                        'fits your profile '
+                                                        'rather than assuming '
+                                                        'only the headline '
+                                                        'GenC drive applies.\n'
+                                                        '\n'
+                                                        '## Cognizant '
+                                                        'eligibility at a '
+                                                        'glance\n'
+                                                        '\n'
+                                                        '| Programme | Who it '
+                                                        'targets | Commonly '
+                                                        'reported criteria |\n'
+                                                        '| :--- | :--- | :--- '
+                                                        '|\n'
+                                                        '| GenC | All '
+                                                        'engineering branches '
+                                                        '| 60%+ aggregate, '
+                                                        'standard engineering '
+                                                        'entry role |\n'
+                                                        '| GenC Next | More '
+                                                        'selective, '
+                                                        'technically stronger '
+                                                        'candidates | Higher '
+                                                        'technical bar than '
+                                                        'standard GenC |\n'
+                                                        '| Analyst Trainee | '
+                                                        'BCA, B.Sc CS '
+                                                        'graduates | '
+                                                        'Degree-specific track '
+                                                        'separate from the '
+                                                        'engineering '
+                                                        'programmes |\n'
+                                                        '\n'
+                                                        '## Why checking all '
+                                                        'three matters\n'
+                                                        '\n'
+                                                        'A candidate outside '
+                                                        'standard engineering '
+                                                        'branches — a BCA or '
+                                                        'B.Sc CS graduate, for '
+                                                        'instance — can be '
+                                                        'fully eligible at '
+                                                        'Cognizant through '
+                                                        'Analyst Trainee even '
+                                                        "if GenC's framing "
+                                                        'reads as '
+                                                        'engineering-focused. '
+                                                        'Treating "Cognizant '
+                                                        'hiring" as a single '
+                                                        'undifferentiated '
+                                                        'drive risks missing '
+                                                        'the track that '
+                                                        'actually fits.\n'
+                                                        '\n'
+                                                        '## How to tell which '
+                                                        'track a specific '
+                                                        'posting belongs to\n'
+                                                        '\n'
+                                                        "Cognizant's postings "
+                                                        'generally name the '
+                                                        'programme directly — '
+                                                        '"GenC," "GenC Next," '
+                                                        'or "Analyst Trainee" '
+                                                        '— in the job title or '
+                                                        'the first lines of '
+                                                        'the description, so '
+                                                        'the fastest way to '
+                                                        'check which criteria '
+                                                        'apply is reading the '
+                                                        'programme name on the '
+                                                        'specific listing '
+                                                        'rather than assuming '
+                                                        'from the role title '
+                                                        'alone. A posting '
+                                                        'simply titled '
+                                                        '"Programmer Analyst" '
+                                                        'or similar without a '
+                                                        'named programme is '
+                                                        'more likely a '
+                                                        'lateral/experienced '
+                                                        'posting with '
+                                                        'different criteria '
+                                                        'entirely, not one of '
+                                                        'the three fresher '
+                                                        'tracks above.\n'
+                                                        '\n'
+                                                        '## Sources and '
+                                                        'limitations\n'
+                                                        '\n'
+                                                        'Compiled from '
+                                                        "Cognizant's "
+                                                        'programme-specific '
+                                                        'eligibility '
+                                                        'notifications as of '
+                                                        '12 October 2026. Each '
+                                                        'of the three tracks '
+                                                        'has its own specific '
+                                                        'criteria that shift '
+                                                        'by hiring cycle — '
+                                                        'confirm against the '
+                                                        'current notification '
+                                                        'for the specific '
+                                                        "programme you're "
+                                                        'targeting.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 27,
-  "generated_at": "2026-10-18T15:30:00Z",
+  "total_posts": 28,
+  "generated_at": "2026-10-19T03:30:00Z",
   "posts": [
+    {
+      "slug": "cognizant-eligibility-branch-batch-degree-criteria",
+      "title": "Cognizant Off-Campus Eligibility: GenC, Branch, Degree and Percentage Rules",
+      "description": "Cognizant's GenC programme is reported as open to all engineering branches plus BCA/B.Sc, with a 60% aggregate floor and a two-tier GenC/GenC Next structure.",
+      "published_at": "2026-10-19T03:30:00Z",
+      "updated_at": "2026-10-19T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/cognizant-eligibility-branch-batch-degree-criteria",
+      "markdown_url": "https://jobs.guaqai.me/blogs/cognizant-eligibility-branch-batch-degree-criteria.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "cognizant",
+        "companies"
+      ],
+      "word_count": 302,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "accenture-eligibility-branch-batch-degree-criteria",
       "title": "Accenture Off-Campus Eligibility: What the ASE and Analyst Tracks Actually Require",
@@ -23000,8 +23718,25 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 18 Oct 2026 15:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 19 Oct 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Cognizant Off-Campus Eligibility: GenC, Branch, Degree and Percentage Rules</title>
+      <link>https://jobs.guaqai.me/blogs/cognizant-eligibility-branch-batch-degree-criteria</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/cognizant-eligibility-branch-batch-degree-criteria</guid>
+      <pubDate>Mon, 19 Oct 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Cognizant&#x27;s GenC programme is reported as open to all engineering branches plus BCA/B.Sc, with a 60% aggregate floor and a two-tier GenC/GenC Next structure.</description>
+      <content:encoded><![CDATA[<p><strong>Cognizant&#x27;s GenC programme is commonly reported as open across all engineering branches with a 60%+ aggregate floor, and the company runs a separate, more selective GenC Next track plus an Analyst Trainee programme explicitly open to BCA and B.Sc CS graduates.</strong> Three distinct entry routes, not one — worth checking which fits your profile rather than assuming only the headline GenC drive applies.</p>
+<h2 id="cognizant-eligibility-at-a-glance" class="blog-heading"><a href="#cognizant-eligibility-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> Cognizant eligibility at a glance</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Programme</th><th>Who it targets</th><th>Commonly reported criteria</th></tr></thead><tbody><tr><td>GenC</td><td>All engineering branches</td><td>60%+ aggregate, standard engineering entry role</td></tr><tr><td>GenC Next</td><td>More selective, technically stronger candidates</td><td>Higher technical bar than standard GenC</td></tr><tr><td>Analyst Trainee</td><td>BCA, B.Sc CS graduates</td><td>Degree-specific track separate from the engineering programmes</td></tr></tbody></table></div>
+<h2 id="why-checking-all-three-matters" class="blog-heading"><a href="#why-checking-all-three-matters" class="heading-anchor" aria-hidden="true">#</a> Why checking all three matters</h2>
+<p>A candidate outside standard engineering branches — a BCA or B.Sc CS graduate, for instance — can be fully eligible at Cognizant through Analyst Trainee even if GenC&#x27;s framing reads as engineering-focused. Treating &quot;Cognizant hiring&quot; as a single undifferentiated drive risks missing the track that actually fits.</p>
+<h2 id="how-to-tell-which-track-a-specific-posting-belongs-to" class="blog-heading"><a href="#how-to-tell-which-track-a-specific-posting-belongs-to" class="heading-anchor" aria-hidden="true">#</a> How to tell which track a specific posting belongs to</h2>
+<p>Cognizant&#x27;s postings generally name the programme directly — &quot;GenC,&quot; &quot;GenC Next,&quot; or &quot;Analyst Trainee&quot; — in the job title or the first lines of the description, so the fastest way to check which criteria apply is reading the programme name on the specific listing rather than assuming from the role title alone. A posting simply titled &quot;Programmer Analyst&quot; or similar without a named programme is more likely a lateral/experienced posting with different criteria entirely, not one of the three fresher tracks above.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Compiled from Cognizant&#x27;s programme-specific eligibility notifications as of 12 October 2026. Each of the three tracks has its own specific criteria that shift by hiring cycle — confirm against the current notification for the specific programme you&#x27;re targeting.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Accenture Off-Campus Eligibility: What the ASE and Analyst Tracks Actually Require</title>
       <link>https://jobs.guaqai.me/blogs/accenture-eligibility-branch-batch-degree-criteria</link>
