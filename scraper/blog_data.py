@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-18T14:32:00Z'
+BLOG_AS_OF = '2026-10-19T02:27:38Z'
 
-BLOG_SCHEDULED = (('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'))
+BLOG_SCHEDULED = (('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'))
 
-BLOG_SLUGS = ('wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -13059,6 +13059,480 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'change between '
                                                               'academic '
                                                               'sessions.</p>'},
+  'accenture-eligibility-branch-batch-degree-criteria': { 'slug': 'accenture-eligibility-branch-batch-degree-criteria',
+                                                          'title': 'Accenture '
+                                                                   'Off-Campus '
+                                                                   'Eligibility: '
+                                                                   'What the '
+                                                                   'ASE and '
+                                                                   'Analyst '
+                                                                   'Tracks '
+                                                                   'Actually '
+                                                                   'Require',
+                                                          'description': "Accenture's "
+                                                                         'ASE '
+                                                                         'and '
+                                                                         'Analyst '
+                                                                         'drives '
+                                                                         'are '
+                                                                         'reported '
+                                                                         'as '
+                                                                         'not '
+                                                                         'branch-restricted, '
+                                                                         'filtered '
+                                                                         'instead '
+                                                                         'through '
+                                                                         'a '
+                                                                         'cognitive-plus-technical '
+                                                                         'assessment '
+                                                                         'and '
+                                                                         'a '
+                                                                         'separate '
+                                                                         'communication '
+                                                                         'round.',
+                                                          'seo_title': 'Accenture '
+                                                                       'Off-Campus '
+                                                                       'Eligibility: '
+                                                                       'ASE '
+                                                                       'and '
+                                                                       'Analyst',
+                                                          'seo_description': "Accenture's "
+                                                                             'ASE '
+                                                                             'and '
+                                                                             'Analyst '
+                                                                             'drives '
+                                                                             'are '
+                                                                             'reported '
+                                                                             'as '
+                                                                             'open '
+                                                                             'to '
+                                                                             'all '
+                                                                             'branches, '
+                                                                             'filtered '
+                                                                             'by '
+                                                                             'a '
+                                                                             'cognitive '
+                                                                             'and '
+                                                                             'technical '
+                                                                             'assessment '
+                                                                             'plus '
+                                                                             'a '
+                                                                             'communication '
+                                                                             'round.',
+                                                          'published_at': '2026-10-18T15:30:00Z',
+                                                          'updated_at': '2026-10-18T15:30:00Z',
+                                                          'author': { 'name': 'Guaq '
+                                                                              'AI '
+                                                                              'Research '
+                                                                              'Team',
+                                                                      'role': 'Career '
+                                                                              'and '
+                                                                              'Hiring '
+                                                                              'Research',
+                                                                      'url': 'https://jobs.guaqai.me',
+                                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                          'category': 'Career '
+                                                                      '& '
+                                                                      'Hiring',
+                                                          'tags': [ 'freshers',
+                                                                    'eligibility',
+                                                                    'accenture',
+                                                                    'companies'],
+                                                          'reading_time_minutes': 4,
+                                                          'word_count': 301,
+                                                          'featured': False,
+                                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                          'faqs': [ { 'question': 'Does '
+                                                                                  'Accenture '
+                                                                                  'restrict '
+                                                                                  'off-campus '
+                                                                                  'hiring '
+                                                                                  'to '
+                                                                                  'specific '
+                                                                                  'branches?',
+                                                                      'answer': 'The '
+                                                                                'ASE '
+                                                                                '(Associate '
+                                                                                'Software '
+                                                                                'Engineer) '
+                                                                                'and '
+                                                                                'Analyst '
+                                                                                'tracks '
+                                                                                'are '
+                                                                                'commonly '
+                                                                                'reported '
+                                                                                'as '
+                                                                                'not '
+                                                                                'branch-restricted '
+                                                                                '— '
+                                                                                'the '
+                                                                                'selection '
+                                                                                'process '
+                                                                                'filters '
+                                                                                'through '
+                                                                                'an '
+                                                                                'online '
+                                                                                'assessment '
+                                                                                'and '
+                                                                                'a '
+                                                                                'separate '
+                                                                                'communication '
+                                                                                'round '
+                                                                                'instead.'},
+                                                                    { 'question': 'What '
+                                                                                  'is '
+                                                                                  "Accenture's "
+                                                                                  'selection '
+                                                                                  'process '
+                                                                                  'for '
+                                                                                  'freshers?',
+                                                                      'answer': 'Commonly '
+                                                                                'reported '
+                                                                                'as '
+                                                                                'an '
+                                                                                'online '
+                                                                                'assessment '
+                                                                                'covering '
+                                                                                'cognitive '
+                                                                                'ability, '
+                                                                                'technical '
+                                                                                'knowledge '
+                                                                                'and '
+                                                                                'coding, '
+                                                                                'followed '
+                                                                                'by '
+                                                                                'a '
+                                                                                'separate '
+                                                                                'Communication '
+                                                                                'Assessment '
+                                                                                'round '
+                                                                                '— '
+                                                                                'this '
+                                                                                'combination '
+                                                                                'is '
+                                                                                'the '
+                                                                                'actual '
+                                                                                'filter, '
+                                                                                'more '
+                                                                                'than '
+                                                                                'any '
+                                                                                'stated '
+                                                                                'branch '
+                                                                                'or '
+                                                                                'degree '
+                                                                                'restriction.'},
+                                                                    { 'question': 'What '
+                                                                                  'roles '
+                                                                                  'does '
+                                                                                  'Accenture '
+                                                                                  'hire '
+                                                                                  'freshers '
+                                                                                  'for '
+                                                                                  'off-campus?',
+                                                                      'answer': 'ASE '
+                                                                                '(Associate '
+                                                                                'Software '
+                                                                                'Engineer) '
+                                                                                'and '
+                                                                                'Analyst '
+                                                                                'are '
+                                                                                'the '
+                                                                                'commonly '
+                                                                                'reported '
+                                                                                'entry-level '
+                                                                                'tracks '
+                                                                                'for '
+                                                                                'off-campus '
+                                                                                'drives, '
+                                                                                'alongside '
+                                                                                'role-specific '
+                                                                                'postings '
+                                                                                'that '
+                                                                                'vary '
+                                                                                'by '
+                                                                                'business '
+                                                                                'unit '
+                                                                                'and '
+                                                                                'location.'}],
+                                                          'cross_links': [ { 'label': 'Branch '
+                                                                                      'eligibility '
+                                                                                      'directory',
+                                                                             'url': '/blogs/tech-companies-all-branches-allowed-directory'},
+                                                                           { 'label': 'Browse '
+                                                                                      'live '
+                                                                                      'roles',
+                                                                             'url': '/feed'}],
+                                                          'data_sources': [ 'Accenture '
+                                                                            'ASE '
+                                                                            'and '
+                                                                            'Analyst '
+                                                                            'off-campus '
+                                                                            'drive '
+                                                                            'notifications, '
+                                                                            'accessed '
+                                                                            '12 '
+                                                                            'October '
+                                                                            '2026'],
+                                                          'toc': [ { 'id': 'accenture-eligibility-at-a-glance',
+                                                                     'text': 'Accenture '
+                                                                             'eligibility '
+                                                                             'at '
+                                                                             'a '
+                                                                             'glance',
+                                                                     'level': 2},
+                                                                   { 'id': 'why-the-communication-assessment-matters-here-specifically',
+                                                                     'text': 'Why '
+                                                                             'the '
+                                                                             'Communication '
+                                                                             'Assessment '
+                                                                             'matters '
+                                                                             'here '
+                                                                             'specifically',
+                                                                     'level': 2},
+                                                                   { 'id': 'why-accentures-criteria-read-less-standardised-than-tcs-or-infosys',
+                                                                     'text': 'Why '
+                                                                             "Accenture's "
+                                                                             'criteria '
+                                                                             'read '
+                                                                             'less '
+                                                                             'standardised '
+                                                                             'than '
+                                                                             'TCS '
+                                                                             'or '
+                                                                             'Infosys',
+                                                                     'level': 2},
+                                                                   { 'id': 'sources-and-limitations',
+                                                                     'text': 'Sources '
+                                                                             'and '
+                                                                             'limitations',
+                                                                     'level': 2}],
+                                                          'html': '<p><strong>Accenture&#x27;s '
+                                                                  'ASE and '
+                                                                  'Analyst '
+                                                                  'off-campus '
+                                                                  'tracks are '
+                                                                  'commonly '
+                                                                  'reported as '
+                                                                  'open across '
+                                                                  'branches, '
+                                                                  'with the '
+                                                                  'real filter '
+                                                                  'being a '
+                                                                  'cognitive-plus-technical '
+                                                                  'online '
+                                                                  'assessment '
+                                                                  'followed by '
+                                                                  'a separate '
+                                                                  'Communication '
+                                                                  'Assessment '
+                                                                  'round.</strong> '
+                                                                  'Degree and '
+                                                                  'branch '
+                                                                  'eligibility '
+                                                                  'details '
+                                                                  'vary more '
+                                                                  'by specific '
+                                                                  'posting and '
+                                                                  'business '
+                                                                  'unit than '
+                                                                  'at some '
+                                                                  'peers — '
+                                                                  'check the '
+                                                                  'individual '
+                                                                  'requisition '
+                                                                  'for the '
+                                                                  'most '
+                                                                  'current '
+                                                                  'line.</p>\n'
+                                                                  '<h2 '
+                                                                  'id="accenture-eligibility-at-a-glance" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#accenture-eligibility-at-a-glance" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Accenture '
+                                                                  'eligibility '
+                                                                  'at a '
+                                                                  'glance</h2>\n'
+                                                                  '<div '
+                                                                  'class="table-wrap"><table '
+                                                                  'class="reftable"><thead><tr><th>Criterion</th><th>Commonly '
+                                                                  'reported '
+                                                                  'rule</th></tr></thead><tbody><tr><td>Branch</td><td>Not '
+                                                                  'restricted '
+                                                                  'on standard '
+                                                                  'ASE/Analyst '
+                                                                  'tracks</td></tr><tr><td>Selection '
+                                                                  'process</td><td>Online '
+                                                                  'assessment '
+                                                                  '(cognitive '
+                                                                  '+ technical '
+                                                                  '+ coding), '
+                                                                  'then a '
+                                                                  'Communication '
+                                                                  'Assessment</td></tr><tr><td>Entry '
+                                                                  'roles</td><td>ASE '
+                                                                  '(Associate '
+                                                                  'Software '
+                                                                  'Engineer), '
+                                                                  'Analyst</td></tr><tr><td>Business-unit '
+                                                                  'variation</td><td>Role-specific '
+                                                                  'postings '
+                                                                  'vary by '
+                                                                  'unit and '
+                                                                  'location</td></tr></tbody></table></div>\n'
+                                                                  '<h2 '
+                                                                  'id="why-the-communication-assessment-matters-here-specifically" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#why-the-communication-assessment-matters-here-specifically" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Why the '
+                                                                  'Communication '
+                                                                  'Assessment '
+                                                                  'matters '
+                                                                  'here '
+                                                                  'specifically</h2>\n'
+                                                                  '<p>Accenture&#x27;s '
+                                                                  'process is '
+                                                                  'reported as '
+                                                                  'more '
+                                                                  'consistently '
+                                                                  'including a '
+                                                                  'dedicated '
+                                                                  'communication '
+                                                                  'round than '
+                                                                  'some '
+                                                                  'peers&#x27; '
+                                                                  'standard '
+                                                                  'drives — '
+                                                                  'worth '
+                                                                  'preparing '
+                                                                  'for '
+                                                                  'specifically '
+                                                                  'if '
+                                                                  'ASE/Analyst '
+                                                                  'is a '
+                                                                  'target, '
+                                                                  'since '
+                                                                  'it&#x27;s '
+                                                                  'evaluated '
+                                                                  'as a '
+                                                                  'distinct '
+                                                                  'stage '
+                                                                  'rather than '
+                                                                  'folded into '
+                                                                  'a technical '
+                                                                  'interview.</p>\n'
+                                                                  '<h2 '
+                                                                  'id="why-accentures-criteria-read-less-standardised-than-tcs-or-infosys" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#why-accentures-criteria-read-less-standardised-than-tcs-or-infosys" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Why '
+                                                                  'Accenture&#x27;s '
+                                                                  'criteria '
+                                                                  'read less '
+                                                                  'standardised '
+                                                                  'than TCS or '
+                                                                  'Infosys</h2>\n'
+                                                                  '<p>Accenture '
+                                                                  'operates '
+                                                                  'across a '
+                                                                  'wide range '
+                                                                  'of business '
+                                                                  'units and '
+                                                                  'service '
+                                                                  'lines in '
+                                                                  'India, each '
+                                                                  'hiring '
+                                                                  'somewhat '
+                                                                  'independently '
+                                                                  'for its own '
+                                                                  'specific '
+                                                                  'needs. That '
+                                                                  'structure '
+                                                                  'is reported '
+                                                                  'to produce '
+                                                                  'more '
+                                                                  'posting-to-posting '
+                                                                  'variation '
+                                                                  'in stated '
+                                                                  'percentage, '
+                                                                  'backlog and '
+                                                                  'batch-year '
+                                                                  'criteria '
+                                                                  'than a '
+                                                                  'company '
+                                                                  'running a '
+                                                                  'single '
+                                                                  'centralised '
+                                                                  'off-campus '
+                                                                  'drive '
+                                                                  'would. The '
+                                                                  'practical '
+                                                                  'takeaway: a '
+                                                                  'criterion '
+                                                                  'you&#x27;ve '
+                                                                  'seen quoted '
+                                                                  'for one '
+                                                                  'Accenture '
+                                                                  'posting '
+                                                                  'isn&#x27;t '
+                                                                  'a safe '
+                                                                  'assumption '
+                                                                  'for a '
+                                                                  'different '
+                                                                  'one, even '
+                                                                  'within the '
+                                                                  'same '
+                                                                  'ASE/Analyst '
+                                                                  'family of '
+                                                                  'roles.</p>\n'
+                                                                  '<h2 '
+                                                                  'id="sources-and-limitations" '
+                                                                  'class="blog-heading"><a '
+                                                                  'href="#sources-and-limitations" '
+                                                                  'class="heading-anchor" '
+                                                                  'aria-hidden="true">#</a> '
+                                                                  'Sources and '
+                                                                  'limitations</h2>\n'
+                                                                  '<p>Compiled '
+                                                                  'from '
+                                                                  'Accenture&#x27;s '
+                                                                  'drive '
+                                                                  'notifications '
+                                                                  'and '
+                                                                  'placement '
+                                                                  'trackers as '
+                                                                  'of 12 '
+                                                                  'October '
+                                                                  '2026. '
+                                                                  'Specific '
+                                                                  'percentage, '
+                                                                  'backlog and '
+                                                                  'batch-year '
+                                                                  'criteria '
+                                                                  'vary more '
+                                                                  'by '
+                                                                  'individual '
+                                                                  'posting at '
+                                                                  'Accenture '
+                                                                  'than at '
+                                                                  'some peers '
+                                                                  'in this '
+                                                                  'series — '
+                                                                  'check the '
+                                                                  'exact '
+                                                                  'requisition '
+                                                                  'you&#x27;re '
+                                                                  'applying to '
+                                                                  'rather than '
+                                                                  'relying on '
+                                                                  'a general '
+                                                                  'company-wide '
+                                                                  'figure.</p>'},
   'infosys-eligibility-branch-batch-degree-criteria': { 'slug': 'infosys-eligibility-branch-batch-degree-criteria',
                                                         'title': 'Infosys '
                                                                  'Off-Campus '
@@ -14427,7 +14901,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'before '
                                                               'applying.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'wipro-eligibility-branch-batch-degree-criteria',
+BLOG_TAGS = { 'freshers': [ 'accenture-eligibility-branch-batch-degree-criteria',
+                'wipro-eligibility-branch-batch-degree-criteria',
                 'infosys-eligibility-branch-batch-degree-criteria',
                 'tcs-eligibility-branch-batch-degree-criteria',
                 'cgpa-to-percentage-converter-indian-universities',
@@ -14451,7 +14926,8 @@ BLOG_TAGS = { 'freshers': [ 'wipro-eligibility-branch-batch-degree-criteria',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'wipro-eligibility-branch-batch-degree-criteria',
+  'eligibility': [ 'accenture-eligibility-branch-batch-degree-criteria',
+                   'wipro-eligibility-branch-batch-degree-criteria',
                    'infosys-eligibility-branch-batch-degree-criteria',
                    'tcs-eligibility-branch-batch-degree-criteria',
                    'cgpa-to-percentage-converter-indian-universities',
@@ -14474,11 +14950,13 @@ BLOG_TAGS = { 'freshers': [ 'wipro-eligibility-branch-batch-degree-criteria',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
-  'companies': [ 'wipro-eligibility-branch-batch-degree-criteria',
+  'accenture': ['accenture-eligibility-branch-batch-degree-criteria'],
+  'companies': [ 'accenture-eligibility-branch-batch-degree-criteria',
+                 'wipro-eligibility-branch-batch-degree-criteria',
                  'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
+  'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
   'infosys': ['infosys-eligibility-branch-batch-degree-criteria'],
   'tcs': ['tcs-eligibility-branch-batch-degree-criteria'],
   'cgpa': [ 'cgpa-to-percentage-converter-indian-universities',
@@ -14536,7 +15014,8 @@ BLOG_TAGS = { 'freshers': [ 'wipro-eligibility-branch-batch-degree-criteria',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'wipro-eligibility-branch-batch-degree-criteria',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'accenture-eligibility-branch-batch-degree-criteria',
+                       'wipro-eligibility-branch-batch-degree-criteria',
                        'infosys-eligibility-branch-batch-degree-criteria',
                        'tcs-eligibility-branch-batch-degree-criteria',
                        'cgpa-to-percentage-converter-indian-universities',
@@ -20893,6 +21372,262 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                     'entitlement status can '
                                                     'change between academic '
                                                     'sessions.\n',
+  'accenture-eligibility-branch-batch-degree-criteria': '---\n'
+                                                        'title: "Accenture '
+                                                        'Off-Campus '
+                                                        'Eligibility: What the '
+                                                        'ASE and Analyst '
+                                                        'Tracks Actually '
+                                                        'Require"\n'
+                                                        'slug: '
+                                                        '"accenture-eligibility-branch-batch-degree-criteria"\n'
+                                                        'description: '
+                                                        '"Accenture\'s ASE and '
+                                                        'Analyst drives are '
+                                                        'reported as not '
+                                                        'branch-restricted, '
+                                                        'filtered instead '
+                                                        'through a '
+                                                        'cognitive-plus-technical '
+                                                        'assessment and a '
+                                                        'separate '
+                                                        'communication '
+                                                        'round."\n'
+                                                        'seo_title: "Accenture '
+                                                        'Off-Campus '
+                                                        'Eligibility: ASE and '
+                                                        'Analyst"\n'
+                                                        'seo_description: '
+                                                        '"Accenture\'s ASE and '
+                                                        'Analyst drives are '
+                                                        'reported as open to '
+                                                        'all branches, '
+                                                        'filtered by a '
+                                                        'cognitive and '
+                                                        'technical assessment '
+                                                        'plus a communication '
+                                                        'round."\n'
+                                                        'published_at: '
+                                                        '"2026-10-18T15:30:00Z"\n'
+                                                        'updated_at: '
+                                                        '"2026-10-18T15:30:00Z"\n'
+                                                        'author:\n'
+                                                        '  name: "Guaq AI '
+                                                        'Research Team"\n'
+                                                        '  role: "Career and '
+                                                        'Hiring Research"\n'
+                                                        '  url: '
+                                                        '"https://jobs.guaqai.me"\n'
+                                                        '  avatar_url: '
+                                                        '"/assets/brand/wordmark-light.png"\n'
+                                                        'category: "Career & '
+                                                        'Hiring"\n'
+                                                        'tags:\n'
+                                                        '  - "freshers"\n'
+                                                        '  - "eligibility"\n'
+                                                        '  - "accenture"\n'
+                                                        '  - "companies"\n'
+                                                        'reading_time_minutes: '
+                                                        '4\n'
+                                                        'featured: false\n'
+                                                        'og_image: '
+                                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                        'faqs:\n'
+                                                        '  - question: "Does '
+                                                        'Accenture restrict '
+                                                        'off-campus hiring to '
+                                                        'specific branches?"\n'
+                                                        '    answer: "The ASE '
+                                                        '(Associate Software '
+                                                        'Engineer) and Analyst '
+                                                        'tracks are commonly '
+                                                        'reported as not '
+                                                        'branch-restricted — '
+                                                        'the selection process '
+                                                        'filters through an '
+                                                        'online assessment and '
+                                                        'a separate '
+                                                        'communication round '
+                                                        'instead."\n'
+                                                        '  - question: "What '
+                                                        "is Accenture's "
+                                                        'selection process for '
+                                                        'freshers?"\n'
+                                                        '    answer: "Commonly '
+                                                        'reported as an online '
+                                                        'assessment covering '
+                                                        'cognitive ability, '
+                                                        'technical knowledge '
+                                                        'and coding, followed '
+                                                        'by a separate '
+                                                        'Communication '
+                                                        'Assessment round — '
+                                                        'this combination is '
+                                                        'the actual filter, '
+                                                        'more than any stated '
+                                                        'branch or degree '
+                                                        'restriction."\n'
+                                                        '  - question: "What '
+                                                        'roles does Accenture '
+                                                        'hire freshers for '
+                                                        'off-campus?"\n'
+                                                        '    answer: "ASE '
+                                                        '(Associate Software '
+                                                        'Engineer) and Analyst '
+                                                        'are the commonly '
+                                                        'reported entry-level '
+                                                        'tracks for off-campus '
+                                                        'drives, alongside '
+                                                        'role-specific '
+                                                        'postings that vary by '
+                                                        'business unit and '
+                                                        'location."\n'
+                                                        'cross_links:\n'
+                                                        '  - label: "Branch '
+                                                        'eligibility '
+                                                        'directory"\n'
+                                                        '    url: '
+                                                        '"/blogs/tech-companies-all-branches-allowed-directory"\n'
+                                                        '  - label: "Browse '
+                                                        'live roles"\n'
+                                                        '    url: "/feed"\n'
+                                                        'data_sources:\n'
+                                                        '  - "Accenture ASE '
+                                                        'and Analyst '
+                                                        'off-campus drive '
+                                                        'notifications, '
+                                                        'accessed 12 October '
+                                                        '2026"\n'
+                                                        '---\n'
+                                                        '\n'
+                                                        "**Accenture's ASE and "
+                                                        'Analyst off-campus '
+                                                        'tracks are commonly '
+                                                        'reported as open '
+                                                        'across branches, with '
+                                                        'the real filter being '
+                                                        'a '
+                                                        'cognitive-plus-technical '
+                                                        'online assessment '
+                                                        'followed by a '
+                                                        'separate '
+                                                        'Communication '
+                                                        'Assessment round.** '
+                                                        'Degree and branch '
+                                                        'eligibility details '
+                                                        'vary more by specific '
+                                                        'posting and business '
+                                                        'unit than at some '
+                                                        'peers — check the '
+                                                        'individual '
+                                                        'requisition for the '
+                                                        'most current line.\n'
+                                                        '\n'
+                                                        '## Accenture '
+                                                        'eligibility at a '
+                                                        'glance\n'
+                                                        '\n'
+                                                        '| Criterion | '
+                                                        'Commonly reported '
+                                                        'rule |\n'
+                                                        '| :--- | :--- |\n'
+                                                        '| Branch | Not '
+                                                        'restricted on '
+                                                        'standard ASE/Analyst '
+                                                        'tracks |\n'
+                                                        '| Selection process | '
+                                                        'Online assessment '
+                                                        '(cognitive + '
+                                                        'technical + coding), '
+                                                        'then a Communication '
+                                                        'Assessment |\n'
+                                                        '| Entry roles | ASE '
+                                                        '(Associate Software '
+                                                        'Engineer), Analyst |\n'
+                                                        '| Business-unit '
+                                                        'variation | '
+                                                        'Role-specific '
+                                                        'postings vary by unit '
+                                                        'and location |\n'
+                                                        '\n'
+                                                        '## Why the '
+                                                        'Communication '
+                                                        'Assessment matters '
+                                                        'here specifically\n'
+                                                        '\n'
+                                                        "Accenture's process "
+                                                        'is reported as more '
+                                                        'consistently '
+                                                        'including a dedicated '
+                                                        'communication round '
+                                                        "than some peers' "
+                                                        'standard drives — '
+                                                        'worth preparing for '
+                                                        'specifically if '
+                                                        'ASE/Analyst is a '
+                                                        "target, since it's "
+                                                        'evaluated as a '
+                                                        'distinct stage rather '
+                                                        'than folded into a '
+                                                        'technical interview.\n'
+                                                        '\n'
+                                                        "## Why Accenture's "
+                                                        'criteria read less '
+                                                        'standardised than TCS '
+                                                        'or Infosys\n'
+                                                        '\n'
+                                                        'Accenture operates '
+                                                        'across a wide range '
+                                                        'of business units and '
+                                                        'service lines in '
+                                                        'India, each hiring '
+                                                        'somewhat '
+                                                        'independently for its '
+                                                        'own specific needs. '
+                                                        'That structure is '
+                                                        'reported to produce '
+                                                        'more '
+                                                        'posting-to-posting '
+                                                        'variation in stated '
+                                                        'percentage, backlog '
+                                                        'and batch-year '
+                                                        'criteria than a '
+                                                        'company running a '
+                                                        'single centralised '
+                                                        'off-campus drive '
+                                                        'would. The practical '
+                                                        'takeaway: a criterion '
+                                                        "you've seen quoted "
+                                                        'for one Accenture '
+                                                        "posting isn't a safe "
+                                                        'assumption for a '
+                                                        'different one, even '
+                                                        'within the same '
+                                                        'ASE/Analyst family of '
+                                                        'roles.\n'
+                                                        '\n'
+                                                        '## Sources and '
+                                                        'limitations\n'
+                                                        '\n'
+                                                        'Compiled from '
+                                                        "Accenture's drive "
+                                                        'notifications and '
+                                                        'placement trackers as '
+                                                        'of 12 October 2026. '
+                                                        'Specific percentage, '
+                                                        'backlog and '
+                                                        'batch-year criteria '
+                                                        'vary more by '
+                                                        'individual posting at '
+                                                        'Accenture than at '
+                                                        'some peers in this '
+                                                        'series — check the '
+                                                        'exact requisition '
+                                                        "you're applying to "
+                                                        'rather than relying '
+                                                        'on a general '
+                                                        'company-wide '
+                                                        'figure.\n',
   'infosys-eligibility-branch-batch-degree-criteria': '---\n'
                                                       'title: "Infosys '
                                                       'Off-Campus Eligibility: '
@@ -21600,9 +22335,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 26,
-  "generated_at": "2026-10-18T11:30:00Z",
+  "total_posts": 27,
+  "generated_at": "2026-10-18T15:30:00Z",
   "posts": [
+    {
+      "slug": "accenture-eligibility-branch-batch-degree-criteria",
+      "title": "Accenture Off-Campus Eligibility: What the ASE and Analyst Tracks Actually Require",
+      "description": "Accenture's ASE and Analyst drives are reported as not branch-restricted, filtered instead through a cognitive-plus-technical assessment and a separate communication round.",
+      "published_at": "2026-10-18T15:30:00Z",
+      "updated_at": "2026-10-18T15:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/accenture-eligibility-branch-batch-degree-criteria",
+      "markdown_url": "https://jobs.guaqai.me/blogs/accenture-eligibility-branch-batch-degree-criteria.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "accenture",
+        "companies"
+      ],
+      "word_count": 301,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "wipro-eligibility-branch-batch-degree-criteria",
       "title": "Wipro Off-Campus Eligibility: Branch, Degree and Assessment Rules in One Place",
@@ -22241,8 +23000,25 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 18 Oct 2026 11:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 18 Oct 2026 15:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Accenture Off-Campus Eligibility: What the ASE and Analyst Tracks Actually Require</title>
+      <link>https://jobs.guaqai.me/blogs/accenture-eligibility-branch-batch-degree-criteria</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/accenture-eligibility-branch-batch-degree-criteria</guid>
+      <pubDate>Sun, 18 Oct 2026 15:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Accenture&#x27;s ASE and Analyst drives are reported as not branch-restricted, filtered instead through a cognitive-plus-technical assessment and a separate communication round.</description>
+      <content:encoded><![CDATA[<p><strong>Accenture&#x27;s ASE and Analyst off-campus tracks are commonly reported as open across branches, with the real filter being a cognitive-plus-technical online assessment followed by a separate Communication Assessment round.</strong> Degree and branch eligibility details vary more by specific posting and business unit than at some peers — check the individual requisition for the most current line.</p>
+<h2 id="accenture-eligibility-at-a-glance" class="blog-heading"><a href="#accenture-eligibility-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> Accenture eligibility at a glance</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Criterion</th><th>Commonly reported rule</th></tr></thead><tbody><tr><td>Branch</td><td>Not restricted on standard ASE/Analyst tracks</td></tr><tr><td>Selection process</td><td>Online assessment (cognitive + technical + coding), then a Communication Assessment</td></tr><tr><td>Entry roles</td><td>ASE (Associate Software Engineer), Analyst</td></tr><tr><td>Business-unit variation</td><td>Role-specific postings vary by unit and location</td></tr></tbody></table></div>
+<h2 id="why-the-communication-assessment-matters-here-specifically" class="blog-heading"><a href="#why-the-communication-assessment-matters-here-specifically" class="heading-anchor" aria-hidden="true">#</a> Why the Communication Assessment matters here specifically</h2>
+<p>Accenture&#x27;s process is reported as more consistently including a dedicated communication round than some peers&#x27; standard drives — worth preparing for specifically if ASE/Analyst is a target, since it&#x27;s evaluated as a distinct stage rather than folded into a technical interview.</p>
+<h2 id="why-accentures-criteria-read-less-standardised-than-tcs-or-infosys" class="blog-heading"><a href="#why-accentures-criteria-read-less-standardised-than-tcs-or-infosys" class="heading-anchor" aria-hidden="true">#</a> Why Accenture&#x27;s criteria read less standardised than TCS or Infosys</h2>
+<p>Accenture operates across a wide range of business units and service lines in India, each hiring somewhat independently for its own specific needs. That structure is reported to produce more posting-to-posting variation in stated percentage, backlog and batch-year criteria than a company running a single centralised off-campus drive would. The practical takeaway: a criterion you&#x27;ve seen quoted for one Accenture posting isn&#x27;t a safe assumption for a different one, even within the same ASE/Analyst family of roles.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Compiled from Accenture&#x27;s drive notifications and placement trackers as of 12 October 2026. Specific percentage, backlog and batch-year criteria vary more by individual posting at Accenture than at some peers in this series — check the exact requisition you&#x27;re applying to rather than relying on a general company-wide figure.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Wipro Off-Campus Eligibility: Branch, Degree and Assessment Rules in One Place</title>
       <link>https://jobs.guaqai.me/blogs/wipro-eligibility-branch-batch-degree-criteria</link>
