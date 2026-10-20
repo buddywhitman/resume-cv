@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-20T05:57:22Z'
+BLOG_AS_OF = '2026-10-20T11:26:46Z'
 
-BLOG_SCHEDULED = (('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'))
+BLOG_SCHEDULED = (('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'),)
 
-BLOG_SLUGS = ('ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -16278,6 +16278,357 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                 'target '
                                                                 'posting '
                                                                 'directly.</p>'},
+  'amazon-india-sde-eligibility-freshers': { 'slug': 'amazon-india-sde-eligibility-freshers',
+                                             'title': 'Amazon India SDE 1 '
+                                                      'Eligibility for '
+                                                      'Freshers: What the '
+                                                      'Posting Actually Asks '
+                                                      'For',
+                                             'description': "Amazon's "
+                                                            'University Talent '
+                                                            'Acquisition drive '
+                                                            'for SDE 1 is a '
+                                                            'skill-first bar — '
+                                                            'OOD, data '
+                                                            'structures, '
+                                                            'algorithms and a '
+                                                            'working core '
+                                                            'language — not a '
+                                                            'branch or '
+                                                            'percentage '
+                                                            'filter.',
+                                             'seo_title': 'Amazon India SDE 1 '
+                                                          'Eligibility for '
+                                                          'Freshers',
+                                             'seo_description': "Amazon's SDE "
+                                                                '1 university '
+                                                                'drive is a '
+                                                                'skills bar: '
+                                                                'object-oriented '
+                                                                'design, data '
+                                                                'structures, '
+                                                                'algorithms '
+                                                                'and one core '
+                                                                'language, not '
+                                                                'a branch or '
+                                                                'marks filter.',
+                                             'published_at': '2026-10-20T08:30:00Z',
+                                             'updated_at': '2026-10-20T08:30:00Z',
+                                             'author': { 'name': 'Guaq AI '
+                                                                 'Research '
+                                                                 'Team',
+                                                         'role': 'Career and '
+                                                                 'Hiring '
+                                                                 'Research',
+                                                         'url': 'https://jobs.guaqai.me',
+                                                         'avatar_url': '/assets/brand/wordmark-light.png'},
+                                             'category': 'Career & Hiring',
+                                             'tags': [ 'freshers',
+                                                       'eligibility',
+                                                       'amazon',
+                                                       'companies'],
+                                             'reading_time_minutes': 4,
+                                             'word_count': 379,
+                                             'featured': False,
+                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                             'faqs': [ { 'question': 'What '
+                                                                     'does '
+                                                                     'Amazon '
+                                                                     'India '
+                                                                     'require '
+                                                                     'for SDE '
+                                                                     '1 '
+                                                                     'freshers?',
+                                                         'answer': 'A '
+                                                                   "Bachelor's "
+                                                                   'degree or '
+                                                                   'higher in '
+                                                                   'Computer '
+                                                                   'Science, '
+                                                                   'Computer '
+                                                                   'Engineering '
+                                                                   'or a '
+                                                                   'related '
+                                                                   'technical '
+                                                                   'discipline, '
+                                                                   'documented '
+                                                                   'alongside '
+                                                                   'deep '
+                                                                   'knowledge '
+                                                                   'of '
+                                                                   'object-oriented '
+                                                                   'design, '
+                                                                   'data '
+                                                                   'structures, '
+                                                                   'algorithm '
+                                                                   'design and '
+                                                                   'problem-solving, '
+                                                                   'plus '
+                                                                   'working '
+                                                                   'familiarity '
+                                                                   'with a '
+                                                                   'core '
+                                                                   'language '
+                                                                   'such as '
+                                                                   'Java, '
+                                                                   'C/C++ or '
+                                                                   'Python.'},
+                                                       { 'question': 'Does '
+                                                                     'Amazon '
+                                                                     'restrict '
+                                                                     'SDE '
+                                                                     'hiring '
+                                                                     'by '
+                                                                     'branch '
+                                                                     'or '
+                                                                     'percentage?',
+                                                         'answer': 'No stated '
+                                                                   'branch or '
+                                                                   'percentage '
+                                                                   'cutoff was '
+                                                                   'found in '
+                                                                   'the '
+                                                                   'posting '
+                                                                   'criteria '
+                                                                   'reviewed — '
+                                                                   'eligibility '
+                                                                   'is framed '
+                                                                   'entirely '
+                                                                   'around the '
+                                                                   'technical-skill '
+                                                                   'bar, which '
+                                                                   'functions '
+                                                                   'as the '
+                                                                   'real '
+                                                                   'filter '
+                                                                   'through '
+                                                                   'the '
+                                                                   'interview '
+                                                                   'process '
+                                                                   'rather '
+                                                                   'than a '
+                                                                   'form-level '
+                                                                   'academic '
+                                                                   'cutoff.'},
+                                                       { 'question': 'Which '
+                                                                     'cities '
+                                                                     'does '
+                                                                     "Amazon's "
+                                                                     'University '
+                                                                     'Talent '
+                                                                     'Acquisition '
+                                                                     'Drive '
+                                                                     'target?',
+                                                         'answer': 'Documented '
+                                                                   'locations '
+                                                                   'include '
+                                                                   'Bangalore, '
+                                                                   'Hyderabad, '
+                                                                   'Chennai, '
+                                                                   'Maharashtra '
+                                                                   'and Delhi '
+                                                                   'for the '
+                                                                   'SDE 1 '
+                                                                   'track — '
+                                                                   'check the '
+                                                                   'specific '
+                                                                   'posting '
+                                                                   'for '
+                                                                   'current '
+                                                                   'location '
+                                                                   'and batch '
+                                                                   'targeting.'}],
+                                             'cross_links': [ { 'label': 'Branch '
+                                                                         'eligibility '
+                                                                         'directory',
+                                                                'url': '/blogs/tech-companies-all-branches-allowed-directory'},
+                                                              { 'label': 'Browse '
+                                                                         'live '
+                                                                         'roles',
+                                                                'url': '/feed'}],
+                                             'data_sources': [ 'Amazon India '
+                                                               'University '
+                                                               'Talent '
+                                                               'Acquisition '
+                                                               'Drive SDE 1 '
+                                                               'postings, '
+                                                               'accessed 12 '
+                                                               'October 2026'],
+                                             'toc': [ { 'id': 'amazon-sde-1-eligibility-at-a-glance',
+                                                        'text': 'Amazon SDE 1 '
+                                                                'eligibility '
+                                                                'at a glance',
+                                                        'level': 2},
+                                                      { 'id': 'why-this-is-a-different-kind-of-eligibility-bar',
+                                                        'text': 'Why this is a '
+                                                                'different '
+                                                                'kind of '
+                                                                'eligibility '
+                                                                'bar',
+                                                        'level': 2},
+                                                      { 'id': 'how-to-prepare-given-a-skill-first-bar',
+                                                        'text': 'How to '
+                                                                'prepare given '
+                                                                'a skill-first '
+                                                                'bar',
+                                                        'level': 2},
+                                                      { 'id': 'sources-and-limitations',
+                                                        'text': 'Sources and '
+                                                                'limitations',
+                                                        'level': 2}],
+                                             'html': '<p><strong>Amazon&#x27;s '
+                                                     'University Talent '
+                                                     'Acquisition Drive for '
+                                                     'SDE 1 is documented as '
+                                                     'skill-first, not '
+                                                     'form-first — no stated '
+                                                     'branch or percentage '
+                                                     'cutoff, just a Computer '
+                                                     'Science/Engineering-related '
+                                                     'degree and a specific '
+                                                     'technical bar: '
+                                                     'object-oriented design, '
+                                                     'data structures, '
+                                                     'algorithm design, '
+                                                     'problem-solving and '
+                                                     'working familiarity with '
+                                                     'a core language (Java, '
+                                                     'C/C++, Python or '
+                                                     'similar).</strong> This '
+                                                     'is a meaningfully '
+                                                     'different eligibility '
+                                                     'shape from the '
+                                                     'services-sector '
+                                                     'employers earlier in '
+                                                     'this series.</p>\n'
+                                                     '<h2 '
+                                                     'id="amazon-sde-1-eligibility-at-a-glance" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#amazon-sde-1-eligibility-at-a-glance" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     'Amazon SDE 1 eligibility '
+                                                     'at a glance</h2>\n'
+                                                     '<div '
+                                                     'class="table-wrap"><table '
+                                                     'class="reftable"><thead><tr><th>Criterion</th><th>Documented '
+                                                     'requirement</th></tr></thead><tbody><tr><td>Degree</td><td>Bachelor&#x27;s '
+                                                     'or higher in Computer '
+                                                     'Science, Computer '
+                                                     'Engineering or related '
+                                                     'technical '
+                                                     'discipline</td></tr><tr><td>Core '
+                                                     'skill bar</td><td>OOD, '
+                                                     'data structures, '
+                                                     'algorithm design, '
+                                                     'problem-solving, '
+                                                     'complexity '
+                                                     'analysis</td></tr><tr><td>Language '
+                                                     'familiarity</td><td>Working '
+                                                     'knowledge of at least '
+                                                     'one of Java, C/C++, '
+                                                     'Python or '
+                                                     'similar</td></tr><tr><td>Locations '
+                                                     '(SDE 1 '
+                                                     'drive)</td><td>Bangalore, '
+                                                     'Hyderabad, Chennai, '
+                                                     'Maharashtra, '
+                                                     'Delhi</td></tr><tr><td>Stated '
+                                                     'percentage/CGPA '
+                                                     'cutoff</td><td>None '
+                                                     'found in the posting '
+                                                     'criteria '
+                                                     'reviewed</td></tr></tbody></table></div>\n'
+                                                     '<h2 '
+                                                     'id="why-this-is-a-different-kind-of-eligibility-bar" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#why-this-is-a-different-kind-of-eligibility-bar" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     'Why this is a different '
+                                                     'kind of eligibility '
+                                                     'bar</h2>\n'
+                                                     '<p>Unlike the '
+                                                     'services-sector '
+                                                     'employers in this '
+                                                     'series, Amazon&#x27;s '
+                                                     'SDE 1 posting '
+                                                     'doesn&#x27;t lead with '
+                                                     'branch, batch-year or '
+                                                     'percentage criteria — it '
+                                                     'leads with the technical '
+                                                     'skill the role actually '
+                                                     'requires. In practice, '
+                                                     'that means the real '
+                                                     'filter happens in the '
+                                                     'interview process '
+                                                     '(coding rounds, '
+                                                     'system-design discussion '
+                                                     'for more senior tracks) '
+                                                     'rather than at a '
+                                                     'form-level eligibility '
+                                                     'check. A non-CS branch '
+                                                     'background is not stated '
+                                                     'as disqualifying, but '
+                                                     'the stated DSA/OOD bar '
+                                                     'is a real one to prepare '
+                                                     'against directly, not a '
+                                                     'formality to clear.</p>\n'
+                                                     '<h2 '
+                                                     'id="how-to-prepare-given-a-skill-first-bar" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#how-to-prepare-given-a-skill-first-bar" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     'How to prepare given a '
+                                                     'skill-first bar</h2>\n'
+                                                     '<p>Since the stated '
+                                                     'eligibility is framed '
+                                                     'around capability rather '
+                                                     'than academic record, '
+                                                     'the highest-leverage '
+                                                     'preparation is directly '
+                                                     'against the listed skill '
+                                                     'areas — data structures '
+                                                     'and algorithms practice, '
+                                                     'a solid grasp of '
+                                                     'object-oriented design '
+                                                     'principles, and genuine '
+                                                     'working fluency (not '
+                                                     'just familiarity) in one '
+                                                     'core language. A strong '
+                                                     'CGPA or a specific '
+                                                     'branch does not '
+                                                     'substitute for this bar '
+                                                     'in a posting that '
+                                                     'doesn&#x27;t mention '
+                                                     'either as a criterion; '
+                                                     'conversely, a non-CS '
+                                                     'branch background is not '
+                                                     'a stated disqualifier if '
+                                                     'the technical skill is '
+                                                     'genuinely there.</p>\n'
+                                                     '<h2 '
+                                                     'id="sources-and-limitations" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#sources-and-limitations" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     'Sources and '
+                                                     'limitations</h2>\n'
+                                                     '<p>Based on Amazon '
+                                                     'India&#x27;s SDE 1 '
+                                                     'University Talent '
+                                                     'Acquisition Drive '
+                                                     'postings as reviewed on '
+                                                     '12 October 2026 — '
+                                                     'role-specific criteria, '
+                                                     'target batches and '
+                                                     'locations change with '
+                                                     'each hiring cycle; check '
+                                                     'the current live posting '
+                                                     'for the most accurate '
+                                                     'detail.</p>'},
   'ltimindtree-eligibility-branch-batch-degree-criteria': { 'slug': 'ltimindtree-eligibility-branch-batch-degree-criteria',
                                                             'title': 'LTIMindtree '
                                                                      'Off-Campus '
@@ -16837,7 +17188,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                     'target '
                                                                     'track.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'ltimindtree-eligibility-branch-batch-degree-criteria',
+BLOG_TAGS = { 'freshers': [ 'amazon-india-sde-eligibility-freshers',
+                'ltimindtree-eligibility-branch-batch-degree-criteria',
                 'hcltech-eligibility-branch-batch-degree-criteria',
                 'capgemini-eligibility-branch-batch-degree-criteria',
                 'cognizant-eligibility-branch-batch-degree-criteria',
@@ -16866,7 +17218,8 @@ BLOG_TAGS = { 'freshers': [ 'ltimindtree-eligibility-branch-batch-degree-criteri
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'ltimindtree-eligibility-branch-batch-degree-criteria',
+  'eligibility': [ 'amazon-india-sde-eligibility-freshers',
+                   'ltimindtree-eligibility-branch-batch-degree-criteria',
                    'hcltech-eligibility-branch-batch-degree-criteria',
                    'capgemini-eligibility-branch-batch-degree-criteria',
                    'cognizant-eligibility-branch-batch-degree-criteria',
@@ -16894,8 +17247,9 @@ BLOG_TAGS = { 'freshers': [ 'ltimindtree-eligibility-branch-batch-degree-criteri
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'ltimindtree': ['ltimindtree-eligibility-branch-batch-degree-criteria'],
-  'companies': [ 'ltimindtree-eligibility-branch-batch-degree-criteria',
+  'amazon': ['amazon-india-sde-eligibility-freshers'],
+  'companies': [ 'amazon-india-sde-eligibility-freshers',
+                 'ltimindtree-eligibility-branch-batch-degree-criteria',
                  'hcltech-eligibility-branch-batch-degree-criteria',
                  'capgemini-eligibility-branch-batch-degree-criteria',
                  'cognizant-eligibility-branch-batch-degree-criteria',
@@ -16904,6 +17258,7 @@ BLOG_TAGS = { 'freshers': [ 'ltimindtree-eligibility-branch-batch-degree-criteri
                  'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
+  'ltimindtree': ['ltimindtree-eligibility-branch-batch-degree-criteria'],
   'hcltech': ['hcltech-eligibility-branch-batch-degree-criteria'],
   'capgemini': ['capgemini-eligibility-branch-batch-degree-criteria'],
   'cognizant': ['cognizant-eligibility-branch-batch-degree-criteria'],
@@ -16966,7 +17321,8 @@ BLOG_TAGS = { 'freshers': [ 'ltimindtree-eligibility-branch-batch-degree-criteri
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'ltimindtree-eligibility-branch-batch-degree-criteria',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'amazon-india-sde-eligibility-freshers',
+                       'ltimindtree-eligibility-branch-batch-degree-criteria',
                        'hcltech-eligibility-branch-batch-degree-criteria',
                        'capgemini-eligibility-branch-batch-degree-criteria',
                        'cognizant-eligibility-branch-batch-degree-criteria',
@@ -24980,6 +25336,192 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                       'check your specific '
                                                       'target posting '
                                                       'directly.\n',
+  'amazon-india-sde-eligibility-freshers': '---\n'
+                                           'title: "Amazon India SDE 1 '
+                                           'Eligibility for Freshers: What the '
+                                           'Posting Actually Asks For"\n'
+                                           'slug: '
+                                           '"amazon-india-sde-eligibility-freshers"\n'
+                                           'description: "Amazon\'s University '
+                                           'Talent Acquisition drive for SDE 1 '
+                                           'is a skill-first bar — OOD, data '
+                                           'structures, algorithms and a '
+                                           'working core language — not a '
+                                           'branch or percentage filter."\n'
+                                           'seo_title: "Amazon India SDE 1 '
+                                           'Eligibility for Freshers"\n'
+                                           'seo_description: "Amazon\'s SDE 1 '
+                                           'university drive is a skills bar: '
+                                           'object-oriented design, data '
+                                           'structures, algorithms and one '
+                                           'core language, not a branch or '
+                                           'marks filter."\n'
+                                           'published_at: '
+                                           '"2026-10-20T08:30:00Z"\n'
+                                           'updated_at: '
+                                           '"2026-10-20T08:30:00Z"\n'
+                                           'author:\n'
+                                           '  name: "Guaq AI Research Team"\n'
+                                           '  role: "Career and Hiring '
+                                           'Research"\n'
+                                           '  url: "https://jobs.guaqai.me"\n'
+                                           '  avatar_url: '
+                                           '"/assets/brand/wordmark-light.png"\n'
+                                           'category: "Career & Hiring"\n'
+                                           'tags:\n'
+                                           '  - "freshers"\n'
+                                           '  - "eligibility"\n'
+                                           '  - "amazon"\n'
+                                           '  - "companies"\n'
+                                           'reading_time_minutes: 4\n'
+                                           'featured: false\n'
+                                           'og_image: '
+                                           '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                           'faqs:\n'
+                                           '  - question: "What does Amazon '
+                                           'India require for SDE 1 '
+                                           'freshers?"\n'
+                                           '    answer: "A Bachelor\'s degree '
+                                           'or higher in Computer Science, '
+                                           'Computer Engineering or a related '
+                                           'technical discipline, documented '
+                                           'alongside deep knowledge of '
+                                           'object-oriented design, data '
+                                           'structures, algorithm design and '
+                                           'problem-solving, plus working '
+                                           'familiarity with a core language '
+                                           'such as Java, C/C++ or Python."\n'
+                                           '  - question: "Does Amazon '
+                                           'restrict SDE hiring by branch or '
+                                           'percentage?"\n'
+                                           '    answer: "No stated branch or '
+                                           'percentage cutoff was found in the '
+                                           'posting criteria reviewed — '
+                                           'eligibility is framed entirely '
+                                           'around the technical-skill bar, '
+                                           'which functions as the real filter '
+                                           'through the interview process '
+                                           'rather than a form-level academic '
+                                           'cutoff."\n'
+                                           '  - question: "Which cities does '
+                                           "Amazon's University Talent "
+                                           'Acquisition Drive target?"\n'
+                                           '    answer: "Documented locations '
+                                           'include Bangalore, Hyderabad, '
+                                           'Chennai, Maharashtra and Delhi for '
+                                           'the SDE 1 track — check the '
+                                           'specific posting for current '
+                                           'location and batch targeting."\n'
+                                           'cross_links:\n'
+                                           '  - label: "Branch eligibility '
+                                           'directory"\n'
+                                           '    url: '
+                                           '"/blogs/tech-companies-all-branches-allowed-directory"\n'
+                                           '  - label: "Browse live roles"\n'
+                                           '    url: "/feed"\n'
+                                           'data_sources:\n'
+                                           '  - "Amazon India University '
+                                           'Talent Acquisition Drive SDE 1 '
+                                           'postings, accessed 12 October '
+                                           '2026"\n'
+                                           '---\n'
+                                           '\n'
+                                           "**Amazon's University Talent "
+                                           'Acquisition Drive for SDE 1 is '
+                                           'documented as skill-first, not '
+                                           'form-first — no stated branch or '
+                                           'percentage cutoff, just a Computer '
+                                           'Science/Engineering-related degree '
+                                           'and a specific technical bar: '
+                                           'object-oriented design, data '
+                                           'structures, algorithm design, '
+                                           'problem-solving and working '
+                                           'familiarity with a core language '
+                                           '(Java, C/C++, Python or '
+                                           'similar).** This is a meaningfully '
+                                           'different eligibility shape from '
+                                           'the services-sector employers '
+                                           'earlier in this series.\n'
+                                           '\n'
+                                           '## Amazon SDE 1 eligibility at a '
+                                           'glance\n'
+                                           '\n'
+                                           '| Criterion | Documented '
+                                           'requirement |\n'
+                                           '| :--- | :--- |\n'
+                                           "| Degree | Bachelor's or higher in "
+                                           'Computer Science, Computer '
+                                           'Engineering or related technical '
+                                           'discipline |\n'
+                                           '| Core skill bar | OOD, data '
+                                           'structures, algorithm design, '
+                                           'problem-solving, complexity '
+                                           'analysis |\n'
+                                           '| Language familiarity | Working '
+                                           'knowledge of at least one of Java, '
+                                           'C/C++, Python or similar |\n'
+                                           '| Locations (SDE 1 drive) | '
+                                           'Bangalore, Hyderabad, Chennai, '
+                                           'Maharashtra, Delhi |\n'
+                                           '| Stated percentage/CGPA cutoff | '
+                                           'None found in the posting criteria '
+                                           'reviewed |\n'
+                                           '\n'
+                                           '## Why this is a different kind of '
+                                           'eligibility bar\n'
+                                           '\n'
+                                           'Unlike the services-sector '
+                                           "employers in this series, Amazon's "
+                                           "SDE 1 posting doesn't lead with "
+                                           'branch, batch-year or percentage '
+                                           'criteria — it leads with the '
+                                           'technical skill the role actually '
+                                           'requires. In practice, that means '
+                                           'the real filter happens in the '
+                                           'interview process (coding rounds, '
+                                           'system-design discussion for more '
+                                           'senior tracks) rather than at a '
+                                           'form-level eligibility check. A '
+                                           'non-CS branch background is not '
+                                           'stated as disqualifying, but the '
+                                           'stated DSA/OOD bar is a real one '
+                                           'to prepare against directly, not a '
+                                           'formality to clear.\n'
+                                           '\n'
+                                           '## How to prepare given a '
+                                           'skill-first bar\n'
+                                           '\n'
+                                           'Since the stated eligibility is '
+                                           'framed around capability rather '
+                                           'than academic record, the '
+                                           'highest-leverage preparation is '
+                                           'directly against the listed skill '
+                                           'areas — data structures and '
+                                           'algorithms practice, a solid grasp '
+                                           'of object-oriented design '
+                                           'principles, and genuine working '
+                                           'fluency (not just familiarity) in '
+                                           'one core language. A strong CGPA '
+                                           'or a specific branch does not '
+                                           'substitute for this bar in a '
+                                           "posting that doesn't mention "
+                                           'either as a criterion; conversely, '
+                                           'a non-CS branch background is not '
+                                           'a stated disqualifier if the '
+                                           'technical skill is genuinely '
+                                           'there.\n'
+                                           '\n'
+                                           '## Sources and limitations\n'
+                                           '\n'
+                                           "Based on Amazon India's SDE 1 "
+                                           'University Talent Acquisition '
+                                           'Drive postings as reviewed on 12 '
+                                           'October 2026 — role-specific '
+                                           'criteria, target batches and '
+                                           'locations change with each hiring '
+                                           'cycle; check the current live '
+                                           'posting for the most accurate '
+                                           'detail.\n',
   'ltimindtree-eligibility-branch-batch-degree-criteria': '---\n'
                                                           'title: "LTIMindtree '
                                                           'Off-Campus '
@@ -25293,9 +25835,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 31,
-  "generated_at": "2026-10-20T03:30:00Z",
+  "total_posts": 32,
+  "generated_at": "2026-10-20T08:30:00Z",
   "posts": [
+    {
+      "slug": "amazon-india-sde-eligibility-freshers",
+      "title": "Amazon India SDE 1 Eligibility for Freshers: What the Posting Actually Asks For",
+      "description": "Amazon's University Talent Acquisition drive for SDE 1 is a skill-first bar \u2014 OOD, data structures, algorithms and a working core language \u2014 not a branch or percentage filter.",
+      "published_at": "2026-10-20T08:30:00Z",
+      "updated_at": "2026-10-20T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/amazon-india-sde-eligibility-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/amazon-india-sde-eligibility-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "amazon",
+        "companies"
+      ],
+      "word_count": 379,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "ltimindtree-eligibility-branch-batch-degree-criteria",
       "title": "LTIMindtree Off-Campus Eligibility: Circuital Branches, Percentage and Shift Requirements",
@@ -26054,8 +26620,25 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 20 Oct 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 20 Oct 2026 08:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Amazon India SDE 1 Eligibility for Freshers: What the Posting Actually Asks For</title>
+      <link>https://jobs.guaqai.me/blogs/amazon-india-sde-eligibility-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/amazon-india-sde-eligibility-freshers</guid>
+      <pubDate>Tue, 20 Oct 2026 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Amazon&#x27;s University Talent Acquisition drive for SDE 1 is a skill-first bar — OOD, data structures, algorithms and a working core language — not a branch or percentage filter.</description>
+      <content:encoded><![CDATA[<p><strong>Amazon&#x27;s University Talent Acquisition Drive for SDE 1 is documented as skill-first, not form-first — no stated branch or percentage cutoff, just a Computer Science/Engineering-related degree and a specific technical bar: object-oriented design, data structures, algorithm design, problem-solving and working familiarity with a core language (Java, C/C++, Python or similar).</strong> This is a meaningfully different eligibility shape from the services-sector employers earlier in this series.</p>
+<h2 id="amazon-sde-1-eligibility-at-a-glance" class="blog-heading"><a href="#amazon-sde-1-eligibility-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> Amazon SDE 1 eligibility at a glance</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Criterion</th><th>Documented requirement</th></tr></thead><tbody><tr><td>Degree</td><td>Bachelor&#x27;s or higher in Computer Science, Computer Engineering or related technical discipline</td></tr><tr><td>Core skill bar</td><td>OOD, data structures, algorithm design, problem-solving, complexity analysis</td></tr><tr><td>Language familiarity</td><td>Working knowledge of at least one of Java, C/C++, Python or similar</td></tr><tr><td>Locations (SDE 1 drive)</td><td>Bangalore, Hyderabad, Chennai, Maharashtra, Delhi</td></tr><tr><td>Stated percentage/CGPA cutoff</td><td>None found in the posting criteria reviewed</td></tr></tbody></table></div>
+<h2 id="why-this-is-a-different-kind-of-eligibility-bar" class="blog-heading"><a href="#why-this-is-a-different-kind-of-eligibility-bar" class="heading-anchor" aria-hidden="true">#</a> Why this is a different kind of eligibility bar</h2>
+<p>Unlike the services-sector employers in this series, Amazon&#x27;s SDE 1 posting doesn&#x27;t lead with branch, batch-year or percentage criteria — it leads with the technical skill the role actually requires. In practice, that means the real filter happens in the interview process (coding rounds, system-design discussion for more senior tracks) rather than at a form-level eligibility check. A non-CS branch background is not stated as disqualifying, but the stated DSA/OOD bar is a real one to prepare against directly, not a formality to clear.</p>
+<h2 id="how-to-prepare-given-a-skill-first-bar" class="blog-heading"><a href="#how-to-prepare-given-a-skill-first-bar" class="heading-anchor" aria-hidden="true">#</a> How to prepare given a skill-first bar</h2>
+<p>Since the stated eligibility is framed around capability rather than academic record, the highest-leverage preparation is directly against the listed skill areas — data structures and algorithms practice, a solid grasp of object-oriented design principles, and genuine working fluency (not just familiarity) in one core language. A strong CGPA or a specific branch does not substitute for this bar in a posting that doesn&#x27;t mention either as a criterion; conversely, a non-CS branch background is not a stated disqualifier if the technical skill is genuinely there.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Based on Amazon India&#x27;s SDE 1 University Talent Acquisition Drive postings as reviewed on 12 October 2026 — role-specific criteria, target batches and locations change with each hiring cycle; check the current live posting for the most accurate detail.</p>]]></content:encoded>
+    </item>
     <item>
       <title>LTIMindtree Off-Campus Eligibility: Circuital Branches, Percentage and Shift Requirements</title>
       <link>https://jobs.guaqai.me/blogs/ltimindtree-eligibility-branch-batch-degree-criteria</link>
