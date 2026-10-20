@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-20T11:26:46Z'
+BLOG_AS_OF = '2026-10-20T16:54:48Z'
 
-BLOG_SCHEDULED = (('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'),)
+BLOG_SCHEDULED = ()
 
-BLOG_SLUGS = ('amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -16629,6 +16629,401 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'the current live posting '
                                                      'for the most accurate '
                                                      'detail.</p>'},
+  'deloitte-usi-analyst-eligibility-freshers': { 'slug': 'deloitte-usi-analyst-eligibility-freshers',
+                                                 'title': 'Deloitte USI '
+                                                          'Off-Campus '
+                                                          'Eligibility: Why It '
+                                                          'Depends Entirely on '
+                                                          'the Specific Role',
+                                                 'description': 'Deloitte USI '
+                                                                'runs several '
+                                                                'analyst '
+                                                                'tracks with '
+                                                                'different '
+                                                                'degree needs '
+                                                                '— Data '
+                                                                'Analytics '
+                                                                'wants '
+                                                                'CS/B.Tech/BSc, '
+                                                                'while admin '
+                                                                'and '
+                                                                'real-estate '
+                                                                'analyst roles '
+                                                                'accept any '
+                                                                'discipline.',
+                                                 'seo_title': 'Deloitte USI '
+                                                              'Analyst '
+                                                              'Eligibility for '
+                                                              'Freshers',
+                                                 'seo_description': 'Deloitte '
+                                                                    'USI runs '
+                                                                    'several '
+                                                                    'analyst '
+                                                                    'tracks '
+                                                                    'with '
+                                                                    'different '
+                                                                    'degree '
+                                                                    'needs: '
+                                                                    'Data '
+                                                                    'Analytics '
+                                                                    'wants CS, '
+                                                                    'B.Tech or '
+                                                                    'B.Sc, '
+                                                                    'while '
+                                                                    'admin '
+                                                                    'roles '
+                                                                    'accept '
+                                                                    'any '
+                                                                    'discipline.',
+                                                 'published_at': '2026-10-20T13:30:00Z',
+                                                 'updated_at': '2026-10-20T13:30:00Z',
+                                                 'author': { 'name': 'Guaq AI '
+                                                                     'Research '
+                                                                     'Team',
+                                                             'role': 'Career '
+                                                                     'and '
+                                                                     'Hiring '
+                                                                     'Research',
+                                                             'url': 'https://jobs.guaqai.me',
+                                                             'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                 'category': 'Career & Hiring',
+                                                 'tags': [ 'freshers',
+                                                           'eligibility',
+                                                           'deloitte',
+                                                           'companies'],
+                                                 'reading_time_minutes': 4,
+                                                 'word_count': 288,
+                                                 'featured': False,
+                                                 'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                 'faqs': [ { 'question': 'What '
+                                                                         'degree '
+                                                                         'does '
+                                                                         'Deloitte '
+                                                                         'USI '
+                                                                         'require '
+                                                                         'for '
+                                                                         'analyst '
+                                                                         'roles?',
+                                                             'answer': 'There '
+                                                                       'is no '
+                                                                       'single '
+                                                                       'answer '
+                                                                       '— it '
+                                                                       'depends '
+                                                                       'entirely '
+                                                                       'on the '
+                                                                       'specific '
+                                                                       'role. '
+                                                                       'The '
+                                                                       'Data '
+                                                                       'Analytics '
+                                                                       'Analyst '
+                                                                       'track '
+                                                                       'is '
+                                                                       'documented '
+                                                                       'as '
+                                                                       'requiring '
+                                                                       'MCA, '
+                                                                       'B.Tech '
+                                                                       'or '
+                                                                       'B.Sc '
+                                                                       'Computer '
+                                                                       'Science; '
+                                                                       'Admin '
+                                                                       'and '
+                                                                       'Real '
+                                                                       'Estate '
+                                                                       'Analyst '
+                                                                       'roles '
+                                                                       'are '
+                                                                       'documented '
+                                                                       'as '
+                                                                       'open '
+                                                                       'to a '
+                                                                       "Bachelor's "
+                                                                       'degree '
+                                                                       'in any '
+                                                                       'discipline; '
+                                                                       'other '
+                                                                       'Associate '
+                                                                       'Analyst '
+                                                                       'roles '
+                                                                       'accept '
+                                                                       'B.Sc '
+                                                                       'or B.A '
+                                                                       'graduates.'},
+                                                           { 'question': 'Is '
+                                                                         'Deloitte '
+                                                                         'USI '
+                                                                         'only '
+                                                                         'for '
+                                                                         'technical '
+                                                                         'graduates?',
+                                                             'answer': 'No — '
+                                                                       'several '
+                                                                       'of its '
+                                                                       'analyst '
+                                                                       'tracks '
+                                                                       'explicitly '
+                                                                       'accept '
+                                                                       'non-technical '
+                                                                       'degrees. '
+                                                                       'Deloitte '
+                                                                       "USI's "
+                                                                       'Enterprise '
+                                                                       'Operations '
+                                                                       'Xcellence '
+                                                                       '(EOX) '
+                                                                       'team '
+                                                                       'specifically '
+                                                                       'includes '
+                                                                       'roles '
+                                                                       'like '
+                                                                       'Admin '
+                                                                       'and '
+                                                                       'Real '
+                                                                       'Estate '
+                                                                       'analysts '
+                                                                       'open '
+                                                                       'to '
+                                                                       'any-discipline '
+                                                                       "Bachelor's "
+                                                                       'graduates, '
+                                                                       'distinct '
+                                                                       'from '
+                                                                       'its '
+                                                                       'technical '
+                                                                       'Data '
+                                                                       'Analytics '
+                                                                       'track.'},
+                                                           { 'question': 'What '
+                                                                         'batch '
+                                                                         'years '
+                                                                         'does '
+                                                                         'Deloitte '
+                                                                         'USI '
+                                                                         'target?',
+                                                             'answer': 'The '
+                                                                       'Data '
+                                                                       'Analytics '
+                                                                       'Analyst '
+                                                                       'role '
+                                                                       'is '
+                                                                       'documented '
+                                                                       'as '
+                                                                       'open '
+                                                                       'to '
+                                                                       '2024/2025/2026 '
+                                                                       'batches '
+                                                                       'for '
+                                                                       'freshers '
+                                                                       'or '
+                                                                       'candidates '
+                                                                       'with '
+                                                                       '0-1 '
+                                                                       'year '
+                                                                       'of '
+                                                                       'experience '
+                                                                       '— '
+                                                                       'other '
+                                                                       'roles '
+                                                                       'vary, '
+                                                                       'with '
+                                                                       'some '
+                                                                       'accepting '
+                                                                       '0-5 '
+                                                                       'years '
+                                                                       'depending '
+                                                                       'on the '
+                                                                       'specific '
+                                                                       'posting.'}],
+                                                 'cross_links': [ { 'label': 'Branch '
+                                                                             'eligibility '
+                                                                             'directory',
+                                                                    'url': '/blogs/tech-companies-all-branches-allowed-directory'},
+                                                                  { 'label': 'Browse '
+                                                                             'live '
+                                                                             'roles',
+                                                                    'url': '/feed'}],
+                                                 'data_sources': [ 'Deloitte '
+                                                                   'USI '
+                                                                   'off-campus '
+                                                                   'drive '
+                                                                   'postings '
+                                                                   'across '
+                                                                   'EOX, Data '
+                                                                   'Analytics '
+                                                                   'and '
+                                                                   'Admin/Real '
+                                                                   'Estate '
+                                                                   'analyst '
+                                                                   'tracks, '
+                                                                   'accessed '
+                                                                   '12 October '
+                                                                   '2026'],
+                                                 'toc': [ { 'id': 'deloitte-usi-eligibility-by-track',
+                                                            'text': 'Deloitte '
+                                                                    'USI '
+                                                                    'eligibility '
+                                                                    'by track',
+                                                            'level': 2},
+                                                          { 'id': 'why-deloittes-eligibility-criteria-is-the-wrong-question',
+                                                            'text': 'Why '
+                                                                    '"Deloitte\'s '
+                                                                    'eligibility '
+                                                                    'criteria" '
+                                                                    'is the '
+                                                                    'wrong '
+                                                                    'question',
+                                                            'level': 2},
+                                                          { 'id': 'sources-and-limitations',
+                                                            'text': 'Sources '
+                                                                    'and '
+                                                                    'limitations',
+                                                            'level': 2}],
+                                                 'html': '<p><strong>Deloitte '
+                                                         'USI does not run one '
+                                                         'unified fresher '
+                                                         'eligibility policy — '
+                                                         'each analyst track '
+                                                         'sets its own degree '
+                                                         'requirement, and '
+                                                         'they diverge '
+                                                         'significantly.</strong> '
+                                                         'The Data Analytics '
+                                                         'Analyst role is '
+                                                         'documented requiring '
+                                                         'MCA, B.Tech or B.Sc '
+                                                         'Computer Science '
+                                                         'specifically. Admin '
+                                                         'and Real Estate '
+                                                         'Analyst roles, under '
+                                                         'Deloitte&#x27;s '
+                                                         'Enterprise '
+                                                         'Operations Xcellence '
+                                                         '(EOX) team, are '
+                                                         'documented as open '
+                                                         'to a Bachelor&#x27;s '
+                                                         'degree in '
+                                                         '<strong>any</strong> '
+                                                         'discipline. Other '
+                                                         'Associate Analyst '
+                                                         'postings accept B.Sc '
+                                                         'or B.A graduates. '
+                                                         'There is no single '
+                                                         'pan-Deloitte '
+                                                         'eligibility line to '
+                                                         'quote.</p>\n'
+                                                         '<h2 '
+                                                         'id="deloitte-usi-eligibility-by-track" '
+                                                         'class="blog-heading"><a '
+                                                         'href="#deloitte-usi-eligibility-by-track" '
+                                                         'class="heading-anchor" '
+                                                         'aria-hidden="true">#</a> '
+                                                         'Deloitte USI '
+                                                         'eligibility by '
+                                                         'track</h2>\n'
+                                                         '<div '
+                                                         'class="table-wrap"><table '
+                                                         'class="reftable"><thead><tr><th>Track</th><th>Documented '
+                                                         'degree '
+                                                         'requirement</th><th>Experience</th></tr></thead><tbody><tr><td>Data '
+                                                         'Analytics '
+                                                         'Analyst</td><td>MCA, '
+                                                         'B.Tech, or B.Sc '
+                                                         'Computer '
+                                                         'Science</td><td>Freshers '
+                                                         '/ 0-1 year, '
+                                                         '2024-2026 '
+                                                         'batches</td></tr><tr><td>Integrated '
+                                                         'Admin Analyst '
+                                                         '(EOX)</td><td>Bachelor&#x27;s '
+                                                         'degree, any '
+                                                         'discipline</td><td>0-5 '
+                                                         'years depending on '
+                                                         'role</td></tr><tr><td>Real '
+                                                         'Estate Portfolio '
+                                                         'Strategy Analyst '
+                                                         '(EOX)</td><td>Bachelor&#x27;s '
+                                                         'degree, any '
+                                                         'discipline</td><td>0-5 '
+                                                         'years depending on '
+                                                         'role</td></tr><tr><td>Other '
+                                                         'Associate Analyst '
+                                                         'roles</td><td>B.Sc '
+                                                         'or '
+                                                         'B.A</td><td>Freshers '
+                                                         'or up to ~1 year '
+                                                         'relevant '
+                                                         'experience</td></tr></tbody></table></div>\n'
+                                                         '<h2 '
+                                                         'id="why-deloittes-eligibility-criteria-is-the-wrong-question" '
+                                                         'class="blog-heading"><a '
+                                                         'href="#why-deloittes-eligibility-criteria-is-the-wrong-question" '
+                                                         'class="heading-anchor" '
+                                                         'aria-hidden="true">#</a> '
+                                                         'Why '
+                                                         '&quot;Deloitte&#x27;s '
+                                                         'eligibility '
+                                                         'criteria&quot; is '
+                                                         'the wrong '
+                                                         'question</h2>\n'
+                                                         '<p>Unlike the '
+                                                         'services-sector '
+                                                         'employers earlier in '
+                                                         'this series, '
+                                                         'Deloitte USI '
+                                                         'doesn&#x27;t run a '
+                                                         'single, company-wide '
+                                                         'off-campus drive '
+                                                         'with one eligibility '
+                                                         'notification — its '
+                                                         'analyst roles sit '
+                                                         'across different '
+                                                         'functional teams '
+                                                         'with different '
+                                                         'requirements. The '
+                                                         'useful question '
+                                                         'isn&#x27;t '
+                                                         '&quot;what does '
+                                                         'Deloitte '
+                                                         'require&quot; but '
+                                                         '&quot;what does this '
+                                                         'specific posting '
+                                                         'require&quot; — and '
+                                                         'the answer ranges '
+                                                         'from a technical '
+                                                         'CS-specific bar to a '
+                                                         'fully '
+                                                         'discipline-agnostic '
+                                                         'one within the same '
+                                                         'company.</p>\n'
+                                                         '<h2 '
+                                                         'id="sources-and-limitations" '
+                                                         'class="blog-heading"><a '
+                                                         'href="#sources-and-limitations" '
+                                                         'class="heading-anchor" '
+                                                         'aria-hidden="true">#</a> '
+                                                         'Sources and '
+                                                         'limitations</h2>\n'
+                                                         '<p>Compiled from '
+                                                         'specific Deloitte '
+                                                         'USI role postings as '
+                                                         'reviewed on 12 '
+                                                         'October 2026 across '
+                                                         'multiple job-listing '
+                                                         'trackers. Given the '
+                                                         'degree of variation '
+                                                         'by role and team, '
+                                                         'this guide maps the '
+                                                         'pattern across '
+                                                         'tracks rather than '
+                                                         'claiming a single '
+                                                         'verified '
+                                                         'company-wide policy '
+                                                         '— always check the '
+                                                         'specific '
+                                                         'requisition.</p>'},
   'ltimindtree-eligibility-branch-batch-degree-criteria': { 'slug': 'ltimindtree-eligibility-branch-batch-degree-criteria',
                                                             'title': 'LTIMindtree '
                                                                      'Off-Campus '
@@ -17188,7 +17583,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                     'target '
                                                                     'track.</p>'}}
 
-BLOG_TAGS = { 'freshers': [ 'amazon-india-sde-eligibility-freshers',
+BLOG_TAGS = { 'freshers': [ 'deloitte-usi-analyst-eligibility-freshers',
+                'amazon-india-sde-eligibility-freshers',
                 'ltimindtree-eligibility-branch-batch-degree-criteria',
                 'hcltech-eligibility-branch-batch-degree-criteria',
                 'capgemini-eligibility-branch-batch-degree-criteria',
@@ -17218,7 +17614,8 @@ BLOG_TAGS = { 'freshers': [ 'amazon-india-sde-eligibility-freshers',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'eligibility': [ 'amazon-india-sde-eligibility-freshers',
+  'eligibility': [ 'deloitte-usi-analyst-eligibility-freshers',
+                   'amazon-india-sde-eligibility-freshers',
                    'ltimindtree-eligibility-branch-batch-degree-criteria',
                    'hcltech-eligibility-branch-batch-degree-criteria',
                    'capgemini-eligibility-branch-batch-degree-criteria',
@@ -17247,8 +17644,9 @@ BLOG_TAGS = { 'freshers': [ 'amazon-india-sde-eligibility-freshers',
                    'tech-companies-all-branches-allowed-directory',
                    'tech-companies-no-cgpa-cutoff-freshers',
                    'non-cs-engineering-branches-software-jobs-eligibility'],
-  'amazon': ['amazon-india-sde-eligibility-freshers'],
-  'companies': [ 'amazon-india-sde-eligibility-freshers',
+  'deloitte': ['deloitte-usi-analyst-eligibility-freshers'],
+  'companies': [ 'deloitte-usi-analyst-eligibility-freshers',
+                 'amazon-india-sde-eligibility-freshers',
                  'ltimindtree-eligibility-branch-batch-degree-criteria',
                  'hcltech-eligibility-branch-batch-degree-criteria',
                  'capgemini-eligibility-branch-batch-degree-criteria',
@@ -17258,6 +17656,7 @@ BLOG_TAGS = { 'freshers': [ 'amazon-india-sde-eligibility-freshers',
                  'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
+  'amazon': ['amazon-india-sde-eligibility-freshers'],
   'ltimindtree': ['ltimindtree-eligibility-branch-batch-degree-criteria'],
   'hcltech': ['hcltech-eligibility-branch-batch-degree-criteria'],
   'capgemini': ['capgemini-eligibility-branch-batch-degree-criteria'],
@@ -17321,7 +17720,8 @@ BLOG_TAGS = { 'freshers': [ 'amazon-india-sde-eligibility-freshers',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'amazon-india-sde-eligibility-freshers',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'deloitte-usi-analyst-eligibility-freshers',
+                       'amazon-india-sde-eligibility-freshers',
                        'ltimindtree-eligibility-branch-batch-degree-criteria',
                        'hcltech-eligibility-branch-batch-degree-criteria',
                        'capgemini-eligibility-branch-batch-degree-criteria',
@@ -25522,6 +25922,194 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                            'cycle; check the current live '
                                            'posting for the most accurate '
                                            'detail.\n',
+  'deloitte-usi-analyst-eligibility-freshers': '---\n'
+                                               'title: "Deloitte USI '
+                                               'Off-Campus Eligibility: Why It '
+                                               'Depends Entirely on the '
+                                               'Specific Role"\n'
+                                               'slug: '
+                                               '"deloitte-usi-analyst-eligibility-freshers"\n'
+                                               'description: "Deloitte USI '
+                                               'runs several analyst tracks '
+                                               'with different degree needs — '
+                                               'Data Analytics wants '
+                                               'CS/B.Tech/BSc, while admin and '
+                                               'real-estate analyst roles '
+                                               'accept any discipline."\n'
+                                               'seo_title: "Deloitte USI '
+                                               'Analyst Eligibility for '
+                                               'Freshers"\n'
+                                               'seo_description: "Deloitte USI '
+                                               'runs several analyst tracks '
+                                               'with different degree needs: '
+                                               'Data Analytics wants CS, '
+                                               'B.Tech or B.Sc, while admin '
+                                               'roles accept any discipline."\n'
+                                               'published_at: '
+                                               '"2026-10-20T13:30:00Z"\n'
+                                               'updated_at: '
+                                               '"2026-10-20T13:30:00Z"\n'
+                                               'author:\n'
+                                               '  name: "Guaq AI Research '
+                                               'Team"\n'
+                                               '  role: "Career and Hiring '
+                                               'Research"\n'
+                                               '  url: '
+                                               '"https://jobs.guaqai.me"\n'
+                                               '  avatar_url: '
+                                               '"/assets/brand/wordmark-light.png"\n'
+                                               'category: "Career & Hiring"\n'
+                                               'tags:\n'
+                                               '  - "freshers"\n'
+                                               '  - "eligibility"\n'
+                                               '  - "deloitte"\n'
+                                               '  - "companies"\n'
+                                               'reading_time_minutes: 4\n'
+                                               'featured: false\n'
+                                               'og_image: '
+                                               '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                               'faqs:\n'
+                                               '  - question: "What degree '
+                                               'does Deloitte USI require for '
+                                               'analyst roles?"\n'
+                                               '    answer: "There is no '
+                                               'single answer — it depends '
+                                               'entirely on the specific role. '
+                                               'The Data Analytics Analyst '
+                                               'track is documented as '
+                                               'requiring MCA, B.Tech or B.Sc '
+                                               'Computer Science; Admin and '
+                                               'Real Estate Analyst roles are '
+                                               'documented as open to a '
+                                               "Bachelor's degree in any "
+                                               'discipline; other Associate '
+                                               'Analyst roles accept B.Sc or '
+                                               'B.A graduates."\n'
+                                               '  - question: "Is Deloitte USI '
+                                               'only for technical '
+                                               'graduates?"\n'
+                                               '    answer: "No — several of '
+                                               'its analyst tracks explicitly '
+                                               'accept non-technical degrees. '
+                                               "Deloitte USI's Enterprise "
+                                               'Operations Xcellence (EOX) '
+                                               'team specifically includes '
+                                               'roles like Admin and Real '
+                                               'Estate analysts open to '
+                                               "any-discipline Bachelor's "
+                                               'graduates, distinct from its '
+                                               'technical Data Analytics '
+                                               'track."\n'
+                                               '  - question: "What batch '
+                                               'years does Deloitte USI '
+                                               'target?"\n'
+                                               '    answer: "The Data '
+                                               'Analytics Analyst role is '
+                                               'documented as open to '
+                                               '2024/2025/2026 batches for '
+                                               'freshers or candidates with '
+                                               '0-1 year of experience — other '
+                                               'roles vary, with some '
+                                               'accepting 0-5 years depending '
+                                               'on the specific posting."\n'
+                                               'cross_links:\n'
+                                               '  - label: "Branch eligibility '
+                                               'directory"\n'
+                                               '    url: '
+                                               '"/blogs/tech-companies-all-branches-allowed-directory"\n'
+                                               '  - label: "Browse live '
+                                               'roles"\n'
+                                               '    url: "/feed"\n'
+                                               'data_sources:\n'
+                                               '  - "Deloitte USI off-campus '
+                                               'drive postings across EOX, '
+                                               'Data Analytics and Admin/Real '
+                                               'Estate analyst tracks, '
+                                               'accessed 12 October 2026"\n'
+                                               '---\n'
+                                               '\n'
+                                               '**Deloitte USI does not run '
+                                               'one unified fresher '
+                                               'eligibility policy — each '
+                                               'analyst track sets its own '
+                                               'degree requirement, and they '
+                                               'diverge significantly.** The '
+                                               'Data Analytics Analyst role is '
+                                               'documented requiring MCA, '
+                                               'B.Tech or B.Sc Computer '
+                                               'Science specifically. Admin '
+                                               'and Real Estate Analyst roles, '
+                                               "under Deloitte's Enterprise "
+                                               'Operations Xcellence (EOX) '
+                                               'team, are documented as open '
+                                               "to a Bachelor's degree in "
+                                               '**any** discipline. Other '
+                                               'Associate Analyst postings '
+                                               'accept B.Sc or B.A graduates. '
+                                               'There is no single '
+                                               'pan-Deloitte eligibility line '
+                                               'to quote.\n'
+                                               '\n'
+                                               '## Deloitte USI eligibility by '
+                                               'track\n'
+                                               '\n'
+                                               '| Track | Documented degree '
+                                               'requirement | Experience |\n'
+                                               '| :--- | :--- | :--- |\n'
+                                               '| Data Analytics Analyst | '
+                                               'MCA, B.Tech, or B.Sc Computer '
+                                               'Science | Freshers / 0-1 year, '
+                                               '2024-2026 batches |\n'
+                                               '| Integrated Admin Analyst '
+                                               "(EOX) | Bachelor's degree, any "
+                                               'discipline | 0-5 years '
+                                               'depending on role |\n'
+                                               '| Real Estate Portfolio '
+                                               'Strategy Analyst (EOX) | '
+                                               "Bachelor's degree, any "
+                                               'discipline | 0-5 years '
+                                               'depending on role |\n'
+                                               '| Other Associate Analyst '
+                                               'roles | B.Sc or B.A | Freshers '
+                                               'or up to ~1 year relevant '
+                                               'experience |\n'
+                                               '\n'
+                                               '## Why "Deloitte\'s '
+                                               'eligibility criteria" is the '
+                                               'wrong question\n'
+                                               '\n'
+                                               'Unlike the services-sector '
+                                               'employers earlier in this '
+                                               "series, Deloitte USI doesn't "
+                                               'run a single, company-wide '
+                                               'off-campus drive with one '
+                                               'eligibility notification — its '
+                                               'analyst roles sit across '
+                                               'different functional teams '
+                                               'with different requirements. '
+                                               "The useful question isn't "
+                                               '"what does Deloitte require" '
+                                               'but "what does this specific '
+                                               'posting require" — and the '
+                                               'answer ranges from a technical '
+                                               'CS-specific bar to a fully '
+                                               'discipline-agnostic one within '
+                                               'the same company.\n'
+                                               '\n'
+                                               '## Sources and limitations\n'
+                                               '\n'
+                                               'Compiled from specific '
+                                               'Deloitte USI role postings as '
+                                               'reviewed on 12 October 2026 '
+                                               'across multiple job-listing '
+                                               'trackers. Given the degree of '
+                                               'variation by role and team, '
+                                               'this guide maps the pattern '
+                                               'across tracks rather than '
+                                               'claiming a single verified '
+                                               'company-wide policy — always '
+                                               'check the specific '
+                                               'requisition.\n',
   'ltimindtree-eligibility-branch-batch-degree-criteria': '---\n'
                                                           'title: "LTIMindtree '
                                                           'Off-Campus '
@@ -25835,9 +26423,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 32,
-  "generated_at": "2026-10-20T08:30:00Z",
+  "total_posts": 33,
+  "generated_at": "2026-10-20T13:30:00Z",
   "posts": [
+    {
+      "slug": "deloitte-usi-analyst-eligibility-freshers",
+      "title": "Deloitte USI Off-Campus Eligibility: Why It Depends Entirely on the Specific Role",
+      "description": "Deloitte USI runs several analyst tracks with different degree needs \u2014 Data Analytics wants CS/B.Tech/BSc, while admin and real-estate analyst roles accept any discipline.",
+      "published_at": "2026-10-20T13:30:00Z",
+      "updated_at": "2026-10-20T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/deloitte-usi-analyst-eligibility-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/deloitte-usi-analyst-eligibility-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "freshers",
+        "eligibility",
+        "deloitte",
+        "companies"
+      ],
+      "word_count": 288,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "amazon-india-sde-eligibility-freshers",
       "title": "Amazon India SDE 1 Eligibility for Freshers: What the Posting Actually Asks For",
@@ -26620,8 +27232,23 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 20 Oct 2026 08:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 20 Oct 2026 13:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Deloitte USI Off-Campus Eligibility: Why It Depends Entirely on the Specific Role</title>
+      <link>https://jobs.guaqai.me/blogs/deloitte-usi-analyst-eligibility-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/deloitte-usi-analyst-eligibility-freshers</guid>
+      <pubDate>Tue, 20 Oct 2026 13:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Deloitte USI runs several analyst tracks with different degree needs — Data Analytics wants CS/B.Tech/BSc, while admin and real-estate analyst roles accept any discipline.</description>
+      <content:encoded><![CDATA[<p><strong>Deloitte USI does not run one unified fresher eligibility policy — each analyst track sets its own degree requirement, and they diverge significantly.</strong> The Data Analytics Analyst role is documented requiring MCA, B.Tech or B.Sc Computer Science specifically. Admin and Real Estate Analyst roles, under Deloitte&#x27;s Enterprise Operations Xcellence (EOX) team, are documented as open to a Bachelor&#x27;s degree in <strong>any</strong> discipline. Other Associate Analyst postings accept B.Sc or B.A graduates. There is no single pan-Deloitte eligibility line to quote.</p>
+<h2 id="deloitte-usi-eligibility-by-track" class="blog-heading"><a href="#deloitte-usi-eligibility-by-track" class="heading-anchor" aria-hidden="true">#</a> Deloitte USI eligibility by track</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Track</th><th>Documented degree requirement</th><th>Experience</th></tr></thead><tbody><tr><td>Data Analytics Analyst</td><td>MCA, B.Tech, or B.Sc Computer Science</td><td>Freshers / 0-1 year, 2024-2026 batches</td></tr><tr><td>Integrated Admin Analyst (EOX)</td><td>Bachelor&#x27;s degree, any discipline</td><td>0-5 years depending on role</td></tr><tr><td>Real Estate Portfolio Strategy Analyst (EOX)</td><td>Bachelor&#x27;s degree, any discipline</td><td>0-5 years depending on role</td></tr><tr><td>Other Associate Analyst roles</td><td>B.Sc or B.A</td><td>Freshers or up to ~1 year relevant experience</td></tr></tbody></table></div>
+<h2 id="why-deloittes-eligibility-criteria-is-the-wrong-question" class="blog-heading"><a href="#why-deloittes-eligibility-criteria-is-the-wrong-question" class="heading-anchor" aria-hidden="true">#</a> Why &quot;Deloitte&#x27;s eligibility criteria&quot; is the wrong question</h2>
+<p>Unlike the services-sector employers earlier in this series, Deloitte USI doesn&#x27;t run a single, company-wide off-campus drive with one eligibility notification — its analyst roles sit across different functional teams with different requirements. The useful question isn&#x27;t &quot;what does Deloitte require&quot; but &quot;what does this specific posting require&quot; — and the answer ranges from a technical CS-specific bar to a fully discipline-agnostic one within the same company.</p>
+<h2 id="sources-and-limitations" class="blog-heading"><a href="#sources-and-limitations" class="heading-anchor" aria-hidden="true">#</a> Sources and limitations</h2>
+<p>Compiled from specific Deloitte USI role postings as reviewed on 12 October 2026 across multiple job-listing trackers. Given the degree of variation by role and team, this guide maps the pattern across tracks rather than claiming a single verified company-wide policy — always check the specific requisition.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Amazon India SDE 1 Eligibility for Freshers: What the Posting Actually Asks For</title>
       <link>https://jobs.guaqai.me/blogs/amazon-india-sde-eligibility-freshers</link>
