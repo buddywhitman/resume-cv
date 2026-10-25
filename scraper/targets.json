@@ -19713,10 +19713,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.qonto.com/careers",
-    "scrape_url": "https://api.lever.co/v0/postings/qonto?mode=json",
-    "scrape_method": "lever_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/qonto",
+    "scrape_method": "ashby_api",
     "category": "series_b_plus_and_global_mnc",
-    "repaired_from": "playwright_html"
+    "repaired_from": "lever_api"
   },
   {
     "id": "qorvo",
