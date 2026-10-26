@@ -1,4 +1,4 @@
-# SolarMobil Manipal: Race Strategy Desk, Driver-Display Firmware, Telemetry (+ IEEE VTC 2026, patents)
+# SolarMobil Manipal (WORK EXPERIENCE): Race Strategy, Driver-Display Firmware, Telemetry → IEEE VTC 2026 + 3 patents
 
 ```yaml
 org: solarmobil
@@ -17,8 +17,26 @@ patents (MAHE/DGIP, Indian provisional):
   - "Long-Range EV Telemetry (202541064383)"
   - "Robotic Solar Panel Cleaning (202541079610)"
 tracks: [controls, optimization, embedded, firmware, robotics, ev, research, data-eng]
-tier: B (strategy desk + firmware); the VTC paper and patents are S-level credentials on their own
+entry_type: experience              # list under Experience, not Projects
+title_and_dates: CONFIRM (current profile.md placeholder: 2025-2026, strategy / embedded engineer)
+tier: A as an experience entry; the VTC paper and patents are S-level credentials on their own
 ```
+
+## Experience entry: how to present it
+
+**Strategy & Embedded Engineer, SolarMobil Manipal (solar electric vehicle team)**. Outputs:
+**1 IEEE VTC 2026 paper (accepted) + 3 Indian provisional patents.**
+
+Bullet bank for the experience section (pick 2-4):
+- `[controls][2-line]` Built the team's real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT receding-horizon MPC under race regulations (5% SoC floor, 17:00 cutoff), running on a Raspberry Pi 5 from live XBee telemetry. Published at IEEE VTC 2026.
+- `[ml][1-line]` Estimated rolling and aero drag (Crr, CdA) online with a physics-informed LSTM digital twin, gated by EKF innovation residuals so bad telemetry can't corrupt the car model.
+- `[embedded][1-line]` Wrote the driver-display firmware on an STM32H750 (FreeRTOS tasks and queues for GPS, rear-MCU telemetry and I2C sensors; TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
+- `[ip][1-line]` Co-invented 3 Indian provisional patents from the team's work: Adaptive EV Interface, Long-Range EV Telemetry, Robotic Solar Panel Cleaning.
+- `[data-eng][1-line]` Built a cross-race telemetry warehouse (partitioned Parquet → BigQuery with an idempotent sync manifest) for post-race strategy analysis.
+
+**Collect for this entry:** your exact title and dates; the race(s) and results the strategy
+supported; energy or time saved vs a fixed-speed baseline (P: the DP/MPC sim can produce this);
+the patents' co-inventors and filing dates; telemetry range achieved.
 
 ## A. Apex Solar Strategy Desk (`buddywhitman/strategy`): the code behind the VTC paper
 

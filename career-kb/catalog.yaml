@@ -29,7 +29,7 @@ organizations:
   fettle:       {name: "Fettle (FettleConnect)", relation: "Software Engineering Intern (Platform), Jan 2026 - present", domain: "healthtech: hospital voice AI, teledermatology, corporate wellness"}
   teachafy:     {name: "Teachafy Labs", relation: "AI Engineering Intern, Jul 2025 - Dec 2025", domain: "HR automation: WhatsApp HR agent, clock-in, ERP sync", owns: [hr_agent, robin, frappe_supabase_sync]}
   dcpr_ai:      {name: "DCPR AI", relation: "Data Engineering Intern, Jul 2024 - Dec 2024", note: "owns the distributed OCR pipeline (dist-gcs-pdf-processing); 50TB+ is its output during your tenure"}
-  solarmobil:   {name: "SolarMobil Manipal (solar racing team)", relation: "Embedded / strategy engineer", domain: "solar EV telemetry, firmware, race strategy"}
+  solarmobil:   {name: "SolarMobil Manipal (solar electric vehicle team)", relation: "WORK EXPERIENCE: strategy & embedded engineer (confirm exact title and dates)", domain: "solar EV telemetry, firmware, race strategy", outputs: {publication: "IEEE VTC 2026 (accepted): Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing", patents: ["Adaptive EV Interface (202541050036)", "Long-Range EV Telemetry (202541064383)", "Robotic Solar Panel Cleaning (202541079610)"]}}
   mit_research: {name: "Manipal Institute of Technology - research", relation: "Undergraduate Research Assistant"}
   unmuted:      {name: "Unmuted Care", relation: "Freelance / contract", domain: "mental-health counselling booking"}
   fettle_user_base: {note: "Fettle products (hospital voice/outreach platform, Team Thrive, Amor Diagnostics, Transcribe PWA) serve 20K+ users in production - attested (grade A)"}
@@ -313,7 +313,7 @@ projects:
     stack: [Python, CasADi, PyTorch, asyncio, XBee 900HP, Raspberry Pi 5, Solcast, Parquet, BigQuery]
     keywords: [model predictive control, dynamic programming, physics-informed neural networks, EKF, receding horizon]
     scores: {depth: 4, rigor: 2, ownership: 5, engineering: 3, aura: 4, composite: 3.7}
-    tier: B
+    tier: A   # experience entry (SolarMobil) with IEEE VTC paper + 3 patents as outputs
     caveats: ["Repo shows 1 Hz XBee + asyncio on a Pi 5. The SWE resume's 'Kafka/Spark/Zookeeper/Hadoop, >500 Hz' digital-twin line has no repo evidence - reconcile before reuse."]
 
   - id: solarmobil-firmware

@@ -19,7 +19,7 @@ sit a tier above or below their raw number.
 | 8 | VizBag.AI (`design-viz`) | Guaq AI (client) | A | 3.90 | LLM BoM costing → 3D normal maps → FLUX ControlNet renders |
 | 9 | Market OS (`market-os`) | Independent | A | 3.85 | Label-shuffle null test that killed its own backtest |
 | 10 | Frappe ↔ Supabase sync (`frappe_supabase_sync`) | Teachafy | A | 3.75 | Two-way sync, conflict resolution, Redis queue |
-| 11 | Solar Strategy Desk (`buddywhitman/strategy`) | SolarMobil | B | 3.70 | DP + MPC + PINN, the code behind the IEEE VTC paper |
+| 11 | Solar Strategy Desk (`buddywhitman/strategy`) | SolarMobil (experience) | A | 3.70 | DP + MPC + PINN, the code behind the IEEE VTC paper |
 | 12 | Fettle unified backend (`fettle-backend`) | Fettle | A | 3.60 | You wrote sprints 1-5 (~15.5K lines) before handoff |
 | 13 | WhatsApp HR suite (`hr_agent` + `robin`) | Teachafy | A | 3.40 | Google ADK agent, geofenced clock-in, Frappe HRMS |
 | 14 | STM32H750 firmware (`stm32h750b-dk`) | SolarMobil | B | 3.30 | FreeRTOS + TouchGFX, GPS, I2C, QSPI boot |
@@ -47,7 +47,7 @@ Private org repos (Fettle, Teachafy) are never named or linked on a résumé; se
 | **Teachafy Labs**, AI Eng Intern | WhatsApp HR agent (Google ADK), Frappe ↔ Supabase sync | geofenced clock-in (robin) | forks (supabase, easypanel); the OCR pipeline (it's DCPR's) |
 | **DCPR AI**, Data Eng Intern | Distributed OCR pipeline (50TB+ output, on PyPI) | | |
 | **Research** | OR-DML (AISTATS) | Strategy Desk (VTC), ECG monitor (Sci. Reports) | |
-| **SolarMobil** | Strategy Desk | STM32H750 firmware | telemetry dashboard |
+| **SolarMobil**, Strategy & Embedded Engineer (experience) | Strategy Desk → IEEE VTC 2026 | STM32H750 firmware, 3 patents, telemetry warehouse | telemetry dashboard |
 | **Projects** section | HFT engine, Market OS | RV32I, Power BI (analyst roles only) | everything eliminated |
 
 ## Best five per role track (2026 targets)

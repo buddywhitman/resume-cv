@@ -14,8 +14,9 @@ publications and honours.
 | **Experience: Teachafy Labs**, AI Eng Intern, Jul-Dec 2025 | [teachafy](teachafy.md) | A | no |
 | **Experience: DCPR AI**, Data Eng Intern | [dcpr-pdf-pipeline](dcpr-pdf-pipeline.md) (⚠ git dates are 2025, the résumé says 2024) | A | yes (PyPI) |
 | **Experience / Founder: Guaq AI** | [employed](employed.md) · [guaq-events](guaq-events.md) · client work: [fashion-retrieval](fashion-retrieval.md), [vizbag](vizbag.md) | S · A · S · A | yes |
+| **Experience: SolarMobil Manipal**, Strategy & Embedded Engineer → IEEE VTC 2026 + 3 patents | [solarmobil](solarmobil.md) | A (credentials S) | yes |
 | **Experience: Student Council** (Dev Team Lead) | [smaller-projects §E](smaller-projects.md) | A-grade claims, no repo | n/a |
-| **Research** | [or-dml-aistats](or-dml-aistats.md) · [solarmobil](solarmobil.md) (IEEE VTC) · [biomedical-research](biomedical-research.md) (Sci. Reports) | S | yes |
+| **Research** | [or-dml-aistats](or-dml-aistats.md) · [biomedical-research](biomedical-research.md) (Sci. Reports) | S | yes |
 | **Projects** | [hft-engine](hft-engine.md) · [market-os](market-os.md) · [smaller-projects](smaller-projects.md) (RV32I, Power BI, counsellor app) | S · A · C | yes |
 | **Open source** | *next pass: vLLM, SGLang, Vidur, Anthropic SDK PRs* | | |
 
