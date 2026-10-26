@@ -513,7 +513,7 @@ entries:
   weight: 4
   recency: 2025-12
   dossier: [dossiers/legacy-experience.md]
-  status: confirm    # no repo found
+  status: ship       # private org, access lost; grade A
 
 - id: proj-employed-oss-dist
   type: project

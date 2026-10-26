@@ -262,8 +262,8 @@ metrics:
   regulatory_intel:
     canonical: "Federal Register + eCFR + 50+ US state agencies, <15 min time-to-insight, 95%+ LegalBERT topic classification"
     grade: A
-    status: confirm
-    note: "No repo found (the 'American Regulatory Intelligence' project, Dec 2025). Confirm it exists and where the code lives."
+    status: ship
+    note: "Code is in a private org you no longer have access to (you, 2026-10-26). Grade A: ship it, but rebuild the architecture story from memory (ingestion sources, LegalBERT fine-tune vs zero-shot, how the 95% was measured, diffing method) before any interview that might probe it."
   employed_scale:
     canonical: "616,381 live postings from 14,395 ATS boards; 92% re-verified weekly"
     grade: V

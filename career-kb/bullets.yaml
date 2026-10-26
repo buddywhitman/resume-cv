@@ -1669,7 +1669,7 @@ bullets:
 - id: proj-regulatory-intel.01
   entry: proj-regulatory-intel
   component: proj-regulatory-intel
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - ai-eng
