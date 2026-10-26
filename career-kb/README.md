@@ -10,7 +10,7 @@ Rebuilt 2026-10-26.
 | Layer | File(s) | Size | Read when | Answers |
 |---|---|---|---|---|
 | **L0 index** | this README | ~1K tokens | always | where everything is; the 8-step recipe below |
-| **L0 guardrails** | [`claims/ledger.yaml`](claims/ledger.yaml) | ~6K | **always, before writing a number or date** | canonical titles, dates, metrics; what is `never`; overlap answers |
+| **L0 guardrails** | [`claims/ledger.yaml`](claims/ledger.yaml) | ~6K | **always, before writing a number or date** | canonical titles, dates, metrics; status as risk signals (ship / stretch / risky); overlap answers |
 | **L1 lenses** | [`taxonomy/tracks.yaml`](taxonomy/tracks.yaml) · [`company-types.yaml`](taxonomy/company-types.yaml) · [`industries.yaml`](taxonomy/industries.yaml) · [`geographies.yaml`](taxonomy/geographies.yaml) | ~7K total | once per job | what this reader screens for; which entries lead; section order; tone; format |
 | **L1 entries** | [`entries.yaml`](entries.yaml) | ~8K | once per job | 41 résumé line items (experience, research, OSS, projects, leadership, credentials) with tags, weights, descriptors, status |
 | **L1 skills** | [`taxonomy/skills.yaml`](taxonomy/skills.yaml) | ~3.5K | building the skills line / checking JD coverage | ATS surface forms, honest level, evidence per skill |
@@ -46,7 +46,7 @@ and bullets point to it by id, so a correction propagates everywhere.
 5. **Numbers, dates and titles:** numbers from the `claims/ledger.yaml` canonical values or
    `claims/derived.yaml` (choose the `forms` variant for the reader); titles from
    `taxonomy/titles.yaml` (mirror the JD title verbatim when the entry allows that function). Run every bullet
-   against the ledger `never` lists.
+   against the ledger `risky_variants` (use knowingly).
 6. **Tone and order:** follow `company-types.yaml` `tone`/`cut`, the `tracks.yaml` `sections`
    order, and the `rules/writing.md` page budget. Use `short` variants when space is tight.
 7. **Skills line:** the JD's hard skills ∩ `skills.yaml` (level ≥ proficient, with evidence),
@@ -60,8 +60,8 @@ and bullets point to it by id, so a correction propagates everywhere.
 - **company_fit:** `taxonomy/company-types.yaml` ids.
 - **signals:** ownership, production, scale, rigor, research, leadership, customer, speed,
   low_level, ml_depth, honesty, founder, mentoring.
-- **grade:** V (verified today) · R (repo-reported) · A (attested by you) · P (projected, label it) · U (never).
-- **status:** ship · confirm (needs your call) · never · dormant.
+- **grade:** V (verified today) · R (repo-reported) · A (attested by you) · P (projected, label it) · U (unverified: usable as a stretch).
+- **status:** ship · ship-labelled · stretch (unverified, use with a defense line) · risky (public evidence contradicts it; usable knowingly) · dormant. Posture: flexible and aggressive (rules/writing.md §3).
 
 ## What's open (your input needed)
 `claims/ledger.yaml` has **20 `confirm` items**: titles and dates (Fettle, Guaq, DCPR, Council,

@@ -17,10 +17,10 @@ mechanism + stack (engineer and ATS).
 - One number per bullet; two at most. Every number comes from `claims/ledger.yaml` (`canonical`) or
   `claims/derived.yaml` (pick the `forms` variant that fits the reader).
 - Titles: build each one per posting with `taxonomy/titles.yaml` (mirror the JD title verbatim inside the
-  truthful envelope; never change level, employer or dates).
+  truthful envelope; riskier to change level, employer or dates).
 - Lead with the strongest token: the number for impact-led companies (scale-ups, startups), the
   mechanism for depth-led ones (AI labs, quant, inference infra). See `company-types.yaml` `tone`.
-- 1 line ≈ 100-110 characters; 2 lines ≈ 200-220. Never 3.
+- 1 line ≈ 100-110 characters; 2 lines ≈ 200-220. Risky 3.
 - Strong verbs, no repeats within one entry: Built, Designed, Shipped, Cut, Scaled, Replaced,
   Diagnosed, Fixed, Led, Mentored, Contributed, Benchmarked, Published, Co-invented, Deployed, Ran.
 - Banned: "responsible for", "helped", "worked on", "various", "cutting-edge", "robust",
@@ -29,20 +29,21 @@ mechanism + stack (engineer and ATS).
 - No em dashes (they read as machine-written). Use commas, colons or parentheses.
 - No first person. No articles at the start of a bullet.
 
-## 3. Honesty rules (non-negotiable; they protect the interview, not just the screen)
-1. Numbers only from the ledger. `confirm` claims stay off until you confirm them.
-2. OSS: "contributed", never "merged", "landed" or "upstreamed" (until they are). Never the SSD or
-   listmonk PRs.
-3. Projected figures carry "projected" or "estimated" (`derived.yaml` `projections`). Only `ship-labelled`
-   ones go on a résumé, at most one per page section, never stacked on another projection. Know the
-   assumption well enough to say it in one sentence ("at 30 seconds per manual check").
-4. One system, one employer: the OCR pipeline is DCPR's only; the RAG claim lives in one place.
-5. The same entry has the same title and dates on every version, LinkedIn included.
-6. "Building" vs "Built" must be true on the day you apply.
-7. CGPA never appears. Phone: +91 90030 37804.
-9. Never name `nameable: false` repos or product codenames. Describe the system instead.
-10. AI assistance is fine and disclosed in the PRs. Never claim you hand-wrote what an AI wrote;
-   claim the design, the debugging and the measurement.
+## 3. Claim strategy: aggressive by default, risk-aware (you, 2026-10-26)
+Lead with the strongest version of every claim that the role rewards. Status in the ledger is a risk
+signal, not a rule:
+1. `ship` and `ship-labelled`: use freely (keep the qualifier on labelled ones).
+2. `stretch` (unverified, attested, projected): use it when it lifts the bullet. Prepare the one-line
+   defense (how you measured it, or the assumption) before the interview.
+3. `risky` (public evidence contradicts it, e.g. a PR page that says "open"): the tailor may still use
+   it, but each entry names what a reviewer will find and offers a near-equal true variant
+   ("contributed (PR open)" reads almost as strong as "merged"). Pick knowingly.
+4. Keep one title, one date range and one number per claim across every version and LinkedIn:
+   inconsistency is the thing that most often sinks a process, more than any single stretch.
+5. Projections: say "estimated" or "projected" and be able to state the assumption in one sentence.
+6. Defaults you chose: CGPA omitted; phone +91 90030 37804; describe private-org systems rather than
+   naming their repos (protects employer IP; name them if the employer allows).
+7. AI assistance: claim the design, the debugging and the measurement; say "AI-assisted" if asked.
 
 ## 4. Keyword coverage (ATS)
 - Take the JD's hard skills. For each one you have (`skills.yaml`, level ≥ proficient, with
@@ -51,7 +52,7 @@ mechanism + stack (engineer and ATS).
 - Write the acronym and the expansion once each when the JD uses either: "Model Predictive Control
   (MPC)", "Kubernetes (K8s)", "Retrieval-Augmented Generation (RAG)".
 - Mirror the JD's spelling and casing (Node.js not NodeJS, PostgreSQL vs Postgres).
-- Never keyword-stuff with invisible or white text. Modern ATS and recruiters both flag it.
+- Riskier to keyword-stuff with invisible or white text. Modern ATS and recruiters both flag it.
 - Skills line: 4-6 grouped rows (Languages · ML/Inference · Backend/Data · Infra · Embedded),
   ordered by the track. Nothing below "proficient" unless the JD asks and an entry backs it.
 
@@ -72,7 +73,7 @@ bullets of low-weight entries → coursework → summary.
 ## 6. Section and entry order
 - Default: tracks.yaml `sections`.
 - Within Experience: reverse-chronological, except that an entry with weight ≥ 9 for this track
-  may lead if dates allow. Never break chronology for weaker entries.
+  may lead if dates allow. Prefer not to break chronology for weaker entries.
 - Within an entry: the bullet with the best JD overlap first.
 - Concurrent roles: at most 3 visible at once (ledger `overlaps`).
 

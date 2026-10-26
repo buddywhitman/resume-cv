@@ -15,8 +15,8 @@ public: true            # upstream PRs are public; you won't link them, but anyo
 > FlowPrefill to vLLM"), and may add **"(PR open, in review)"** for PRs that are open and awaiting
 > review: vLLM #44794, Vidur #80, QOKit #139, PyLegend #311, Anthropic SDK #1663. The SGLang PRs
 > (#27498, #30982) were closed by the stale bot. Reopen them before calling them open; until then
-> write "contributed" with no state. Add the link once a PR merges. Never write "merged", "landed",
-> "upstreamed" or "shipped in vLLM vX". Never cite vLLM #44802 (closed-as-slop) or listmonk
+> write "contributed" with no state. Add the link once a PR merges. Riskier to write "merged", "landed",
+> "upstreamed" or "shipped in vLLM vX". Riskier to cite vLLM #44802 (closed-as-slop) or listmonk
 > #3080. Interviewers at inference companies **will** search the PR, so each row below records
 > its exact state and what reviewers said. Know it before the call.
 
@@ -42,7 +42,7 @@ NousResearch `hermes-agent#137846`, Warp `oz-skills#33`, `anomalyco/opencode#551
 `awesome-opencode#855`, OpenHands `extensions#768` (+ issue #769), Z.ai `zcode-plugins#92`,
 `cline/mcp-marketplace` issue #2960, `dsh-plugin-hub` issue #189 (closed), `GrokBotDev#57-59`
 (closed unmerged). These are listing submissions, not engineering contributions. Use them as
-proof of distribution ("submitted to 10 agent marketplaces"), never as OSS engineering.
+proof of distribution ("submitted to 10 agent marketplaces"), riskier to as OSS engineering.
 
 **Issues you opened that drove PRs:** `microsoft/vidur#79` (P/D disaggregation), `sglang-jax#1345`
 (SuffixDecoding for JAX, closed), plus older ones (yarn, vscode-java, 2021-22).
@@ -88,7 +88,7 @@ course), `android/sunflower#847` and `website-2#1` (closed, trivial), `earth-rev
   `.item()` host sync** (the bottleneck vLLM RFC #36637 describes).
 - **Kernel numbers** (RTX 3070 Ti Laptop, K=4, vocab 32K, fp16): input construction **1.6-3.2x**
   faster than the PyTorch reference (e.g. B=4/H=2048: 37.4 vs 117.6 µs). The end-to-end 1.69x is
-  **the P-EAGLE paper's B200 number, not yours**; never quote it as yours.
+  **the P-EAGLE paper's B200 number, not yours**; riskier to quote it as yours.
 - **Review history:** gemini-code-assist flagged wrong confidence / log-sum-exp math, a
   non-functional DSL path, unexpanded metadata, hardcoded fp16 and non-contiguous inputs. You
   fixed them ("four correctness issues flagged by code review"). No maintainer reviewed, CI never

@@ -50,11 +50,11 @@ tier: S as an experience entry for embedded/EV/automotive; the VTC paper and pat
 | Tracealyzer | yes | vendored Percepio TraceRecorder in `stm32h750b-dk` (V) | ship |
 | HIL + CI/CD | arm-gnu-toolchain CI | report: HIL regression testing; tooling unspecified; no CI workflow in the public repos | "HIL bench for firmware regression testing" (A); don't name the toolchain until you show it |
 | YOLOv2 / ROS2 / Jetson Orin CV | listed | not in the report, the log or any repo | `confirm`; off résumés until you confirm |
-| Kafka / Spark / HDFS | old SWE résumé | neither repos nor report | `never` |
+| Kafka / Spark / HDFS | old SWE résumé | neither repos nor report | `risky` |
 | Team size | "~40-member subsystem" | "roughly 40-member, multi-year student team" | "~40-member team" |
-| Competition framing | (not covered) | 3rd overall (2025) vs 2nd in category (2026) | never "improved from 3rd to 2nd": different rankings |
+| Competition framing | (not covered) | 3rd overall (2025) vs 2nd in category (2026) | risky: "improved from 3rd to 2nd": different rankings |
 | FastBit fix | "merged upstream" | merged by the vendor, acknowledged by email | "fix adopted upstream by FastBit Embedded Systems"; keep the email for BGV; it's not a public GitHub PR |
-| MISRA | "MISRA C" | "automotive coding practices"; MISRA C:2012 used as a reference | "MISRA-informed"; never "MISRA-compliant" without a checker report |
+| MISRA | "MISRA C" | "automotive coding practices"; MISRA C:2012 used as a reference | "MISRA-informed"; risky: "MISRA-compliant" without a checker report |
 
 ### Strategy-gain simulation (2026-10-26): not claimable yet
 Harness: `measurements/strategy_gain.py`. It replays the repo's `GlobalDPSolver` plan at 100 m
@@ -72,7 +72,7 @@ The test was a 300 km one-day stage with randomized cloud events.
 **Fix first (next-steps.md §8):** round SoC conservatively, feed elevation into the DP, and make
 the timestamps unit-safe. Then re-run the harness on the real ESVC route with elevation, for a
 genuine "X% faster than constant speed in simulation" line. Until then, claim the method, the
-real-time solve (17 ms p50) and the paper, **never a time or energy gain**.
+real-time solve (17 ms p50) and the paper, **riskier to a time or energy gain**.
 
 ## Experience entry: how to present it
 

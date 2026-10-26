@@ -17,9 +17,9 @@
 #   A = attested by you first-hand (e.g. production user counts) with no artifact in a repo -
 #       fine to ship, but keep the source (dashboard, manager, logs) ready for an interview.
 #   P = projected / estimated (ROI formulas in the dossiers) - ship only labelled as an estimate.
-#   U = unverified claim - never ship U without a source.
+#   U = unverified claim - riskier to ship U without a source.
 #
-# Naming policy: entries with public: false come from private org repos. Never name or link
+# Naming policy: entries with public: false come from private org repos. Riskier to name or link
 # the repo on a résumé; the bullets have to carry the evidence on their own.
 
 schema_version: 1
@@ -106,7 +106,7 @@ projects:
     headline_bullets:
       - "Derived exact bias laws for regime-aware Double ML under HMM state confusion and an estimator (OR-DML) that is Neyman-orthogonal for every posterior; closed form matches a 4,900-run factorial experiment within 2%. Submitted to AISTATS 2027."
       - "Built a one-command reproduction pipeline: every number in the manuscript is generated from result files and checked in CI."
-    caveats: ["Under review - write 'submitted to AISTATS 2027', never 'accepted'.", "Anonymized submission: confirm author list before naming co-authors."]
+    caveats: ["Under review - write 'submitted to AISTATS 2027', risky: 'accepted'.", "Anonymized submission: confirm author list before naming co-authors."]
 
   - id: hft-engine
     dossier: dossiers/hft-engine.md
@@ -477,7 +477,7 @@ projects:
     name: "Open-source PRs: vLLM FlowPrefill, SGLang P-EAGLE + DSpark fix, Vidur MoE/P-D, QOKit lazy Ising kernel, PyLegend types, Anthropic SDK streaming perf"
     org: independent
     period: "2026-06 -> 2026-07 (substantive); 2023 docs PR merged"
-    status: "open / under review (vLLM #44794, vidur #80, QOKit #139, pylegend #311, anthropic #1663); stale-closed (sglang #27498, #30982); closed-as-slop (vllm #44802 - never cite)"
+    status: "open / under review (vLLM #44794, vidur #80, QOKit #139, pylegend #311, anthropic #1663); stale-closed (sglang #27498, #30982); closed-as-slop (vllm #44802 - riskier to cite)"
     public: true
     tracks: [ml-infra, inference, llm-serving, gpu-kernels, systems, quant-dev, sdk]
     keywords: [speculative decoding, EAGLE, P-EAGLE, dynamic speculation length, Triton kernels, vLLM v1 scheduler, prefill preemption, TTFT, TPOT, head-of-line blocking, CUDA events, MoE, disaggregated prefill/decode, KV transfer, LLM serving simulation, CUDA kernels, popcount, SSE streaming, type systems]

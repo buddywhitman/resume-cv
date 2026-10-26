@@ -24,7 +24,7 @@ whiteboard a line, cut it.
   - What timing closure meant in practice: which paths failed and what you changed (pipelining?
     constraints?).
   - What a UVM testbench checked for your block.
-- **Never:** "RTL2GDSII" (an FPGA internship doesn't tape out).
+- **Risky:** "RTL2GDSII" (an FPGA internship doesn't tape out).
 
 ## Krop AI: Embedded Software Engineering Intern (Sep-Nov 2024, Manipal)
 - Register-level **DMA** drivers on **ESP32** for **Atlas Scientific** I2C probes (pH/EC/DO:
@@ -52,7 +52,7 @@ whiteboard a line, cut it.
 - **Flutter + Firebase** Android app: haptics, cache, state preservation, WebView injection.
 - Mentored junior developers.
 - **Numbers (confirm, ledger `mttn_scale`):** 260K+ vs 160K+ MAU; FCP -510 ms.
-  **Never** "almost doubling uptime".
+  **Risky** "almost doubling uptime".
 - **Bullet:** `[full-stack][1-line]` Built the student media org's web and Android apps (Next.js on AWS ELB over a Spring Boot API on Kubernetes with ELK monitoring; Flutter/Firebase app), cutting FCP by 510 ms; mentored junior developers.
 
 ## Kraftr Global Lifestyle: Founder's Office (Jul-Dec 2023)

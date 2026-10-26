@@ -8,7 +8,7 @@
 # Field reference
 #   type        experience | project | research | open_source | leadership | education | credential
 #   section     default résumé section (the tailor may move it, e.g. a project into Experience for founders)
-#   nameable    false = never print the repo/product name (private org); org name itself is OK
+#   nameable    false = riskier to print the repo/product name (private org); org name itself is OK
 #   descriptor  how to describe the org when the name means nothing to the reader
 #   tracks      ids from taxonomy/tracks.yaml, ordered by fit (first = strongest)
 #   industries  ids from taxonomy/industries.yaml
@@ -31,7 +31,7 @@ entries:
   section: experience
   org: Fettle
   descriptor: "seed-stage healthtech startup (hospital voice AI, teledermatology, corporate wellness; 20K+ users)"
-  nameable: false            # org name OK; never name the repos or products by codename
+  nameable: false            # org name OK; riskier to name the repos or products by codename
   title: {ledger: entries.fettle}
   location: "Hyderabad, IN"
   one_liner: "Production voice-AI telephony agent for hospitals plus the platform backend across 3+ healthtech products serving 20K+ users."
@@ -49,7 +49,7 @@ entries:
   weight: 10
   recency: 2026-10
   dossier: [dossiers/fettle-voice-agent.md, dossiers/fettle-unified-backend.md, dossiers/fettle-other-products.md]
-  status: confirm
+  status: stretch
 
 - id: exp-guaq
   type: experience
@@ -75,7 +75,7 @@ entries:
   weight: 10
   recency: 2026-10
   dossier: [dossiers/employed.md, dossiers/guaq-events.md, dossiers/fashion-retrieval.md, dossiers/vizbag.md, dossiers/guaq-client-sites.md]
-  status: confirm   # title/date + MRR
+  status: stretch   # title/date + MRR
 
 - id: exp-teachafy
   type: experience
@@ -95,7 +95,7 @@ entries:
   weight: 7
   recency: 2025-12
   dossier: [dossiers/teachafy.md]
-  status: confirm
+  status: stretch
 
 - id: exp-dcpr
   type: experience
@@ -115,7 +115,7 @@ entries:
   weight: 9
   recency: 2025-09
   dossier: [dossiers/dcpr-pdf-pipeline.md, progression.md]
-  status: confirm   # dates
+  status: stretch   # dates
 
 - id: exp-solarmobil
   type: experience
@@ -195,7 +195,7 @@ entries:
   weight: 5
   recency: 2025-07
   dossier: [dossiers/legacy-experience.md]
-  status: confirm   # dates
+  status: stretch   # dates
 
 - id: exp-mttn
   type: experience
@@ -213,7 +213,7 @@ entries:
   weight: 4
   recency: 2025-02
   dossier: [dossiers/legacy-experience.md]
-  status: confirm
+  status: stretch
 
 - id: exp-council
   type: leadership
@@ -229,7 +229,7 @@ entries:
   weight: 6
   recency: 2025-10
   dossier: [dossiers/smaller-projects.md]
-  status: confirm
+  status: stretch
 
 - id: exp-kraftr
   type: experience
@@ -245,7 +245,7 @@ entries:
   weight: 2
   recency: 2023-12
   dossier: [dossiers/legacy-experience.md]
-  status: confirm
+  status: stretch
   include_only_for: [product, founder-office, business, finance_ib]
 
 - id: exp-freelance
@@ -304,7 +304,7 @@ entries:
   company_fit: [early_startup, consulting_services]
   signals: [customer, founder]
   weight: 2
-  status: confirm
+  status: stretch
   include_only_for: [product, founder-office, business]
 
 - id: exp-gigswall
@@ -316,7 +316,7 @@ entries:
   tracks: [full-stack, frontend, product]
   industries: [consulting]
   weight: 1
-  status: confirm   # dates; active alongside the internship
+  status: stretch   # dates; active alongside the internship
   include_only_for: [frontend, product, design]
 
 - id: lead-moss
@@ -394,7 +394,7 @@ entries:
   industries: [healthtech, medtech, research]
   company_fit: [research_lab, semis_hardware, big_tech]
   signals: [research, low_level]
-  claims: [patient_monitoring_alerts, biofeedback_hospital]
+  claims: [scirep_date, scirep_results, patient_monitoring_alerts, biofeedback_hospital]
   weight: 7
   recency: 2026-07
   dossier: [dossiers/biomedical-research.md]
@@ -415,7 +415,7 @@ entries:
   recency: 2026-04
   dossier: [dossiers/solarmobil.md]
   status: ship
-  note: "When exp-solarmobil is on the page, fold this into it, or list it under Publications only. Don't describe it twice."
+  note: "When exp-solarmobil is on the page, fold this into it, or list it under Publications only. Prefer not to describe it twice."
 
 - id: res-geospatial
   type: research
@@ -499,7 +499,7 @@ entries:
   weight: 4
   recency: 2025-09
   dossier: [dossiers/legacy-experience.md]
-  status: confirm   # repo or demo video; status (built vs building)
+  status: stretch   # repo or demo video; status (built vs building)
 
 - id: proj-regulatory-intel
   type: project
@@ -566,8 +566,8 @@ entries:
   industries: [medtech, healthtech]
   claims: [patient_monitoring_alerts]
   weight: 4
-  note: "This is the hardware behind res-biofeedback. Never list both as separate systems on one page."
-  status: confirm
+  note: "This is the hardware behind res-biofeedback. Riskier to list both as separate systems on one page."
+  status: stretch
 
 - id: proj-voice-assistant-2020
   type: project
@@ -614,7 +614,7 @@ entries:
   weight: 5
   recency: 2024-10
   evidence: "org membership verified; portal repos not visible to this account; numbers grade A"
-  status: confirm
+  status: stretch
 
 - id: lead-hackathon-2025
   type: leadership
@@ -642,7 +642,7 @@ entries:
   company_fit: [semis_hardware]
   claims: [workshops_openlane]
   weight: 3
-  status: confirm
+  status: stretch
 
 - id: lead-cryptonite
   type: leadership
@@ -666,10 +666,10 @@ entries:
   minor: {ledger: metrics.minor_data_science}   # "Minor in Data Science (MAHE × Johns Hopkins BSPH)"
   online_certs:
     - "Johns Hopkins Data Science Specialization (Coursera): the minor's coursework"
-    - "Deep Learning Specialization (DeepLearning.AI, Coursera)"   # never 'Stanford'
+    - "Deep Learning Specialization (DeepLearning.AI, Coursera)"   # risky: 'Stanford'
     - "Practical Machine Learning (JHU, Coursera)"
-  gpa: "never shown (your rule)"
-  status: confirm
+  gpa: "omitted by default (your rule)"
+  status: stretch
 
 - id: cred-publications
   type: credential
@@ -687,7 +687,7 @@ entries:
     - "Adaptive EV Control Interface (IN 202541050036): optimized EV driver UI that reduces cognitive load"
     - "Long-Range Telemetry for EVs (IN 202541064383): sensor fusion and GIS telemetry with weather/irradiance data"
     - "Automated Robotic PV Panel Cleaning (IN 202541079610): obstacle detection and torque-controlled cleaning"
-  note: "Indian provisional applications via MAHE DGIP. Say 'filed', never 'granted'."
+  note: "Indian provisional applications via MAHE DGIP. Say 'filed', risky: 'granted'."
   status: ship
 
 - id: cred-honours
@@ -699,4 +699,4 @@ entries:
     - "IAESTE internship nomination (Lumiphase AG, Germany)"
     - "2nd prize, intercollegiate science fair (2020)"
     - "National robotics competition awards (2019): CONFIRM names"
-  status: confirm
+  status: stretch

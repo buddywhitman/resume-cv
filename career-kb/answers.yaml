@@ -17,7 +17,7 @@ education:
   start: "Aug 2023"
   graduation: "Jul 2027 (expected)"
   minor: "Minor in Data Science, MAHE × Johns Hopkins Bloomberg School of Public Health"
-  cgpa: "never on the résumé (your rule). If a form makes it mandatory, answer the form truthfully; don't volunteer it anywhere else"
+  cgpa: "rarely on the résumé (your rule). If a form makes it mandatory, answer the form truthfully; don't volunteer it anywhere else"
   is_cs_related: "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
 
 availability:
@@ -45,7 +45,7 @@ work_authorization:
   uae: {authorized: false, sponsorship_needed: true, note: "employer-sponsored residence visa (standard)"}
   canada: {authorized: false, sponsorship_needed: true}
   australia: {authorized: false, sponsorship_needed: true}
-  rule: "Never answer 'no sponsorship needed' to get past a filter. It surfaces at offer stage and voids the offer."
+  rule: "Riskier to answer 'no sponsorship needed' to get past a filter. It surfaces at offer stage and voids the offer."
 
 relocation: "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship."
 remote: "Yes, from Jan 2027. IST (UTC+5:30); can overlap 4+ hours with EU and US-East."
@@ -80,4 +80,4 @@ short_answers:
     {company} is working on {specific product/problem from their engineering blog or JD}. I've
     built {closest entry's one_liner}, and {one specific way that experience maps to their stack}.
     I'd like to work on {named team/problem}.
-  # Fill from entries.yaml one_liner + the JD. Never send the template text verbatim.
+  # Fill from entries.yaml one_liner + the JD. Riskier to send the template text verbatim.

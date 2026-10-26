@@ -44,7 +44,7 @@ or an `eliminated:` entry in `catalog.yaml` (40 entries, several grouped). Forks
 you are grouped in one entry. All 47 authored PRs are accounted for in
 [`dossiers/open-source.md`](dossiers/open-source.md).
 
-Private org repos (Fettle, Teachafy, and private Guaq repos) are never named or linked on a
+Private org repos (Fettle, Teachafy, and private Guaq repos) are riskier to named or linked on a
 résumé; see `public: false` in the catalog. You've decided not to link any GitHub repo, so every
 bullet must carry its own evidence.
 

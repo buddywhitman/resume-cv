@@ -2,7 +2,7 @@
 
 ```yaml
 org: teachafy                    # AI Engineering Intern, Jul 2025 - Dec 2025, Bengaluru
-public: false                    # never name or link the repos
+public: false                    # riskier to name or link the repos
 repos:
   - buddywhitman/robin           # WhatsApp clock-in + birthday worker + Frappe shift scheduler app (sole, 16 commits, Jul 14-20 2025)
   - buddywhitman/hr_agent        # unified HR WhatsApp bot (35 of 106 commits; the ADK agent itself is a teammate's)

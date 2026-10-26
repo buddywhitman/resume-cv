@@ -7,8 +7,8 @@
 #   level    expert     = whiteboard-able cold, used in production; safe on any skills line
 #            proficient = used for real work, can discuss trade-offs
 #            familiar   = used once or with help; list only if the JD asks AND an entry backs it
-#            unverified = never list until ledger.unbacked_skills clears it
-#   evidence entry ids (entries.yaml) that prove it. A skill with no evidence never goes on a page.
+#            unverified = skip by default until ledger.unbacked_skills clears it
+#   evidence entry ids (entries.yaml) that prove it. A skill with no evidence riskier to goes on a page.
 #   last     last month used (recency matters to ML screeners)
 #
 # Skills-line rule: per track, take must_keywords ∩ skills (level >= proficient), then nice_keywords;
@@ -26,7 +26,7 @@ languages:
   kotlin:      {ats: [Kotlin, Jetpack Compose], level: familiar, evidence: [exp-fettle], last: 2026-06}
   dart:        {ats: [Dart, Flutter], level: familiar, evidence: [exp-mttn, exp-fate], last: 2025-02}
   java:        {ats: [Java, Spring Boot], level: familiar, evidence: [exp-mttn, proj-greathr], last: 2024-12}
-  go:          {ats: [Go], level: familiar, evidence: [oss], note: "a 16-line listmonk PR only; never list"}
+  go:          {ats: [Go], level: familiar, evidence: [oss], note: "a 16-line listmonk PR only; skip by default"}
   bash:        {ats: [Bash, Linux shell], level: proficient, evidence: [exp-guaq, proj-hft]}
   dax:         {ats: [DAX, Power Query], level: familiar, evidence: [proj-powerbi]}
   latex:       {ats: [LaTeX], level: proficient, evidence: [cred-publications]}
@@ -105,7 +105,7 @@ embedded_hw:
   touchgfx:    {ats: [TouchGFX, "embedded GUI"], level: proficient, evidence: [exp-solarmobil]}
   fpga_tools:  {ats: [Vivado, Vitis, "Zynq-7000", FPGA, "timing closure", Verilator, Icarus, GTKWave], level: proficient, evidence: [exp-coreel, proj-risc-v, proj-hft]}
   openlane:    {ats: [OpenLANE, SKY130, Yosys], level: familiar, evidence: [lead-workshops]}
-  uvm:         {ats: [UVM], level: familiar, evidence: [exp-coreel], note: "collaborated with the UVM team; didn't write UVM. Never list as a skill"}
+  uvm:         {ats: [UVM], level: familiar, evidence: [exp-coreel], note: "collaborated with the UVM team; didn't write UVM. Riskier to list as a skill"}
   pcb:         {ats: [Altium, KiCad, LTspice, "PCB design"], level: familiar, evidence: [proj-patient-monitoring, exp-symbionic]}
   ros2:        {ats: [ROS2], level: familiar, evidence: [exp-solarmobil], note: "autonomy prototype; confirm with SolarMobil review"}
   tracealyzer: {ats: [Tracealyzer], level: familiar, evidence: [exp-solarmobil]}

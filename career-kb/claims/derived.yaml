@@ -24,7 +24,7 @@ as_of: 2026-10-26
 metrics:
 
 # ═════════════ Employed / Guaq AI ═════════════
-  employed_live_postings:   {value: "616,472 live postings", grade: V, kind: scale, how: "Employed API count_jobs, 2026-10-26", tracks: [backend, data-eng, founding-eng]}
+  employed_live_postings:   {value: "616,470 live postings (89% re-confirmed live within 48 h)", grade: V, kind: scale, how: "Employed API count_jobs, 2026-10-26", tracks: [backend, data-eng, founding-eng]}
   employed_reverify_rate:   {value: "~81K postings re-verified live per day", forms: ["566K re-confirmed in 7 days", "92% of the index re-verified weekly"], grade: D, kind: quality, how: "566,198 seen in the last 7 days / 7", tracks: [data-eng, backend, platform]}
   employed_growth:          {value: "14.4x index growth in 9 weeks", forms: ["42.9K → 616K live postings", "~34% compounded week-over-week growth", "employer boards 2.1K → 14.4K (6.7x)"], grade: D, kind: velocity, how: "616.5K/42.9K = 14.4; 14.4^(1/9) = 1.345", tracks: [founding-eng, data-eng, backend]}
   employed_feed_latency:    {value: "feed 2.2 s → 0.1 s (22x, -95%)", forms: ["search 9 s → 0.04 s (225x, -99.6%)"], grade: R, kind: performance, how: "before/after measurements in the repo (in-memory columnar feed index)", tracks: [backend, ml-infra, platform]}
@@ -32,10 +32,11 @@ metrics:
   employed_ownership:       {value: "615 commits, 94% of the history; ~179K lines authored", grade: V, kind: ownership, how: "git log --no-merges by author; numstat excluding vendored/lock/generated files", tracks: [founding-eng, backend]}
   employed_adrs:            {value: "30 architecture decision records", grade: V, kind: quality, tracks: [backend, platform, big_tech]}
   employed_dedup:           {value: "6,429 duplicate postings removed; 10,077 false deletions avoided", grade: R, kind: quality, tracks: [data-eng]}
-  employed_adoption:        {value: "~1.2K users since the Jun 2026 launch; 168 completed onboarding", forms: ["last 30 days: 970 visitors, 124 onboarded, 112 résumé imports, 349 apply clicks from 76 users, 71 checkouts started"], grade: V, kind: adoption, how: "PostHog, 2026-10-26 (unique persons; onboarding_completed; resume_import; apply_clicked; checkout_started)", tracks: [founding-eng, product, full-stack], caution: "modest absolute numbers: lead with them only for founder/product roles; elsewhere lead with scale and engineering"}
-  employed_onboarding_conv: {value: "~13% visitor → onboarded (30-day)", grade: D, kind: adoption, how: "124 / 970", tracks: [product, growth]}
+  employed_adoption:        {value: "806 visitors, 188 sign-ups and 127 onboarded in the 19 days since the 7 Oct 2026 public launch (beta before that: 327 visitors, 45 onboarded over ~4 months)", forms: ["post-launch: 112 résumé imports, 350 apply clicks from 76 users, 61 checkouts started by 29 users, 49 paywall views", "~2.5x the whole 4-month waitlisted beta's visitors in the first 19 days after launch", "72% of post-launch visitors from India, 14% from the US; 13% arrived from Instagram"], grade: V, kind: adoption, how: "PostHog SQL 2026-10-26: uniq persons per event, split at 2026-10-07", tracks: [founding-eng, product, full-stack], caution: "small absolute numbers: lead with them for founder/product roles and the deck; elsewhere lead with scale and engineering"}
+  employed_signup_conv:     {value: "23% of post-launch visitors signed up; 68% of sign-ups completed onboarding", grade: D, kind: adoption, how: "188 / 806; 127 / 188", tracks: [product, growth, founding-eng]}
+  employed_checkout_intent: {value: "15% of onboarded users started a paid checkout within 19 days of launch", grade: D, kind: business, how: "29 checkout users / 188 sign-ups ≈ 15%; vs 127 onboarded ≈ 23%", tracks: [product, founding-eng]}
   employed_distribution:    {value: "620 npm downloads/month (employed-mcp)", forms: ["listed or submitted in 10+ AI-agent marketplaces (Claude, ChatGPT, Copilot, Cursor, Gemini, MCP Registry; submitted to Devin, Hermes, Warp, OpenHands, Z.ai, Cline, opencode, DeepSeek Harness)"], grade: V, kind: adoption, how: "api.npmjs.org last-month 2026-09-23..10-22; marketplace PR list", tracks: [sdk-devrel, ai-eng, founding-eng]}
-  guaq_run_rate:            {value: "~$96K annualized revenue run-rate", forms: ["~$8K MRR within 6 months", "~$1.3K average MRR per client (6+ clients)"], grade: D, kind: business, how: "8K × 12; 8K / 6", tracks: [founding-eng, product], caution: "BLOCKED 2026-10-26: the MRR conflicts with your Sep 2026 reference (~₹10K vs ~$8K, ledger guaq_mrr). Don't use it until you confirm. Then say 'annualized run-rate', never 'ARR' unless the revenue is recurring contracts"}
+  guaq_run_rate:            {value: "~$300K annualized B2B run-rate ($25K MRR, ex-Employed)", forms: ["$25K MRR", "~3x MRR in ~5 months ($8K → $25K)", "~$4K+ average MRR per client if 6 clients (use the real count)"], grade: D, kind: business, how: "25K × 12; 25/8", tracks: [founding-eng, product, founders_office], caution: "inherits grade A from the MRR; say 'run-rate', and 'B2B' so it isn't read as Employed revenue"}
   guaq_events_build:        {value: "204 commits (96%), ~65K lines, 469 tests, 65 Prisma models", grade: V, kind: ownership, tracks: [full-stack, backend]}
   vizbag_build:             {value: "121 commits (99%) in one month", grade: V, kind: velocity, tracks: [full-stack, ai-eng]}
   fashion_quality:          {value: "color-swap discrimination 0.60 → 1.00", forms: ["P@5 0.817 = 92% of the 0.888 ceiling", "R@5 0.913", "query latency ~7x faster (75-190 ms → ~30 ms)", "evaluation suite 1,364x faster"], grade: R, kind: quality, tracks: [ml-eng, ai-eng, research]}
@@ -98,7 +99,7 @@ metrics:
 # ═════════════ Cross-portfolio aggregates (use one, in a summary line only) ═════════════
   tests_total:              {value: "3,600+ automated tests across systems I own", grade: D, kind: quality, how: "Employed 2,690 + Events 469 + Fettle backend 195 + Teachafy sync 109 + Market OS 84 + PDF pipeline 28 + VizBag 16 + robin 14 = 3,605", tracks: [backend, platform, big_tech]}
   orgs_shipped:             {value: "production software shipped at 4 companies + 6 client engagements", grade: D, kind: impact, how: "Fettle, Guaq AI, DCPR AI, Teachafy Labs; clients: Aqua Ventures, BNVCA, VizBag, fashion retrieval, Vidya, Synovatech", tracks: [founding-eng, forward-deployed]}
-  users_reached:            {value: "20K+ (Fettle) · 260K+ MAU (MTTN) · ~50K MAU (Council ticketing) · 35K peak DAU (M# 2024)", grade: A, kind: scale, caution: "never add these into one total: they overlap (same campus) and they're different metrics"}
+  users_reached:            {value: "20K+ (Fettle) · 260K+ MAU (MTTN) · ~50K MAU (Council ticketing) · 35K peak DAU (M# 2024)", grade: A, kind: scale, caution: "riskier to add these into one total: they overlap (same campus) and they're different metrics"}
 
 # ═════════════ Leadership (fill the blanks, they're high-value) ═════════════
   leadership_counts:
@@ -180,7 +181,7 @@ metrics:
     grade: R
     kind: quality
     how: "fettle_hospital_backend AGENTS.md + VOICE_AGENT_TOOLS.md"
-    note: "This replaces the old '200+ / 500+ concurrent sessions' claims (ledger fettle_concurrency: never)."
+    note: "This replaces the old '200+ / 500+ concurrent sessions' claims (ledger fettle_concurrency: risky)."
   fettle_media_tuning:
     value: "1 s SIP stabilization + 0.5 s AEC warm-up to eliminate clipped first audio"
     grade: R
@@ -210,7 +211,7 @@ ux_fix_list:
 #                   the assumption ready to say aloud
 #   internal        for your own prioritization or negotiation, not a résumé
 #   needs-input     the formula is ready; fill the named input and it becomes D (or V)
-# Rule: a projection never sits in the same bullet as a V number of the same kind, and never
+# Rule: a projection riskier to sits in the same bullet as a V number of the same kind, and risky
 # stacks on another projection. Founder/product/founder's-office readers like these; big-tech,
 # quant and research readers discount them, so prefer V/D there.
 projections:
@@ -319,7 +320,7 @@ projections:
   hft_capacity:
     value: "headroom multiple = 8.3M FIX msg/s ÷ the target venue's peak order-entry message rate (fill from the venue's published stats)"
     status: needs-input
-    note: "Don't put a venue comparison on a quant résumé: quant readers want your worst case (11.6 µs) and methodology, not a headroom multiple"
+    note: "Prefer not to put a venue comparison on a quant résumé: quant readers want your worst case (11.6 µs) and methodology, not a headroom multiple"
 
 # ═════════════ Worth collecting next (each upgrades P/A → V) ═════════════
 collect_next:

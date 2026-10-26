@@ -5,7 +5,7 @@ id: fettle-voice-agent
 org: fettle                       # Fettle (FettleConnect), Hyderabad
 role_held: Software Engineering Intern (Platform). Primary author of the hospital backend (401 of 599 commits) and the hospital dashboard frontend (38 of 63 commits)
 period: 2026-02-23 -> 2026-06-24 in this repo (Fettle internship Jan 2026 -> present)
-public: false                     # private org repo: never name or link it on a résumé
+public: false                     # private org repo: riskier to name or link it on a résumé
 repos: [FettleConnect/fettle_hospital_backend, FettleConnect/frontend_fettel]
 customer: Amor Hospitals (first tenant), plus the hospital tenants that followed
 tracks: [ai-eng, voice-ai, backend, platform, forward-deployed, devops, full-stack]

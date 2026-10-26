@@ -5,7 +5,7 @@
 # → respect `status` and `grade`.
 #
 #   status    ship | confirm (cites a ledger claim still awaiting your call; use only after
-#             confirming, or swap to the ledger fallback) | never
+#             confirming, or swap to the ledger fallback) | stretch | risky (usable knowingly)
 #   grade     V verified | R repo-reported | A attested by you (prep an interview story)
 #   text      full bullet (ATS-dense: mechanism + stack + number)
 #   short     human-scan variant (≤ ~110 chars, number-first) for dense or 1-page layouts
@@ -13,7 +13,7 @@
 #   claims    claims/ledger.yaml or claims/derived.yaml metric ids. Numbers MUST match the ledger canonical value;
 #             a `{claim_id}` placeholder in text is filled from the ledger at render time
 #   variant_group  bullets that say the same thing. Use at most one per résumé
-#   nameable  false = never print the repo/product codename (org name is fine)
+#   nameable  false = riskier to print the repo/product codename (org name is fine)
 #   skills    skills.yaml ids detected in the text (for coverage checks against the JD)
 #
 # Writing rules for new bullets: rules/writing.md. Regenerate from dossiers when they change
@@ -23,7 +23,7 @@ bullets:
 - id: res-biofeedback.01
   entry: res-biofeedback
   component: ecg-vitals-monitor
-  status: ship
+  status: risky
   grade: R
   tracks:
   - research
@@ -41,6 +41,7 @@ bullets:
   skills: []
   nameable: true
   source: dossiers/biomedical-research.md#2b. The paper's code and data package (`zeyadehsan/Bio-FeedB
+  risk: 'The published paper is a single-participant feasibility study; "30-participant trial" contradicts it. True near-equal: res-biofeedback.04'
 - id: res-biofeedback.02
   entry: res-biofeedback
   component: ecg-vitals-monitor
@@ -2683,7 +2684,7 @@ bullets:
 - id: proj-patient-monitoring.01
   entry: proj-patient-monitoring
   component: null
-  status: confirm
+  status: stretch
   grade: A
   tracks:
   - embedded
@@ -2764,7 +2765,7 @@ bullets:
 - id: exp-solarmobil.11
   entry: exp-solarmobil
   component: solarmobil-firmware
-  status: confirm
+  status: stretch
   grade: A
   tracks:
   - embedded
@@ -2821,11 +2822,11 @@ bullets:
   - product
   - full-stack
   length: 1-line
-  text: Launched Employed in Jun 2026 to ~1.2K users; in the last 30 days 970 visitors, 124 completed onboarding (~13%), 112 imported résumés and 71 started checkout.
-  short: Launched to ~1.2K users; ~13% visitor-to-onboarded, 112 résumé imports in 30 days.
+  text: Converted 23% of post-launch visitors to sign-ups and 68% of sign-ups through onboarding (résumé import to a ranked, eligibility-filtered feed), with 112 résumé imports and 350 apply clicks in the first 19 days.
+  short: 23% visitor → sign-up, 68% → onboarded post-launch.
   claims:
   - employed_adoption
-  - employed_onboarding_conv
+  - employed_signup_conv
   nameable: true
   source: claims/derived.yaml
 - id: exp-guaq.33
@@ -2871,8 +2872,8 @@ bullets:
   - founding-eng
   - product
   length: 1-line
-  text: Grew Guaq AI to ~$8K MRR (~$96K annualized run-rate) within 6 months across 6+ clients in hospitality, real estate, education, government, finance and retail.
-  short: ~$8K MRR (~$96K run-rate) in 6 months, 6+ clients.
+  text: Grew Guaq AI's B2B side to $25K MRR (~$300K annualized run-rate) within 11 months of founding, about 3x in 5 months, across clients in hospitality, real estate, education, government, finance and retail.
+  short: $25K B2B MRR (~$300K run-rate) in 11 months.
   claims:
   - guaq_mrr
   - guaq_run_rate
@@ -3250,3 +3251,156 @@ bullets:
   nameable: true
   source: claims/derived.yaml projections (2026-10-26)
   label_rule: keep the word "estimated" and be ready to state the assumption (derived.yaml projections)
+- id: res-biofeedback.04
+  entry: res-biofeedback
+  component: scirep-paper
+  status: ship
+  grade: R
+  tracks:
+  - research
+  - biomedical
+  - dsp
+  - healthtech
+  length: 2-line
+  text: 'Co-authored a Scientific Reports (2026) paper on an emotion-adaptive biofeedback system validated against reference-grade instruments: QRS detection F1 99.2%, heart rate concordance 0.996, respiration MAE 0.62 breaths/min.'
+  short: 'Sci. Reports 2026: QRS F1 99.2%, HR ρc 0.996, RR MAE 0.62.'
+  claims:
+  - scirep_date
+  - scirep_results
+  nameable: true
+  source: Scientific Reports 16, 15327 (2026) + PORTFOLIO_DOSSIER (SciChart.JS.Examples, 2026-10-26)
+- id: res-biofeedback.05
+  entry: res-biofeedback
+  component: vital-signs-platform
+  status: ship
+  grade: V
+  tracks:
+  - embedded
+  - iot
+  - full-stack
+  - healthtech
+  length: 2-line
+  text: 'Built a wearable-to-cloud biosignal pipeline: ESP32 firmware sampling ECG at 250 Hz, gyro respiration and GSR, streaming JSON over WebSockets to a TypeScript dashboard (8.8K lines) and Firebase with per-record provenance
+    tags.'
+  short: ESP32 → WebSocket → TS dashboard → Firebase, ECG at 250 Hz.
+  claims:
+  - scirep_results
+  nameable: true
+  source: Scientific Reports 16, 15327 (2026) + PORTFOLIO_DOSSIER (SciChart.JS.Examples, 2026-10-26)
+- id: res-biofeedback.06
+  entry: res-biofeedback
+  component: vital-signs-platform
+  status: ship
+  grade: V
+  tracks:
+  - dsp
+  - biomedical
+  - embedded
+  - research
+  length: 2-line
+  text: 'Implemented real-time biosignal DSP: on-device Pan-Tompkins QRS detection, 30+ HRV metrics (time, frequency and non-linear), a gyro-based breathing state machine with a 15-breath rolling rate, and ECG quality scoring.'
+  short: Pan-Tompkins on MCU, 30+ HRV metrics, breath FSM.
+  claims:
+  - scirep_results
+  nameable: true
+  source: Scientific Reports 16, 15327 (2026) + PORTFOLIO_DOSSIER (SciChart.JS.Examples, 2026-10-26)
+- id: res-biofeedback.07
+  entry: res-biofeedback
+  component: vital-signs-platform
+  status: ship
+  grade: V
+  tracks:
+  - frontend
+  - data-viz
+  - full-stack
+  length: 2-line
+  text: Built a real-time multi-axis SciChart.js (WebGL) dashboard in React 19/TypeScript that renders a 250 Hz ECG stream with FIFO sweeping series alongside respiration, GSR and HRV panels.
+  short: WebGL SciChart.js dashboard for a 250 Hz ECG stream.
+  claims:
+  - scirep_results
+  nameable: true
+  source: Scientific Reports 16, 15327 (2026) + PORTFOLIO_DOSSIER (SciChart.JS.Examples, 2026-10-26)
+- id: res-biofeedback.08
+  entry: res-biofeedback
+  component: scirep-paper
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - research
+  - hci
+  - healthtech
+  length: 2-line
+  text: Closed the loop with a facial-emotion CNN driving a two-stage adaptive breathing pacer toward resonance frequency; in the feasibility session respiration rate fell with a large effect (d = 2.1) and RMSSD rose (d =
+    1.8).
+  short: 'Emotion-aware pacer: RR d = 2.1 drop, RMSSD d = 1.8 rise.'
+  claims:
+  - scirep_results
+  nameable: true
+  source: Scientific Reports 16, 15327 (2026) + PORTFOLIO_DOSSIER (SciChart.JS.Examples, 2026-10-26)
+- id: res-biofeedback.09
+  entry: res-biofeedback
+  component: vital-signs-platform
+  status: ship
+  grade: V
+  tracks:
+  - data-eng
+  - quality
+  - embedded
+  length: 1-line
+  text: Guaranteed research-grade recordings with a no-simulated-fallback policy, data-receipt-based connection state, provenance fields on every record and capped reconnect backoff.
+  short: No-fallback data policy + provenance on every record.
+  claims:
+  - scirep_results
+  nameable: true
+  source: Scientific Reports 16, 15327 (2026) + PORTFOLIO_DOSSIER (SciChart.JS.Examples, 2026-10-26)
+- id: exp-solarmobil.23
+  entry: exp-solarmobil
+  component: solarmobil-autonomy
+  status: ship
+  grade: A
+  tracks:
+  - robotics
+  - computer-vision
+  - embedded
+  - ml-eng
+  length: 1-line
+  text: Built the team’s computer-vision workstream on a Jetson Orin with YOLO object detection under ROS2 for the autonomy track.
+  short: YOLO + ROS2 perception on Jetson Orin.
+  claims:
+  - cv_ros_workstream
+  nameable: true
+  source: claims/ledger.yaml (2026-10-26)
+- id: cred-patents.02
+  entry: cred-patents
+  component: patents
+  status: ship
+  grade: V
+  tracks:
+  - robotics
+  - embedded
+  - hardware
+  length: 1-line
+  text: Co-invented a robotic solar-panel cleaning system with obstacle detection and removal (Indian provisional patent 202541079610, 2025).
+  short: 'Patent: robotic PV cleaning with obstacle detection.'
+  claims:
+  - patents_count
+  nameable: true
+  source: claims/ledger.yaml (2026-10-26)
+- id: exp-guaq.40
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - founding-eng
+  - product
+  - growth
+  length: 2-line
+  text: 'Took Employed from a 4-month waitlisted beta to public launch (7 Oct 2026): 806 visitors, 188 sign-ups and 127 completed onboardings in the first 19 days, with 29 users starting a paid checkout.'
+  short: 'Launch: 188 sign-ups, 127 onboarded, 29 checkouts in 19 days.'
+  claims:
+  - employed_launch
+  - employed_adoption
+  nameable: true
+  source: claims/ledger.yaml (2026-10-26)

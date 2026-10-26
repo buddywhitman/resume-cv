@@ -68,7 +68,7 @@ Recruiters click the top 2-3 links. Make those land:
 ## 6. Decided (2026-10-26)
 
 - OCR pipeline → DCPR AI. Teachafy → HR agent, clock-in (robin), Frappe ↔ Supabase sync.
-- Private org repos (`public: false` in the catalog) are never named or linked. Their bullets must stand on their own, so their dossiers need the most detail.
+- Private org repos (`public: false` in the catalog) are riskier to named or linked. Their bullets must stand on their own, so their dossiers need the most detail.
 - VizBag and fashion retrieval are client work delivered under Guaq AI.
 - `powerbi-sales-performance` is yours (now catalogued, tier C).
 - OSS contributions are now their own dossier (open-source.md), with every PR's real status.

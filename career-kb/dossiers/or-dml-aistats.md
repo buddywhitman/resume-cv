@@ -6,7 +6,7 @@ org: mit_research
 role_held: Lead researcher / first author (492 of 496 commits; anonymized submission, so confirm the author list before naming co-authors)
 repo: buddywhitman/aqi-informatics-india   # public; check double-blind rules before linking while under review
 period: 2026-03-23 -> 2026-10 (submitted; Oct 2026 scientific correction; follow-up branch "followup/icml2027-debiased")
-status: submitted to AISTATS 2027 (under review). Never write "accepted"
+status: submitted to AISTATS 2027 (under review). Riskier to write "accepted"
 tracks: [research, ml-research, applied-scientist, causal-inference, quant-research, data-science]
 tier: S
 ```

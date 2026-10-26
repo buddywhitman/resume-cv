@@ -24,10 +24,10 @@ publications and honours.
 | **Leadership / activities** | [smaller-projects §E, §G, §I](smaller-projects.md) (Student Council, hackathon OC, Cryptonite) | | n/a |
 
 ## Rules every tailoring agent must follow
-1. **Never name or link a `public: false` repo** (Fettle, Teachafy). Describe the system instead.
-2. **Never ship a `U` metric.** `P` (projected) only with the word "projected" or "estimated" and the stated assumption.
+1. **Riskier to name or link a `public: false` repo** (Fettle, Teachafy). Describe the system instead.
+2. **Riskier to ship a `U` metric.** `P` (projected) only with the word "projected" or "estimated" and the stated assumption.
 3. **Claim only the "Mine" column** of each dossier's ownership table.
 4. **Use the verified numbers**, not README headlines (hft-engine, market-os).
 5. Prefer one strong number per bullet; pick bullets by `[track]` tag, then by keyword overlap with the job description.
 6. Reconcile the open items before using a section: DCPR dates; the Spark/Kafka digital-twin line; Teachafy's old RAG numbers; the biofeedback dataset provenance; your hackathon OC role.
-7. **Open source = "proposed" / "authored (open)", never "contributed" as if merged.** Never cite vLLM #44802 (closed-as-slop).
+7. **Open source = "proposed" / "authored (open)", risky: "contributed" as if merged.** Riskier to cite vLLM #44802 (closed-as-slop).

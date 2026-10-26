@@ -115,7 +115,7 @@ tooling, if at all.**
   display; ran per-team bug-bounty repos for ~20 teams"). **Confirm** your title, team count,
   participant count and what you ran (judging? infra? bug bounty?) before using it.
 
-## H. Take-home assessments (keep private, never list)
+## H. Take-home assessments (keep private, skip by default)
 - `nextflow` (Mar 2026): a Krea.ai-style LLM workflow builder (Turborepo, Next.js 16, React
   Flow, Zustand, Prisma/Neon, Clerk, Trigger.dev, Transloadit, Gemini). 17 of 22 commits are v0;
   your 5 wire in Neon, Trigger.dev and Transloadit and fix Vercel CI.
@@ -146,7 +146,7 @@ UI, plus a cross-posting script) and `2wenzy` (a musician site). Not engineering
 
 ---
 
-## F. Eliminated (never put on a résumé)
+## F. Eliminated (riskier to put on a résumé)
 Empty repos (agentic-ai, buddywhitman/fettle_oss_frontend), README-only stm32g491re, forks with
 no commits from you (Teachafy/supabase, Teachafy/easypanel-compose), other people's repos
 (personal-assistant-100x-public, final_team_thrive_desktop, heliark-h7-v2), scaffolds (client,
@@ -156,7 +156,7 @@ scripts, ~250 lines).
 
 **Added 2026-10-26:**
 - `s-election`: a copy of someone else's IIITA ASP.NET voting project (the README credits
-  srajat). **Not yours; never list it.**
+  srajat). **Not yours; skip by default it.**
 - `nest-ai-gemini` / `-replit` / `-bolt`: AI-builder variants of nest-ai; bolt is empty.
 - `soil.io`: CRA boilerplate.
 - `dotfiles`: empty.
@@ -179,7 +179,7 @@ scripts, ~250 lines).
   edge node), verified end to end. Tracks: hpc, platform.
 - **Autonomous multi-agent "business OS"**: architecture-stage only (NanoClaw, LightRAG, Crawl4AI, Playwright
   sessions, Redis rate limiter). The first manifest attempt failed (simulated API calls, no session
-  persistence). Frame it as design work, never as a shipped system.
+  persistence). Frame it as design work, riskier to as a shipped system.
 - Interview prep: llama-server flags (ctx, n-gpu-layers, MoE offload), tokens/s you measured, why A3B fits 8 GB,
   how SLURM GRES and CUDA-aware MPI were verified (osu_bw / a device-buffer allreduce).
 

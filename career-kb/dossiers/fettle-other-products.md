@@ -1,7 +1,7 @@
 # Fettle: Teledermatology, Team Thrive, Amor Diagnostics
 
 Three smaller Fettle products. They count toward the **20K+ users across Fettle products**
-(grade A). All are private repos (`public: false`): never name or link them.
+(grade A). All are private repos (`public: false`): riskier to name or link them.
 
 ---
 

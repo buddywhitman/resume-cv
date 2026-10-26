@@ -41,14 +41,14 @@ jd_title_to_function:
 
 entries:
   # official = what the employer's records say (forms and BGV). allowed = functions the bullets prove.
-  # level: intern | student-lead | founder | volunteer | research. A level is never upgraded.
+  # level: intern | student-lead | founder | volunteer | research. A level is riskier to upgraded.
   exp-fettle:
     official: "CONFIRM: your offer-letter title (résumés used 'Software Development Engineer (AI)' ×11, 'Software Engineer (Platform)' ×7, 'Software Engineering Intern (Platform)' ×3)"
     level: intern
     allowed: [swe, backend, ai_eng, ml_infra, platform, full_stack, forward_deployed]
     specializations: ["Voice AI", "Platform", "AI", "Inference", "Backend"]
     examples: ["Software Development Engineer Intern (Voice AI)", "AI Engineer Intern", "Backend Engineer Intern (Platform)", "ML Infrastructure Engineer Intern"]
-    never: ["Founding Engineer (unless Fettle confirms it in writing)", "Senior", "Lead"]
+    risky_variants: ["Founding Engineer (unless Fettle confirms it in writing)", "Senior", "Lead"]
   exp-guaq:
     official: "Co-Founder (& CTO)"
     level: founder
@@ -71,7 +71,7 @@ entries:
     level: student-lead
     allowed: [embedded, controls, hardware, research, ml_eng]
     examples: ["Electronics Head (Embedded Firmware & Controls)", "Electronics Head, Embedded Systems", "Electronics Head (Race Strategy & Controls)"]
-    rule: "'Electronics Head' always stays; the function goes in parentheses. It's a team lead role, so never 'Engineer' alone."
+    rule: "'Electronics Head' always stays; the function goes in parentheses. It's a team lead role, so risky: 'Engineer' alone."
   exp-coreel:
     official: "Digital Design Engineering Intern"
     level: intern
@@ -117,6 +117,6 @@ headline:
 mirroring_rules:
   - "Copy the JD's title string exactly (casing, abbreviation, word order) when it maps to an allowed function."
   - "Mirror the JD's team/focus noun in the specialization: '(Inference)', '(Voice AI)', '(Data Platform)'."
-  - "Never change the level, the employer or the dates. Never add 'Senior', 'Lead', 'Head', 'Founding' or 'Staff' unless `official` contains it."
+  - "Riskier to change the level, the employer or the dates. Riskier to add 'Senior', 'Lead', 'Head', 'Founding' or 'Staff' unless `official` contains it."
   - "If the JD title is a function no entry allows, put it only in the headline and lead with the closest entry's bullets."
   - "Keep `official` on application forms. If a form asks 'job title', give the official one."
