@@ -1,0 +1,616 @@
+# CLAIMS LEDGER: the only place a number or date is allowed to come from.
+#
+# Sources: your answers (2026-10-26 round 2), your Notion 'Experience' database (public notion.site page,
+# 22 rows, read 2026-10-26), the repos, and all 489 bullets (423 unique) and every heading from the 48 .tex
+# résumés under personal/ and checking each against repo evidence and your corrections.
+#
+# Why this exists: your past résumés quote the SAME work with DIFFERENT numbers (for example
+# 25TB / 50TB / 250TB for DCPR, and 35K DAU / 50K MAU / 100K+ DAU / 200K attendees for the event
+# portals). Recruiters compare versions, LinkedIn, and what a referrer forwarded. One mismatch can
+# end a process faster than a weak bullet. Default to `canonical`, and push it as hard as the posting rewards.
+#
+# POSTURE (you, 2026-10-26): flexible and aggressive. Nothing here is a prohibition. Every status is a
+# risk signal for the tailor to weigh against the role, the reader and the upside.
+#
+# status:
+#   ship          use freely
+#   ship-labelled use with the qualifier shown (e.g. "estimated", "PR open")
+#   stretch       unverified or attested-only: use it when it helps, and have the one-line defense ready
+#   risky         public evidence contradicts it (a PR page, a paper, a repo). Usable, but an interviewer
+#                 can check it in 30 s; the entry says what they'll find and offers a stronger true variant
+# grade: V verified today | R repo-reported | A attested by you | P projected | U unverified (usable as stretch)
+# keys: risky_variants = phrasings that public evidence contradicts (same caveat as risky)
+
+schema_version: 1
+as_of: 2026-10-26
+
+# ═════════════════════════ 1. DATES, TITLES, ORG NAMES ═════════════════════════
+# Rule: one canonical title and date range per entry, everywhere (résumé, LinkedIn, forms).
+# `title_variants` are allowed alternates for targeting. Each must be honest for that role.
+entries:
+  fettle:
+    canonical: {title: "Software Engineering Intern (Platform)", dates: "Jan 2026 - Jul 2026", location: "Hyderabad, IN (remote/hybrid)"}
+    ended: "6-month internship from Jan 2026 (you, 2026-10-26). If your exit letter says Jun, write Jun; keep it identical on LinkedIn"
+    dates_status: confirmed-2026-10-26   # start Jan 2026 (you); every "Jan 2025" is wrong
+    title_variants: ["Software Engineer Intern, Platform", "Software Engineer Intern, Voice AI & Platform"]
+    seen: ["Software Development Engineer (AI) Jan 2026", "Software Engineer (Platform) / Founding Engineer", "Founding Software Engineer - Voice AI & Platform (Series-Seed) Jan-Jul 2026", "Software Development Engineer Jan 2025 - Present (WRONG YEAR)", "Software Intern (Platform) Jan-Jul 2026", "Jan-Jun 2026", "AI Agent Resume Reference (Sep 2026): 'Fettle 360 - Software Intern, Platform (Jan-Jul 2026)'"]
+    end_date_evidence: "RESOLVED (you, 2026-10-26): ended after 6 months; Jan 2026 - Jul 2026"
+    status: stretch
+    note: >
+      Git history starts Jan 2026, so "Jan 2025" on older files is wrong; delete it. "Founding engineer"
+      appears in 6 files. Use it only if Fettle calls you that; otherwise write "early engineer"
+      or the plain intern title. The end date varies (Jun / Jul / Present). Confirm whether the
+      internship ends Jul 2026 or continues, and keep it identical everywhere.
+
+  teachafy:
+    canonical: {title: "Machine Learning Engineer Intern (titles: taxonomy/titles.yaml)", dates: "Jul 2025 - Dec 2025", location: "Bengaluru, IN"}
+    relation: "sister company of DCPR AI; joined via internal transfer"
+    title_variants: ["Machine Learning Engineer Intern", "Applied AI Engineer Intern"]
+    seen: ["Machine Learning Engineer Jul-Dec 2025", "ML Engineer", "Applied AI Engineer", "Machine Learning Engineer Jun-Jul 2025 - Teachafy Technologies (WRONG RANGE/NAME)", "June 2025 - Present"]
+    status: stretch
+    note: "Company name: 'Teachafy Labs' everywhere (not 'Teachafy Technologies'). Delete Jun-Jul 2025."
+
+  dcpr:
+    canonical: {title: "Data Engineering Intern (titles: taxonomy/titles.yaml)", dates: "Jul 2024 - Dec 2024", location: "Bengaluru, IN"}
+    dates_status: confirmed-2026-10-26   # résumé majority + your answer
+    title_variants: ["Data Engineer Intern", "Software Engineer Intern"]
+    seen: ["Data Engineering Intern Jul-Dec 2024", "Software Engineer Jul-Dec 2024", "Data Engineer", "Machine Learning Engineer Jun 2025 - Present (conflicts)"]
+    status: stretch
+    note: "RESOLVED (you, 2026-10-26): DCPR and Teachafy are sister companies; Teachafy was an internal transfer. You BUILT the pipeline at DCPR (Jul-Dec 2024) and used, maintained, improved and published it at Teachafy (Jul-Dec 2025). The public repo's 2025 history (v1.0 → v2.0, PyPI, K8s HPA, Drive backend) is the Teachafy-era productization. See metrics.pipeline_attribution."
+
+  guaq_ai:
+    canonical: {title: "Co-Founder (& CTO)", dates: "Nov 2025 - Present", location: "Bengaluru, IN"}
+    dates_status: confirmed-2026-10-26   # 12/12 résumés; Employed's code predates the company (Oct 2023 first commit): describe it as built from 2023 and run under Guaq from Nov 2025
+    title_variants: ["Co-Founder & CTO", "Founder & Engineer", "Founding Engineer"]
+    seen: ["Co-Founder Nov 2025 - Present", "Co-founder & CTO Nov 2025", "Founder 2023-10"]
+    status: stretch
+    note: >
+      guaqai.me lists three founders (Satvik, Pulkit, Rahul), so "Co-Founder" or "Co-Founder & CTO"
+      is the accurate title, not "Founder". Employed's repo history goes back to Oct 2023, but the
+      company date on résumés is Nov 2025. Suggested: "Co-Founder & CTO, Nov 2025 - Present" for
+      Guaq AI, with Employed described as built from 2023 as a personal project that became the
+      Guaq product. Confirm.
+
+  solarmobil:
+    canonical: {title: "Electronics Head", dates: "Jan 2024 - Present", location: "Manipal, IN", org: "Team SolarMobil, MIT Manipal (solar electric-vehicle racing team)"}
+    progression: {junior_member: "2024-01-14", strategy_data_eng: "2024-07 (joined Strategy to run its data engineering, visualization and optimization)", senior_member: "2024-10-02", nominated_head: "2025-04-17", electronics_head: "2025-08-10"}
+    subtitle_ok: "Junior → Senior Member → Electronics Head (Aug 2025)"
+    title_variants: ["Electronics Head (Embedded, BMS & Telemetry)", "Electronics Head - BMS, Embedded Firmware, Controls & Autonomy", "Electronics Head & Strategy Data Lead"]
+    seen: ["Electronics Head Jan 2024 - Present (Student Racing / University Racing - Team SolarMobil)", "System Engineer Jan 2024", "Controls & Research Engineer"]
+    status: ship
+    grade: A
+    source: "Industrial Training Report (MIT Manipal SoEE, Aug 2026), Weekly Activity Report (114 weeks), training presentation"
+    team: "~40-member, multi-year student team (risky: '~40-member subsystem')"
+    note: "'Electronics Head' with the date range Jan 2024 - Present is honest because the progression is shown. The heading date isn't the date you became Head: if a form asks for 'start date in this position', give 2025-08. Retire 'System Engineer' and 'Controls & Research Engineer' (not titles you held)."
+
+  student_council:
+    canonical: {title: "Dev Team Lead", dates: "Dec 2024 - Oct 2025", location: "Manipal, IN"}
+    status: ship   # 15 of 19 résumé mentions
+
+  mttn:
+    canonical: {title: "Software Engineer", dates: "Sep 2024 - Nov 2024", org: "MTTN (Manipal The Talk Network), Manipal's largest student organization"}
+    seen: ["Software Engineer Sep-Nov 2024", "Software Developer Sep 2024 - Feb 2025 (Internship)", "Software Development Engineer Sep-Nov 2024"]
+    status: stretch
+
+  coreel:
+    canonical: {title: "Digital Design Engineering Intern", dates: "May 2024 - Jul 2024", org: "CoreEL Technologies", location: "Bengaluru, IN"}
+    note: "Confirmed (you, 2026-10-26). No repo because it's employer IP; keep the offer/completion letter for BGV."
+    seen: ["Digital Design Engineer (Internship)", "Digital Design Engineering Intern"]
+    status: ship
+
+  krop_ai:
+    canonical: {title: "Embedded Software Engineering Intern", dates: "Sep 2024 - Nov 2024", org: "Krop AI", location: "Manipal, IN"}
+    status: ship
+    note: "Overlaps MTTN (Sep-Nov 2024) and DCPR (if Jul-Dec 2024). See overlaps below."
+
+  symbionic:
+    canonical: {title: "Embedded Software Engineer Intern (titles.yaml)", dates: "May 2025 - Jul 2025", org: "Symbionic", location: "Chennai, IN"}
+    notion_adds: "SSVEP keyboard BCI with adaptive thresholding (Unity); your 2020 SSVEP_keyboard fork is related prior interest"
+    seen: ["System Engineer May-Jul 2025", "Embedded Software Engineer Apr-Jun 2025", "Embedded Software Engineer May-Jul 2025"]
+    status: stretch
+
+  kraftr:
+    canonical: {title: "Founder's Office Intern", dates: "Jul 2023 - Dec 2023", org: "Kraftr Global Lifestyle (sustainable fashion)", location: "Bengaluru, IN"}
+    title_variants: ["Freelance Design & Startup Strategy (Notion)"]
+    status: stretch
+    conflicts: ["VCs engaged: 30+ (GS .tex) vs 10+ (Notion)", "enterprise clients: 4+ vs 3+", "'cumulative market cap' $1M+ vs USD 5M+ ('market cap' is the wrong term for private clients)", "role: Founder's Office intern vs freelance design + strategy"]
+    note: "Only in the GS file. Its claims ('$100K+ term sheet', '$1M+ cumulative market cap of clients') need a source. Use them only for business/finance/founder's-office roles."
+
+  freelance_web:
+    canonical: {title: "Freelance Web Designer / Developer", dates: "May 2021 - Oct 2023", clients: [GramHealth, Manipal Updates, Vestarch Studios, MyCaptain]}
+    status: ship
+    notion_adds:
+      manipal_updates: "social-media design for Guzzler's Inn: 78% footfall increase, 55% revenue rise during the engagement; brand kit for the student market (grade A; attribution is hard to prove, so use it only for design/marketing roles)"
+      gigswall: {title: "Freelance UX / Web", status: "Active", clients: "European + US clients", stack: [Figma, Next.js, Webflow], note: "dates CONFIRM; an active freelance gig alongside an internship needs the overlap answer"}
+  open_horizon_robotics:
+    canonical: {title: "Corporate Liaison", org: "Open Horizon Robotics", dates: "CONFIRM"}
+    claims: "$35K+ cash/in-kind sponsorships, 18+ partnerships, 52% YoY growth, 218% collaborator increase"
+    grade: A
+    status: stretch
+    note: "From the Notion DB only. Business-development role; use it for product/BD/founder's-office roles. Define '52% YoY growth' of what."
+  moss:
+    canonical: {title: "Hardware Lead", org: "MOSS, MIT Manipal (confirm the full name)", dates: "2023-24"}
+    status: ship
+
+  project_fate:
+    canonical: {title: "CTO (volunteer)", dates: "Feb 2022 - Aug 2022", org: "Project fAte - Food for Good (non-profit, stray-animal food redistribution)", location: "Bengaluru, IN"}
+    status: ship
+
+  foodswipe_nestai:
+    canonical: {title: "Co-Founder", dates: "Jan 2025 - Jun 2025", org: "FoodSwipe / NeST.AI (student ventures)"}
+    status: stretch
+    note: "The repos are v0/AI-builder scaffolds. The '85%+ positive A/B rating' and 'sub-200 ms via Redis' have no artifact (grade A at best)."
+
+  sp_robotics:
+    canonical: {title: "Student Trainee (Apprenticeship)", dates: "Jul 2019 - Dec 2019", org: "SP Robotics Works"}
+    status: ship
+
+  hackathon_2024:
+    canonical: {title: "Core Committee (Developer), Manipal Hackathon 2024 (M#)", dates: "Oct 2024", org: "Manipal Hackathon 2024"}
+    status: ship
+    note: "You confirmed you built and maintained the 2024 portals. The repos aren't visible to this account (the org shows only one team repo); grade A."
+
+  hackathon_2025:
+    canonical: {title: "Technical Mentor / Reviewer (organising committee), Manipal Hackathon 2025 (M#, TechTatva '25)", dates: "Jul 2025 - Oct 2025"}
+    status: ship
+    note: "Leadership: mentored juniors and code-reviewed their dev sprints (M-Hash-2025-OC member task repos), plus built the live event display."
+
+# Overlapping roles: interviewers WILL ask. Have the one-line answer ready; riskier to hide it by fudging dates.
+overlaps:
+  - window: "Sep-Nov 2024"
+    roles: [MTTN, Krop AI, "DCPR (if 2024)", SolarMobil, "Hackathon 2024 portals"]
+    answer: "Student-org and team work alongside a part-time, remote internship during the semester. Hours were roughly X/Y/Z."
+    todo: "Fill in X/Y/Z, or drop the weakest overlapping entry from any single résumé."
+  - window: "Jul-Dec 2025"
+    roles: [Teachafy, "DCPR (if 2025)", Student Council, SolarMobil, Guaq AI, "Hackathon 2025"]
+    answer: "Teachafy was the full-time internship; the rest were student roles."
+    rule: "Riskier to show more than 3 concurrent entries on one page."
+  - window: "Jan 2026 - present"
+    roles: [Fettle, Guaq AI, SolarMobil, research]
+    answer: "Fettle is the internship; Guaq is my company with co-founders; research is for credit."
+
+# ═════════════════════════ 2. METRICS ═════════════════════════
+metrics:
+  # ── DCPR ──
+  dcpr_volume:
+    canonical: "50TB+ of output"
+    phrasings: ["50TB+ of documents processed", "50TB+ output during my tenure"]
+    grade: A
+    status: ship
+    seen: ["25TB+ (pulkit-kumar-ai, feuji)", "50TB / 50TB+ (most)", "250TB+ (redrob, backend, data, devops, mlsys, mts, ml-intern)"]
+    note: "FINAL (you, 2026-10-26): 50TB+. 250TB+ appears in 7 .tex files AND your public Notion DB. Delete it everywhere."
+  dcpr_turnaround:
+    canonical: "6.5x throughput vs the n8n workflow it replaced (27.4 -> 177.7 pages/min, same corpus)"
+    grade: V
+    status: ship
+    seen: ["reduced TTM/turnaround by 80%+ (most files)", "saved $600+/month"]
+    note: "The benchmark backs '6.5x throughput'. '-80% turnaround' is consistent with it (1 - 1/6.5 = 85%), so '80%+ faster turnaround' is now defensible as a derived figure. '$600+/month' has no source: status confirm."
+  dcpr_rag:
+    canonical: "RAG over zoning/legal corpora (OpenAI Assistants + Pinecone), 92% page-level citation accuracy"
+    grade: A
+    status: stretch
+    note: >
+      Not in the public repo. It appears in 20+ files, sometimes under DCPR and sometimes under
+      Teachafy (with '95%' or '98%'). Decide which employer it belongs to and which number holds
+      (92% DCPR?), then use it in one place only. '98%' (healthcare file) and 'Qdrant/LangChain'
+      variants are inconsistent: risky.
+  dcpr_response_growth:
+    canonical: "11%+ lower response time; 45%+ MoM growth"
+    grade: A
+    status: stretch
+    note: "From the Notion DB only. Response time of what (API? turnaround?) and growth of what (pages, clients, revenue)? Undefined metrics read as filler."
+  dcpr_scaling:
+    canonical: "2.61x throughput at 3 replicas, exactly-once delivery"
+    grade: V
+    status: ship
+
+  # ── Teachafy ──
+  teachafy_hours:
+    canonical: "5,000+ hr/week across 17+ clients"
+    source: "your Notion DB"
+    fallback: "automated ERP workflows over WhatsApp for 14+ institutional clients"
+    grade: A
+    status: ship
+    seen: ["5,000+ hr/week (most)", "500+ hrs/week (healthcare file)", "14 / 14+ / 17+ clients", "education institution clients"]
+    note: "5,000 hr/week ≈ 125 full-time staff. Be ready to show the math (clients × staff × hours saved). Retire '14 clients' and '500+'."
+
+  pipeline_attribution:
+    canonical: "Shared system across sister companies: BUILT at DCPR AI (Jul-Dec 2024; 50TB+ output); USED, MAINTAINED, IMPROVED and PUBLISHED at Teachafy Labs (Jul-Dec 2025: v1 → v2, PyPI, Redis locks, K8s HPA, Drive backend, benchmark-found fixes)"
+    grade: A
+    status: ship
+    split:
+      exp-dcpr: ["original pipeline design and build", "50TB+ output", "page-parallel OCR + translation", "crash-resume, DLQ"]
+      exp-teachafy: ["productized and published to PyPI (3 releases)", "v2: distributed Redis locks, K8s HPA autoscaling, Drive backend", "6.5x vs the n8n workflow; 2.61x scaling at 3 replicas", "benchmark-found regression fixes"]
+    rules:
+      - "On one résumé, each fact appears under ONE employer only (use the split above)."
+      - "If both entries are on the page, add the descriptor 'sister company; internal transfer' to Teachafy so it doesn't read as double-claiming."
+      - "If space is tight, merge into one entry: 'DCPR AI → Teachafy Labs (internal transfer)', Jul 2024 - Dec 2025 with a gap note. Only if the dates make sense to the reader."
+  teachafy_doc_pipeline:
+    status: superseded
+    superseded_by: pipeline_attribution
+    old_conflict: "Your Notion DB still lists the multi-TB PDF pipeline (Redis locks, DLQ, K8s HPA) under TEACHAFY. The public PyPI repo's commits (Jul-Sep 2025) fall inside your Teachafy dates, its mirror lives in the Teachafy GitHub org, and it deploys on Teachafy's EasyPanel. You told me it's DCPR's. THIS NEEDS ONE FINAL ANSWER (see answer_needed)."
+    resolved: "pipeline_attribution (2026-10-26)"
+    note: "Multi-TB document pipeline bullets under Teachafy duplicate the DCPR pipeline. You said the OCR pipeline belongs to DCPR. One system, one employer."
+
+  # ── Fettle ──
+  fettle_users:
+    canonical: "20K+ users across Fettle products"
+    grade: A
+    status: ship
+  fettle_latency:
+    canonical: "first-response latency ~4 s -> <800 ms"
+    grade: R
+    status: ship
+    seen: ["<800ms VAD-to-first-TTS-byte", "sub-second", "sub-600 ms (README)"]
+  fettle_concurrency:
+    canonical: "concurrency capped at 1-3 live calls per 4 GB host via Redis TTL locks (by design; OOM above that)"
+    grade: R
+    status: ship
+    risky_variants: ["200+ concurrent sessions", "500+ stable concurrent sessions under Kubernetes HPA"]
+    source: "fettle_hospital_backend AGENTS.md / VOICE_AGENT_TOOLS.md (measured 2026-10-26)"
+    seen: ["200+ concurrent sessions", "500+ stable concurrent sessions under K8s HPA"]
+    note: "The repo shows a single 4 GB host with shared inference pools, not K8s HPA at 500 rooms. Pick the number you measured, or drop it."
+  fettle_uptime:
+    canonical: "CONFIRM"
+    status: stretch
+    seen: ["99.95%", "99.99% on 4 GB hospital hardware"]
+  fettle_recommender:
+    canonical: "TorchRec cross-modal hybrid recommender (bio-signal embeddings + collaborative filtering) for 20K+ users"
+    grade: A
+    status: ship
+    source: "your Notion DB (Fettle row)"
+    note: "Attested by you; no repo you shared contains it (0 hits for torchrec/recommender). Interview-safe only if you can whiteboard: the two-tower/DLRM choice, embedding tables, how bio-signal embeddings were built, offline metric, and online result."
+  fettle_products:
+    canonical: "3+ production products"
+    grade: A
+    status: ship
+
+  # ── Guaq ──
+  guaq_mrr:
+    canonical: "$25K MRR on the B2B agency side (excluding Employed), Oct 2026"
+    grade: A
+    status: ship
+    source: "you, 2026-10-26"
+    history: ["~$8K MRR within the first 6 months (Notion DB)", "$25K MRR by Oct 2026 (~11 months after the Nov 2025 founding)"]
+    forms: ["$25K MRR (B2B, ex-Employed)", "~$300K annualized B2B run-rate", "~3x MRR growth in ~5 months ($8K → $25K)"]
+    clients: "6+ named clients visible in repos (hospitality, real estate, education, government, finance, retail); give the current paying count if asked"
+    retired: ["'~₹10K MRR, 15+ enterprise clients' (Sep 2026 reference; superseded)"]
+    note: "Always say 'B2B' or 'agency' next to the number so it isn't read as Employed revenue. Know the month-by-month curve and the top-3 client share for founder interviews."
+  regulatory_intel:
+    canonical: "Federal Register + eCFR + 50+ US state agencies, <15 min time-to-insight, 95%+ LegalBERT topic classification"
+    grade: A
+    status: ship
+    note: "Code is in a private org you no longer have access to (you, 2026-10-26). Grade A: ship it, but rebuild the architecture story from memory (ingestion sources, LegalBERT fine-tune vs zero-shot, how the 95% was measured, diffing method) before any interview that might probe it."
+  employed_launch:
+    canonical: "waitlisted beta from 13 Jun 2026; public launch 7 Oct 2026"
+    grade: A
+    status: ship
+    source: "you, 2026-10-26; PostHog first event 2026-06-13"
+  employed_scale:
+    canonical: "616,470 live postings from 14,395 ATS boards; 89% re-confirmed live in the last 48 h"
+    grade: V
+    status: ship
+
+  # ── Event portals ──
+  hackathon_2024_portals:
+    canonical: "35K+ peak DAU, 100+ teams, FCP -68%"
+    grade: A
+    status: ship
+    source: "your Notion DB (M# Core Committee) + your answer; retire '10K+ combined DAU'"
+    seen: ["35K+ peak DAU", "35k+ DAU, FCP -70%+", "FCP -68% via code splitting + CDN", "2024 & 2025 combined 10k+ DAU, FCP -65%+"]
+    note: "35K peak DAU and '10K combined DAU for 2024+2025' contradict each other. Pick one."
+  council_ticketing:
+    canonical: "~50K MAU ticketing infra"
+    grade: A
+    status: ship
+    source: "your Notion DB"
+    seen: ["~50K MAU (12 files)", "200K+ attendees (2 files)", "100K+ DAU across fest sites", "35K+ MAU, 40% monthly adoption (venue/judging systems)"]
+    note: "These can all be true if they're different systems (ticketing MAU vs total fest attendees vs venue-reservation adoption). Write them as different systems, or keep one."
+  council_ttfb:
+    canonical: "TTFB -250 ms; FCP/LCP improved ~70%"
+    grade: A
+    status: ship
+    source: "your Notion DB; retire -380 ms"
+    seen: ["250ms (8 files)", "380ms (4 files)"]
+  council_uptime_load:
+    canonical: "99.99% uptime at 10x burst; JMeter 100K+ req/hr"
+    grade: A
+    status: ship
+  mttn_scale:
+    canonical: "260K+ MAU; FCP -510 ms"
+    grade: A
+    status: ship
+    source: "your Notion DB; retire 160K+"
+    seen: ["260K+ MAU", "160k+ MAU", "uptime 99.99% vs 99.92%", "'almost doubling uptime' (impossible: from ~50%?)", "FCP -510ms", "latency -750ms+"]
+    note: "'Almost doubling uptime to 99.9x%' implies a ~50% baseline. Riskier to use that phrasing."
+
+  # ── SolarMobil ── (you'll review)
+  firmware_loc:
+    canonical: "12K+ lines of hand-written firmware (C/C++)"
+    grade: V
+    status: ship
+    measured: "stm32h750b-dk: ~12.7K lines outside Drivers/, Middlewares/, CubeMX-generated code, the vendored Percepio TraceRecorder (~13K) and the JPEG libraries"
+    seen: ["80K+ lines of C/C++ / MISRA C/C++ (10+ files)"]
+    note: "FINAL (you, 2026-10-26): 12K+. Retire '80K+' everywhere. The team-scale code you reviewed is a separate, leadership claim: firmware_review_scope."
+  firmware_review_scope:
+    canonical: "PENDING the SolarMobil document: mentored juniors and reviewed code/PRs across the team's firmware and software repos (GitHub + Bitbucket), ~100K+ lines; set architecture direction"
+    grade: A
+    status: stretch
+    phrasings:
+      - "Led code review and architecture for the team's ~100K-line embedded and telemetry codebase across N repos, mentoring M junior engineers (12K+ lines my own)"
+      - "Reviewed X+ PRs and mentored M juniors across the team's firmware repos; set the RTOS task and CAN message architecture"
+    rules:
+      - "Riskier to merge the two numbers: 'wrote 100K lines' is false; 'reviewed/guided a 100K-line codebase' is the claim."
+      - "Use countable units a reviewer can't misread: repos, PRs reviewed, juniors mentored, subsystems you set the architecture for. LOC alone is weak evidence of leadership."
+    needs: "repo list (GitHub + Bitbucket), PR/review counts, number of juniors (the SolarMobil documents give no counts)"
+    evidence_2026_10_26: "training report §2.11 + weekly log: reviewed juniors' revised display build and GPS/IMU driver integration; led the GLV wiring-harness design review; created the SolarMobil GitHub org and tagged legacy repos by subsystem and vehicle generation; authored STM32/TouchGFX onboarding curricula; designed the annual taskphase"
+    ship_now: "Created the team's GitHub organization and consolidated its firmware history by subsystem and vehicle generation; reviewed juniors' display and GPS/IMU driver work and led the GLV harness design review (no counts until you have them)"
+  firmware_sensors:
+    canonical: "40+ CAN-based sensor drivers developed or integrated (throttle, brake, thermistor temperature, Hall-effect, IMU, GPS, ultrasonic, crash)"
+    grade: A
+    status: ship
+    source: "Industrial Training Report §2.4; presentation slide 3"
+    risky_variants: ["90+ sensors", "120+ sensors and transceivers"]
+    seen: ["40+ sensor drivers", "90+ sensors", "120+ sensors and transceivers"]
+  firmware_latency:
+    canonical: "DMA2D-driven frame transfer cut display idle time by 100+ ms vs a blocking-write implementation (STM32H750B-DK, TouchGFX)"
+    grade: A
+    status: ship
+    source: "Industrial Training Report §2.6; presentation slide 5"
+    risky_variants: ["'108 ms worst-case scheduling jitter'", "'210 ms E2E latency reduction'", "'55%' (no baseline in any source)"]
+    seen: ["108ms+ thread latency (55%)", "108ms worst-case scheduling jitter", "210ms E2E latency reduction"]
+  driver_response:
+    canonical: "driver response time -40%+"
+    grade: A
+    status: stretch
+  schedule_adherence:
+    canonical: "CONFIRM: 92% vs 85%"
+    status: stretch
+  patents_count:
+    canonical: "3 Indian provisional patents (202541050036, 202541064383, 202541079610)"
+    filed: {"202541050036 Adaptive EV Interface": "2025-05-24", "202541064383 Long-Range EV Telemetry": "2025-07-05", "202541079610 Automated Solar Panel Cleaning": "2025-08-22"}
+    descriptions:
+      "202541050036": "adaptive EV instrument cluster that reduces driver cognitive load and power draw (STM32, FreeRTOS, TouchGFX, CAN)"
+      "202541064383": "race-engineering dashboard fusing GIS and irradiance with stochastic SoC/speed optimization (XBee RF, InfluxDB, Grafana, Solcast, ArcGIS)"
+      "202541079610": "automated PV-panel cleaning robot with ultrasonic obstacle detection"
+    grade: V
+    status: ship
+    seen: ["2 patents", "2+ patents", "3 patents", "Notion SolarMobil row: '2 patents filed'"]
+    note: "Always 3 in total. Riskier to attach the patents to the NMPC/PINN optimizer: their titles are the EV control interface, long-range telemetry and robotic PV cleaning."
+    solarmobil_share: "2 of the 3 come from SolarMobil work: AR222 = 202541050036 (Adaptive Interface in EV Control and Monitoring) and AR228 = 202541064383 (Long-Range Telemetry and Observability for Solar EVs), confirmed by you 2026-10-26. Under SolarMobil say '2 provisional patents'; in Publications/IP say '3'."
+    full_titles: {"202541050036": "A System and Method for Adaptive Interface in Electric Vehicle Control and Monitoring Applications", "202541064383": "A System and Method for Long-Range Telemetry and Observability for Solar Electric Vehicles", "202541079610": "A System and Method for Automated Robotic Solar Panel Cleaning with Obstacle Detection and Removal (co-inventors Sowmya R, R Serena Pauline; ORCID)"}
+    date_note: "The application dates above are the ones on ORCID/IPO; the training report's '16 Aug 2025' is an internal record date"
+    third_patent_context: "202541079610 (robotic PV-panel cleaning with obstacle detection), filed 22 Aug 2025 with Sowmya R and R Serena Pauline (ORCID). Separate from SolarMobil: list it under Patents or robotics/embedded projects"
+    format_rule: "Short line: 'Springer Nature · IEEE VTC · 3 Patents'. Riskier to add the 'MAHE/DGIP' patent-office parenthetical (your roster rule)."
+  esvc_award:
+    canonical: "8 awards in 2 seasons: ESVC 2025 (New Delhi) Best Engineering Design, Vehicle Ergonomics, Innovation, Fastest Acceleration (3rd overall); ESVC 2026 (Coimbatore) 2nd in category + Acceleration, Engineering Design, Maneuverability, Optimum Cost"
+    short: "8 competition awards across ESVC 2025 and 2026, incl. Best Engineering Design (twice)"
+    grade: A
+    status: ship
+    source: "Industrial Training Report §2.13; presentation slides 10-11"
+    risky_variants: ["'improved from 3rd to 2nd' (3rd overall vs 2nd in category: different rankings)", "'SEVC' (write ESVC consistently)", "'won ESVC'"]
+    note: "Only appears in the Ultraviolette file. It's a strong honour; add it to profile and use it on every EV/embedded résumé."
+  digital_twin_stack:
+    canonical: "telemetry warehouse: partitioned Parquet -> BigQuery; InfluxDB + Grafana live dashboards; XBee 900 MHz link"
+    status: stretch
+    seen: ["Lambda Architecture with Spark Streaming + Kafka + Zookeeper + HDFS, >500Hz CAN, sub-100ms (10+ files)"]
+    risky_variants: ["Kafka", "Spark Streaming", "Zookeeper", "HDFS", ">500 Hz CAN ingestion"]
+    resolved_2026_10_26: "Neither the repos nor the training report (InfluxDB + Grafana + ArcGIS + Solcast, 1 Hz XBee) mention Kafka/Spark/HDFS: risky."
+    note: "The strategy repo has no Spark, Kafka or HDFS. Riskier to claim the Kafka/Spark/HDFS stack unless that code exists; a data-engineering interviewer will probe it."
+
+  # ── SolarMobil (from the training documents, 2026-10-26) ──
+  telemetry_link:
+    canonical: "XBee 900HP sub-1 GHz telemetry, car H7 ECU → escort-car Raspberry Pi, bit stuffing + CRC framing: reliable 1 Hz over 4 km unobstructed"
+    grade: A
+    status: ship
+    risky_variants: ["'4 km' without 'unobstructed' or 'line of sight' on a hardware/RF résumé"]
+  soc_estimation:
+    canonical: "BMS: Enhanced Coulomb Counting corrected by OCV-SoC correlation, plus SoH/SoP with per-cell voltage/temperature monitoring"
+    grade: A
+    status: ship
+    rule: "The EKF is the strategy desk's ground-station fusion (SoC, current bias, velocity; repo V). Risky: 'EKF-based BMS SoC'."
+  bms_hardware:
+    canonical: "custom BMS architecture and PMIC selection; NXP S32K144 master over CAN with drivers into the H7 VCU; liaison on an ST AEK-BMS/AEKPOW semi-custom slave"
+    grade: A
+    status: ship
+  orion_bms_restore:
+    canonical: "diagnosed and repaired a legacy Orion BMS that had sat unused for ~5 years with a cell-tap fault (Oct 2024; recurrence repaired Oct 2025)"
+    grade: A
+    status: ship
+  fastbit_fix:
+    canonical: "found a FreeRTOS–TouchGFX initialization race that crashed the display on STM32H750B-DK; fix merged by FastBit Embedded Systems, acknowledged by email (Feb 2025)"
+    grade: A
+    status: ship
+    rules: ["Say 'fix adopted upstream by FastBit Embedded Systems' (a vendor codebase, not a public GitHub PR)", "Keep the acknowledgement email for BGV", "Risky: 'fixed a bug in TouchGFX/ST's SDK'"]
+  mppt_partnership:
+    canonical: "negotiated a long-term supply partnership with SOTA Elmar: a flat 50% discount on racing MPPTs in exchange for expanding the vendor's reach to Indian solar-car teams (Apr 2025)"
+    grade: A
+    status: ship
+  sponsorships:
+    canonical: "Solcast data sponsorship (historic, live and 5-min forecast irradiance, Apr 2024); NVIDIA academic research sponsorship (energy-constrained autonomy proposal, Oct 2025); NXP × MAHE ICT NDA for restricted BMS documentation"
+    grade: A
+    status: ship
+    risky_variants: ["'secured Red Bull sponsorship' (talks were opened, Apr 2024; nothing was secured)"]
+  hil_ci:
+    canonical: "Hardware-in-the-Loop bench for automated firmware regression testing"
+    grade: A
+    status: ship
+    risky_variants: ["naming 'arm-gnu-toolchain CI/CD' or any CI tool until you can show the workflow"]
+  tracealyzer:
+    canonical: "Percepio Tracealyzer runtime tracing on the H750 firmware"
+    grade: V
+    status: ship
+    source: "vendored TraceRecorder + xTraceEnable in solarmobil/stm32h750b-dk"
+  cv_ros_workstream:
+    canonical: "YOLOv2 + ROS2 + Jetson Orin computer-vision workstream (SolarMobil autonomy track)"
+    grade: A
+    status: ship
+    source: "you, 2026-10-26: the code is on the team's Bitbucket (separate from GitHub)"
+    note: "Pull the repo name, model/dataset, FPS on Orin and mAP from Bitbucket to turn this into a numbered bullet"
+  misra:
+    canonical: "MISRA-informed coding practices (MISRA C:2012 as a reference)"
+    status: ship-labelled
+    risky_variants: ["'MISRA-compliant' or 'MISRA C certified' without a static-analysis report"]
+  solarmobil_budget:
+    canonical: "prepared and presented the annual electronics budget at the college budget review (15 Oct 2024); ran procurement via Element14, DigiKey, Evelta"
+    grade: A
+    status: ship
+  solarmobil_tenure:
+    canonical: "114 weeks logged (14 Jan 2024 - 18 Mar 2026)"
+    grade: A
+    status: ship
+    note: "Useful in interviews and for forms asking for hours; not a résumé number"
+
+  # ── Self-hosted infra (personal; from your Sep 2026 reference) ──
+  selfhosted_agent_stack:
+    canonical: "self-hosted multi-agent engineering stack (Orca meta-orchestrator, Hermes orchestration, OpenCode SWE subagent) on local Qwen3-35B-A3B via llama.cpp/llama-server, RTX 3070 Ti, 32 GB RAM"
+    grade: A
+    status: ship
+    rule: "The broader 'autonomous multi-agent OS' is architecture-stage (the first manifest attempt failed): riskier to imply it's shipped"
+  slurm_cluster:
+    canonical: "verified two-node SLURM + OpenMPI 5.0.7 + CUDA-aware MPI cluster (WSL2 RTX 3070 Ti sm_86 node + bare-metal edge node)"
+    grade: A
+    status: ship
+  certifications_rule:
+    canonical: "CCA-F and AWS certifications: trailing line only, only on agentic-AI variants; CCA-F rarely on embedded/automotive variants"
+    status: ship
+
+  # ── Research ──
+  vtc_venue:
+    canonical: "IEEE VTC 2026-Spring, first author (accepted 18 Mar 2026; listed on ORCID 10 Jun 2026)"
+    title: "Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing (Kumar, P. & Koreboina, V. B.)"
+    status: ship
+    resolved: "Acceptance 18 Mar 2026 (you, 2026-10-26); title per ORCID. The training report's alternate title was a placeholder."
+    note: "IEEE is the pedigree; riskier to add a CORE rank (VTC isn't A*)."
+  aistats_venue:
+    canonical: "AISTATS 2027 (CORE A), submitted / under review"
+    status: ship
+    rules: ["'submitted' or 'under review' until accepted; risky: 'accepted'", "OK to write 'CORE A' after AISTATS on research CVs"]
+  scirep_date:
+    canonical: "Scientific Reports 16, 15327 (2026), Springer Nature, open access; 2nd of 3 authors (Srinivasan, Kumar, Meenatchi Sundaram); received 22 Jan, accepted 24 Mar, published 1 Apr 2026; doi:10.1038/s41598-026-46105-9"
+    title: "Technical validation of a multimodal emotion-adaptive biofeedback system for autonomic regulation using guided breathing"
+    status: ship
+    optional: ["'Q1' (Scientific Reports is Q1 in SJR Multidisciplinary): fine for research/academic and India readers"]
+    risky_variants: ["'A*' rank for VTC (CORE doesn't rank it A*)"]
+  scirep_results:
+    canonical: "QRS F1 99.2% (Se 99.4%, +P 99.1%); HR ρc 0.996, ICC 0.99; respiration MAE 0.62 BPM; GSR r 0.94; adaptive session: RR reduction d = 2.1, RMSSD increase d = 1.8"
+    grade: R
+    status: ship
+    source: "the published paper (Tables 2-3, results)"
+    framing: "'validated against reference-grade instruments (CardioSim, BIOPAC MP160, PowerLab)'. The feasibility session is single-participant: say 'feasibility' if a number from the session is used"
+    risky_variants: ["'30-participant trial' (the published design is N = 1)", "'clinical trial' / 'clinically validated'"]
+  biofeedback_hospital:
+    status: risky
+    seen_also: "Notion 'Networked Patient Monitoring' row: '<5 min emergency response, 35%+ patient survivability improvement'"
+    seen: ["hospital deployment reduced staff emergency response times to under 5 minutes, enhancing patient survivability by 35%+"]
+    note: "'Survivability +35%' is a clinical-outcome claim (it implies a controlled clinical study, ethics approval and mortality data). Unless such a study exists and is citable, risky. If it comes from a simulation or an estimate, say exactly that."
+  patient_monitoring_alerts:
+    canonical: "built-in emergency alerts; evaluated response < 5 min"
+    grade: A
+    status: stretch
+  aqi_findings:
+    canonical: "spatiotemporal AQI forecasting (CNN-LSTM, SHAP, causal X-learner) across 4 metros; 10 km/h wind stagnation threshold for Delhi PM2.5 surges"
+    grade: R
+    status: stretch
+    note: "Make sure this matches the OR-DML / aqi-informatics repo (the AISTATS paper is OR-DML on latent Markov confounding). Prefer not to present the CNN-LSTM version as the paper."
+
+  # ── Open source ── (your call 2026-10-26: say "contributed" until PRs merge and get linked)
+  oss_verb:
+    canonical: "contributed"
+    status: ship
+    rules:
+      - "OK: 'Contributed FlowPrefill to vLLM' / 'Contributed P-EAGLE to SGLang'."
+      - "Riskier: 'merged', 'landed', 'upstreamed', 'shipped in vLLM vX'."
+      - "Riskier: cite vLLM #44802 (SSD, closed-as-slop) or listmonk #3080 (self-closed after maintainer feedback)."
+      - "Keep 'merged' for when it's true; then add the PR link."
+      - "OK (you, 2026-10-26): mark a PR as open when it is: 'Contributed FlowPrefill to vLLM (PR open, in review)'. Open + awaiting review is honest and doesn't weaken the claim."
+    pr_states:
+      open_in_review: ["vllm-project/vllm#44794 (FlowPrefill)", "microsoft/vidur#80", "jpmorganchase/QOKit#139", "finos/pylegend#311 (blocked on CLA)", "anthropics/anthropic-sdk-python#1663", "ABTSoftware/SciChart.JS.Examples#267"]
+      closed_stale_bot: ["sgl-project/sglang#27498 (P-EAGLE, closed by the 91-day stale bot)", "sgl-project/sglang#30982 (DSpark fix, closed by the stale bot)"]
+      closed_do_not_cite: ["vllm-project/vllm#44802 (closed-as-slop)", "knadh/listmonk#3080 (self-closed)"]
+    sglang_rule: "The SGLang PRs aren't open today. Either reopen them (comment 'still relevant, rebased' and ask a maintainer or the bot to reopen; or open a fresh slim PR), then write 'open', or write 'Contributed P-EAGLE to SGLang' with no state. Riskier to call a closed PR 'open'."
+  oss_merged_vidur_anthropic:
+    status: risky
+    seen: ["'Merged contributions to Microsoft Vidur and the Anthropic Python SDK' (hyperverge file)"]
+    note: "False: both PRs are open and unreviewed. Delete it."
+  oss_review_count:
+    status: risky
+    seen: ["'sglang#27498, 14 review comments'"]
+    note: "It has 2 comments. Delete."
+  oss_flowprefill_desc:
+    canonical: "adaptive sub-chunk prefill preemption for the v1 scheduler; P99 TTFT 991 -> 779 ms (-21%)"
+    grade: R
+    status: ship
+    risky_variants: ["'prefix-caching scheduling strategy' (wrong mechanism)", "'disaggregated prefill-decode scheduling in vLLM' (that's the Vidur PR)", "'-65% vs unbounded' as the headline (it compares against your own regression)"]
+  oss_dspark_accept:
+    canonical: "accept length ~1.1 vs ~4.05 expected (user-confirmed bug); fix ported with 8 tests"
+    grade: R
+    status: ship
+    risky_variants: ["'recovered accept-length from 1.1 to 3.97' unless you measured 3.97 after the fix (the PR says it isn't validated end-to-end)", "'P-EAGLE path' (the bug is in DSpark, not P-EAGLE)", "'PR #30852' as the fix (that's the reject guard; the fix is #30982)"]
+  oss_peagle_kernel:
+    canonical: "fused Triton draft-input kernel 1.6-3.2x vs PyTorch reference"
+    grade: R
+    status: ship
+    risky_variants: ["'1.69x end-to-end' as yours (that's the paper's B200 number)"]
+
+  # ── HFT ──
+  hft_numbers:
+    canonical: "15 ns SPSC p99, 27 ns match p99, 137 ns churn p99, 8.3M FIX msg/s, 11.6 µs worst-case 100-level cross"
+    grade: V
+    status: ship
+    risky_variants: ["'sub-100 ns P99 order book' as a blanket claim (the worst case is 11.6 µs)", "'15 ns best-case enqueue' (it's p99 ping-pong)"]
+
+  # ── Coursework / credentials ──
+  minor_data_science:
+    canonical: "Minor in Data Science, MAHE jointly with Johns Hopkins Bloomberg School of Public Health (coursework: the JHU Data Science Specialization; thesis and publication: the AISTATS causal-inference work)"
+    short: "Minor in Data Science (MAHE × Johns Hopkins BSPH)"
+    grade: A
+    status: ship
+    source: "you, 2026-10-26"
+    rules:
+      - "Write 'Minor' (singular), and name both institutions. Risky: 'Johns Hopkins University' alone: it implies a JHU enrolment."
+      - "If it's awarded with the degree in 2027, write '(expected Jul 2027)' until then."
+    confirm: "awarded already, or expected Jul 2027?"
+  coursework_stanford_dl:
+    status: risky
+    seen: ["'Deep Learning Specialization (Stanford University)'"]
+    canonical_replacement: "Deep Learning Specialization (DeepLearning.AI, Coursera)"
+  workshops_openlane:
+    canonical: "Hardware Lead, MOSS (MIT Open Source Society?): 4+ workshops, 300+ participants (OpenLANE / SkyWater SKY130); Arduino LiquidCrystal 5x10 upstream contribution"
+    grade: A
+    status: ship
+    source: "your Notion DB (MOSS row); confirm the club's full name"
+  science_fair_2020:
+    canonical: "2nd prize, intercollegiate science fair (2020, as a 10th grader): ESP32 voice assistant with a custom GRU wake word"
+    grade: A
+    status: ship
+    risky_variants: ["'fetching me two job offers as a tenth grader'", "'The FPGA came with a pre-installed wake word model' (the project is ESP32; the FPGA mention contradicts it)"]
+  vibecon:
+    canonical: "8th of 13K+ teams, Emergent x YC VibeCon 2025"
+    grade: A
+    status: ship
+    seen: ["'VibeCon (YCombinator) India Finalist'"]
+    note: "Say 'Emergent x YC VibeCon'. Prefer not to imply a YC batch."
+  lifetime_loc_users:
+    status: risky
+    seen: ["'4+ years, 200k+ lines of code into software used by 250k+ users'"]
+    note: "Not computable from evidence; it stacks inconsistent MAU figures."
+
+# ═════════════════════════ 2b. YOUR NOTION DATABASE (public) ═════════════════════════
+notion_db:
+  url: "https://solid-cord-948.notion.site/55da30a1d4954253bb47922a61cf348c (public)"
+  status: "out of sync with this ledger. Anyone with the link (or a search engine) sees it"
+  stale_values: ["DCPR 250TB+", "SolarMobil '2 patents filed'", "CoreEL 'RTL2GDSII ... DFT and PPA flow'", "Patient monitoring '35%+ patient survivability'", "Teachafy owns the multi-TB PDF pipeline", "Kraftr '$5M+ MCap'"]
+  action: "Make it private, or sync it to this ledger, before applying anywhere"
+
+# ═════════════════════════ 3. SKILLS THAT NEED EVIDENCE BEFORE LISTING ═════════════════════════
+# Old skills blocks list tools with no bullet behind them. Interviewers pick from the skills line.
+unbacked_skills:
+  - {skill: "Terraform", seen_in: "skills lines", status: stretch}
+  - {skill: "AWS Bedrock / Aurora", status: stretch}
+  - {skill: "AUTOSAR, UEFI, Linux kernel, Buildroot", status: stretch, note: "embedded skills lines; keep only what you can whiteboard"}
+  - {skill: "ISO 26262 / MISRA compliance", status: stretch, note: "Say 'ISO 26262-aligned practices' only if you followed a documented process"}
+  - {skill: "HIPAA compliance", seen_in: "amd file: 'HIPAA-compliant hospital data streams'", status: risky, note: "Indian hospitals; HIPAA doesn't apply and no compliance work is evidenced"}
+  - {skill: "Intel VTune / Valgrind massif", status: stretch}
+  - {skill: "Kafka / Spark / HDFS / Zookeeper", status: stretch, note: "See digital_twin_stack"}
+  - {skill: "Riva, RASA, TinyLlama, Yocto (hologram)", status: stretch, note: "No hologram repo found; grade A"}

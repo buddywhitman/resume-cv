@@ -11,6 +11,7 @@ Two unrelated things live side by side:
 2. **Everything else** - a personal job-search reference vault, not code:
    - `personal` - one nested folder per target company/program, used to track applications. Mostly empty placeholder dirs; don't treat them as something to build out.
    - `master/` - LaTeX résumé sources (`*.tex`) for different tracks (swe, embedded, hardware, data, devops, etc.), compiled with `pdflatex <file>.tex`.
+   - `career-kb/` - career knowledge base for résumé tailoring: `catalog.yaml` (every repo across orgs, scored, tiered, with evidence-graded metrics), rankings by role track, dossiers. Never put a metric graded `U` on a résumé.
    - `docs/adr/` - architecture decision records for the scraper platform; check these for *why* before changing ingestion, tagging, or dashboard auth/payment logic.
    - `docs/ARCHITECTURE.md` - the whole pipeline end to end with mermaid diagrams: where targets come from, every decision gate in a scrape run, the exact regex the quality gate applies, the enrichment order, fact-vs-deduction, the feed query's filter chain, and a table of invariants. Start here before changing ingestion or the feed.
    - `docs/deployment/edge_node.md` - details on the remote edge-node deployment target.
