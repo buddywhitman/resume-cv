@@ -65,8 +65,11 @@ CLIENT_PREFIX = "guaq_cl_"
 LEGACY_CLIENT_IDS = {"employed-agent"}
 
 # Hosts whose callback URLs an unregistered client may use (hosted connectors that supply a
-# fixed client id by hand rather than registering dynamically).
-KNOWN_REDIRECT_HOSTS = {"claude.ai", "claude.com", "chatgpt.com", "platform.openai.com"}
+# fixed client id by hand rather than registering dynamically). teams.microsoft.com is the
+# OAuth redirect of Microsoft 365 Copilot's plugin vault (Copilot Chat and Researcher read the
+# client from an OAuthPluginVault reference id; only Cowork registers itself by DCR).
+KNOWN_REDIRECT_HOSTS = {"claude.ai", "claude.com", "chatgpt.com", "platform.openai.com",
+                        "teams.microsoft.com"}
 
 # Open registration (RFC 7591) is what the MCP authorization spec asks for: Claude, ChatGPT,
 # Cursor and VS Code register themselves, so there is no allowlist of clients. What keeps a

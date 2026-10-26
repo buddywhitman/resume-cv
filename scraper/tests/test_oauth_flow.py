@@ -63,6 +63,7 @@ class TestRegistrationAbuse(unittest.TestCase):
         t = oauth_flow.redirect_trust
         self.assertEqual(t("https://claude.ai/api/mcp/auth_callback"), "known")
         self.assertEqual(t("https://chatgpt.com/connector_platform_oauth_redirect"), "known")
+        self.assertEqual(t("https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect"), "known")
         self.assertEqual(t("http://127.0.0.1:33418/callback"), "device")
         self.assertEqual(t("cursor://anysphere.cursor-mcp/oauth/callback"), "device")
         self.assertEqual(t("https://attacker-alpha.example.com/cb"), "web")

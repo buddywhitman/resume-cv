@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -87,6 +88,25 @@ AGENTS = ["job-search-agent", "employer-research-agent"]
 SCHEMA_AP = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 SCHEMA_AP_MCP = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 MS_APP_ID = str(uuid.uuid5(uuid.NAMESPACE_URL, PUBLIC_REPO))   # stable across rebuilds
+# Microsoft's store review requires the manifest name to equal the Partner Center offer name
+# exactly ("Employed"), so the Microsoft listing does not use DISPLAY.
+MS_NAME = "Employed"
+# Partner Center refuses a resubmitted package that repeats the version it already reviewed.
+MS_VERSION = "1.2.1"
+# Copilot Chat and Researcher only connect through an OAuth client stored in Microsoft's plugin
+# vault; Cowork alone registers by DCR (validation ticket 5883814, test blocker 5). The id comes
+# from Teams Developer Portal, Tools, OAuth client registration (see docs/SUBMISSIONS.md). It is
+# a pointer, not a secret.
+MS_OAUTH_REFERENCE_ID = os.getenv("M365_OAUTH_REFERENCE_ID", "")
+# The store listing must link sign-up, get started, contact and help, and say that the app
+# needs an account (ticket 5883814, must-fix 3 and fast follow 2).
+MS_LONG = (
+    LONG.replace(DISPLAY, MS_NAME)
+    + " In order to use this app, you need to have an active Employed account. Please contact our "
+    f"support team at {URLS['support']} for more details."
+    f" Sign up: {SITE}/sign-up. Get started: {URLS['docs']}. Contact us: {SUPPORT_EMAIL}."
+    f" Help: {URLS['support']}."
+)
 
 # OpenAI's review wants exactly 5 positive cases covering every major use case, each runnable
 # as written while signed in as the demo account, and exactly 3 negative prompts the model
@@ -550,21 +570,23 @@ def ms_manifest() -> dict:
     return {
         "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
         "manifestVersion": "1.29",
-        "version": VERSION,
+        "version": MS_VERSION,
         "id": MS_APP_ID,
         "developer": {"name": "Guaq AI", "websiteUrl": URLS["website"],
                       "privacyUrl": URLS["privacy"], "termsOfUseUrl": URLS["terms"]},
-        "name": {"short": DISPLAY, "full": f"{DISPLAY}: live jobs and hiring data"},
-        "description": {"short": "Search live jobs verified on real employer ATS boards.", "full": LONG},
+        "name": {"short": MS_NAME, "full": MS_NAME},
+        "description": {"short": "Search live jobs verified on real employer ATS boards.", "full": MS_LONG},
         # Cowork strips any widget CSP origin not listed here (fail closed, with a warning card).
         "validDomains": ["jobs.guaqai.me"],
         "icons": {"color": "color.png", "outline": "outline.png"},
         "accentColor": "#CCFF33",
         "agentSkills": [{"folder": f"./skills/{s}"} for s in SKILLS],
         "agentConnectors": [{
-            "id": "employed-jobs-mcp", "displayName": DISPLAY,
+            "id": "employed-jobs-mcp", "displayName": MS_NAME,
             "description": "Search live job postings, employer hiring profiles and hiring-market data.",
-            "toolSource": {"remoteMcpServer": {"mcpServerUrl": MCP_URL}}}],
+            "toolSource": {"remoteMcpServer": {
+                "mcpServerUrl": MCP_URL,
+                "authorization": {"type": "OAuthPluginVault", "referenceId": MS_OAUTH_REFERENCE_ID}}}}],
     }
 
 
@@ -597,12 +619,18 @@ def cmd_zip() -> int:
             assert b"npx" not in data and b"GUAQ_API_KEY" not in data, f"skill {rel} points at the CLI"
             add_file(z, f"skills/{rel}", data)
 
-    # Microsoft 365 Copilot Cowork: Unified App Manifest package.
-    with zipfile.ZipFile(DIST / "employed-m365-cowork.zip", "w") as z:
-        add_file(z, "manifest.json", dumps(ms_manifest()).encode())
-        add_file(z, "color.png", (ROOT / "assets" / "icon-192.png").read_bytes())
-        add_file(z, "outline.png", (ROOT / "assets" / "outline.png").read_bytes())
-        add_tree(z, skill_dirs, "skills/")
+    # Microsoft 365 Copilot Cowork: Unified App Manifest package. Without the vault reference
+    # the connector cannot sign in from Copilot Chat or Researcher, so no package is better
+    # than one that fails Microsoft's review again.
+    if MS_OAUTH_REFERENCE_ID:
+        with zipfile.ZipFile(DIST / "employed-m365-cowork.zip", "w") as z:
+            add_file(z, "manifest.json", dumps(ms_manifest()).encode())
+            add_file(z, "color.png", (ROOT / "assets" / "icon-192.png").read_bytes())
+            add_file(z, "outline.png", (ROOT / "assets" / "outline.png").read_bytes())
+            add_tree(z, skill_dirs, "skills/")
+    else:
+        print("skipped employed-m365-cowork.zip: set M365_OAUTH_REFERENCE_ID (Teams Developer Portal, "
+              "OAuth client registration)", file=sys.stderr)
 
     # MiniMax: same tree as the public repository (ZIP root holds .minimax-plugin/plugin.json).
     with zipfile.ZipFile(DIST / "employed-minimax-plugin.zip", "w") as z:
