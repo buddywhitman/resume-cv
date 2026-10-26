@@ -15,7 +15,7 @@ sit a tier above or below their raw number.
 | 4 | **HFT engine** (`hft-engine`) | Independent | S | 4.40 | 15 ns SPSC p99, 27 ns match p99, 8.3M FIX msg/s, perf-verified |
 | 5 | **Compositional fashion retrieval** (`multimodal-fashion-retrieval`) | Guaq AI (client) | S | 4.30 | CLIP 0.60 → 1.00 on color-swap queries; R@5 0.913 at ~32 ms |
 | 6 | Guaq AI Events platform (`events`) | Guaq AI | A | 4.05 | NestJS/Next/Expo monorepo, 65 Prisma models, Stripe + Razorpay |
-| 7 | Distributed OCR pipeline (`dist-gcs-pdf-processing`) | DCPR AI | A | 3.90 | On PyPI (3 releases); Redis locks, DLQ, K8s HPA |
+| 7 | Distributed OCR pipeline (`dist-gcs-pdf-processing`) | DCPR AI | **S** | 4.40 | On PyPI; 50TB+ output; 6.5× vs n8n, 2.61× at 3 replicas (benchmarked); Redis locks, DLQ, K8s HPA |
 | 8 | VizBag.AI (`design-viz`) | Guaq AI (client) | A | 3.90 | LLM BoM costing → 3D normal maps → FLUX ControlNet renders |
 | 9 | Market OS (`market-os`) | Independent | A | 3.85 | Label-shuffle null test that killed its own backtest |
 | 10 | Frappe ↔ Supabase sync (`frappe_supabase_sync`) | Teachafy | A | 3.75 | Two-way sync, conflict resolution, Redis queue |

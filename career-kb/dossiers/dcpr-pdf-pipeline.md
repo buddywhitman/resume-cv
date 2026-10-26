@@ -89,17 +89,36 @@ flowchart LR
 - **Gemini 429s** at high concurrency → global semaphore and per-page retries.
 - **Packaging:** missing dependencies in pyproject, GitHub Release permissions for the PyPI workflow, GitHub Packages 404s (dropped), `.env` path detection on EasyPanel deploys.
 
+## 4b. Bugs I found later by benchmarking every version (fixed in PR #2)
+- A flake8 cleanup commit (`b46cc59`, 2025-09-14) removed the `f` from 21 f-strings. On v2.0.1-v2.0.13:
+  - every page of a PDF was written to `page_{i+1:04d}.pd`, so an N-page file was OCR'd as its last page N times;
+  - the lock key became the literal `pdf_processing:{file_name}`, so all files shared one lock and some were skipped;
+  - the Supabase header was the literal `Bearer {SUPABASE_API_KEY}`.
+- Since v2.0.0, two lock bugs:
+  - the file lock was released before the protected work ran;
+  - Redis contention fell through to a local file lock, so replicas double-processed.
+- **PyPI 2.0.0 crashes on every file** (`UnboundLocalError` from assigning `redis_client` inside the lock function). It was fixed on master and never re-published.
+- The fix:
+  - restored the f-prefixes, preserving CRLF;
+  - Redis is authoritative when reachable;
+  - the file lock is held for the whole critical section (`flock`/`msvcrt`, released in `finally`);
+  - 5 regression tests, including an AST guard that fails CI on any `{name}` placeholder in a non-f string. All 5 fail on the old code and pass on the fix.
+- *Interview angle:* "a lint pass silently corrupted multi-page output, and only an end-to-end benchmark against real documents caught it. Now an AST test does."
+
 ## 5. Metrics
 
 | Metric | Value | Grade |
 |---|---|---|
 | Output processed during tenure | **50TB+** | A |
 | Published releases | 3 on PyPI (0.1.0, 1.0.0, 2.0.0) | V |
+| Throughput vs the n8n flow it replaced | **6.5×** (27.4 → 177.7 pages/min, same corpus, one worker), ≈33× counting n8n's fixed 30 s wait | V (benchmark, progression.md §1) |
+| Horizontal scaling (fixed build) | 1 → 3 replicas: 101 → **264 pages/min (2.61×, 87% efficiency)**, exactly-once delivery with file or Redis locks | V |
+| Waste removed by the lock + f-string fix | v2.0.13 at 3 replicas: 76 uploads / 245 OCR calls for 60 files / 204 pages → fixed: 60 / 204 (**-16% uploads, -17% Gemini calls**), 19% faster | V |
 | PyPI downloads | 22 last month / 6 last week (Oct 2026) | V |
 | Autoscaling envelope | workers 1-10 pods (CPU 70% / mem 80%), API 2-10 | V |
 | Concurrency per worker | 3 files × 8 pages, global 10 Gemini calls | V |
 | Code / tests | ~1.7K lines source, ~580 lines tests, 6 test modules | V |
-| Turnaround / cost | résumé says "-80% turnaround, $600+/month saved" | U, needs a source |
+| Turnaround / cost | résumé says "-80% turnaround, $600+/month saved" | U, needs a source. The benchmark supports a V alternative: "6.5× throughput vs the n8n flow" |
 
 ### ROI (P, projected: show the formula, then fill in)
 - **Manual baseline:** pages × (minutes per page for manual transcription and translation ÷ 60) × hourly cost. Example (P): 100K pages × 6 min = 10,000 person-hours.
@@ -111,6 +130,8 @@ flowchart LR
 - `[data-eng][2-line]` Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
 - `[platform][1-line]` Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
 - `[backend][1-line]` Packaged and published it to PyPI with a pluggable storage interface (GCS service account / Drive OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
+- `[data-eng][1-line]` Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+- `[reliability][1-line]` Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
 - `[ai-eng][1-line]` Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries and per-page fault isolation.
 
 ## 7. Keywords

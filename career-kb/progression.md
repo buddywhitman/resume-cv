@@ -23,15 +23,47 @@ backend, Kubernetes HPA).
 stubbed (Gemini OCR = fixed latency ±20% jitter; storage = local copy). Real page splitting,
 Markdown → HTML → PDF rendering (WeasyPrint) and merging. 4-vCPU Xeon @ 2.8 GHz.
 
-<!-- PDF_BENCH_RESULTS -->
+**Run A: version lineage, one worker, OCR latency 2 s/page**
+
+| Version | Pages/min | Wall time | Files delivered | OCR calls | vs n8n |
+|---|---|---|---|---|---|
+| n8n-equivalent (sequential, Wait node excluded) | 27.4 | 446.8 s | 60/60 | 204 | 1× |
+| n8n-equivalent incl. the fixed 30 s CloudConvert Wait per file (P, +1,800 s) | ≈5.4 | ≈2,247 s | | | |
+| **v1.0.1** (page-parallel worker) | **177.7** | 68.9 s | 60/60 | 204 | **6.5×** (≈33× with the Wait) |
+| v2.0.13 master (as shipped) | 180.3 | 67.9 s | **59/60** (1 file silently skipped) | 197 | |
+
+**Run B: horizontal scaling, OCR latency 4 s/page, replicas sharing one input/output**
+
+| Replicas | Fixed (PR #2) pages/min | Fixed uploads | v2.0.13 pages/min | v2.0.13 uploads / OCR calls |
+|---|---|---|---|---|
+| 1 | 101.1 | 60 | 106.7* | 57 (3 skipped) / 191 |
+| 2 | 190.4 (1.88×) | 60 | 173.4 | 64 / 207 |
+| 3 | **264.0 (2.61×)** | **60** | 221.4 | **76 / 245** |
+| 3, Redis lock | 259.8 | 60 | 213.9 | 77 / 251 |
+
+\*counts 204 pages over the run although only 191 were OCR'd.
+
+**What the numbers say (V):**
+- n8n → v1: **6.5× throughput** on processing alone, ≈33× once the fixed 30 s wait is counted.
+- The fixed v2 scales **near-linearly (2.61× at 3 replicas, 87% efficiency)** with exactly-once
+  delivery, with or without Redis.
+- v2.0.13 at 3 replicas wastes **16 duplicate uploads and 41-47 extra Gemini calls per 204 pages
+  (≈20-23% of OCR spend)**, and is 16-19% slower than the fix. On one replica it drops files.
+- At 3 replicas × 8 pages × (Gemini at 4 s), the fix sustains ≈15.8K pages/hour; on the K8s
+  HPA ceiling of 10 workers, linear projection (P) ≈ 50K pages/hour, bounded in practice by
+  the Gemini quota (`GEMINI_GLOBAL_CONCURRENCY` per pod).
 
 **Defects found by this benchmark (V) and fixed** in buddywhitman/dist-gcs-pdf-processing PR #2:
 - A lint pass on 2025-09-14 (`b46cc59`) dropped the `f` from 21 strings. On master (v2.0.1-v2.0.13) that meant:
   - an N-page PDF was OCR'd as **its last page N times** (proved: 7 paths returned, 1 unique);
-  - **all files shared one lock**, so files were silently skipped (1 of 60 in the run above);
+  - **all files shared one lock**, so files were silently skipped (1-3 of 60 in the runs above);
   - the Supabase auth header was a literal string.
 - Older defects, there since v2.0.0: the file lock was released before work began, and Redis contention fell through to a local file lock, so two replicas could process the same file.
-- **PyPI 2.0.0 (the published package) is clean of the f-string bugs.** Only master and its tags were affected.
+- **PyPI 2.0.0 (the published package) crashes on every file**: `distributed_lock` assigns
+  `redis_client = None` inside the function, which makes the name local, so the first
+  `if redis_client:` raises `UnboundLocalError` with or without Redis. Fixed on master on
+  2025-09-17 (`b1c6e5e`) but never re-published. It has none of the f-string bugs. Action:
+  publish **2.0.14** from PR #2 so `pip install` gets a working build.
 
 **Interview line:** "I took a sequential n8n flow to a page-parallel, horizontally scalable
 worker, then benchmarked every version against the same corpus. That benchmark caught a
