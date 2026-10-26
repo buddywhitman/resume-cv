@@ -1,0 +1,428 @@
+# Career knowledge base: machine-readable project catalog.
+# One entry per repository in scope (48 repos). Built 2026-10-26 from the repos themselves:
+# git history (full, unshallowed), authorship share, LOC excluding vendored code, tests, CI,
+# READMEs/docs, and live checks (Employed API, PostHog, PyPI, npm).
+#
+# Scores are 1-5. composite = 0.25*depth + 0.20*rigor + 0.25*ownership + 0.15*engineering + 0.15*aura
+#   depth        - hardness of the problem and the ideas in the code
+#   rigor        - tests, measurement, verification, honesty of claims
+#   ownership    - share of design + commits that are yours (not teammates, bots, templates)
+#   engineering  - production concerns: deploy, CI, ops, concurrency, failure handling
+#   aura         - how fast a reviewer goes "oh, nice" from one line
+# tier: S (lead every resume it fits) | A (strong supporting) | B (track-specific filler)
+#       | C (keep in KB, rarely on a page) | X (eliminated, see reason)
+#
+# evidence_grade on each metric: V = verified live/in repo today, R = in repo docs (author-reported),
+#   U = unverified claim (appears only on an existing resume) - never ship U without a source.
+
+schema_version: 1
+as_of: 2026-10-26
+
+organizations:
+  guaq_ai:      {name: "Guaq AI", relation: "Founder / sole engineer", product_urls: ["https://jobs.guaqai.me"]}
+  fettle:       {name: "Fettle (FettleConnect)", relation: "Software Engineering Intern (Platform), Jan 2026 - present", domain: "healthtech: hospital voice AI, teledermatology, corporate wellness"}
+  teachafy:     {name: "Teachafy Labs", relation: "AI Engineering Intern, Jul 2025 - Dec 2025", domain: "HR automation, document AI, internal infra"}
+  dcpr_ai:      {name: "DCPR AI", relation: "Data Engineering Intern, Jul 2024 - Dec 2024", note: "dist-gcs-pdf-processing test data is Maharashtra DCPR/MahaRERA circulars - confirm which employer owns that pipeline (see next-steps.md)"}
+  solarmobil:   {name: "SolarMobil Manipal (solar racing team)", relation: "Embedded / strategy engineer", domain: "solar EV telemetry, firmware, race strategy"}
+  mit_research: {name: "Manipal Institute of Technology - research", relation: "Undergraduate Research Assistant"}
+  unmuted:      {name: "Unmuted Care", relation: "Freelance / contract", domain: "mental-health counselling booking"}
+  glance:       {name: "Glance (InMobi) - ML take-home", relation: "Hiring assignment", domain: "multimodal retrieval"}
+  independent:  {name: "Independent", relation: "Personal projects"}
+
+projects:
+
+  # ───────────────────────────── TIER S ─────────────────────────────
+  - id: employed
+    repo: buddywhitman/resume-cv          # scraper/ is the product; plugins mirrored to Guaq-AI/employed-plugins
+    also: [Guaq-AI/employed-plugins]
+    name: "Employed by Guaq AI - live job index + B2C/B2B SaaS + MCP connector"
+    org: guaq_ai
+    role_held: "Founder, sole engineer"
+    period: "2023-10 -> present (665 commits)"
+    status: production
+    category: [saas, data-engineering, search-ranking, backend, ai-agents-platform]
+    tracks: [swe, backend, data-eng, platform, full-stack, ai-eng, product, founding-engineer, devops]
+    stack: [Python, Playwright, PostgreSQL, Docker, GitHub Actions, Cloudflare, Clerk, Dodo Payments, PostHog, Sentry, Axiom, Resend, MCP, OAuth2/PKCE/DCR, npm, Node]
+    keywords: [web scraping at scale, ATS integrations, ETL, deduplication, data quality gates, taxonomy, deterministic classification, TF-IDF ranking, in-memory index, multi-tenant SaaS, payments webhooks, abuse/risk scoring, remote MCP server, OAuth 2.1, agent plugins, SEO/GEO, CI/CD, ADRs]
+    scores: {depth: 5, rigor: 5, ownership: 5, engineering: 5, aura: 5, composite: 5.0}
+    tier: S
+    metrics:
+      - {what: "live job postings indexed", value: "616,381", grade: V, source: "Employed API count_jobs, 2026-10-26"}
+      - {what: "postings re-confirmed live in the last 7 days", value: "566,198 (92%)", grade: V, source: "count_jobs seen_after=2026-10-19"}
+      - {what: "India postings", value: "50,283", grade: V, source: "count_jobs location_scope=india"}
+      - {what: "employer boards configured", value: "14,395 across ~35 ATS/board types", grade: V, source: "scraper/targets.json"}
+      - {what: "vendor-directory discovery", value: "JazzHR 7,073 + HiringThing 4,575 tenants added seedlessly; 0 -> 7,600 JazzHR tenants visible; 91% verified live on first batch", grade: R, source: "docs/mission.md"}
+      - {what: "codebase", value: "~98k lines Python (excl. generated blog data) + 16.7k HTML/JS", grade: V, source: "git ls-files | wc -l"}
+      - {what: "tests", value: "225 test modules, 2,683 test functions; ~1,950 fast unit tests in ~25s; 15 Playwright suites; 18 integration suites", grade: V, source: "scraper/tests, CLAUDE.md"}
+      - {what: "architecture decisions", value: "30 ADRs", grade: V, source: "docs/adr"}
+      - {what: "npm employed-mcp downloads", value: "620 / 30 days", grade: V, source: "api.npmjs.org 2026-09-23..10-22"}
+      - {what: "web traffic", value: "1,029 visitors, 1,287 sessions, 5.6 min avg session, 25% bounce (90 days)", grade: V, source: "PostHog web overview"}
+      - {what: "Lighthouse (prod, mobile)", value: "SEO 100, A11y 96, Perf 69", grade: R, source: "docs/handoff.md 2026-10-05"}
+    headline_bullets:
+      - "Built and run Employed (jobs.guaqai.me), a live index of 616K+ postings read directly from 14,395 employer applicant-tracking boards across ~35 ATS integrations; 92% re-verified live every week."
+      - "Grew coverage without guessing: seedless discovery from ATS vendor tenant directories added 11.6K employers, each fetched and proven live before being kept - after ADR 015/022 traced earlier fabricated targets to a URL-guessing resolver."
+      - "Shipped the commercial layer solo: Clerk auth, Dodo payments with webhook-only plan writes, composite abuse-risk scoring, B2B hiring-intelligence portal, and a remote MCP server (OAuth 2.1 + PKCE + DCR) published to Claude, ChatGPT, Copilot, Cursor and npm (620 downloads/month)."
+    caveats:
+      - "Traffic is early-stage (~1K visitors/90d). Lead with the index and engineering, not user counts."
+      - "Revenue/paid-user counts not yet pulled - get from Dodo before quoting any."
+
+  - id: or-dml-aistats
+    repo: buddywhitman/aqi-informatics-india
+    name: "Reliable Causal Estimation under Latent Markov Confounding (AISTATS 2027 submission)"
+    org: mit_research
+    role_held: "Lead researcher / author"
+    period: "2026-03 -> 2026-10 (492 commits by you of 496)"
+    status: submitted-under-review
+    category: [research, causal-inference, statistics, ml]
+    tracks: [research, ml-research, applied-scientist, quant, data-science]
+    stack: [Python, NumPy, SciPy, scikit-learn, statsmodels, LaTeX, GitHub Actions]
+    keywords: [double machine learning, Neyman orthogonality, hidden Markov models, regime switching, cross-fitting, HAC standard errors, semi-synthetic benchmarks, placebo tests, sensitivity analysis, reproducibility]
+    scores: {depth: 5, rigor: 5, ownership: 5, engineering: 4, aura: 5, composite: 4.85}
+    tier: S
+    metrics:
+      - {what: "factorial experiment", value: "4,900 runs; closed-form Proposition 1 reproduces it within 2%", grade: R, source: "README"}
+      - {what: "diagnostic failure shown", value: "eps/lambda_min rank correlation 0.995 -> 0.52 once posteriors are learned", grade: R, source: "README"}
+      - {what: "reproducibility", value: "every number in the PDF is a generated LaTeX macro; verify_submission.py + CI workflows rebuild and check them", grade: V, source: "paper/generated, .github/workflows"}
+      - {what: "data", value: "OpenAQ/CPCB hourly pollutant + Open-Meteo weather, 4 Indian cities", grade: V, source: "data/raw_hourly"}
+    headline_bullets:
+      - "Derived exact bias laws for regime-aware Double ML under HMM state confusion and an estimator (OR-DML) that is Neyman-orthogonal for every posterior; closed form matches a 4,900-run factorial experiment within 2%. Submitted to AISTATS 2027."
+      - "Built a one-command reproduction pipeline: every number in the manuscript is generated from result files and checked in CI."
+    caveats: ["Under review - write 'submitted to AISTATS 2027', never 'accepted'.", "Anonymized submission: confirm author list before naming co-authors."]
+
+  - id: hft-engine
+    repo: buddywhitman/hft-engine
+    name: "Lock-free order book + kernel-bypass FIX pipeline + FPGA FIX parser"
+    org: independent
+    period: "2026-07 (17 commits; 12 co-authored with Claude Code)"
+    status: benchmarked-prototype
+    category: [low-latency, systems, hft, hardware-acceleration]
+    tracks: [quant-dev, hft, systems, c++, low-latency, fpga, performance-engineering]
+    stack: [C++20, CMake, Google Benchmark, perf, eBPF/XDP, AF_XDP, Verilog, Vivado, Verilator]
+    keywords: [lock-free, wait-free SPSC, MPSC, hazard pointers, memory ordering acquire/release, cache-line alignment, false sharing, RDTSC, zero-copy parsing, FIX 4.2, kernel bypass, tail latency p99]
+    scores: {depth: 5, rigor: 4, ownership: 4, engineering: 4, aura: 5, composite: 4.4}
+    tier: S
+    metrics:   # USE ONLY the native-Linux verified table, not README headline numbers
+      - {what: "SPSC queue p99", value: "15 ns", grade: V, source: "BENCHMARK_VERIFICATION.md, results/20260708_172505, i5-6300U"}
+      - {what: "order match (hot cache) p99", value: "27 ns", grade: V, source: "same"}
+      - {what: "500-level deep ladder insert p99", value: "31 ns", grade: V, source: "same"}
+      - {what: "order churn p99", value: "137 ns", grade: V, source: "same"}
+      - {what: "worst case 100-level cross p99", value: "11.6 us", grade: V, source: "same - state it, it shows honesty"}
+      - {what: "FIX parse", value: "120 ns/msg (8.3M msg/s); +order book 155 ns/msg (6.5M msg/s)", grade: V, source: "same"}
+      - {what: "SPSC sustained throughput", value: "57M ops/s", grade: V, source: "results/*/benchmarks_log.txt"}
+      - {what: "kernel recvfrom baseline", value: "1,373 ns (AF_XDP comparison target)", grade: V, source: "same"}
+    headline_bullets:
+      - "Wrote a C++20 matching engine with a wait-free SPSC ingress queue and allocation-free order book: 15 ns SPSC p99, 27 ns match p99, 57M ops/s, measured with perf counters on a pinned core; zero-copy FIX parser at 8.3M msg/s plus an AF_XDP/eBPF ingress path and a Verilog FIX parser."
+    caveats:
+      - "Drop README claims like '100-300x faster than literature' - the repo's own verification doc says not to."
+      - "Heavily AI-assisted; be ready to whiteboard the memory-ordering and ladder design yourself."
+
+  - id: fettle-voice-agent
+    repo: FettleConnect/fettle_hospital_backend
+    also: [FettleConnect/frontend_fettel, FettleConnect/pwa-plan]
+    name: "Fettle hospital voice AI: trilingual inbound/outbound LiveKit SIP agent + outreach platform"
+    org: fettle
+    role_held: "Platform engineer - primary author (401 of 599 commits)"
+    period: "2026-02 -> 2026-06"
+    status: production
+    category: [voice-ai, telephony, backend, healthtech, llm-agents]
+    tracks: [ai-eng, backend, swe, voice-ai, forward-deployed, platform]
+    stack: [Python, Django, Celery, Redis, PostgreSQL, LiveKit Agents, LiveKit SIP, OpenAI, STT/TTS, AWS S3, Docker, DigitalOcean, GitHub Actions, React]
+    keywords: [voice agents, SIP trunking, telephony, real-time audio, state machine dialogs, deterministic handoff, distributed locks, concurrency control, Celery workers, self-healing infra, KPI dashboards, multilingual (English/Hindi/Telugu)]
+    scores: {depth: 5, rigor: 3, ownership: 5, engineering: 5, aura: 4, composite: 4.45}
+    tier: S
+    metrics:
+      - {what: "languages", value: "English, Hindi, Telugu in one agent", grade: R, source: "README"}
+      - {what: "memory", value: "shared STT/TTS/LLM pool halved worker RAM; fits a single-core droplet", grade: R, source: "README"}
+      - {what: "commit share", value: "401/599 (67%)", grade: V, source: "git shortlog"}
+      - {what: "patients/calls/hospitals served, answer rate, booking conversion", value: "TO COLLECT", grade: U, source: "prod DB / dashboard KPIs - see next-steps"}
+    headline_bullets:
+      - "Built Fettle's production voice agent: one LiveKit SIP worker handling inbound and outbound hospital calls in English, Hindi and Telugu, with a deterministic state machine for handoff, symptom-to-department routing and slot booking around the LLM."
+      - "Made it hold up on a single-core droplet: shared STT/TTS/LLM pool (half the RAM), Redis TTL locks against dispatch storms, self-healing SIP trunk restore, and a recording mixer that stays in sync through VAD/DTX silence."
+    caveats: ["Existing resume says '20K+ users' - no repo evidence; pull real call/patient counts first."]
+
+  - id: fashion-retrieval
+    repo: buddywhitman/multimodal-fashion-retrieval
+    name: "glance - compositional multimodal fashion retrieval"
+    org: glance
+    period: "2026-07 (10 commits, sole)"
+    status: complete
+    category: [computer-vision, retrieval, ml]
+    tracks: [ml-eng, applied-scientist, cv, search-ranking, ai-eng]
+    stack: [Python, PyTorch, FashionCLIP, CIE-Lab color science, monocular depth, Fashionpedia]
+    keywords: [CLIP, multimodal retrieval, re-ranking, hybrid search, zero-shot, compositional queries, precision@k, ablation, latency profiling]
+    scores: {depth: 4, rigor: 5, ownership: 5, engineering: 3, aura: 4, composite: 4.3}
+    tier: S
+    metrics:
+      - {what: "compositional discrimination", value: "CLIP-only 0.60 (chance) -> hybrid 1.00", grade: R, source: "README / eval.compositional"}
+      - {what: "benchmark", value: "P@5 0.817, R@5 0.913 on 2,010 corpus-grounded queries (ceiling 0.888)", grade: R, source: "eval.benchmark"}
+      - {what: "PRD queries", value: "mean P@5 1.00", grade: R}
+      - {what: "zero-shot vocab", value: "8/8 recall, 3/3 precision", grade: R}
+      - {what: "latency", value: "~30-34 ms median per query", grade: R}
+    headline_bullets:
+      - "Fixed CLIP's bag-of-concepts failure ('red tie, white shirt' vs the reverse): per-garment crop embeddings + exact (category, color) re-ranking + depth-verified layering took discrimination from 0.60 to 1.00, with R@5 0.913 over 2,010 queries at ~32 ms."
+
+  - id: market-os
+    repo: buddywhitman/market-os
+    name: "Market OS - quant research platform with enforced anti-leakage principles"
+    org: independent
+    period: "2026-06 -> 2026-07 (7 commits; AI-assisted)"
+    status: research-prototype
+    category: [quant-research, ml, data-engineering]
+    tracks: [quant-research, quant-dev, data-science, ml-eng]
+    stack: [Python, XGBoost, scikit-learn, HMM, PLS, SHAP, Streamlit, Parquet, Angel One API, EDGAR, FRED, CFTC]
+    keywords: [walk-forward validation, purged/embargoed CV, label-shuffle null test, regime detection, HMM, feature store, backtesting, Monte Carlo expectancy, survivorship bias]
+    scores: {depth: 5, rigor: 4, ownership: 3, engineering: 3, aura: 4, composite: 3.85}
+    tier: A
+    metrics:
+      - {what: "honest null test", value: "label-shuffled model retained ~67% of Sharpe 1.59 -> edge judged a basket-beta artifact; added assert_survives_label_shuffle gate", grade: R, source: "docs/RESEARCH_LOG.md 2026-06-22"}
+      - {what: "fetchers", value: "20+ data sources (EDGAR, CFTC, BIS, EIA, Comtrade, CBOE, trends, hiring)", grade: V, source: "src/marketos/data/fetchers"}
+    headline_bullets:
+      - "Built a walk-forward alpha research stack and then broke my own result: a label-shuffle null test showed 67% of a 1.59 Sharpe survived random targets, so I made 'beats its own null' a hard gate before any edge is reported."
+    caveats: ["NEVER use README 'Benchmarks 2015-2024' (Sharpe 0.68/0.74, 8.2%/9.1%) or the 'Case Studies' - not backed by the research log. Fix the README."]
+
+  # ───────────────────────────── TIER A ─────────────────────────────
+  - id: guaq-events
+    repo: buddywhitman/events
+    also: [buddywhitman/guaq-events-api]
+    name: "Guaq AI Events - multi-tenant ticketing platform + Venue OS"
+    org: guaq_ai
+    period: "2026-06 -> 2026-09 (204 of 216 commits)"
+    status: deployed (Railway API, Vercel web)
+    category: [full-stack, saas, payments, mobile]
+    tracks: [full-stack, backend, swe, mobile]
+    stack: [TypeScript, NestJS, Next.js 14, Expo React Native, Prisma, PostgreSQL, BullMQ, Redis, Stripe, Razorpay, Cloudflare R2, Sentry, Turborepo, pnpm]
+    keywords: [monorepo, multi-tenant, ticketing, payments abstraction, job queues, affiliate/loyalty, gate-scanning mobile app]
+    scores: {depth: 4, rigor: 3, ownership: 5, engineering: 4, aura: 4, composite: 4.05}
+    tier: A
+    metrics:
+      - {what: "data model", value: "65 Prisma models; ~25 NestJS modules (ticketing, waitlist, loyalty, affiliates, coupons, venues, webhooks)", grade: V}
+      - {what: "events / tickets sold / GMV", value: "TO COLLECT", grade: U}
+
+  - id: fettle-unified-backend
+    repo: FettleConnect/fettle-backend
+    name: "Fettle unified multi-tenant backend (FastAPI) - sprints 1-5 scaffold"
+    org: fettle
+    role_held: "Designed and wrote sprints 1-5 (6 commits, ~15.5K lines), handed off to team"
+    period: "2026-06"
+    status: production (team-maintained)
+    category: [backend, platform, healthtech]
+    tracks: [backend, platform, swe]
+    stack: [Python, FastAPI, SQLAlchemy, Alembic, Celery, Redis, PostgreSQL, LiveKit, Docker Compose, GitHub Actions, pytest]
+    keywords: [multi-tenancy, domain schema design, legacy data migration, webhooks, background workers, staging/prod deploy pipelines]
+    scores: {depth: 4, rigor: 4, ownership: 3, engineering: 4, aura: 3, composite: 3.6}
+    tier: A
+    headline_bullets:
+      - "Designed Fettle's unified multi-tenant FastAPI backend (schema, auth, tenant branding, Celery workers, LiveKit dispatch, webhooks) and the legacy-data porting script that merged three products onto it."
+
+  - id: pdf-pipeline
+    repo: buddywhitman/dist-gcs-pdf-processing
+    also: [Teachafy/pdf-cleaner]   # identical history
+    name: "Distributed OCR pipeline for GCS/Drive (published on PyPI)"
+    org: dcpr_ai   # or teachafy - confirm
+    period: "2025-07 -> 2025-09 (55 commits, sole)"
+    status: published (PyPI dist-gcs-pdf-processing 0.1.0 -> 2.0.0)
+    category: [data-engineering, distributed-systems, document-ai]
+    tracks: [data-eng, backend, platform, devops, ai-eng]
+    stack: [Python, Gemini API, Redis, Kubernetes HPA, Docker, GCS, Google Drive API, Supabase, GitHub Actions, PyPI]
+    keywords: [distributed locking, dead-letter queue, resumable processing, backpressure, rate limiting, autoscaling, OCR]
+    scores: {depth: 4, rigor: 3, ownership: 5, engineering: 4, aura: 3, composite: 3.9}
+    tier: A
+    metrics:
+      - {what: "PyPI releases", value: "3 (0.1.0, 1.0.0, 2.0.0)", grade: V}
+      - {what: "volume processed / cost saved", value: "resume says 50TB+, 80% faster, $600+/month", grade: U}
+
+  - id: vizbag
+    repo: buddywhitman/design-viz
+    name: "VizBag.AI - LLM bag design + manufacturing costing + depth-conditioned image generation"
+    org: independent   # confirm if client work
+    period: "2026-06 -> 2026-07 (146 commits, sole)"
+    status: working-prototype
+    category: [generative-ai, full-stack, 3d]
+    tracks: [ai-eng, full-stack, product]
+    stack: [Next.js, TypeScript, React Three Fiber, Three.js, Supabase, Groq Llama 3.3 70B, Gemini 2.5 Flash, fal.ai FLUX ControlNet, Jest, Playwright]
+    keywords: [structured LLM output, bill of materials, ControlNet, depth/normal maps, multi-angle rendering, job polling]
+    scores: {depth: 4, rigor: 3, ownership: 5, engineering: 3, aura: 4, composite: 3.9}
+    tier: A
+
+  - id: teachafy-sync
+    repo: Teachafy/frappe_supabase_sync
+    name: "Bidirectional Frappe ERPNext <-> Supabase sync service"
+    org: teachafy
+    period: "2025-09 (16 commits, sole)"
+    status: delivered
+    category: [data-engineering, integration, backend]
+    tracks: [backend, data-eng, integration, forward-deployed]
+    stack: [Python, FastAPI, Redis queue, Supabase/Postgres, Frappe API, Prometheus, Docker, pytest]
+    keywords: [two-way sync, conflict resolution, webhooks, schema discovery, field mapping, idempotency]
+    scores: {depth: 4, rigor: 3, ownership: 5, engineering: 3, aura: 3, composite: 3.75}
+    tier: A
+
+  - id: teachafy-whatsapp-hr
+    repo: buddywhitman/hr_agent
+    also: [buddywhitman/robin]
+    name: "WhatsApp HR suite: ADK/Gemini HR agent, geofenced clock-in, birthday worker"
+    org: teachafy
+    period: "2025-06 -> 2025-08 (hr_agent 35 of 106 commits; robin 16 sole)"
+    status: production (per client)
+    category: [llm-agents, automation, backend]
+    tracks: [ai-eng, backend, forward-deployed]
+    stack: [Python, FastAPI, Google ADK, Gemini 2.5 Flash, WhatsApp Business API, Frappe HRMS, Supabase, Docker, Kubernetes manifest, Prometheus]
+    keywords: [agentic workflows, tool calling, geofencing, shift logic, scheduled jobs, dead-letter logging, message routing]
+    scores: {depth: 3, rigor: 3, ownership: 4, engineering: 4, aura: 3, composite: 3.4}
+    tier: A
+    metrics:
+      - {what: "employees/clients/hours automated", value: "resume says 5,000+ hr/week across 14 clients", grade: U}
+
+  # ───────────────────────────── TIER B ─────────────────────────────
+  - id: solar-strategy-desk
+    repo: buddywhitman/strategy
+    also: [solarmobil/strategy, solarmobil/dashboard]
+    name: "Apex Solar Strategy Desk - DP + MPC + PINN digital twin (code behind the IEEE VTC paper)"
+    org: solarmobil
+    period: "2025-12 -> 2026-07 (4 commits, sole; ~2.1K LOC)"
+    status: prototype
+    category: [control, optimization, embedded-adjacent, research]
+    tracks: [controls, robotics, research, ev, quant-adjacent]
+    stack: [Python, CasADi, PyTorch, asyncio, XBee 900HP, Raspberry Pi 5, Solcast, Parquet, BigQuery]
+    keywords: [model predictive control, dynamic programming, physics-informed neural networks, EKF, receding horizon]
+    scores: {depth: 4, rigor: 2, ownership: 5, engineering: 3, aura: 4, composite: 3.7}
+    tier: B
+    caveats: ["Repo shows 1 Hz XBee + asyncio on a Pi 5. The SWE resume's 'Kafka/Spark/Zookeeper/Hadoop, >500 Hz' digital-twin line has no repo evidence - reconcile before reuse."]
+
+  - id: solarmobil-firmware
+    repo: solarmobil/stm32h750b-dk
+    also: [solarmobil/heliark-h7-v2]   # v2 is a teammate's continuation
+    name: "STM32H750 driver display firmware (FreeRTOS + TouchGFX, GPS, I2C, Tracealyzer)"
+    org: solarmobil
+    period: "2025-02 -> 2025-03 (8 commits, sole)"
+    status: raced-hardware (confirm)
+    category: [embedded, firmware, rtos]
+    tracks: [embedded, firmware, hardware, ev]
+    stack: [C, C++, STM32H7 HAL, FreeRTOS, TouchGFX, IAR EWARM, QSPI external memory boot, SEGGER/Tracealyzer]
+    keywords: [RTOS, bare-metal drivers, I2C, UART GPS, external flash boot, GUI on MCU]
+    scores: {depth: 3, rigor: 2, ownership: 5, engineering: 3, aura: 3, composite: 3.3}
+    tier: B
+
+  - id: ecg-vitals-monitor
+    repo: buddywhitman/SciChart.JS.Examples   # fork; your work is the vital-signs-monitor branch only
+    name: "ESP32 ECG vital-signs monitor (AD8232 + Pan-Tompkins + Firebase + SciChart)"
+    org: mit_research
+    period: "2025-08 (4 commits, ~12K lines added)"
+    status: prototype (hardware behind the Scientific Reports paper - confirm)
+    category: [biomedical, embedded, signal-processing, visualization]
+    tracks: [embedded, biomedical, dsp, research]
+    stack: [ESP32, Arduino C++, Python calibration, Firebase, SciChart.js]
+    keywords: [Pan-Tompkins QRS detection, ECG, sensor calibration, real-time charting]
+    scores: {depth: 3, rigor: 3, ownership: 4, engineering: 3, aura: 3, composite: 3.25}
+    tier: B
+
+  - id: fettle-dashboard-frontend
+    repo: FettleConnect/frontend_fettel
+    name: "Fettle hospital dashboard (React) - KPIs, campaigns, transcripts, escalations"
+    org: fettle
+    period: "2026-02 -> 2026-06 (38 of 63 commits)"
+    category: [frontend, healthtech]
+    tracks: [full-stack, frontend]
+    stack: [React, TypeScript, Vite, GitHub Actions deploy]
+    scores: {depth: 3, rigor: 2, ownership: 4, engineering: 3, aura: 3, composite: 3.05}
+    tier: B   # fold into fettle-voice-agent bullets
+
+  - id: fettle-teledermatology
+    repo: FettleConnect/fettle_oss_backend
+    also: [FettleConnect/fettle_oss_frontend]
+    name: "Fettle teledermatology: LangGraph consultation state machine (education -> payment -> intake -> doctor review)"
+    org: fettle
+    period: "2026-02 (11 of 331 backend commits - early architecture; frontend 4 of 534)"
+    category: [llm-agents, backend, healthtech]
+    tracks: [ai-eng, backend]
+    stack: [Django, DRF, LangGraph, OpenAI, Celery, Redis, PayPal, S3, Railway]
+    scores: {depth: 4, rigor: 2, ownership: 2, engineering: 3, aura: 3, composite: 2.8}
+    tier: B   # claim only the parts you wrote: multi-thread archival, AI session naming, payment verification, mode switching
+
+  - id: fettle-thrive
+    repo: FettleConnect/final_team_thrive_backend
+    also: [FettleConnect/final_team_thrive_f_frontend, FettleConnect/final_team_thrive_desktop]
+    name: "Team Thrive corporate wellness platform (Django + React admin/CMS)"
+    org: fettle
+    period: "2025-12 -> 2026-06 (backend 17/75, frontend 21/78; desktop is a teammate's)"
+    category: [full-stack, healthtech]
+    tracks: [full-stack, backend]
+    stack: [Django, DRF, JWT, S3, React, TypeScript]
+    scores: {depth: 2, rigor: 2, ownership: 3, engineering: 3, aura: 2, composite: 2.4}
+    tier: C
+
+  # ───────────────────────────── TIER C ─────────────────────────────
+  - id: risc-v-core
+    repo: buddywhitman/risc-v-core
+    name: "RV32I single-cycle core in Verilog with testbench"
+    org: independent
+    period: "2024-11 (7 commits)"
+    category: [hardware, digital-design]
+    tracks: [vlsi, hardware, fpga]
+    stack: [Verilog, Icarus, GTKWave]
+    scores: {depth: 3, rigor: 2, ownership: 5, engineering: 2, aura: 3, composite: 3.15}
+    tier: C   # keep for VLSI/RTL tracks only; upgrade by adding pipelining + riscv-tests compliance
+
+  - id: counsellor-booking
+    repo: unmutedcare/CounsellorPage
+    name: "Unmuted Care counsellor booking app (React + Firebase + Playwright)"
+    org: unmuted
+    period: "2026-01 -> 2026-03 (36 of 38 commits)"
+    category: [full-stack, freelance]
+    tracks: [full-stack, frontend]
+    stack: [React, TypeScript, Firebase Auth/Firestore, security rules, Playwright]
+    scores: {depth: 2, rigor: 3, ownership: 5, engineering: 3, aura: 2, composite: 3.1}
+    tier: C
+
+  - id: amor-diagnostics
+    repo: FettleConnect/amor-diagnostics
+    name: "Amor Diagnostics Android app (Kotlin, Jetpack Compose, Room, Razorpay)"
+    org: fettle
+    period: "2026-06 (5 commits, sole)"
+    category: [mobile]
+    tracks: [mobile, android]
+    stack: [Kotlin, Jetpack Compose, Room, Razorpay]
+    scores: {depth: 2, rigor: 2, ownership: 5, engineering: 2, aura: 2, composite: 2.75}
+    tier: C   # backend is mocked; only for mobile-specific applications
+
+  - id: guaq-lead-intel
+    repo: buddywhitman/guaq-events-api
+    name: "Lead-intelligence API (FastAPI, Qdrant, Gemini vision)"
+    org: guaq_ai
+    period: "2026-01 (3 commits, ~2K LOC)"
+    category: [backend, ai]
+    stack: [FastAPI, Qdrant, Gemini, Alembic, Docker]
+    scores: {depth: 2, rigor: 1, ownership: 5, engineering: 3, aura: 2, composite: 2.7}
+    tier: C
+
+  - id: solar-telemetry-dashboard
+    repo: solarmobil/dashboard
+    name: "Solar race telemetry dashboard (Next.js, InfluxDB, maps, strategy terminal)"
+    org: solarmobil
+    period: "2025-10 (3 commits, all by the v0 bot)"
+    scores: {depth: 2, rigor: 1, ownership: 2, engineering: 2, aura: 2, composite: 1.8}
+    tier: C   # mention only as part of solar-strategy-desk
+
+eliminated:
+  # below the bar, not yours, empty, or duplicates
+  - {repo: buddywhitman/agentic-ai, reason: "empty repository"}
+  - {repo: buddywhitman/fettle_oss_frontend, reason: "empty repository (the real one is FettleConnect/fettle_oss_frontend)"}
+  - {repo: solarmobil/stm32g491re, reason: "README only"}
+  - {repo: Teachafy/pdf-cleaner, reason: "same history as dist-gcs-pdf-processing - folded in"}
+  - {repo: Guaq-AI/employed-plugins, reason: "generated mirror of resume-cv/plugins - folded into employed"}
+  - {repo: FettleConnect/final_team_thrive_desktop, reason: "teammate's work (2 commits by prajval)"}
+  - {repo: FettleConnect/pwa-plan, reason: "3 commits by you (backend sync); one clause under fettle-voice-agent at most"}
+  - {repo: solarmobil/heliark-h7-v2, reason: "teammate's continuation of your firmware"}
+  - {repo: Teachafy/supabase, reason: "upstream fork, no commits by you"}
+  - {repo: Teachafy/easypanel-compose, reason: "upstream fork, no commits by you"}
+  - {repo: Teachafy/personal-assistant-100x-public, reason: "authored by someone else (1 commit, sharan nagarajan)"}
+  - {repo: buddywhitman/client, reason: "create-next-app boilerplate"}
+  - {repo: buddywhitman/vitals-monitoring, reason: "LightningChart vendor example, unmodified"}
+  - {repo: buddywhitman/foodswipe, reason: "v0 scaffold, node_modules committed, no README"}
+  - {repo: buddywhitman/nest-ai, reason: "v0-generated (all commits by the v0 bot)"}
+  - {repo: buddywhitman/manipal-nexus, reason: "AI Studio scaffold"}
+  - {repo: buddywhitman/guaqai-crm, reason: "AI Studio scaffold, 2 commits, demo credentials in README"}
+  - {repo: buddywhitman/mttnSite, reason: "single-commit landing page; keep only as a leadership/club line if relevant"}
+  - {repo: buddywhitman/ltf-inference, reason: "~250 lines of LiteLLM setup scripts; README unfinished"}
+  - {repo: buddywhitman/pml-barbell-lift-prediction, reason: "Coursera course project; list under certifications if anything"}
+  - {repo: buddywhitman/powerbi-sales-performance, reason: "1 commit, author email is a different person - confirm it's yours; data-analyst track only"}

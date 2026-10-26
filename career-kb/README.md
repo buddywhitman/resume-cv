@@ -1,0 +1,51 @@
+# Career knowledge base
+
+The evidence layer for the résumé-tailoring pipeline. It covers every repository from Guaq AI,
+Fettle, Teachafy, DCPR AI, SolarMobil, MIT research, freelance work and personal projects,
+classified, scored and checked against the code, git history and live systems.
+Built 2026-10-26.
+
+| File | What it is |
+|---|---|
+| [`catalog.yaml`](catalog.yaml) | Machine-readable source of truth. Organizations, then one entry per project: org, role, period, status, category, role tracks, stack, ATS keywords, scores, tier, metrics (each with an evidence grade and source), headline bullets, caveats, and the eliminated repos with reasons. |
+| [`rankings.md`](rankings.md) | Human view: overall ranking, what each experience entry should lead with, and the best five projects for each of 14 role tracks. |
+| [`next-steps.md`](next-steps.md) | Claims on current résumés that need a source, impact numbers to collect, the dossier plan, the tailoring layer, and repo cleanup. |
+| [`dossiers/`](dossiers/) | One deep write-up per S/A project. [`employed.md`](dossiers/employed.md) is the drafted pilot; [`_template.md`](dossiers/_template.md) is the shape for the rest. |
+
+## Summary
+
+- **48 repos in scope.** 23 kept as projects (some merge several repos), 21 eliminated, the rest folded into a parent project.
+- **Tier S (5):** Employed by Guaq AI · OR-DML causal inference (AISTATS 2027 submission) · Fettle trilingual voice agent · HFT engine · compositional fashion retrieval.
+- **Tier A (7):** Guaq Events · distributed OCR pipeline (PyPI) · VizBag.AI · Market OS · Frappe↔Supabase sync · Fettle unified backend · WhatsApp HR suite.
+- **Tier B/C:** solar strategy, firmware, ECG, RV32I, freelance and mobile apps. Track-specific only.
+
+## Scoring rubric
+
+Each dimension is scored 1-5. Composite = 0.25·depth + 0.20·rigor + 0.25·ownership + 0.15·engineering + 0.15·aura.
+
+| Dimension | 5 looks like | 1 looks like |
+|---|---|---|
+| Depth | New theory, lock-free systems, a multi-subsystem product | CRUD screens, a template |
+| Rigor | Measured, verified, tested, claims match evidence | No tests; README numbers with no source |
+| Ownership | Sole or majority author of the design and the code | Teammate's repo, bot-generated, an upstream fork |
+| Engineering | In production with CI, deploys, failure handling | Runs on a laptop only |
+| Aura | One line makes a reviewer stop | Common bootcamp project |
+
+## Evidence grades
+
+Every metric in `catalog.yaml` carries one:
+
+- **V**: verified today against the repo or a live system (Employed API, PostHog, PyPI, npm, git).
+- **R**: reported in the repo's own docs or results files.
+- **U**: appears only on an existing résumé. Don't ship it until it has a source.
+
+## Using it from the pipeline
+
+```python
+import yaml
+kb = yaml.safe_load(open("career-kb/catalog.yaml"))
+track = "quant-dev"
+picks = sorted((p for p in kb["projects"] if track in p.get("tracks", [])),
+               key=lambda p: -p["scores"]["composite"])
+safe_metrics = [m for p in picks for m in p.get("metrics", []) if m["grade"] in ("V", "R")]
+```
