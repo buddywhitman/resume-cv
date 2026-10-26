@@ -232,8 +232,11 @@ metrics:
     status: ship
     seen: ["<800ms VAD-to-first-TTS-byte", "sub-second", "sub-600 ms (README)"]
   fettle_concurrency:
-    canonical: "CONFIRM"
-    status: confirm
+    canonical: "concurrency capped at 1-3 live calls per 4 GB host via Redis TTL locks (by design; OOM above that)"
+    grade: R
+    status: ship
+    never: ["200+ concurrent sessions", "500+ stable concurrent sessions under Kubernetes HPA"]
+    source: "fettle_hospital_backend AGENTS.md / VOICE_AGENT_TOOLS.md (measured 2026-10-26)"
     seen: ["200+ concurrent sessions", "500+ stable concurrent sessions under K8s HPA"]
     note: "The repo shows a single 4 GB host with shared inference pools, not K8s HPA at 500 rooms. Pick the number you measured, or drop it."
   fettle_uptime:

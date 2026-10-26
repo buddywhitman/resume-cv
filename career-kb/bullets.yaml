@@ -2944,3 +2944,86 @@ bullets:
   - pipeline_attribution
   nameable: true
   source: claims/derived.yaml
+- id: exp-guaq.36
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - full-stack
+  - frontend
+  - product
+  length: 1-line
+  text: Kept every Core Web Vital in Google’s “good” band for real users (p75 LCP 1.97 s, INP 120 ms, CLS 0.06) with Lighthouse accessibility 98, while serving a 616K-posting feed.
+  short: Real-user p75 LCP 1.97 s, INP 120 ms, CLS 0.06; accessibility 98.
+  claims:
+  - employed_rum_cwv
+  - employed_lab
+  nameable: true
+  source: claims/derived.yaml (measured 2026-10-26)
+- id: exp-guaq.37
+  entry: exp-guaq
+  component: guaq-events
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - full-stack
+  - founding-eng
+  length: 2-line
+  text: 'Guaranteed zero overselling under burst ticket drops: atomic Redis Lua reservations held at 0 oversold across 5,000 concurrent buyers, where a check-then-decrement baseline oversold 6.7-14.9%.'
+  short: '0 oversold under 5,000 concurrent buyers (naive: up to 14.9%).'
+  claims:
+  - ticket_oversell
+  nameable: true
+  source: claims/derived.yaml (measured 2026-10-26)
+- id: exp-guaq.38
+  entry: exp-guaq
+  component: guaq-client-sites
+  status: ship
+  grade: V
+  tracks:
+  - full-stack
+  - frontend
+  - forward-deployed
+  length: 1-line
+  text: 'Delivered client sites and 6 vertical AI demos scoring 90-95 Lighthouse performance and 100 best practices on desktop (CA-firm site: 95/96/100/92).'
+  short: Client sites at Lighthouse 90-95 perf, 100 best practices.
+  claims:
+  - bnvca_lab
+  - demo_suite_lab
+  nameable: true
+  source: claims/derived.yaml (measured 2026-10-26)
+- id: exp-solarmobil.12
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: V
+  tracks:
+  - controls-ev
+  - embedded
+  - research
+  length: 1-line
+  text: 'Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99, under 5% of the 1 Hz telemetry cycle.'
+  short: '40-step MPC: 17 ms median, 42 ms p99 (<5% of the 1 Hz loop).'
+  claims:
+  - mpc_solve_time
+  nameable: true
+  source: claims/derived.yaml (measured 2026-10-26)
+- id: exp-fettle.23
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - platform
+  - ml-infra
+  length: 2-line
+  text: Ran a trilingual voice agent reliably on a 4 GB host by capping live calls with crash-safe Redis TTL locks and tuning SIP and echo-cancellation warm-up, which removed clipped first audio and OOM crashes.
+  short: 'Stable on 4 GB: Redis-capped concurrency, SIP/AEC warm-up tuning.'
+  claims:
+  - fettle_concurrency_actual
+  - fettle_media_tuning
+  nameable: true
+  source: claims/derived.yaml (measured 2026-10-26)
