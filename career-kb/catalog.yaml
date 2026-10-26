@@ -13,7 +13,12 @@
 #       | C (keep in KB, rarely on a page) | X (eliminated, see reason)
 #
 # evidence_grade on each metric: V = verified live/in repo today, R = in repo docs (author-reported),
-#   U = unverified claim (appears only on an existing resume) - never ship U without a source.
+#   A = attested by you first-hand (e.g. production user counts) with no artifact in a repo -
+#       fine to ship, but keep the source (dashboard, manager, logs) ready for an interview.
+#   U = unverified claim - never ship U without a source.
+#
+# Naming policy: entries with public: false come from private org repos. Never name or link
+# the repo on a résumé; the bullets have to carry the evidence on their own.
 
 schema_version: 1
 as_of: 2026-10-26
@@ -21,12 +26,13 @@ as_of: 2026-10-26
 organizations:
   guaq_ai:      {name: "Guaq AI", relation: "Founder / sole engineer", product_urls: ["https://jobs.guaqai.me"]}
   fettle:       {name: "Fettle (FettleConnect)", relation: "Software Engineering Intern (Platform), Jan 2026 - present", domain: "healthtech: hospital voice AI, teledermatology, corporate wellness"}
-  teachafy:     {name: "Teachafy Labs", relation: "AI Engineering Intern, Jul 2025 - Dec 2025", domain: "HR automation, document AI, internal infra"}
-  dcpr_ai:      {name: "DCPR AI", relation: "Data Engineering Intern, Jul 2024 - Dec 2024", note: "dist-gcs-pdf-processing test data is Maharashtra DCPR/MahaRERA circulars - confirm which employer owns that pipeline (see next-steps.md)"}
+  teachafy:     {name: "Teachafy Labs", relation: "AI Engineering Intern, Jul 2025 - Dec 2025", domain: "HR automation: WhatsApp HR agent, clock-in, ERP sync", owns: [hr_agent, robin, frappe_supabase_sync]}
+  dcpr_ai:      {name: "DCPR AI", relation: "Data Engineering Intern, Jul 2024 - Dec 2024", note: "owns the distributed OCR pipeline (dist-gcs-pdf-processing); 50TB+ is its output during your tenure"}
   solarmobil:   {name: "SolarMobil Manipal (solar racing team)", relation: "Embedded / strategy engineer", domain: "solar EV telemetry, firmware, race strategy"}
   mit_research: {name: "Manipal Institute of Technology - research", relation: "Undergraduate Research Assistant"}
   unmuted:      {name: "Unmuted Care", relation: "Freelance / contract", domain: "mental-health counselling booking"}
-  glance:       {name: "Glance (InMobi) - ML take-home", relation: "Hiring assignment", domain: "multimodal retrieval"}
+  fettle_user_base: {note: "Fettle products (hospital voice/outreach platform, Team Thrive, Amor Diagnostics, Transcribe PWA) serve 20K+ users in production - attested (grade A)"}
+  mit_council:  {name: "Student Council / MTTN, MIT Manipal", relation: "Dev Team Lead, Jan 2025 - Jun 2025", note: "repos archived or access lost; the ticketing claims are grade A (attested), no artifact"}
   independent:  {name: "Independent", relation: "Personal projects"}
 
 projects:
@@ -134,16 +140,18 @@ projects:
       - {what: "languages", value: "English, Hindi, Telugu in one agent", grade: R, source: "README"}
       - {what: "memory", value: "shared STT/TTS/LLM pool halved worker RAM; fits a single-core droplet", grade: R, source: "README"}
       - {what: "commit share", value: "401/599 (67%)", grade: V, source: "git shortlog"}
-      - {what: "patients/calls/hospitals served, answer rate, booking conversion", value: "TO COLLECT", grade: U, source: "prod DB / dashboard KPIs - see next-steps"}
+      - {what: "users across Fettle products", value: "20K+", grade: A, source: "you; production"}
+      - {what: "calls/month, answer rate, bookings, hospitals live", value: "TO COLLECT", grade: U, source: "prod DB / dashboard KPIs - see next-steps"}
     headline_bullets:
       - "Built Fettle's production voice agent: one LiveKit SIP worker handling inbound and outbound hospital calls in English, Hindi and Telugu, with a deterministic state machine for handoff, symptom-to-department routing and slot booking around the LLM."
       - "Made it hold up on a single-core droplet: shared STT/TTS/LLM pool (half the RAM), Redis TTL locks against dispatch storms, self-healing SIP trunk restore, and a recording mixer that stays in sync through VAD/DTX silence."
-    caveats: ["Existing resume says '20K+ users' - no repo evidence; pull real call/patient counts first."]
+    public: false
+    caveats: ["Private repo - do not name or link it. '20K+ users' is attested across Fettle products; attribute it to the platform, not to this one service."]
 
   - id: fashion-retrieval
     repo: buddywhitman/multimodal-fashion-retrieval
     name: "glance - compositional multimodal fashion retrieval"
-    org: glance
+    org: guaq_ai   # client engagement delivered under Guaq AI
     period: "2026-07 (10 commits, sole)"
     status: complete
     category: [computer-vision, retrieval, ml]
@@ -178,7 +186,7 @@ projects:
       - {what: "fetchers", value: "20+ data sources (EDGAR, CFTC, BIS, EIA, Comtrade, CBOE, trends, hiring)", grade: V, source: "src/marketos/data/fetchers"}
     headline_bullets:
       - "Built a walk-forward alpha research stack and then broke my own result: a label-shuffle null test showed 67% of a 1.59 Sharpe survived random targets, so I made 'beats its own null' a hard gate before any edge is reported."
-    caveats: ["NEVER use README 'Benchmarks 2015-2024' (Sharpe 0.68/0.74, 8.2%/9.1%) or the 'Case Studies' - not backed by the research log. Fix the README."]
+    caveats: ["README 'Benchmarks 2015-2024' (Sharpe 0.68/0.74) come from backtests on the edge node, not committed. Commit the run artifacts (config, commit hash, results) before quoting them, and reconcile them with the 2026-06-22 research-log entry, which uses a 2021-2026 universe and finds most of the edge is basket beta."]
 
   # ───────────────────────────── TIER A ─────────────────────────────
   - id: guaq-events
@@ -200,6 +208,7 @@ projects:
 
   - id: fettle-unified-backend
     repo: FettleConnect/fettle-backend
+    public: false
     name: "Fettle unified multi-tenant backend (FastAPI) - sprints 1-5 scaffold"
     org: fettle
     role_held: "Designed and wrote sprints 1-5 (6 commits, ~15.5K lines), handed off to team"
@@ -218,7 +227,7 @@ projects:
     repo: buddywhitman/dist-gcs-pdf-processing
     also: [Teachafy/pdf-cleaner]   # identical history
     name: "Distributed OCR pipeline for GCS/Drive (published on PyPI)"
-    org: dcpr_ai   # or teachafy - confirm
+    org: dcpr_ai
     period: "2025-07 -> 2025-09 (55 commits, sole)"
     status: published (PyPI dist-gcs-pdf-processing 0.1.0 -> 2.0.0)
     category: [data-engineering, distributed-systems, document-ai]
@@ -229,12 +238,13 @@ projects:
     tier: A
     metrics:
       - {what: "PyPI releases", value: "3 (0.1.0, 1.0.0, 2.0.0)", grade: V}
-      - {what: "volume processed / cost saved", value: "resume says 50TB+, 80% faster, $600+/month", grade: U}
+      - {what: "output processed during tenure", value: "50TB+", grade: A, source: "you, DCPR AI"}
+      - {what: "turnaround / cost", value: "resume says -80% turnaround, $600+/month saved", grade: U, source: "find job logs or billing to upgrade to A"}
 
   - id: vizbag
     repo: buddywhitman/design-viz
     name: "VizBag.AI - LLM bag design + manufacturing costing + depth-conditioned image generation"
-    org: independent   # confirm if client work
+    org: guaq_ai   # client engagement delivered under Guaq AI
     period: "2026-06 -> 2026-07 (146 commits, sole)"
     status: working-prototype
     category: [generative-ai, full-stack, 3d]
@@ -246,6 +256,7 @@ projects:
 
   - id: teachafy-sync
     repo: Teachafy/frappe_supabase_sync
+    public: false
     name: "Bidirectional Frappe ERPNext <-> Supabase sync service"
     org: teachafy
     period: "2025-09 (16 commits, sole)"
@@ -272,6 +283,7 @@ projects:
     tier: A
     metrics:
       - {what: "employees/clients/hours automated", value: "resume says 5,000+ hr/week across 14 clients", grade: U}
+    public: false
 
   # ───────────────────────────── TIER B ─────────────────────────────
   - id: solar-strategy-desk
@@ -318,6 +330,7 @@ projects:
 
   - id: fettle-dashboard-frontend
     repo: FettleConnect/frontend_fettel
+    public: false
     name: "Fettle hospital dashboard (React) - KPIs, campaigns, transcripts, escalations"
     org: fettle
     period: "2026-02 -> 2026-06 (38 of 63 commits)"
@@ -329,6 +342,7 @@ projects:
 
   - id: fettle-teledermatology
     repo: FettleConnect/fettle_oss_backend
+    public: false
     also: [FettleConnect/fettle_oss_frontend]
     name: "Fettle teledermatology: LangGraph consultation state machine (education -> payment -> intake -> doctor review)"
     org: fettle
@@ -341,7 +355,10 @@ projects:
 
   - id: fettle-thrive
     repo: FettleConnect/final_team_thrive_backend
+    public: false
     also: [FettleConnect/final_team_thrive_f_frontend, FettleConnect/final_team_thrive_desktop]
+    metrics:
+      - {what: "users across Fettle products", value: "20K+", grade: A}
     name: "Team Thrive corporate wellness platform (Django + React admin/CMS)"
     org: fettle
     period: "2025-12 -> 2026-06 (backend 17/75, frontend 21/78; desktop is a teammate's)"
@@ -376,6 +393,7 @@ projects:
 
   - id: amor-diagnostics
     repo: FettleConnect/amor-diagnostics
+    public: false
     name: "Amor Diagnostics Android app (Kotlin, Jetpack Compose, Room, Razorpay)"
     org: fettle
     period: "2026-06 (5 commits, sole)"
@@ -383,7 +401,7 @@ projects:
     tracks: [mobile, android]
     stack: [Kotlin, Jetpack Compose, Room, Razorpay]
     scores: {depth: 2, rigor: 2, ownership: 5, engineering: 2, aura: 2, composite: 2.75}
-    tier: C   # backend is mocked; only for mobile-specific applications
+    tier: C   # backend is mocked in the repo; part of the Fettle product family (20K+ users, grade A)
 
   - id: guaq-lead-intel
     repo: buddywhitman/guaq-events-api
@@ -403,6 +421,18 @@ projects:
     scores: {depth: 2, rigor: 1, ownership: 2, engineering: 2, aura: 2, composite: 1.8}
     tier: C   # mention only as part of solar-strategy-desk
 
+  - id: powerbi-sales
+    repo: buddywhitman/powerbi-sales-performance
+    name: "Sales performance BI - Power BI model generated as code (PBIP/TMDL) + paginated report"
+    org: independent
+    period: "2026-10 (Coursera capstone)"
+    category: [analytics, bi]
+    tracks: [data-analyst, analytics-engineer, bi]
+    stack: [Power BI, DAX, PBIP/TMDL, Power BI Report Builder (RDL), Python build scripts, Excel]
+    keywords: [DAX measures, time intelligence (YTD, YoY, rolling 3M), what-if parameters, target/budget variance, paginated reports, semantic model as code]
+    scores: {depth: 2, rigor: 3, ownership: 5, engineering: 3, aura: 2, composite: 3.1}
+    tier: C   # analyst/BI applications only; the build-the-model-from-Python angle is the interesting part
+
 eliminated:
   # below the bar, not yours, empty, or duplicates
   - {repo: buddywhitman/agentic-ai, reason: "empty repository"}
@@ -411,7 +441,7 @@ eliminated:
   - {repo: Teachafy/pdf-cleaner, reason: "same history as dist-gcs-pdf-processing - folded in"}
   - {repo: Guaq-AI/employed-plugins, reason: "generated mirror of resume-cv/plugins - folded into employed"}
   - {repo: FettleConnect/final_team_thrive_desktop, reason: "teammate's work (2 commits by prajval)"}
-  - {repo: FettleConnect/pwa-plan, reason: "3 commits by you (backend sync); one clause under fettle-voice-agent at most"}
+  - {repo: FettleConnect/pwa-plan, reason: "Fettle Transcribe PWA - part of the 20K-user Fettle product family, but only 3 commits are yours (sync to the unified backend); one clause under fettle-unified-backend"}
   - {repo: solarmobil/heliark-h7-v2, reason: "teammate's continuation of your firmware"}
   - {repo: Teachafy/supabase, reason: "upstream fork, no commits by you"}
   - {repo: Teachafy/easypanel-compose, reason: "upstream fork, no commits by you"}
@@ -422,7 +452,6 @@ eliminated:
   - {repo: buddywhitman/nest-ai, reason: "v0-generated (all commits by the v0 bot)"}
   - {repo: buddywhitman/manipal-nexus, reason: "AI Studio scaffold"}
   - {repo: buddywhitman/guaqai-crm, reason: "AI Studio scaffold, 2 commits, demo credentials in README"}
-  - {repo: buddywhitman/mttnSite, reason: "single-commit landing page; keep only as a leadership/club line if relevant"}
+  - {repo: buddywhitman/mttnSite, reason: "single-commit landing page; the Student Council ticketing work lives in repos you no longer have (see organizations.mit_council)"}
   - {repo: buddywhitman/ltf-inference, reason: "~250 lines of LiteLLM setup scripts; README unfinished"}
   - {repo: buddywhitman/pml-barbell-lift-prediction, reason: "Coursera course project; list under certifications if anything"}
-  - {repo: buddywhitman/powerbi-sales-performance, reason: "1 commit, author email is a different person - confirm it's yours; data-analyst track only"}

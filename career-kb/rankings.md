@@ -13,10 +13,10 @@ sit a tier above or below their raw number.
 | 2 | **OR-DML causal estimation** (`aqi-informatics-india`) | MIT research | S | 4.85 | AISTATS 2027 submission; closed form matches 4,900-run experiment within 2% |
 | 3 | **Fettle voice agent** (`fettle_hospital_backend`) | Fettle | S | 4.45 | Trilingual LiveKit SIP agent in production; 67% of commits |
 | 4 | **HFT engine** (`hft-engine`) | Independent | S | 4.40 | 15 ns SPSC p99, 27 ns match p99, 8.3M FIX msg/s, perf-verified |
-| 5 | **Compositional fashion retrieval** (`multimodal-fashion-retrieval`) | Glance take-home | S | 4.30 | CLIP 0.60 → 1.00 on color-swap queries; R@5 0.913 at ~32 ms |
+| 5 | **Compositional fashion retrieval** (`multimodal-fashion-retrieval`) | Guaq AI (client) | S | 4.30 | CLIP 0.60 → 1.00 on color-swap queries; R@5 0.913 at ~32 ms |
 | 6 | Guaq AI Events platform (`events`) | Guaq AI | A | 4.05 | NestJS/Next/Expo monorepo, 65 Prisma models, Stripe + Razorpay |
-| 7 | Distributed OCR pipeline (`dist-gcs-pdf-processing`) | DCPR AI / Teachafy | A | 3.90 | On PyPI (3 releases); Redis locks, DLQ, K8s HPA |
-| 8 | VizBag.AI (`design-viz`) | Independent | A | 3.90 | LLM BoM costing → 3D normal maps → FLUX ControlNet renders |
+| 7 | Distributed OCR pipeline (`dist-gcs-pdf-processing`) | DCPR AI | A | 3.90 | On PyPI (3 releases); Redis locks, DLQ, K8s HPA |
+| 8 | VizBag.AI (`design-viz`) | Guaq AI (client) | A | 3.90 | LLM BoM costing → 3D normal maps → FLUX ControlNet renders |
 | 9 | Market OS (`market-os`) | Independent | A | 3.85 | Label-shuffle null test that killed its own backtest |
 | 10 | Frappe ↔ Supabase sync (`frappe_supabase_sync`) | Teachafy | A | 3.75 | Two-way sync, conflict resolution, Redis queue |
 | 11 | Solar Strategy Desk (`buddywhitman/strategy`) | SolarMobil | B | 3.70 | DP + MPC + PINN, the code behind the IEEE VTC paper |
@@ -33,20 +33,22 @@ sit a tier above or below their raw number.
 | 22 | Team Thrive (`final_team_thrive_*`) | Fettle | C | 2.40 | Shared work; admin/CMS fixes |
 | 23 | Solar telemetry dashboard (`solarmobil/dashboard`) | SolarMobil | C | 1.80 | v0-generated; mention only inside #11 |
 
-21 repos eliminated (empty, forks with no commits from you, teammates' repos, scaffolds,
+20 repos eliminated (empty, forks with no commits from you, teammates' repos, scaffolds,
 duplicates): see `eliminated:` in `catalog.yaml`.
+
+Private org repos (Fettle, Teachafy) are never named or linked on a résumé; see `public: false` in the catalog.
 
 ## By organization: what each experience entry should lead with
 
 | Org / entry | Lead project | Supporting | Not on the page |
 |---|---|---|---|
-| **Guaq AI**, Founder | Employed | Events platform | lead-intel API, CRM scaffold |
-| **Fettle**, SWE Intern (Platform) | Voice agent | Unified FastAPI backend, hospital dashboard | Thrive, Amor, PWA sync |
-| **Teachafy Labs**, AI Eng Intern | Frappe ↔ Supabase sync, WhatsApp HR agent | OCR pipeline (if it was Teachafy's) | forks (supabase, easypanel) |
-| **DCPR AI**, Data Eng Intern | OCR pipeline (if it was DCPR's) | | |
+| **Guaq AI**, Founder | Employed | Events platform; client work: fashion retrieval, VizBag | lead-intel API, CRM scaffold |
+| **Fettle**, SWE Intern (Platform) | Voice agent; 20K+ users across Fettle products | Unified FastAPI backend, hospital dashboard, teledermatology LangGraph | Thrive, Amor, PWA sync (fold into the 20K line) |
+| **Teachafy Labs**, AI Eng Intern | WhatsApp HR agent (Google ADK), Frappe ↔ Supabase sync | geofenced clock-in (robin) | forks (supabase, easypanel); the OCR pipeline (it's DCPR's) |
+| **DCPR AI**, Data Eng Intern | Distributed OCR pipeline (50TB+ output, on PyPI) | | |
 | **Research** | OR-DML (AISTATS) | Strategy Desk (VTC), ECG monitor (Sci. Reports) | |
 | **SolarMobil** | Strategy Desk | STM32H750 firmware | telemetry dashboard |
-| **Projects** section | HFT engine, fashion retrieval | VizBag, Market OS, RV32I | everything eliminated |
+| **Projects** section | HFT engine, Market OS | RV32I, Power BI (analyst roles only) | everything eliminated |
 
 ## Best five per role track (2026 targets)
 
@@ -63,6 +65,7 @@ duplicates): see `eliminated:` in `catalog.yaml`.
 | **Full-stack / product engineer** | Employed, events, VizBag, hospital dashboard, counsellor app | Next.js, React, TypeScript, NestJS, Prisma, payments, auth |
 | **Founding engineer / startup** | Employed, events, voice agent, VizBag | 0→1, shipped to prod, payments, GTM, owned everything |
 | **Forward-deployed / solutions** | Voice agent (hospital deployments), sync service, WhatsApp HR, unified backend migration | customer integrations, ERP (Frappe), telephony, migrations |
+| **Data analyst / BI** | Power BI model-as-code, Market OS, Employed observability | DAX, Power BI, SQL, dashboards, KPIs |
 | **Embedded / firmware** | STM32H750 firmware, ECG monitor, Strategy Desk (XBee/Pi), HFT FPGA parser | FreeRTOS, STM32 HAL, I2C/UART, ESP32, DSP |
 | **VLSI / FPGA / hardware** | RV32I core, HFT Verilog FIX parser, STM32 firmware | Verilog, testbench, Vivado, RTL |
 | **Controls / robotics / EV** | Strategy Desk (VTC), firmware, ECG sensor fusion | MPC, DP, EKF, CasADi, PINNs |

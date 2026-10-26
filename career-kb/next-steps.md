@@ -9,15 +9,17 @@ These lines are on `personal/master/*.tex` today. None of the repos here back th
 will not check them; an interviewer will. Each needs a source (screenshot, dashboard, manager
 quote, invoice) or a rewrite.
 
-| Claim (where) | What the repos show | Action |
+| Claim (where) | Status (2026-10-26) | Action |
 |---|---|---|
-| "Solar Racing Digital Twin: Spark Streaming + Kafka + Zookeeper + Hadoop, >500 Hz telemetry" (swe) | `strategy` is asyncio on a Raspberry Pi 5 reading XBee at 1 Hz, Parquet + BigQuery sync | Rewrite to what was built, or find the other codebase |
-| "served 20K+ users" at Fettle (swe) | No user counts anywhere | Pull real numbers: hospitals onboarded, calls/month, patients reached |
-| "200K+ attendees, 99.99% uptime, -380 ms TTFB, JMeter 100K+ req/hr" (Student Council) | No repo in scope | Find the repo/infra or keep the line modest |
-| "50TB+ multilingual documents, -80% turnaround, $600+/month" (DCPR AI) | OCR pipeline exists and is on PyPI; no volume data | Get GCS bucket size / job logs; confirm whether this pipeline is DCPR's or Teachafy's |
-| "5,000+ hr/week across 14 clients; 95% citation accuracy" (Teachafy) | WhatsApp HR + sync services exist; no RAG/Pinecone repo, no client counts | Find the RAG repo or drop the number |
-| "multi-TB processing on Kubernetes HPA, cut manual costs 80%" (Teachafy) | Same pipeline as above; the same achievement appears under two employers | Put it under one employer |
-| OSS PRs to vLLM, SGLang, Vidur, Anthropic SDK | Out of scope for this pass | Next pass: link each PR and its state (merged / open / closed) |
+| "Solar Racing Digital Twin: Spark Streaming + Kafka + Zookeeper + Hadoop, >500 Hz telemetry" (swe) | **Open.** `strategy` is asyncio on a Raspberry Pi 5 reading XBee at 1 Hz | Rewrite to the DP + MPC + PINN system the repo and the VTC paper show, or find the other codebase |
+| "served 20K+ users" at Fettle | **Resolved, grade A.** 20K+ users across Fettle's products (hospital platform, Team Thrive, Amor, Transcribe PWA) | Attribute it to the platform you built on, not to one service |
+| "200K+ attendees, 99.99% uptime, -380 ms TTFB, JMeter 100K+ req/hr" (Student Council) | **Grade A.** Repos archived / no access | Keep. Have the story ready: architecture, the load test, what broke |
+| "50TB+ multilingual documents" (DCPR AI) | **Resolved, grade A.** Output of dist-gcs-pdf-processing during your tenure | Keep under DCPR AI only. "-80% turnaround, $600+/month" still needs a source |
+| "multi-TB processing on Kubernetes HPA, cut manual costs 80%" (Teachafy) | **Wrong employer.** The pipeline is DCPR's | Remove from Teachafy. Rebuild Teachafy bullets from the HR agent, clock-in and ERP sync |
+| "5,000+ hr/week across 14 clients; 95% citation accuracy" (Teachafy) | **Open.** No RAG/Pinecone repo in scope | Source it or drop it |
+| market-os README backtests (Sharpe 0.68/0.74) | **Partly resolved.** Artifacts live uncommitted on the edge node | Commit configs + results + commit hash, then reconcile with the research log |
+| hft-engine README headline numbers | **Fixing.** README updated to the measured table | See the hft-engine PR |
+| OSS PRs to vLLM, SGLang, Vidur, Anthropic SDK | Next pass | Link each PR and its state |
 
 Rule for every résumé from here on: a number ships only if it has `grade: V` or `R` in
 `catalog.yaml`, or a source you can point to.
@@ -75,10 +77,15 @@ Recruiters click the top 2-3 links. Make those land:
 - **Pinned repos** (suggested): resume-cv (Employed), aqi-informatics-india (after review, if allowed), hft-engine, multimodal-fashion-retrieval, events, dist-gcs-pdf-processing.
 - Archive or make private: client, foodswipe, nest-ai, manipal-nexus, guaqai-crm, vitals-monitoring, agentic-ai, ltf-inference.
 
-## 6. Things to decide
+## 6. Decided (2026-10-26)
 
-- Which employer gets the OCR pipeline (DCPR AI or Teachafy)?
-- Can Fettle and Teachafy code be named and linked publicly (the private org repos)?
-- Is VizBag client work or a personal project?
-- Is `powerbi-sales-performance` yours? Its commit email belongs to someone else.
-- Next pass: OSS contributions (vLLM, SGLang, Vidur, Anthropic SDK) as their own dossier.
+- OCR pipeline → DCPR AI. Teachafy → HR agent, clock-in (robin), Frappe ↔ Supabase sync.
+- Private org repos (`public: false` in the catalog) are never named or linked. Their bullets must stand on their own, so their dossiers need the most detail.
+- VizBag and fashion retrieval are client work delivered under Guaq AI.
+- `powerbi-sales-performance` is yours (now catalogued, tier C).
+- Still open: OSS contributions (vLLM, SGLang, Vidur, Anthropic SDK) as their own dossier.
+
+## 7. Where to aim
+
+See [`market-strategy.md`](market-strategy.md) for the 2026-27 new-grad market analysis and the
+recommended target mix.

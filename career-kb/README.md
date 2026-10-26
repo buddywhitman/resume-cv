@@ -9,12 +9,13 @@ Built 2026-10-26.
 |---|---|
 | [`catalog.yaml`](catalog.yaml) | Machine-readable source of truth. Organizations, then one entry per project: org, role, period, status, category, role tracks, stack, ATS keywords, scores, tier, metrics (each with an evidence grade and source), headline bullets, caveats, and the eliminated repos with reasons. |
 | [`rankings.md`](rankings.md) | Human view: overall ranking, what each experience entry should lead with, and the best five projects for each of 14 role tracks. |
+| [`market-strategy.md`](market-strategy.md) | 2026-27 new-grad market research (sourced) and the recommended target mix. |
 | [`next-steps.md`](next-steps.md) | Claims on current résumés that need a source, impact numbers to collect, the dossier plan, the tailoring layer, and repo cleanup. |
 | [`dossiers/`](dossiers/) | One deep write-up per S/A project. [`employed.md`](dossiers/employed.md) is the drafted pilot; [`_template.md`](dossiers/_template.md) is the shape for the rest. |
 
 ## Summary
 
-- **48 repos in scope.** 23 kept as projects (some merge several repos), 21 eliminated, the rest folded into a parent project.
+- **48 repos in scope.** 24 kept as projects (some merge several repos), 20 eliminated, the rest folded into a parent project.
 - **Tier S (5):** Employed by Guaq AI · OR-DML causal inference (AISTATS 2027 submission) · Fettle trilingual voice agent · HFT engine · compositional fashion retrieval.
 - **Tier A (7):** Guaq Events · distributed OCR pipeline (PyPI) · VizBag.AI · Market OS · Frappe↔Supabase sync · Fettle unified backend · WhatsApp HR suite.
 - **Tier B/C:** solar strategy, firmware, ECG, RV32I, freelance and mobile apps. Track-specific only.
@@ -37,7 +38,10 @@ Every metric in `catalog.yaml` carries one:
 
 - **V**: verified today against the repo or a live system (Employed API, PostHog, PyPI, npm, git).
 - **R**: reported in the repo's own docs or results files.
-- **U**: appears only on an existing résumé. Don't ship it until it has a source.
+- **A**: attested by you first-hand, no artifact in a repo (e.g. 20K+ Fettle users, 50TB+ DCPR output). Fine to ship; keep the source ready for interviews.
+- **U**: no source yet. Don't ship it.
+
+Private org repos are marked `public: false`. Never name or link them on a résumé; their bullets have to carry the proof alone.
 
 ## Using it from the pipeline
 
@@ -47,5 +51,5 @@ kb = yaml.safe_load(open("career-kb/catalog.yaml"))
 track = "quant-dev"
 picks = sorted((p for p in kb["projects"] if track in p.get("tracks", [])),
                key=lambda p: -p["scores"]["composite"])
-safe_metrics = [m for p in picks for m in p.get("metrics", []) if m["grade"] in ("V", "R")]
+safe_metrics = [m for p in picks for m in p.get("metrics", []) if m["grade"] in ("V", "R", "A")]
 ```
