@@ -2222,7 +2222,7 @@ bullets:
   - embedded_iot
   - research
   length: 1-line
-  text: 'Co-invented 3 Indian provisional patents from the team''s work: Adaptive EV Interface, Long-Range EV Telemetry, Robotic Solar Panel Cleaning.'
+  text: Co-invented 2 Indian provisional patents from this work, covering the adaptive instrument-cluster/driver interface and the long-range telemetry architecture (3 provisional patents in total).
   claims:
   - patents_count
   numbers: []
@@ -2230,6 +2230,8 @@ bullets:
   nameable: true
   variant_group: vg4
   source: 'dossiers/solarmobil.md#Experience entry: how to present it'
+  short: '2 provisional patents: driver interface and long-range telemetry.'
+  note: Name the 2 here; the total of 3 goes in Publications/IP (ledger patents_count.solarmobil_share). Confirm the AR222/AR228 mapping.
 - id: exp-solarmobil.05
   entry: exp-solarmobil
   component: solar-strategy-desk
@@ -2778,6 +2780,7 @@ bullets:
   short: Reviewed and guided the team’s ~100K-line firmware codebase; mentored {N} juniors; 12K+ lines my own.
   note: Fill {N} and confirm the repo scope from the SolarMobil document before shipping.
   nameable: true
+  text_ship_now: Created the team's GitHub organization and consolidated its firmware history by subsystem and vehicle generation; reviewed juniors' display and GPS/IMU driver work and led the GLV wiring-harness design review.
 - id: cred-education.01
   entry: cred-education
   status: ship
@@ -3027,3 +3030,223 @@ bullets:
   - fettle_media_tuning
   nameable: true
   source: claims/derived.yaml (measured 2026-10-26)
+- id: exp-solarmobil.13
+  entry: exp-solarmobil
+  component: solarmobil-glv
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - automotive
+  - firmware
+  length: 2-line
+  text: Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+  short: STM32H7/FreeRTOS ECU with 40+ CAN sensor drivers, 2 cars.
+  claims:
+  - firmware_sensors
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.14
+  entry: exp-solarmobil
+  component: solarmobil-firmware
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - firmware
+  - hmi
+  length: 2-line
+  text: Built the driver instrument cluster on STM32H750 with TouchGFX (Figma-first UI) and moved frame transfer to DMA2D, cutting display idle time by 100+ ms versus blocking writes; shipped on 2 race cars.
+  short: 'TouchGFX cluster, DMA2D frames: 100+ ms idle time cut.'
+  claims:
+  - firmware_latency
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.15
+  entry: exp-solarmobil
+  component: solarmobil-firmware
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - firmware
+  - debugging
+  length: 1-line
+  text: Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted upstream by FastBit Embedded Systems.
+  short: Found an RTOS/GUI init race; fix adopted upstream by the vendor.
+  claims:
+  - fastbit_fix
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.16
+  entry: exp-solarmobil
+  component: solarmobil-bms
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - power-electronics
+  - automotive
+  length: 2-line
+  text: Designed a custom BMS architecture (PMIC selection, NXP S32K144 master over CAN, ST AEK-BMS slave) with Coulomb-counting SoC corrected by OCV, plus SoH/SoP from per-cell voltage and temperature.
+  short: 'Custom BMS: S32K144 over CAN, OCV-corrected SoC, SoH/SoP.'
+  claims:
+  - bms_hardware
+  - soc_estimation
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.17
+  entry: exp-solarmobil
+  component: solar-telemetry-dashboard
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - rf
+  - data-eng
+  - iot
+  length: 1-line
+  text: Built a sub-1 GHz XBee 900HP telemetry link from the car to the escort vehicle (bit stuffing, CRC) holding a reliable 1 Hz stream over 4 km unobstructed, into InfluxDB and Grafana.
+  short: 'XBee link: 1 Hz over 4 km unobstructed, InfluxDB/Grafana.'
+  claims:
+  - telemetry_link
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.18
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: A
+  tracks:
+  - data-eng
+  - controls-ev
+  - geospatial
+  length: 2-line
+  text: 'Founded the Strategy subsystem’s data pipeline: Solcast irradiance nowcasts, a route KML cross-checked against ISRO and NHAI elevation data, and ArcGIS mapping, feeding a rotating target speed/SoC shown live in the
+    race and escort cars.'
+  short: Solcast + ISRO/NHAI elevation + ArcGIS → live target speed/SoC.
+  claims:
+  - digital_twin_stack
+  - vtc_venue
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.19
+  entry: exp-solarmobil
+  component: solarmobil-leadership
+  status: ship
+  grade: A
+  tracks:
+  - leadership
+  - founders_office
+  - product
+  - automotive
+  length: 2-line
+  text: Negotiated a long-term supply deal with SOTA Elmar for a flat 50% discount on racing MPPTs, an NVIDIA academic research sponsorship, a Solcast data sponsorship, and an NXP × university NDA for restricted BMS documentation.
+  short: 50% MPPT deal, NVIDIA + Solcast sponsorships, NXP NDA.
+  claims:
+  - mppt_partnership
+  - sponsorships
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.20
+  entry: exp-solarmobil
+  component: solarmobil-leadership
+  status: ship
+  grade: A
+  tracks:
+  - leadership
+  - embedded
+  - big_tech
+  length: 2-line
+  text: Rose from Junior Member to Electronics Head of a ~40-member team in 19 months; designed the annual recruitment taskphase, wrote the STM32 and TouchGFX onboarding curricula, and reviewed juniors’ display and GPS/IMU
+    driver work.
+  short: Junior → Electronics Head in 19 months; recruitment + curricula.
+  claims:
+  - firmware_review_scope
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.21
+  entry: exp-solarmobil
+  component: solarmobil-leadership
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - automotive
+  - leadership
+  length: 1-line
+  text: Took the electronics through a full end-to-end vehicle test before ESVC 2025; the team won 8 awards across ESVC 2025 and 2026, including Best Engineering Design both years.
+  short: 8 awards across ESVC 2025-26, Best Engineering Design twice.
+  claims:
+  - esvc_award
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-solarmobil.22
+  entry: exp-solarmobil
+  component: solarmobil-bms
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - hardware
+  - debugging
+  length: 1-line
+  text: Returned a legacy Orion BMS, unused for ~5 years because of a cell-tap fault, to service; diagnosed and repaired the recurrence a year later.
+  short: Restored a BMS idle for ~5 years.
+  claims:
+  - orion_bms_restore
+  nameable: true
+  source: Industrial Training Report + Weekly Activity Report (Aug 2026)
+- id: exp-guaq.39
+  entry: exp-guaq
+  component: employed
+  status: ship-labelled
+  grade: P
+  tracks:
+  - founding-eng
+  - data-eng
+  - product
+  length: 1-line
+  text: Re-verifies ~81K job postings a day against employers’ own ATS boards, replacing an estimated ~85 FTE of manual link-checking.
+  short: ~81K postings/day re-verified (est. ~85 FTE of manual checking).
+  claims:
+  - employed_reverify_rate
+  - employed_reverify_labour
+  nameable: true
+  source: claims/derived.yaml projections (2026-10-26)
+  label_rule: keep the word "estimated" and be ready to state the assumption (derived.yaml projections)
+- id: exp-teachafy.08
+  entry: exp-teachafy
+  component: teachafy-whatsapp-hr
+  status: ship-labelled
+  grade: P
+  tracks:
+  - forward-deployed
+  - product
+  - founders_office
+  length: 1-line
+  text: Automated 5,000+ hours a week of ERP work over WhatsApp for 17+ institutional clients, an estimated ₹4-8 Cr a year of manual operations.
+  short: 5,000+ h/week automated (est. ₹4-8 Cr/yr).
+  claims:
+  - teachafy_hours
+  - teachafy_labour_value
+  nameable: true
+  source: claims/derived.yaml projections (2026-10-26)
+  label_rule: keep the word "estimated" and be ready to state the assumption (derived.yaml projections)
+- id: exp-fettle.24
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship-labelled
+  grade: P
+  tracks:
+  - backend
+  - platform
+  length: 1-line
+  text: Collapsed 4 healthcare products onto 1 multi-tenant backend (38 tables, 69 indexes), leaving ~75% fewer services to deploy and patch.
+  short: 4 backends → 1 (~75% fewer services).
+  claims:
+  - fettle_consolidation
+  - fettle_backend_footprint
+  nameable: true
+  source: claims/derived.yaml projections (2026-10-26)
+  label_rule: keep the word "estimated" and be ready to state the assumption (derived.yaml projections)

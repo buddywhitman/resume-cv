@@ -100,3 +100,21 @@ Recruiters click the top 2-3 links. Make those land:
 
 See [`market-strategy.md`](market-strategy.md) for the 2026-27 new-grad market analysis and the
 recommended target mix.
+
+## 8. From the SolarMobil documents + projections pass (2026-10-26)
+1. **Answer blocker 17** (5 calls: Guaq MRR currency, Fettle end date, VTC date/title, patent mapping, CV/ROS2).
+2. **Fix the strategy desk's DP, then measure the real gain** (buddywhitman/strategy, `src/solvers/global_dp.py`):
+   - round SoC **down** to the grid (or use a finer grid with interpolation): nearest-rounding lets the plan
+     overspend 16-19% of the battery when replayed at 100 m (`measurements/strategy_gain.py`)
+   - pass the route's slope into `compute_net_power` (today it's hard-coded `0.0`, so the DP can't use hills)
+   - make timestamps unit-safe: `period_end.astype("datetime64[ns, UTC]").astype("int64") // 10**9`
+     (under pandas ≥ 3 the DP silently finds no path)
+   - re-run `strategy_gain.py` on the ESVC route with elevation and real Solcast history; a
+     positive result becomes the `strategy_gain_sim` bullet ("X% faster than the best constant speed in simulation").
+     Doubles as an interview story about finding a discretization bias.
+3. **Fill the needs-input projections** (derived.yaml `projections`): MPPT unit price × units, Orion BMS
+   model/price, Solcast + NVIDIA sponsorship value, Events average ticket price, Dodo paid conversions.
+4. **Get counts for leadership**: juniors through the taskphase each year, juniors you mentored, builds/PRs reviewed.
+5. **Keep for BGV**: the FastBit acknowledgement email, the SOTA Elmar agreement, the NVIDIA sponsorship
+   letter, the training certificate.
+

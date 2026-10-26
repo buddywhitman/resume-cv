@@ -23,7 +23,7 @@ sit a tier above or below their raw number.
 | 12 | Solar Strategy Desk (`buddywhitman/strategy`) | SolarMobil (experience) | A | 3.70 | DP + MPC + PINN, the code behind the IEEE VTC paper |
 | 13 | Fettle unified backend (`fettle-backend`) | Fettle | A | 3.60 | You wrote sprints 1-5 (~15.5K lines) before handoff |
 | 14 | WhatsApp HR suite (`hr_agent` + `robin`) | Teachafy | A | 3.40 | Google ADK agent, geofenced clock-in, Frappe HRMS |
-| 15 | STM32H750 firmware (`stm32h750b-dk`) | SolarMobil | B | 3.30 | FreeRTOS + TouchGFX, GPS, I2C, QSPI boot |
+| 15 | STM32H750 firmware (`stm32h750b-dk`) + GLV electronics (training report) | SolarMobil | A | 3.85 | FreeRTOS + TouchGFX, DMA2D, 40+ CAN drivers, custom BMS, FastBit upstream fix, 2 vehicle generations (re-scored 2026-10-26 with the SolarMobil documents; table order kept) |
 | 16 | ESP32 ECG monitor + Sci. Reports data package | MIT research | B | 3.25 | Pan-Tompkins on ESP32 → Firebase → live charts; N=30 trial dataset released |
 | 17 | Fettle hospital dashboard (`frontend_fettel`) | Fettle | B | 3.05 | Fold into #3 |
 | 18 | Fettle teledermatology (`fettle_oss_*`, `*-1`) | Fettle | B | 2.80 | LangGraph consult state machine (early architecture only) |
@@ -56,7 +56,7 @@ bullet must carry its own evidence.
 | **Fettle**, SWE Intern (Platform) | Voice agent; 20K+ users across Fettle products | Unified FastAPI backend, hospital dashboard, teledermatology LangGraph | Thrive, Amor, PWA sync (fold into the 20K line) |
 | **Teachafy Labs**, AI Eng Intern | WhatsApp HR agent (Google ADK), Frappe ↔ Supabase sync | geofenced clock-in (robin) | forks (supabase, easypanel). The OCR pipeline is shared: built at DCPR, productized and published here (ledger pipeline_attribution) |
 | **DCPR AI**, Data Eng Intern | Distributed OCR pipeline: built here, 50TB+ output | | the PyPI/v2/benchmark facts (they sit under Teachafy) |
-| **SolarMobil**, Strategy & Embedded Engineer (experience) | Strategy Desk → IEEE VTC 2026 | STM32H750 firmware, 3 patents, telemetry warehouse | telemetry dashboard |
+| **SolarMobil**, Electronics Head (experience; ~40-member team) | by track: embedded/automotive → GLV ECU + 40+ CAN drivers, BMS, DMA2D cluster, FastBit fix; controls/research → Strategy Desk + MPC → IEEE VTC 2026 | 4 km telemetry, 2 patents from this work, 8 awards, vendor deals (50% MPPT, NVIDIA, Solcast, NXP NDA), taskphase/mentoring | telemetry dashboard; any strategy time/energy-gain claim (not supported yet: dossier §0) |
 | **Research** | OR-DML (AISTATS) | Sci. Reports biofeedback (ECG monitor + released dataset) | |
 | **Open source** (its own section) | vLLM FlowPrefill | SGLang P-EAGLE + DSpark fix, Vidur MoE/P-D, QOKit kernel, Anthropic SDK | vLLM SSD (closed-as-slop), listmonk, marketplace listings |
 | **Projects** section | HFT engine, Market OS | RV32I, Power BI (analyst roles only) | everything eliminated |

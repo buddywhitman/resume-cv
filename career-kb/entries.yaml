@@ -120,25 +120,25 @@ entries:
 - id: exp-solarmobil
   type: experience
   section: experience
-  org: Team SolarMobil Manipal
-  descriptor: "MIT Manipal's solar electric-vehicle racing team"
+  org: Team SolarMobil, MIT Manipal
+  descriptor: "MIT Manipal's solar electric-vehicle racing team (~40 members)"
   nameable: true
   title: {ledger: entries.solarmobil}
+  subtitle: "Junior → Senior Member → Electronics Head (Aug 2025)"
   location: "Manipal, IN"
-  one_liner: "Electronics/controls lead: STM32H7 FreeRTOS ECU firmware, live telemetry, and the stochastic MPC race-strategy engine behind a first-author IEEE VTC 2026 paper and 3 patents."
-  components: [solar-strategy-desk, solarmobil-firmware, solar-telemetry-dashboard]
-  outputs: ["IEEE VTC 2026 (first author)", "3 Indian provisional patents", "Best Engineering Design & Fastest Acceleration, ESVC 2025"]
-  tracks: [embedded, controls-ev, research, robotics, ml-eng, data-eng]
-  industries: [automotive_ev, energy, embedded_iot, research]
-  company_fit: [auto_ev_oem, semis_hardware, research_lab, big_tech, quant_hft]
-  signals: [low_level, research, leadership, rigor, production]
-  claims: [patents_count, esvc_award, firmware_loc, firmware_review_scope, firmware_sensors, firmware_latency, driver_response, schedule_adherence, vtc_venue, digital_twin_stack]
-  leadership_scope: "12K+ lines own firmware; mentored juniors and reviewed code/PRs across the team's GitHub + Bitbucket repos (~100K+ lines, pending the SolarMobil document)"
-  weight: 9
-  recency: 2026-07
+  one_liner: "Electronics Head: STM32H7/FreeRTOS GLV electronics with 40+ CAN sensor drivers, custom BMS, 4 km XBee telemetry, the Strategy subsystem's data pipeline and MPC, vendor deals; IEEE VTC 2026, 2 patents from this work, 8 awards."
+  components: [solarmobil-glv, solarmobil-firmware, solarmobil-bms, solar-telemetry-dashboard, solar-strategy-desk, solarmobil-leadership]
+  outputs: ["IEEE VTC 2026 (first author)", "2 Indian provisional patents from this work (3 in total)", "8 awards across ESVC 2025 and 2026, incl. Best Engineering Design twice"]
+  tracks: [embedded, firmware, automotive, controls-ev, power-electronics, research, data-eng, leadership, hardware]
+  industries: [automotive_ev, energy, embedded_iot, semiconductors, research]
+  company_fit: [auto_ev_oem, semis_hardware, research_lab, big_tech, quant_hft, founders_office]
+  signals: [low_level, research, leadership, rigor, production, negotiation]
+  claims: [patents_count, esvc_award, firmware_loc, firmware_review_scope, firmware_sensors, firmware_latency, telemetry_link, soc_estimation, bms_hardware, orion_bms_restore, fastbit_fix, mppt_partnership, sponsorships, hil_ci, tracealyzer, misra, vtc_venue, digital_twin_stack, solarmobil_budget]
+  leadership_scope: "~40-member team; Electronics Head from Aug 2025; recruitment taskphase, onboarding curricula, design reviews, juniors' code/build reviews; GitHub org created. Counts of juniors/PRs: CONFIRM"
+  weight: 10
+  recency: 2026-10
   dossier: [dossiers/solarmobil.md]
-  status: confirm   # you'll review SolarMobil next
-
+  status: ship   # title and dates from the training report; patents mapping, VTC date/title and counts still confirm
 - id: exp-coreel
   type: experience
   section: experience

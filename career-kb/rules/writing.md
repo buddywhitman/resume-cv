@@ -33,7 +33,9 @@ mechanism + stack (engineer and ATS).
 1. Numbers only from the ledger. `confirm` claims stay off until you confirm them.
 2. OSS: "contributed", never "merged", "landed" or "upstreamed" (until they are). Never the SSD or
    listmonk PRs.
-3. Projected figures carry "projected" or "estimated".
+3. Projected figures carry "projected" or "estimated" (`derived.yaml` `projections`). Only `ship-labelled`
+   ones go on a résumé, at most one per page section, never stacked on another projection. Know the
+   assumption well enough to say it in one sentence ("at 30 seconds per manual check").
 4. One system, one employer: the OCR pipeline is DCPR's only; the RAG claim lives in one place.
 5. The same entry has the same title and dates on every version, LinkedIn included.
 6. "Building" vs "Built" must be true on the day you apply.

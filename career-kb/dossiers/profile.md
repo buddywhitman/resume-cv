@@ -73,6 +73,8 @@ work_authorization: India. Others need sponsorship (see market-strategy.md)
 ## Minor and certifications (exact wording: see claims/ledger.yaml)
 - **Minor in Data Science, MAHE jointly with Johns Hopkins Bloomberg School of Public Health.** Coursework: the JHU Data Science Specialization (Coursera); thesis and publication: the AISTATS causal-inference work. Confirm: awarded, or expected Jul 2027?
 - Deep Learning Specialization (DeepLearning.AI, Coursera). Never "Stanford".
+- CCA-F and AWS certifications: a trailing line on agentic-AI variants only; CCA-F never on embedded/automotive variants (ledger `certifications_rule`).
+- Publications/IP short line: `Springer Nature · IEEE VTC · 3 Patents`. No "Q1", no patent-office parenthetical.
 
 ## School
 St. Francis De Sales Public School, Bengaluru: ISC (Computer Science), 2017-2023.

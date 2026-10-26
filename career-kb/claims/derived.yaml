@@ -35,7 +35,7 @@ metrics:
   employed_adoption:        {value: "~1.2K users since the Jun 2026 launch; 168 completed onboarding", forms: ["last 30 days: 970 visitors, 124 onboarded, 112 résumé imports, 349 apply clicks from 76 users, 71 checkouts started"], grade: V, kind: adoption, how: "PostHog, 2026-10-26 (unique persons; onboarding_completed; resume_import; apply_clicked; checkout_started)", tracks: [founding-eng, product, full-stack], caution: "modest absolute numbers: lead with them only for founder/product roles; elsewhere lead with scale and engineering"}
   employed_onboarding_conv: {value: "~13% visitor → onboarded (30-day)", grade: D, kind: adoption, how: "124 / 970", tracks: [product, growth]}
   employed_distribution:    {value: "620 npm downloads/month (employed-mcp)", forms: ["listed or submitted in 10+ AI-agent marketplaces (Claude, ChatGPT, Copilot, Cursor, Gemini, MCP Registry; submitted to Devin, Hermes, Warp, OpenHands, Z.ai, Cline, opencode, DeepSeek Harness)"], grade: V, kind: adoption, how: "api.npmjs.org last-month 2026-09-23..10-22; marketplace PR list", tracks: [sdk-devrel, ai-eng, founding-eng]}
-  guaq_run_rate:            {value: "~$96K annualized revenue run-rate", forms: ["~$8K MRR within 6 months", "~$1.3K average MRR per client (6+ clients)"], grade: D, kind: business, how: "8K × 12; 8K / 6", tracks: [founding-eng, product], caution: "inherits grade A from the MRR; say 'annualized run-rate', never 'ARR' unless the revenue is recurring contracts"}
+  guaq_run_rate:            {value: "~$96K annualized revenue run-rate", forms: ["~$8K MRR within 6 months", "~$1.3K average MRR per client (6+ clients)"], grade: D, kind: business, how: "8K × 12; 8K / 6", tracks: [founding-eng, product], caution: "BLOCKED 2026-10-26: the MRR conflicts with your Sep 2026 reference (~₹10K vs ~$8K, ledger guaq_mrr). Don't use it until you confirm. Then say 'annualized run-rate', never 'ARR' unless the revenue is recurring contracts"}
   guaq_events_build:        {value: "204 commits (96%), ~65K lines, 469 tests, 65 Prisma models", grade: V, kind: ownership, tracks: [full-stack, backend]}
   vizbag_build:             {value: "121 commits (99%) in one month", grade: V, kind: velocity, tracks: [full-stack, ai-eng]}
   fashion_quality:          {value: "color-swap discrimination 0.60 → 1.00", forms: ["P@5 0.817 = 92% of the 0.888 ceiling", "R@5 0.913", "query latency ~7x faster (75-190 ms → ~30 ms)", "evaluation suite 1,364x faster"], grade: R, kind: quality, tracks: [ml-eng, ai-eng, research]}
@@ -78,7 +78,22 @@ metrics:
 # ═════════════ Firmware / SolarMobil ═════════════
   firmware_own:             {value: "12K+ lines of hand-written firmware", grade: V, kind: ownership, tracks: [embedded]}
   mpc_horizon:              {value: "40-step (20 km) receding horizon solved in real time on a Raspberry Pi 5", grade: R, kind: performance, tracks: [controls-ev, research]}
-  team_codebase_review:     {value: "PENDING the SolarMobil document: ~100K+ lines reviewed across N repos; M juniors mentored", grade: A, kind: leadership, tracks: [embedded, leadership]}
+  team_codebase_review:     {value: "~100K+ lines reviewed across N repos; M juniors mentored (the SolarMobil documents give no counts: CONFIRM)", grade: A, kind: leadership, tracks: [embedded, leadership], ship_now: "ledger firmware_review_scope.ship_now"}
+  solarmobil_sensors:       {value: "40+ CAN-based sensor drivers on one STM32H7 ECU", grade: A, kind: scale, how: "training report §2.4", tracks: [embedded, automotive]}
+  solarmobil_display:       {value: "100+ ms display idle time cut with DMA2D frame transfer", grade: A, kind: performance, tracks: [embedded, firmware]}
+  solarmobil_telemetry:     {value: "1 Hz telemetry held over 4 km unobstructed (XBee 900HP, sub-1 GHz)", grade: A, kind: performance, tracks: [embedded, rf, data-eng]}
+  solarmobil_awards:        {value: "8 competition awards in 2 seasons (ESVC 2025 + 2026), incl. Best Engineering Design both years", grade: A, kind: impact, tracks: [embedded, automotive, leadership]}
+  solarmobil_generations:   {value: "instrument clusters shipped on 2 vehicle generations (Zenith, Heliark)", grade: A, kind: ownership, tracks: [embedded, automotive]}
+  solarmobil_progression:   {value: "Junior Member → Electronics Head in 19 months (Jan 2024 → Aug 2025)", grade: A, kind: leadership, how: "ledger entries.solarmobil.progression", tracks: [leadership, big_tech]}
+  solarmobil_procurement:   {value: "50% off racing MPPTs (long-term supply deal) + Solcast and NVIDIA sponsorships", grade: A, kind: business, tracks: [leadership, founders_office, product]}
+  solarmobil_bms_restore:   {value: "a BMS idle for ~5 years returned to service", grade: A, kind: impact, tracks: [embedded, power-electronics]}
+  mpc_replan_headroom:      {value: "~23x re-planning headroom: p99 42 ms vs the 1,000 ms telemetry period", forms: ["could re-plan at up to ~20 Hz on one Xeon core"], grade: D, kind: performance, how: "1000 / 42", tracks: [controls-ev, embedded]}
+  strategy_gain_sim:
+    value: "NOT CLAIMABLE YET: in simulation the repo's DP plan isn't faster than the best constant speed on a flat route"
+    grade: V
+    kind: performance
+    how: "measurements/strategy_gain.py: repo DP (nearest-rounding) plans run 16-19% of capacity below the 5% SoC floor when replayed at 100 m; with round-down on a 0.1% grid they're feasible but ~1% slower (3 scenarios, 300 km, randomized clouds). The DP ignores elevation (slope=0)."
+    next: "fix rounding, add elevation, unit-safe timestamps (next-steps.md §8); re-run on the ESVC route with elevation; then a real 'X% faster in simulation' line"
 
 # ═════════════ Cross-portfolio aggregates (use one, in a summary line only) ═════════════
   tests_total:              {value: "3,600+ automated tests across systems I own", grade: D, kind: quality, how: "Employed 2,690 + Events 469 + Fettle backend 195 + Teachafy sync 109 + Market OS 84 + PDF pipeline 28 + VizBag 16 + robin 14 = 3,605", tracks: [backend, platform, big_tech]}
@@ -188,6 +203,124 @@ ux_fix_list:
   - {site: "design-viz (VizBag)", issue: "mobile LCP 8.1 s, TBT 3.3 s", fix: "lazy-load the three.js viewer behind interaction"}
   - {site: "buddywhitman.vercel.app", issue: "perf 57-66, TBT 0.8-2.5 s", fix: "code-split the GitHub stats and 3D/animation widgets"}
 
+# ═════════════ PROJECTED / EXPECTED business, ROI and capacity metrics (grade P) ═════════════
+# Each one: formula, inputs (with their grade), assumptions (with a source where one exists), a
+# low/base/high range, and a status:
+#   ship-labelled   OK on a résumé or in an interview, ALWAYS with "estimated"/"projected"/"~" and
+#                   the assumption ready to say aloud
+#   internal        for your own prioritization or negotiation, not a résumé
+#   needs-input     the formula is ready; fill the named input and it becomes D (or V)
+# Rule: a projection never sits in the same bullet as a V number of the same kind, and never
+# stacks on another projection. Founder/product/founder's-office readers like these; big-tech,
+# quant and research readers discount them, so prefer V/D there.
+projections:
+
+  employed_reverify_labour:
+    value: "~85 FTE-equivalent of daily manual link-checking automated (estimated)"
+    formula: "81K re-verifications/day × t_manual / 8 h"
+    inputs: {reverify_per_day: "81K (D, employed_reverify_rate)"}
+    assumptions: {t_manual: "20-60 s to open a posting, confirm it's live and note it (base 30 s)"}
+    range: {low: "56 FTE (20 s)", base: "84 FTE (30 s)", high: "169 FTE (60 s)"}
+    phrasing: "replacing an estimated ~85 FTE of daily manual link-checking"
+    status: ship-labelled
+    tracks: [founding-eng, data-eng, product]
+
+  employed_revenue_projection:
+    value: "PROJECTED annualized revenue at the current checkout funnel: {starts × completion × price × 12}"
+    formula: "71 checkout starts / 30 d × c × p × 12"
+    inputs: {checkout_starts_30d: "71 (V, PostHog)", prices: "INR 199/799 low band; USD/EUR/GBP 19/79 (repo docs/billing.md; confirm which is monthly vs longer plans)"}
+    assumptions: {c: "30-50% checkout completion (typical SaaS checkout; replace with Dodo actuals)"}
+    range: {low: "~₹51K/yr (all INR 199, c=0.3)", high: "~$8.1K/yr (all USD 19, c=0.5)"}
+    status: internal
+    note: "Pull real paid conversions from Dodo: a real MRR line beats any projection here"
+
+  ux_fix_conversion_uplift:
+    value: "EXPECTED conversion uplift from the ux_fix_list fixes, using published speed-conversion elasticities"
+    formula: "Δconversion ≈ (Δmobile load seconds / 0.1 s) × elasticity"
+    inputs: {events_mobile_lcp: "5.8 s (V, Lighthouse)", guaq_mobile_perf: "33, CLS 0.47 (V)"}
+    assumptions:
+      elasticity: "Deloitte × Google 'Milliseconds Make Millions' (2020): 0.1 s faster mobile site → +8.4% retail conversions, +10.1% travel, ~+8% lead-gen. Diminishing returns: cap the claim at one 0.1-1 s step"
+      bounce: "Google/SOASTA (2017): 1 → 3 s load raises bounce probability 32%; 1 → 5 s, 90%"
+    status: internal
+    use: "To prioritize the fix list and pitch it to clients; once fixed, replace it with measured before/after RUM or conversion data"
+
+  ticket_oversell_avoided:
+    value: "up to 149 of every 1,000 tickets would have been oversold without the atomic reservation (V, simulation)"
+    formula: "naive oversell rate × capacity; × average ticket price for the refund value"
+    inputs: {oversell_rate: "6.7-14.9% (V, ticket_oversell)", capacity: "1,000 per drop (test setting)"}
+    assumptions: {avg_ticket_price: "NEEDS INPUT (events DB). For illustration only: ₹500 → ₹33.5K-74.5K of refunds avoided per sold-out 1,000-ticket drop"}
+    phrasing_now: "prevented overselling that a naive implementation hit on up to 15% of tickets under burst load"
+    status: needs-input   # for the ₹ value; the ticket-count phrasing ships today (V)
+
+  teachafy_labour_value:
+    value: "~₹4-8 Cr/yr of manual operations work automated (estimated)"
+    formula: "5,000 h/week × hourly cost × 52"
+    inputs: {hours_week: "5,000+ (A, teachafy_hours)"}
+    assumptions: {hourly_cost: "₹150-300/h: Indian clerical/ops salaries of ₹25-50K/month ÷ ~170 h"}
+    range: {low: "₹3.9 Cr/yr (~$0.47M)", high: "₹7.8 Cr/yr (~$0.94M)"}
+    phrasing: "an estimated ₹4-8 Cr/yr of manual ERP work automated for 17+ institutional clients"
+    status: ship-labelled
+    caution: "inherits grade A; founder/product/forward-deployed readers only; know the clock-in counts behind the 5,000 h"
+    tracks: [forward-deployed, ai-eng, product, founders_office]
+
+  pipeline_worker_hours_cut:
+    value: "~85% fewer worker-hours for the same OCR volume"
+    formula: "1 - 1/6.5"
+    inputs: {throughput_ratio: "6.5x (V, pipeline_throughput)"}
+    grade: D
+    status: ship-labelled
+    note: "Arithmetic from a V input; say 'at equal volume'. Pair with pipeline_ocr_cost_saved once you have the GCP bill"
+    tracks: [data-eng, platform]
+
+  fettle_backend_footprint:
+    value: "~75% fewer backend services to run and patch (4 → 1)"
+    formula: "1 - 1/4"
+    inputs: {backends: "4 → 1 (V, fettle_consolidation)"}
+    assumptions: {equal_size: "the 4 retired backends cost about the same to run each; confirm with the hosting bill"}
+    status: ship-labelled
+    phrasing: "collapsing 4 backends into 1 (~75% fewer services to deploy and patch)"
+    tracks: [backend, platform]
+
+  fettle_fte_freed: {see: "metrics.fettle_fte_freed (needs-input: calls/month × handle time from the KPI layer)"}
+
+  fashion_capacity:
+    value: "~33 queries/s per single-threaded worker (~2.8M/day), estimated"
+    formula: "1000 ms / 30 ms; × 86,400"
+    inputs: {latency: "~30-34 ms median (R, fashion_query_latency)"}
+    status: ship-labelled
+    tracks: [ml-eng, ml-infra]
+
+  events_cache_capacity:
+    value: "~20-40x more event-page reads per instance from the Redis cache (estimated)"
+    formula: "200 ms / 5-10 ms"
+    inputs: {latency: "200 → 5-10 ms (R, events_cache)"}
+    status: ship-labelled
+    tracks: [backend]
+
+  solarmobil_mppt_savings:
+    value: "₹ saved on MPPTs = 50% × unit price × units, per car build"
+    inputs: {discount: "50% (A, mppt_partnership)"}
+    needs: "MPPT unit price and units ordered (from the PO)"
+    status: needs-input
+    phrasing_now: "secured a flat 50% discount on racing MPPTs under a long-term supply partnership"
+
+  solarmobil_bms_reuse:
+    value: "replacement cost avoided = list price of the team's Orion BMS model and cell count"
+    inputs: {restored: "1 unit idle ~5 years (A, orion_bms_restore)"}
+    needs: "Orion model (BMS 2 / Jr), cell count, list price"
+    status: needs-input
+
+  solarmobil_sponsorship_value:
+    value: "in-kind sponsorship secured = Solcast data plan value + NVIDIA research sponsorship value"
+    needs: "Solcast's commercial price for the data you got (historic + live + 5-min forecasts); the NVIDIA sponsorship's hardware/credits value"
+    status: needs-input
+    phrasing_now: "secured Solcast and NVIDIA research sponsorships"
+
+  hft_capacity:
+    value: "headroom multiple = 8.3M FIX msg/s ÷ the target venue's peak order-entry message rate (fill from the venue's published stats)"
+    status: needs-input
+    note: "Don't put a venue comparison on a quant résumé: quant readers want your worst case (11.6 µs) and methodology, not a headroom multiple"
+
 # ═════════════ Worth collecting next (each upgrades P/A → V) ═════════════
 collect_next:
   - {metric: "Fettle calls handled/month, answer rate, bookings, revenue influenced", source: "the KPI/ROI layer you built", unlocks: fettle_fte_freed}
@@ -195,5 +328,8 @@ collect_next:
   - {metric: "Employed MCP tool calls/week and active API keys", source: "server logs / Axiom", unlocks: "agent adoption metric"}
   - {metric: "Gemini monthly OCR spend (DCPR/Teachafy)", source: "GCP billing", unlocks: pipeline_ocr_cost_saved}
   - {metric: "pages processed per day, before vs after", source: "pipeline JSON logs", unlocks: "a turnaround metric measured in production rather than on the benchmark"}
-  - {metric: "SolarMobil race results; energy or time saved vs the fixed-speed baseline", source: "strategy desk simulator + race logs", unlocks: "the impact line for the VTC work"}
+  - {metric: "SolarMobil time/energy saved vs the constant-speed baseline", source: "measurements/strategy_gain.py after the DP fixes (next-steps.md §8), on the ESVC route with elevation", unlocks: strategy_gain_sim}
+  - {metric: "MPPT unit price × units; Orion BMS model and list price; Solcast and NVIDIA sponsorship value", source: "SolarMobil POs, sponsorship emails", unlocks: "solarmobil_mppt_savings, solarmobil_bms_reuse, solarmobil_sponsorship_value"}
+  - {metric: "juniors mentored, PRs/builds reviewed at SolarMobil", source: "GitHub/Bitbucket org, taskphase records", unlocks: "firmware_review_scope, leadership_counts"}
+  - {metric: "Events average ticket price and sold-out drops", source: "events Prisma DB", unlocks: ticket_oversell_avoided}
   - {metric: "Teachafy clock-ins/day and clients live", source: "attendance service DB", unlocks: "a V-grade replacement for the 5,000 hr/week math"}

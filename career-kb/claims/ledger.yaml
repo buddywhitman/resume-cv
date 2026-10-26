@@ -28,7 +28,8 @@ entries:
     canonical: {title: "Software Engineering Intern (Platform)", dates: "Jan 2026 - Present", location: "Hyderabad, IN (remote/hybrid: confirm)"}
     dates_status: confirmed-2026-10-26   # start Jan 2026 (you); every "Jan 2025" is wrong
     title_variants: ["Software Engineer Intern, Platform", "Software Engineer Intern, Voice AI & Platform"]
-    seen: ["Software Development Engineer (AI) Jan 2026", "Software Engineer (Platform) / Founding Engineer", "Founding Software Engineer - Voice AI & Platform (Series-Seed) Jan-Jul 2026", "Software Development Engineer Jan 2025 - Present (WRONG YEAR)", "Software Intern (Platform) Jan-Jul 2026", "Jan-Jun 2026"]
+    seen: ["Software Development Engineer (AI) Jan 2026", "Software Engineer (Platform) / Founding Engineer", "Founding Software Engineer - Voice AI & Platform (Series-Seed) Jan-Jul 2026", "Software Development Engineer Jan 2025 - Present (WRONG YEAR)", "Software Intern (Platform) Jan-Jul 2026", "Jan-Jun 2026", "AI Agent Resume Reference (Sep 2026): 'Fettle 360 - Software Intern, Platform (Jan-Jul 2026)'"]
+    end_date_evidence: "Your Sep 2026 reference says Jan-Jul 2026; this ledger says Present. Pick one: if it ended in Jul 2026, write 'Jan 2026 - Jul 2026' everywhere"
     status: confirm
     note: >
       Git history starts Jan 2026, so "Jan 2025" on older files is wrong; delete it. "Founding engineer"
@@ -66,11 +67,16 @@ entries:
       Guaq product. Confirm.
 
   solarmobil:
-    canonical: {title: "Electronics Head", dates: "Jan 2024 - Present", location: "Manipal, IN"}
-    title_variants: ["Electronics Head - BMS, Embedded Firmware, Controls & Autonomy", "Controls & Research Engineer", "System Engineer"]
+    canonical: {title: "Electronics Head", dates: "Jan 2024 - Present", location: "Manipal, IN", org: "Team SolarMobil, MIT Manipal (solar electric-vehicle racing team)"}
+    progression: {junior_member: "2024-01-14", strategy_data_eng: "2024-07 (joined Strategy to run its data engineering, visualization and optimization)", senior_member: "2024-10-02", nominated_head: "2025-04-17", electronics_head: "2025-08-10"}
+    subtitle_ok: "Junior → Senior Member → Electronics Head (Aug 2025)"
+    title_variants: ["Electronics Head (Embedded, BMS & Telemetry)", "Electronics Head - BMS, Embedded Firmware, Controls & Autonomy", "Electronics Head & Strategy Data Lead"]
     seen: ["Electronics Head Jan 2024 - Present (Student Racing / University Racing - Team SolarMobil)", "System Engineer Jan 2024", "Controls & Research Engineer"]
-    status: confirm
-    note: "You'll walk through SolarMobil next. Org name: 'Team SolarMobil Manipal (MIT Manipal solar EV racing team)'."
+    status: ship
+    grade: A
+    source: "Industrial Training Report (MIT Manipal SoEE, Aug 2026), Weekly Activity Report (114 weeks), training presentation"
+    team: "~40-member, multi-year student team (never '~40-member subsystem')"
+    note: "'Electronics Head' with the date range Jan 2024 - Present is honest because the progression is shown. The heading date isn't the date you became Head: if a form asks for 'start date in this position', give 2025-08. Retire 'System Engineer' and 'Controls & Research Engineer' (not titles you held)."
 
   student_council:
     canonical: {title: "Dev Team Lead", dates: "Dec 2024 - Oct 2025", location: "Manipal, IN"}
@@ -258,7 +264,9 @@ metrics:
   guaq_mrr:
     canonical: "~$8K MRR within 6 months; 6+ clients (hospitality, real estate, education, government, finance, retail)"
     grade: A
-    status: ship
+    status: confirm
+    conflict_2026_10_26: "Your Sep 2026 'AI Agent Resume Reference' says '~₹10K MRR, 15+ enterprise clients'. ₹10K is about $120: a ~70x difference from $8K. One of them is wrong (probably a $/₹ typo). Until you confirm, use the fallback; the derived run-rate (guaq_run_rate) is blocked too."
+    fallback: "6+ paying clients across hospitality, real estate, education, government, finance and retail"
     source: "your Notion DB (Guaq AI - Co-Founder row)"
     seen: ["~$10K MRR in 6 months, 15+ clients", "~$8K MRR, 6+ enterprise clients (regulatory intelligence)", "15 paying clients"]
     note: "Retire '~$10K MRR / 15+ clients' (it contradicts your own DB). Revenue is the claim most likely to be checked in a founder interview: know the month it hit $8K and the client mix. Clients visible in repos: Aqua Ventures, BNVCA, VizBag, the fashion-retrieval client, Vidya, Synovatech."
@@ -323,14 +331,22 @@ metrics:
     rules:
       - "Never merge the two numbers: 'wrote 100K lines' is false; 'reviewed/guided a 100K-line codebase' is the claim."
       - "Use countable units a reviewer can't misread: repos, PRs reviewed, juniors mentored, subsystems you set the architecture for. LOC alone is weak evidence of leadership."
-    needs: "repo list (GitHub + Bitbucket), PR/review counts, number of juniors, the architecture decisions (from the SolarMobil doc)"
+    needs: "repo list (GitHub + Bitbucket), PR/review counts, number of juniors (the SolarMobil documents give no counts)"
+    evidence_2026_10_26: "training report §2.11 + weekly log: reviewed juniors' revised display build and GPS/IMU driver integration; led the GLV wiring-harness design review; created the SolarMobil GitHub org and tagged legacy repos by subsystem and vehicle generation; authored STM32/TouchGFX onboarding curricula; designed the annual taskphase"
+    ship_now: "Created the team's GitHub organization and consolidated its firmware history by subsystem and vehicle generation; reviewed juniors' display and GPS/IMU driver work and led the GLV harness design review (no counts until you have them)"
   firmware_sensors:
-    canonical: "CONFIRM"
-    status: confirm
+    canonical: "40+ CAN-based sensor drivers developed or integrated (throttle, brake, thermistor temperature, Hall-effect, IMU, GPS, ultrasonic, crash)"
+    grade: A
+    status: ship
+    source: "Industrial Training Report §2.4; presentation slide 3"
+    never: ["90+ sensors", "120+ sensors and transceivers"]
     seen: ["40+ sensor drivers", "90+ sensors", "120+ sensors and transceivers"]
   firmware_latency:
-    canonical: "CONFIRM: 108 ms (55%) vs 210 ms"
-    status: confirm
+    canonical: "DMA2D-driven frame transfer cut display idle time by 100+ ms vs a blocking-write implementation (STM32H750B-DK, TouchGFX)"
+    grade: A
+    status: ship
+    source: "Industrial Training Report §2.6; presentation slide 5"
+    never: ["'108 ms worst-case scheduling jitter'", "'210 ms E2E latency reduction'", "'55%' (no baseline in any source)"]
     seen: ["108ms+ thread latency (55%)", "108ms worst-case scheduling jitter", "210ms E2E latency reduction"]
   driver_response:
     canonical: "driver response time -40%+"
@@ -349,31 +365,117 @@ metrics:
     grade: V
     status: ship
     seen: ["2 patents", "2+ patents", "3 patents", "Notion SolarMobil row: '2 patents filed'"]
-    note: "Always 3. Never attach the patents to the NMPC/PINN optimizer: their titles are the EV control interface, long-range telemetry and robotic PV cleaning."
+    note: "Always 3 in total. Never attach the patents to the NMPC/PINN optimizer: their titles are the EV control interface, long-range telemetry and robotic PV cleaning."
+    solarmobil_share: "2 of the 3 come from SolarMobil work: internal refs AR222 and AR228, covering the display/instrument-cluster and telemetry/driver-interface architectures (training report §2.10). Mapping to 202541050036 / 202541064383: CONFIRM. Under the SolarMobil entry say '2 provisional patents'; in Publications/IP say '3 provisional patents'."
+    date_conflict: "The training report says 'filed 16 Aug 2025', but the application dates above are 24 May and 5 Jul 2025. 16 Aug 2025 is probably the provisional-to-complete step or the internal record date. Use the application dates; confirm."
+    third_patent_context: "202541079610 (PV-panel cleaning robot) isn't in any SolarMobil document: CONFIRM which project and team it came from"
+    format_rule: "Short line: 'Springer Nature · IEEE VTC · 3 Patents'. Never add the 'MAHE/DGIP' patent-office parenthetical (your roster rule)."
   esvc_award:
-    canonical: "Best Engineering Design & Fastest Acceleration, ESVC 2025"
+    canonical: "8 awards in 2 seasons: ESVC 2025 (New Delhi) Best Engineering Design, Vehicle Ergonomics, Innovation, Fastest Acceleration (3rd overall); ESVC 2026 (Coimbatore) 2nd in category + Acceleration, Engineering Design, Maneuverability, Optimum Cost"
+    short: "8 competition awards across ESVC 2025 and 2026, incl. Best Engineering Design (twice)"
     grade: A
     status: ship
+    source: "Industrial Training Report §2.13; presentation slides 10-11"
+    never: ["'improved from 3rd to 2nd' (3rd overall vs 2nd in category: different rankings)", "'SEVC' (write ESVC consistently)", "'won ESVC'"]
     note: "Only appears in the Ultraviolette file. It's a strong honour; add it to profile and use it on every EV/embedded résumé."
   digital_twin_stack:
     canonical: "telemetry warehouse: partitioned Parquet -> BigQuery; InfluxDB + Grafana live dashboards; XBee 900 MHz link"
     status: confirm
     seen: ["Lambda Architecture with Spark Streaming + Kafka + Zookeeper + HDFS, >500Hz CAN, sub-100ms (10+ files)"]
+    never: ["Kafka", "Spark Streaming", "Zookeeper", "HDFS", ">500 Hz CAN ingestion"]
+    resolved_2026_10_26: "Neither the repos nor the training report (InfluxDB + Grafana + ArcGIS + Solcast, 1 Hz XBee) mention Kafka/Spark/HDFS: never."
     note: "The strategy repo has no Spark, Kafka or HDFS. Never claim the Kafka/Spark/HDFS stack unless that code exists; a data-engineering interviewer will probe it."
+
+  # ── SolarMobil (from the training documents, 2026-10-26) ──
+  telemetry_link:
+    canonical: "XBee 900HP sub-1 GHz telemetry, car H7 ECU → escort-car Raspberry Pi, bit stuffing + CRC framing: reliable 1 Hz over 4 km unobstructed"
+    grade: A
+    status: ship
+    never: ["'4 km' without 'unobstructed' or 'line of sight' on a hardware/RF résumé"]
+  soc_estimation:
+    canonical: "BMS: Enhanced Coulomb Counting corrected by OCV-SoC correlation, plus SoH/SoP with per-cell voltage/temperature monitoring"
+    grade: A
+    status: ship
+    rule: "The EKF is the strategy desk's ground-station fusion (SoC, current bias, velocity; repo V). Never 'EKF-based BMS SoC'."
+  bms_hardware:
+    canonical: "custom BMS architecture and PMIC selection; NXP S32K144 master over CAN with drivers into the H7 VCU; liaison on an ST AEK-BMS/AEKPOW semi-custom slave"
+    grade: A
+    status: ship
+  orion_bms_restore:
+    canonical: "diagnosed and repaired a legacy Orion BMS that had sat unused for ~5 years with a cell-tap fault (Oct 2024; recurrence repaired Oct 2025)"
+    grade: A
+    status: ship
+  fastbit_fix:
+    canonical: "found a FreeRTOS–TouchGFX initialization race that crashed the display on STM32H750B-DK; fix merged by FastBit Embedded Systems, acknowledged by email (Feb 2025)"
+    grade: A
+    status: ship
+    rules: ["Say 'fix adopted upstream by FastBit Embedded Systems' (a vendor codebase, not a public GitHub PR)", "Keep the acknowledgement email for BGV", "Never 'fixed a bug in TouchGFX/ST's SDK'"]
+  mppt_partnership:
+    canonical: "negotiated a long-term supply partnership with SOTA Elmar: a flat 50% discount on racing MPPTs in exchange for expanding the vendor's reach to Indian solar-car teams (Apr 2025)"
+    grade: A
+    status: ship
+  sponsorships:
+    canonical: "Solcast data sponsorship (historic, live and 5-min forecast irradiance, Apr 2024); NVIDIA academic research sponsorship (energy-constrained autonomy proposal, Oct 2025); NXP × MAHE ICT NDA for restricted BMS documentation"
+    grade: A
+    status: ship
+    never: ["'secured Red Bull sponsorship' (talks were opened, Apr 2024; nothing was secured)"]
+  hil_ci:
+    canonical: "Hardware-in-the-Loop bench for automated firmware regression testing"
+    grade: A
+    status: ship
+    never: ["naming 'arm-gnu-toolchain CI/CD' or any CI tool until you can show the workflow"]
+  tracealyzer:
+    canonical: "Percepio Tracealyzer runtime tracing on the H750 firmware"
+    grade: V
+    status: ship
+    source: "vendored TraceRecorder + xTraceEnable in solarmobil/stm32h750b-dk"
+  cv_ros_workstream:
+    canonical: "CONFIRM"
+    status: confirm
+    seen: ["YOLOv2 + ROS2 + Jetson Orin computer vision (old roster)"]
+    note: "Not in the training report, the 114-week log or any repo. Off résumés until you confirm and point to evidence."
+  misra:
+    canonical: "MISRA-informed coding practices (MISRA C:2012 as a reference)"
+    status: ship-labelled
+    never: ["'MISRA-compliant' or 'MISRA C certified' without a static-analysis report"]
+  solarmobil_budget:
+    canonical: "prepared and presented the annual electronics budget at the college budget review (15 Oct 2024); ran procurement via Element14, DigiKey, Evelta"
+    grade: A
+    status: ship
+  solarmobil_tenure:
+    canonical: "114 weeks logged (14 Jan 2024 - 18 Mar 2026)"
+    grade: A
+    status: ship
+    note: "Useful in interviews and for forms asking for hours; not a résumé number"
+
+  # ── Self-hosted infra (personal; from your Sep 2026 reference) ──
+  selfhosted_agent_stack:
+    canonical: "self-hosted multi-agent engineering stack (Orca meta-orchestrator, Hermes orchestration, OpenCode SWE subagent) on local Qwen3-35B-A3B via llama.cpp/llama-server, RTX 3070 Ti, 32 GB RAM"
+    grade: A
+    status: ship
+    rule: "The broader 'autonomous multi-agent OS' is architecture-stage (the first manifest attempt failed): never imply it's shipped"
+  slurm_cluster:
+    canonical: "verified two-node SLURM + OpenMPI 5.0.7 + CUDA-aware MPI cluster (WSL2 RTX 3070 Ti sm_86 node + bare-metal edge node)"
+    grade: A
+    status: ship
+  certifications_rule:
+    canonical: "CCA-F and AWS certifications: trailing line only, only on agentic-AI variants; CCA-F never on embedded/automotive variants"
+    status: ship
 
   # ── Research ──
   vtc_venue:
-    canonical: "IEEE VTC 2026 (accepted Apr 23, 2026), first author"
+    canonical: "IEEE VTC 2026 (accepted), first author"
     status: ship
+    confirm: "acceptance date (ledger Apr 23, 2026 vs training report 18 Mar 2026) and exact title ('Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing' vs the report's 'Race-Strategy Energy Management for Solar Electric Vehicles: A Stochastic Optimization Approach'). Résumés don't need the date: write 'IEEE VTC 2026'."
     note: "IEEE is the pedigree; never add a CORE rank (VTC isn't A*)."
   aistats_venue:
     canonical: "AISTATS 2027 (CORE A), submitted / under review"
     status: ship
     rules: ["'submitted' or 'under review' until accepted; never 'accepted'", "OK to write 'CORE A' after AISTATS on research CVs"]
   scirep_date:
-    canonical: "Scientific Reports (Springer Nature, Q1), published Apr 1, 2026, doi:10.1038/s41598-026-46105-9"
+    canonical: "Scientific Reports (Springer Nature), published Apr 1, 2026, doi:10.1038/s41598-026-46105-9, second author"
     status: ship
-    never: ["'A*' rank for VTC (it isn't; drop the rank)"]
+    never: ["'A*' rank for VTC (it isn't; drop the rank)", "'Q1' next to the Springer Nature paper (your roster rule)"]
   biofeedback_hospital:
     status: never
     seen_also: "Notion 'Networked Patient Monitoring' row: '<5 min emergency response, 35%+ patient survivability improvement'"

@@ -169,3 +169,17 @@ scripts, ~250 lines).
 - The M-Hash and Manipal-Hackathon team repos: participants' code (0 commits from you).
 - 2016-2023 forks with no commits from you (EQGRP-Free-Files, CloudAttack, sparrow-wifi,
   github-dorks, smartphone-bci-hardware, text-to-handwriting, raspberry-pi-os and others).
+
+## Self-hosted AI infrastructure (personal; from your Sep 2026 reference, grade A)
+- **Local multi-agent engineering stack**: Orca (meta-orchestrator) → Hermes (orchestration) → OpenCode (SWE
+  execution subagent), all on a local **Qwen3-35B-A3B** served by llama.cpp `llama-server` on an RTX 3070 Ti /
+  32 GB box. Tracks: ai-infra, ml-infra, platform. Bullet: "Ran a self-hosted multi-agent coding stack on a local
+  35B MoE model (llama.cpp) on a single 8 GB consumer GPU."
+- **Two-node SLURM + OpenMPI 5.0.7 + CUDA-aware MPI cluster** (WSL2 node with an RTX 3070 Ti sm_86, plus a bare-metal
+  edge node), verified end to end. Tracks: hpc, platform.
+- **Autonomous multi-agent "business OS"**: architecture-stage only (NanoClaw, LightRAG, Crawl4AI, Playwright
+  sessions, Redis rate limiter). The first manifest attempt failed (simulated API calls, no session
+  persistence). Frame it as design work, never as a shipped system.
+- Interview prep: llama-server flags (ctx, n-gpu-layers, MoE offload), tokens/s you measured, why A3B fits 8 GB,
+  how SLURM GRES and CUDA-aware MPI were verified (osu_bw / a device-buffer allreduce).
+

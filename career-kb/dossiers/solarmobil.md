@@ -1,8 +1,17 @@
-# SolarMobil Manipal (WORK EXPERIENCE): Race Strategy, Driver-Display Firmware, Telemetry → IEEE VTC 2026 + 3 patents
+# Team SolarMobil, MIT Manipal (WORK EXPERIENCE): Electronics Head → GLV electronics, BMS, telemetry, race strategy · IEEE VTC 2026 · 2 patents from this work · 8 awards
 
 ```yaml
 org: solarmobil
-role_held: Strategy / embedded engineer on the solar-racing team. Sole author of the strategy desk and the H750 driver-display firmware
+role_held: "Electronics Head (Aug 2025-present). Junior Member Jan 2024 → Senior Member Oct 2024 → Electronics Head Aug 2025; also took over the Strategy subsystem's data engineering, visualization and optimization in Jul 2024"
+dates: "Jan 2024 - Present (training report covers 14 Jan 2024 - Mar 2026; 114 weekly log entries)"
+team: "~40-member, multi-year student team (5 subsystems: Electronics, Electrical, Mechanical, Strategy, Management)"
+vehicles: [Zenith (2024-25), Heliark (2025-26)]
+sources:
+  - "Industrial Training Report, Reg. 230906192, MIT Manipal School of EE, Aug 2026 (institutional document; grade A, strong)"
+  - "Weekly Activity Report: 114 weekly entries, 14 Jan 2024 - 18 Mar 2026, compiled from Notion, Faculty Advisor reports, procurement trackers, chat history"
+  - "Industrial Training Presentation (13 slides)"
+  - "AI Agent Resume Reference (Sep 2026): role inventory + reconciliation notes"
+  - repos (below)
 repos:
   - buddywhitman/strategy        # Apex Solar Strategy Desk (4 commits, ~2.1K lines Python, 2025-12 -> 2026-07)
   - solarmobil/strategy          # route data only: ESVC route KMZ + elevation GPX
@@ -11,32 +20,71 @@ repos:
   - solarmobil/stm32g491re       # rear G4 MCU (README only)
   - solarmobil/dashboard         # race telemetry dashboard (v0-generated, 2025-10)
 publications:
-  - "Kumar, P., Koreboina, V. Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing. IEEE VTC 2026 (accepted)"
-patents (MAHE/DGIP, Indian provisional):
-  - "Adaptive EV Interface (202541050036)"
-  - "Long-Range EV Telemetry (202541064383)"
-  - "Robotic Solar Panel Cleaning (202541079610)"
-tracks: [controls, optimization, embedded, firmware, robotics, ev, research, data-eng]
-entry_type: experience              # list under Experience, not Projects
-title_and_dates: CONFIRM (current profile.md placeholder: 2025-2026, strategy / embedded engineer)
-tier: A as an experience entry; the VTC paper and patents are S-level credentials on their own
+  - "Kumar, P., Koreboina, V. Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing. IEEE VTC 2026 (accepted). NOTE: the training report cites it as 'Race-Strategy Energy Management for Solar Electric Vehicles: A Stochastic Optimization Approach' and dates acceptance 18 Mar 2026 (ledger: 23 Apr 2026). Confirm title and date from the acceptance email."
+patents_from_this_work: "2 provisional filings, internal refs AR222 and AR228: display/instrument-cluster and telemetry/driver-interface architectures (map to 202541050036 Adaptive EV Interface and 202541064383 Long-Range EV Telemetry: confirm). The third patent (202541079610, PV-panel cleaning robot) is not described in the SolarMobil documents: confirm which work it came from."
+tracks: [embedded, firmware, controls-ev, automotive, power-electronics, data-eng, research, leadership, hardware]
+entry_type: experience
+tier: S as an experience entry for embedded/EV/automotive; the VTC paper and patents are S-level credentials on their own
 ```
+
+## 0. What the role actually covered (from the training report and the 114-week log)
+
+| Workstream | What you did | Numbers (ledger/derived key) |
+|---|---|---|
+| GLV electronics architecture | central STM32H750B-DK ECU on FreeRTOS; HV/LV layout, pinouts, connectors, gauge, harness routing; confirmed at an all-hands review 22 Jun 2024; dashboard harness in RapidHarness; analog edge sensing moved to I2C/SPI ADC front ends | **40+ CAN-based sensor drivers** (throttle, brake, thermistor, Hall, IMU, GPS, ultrasonic, crash) `firmware_sensors` |
+| Instrument cluster | Zenith: CAN cluster (speed, SoC, fault codes) validated on track at ESVC; Heliark: Figma-first UI (F1/FE/Le Mans/Ford GT/Pagani refs) → TouchGFX; GPS ported in via FreeRTOS message buffers (MVC flow) | **DMA2D frame transfer cut display idle time by 100+ ms** vs blocking writes `firmware_latency`; shipped on **2 vehicle generations** |
+| VCU / PDM | improvised VCU and PDM (MoTeC M1/PDM-style references) when commercial units were out of budget; wheel-speed sensor + calibrated sprocket CAD with Mechanical; scoped a Linux-capable future VCU (STM32MP257F, STM32H7B3I) | |
+| BMS | custom BMS architecture, PMIC selection; NXP S32K144 master over CAN with drivers into the H7 VCU; ST AEK-BMS/AEKPOW slave liaison; SoC by **Enhanced Coulomb Counting with OCV-SoC correction**, SoH/SoP, per-cell V/T monitoring | legacy **Orion BMS idle ~5 years** (cell-tap fault) diagnosed and repaired Oct 2024, again Oct 2025 `orion_bms_restore` |
+| Telemetry | XBee 900HP sub-1 GHz link, H7 → Raspberry Pi in the escort car; framing with bit stuffing + CRC; InfluxDB + Grafana live dashboards, ArcGIS route, Solcast nowcasts | **reliable 1 Hz over 4 km unobstructed** `telemetry_link` |
+| Strategy subsystem | founding data-engineering architecture: rotating target speed/SoC with dynamic target duration (finish on just enough battery, maximum surplus to hold position); first optimizer (MCMC + IPOPT); Solcast + Google-Earth KML of the Yamuna Expressway route cross-checked against ISRO and MoRTH/NHAI elevation | IEEE VTC paper `vtc_venue`; 17 ms p50 / 42 ms p99 MPC solve `mpc_solve_time` |
+| Vendor + sponsorship | NXP × MAHE ICT NDA for restricted FRDM3771 BMS docs; Solcast sponsorship (historic, live and 5-min forecast data); Red Bull talks opened; SOTA Elmar long-term MPPT supply deal; NVIDIA academic research sponsorship (energy-constrained autonomy proposal); annual electronics budget presented 15 Oct 2024 | **flat 50% discount** on racing MPPTs `mppt_partnership` |
+| Upstream fix | found a FreeRTOS–TouchGFX initialization race causing display crashes on STM32H750B-DK; fix merged by FastBit Embedded Systems (Brahmavar), acknowledged by email (27 Feb 2025) | `fastbit_fix` |
+| Leadership | designed the annual 'taskphase' probation task (Electronics + Strategy); wrote STM32 driver and TouchGFX onboarding curricula; SWD/JTAG/CANalyzer debugging coaching; reviewed juniors' revised display build and GPS/IMU integration; handed off inter-MCU CAN as a knowledge-transfer exercise; led the GLV harness design review; created the SolarMobil GitHub org and tagged legacy repos by subsystem and vehicle generation; team website Jun 2024 → redeploy Oct 2025 | ~40-member team; counts of juniors/PRs still CONFIRM `leadership_counts` |
+| Results | ESVC 2025 New Delhi: Best Engineering Design, Vehicle Ergonomics, Innovation, Fastest Acceleration; 3rd overall (mechanical failure in the final rally). 2026 Coimbatore: 2nd in category; Acceleration, Engineering Design, Maneuverability, Optimum Cost | **8 awards in 2 seasons** `competition_results` |
+
+### Reconciliation (two sources disagreed; resolved here)
+| Topic | Old roster says | Training report + repos say | Use |
+|---|---|---|---|
+| SoC estimation | "EKF-based SoC" | BMS: Enhanced Coulomb Counting + OCV correction. The **ground-station** strategy code fuses SoC/current-bias/velocity with an EKF (`src/telemetry/sensor_fusion.py`) | BMS = Coulomb counting + OCV; EKF only for the strategy desk's telemetry fusion. Never "EKF-based BMS" |
+| Patents | 3 | 2 from SolarMobil (AR222, AR228) | "3 provisional patents" in Publications/IP; under SolarMobil, name the 2 (driver interface, long-range telemetry) |
+| Tracealyzer | yes | vendored Percepio TraceRecorder in `stm32h750b-dk` (V) | ship |
+| HIL + CI/CD | arm-gnu-toolchain CI | report: HIL regression testing; tooling unspecified; no CI workflow in the public repos | "HIL bench for firmware regression testing" (A); don't name the toolchain until you show it |
+| YOLOv2 / ROS2 / Jetson Orin CV | listed | not in the report, the log or any repo | `confirm`; off résumés until you confirm |
+| Kafka / Spark / HDFS | old SWE résumé | neither repos nor report | `never` |
+| Team size | "~40-member subsystem" | "roughly 40-member, multi-year student team" | "~40-member team" |
+| Competition framing | (not covered) | 3rd overall (2025) vs 2nd in category (2026) | never "improved from 3rd to 2nd": different rankings |
+| FastBit fix | "merged upstream" | merged by the vendor, acknowledged by email | "fix adopted upstream by FastBit Embedded Systems"; keep the email for BGV; it's not a public GitHub PR |
+| MISRA | "MISRA C" | "automotive coding practices"; MISRA C:2012 used as a reference | "MISRA-informed"; never "MISRA-compliant" without a checker report |
+
+### Strategy-gain simulation (2026-10-26): not claimable yet
+Harness: `measurements/strategy_gain.py`. It replays the repo's `GlobalDPSolver` plan at 100 m
+resolution against the best constant speed (tuned with hindsight), using the repo's own physics.
+The test was a 300 km one-day stage with randomized cloud events.
+- The repo's DP rounds SoC to the **nearest** 1% grid point at each 5 km stage, so the planner can
+  "create" energy. When replayed, its plans ran **16-19% of capacity below the 5% floor**: they
+  aren't feasible.
+- With round-down on a 0.1% grid, plans become feasible but are **~1% slower** than the best constant
+  speed. That's expected: on a flat route, time-optimal driving is near-constant speed, and the DP
+  passes `slope=0` (it ignores elevation).
+- Also: under pandas ≥ 3, `astype(np.int64) // 10**9` on datetimes returns microseconds/1e9. The
+  DP then silently finds no path.
+
+**Fix first (next-steps.md §8):** round SoC conservatively, feed elevation into the DP, and make
+the timestamps unit-safe. Then re-run the harness on the real ESVC route with elevation, for a
+genuine "X% faster than constant speed in simulation" line. Until then, claim the method, the
+real-time solve (17 ms p50) and the paper, **never a time or energy gain**.
 
 ## Experience entry: how to present it
 
-**Strategy & Embedded Engineer, SolarMobil Manipal (solar electric vehicle team)**. Outputs:
-**1 IEEE VTC 2026 paper (accepted) + 3 Indian provisional patents.**
+**Electronics Head, Team SolarMobil (MIT Manipal's solar electric-vehicle racing team).** Jan 2024 - Present.
+Optional subtitle: "Junior → Senior Member → Electronics Head; ~40-member team; 2 vehicle generations".
+Outputs line: **IEEE VTC 2026 paper · 2 provisional patents · 8 competition awards.**
 
-Bullet bank for the experience section (pick 2-4):
-- `[controls][2-line]` Built the team's real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT receding-horizon MPC under race regulations (5% SoC floor, 17:00 cutoff), running on a Raspberry Pi 5 from live XBee telemetry. Published at IEEE VTC 2026.
-- `[ml][1-line]` Estimated rolling and aero drag (Crr, CdA) online with a physics-informed LSTM digital twin, gated by EKF innovation residuals so bad telemetry can't corrupt the car model.
-- `[embedded][1-line]` Wrote the driver-display firmware on an STM32H750 (FreeRTOS tasks and queues for GPS, rear-MCU telemetry and I2C sensors; TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
-- `[ip][1-line]` Co-invented 3 Indian provisional patents from the team's work: Adaptive EV Interface, Long-Range EV Telemetry, Robotic Solar Panel Cleaning.
-- `[data-eng][1-line]` Built a cross-race telemetry warehouse (partitioned Parquet → BigQuery with an idempotent sync manifest) for post-race strategy analysis.
-
-**Collect for this entry:** your exact title and dates; the race(s) and results the strategy
-supported; energy or time saved vs a fixed-speed baseline (P: the DP/MPC sim can produce this);
-the patents' co-inventors and filing dates; telemetry range achieved.
+Pick 3-4 by track (ids in bullets.yaml):
+- embedded/automotive: `.13` GLV ECU + 40+ CAN drivers · `.14` DMA2D cluster on 2 cars · `.15` FastBit race fix · `.16` BMS · `.17` telemetry 4 km @ 1 Hz
+- controls/research: `.12` MPC 17 ms p50 · `.06` DP + MPC engine · `.08` VTC paper
+- data-eng: `.18` Solcast → InfluxDB → Grafana + elevation reconciliation · `.09` Parquet → BigQuery
+- leadership/BD/founder's office: `.19` vendor deals (50% MPPT, NVIDIA, NXP NDA) · `.20` taskphase + curricula + reviews · `.21` 8 awards
 
 ## A. Apex Solar Strategy Desk (`buddywhitman/strategy`): the code behind the VTC paper
 
@@ -133,12 +181,12 @@ concept, not the UI code.**
 
 ---
 
-## D. Patents (Indian provisional, MAHE/DGIP)
+## D. Patents (Indian provisional). Two come from SolarMobil work; confirm the AR222/AR228 mapping and where the third came from
 | Title | No. | Likely link to the work |
 |---|---|---|
 | Adaptive EV Interface | 202541050036 | the driver display / HMI |
 | Long-Range EV Telemetry | 202541064383 | the XBee 900HP telemetry chain |
-| Robotic Solar Panel Cleaning | 202541079610 | solar array maintenance |
+| Robotic Solar Panel Cleaning | 202541079610 | not in the SolarMobil documents: confirm the org/context |
 *Get each patent's claims summary and co-inventors written down before interviews.*
 
 ## Keywords
@@ -148,7 +196,14 @@ digital twin, Solcast, pvlib, DEM, asyncio, Raspberry Pi 5, XBee 900HP, BigQuery
 STM32H7, Cortex-M7, FreeRTOS, CMSIS-RTOS2, TouchGFX, QSPI, external memory boot, UART, I2C,
 NMEA GPS, Tracealyzer, IAR, STM32CubeIDE; InfluxDB, Next.js.
 
-## Interview drill
+## Interview drill (add these from the training docs)
+- *Walk me through your CAN architecture.* Central H7 ECU; sensors on CAN; S32K144 BMS master on CAN; inter-MCU link to the rear G4. Know the message IDs, rates, bus load and termination.
+- *Why Coulomb counting + OCV and not an EKF in the BMS?* Simplicity and determinism on the BMS MCU; OCV correction at rest bounds drift. An EKF lives on the ground station, where compute is cheap.
+- *How did you find the TouchGFX race?* Display crashes at init. You traced the order of FreeRTOS task start against TouchGFX/HAL initialization; FastBit confirmed and merged the fix. Be ready to draw the timeline.
+- *DMA2D: what did 100 ms buy?* The CPU is free during frame transfer instead of blocking on writes. That leaves headroom for the GPS and CAN tasks.
+- *What did the 50% MPPT deal cost the vendor, and what did they get?* Reach among Indian solar-car teams. Know the unit price and how many units.
+- *Tell me about a failure.* ESVC 2025: a mechanical breakdown in the final rally cost the overall result, though electronics passed its end-to-end test the week before. What you changed afterwards (the Heliark revamp, budget, POs).
+
 - *Why DP + MPC instead of one solver?* DP gives the globally sensible multi-day energy plan on a
   coarse grid; MPC re-optimizes locally at high resolution with fresh weather and parameters.
   It's the classic hierarchical split of horizon vs fidelity.
