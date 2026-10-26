@@ -56,6 +56,7 @@ whiteboard a line, cut it.
 - **Bullet:** `[full-stack][1-line]` Built the student media org's web and Android apps (Next.js on AWS ELB over a Spring Boot API on Kubernetes with ELK monitoring; Flutter/Firebase app), cutting FCP by 510 ms; mentored junior developers.
 
 ## Kraftr Global Lifestyle: Founder's Office (Jul-Dec 2023)
+> Notion lists this as "Freelance Design & Startup Strategy" with 10+ VCs, 3+ clients and "USD 5M+ MCap"; the GS file says 30+ VCs, 4+ clients and $1M+. Pick one set (ledger `entries.kraftr`).
 - Investor decks and outreach to 30+ VCs and angels; strategy with the CEO for sustainably sourced
   fashion; enterprise client expansion.
 - "$100K+ term sheet" and "4+ enterprise clients worth $1M+ cumulative market cap" need a
@@ -105,6 +106,21 @@ wrote the code). Built the live event status display yourself (`m-hash-display`:
 queued announcements, test mode).
 - **Bullet:** `[leadership][1-line]` Mentored the organising committee's junior developers through Manipal Hackathon 2025's build sprints (code review, sprint planning) across the bug-bounty portal, bug tracker and event display, which I built.
 - **Interview:** a code review you pushed back on, and how you sized tasks for first-year devs.
+
+## Open Horizon Robotics: Corporate Liaison (dates to confirm; from Notion)
+$35K+ in cash/in-kind sponsorships, 18+ partnerships, "52% YoY growth" and "218% collaborator increase". Define what grew before using those two. BD/product/founder's-office résumés only.
+
+## GigsWall: Freelance UX / Web (active; dates to confirm)
+Web design and UX research for European and US clients (Figma, Next.js, Webflow). Frontend/design roles only. An active gig during an internship needs the overlap answer.
+
+## MOSS (MIT Manipal): Hardware Lead (2023-24)
+Ran 4+ OpenLANE / SkyWater SKY130 open-silicon workshops (300+ participants). Your merged Arduino
+LiquidCrystal docs PR (#70, 5x10 character support) came out of this. VLSI/embedded résumés, as
+leadership.
+
+## Manipal Updates: social-media design (freelance)
+For Guzzler's Inn: 78% footfall increase and 55% revenue rise during the engagement, plus a
+student-market brand kit. Attribution is hard to prove; design/marketing roles only.
 
 ## SP Robotics Works: Student Trainee (Jul-Dec 2019)
 Biped, rover and octapod robots (Raspberry Pi / Arduino / ESP32; HC-05, RF, LoRa, Zigbee); a custom

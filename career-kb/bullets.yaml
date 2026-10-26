@@ -1589,7 +1589,7 @@ bullets:
 - id: exp-mttn.01
   entry: exp-mttn
   component: exp-mttn
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - full-stack
@@ -1663,7 +1663,7 @@ bullets:
 - id: lead-hackathon-2024.01
   entry: lead-hackathon-2024
   component: lead-hackathon-2024
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - full-stack
@@ -1797,6 +1797,10 @@ bullets:
   - vllm
   nameable: true
   source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+  pr_state: open_in_review
+  pr: vllm-project/vllm#44794
+  with_state: 'Contributed FlowPrefill to vLLM''s v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B
+    at zero added host syncs (PR open, in review).'
 - id: oss.02
   entry: oss
   component: open-source
@@ -1825,6 +1829,9 @@ bullets:
   - triton
   nameable: true
   source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+  pr_state: closed_stale_bot
+  pr: sgl-project/sglang#27498
+  note: Don't write 'open' unless reopened (ledger oss_verb.sglang_rule).
 - id: oss.03
   entry: oss
   component: open-source
@@ -1849,6 +1856,9 @@ bullets:
   - sglang
   nameable: true
   source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+  pr_state: closed_stale_bot
+  pr: sgl-project/sglang#30982
+  note: Don't write 'open' unless reopened (ledger oss_verb.sglang_rule).
 - id: oss.04
   entry: oss
   component: open-source
@@ -1869,6 +1879,9 @@ bullets:
   skills: []
   nameable: true
   source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+  pr_state: open_in_review
+  pr: microsoft/vidur#80
+  with_state: 'Contributed to Microsoft''s Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe (PR open, in review).'
 - id: oss.05
   entry: oss
   component: open-source
@@ -1895,6 +1908,9 @@ bullets:
   - cuda
   nameable: true
   source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+  pr_state: open_in_review
+  pr: jpmorganchase/QOKit#139
+  with_state: Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and up to 256 MB less VRAM at 26 (PR open, in review).
 - id: oss.06
   entry: oss
   component: open-source
@@ -1918,6 +1934,9 @@ bullets:
   - python
   nameable: true
   source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+  pr_state: open_in_review
+  pr: anthropics/anthropic-sdk-python#1663
+  with_state: 'Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON assembly to block end (fixes #1649) (PR open, in review).'
 - id: res-or-dml.01
   entry: res-or-dml
   component: or-dml-aistats
@@ -2537,7 +2556,7 @@ bullets:
 - id: exp-council.01
   entry: exp-council
   component: null
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - platform
@@ -2556,14 +2575,14 @@ bullets:
 - id: exp-council.02
   entry: exp-council
   component: null
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - full-stack
   - platform
   industries: []
   length: 1-line
-  text: Cut TTFB by {council_ttfb} and FCP/LCP by ~70% on booking pages with CDN edge caching and code splitting.
+  text: Cut TTFB by 250 ms and FCP/LCP by ~70% on booking pages with CDN edge caching and code splitting.
   claims:
   - council_ttfb
   numbers: []
@@ -2647,7 +2666,7 @@ bullets:
 - id: lead-workshops.01
   entry: lead-workshops
   component: null
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - vlsi-fpga
@@ -2678,7 +2697,7 @@ bullets:
 - id: exp-guaq.30
   entry: exp-guaq
   component: guaq-client-sites
-  status: confirm
+  status: ship
   grade: A
   tracks:
   - full-stack
@@ -2709,3 +2728,35 @@ bullets:
   numbers: []
   nameable: true
   source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-solarmobil.11
+  entry: exp-solarmobil
+  component: solarmobil-firmware
+  status: confirm
+  grade: A
+  tracks:
+  - embedded
+  - leadership
+  - controls-ev
+  industries:
+  - automotive_ev
+  length: 1-line
+  claims:
+  - firmware_review_scope
+  - firmware_loc
+  text: Led code review and firmware architecture across the team’s GitHub and Bitbucket repos (~100K+ lines), mentoring {N} junior engineers; wrote 12K+ lines of the ECU and display firmware myself.
+  short: Reviewed and guided the team’s ~100K-line firmware codebase; mentored {N} juniors; 12K+ lines my own.
+  note: Fill {N} and confirm the repo scope from the SolarMobil document before shipping.
+  nameable: true
+- id: cred-education.01
+  entry: cred-education
+  status: ship
+  grade: A
+  tracks:
+  - research
+  - ml-eng
+  - data-analyst
+  length: 1-line
+  claims:
+  - minor_data_science
+  text: 'Minor in Data Science, MAHE jointly with Johns Hopkins Bloomberg School of Public Health (thesis: causal inference under latent Markov confounding, submitted to AISTATS 2027).'
+  nameable: true

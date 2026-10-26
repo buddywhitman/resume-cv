@@ -132,7 +132,8 @@ entries:
   industries: [automotive_ev, energy, embedded_iot, research]
   company_fit: [auto_ev_oem, semis_hardware, research_lab, big_tech, quant_hft]
   signals: [low_level, research, leadership, rigor, production]
-  claims: [patents_count, esvc_award, firmware_loc, firmware_sensors, firmware_latency, driver_response, schedule_adherence, vtc_venue, digital_twin_stack]
+  claims: [patents_count, esvc_award, firmware_loc, firmware_review_scope, firmware_sensors, firmware_latency, driver_response, schedule_adherence, vtc_venue, digital_twin_stack]
+  leadership_scope: "12K+ lines own firmware; mentored juniors and reviewed code/PRs across the team's GitHub + Bitbucket repos (~100K+ lines, pending the SolarMobil document)"
   weight: 9
   recency: 2026-07
   dossier: [dossiers/solarmobil.md]
@@ -184,7 +185,8 @@ entries:
   descriptor: "assistive neurotech / BCI startup"
   nameable: true
   title: {ledger: entries.symbionic}
-  one_liner: "Multi-channel EMG/EEG acquisition on ESP32 (interrupt-driven I2C/SPI, DMA, STFT features) feeding an LSTM + transformer model on Jetson Orin: ~95% classification at sub-second latency within 30 W."
+  location: "Chennai, IN"
+  one_liner: "Multi-channel EMG/EEG acquisition on ESP32 (interrupt-driven I2C/SPI, DMA, STFT features) feeding an LSTM + transformer model on Jetson Orin: ~95% classification at sub-second latency within 30 W; SSVEP keyboard BCI with adaptive thresholding."
   tracks: [embedded, ml-eng, biomedical, robotics]
   industries: [healthtech, medtech, embedded_iot]
   company_fit: [early_startup, semis_hardware, research_lab]
@@ -291,6 +293,47 @@ entries:
   status: dormant
   cautions: ["Repos are v0/AI-builder scaffolds; the A/B and latency numbers are grade A with no artifact. Keep off technical résumés."]
 
+- id: exp-open-horizon
+  type: experience
+  section: experience
+  org: Open Horizon Robotics
+  title: {ledger: entries.open_horizon_robotics}
+  one_liner: "Corporate liaison: $35K+ in cash/in-kind sponsorships and 18+ partnerships."
+  tracks: [product, founder-office, business]
+  industries: [robotics]
+  company_fit: [early_startup, consulting_services]
+  signals: [customer, founder]
+  weight: 2
+  status: confirm
+  include_only_for: [product, founder-office, business]
+
+- id: exp-gigswall
+  type: experience
+  section: experience
+  org: GigsWall (freelance)
+  title: "Freelance UX / Web"
+  one_liner: "Web design and UX research for European and US clients (Figma, Next.js, Webflow)."
+  tracks: [full-stack, frontend, product]
+  industries: [consulting]
+  weight: 1
+  status: confirm   # dates; active alongside the internship
+  include_only_for: [frontend, product, design]
+
+- id: lead-moss
+  type: leadership
+  section: leadership
+  org: "MOSS, MIT Manipal"
+  title: {ledger: entries.moss}
+  one_liner: "Hardware Lead: ran 4+ OpenLANE/SKY130 open-silicon workshops for 300+ participants; contributed the 5x10-character docs fix to Arduino's LiquidCrystal library (merged)."
+  tracks: [vlsi-fpga, embedded, leadership, sdk-devrel]
+  industries: [semiconductors, education]
+  company_fit: [semis_hardware, big_tech]
+  signals: [leadership, mentoring]
+  claims: [workshops_openlane]
+  weight: 3
+  status: ship
+  note: "Supersedes lead-workshops (same workshops). Use this one."
+
 - id: exp-sp-robotics
   type: experience
   section: experience
@@ -311,6 +354,7 @@ entries:
   section: open_source
   org: "vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend, Anthropic Python SDK"
   one_liner: "Contributed scheduler preemption (FlowPrefill) to vLLM, parallel speculative drafting (P-EAGLE) and a DSpark checkpoint fix to SGLang, MoE + disaggregated P/D modelling to Vidur, a lazy Ising GPU kernel to QOKit."
+  pr_states: {ledger: metrics.oss_verb.pr_states}   # "(PR open, in review)" allowed for the open ones
   verb_rule: {ledger: metrics.oss_verb}
   components: [open-source]
   tracks: [ml-infra, inference, gpu-kernels, systems, quant-dev, sdk-devrel, ml-eng, research]
@@ -443,9 +487,9 @@ entries:
   status: ship
 
 - id: proj-hologram
-  type: project
-  section: projects
-  title: "Holographic computing interface (Jetson AGX Orin)"
+  type: research
+  section: research          # Active research under Dr Kanthi M (ECE); a project on industry résumés
+  title: "Holographic computing interface (Jetson AGX Orin), research with Dr Kanthi M, ECE"
   one_liner: "Sub-250 ms multimodal HMI: Ultraleap gestures + Whisper/Riva voice driving Wayland apps over IPC, TensorRT/VPI inference on CSI-camera and I2S-mic feeds, custom Yocto image, TI DLP2000 display."
   tracks: [embedded, robotics, edge-ai, ml-infra]
   industries: [consumer_hw, embedded_iot]
@@ -588,6 +632,7 @@ entries:
   status: ship
 
 - id: lead-workshops
+  superseded_by: lead-moss
   type: leadership
   section: leadership
   title: "Open-silicon workshops"
@@ -618,8 +663,9 @@ entries:
   dates: "Aug 2023 - Jul 2027 (expected)"
   school_prior: "St. Francis De Sales Public School, Bengaluru: ISC (Computer Science), 2017-2023"
   coursework_options: ["Computer Architecture", "Digital Signal Processing", "Control Systems", "Linear Algebra", "Multivariable Calculus", "Statistics & Probability", "Communication Systems", "Problem Solving using Computers"]
+  minor: {ledger: metrics.minor_data_science}   # "Minor in Data Science (MAHE × Johns Hopkins BSPH)"
   online_certs:
-    - "Johns Hopkins Data Science Specialization (Coursera)"      # never 'Minor'
+    - "Johns Hopkins Data Science Specialization (Coursera): the minor's coursework"
     - "Deep Learning Specialization (DeepLearning.AI, Coursera)"   # never 'Stanford'
     - "Practical Machine Learning (JHU, Coursera)"
   gpa: "CONFIRM: omit unless asked or >= the target's cutoff (see blockers.md)"
@@ -631,7 +677,7 @@ entries:
   items:
     - "Kumar, P., Koreboina, V. Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing. IEEE VTC 2026 (accepted)."
     - "Srinivasan, C.R., Kumar, P., Meenatchi Sundaram, S. Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation. Scientific Reports (Springer Nature), 2026. doi:10.1038/s41598-026-46105-9"
-    - "Reliable Causal Estimation under Latent Markov Confounding. AISTATS 2027 (submitted)."
+    - "Reliable Causal Estimation under Latent Markov Confounding. AISTATS 2027 (CORE A), submitted. (Also the thesis for the MAHE × JHU BSPH data-science minor.)"
   status: ship
 
 - id: cred-patents

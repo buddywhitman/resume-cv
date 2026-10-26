@@ -11,8 +11,11 @@ tier: A as a section (S-level targets, but nothing substantive is merged yet)
 public: true            # upstream PRs are public; you won't link them, but anyone can search them
 ```
 
-> **Wording rule (your decision, 2026-10-26):** résumés say **"contributed"** (e.g. "Contributed
-> FlowPrefill to vLLM") until a PR merges; then add its link. Never write "merged", "landed",
+> **Wording rule (your decisions, 2026-10-26):** résumés say **"contributed"** (e.g. "Contributed
+> FlowPrefill to vLLM"), and may add **"(PR open, in review)"** for PRs that are open and awaiting
+> review: vLLM #44794, Vidur #80, QOKit #139, PyLegend #311, Anthropic SDK #1663. The SGLang PRs
+> (#27498, #30982) were closed by the stale bot. Reopen them before calling them open; until then
+> write "contributed" with no state. Add the link once a PR merges. Never write "merged", "landed",
 > "upstreamed" or "shipped in vLLM vX". Never cite vLLM #44802 (closed-as-slop) or listmonk
 > #3080. Interviewers at inference companies **will** search the PR, so each row below records
 > its exact state and what reviewers said. Know it before the call.

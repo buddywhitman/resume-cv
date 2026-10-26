@@ -35,12 +35,14 @@ work_authorization: India. Others need sponsorship (see market-strategy.md)
 | 2025 - 2026 *(confirm)* | SolarMobil Manipal | **Work experience**: Strategy & Embedded Engineer (confirm title). Outputs: IEEE VTC 2026 paper, 3 patents | solarmobil |
 
 ## Publications
-1. Srinivasan, C.R., **Kumar, P.**, Meenatchi Sundaram, S. *Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation.* **Scientific Reports** (Springer Nature, Q1), 2026. doi:10.1038/s41598-026-46105-9
-2. **Kumar, P.**, Koreboina, V. *Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing.* **IEEE VTC 2026** (accepted).
-3. *Reliable Causal Estimation under Latent Markov Confounding.* **AISTATS 2027** (submitted, under review; double-blind, so don't link the repo while under review if the venue forbids it).
+1. Srinivasan, C.R., **Kumar, P.**, Meenatchi Sundaram, S. *Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation.* **Scientific Reports** (Springer Nature, Q1), published Apr 1, 2026. doi:10.1038/s41598-026-46105-9
+2. **Kumar, P.**, Koreboina, V. *Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing.* **IEEE VTC 2026** (accepted Apr 23, 2026; first author).
+3. *Reliable Causal Estimation under Latent Markov Confounding.* **AISTATS 2027** (CORE A; submitted, under review; also the thesis for the data-science minor; double-blind, so don't link the repo while under review if the venue forbids it).
 
 ## Patents (Indian provisional, MAHE/DGIP; outputs of the SolarMobil work)
-Adaptive EV Interface (202541050036) · Long-Range EV Telemetry (202541064383) · Robotic Solar Panel Cleaning (202541079610).
+- Adaptive EV Interface, 202541050036, filed 2025-05-24
+- Long-Range EV Telemetry, 202541064383, filed 2025-07-05
+- Automated Solar Panel Cleaning, 202541079610, filed 2025-08-22
 
 ## GitHub activity (verified 2026-10-26)
 - Account since May 2018; 106 public repos; Pull Shark x3, Pair Extraordinaire x3.
@@ -66,8 +68,8 @@ Adaptive EV Interface (202541050036) · Long-Range EV Telemetry (202541064383) �
 - 2nd prize, intercollegiate science fair, 2020 (ESP32 voice assistant, in 10th grade).
 - National robotics competition awards, 2019 (confirm names).
 
-## Certifications (exact wording: see claims/ledger.yaml)
-- Johns Hopkins Data Science Specialization (Coursera). Never "Minors in Data Science".
+## Minor and certifications (exact wording: see claims/ledger.yaml)
+- **Minor in Data Science, MAHE jointly with Johns Hopkins Bloomberg School of Public Health.** Coursework: the JHU Data Science Specialization (Coursera); thesis and publication: the AISTATS causal-inference work. Confirm: awarded, or expected Jul 2027?
 - Deep Learning Specialization (DeepLearning.AI, Coursera). Never "Stanford".
 
 ## School
