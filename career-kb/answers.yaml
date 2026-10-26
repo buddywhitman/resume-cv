@@ -81,3 +81,52 @@ short_answers:
     built {closest entry's one_liner}, and {one specific way that experience maps to their stack}.
     I'd like to work on {named team/problem}.
   # Fill from entries.yaml one_liner + the JD. Riskier to send the template text verbatim.
+
+# ── YC application: Accomplishments (drafted 2026-10-26; the startup itself is excluded per YC's guidance) ──
+yc_application:
+  non_computer_hack: >
+    Our university solar-car team had almost no budget, and the racing MPPTs we needed (the controllers
+    that pull power from the solar array) are made by one small European vendor and cost more than our
+    whole electronics budget. Instead of asking for a discount, I pitched the vendor a distribution deal:
+    no one sells to the dozens of student solar teams in India, so we'd become their reference customer
+    and introduce them to the other teams. They agreed to a long-term partnership at a flat 50% off.
+    I used the same move twice more: I got restricted NXP battery-management documentation, normally
+    NDA-only for companies, by getting the university's IP office to sign the NDA on the team's behalf,
+    and I traded a research proposal for a data sponsorship from Solcast and an academic sponsorship from NVIDIA.
+  most_impressive: >
+    As a second-year undergrad I became Electronics Head of my university's ~40-person solar-car team and
+    built its race-strategy engine and car electronics. That work became a first-author IEEE VTC 2026
+    paper and 2 Indian patents, and the team won 8 national awards across ESVC 2025 and 2026.
+  things_built: |
+    - Employed (jobs.guaqai.me): see the startup section. 616K live jobs from 14K employer ATS boards, re-verified daily.
+    - Open source: vLLM, a scheduler change that cut P99 time-to-first-token 21% (991 → 779 ms), PR open:
+      https://github.com/vllm-project/vllm/pull/44794. Also contributed to SGLang (parallel speculative-decoding
+      kernel, 1.6-3.2x faster), Microsoft Vidur, JPMorgan QOKit (4.9x faster), the Anthropic Python SDK.
+    - Distributed OCR pipeline, now on PyPI (https://pypi.org/project/dist-gcs-pdf-processing/): processed 50TB
+      of documents at a data startup; 6.5x the throughput of the n8n workflow it replaced.
+    - Hospital voice AI (Fettle): a trilingual phone agent for Indian hospitals; first response cut from ~4 s to
+      under 800 ms; 4 products merged onto 1 backend. 20K+ users across the company's products.
+    - Low-latency matching engine in C++: 15 ns queue / 27 ns match p99, 8.3M FIX messages/s:
+      https://github.com/buddywhitman/hft-engine
+    - Solar race-car electronics: STM32 car computer with 40+ sensors, a 4 km radio telemetry link, and a
+      race-strategy optimizer that solves in 17 ms.
+    - Wearable biofeedback system (ESP32 + live WebGL dashboard), published in Scientific Reports.
+    - Ticketing platform (events.guaqai.me): stress-tested to 0 oversold tickets with 5,000 concurrent buyers.
+  competitions_papers: |
+    - IEEE VTC 2026-Spring, first author: "Physics-Informed Stochastic Receding Horizon Control for Autonomous
+      Energy Management in Solar Racing"
+    - Scientific Reports (Nature Portfolio), 2026: "Technical validation of a multimodal emotion-adaptive
+      biofeedback system ...", doi:10.1038/s41598-026-46105-9
+    - AISTATS 2027: causal-inference paper, under review
+    - 3 Indian provisional patents (EV driver interface, long-range EV telemetry, robotic solar-panel cleaning)
+    - 8 awards at India's Electric Solar Vehicle Championship 2025-26 with Team SolarMobil, incl. Best
+      Engineering Design both years; 2nd in category 2026
+    - 8th of 13,000+ teams, Emergent x YC VibeCon 2025
+    - IAESTE international internship nomination (Germany)
+  test_scores: "Leave blank unless you have one that's strong (e.g. a JEE percentile or rank). Blank is fine; CGPA stays off by your rule."
+  programs: |
+    - Emergent x YC VibeCon 2025 (8th of 13,000+ teams)
+    - Manipal Hackathon (M#): core organizing team 2024 (built the portals); mentor and code reviewer 2025
+    - MOSS, MIT Manipal (open-source/hardware club): Hardware Lead, ran 4+ chip-design workshops for 300+ students
+    - Team SolarMobil (student engineering team, run like a startup: sponsorships, vendor deals, budgets)
+    - Add any E-Cell, incubator, accelerator or hacker house you've been part of
