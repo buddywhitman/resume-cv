@@ -31,3 +31,7 @@ docs/telegram_bot_setup.md
 .playwright-mcp/
 .vscode/
 hr_os_deployment/
+
+# coverage.py data files
+.coverage
+.coverage.*
