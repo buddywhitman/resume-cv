@@ -11,6 +11,8 @@ tracks: [ai-eng, backend, integration, forward-deployed, automation, data-eng]
 tier: A
 ```
 
+> **Also at Teachafy:** you productized, improved and published the DCPR-built distributed OCR pipeline (PyPI releases, v2 Redis locks, K8s HPA, Drive backend, benchmarked 6.5× vs n8n and 2.61× at 3 replicas). Details: dcpr-pdf-pipeline.md; attribution split: ledger `pipeline_attribution`.
+
 ## 0. The 30-second version
 
 Teachafy runs HR operations for client companies on **Frappe HRMS / ERPNext**, with employees

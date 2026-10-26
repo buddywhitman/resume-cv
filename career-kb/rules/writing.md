@@ -14,7 +14,10 @@ mechanism + stack (engineer and ATS).
 
 ## 2. Bullet grammar
 `Verb + what (+ for whom/at what scale) + how (mechanism, stack) + measured result`
-- One number per bullet; two at most. Every number comes from `claims/ledger.yaml` (`canonical`).
+- One number per bullet; two at most. Every number comes from `claims/ledger.yaml` (`canonical`) or
+  `claims/derived.yaml` (pick the `forms` variant that fits the reader).
+- Titles: build each one per posting with `taxonomy/titles.yaml` (mirror the JD title verbatim inside the
+  truthful envelope; never change level, employer or dates).
 - Lead with the strongest token: the number for impact-led companies (scale-ups, startups), the
   mechanism for depth-led ones (AI labs, quant, inference infra). See `company-types.yaml` `tone`.
 - 1 line ≈ 100-110 characters; 2 lines ≈ 200-220. Never 3.
@@ -34,8 +37,9 @@ mechanism + stack (engineer and ATS).
 4. One system, one employer: the OCR pipeline is DCPR's only; the RAG claim lives in one place.
 5. The same entry has the same title and dates on every version, LinkedIn included.
 6. "Building" vs "Built" must be true on the day you apply.
-7. Never name `nameable: false` repos or product codenames. Describe the system instead.
-8. AI assistance is fine and disclosed in the PRs. Never claim you hand-wrote what an AI wrote;
+7. CGPA never appears. Phone: +91 90030 37804.
+9. Never name `nameable: false` repos or product codenames. Describe the system instead.
+10. AI assistance is fine and disclosed in the PRs. Never claim you hand-wrote what an AI wrote;
    claim the design, the debugging and the measurement.
 
 ## 4. Keyword coverage (ATS)

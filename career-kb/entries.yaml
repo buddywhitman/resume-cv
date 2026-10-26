@@ -81,12 +81,12 @@ entries:
   type: experience
   section: experience
   org: Teachafy Labs
-  descriptor: "HR/edtech automation startup"
+  descriptor: "HR/edtech automation startup; sister company of DCPR AI (internal transfer)"
   nameable: false
   title: {ledger: entries.teachafy}
   location: "Bengaluru, IN"
   one_liner: "WhatsApp HR agent on Google ADK over Frappe HRMS, geofenced clock-in, and a two-way Frappe <-> Supabase sync service."
-  components: [teachafy-whatsapp-hr, teachafy-sync]
+  components: [teachafy-whatsapp-hr, teachafy-sync, pdf-pipeline]   # pipeline: the Teachafy-era productization (ledger pipeline_attribution)
   tracks: [ai-eng, backend, forward-deployed, data-eng, full-stack]
   industries: [hrtech, edtech, saas, ai_ml]
   company_fit: [early_startup, scaleup, consulting_services]
@@ -668,7 +668,7 @@ entries:
     - "Johns Hopkins Data Science Specialization (Coursera): the minor's coursework"
     - "Deep Learning Specialization (DeepLearning.AI, Coursera)"   # never 'Stanford'
     - "Practical Machine Learning (JHU, Coursera)"
-  gpa: "CONFIRM: omit unless asked or >= the target's cutoff (see blockers.md)"
+  gpa: "never shown (your rule)"
   status: confirm
 
 - id: cred-publications

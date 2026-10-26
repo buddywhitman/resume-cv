@@ -15,7 +15,9 @@ education:
   school: Manipal Institute of Technology (MAHE), Manipal
   degree: B.Tech, Electrical & Electronics Engineering
   dates: Aug 2023 - Jul 2027 (expected)
-  note: an institute-sanctioned 11-month full-time internship window from Jul 2026
+  minor: Minor in Data Science (MAHE × Johns Hopkins BSPH)
+availability: remote (internship or full-time) from Jan 2027; on-site/hybrid/relocation new-grad from Jun 2027 (BLR > HYD > Pune; abroad with sponsorship)
+phone: +91 90030 37804
 work_authorization: India. Others need sponsorship (see market-strategy.md)
 ```
 

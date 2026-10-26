@@ -14,6 +14,8 @@ Rebuilt 2026-10-26.
 | **L1 lenses** | [`taxonomy/tracks.yaml`](taxonomy/tracks.yaml) · [`company-types.yaml`](taxonomy/company-types.yaml) · [`industries.yaml`](taxonomy/industries.yaml) · [`geographies.yaml`](taxonomy/geographies.yaml) | ~7K total | once per job | what this reader screens for; which entries lead; section order; tone; format |
 | **L1 entries** | [`entries.yaml`](entries.yaml) | ~8K | once per job | 41 résumé line items (experience, research, OSS, projects, leadership, credentials) with tags, weights, descriptors, status |
 | **L1 skills** | [`taxonomy/skills.yaml`](taxonomy/skills.yaml) | ~3.5K | building the skills line / checking JD coverage | ATS surface forms, honest level, evidence per skill |
+| **L1 titles** | [`taxonomy/titles.yaml`](taxonomy/titles.yaml) | ~2K | once per job | JD title → allowed display title per entry (exact-match mirroring inside a truthful envelope); headline pattern |
+| **L1 metrics** | [`claims/derived.yaml`](claims/derived.yaml) | ~4K | choosing the headline number per bullet | ~45 extra metrics (impact, performance, scale, quality, ownership, adoption, business, leadership) with forms, method, grade; projections with formulas; what to collect next |
 | **L2 bullets** | [`bullets.yaml`](bullets.yaml) | ~17K (filter by entry) | per selected entry | 113 atomic bullets: full + short variants, tracks, claims, status, grade |
 | **L2 rules** | [`rules/writing.md`](rules/writing.md) · [`rules/ats.md`](rules/ats.md) | ~2K | writing or editing bullets | grammar, bans, page budget, ATS parsing |
 | **L2 knockouts** | [`answers.yaml`](answers.yaml) · [`blockers.md`](blockers.md) | ~3K | application forms; pre-flight check | work auth, availability, GPA, relocation; the 16 blockers and their fixes |
@@ -40,7 +42,9 @@ and bullets point to it by id, so a correction propagates everywhere.
 4. **Pick bullets:** from `bullets.yaml` for those entries, filter `tracks ∋ primary`,
    `status: ship` (or `confirm` items you've cleared), one per `variant_group`. Rank by JD
    keyword overlap using `skills.yaml` `ats` forms.
-5. **Numbers and dates:** only from the `claims/ledger.yaml` canonical values. Run every bullet
+5. **Numbers, dates and titles:** numbers from the `claims/ledger.yaml` canonical values or
+   `claims/derived.yaml` (choose the `forms` variant for the reader); titles from
+   `taxonomy/titles.yaml` (mirror the JD title verbatim when the entry allows that function). Run every bullet
    against the ledger `never` lists.
 6. **Tone and order:** follow `company-types.yaml` `tone`/`cut`, the `tracks.yaml` `sections`
    order, and the `rules/writing.md` page budget. Use `short` variants when space is tight.

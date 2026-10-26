@@ -37,21 +37,24 @@ entries:
       internship ends Jul 2026 or continues, and keep it identical everywhere.
 
   teachafy:
-    canonical: {title: "AI Engineering Intern", dates: "Jul 2025 - Dec 2025", location: "Bengaluru, IN"}
+    canonical: {title: "Machine Learning Engineer Intern (titles: taxonomy/titles.yaml)", dates: "Jul 2025 - Dec 2025", location: "Bengaluru, IN"}
+    relation: "sister company of DCPR AI; joined via internal transfer"
     title_variants: ["Machine Learning Engineer Intern", "Applied AI Engineer Intern"]
     seen: ["Machine Learning Engineer Jul-Dec 2025", "ML Engineer", "Applied AI Engineer", "Machine Learning Engineer Jun-Jul 2025 - Teachafy Technologies (WRONG RANGE/NAME)", "June 2025 - Present"]
     status: confirm
     note: "Company name: 'Teachafy Labs' everywhere (not 'Teachafy Technologies'). Delete Jun-Jul 2025."
 
   dcpr:
-    canonical: {title: "Data Engineering Intern", dates: "CONFIRM: Jul 2024 - Dec 2024 (résumés) vs Jul-Sep 2025 (git)", location: "Bengaluru, IN"}
+    canonical: {title: "Data Engineering Intern (titles: taxonomy/titles.yaml)", dates: "Jul 2024 - Dec 2024", location: "Bengaluru, IN"}
+    dates_status: confirmed-2026-10-26   # résumé majority + your answer
     title_variants: ["Data Engineer Intern", "Software Engineer Intern"]
     seen: ["Data Engineering Intern Jul-Dec 2024", "Software Engineer Jul-Dec 2024", "Data Engineer", "Machine Learning Engineer Jun 2025 - Present (conflicts)"]
     status: confirm
-    note: "Public PyPI commit dates are Jul-Sep 2025. Either the dates move to 2025 or you explain the repo as a 2025 re-implementation. It overlaps Teachafy if it's 2025. Decide once."
+    note: "RESOLVED (you, 2026-10-26): DCPR and Teachafy are sister companies; Teachafy was an internal transfer. You BUILT the pipeline at DCPR (Jul-Dec 2024) and used, maintained, improved and published it at Teachafy (Jul-Dec 2025). The public repo's 2025 history (v1.0 → v2.0, PyPI, K8s HPA, Drive backend) is the Teachafy-era productization. See metrics.pipeline_attribution."
 
   guaq_ai:
-    canonical: {title: "Founder", dates: "CONFIRM: Oct 2023 (first commit) vs Nov 2025 (résumés)", location: "Bengaluru / Manipal, IN"}
+    canonical: {title: "Co-Founder (& CTO)", dates: "Nov 2025 - Present", location: "Bengaluru, IN"}
+    dates_status: confirmed-2026-10-26   # 12/12 résumés; Employed's code predates the company (Oct 2023 first commit): describe it as built from 2023 and run under Guaq from Nov 2025
     title_variants: ["Co-Founder & CTO", "Founder & Engineer", "Founding Engineer"]
     seen: ["Co-Founder Nov 2025 - Present", "Co-founder & CTO Nov 2025", "Founder 2023-10"]
     status: confirm
@@ -63,23 +66,24 @@ entries:
       Guaq product. Confirm.
 
   solarmobil:
-    canonical: {title: "CONFIRM: Electronics Head (most frequent, 40+ files)", dates: "Jan 2024 - Present", location: "Manipal, IN"}
+    canonical: {title: "Electronics Head", dates: "Jan 2024 - Present", location: "Manipal, IN"}
     title_variants: ["Electronics Head - BMS, Embedded Firmware, Controls & Autonomy", "Controls & Research Engineer", "System Engineer"]
     seen: ["Electronics Head Jan 2024 - Present (Student Racing / University Racing - Team SolarMobil)", "System Engineer Jan 2024", "Controls & Research Engineer"]
     status: confirm
     note: "You'll walk through SolarMobil next. Org name: 'Team SolarMobil Manipal (MIT Manipal solar EV racing team)'."
 
   student_council:
-    canonical: {title: "Dev Team Lead", dates: "CONFIRM: Dec 2024 - Oct 2025 (résumés) vs Jan-Jun 2025 (profile.md)", location: "Manipal, IN"}
-    status: confirm
+    canonical: {title: "Dev Team Lead", dates: "Dec 2024 - Oct 2025", location: "Manipal, IN"}
+    status: ship   # 15 of 19 résumé mentions
 
   mttn:
-    canonical: {title: "Software Engineer (student org)", dates: "CONFIRM: Sep 2024 - Nov 2024 vs Sep 2024 - Feb 2025", org: "MTTN (Manipal The Talk Network), Manipal's largest student organization"}
+    canonical: {title: "Software Engineer", dates: "Sep 2024 - Nov 2024", org: "MTTN (Manipal The Talk Network), Manipal's largest student organization"}
     seen: ["Software Engineer Sep-Nov 2024", "Software Developer Sep 2024 - Feb 2025 (Internship)", "Software Development Engineer Sep-Nov 2024"]
     status: confirm
 
   coreel:
     canonical: {title: "Digital Design Engineering Intern", dates: "May 2024 - Jul 2024", org: "CoreEL Technologies", location: "Bengaluru, IN"}
+    note: "Confirmed (you, 2026-10-26). No repo because it's employer IP; keep the offer/completion letter for BGV."
     seen: ["Digital Design Engineer (Internship)", "Digital Design Engineering Intern"]
     status: ship
 
@@ -89,7 +93,7 @@ entries:
     note: "Overlaps MTTN (Sep-Nov 2024) and DCPR (if Jul-Dec 2024). See overlaps below."
 
   symbionic:
-    canonical: {title: "Embedded Systems Engineering Intern", dates: "CONFIRM: Apr-Jun vs May-Jul 2025", org: "Symbionic", location: "Chennai, IN"}
+    canonical: {title: "Embedded Software Engineer Intern (titles.yaml)", dates: "May 2025 - Jul 2025", org: "Symbionic", location: "Chennai, IN"}
     notion_adds: "SSVEP keyboard BCI with adaptive thresholding (Unity); your 2020 SSVEP_keyboard fork is related prior interest"
     seen: ["System Engineer May-Jul 2025", "Embedded Software Engineer Apr-Jun 2025", "Embedded Software Engineer May-Jul 2025"]
     status: confirm
@@ -122,7 +126,7 @@ entries:
     status: ship
 
   foodswipe_nestai:
-    canonical: {title: "Technical Co-Founder", dates: "CONFIRM: Jan-Jun 2025 vs May 2025 - Present", org: "FoodSwipe / NeST.AI (student ventures)"}
+    canonical: {title: "Co-Founder", dates: "Jan 2025 - Jun 2025", org: "FoodSwipe / NeST.AI (student ventures)"}
     status: confirm
     note: "The repos are v0/AI-builder scaffolds. The '85%+ positive A/B rating' and 'sub-200 ms via Redis' have no artifact (grade A at best)."
 
@@ -131,7 +135,7 @@ entries:
     status: ship
 
   hackathon_2024:
-    canonical: {title: "Developer, Manipal Hackathon 2024 (M#) portals", dates: "CONFIRM: Aug-Oct 2024", org: "Manipal Hackathon 2024"}
+    canonical: {title: "Core Committee (Developer), Manipal Hackathon 2024 (M#)", dates: "Oct 2024", org: "Manipal Hackathon 2024"}
     status: ship
     note: "You confirmed you built and maintained the 2024 portals. The repos aren't visible to this account (the org shows only one team repo); grade A."
 
@@ -199,10 +203,22 @@ metrics:
     seen: ["5,000+ hr/week (most)", "500+ hrs/week (healthcare file)", "14 / 14+ / 17+ clients", "education institution clients"]
     note: "5,000 hr/week ≈ 125 full-time staff. Be ready to show the math (clients × staff × hours saved). Retire '14 clients' and '500+'."
 
+  pipeline_attribution:
+    canonical: "Shared system across sister companies: BUILT at DCPR AI (Jul-Dec 2024; 50TB+ output); USED, MAINTAINED, IMPROVED and PUBLISHED at Teachafy Labs (Jul-Dec 2025: v1 → v2, PyPI, Redis locks, K8s HPA, Drive backend, benchmark-found fixes)"
+    grade: A
+    status: ship
+    split:
+      exp-dcpr: ["original pipeline design and build", "50TB+ output", "page-parallel OCR + translation", "crash-resume, DLQ"]
+      exp-teachafy: ["productized and published to PyPI (3 releases)", "v2: distributed Redis locks, K8s HPA autoscaling, Drive backend", "6.5x vs the n8n workflow; 2.61x scaling at 3 replicas", "benchmark-found regression fixes"]
+    rules:
+      - "On one résumé, each fact appears under ONE employer only (use the split above)."
+      - "If both entries are on the page, add the descriptor 'sister company; internal transfer' to Teachafy so it doesn't read as double-claiming."
+      - "If space is tight, merge into one entry: 'DCPR AI → Teachafy Labs (internal transfer)', Jul 2024 - Dec 2025 with a gap note. Only if the dates make sense to the reader."
   teachafy_doc_pipeline:
-    status: never
-    conflict: "Your Notion DB still lists the multi-TB PDF pipeline (Redis locks, DLQ, K8s HPA) under TEACHAFY. The public PyPI repo's commits (Jul-Sep 2025) fall inside your Teachafy dates, its mirror lives in the Teachafy GitHub org, and it deploys on Teachafy's EasyPanel. You told me it's DCPR's. THIS NEEDS ONE FINAL ANSWER (see answer_needed)."
-    answer_needed: "Which employer owned dist-gcs-pdf-processing, and in which months? Then DCPR's dates follow from it."
+    status: superseded
+    superseded_by: pipeline_attribution
+    old_conflict: "Your Notion DB still lists the multi-TB PDF pipeline (Redis locks, DLQ, K8s HPA) under TEACHAFY. The public PyPI repo's commits (Jul-Sep 2025) fall inside your Teachafy dates, its mirror lives in the Teachafy GitHub org, and it deploys on Teachafy's EasyPanel. You told me it's DCPR's. THIS NEEDS ONE FINAL ANSWER (see answer_needed)."
+    resolved: "pipeline_attribution (2026-10-26)"
     note: "Multi-TB document pipeline bullets under Teachafy duplicate the DCPR pipeline. You said the OCR pipeline belongs to DCPR. One system, one employer."
 
   # ── Fettle ──

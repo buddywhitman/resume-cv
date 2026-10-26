@@ -7,7 +7,7 @@ identity:
   legal_name: "Pulkit Kumar"
   email: "pulkit.talks@gmail.com"
   university_email: "pulkit.kumar@learner.manipal.edu"
-  phone: "CONFIRM (+91 ...)"
+  phone: "+91 90030 37804"
   location: "Bengaluru, Karnataka, India (studying in Manipal)"
   links: {linkedin: "https://linkedin.com/in/buddywhitman", portfolio: "https://buddywhitman.vercel.app", product: "https://jobs.guaqai.me", orcid: "https://orcid.org/0000-0003-4078-1780", github: "https://github.com/buddywhitman  # profile only, if a form demands it"}
 
@@ -16,14 +16,25 @@ education:
   school: "Manipal Institute of Technology, Manipal Academy of Higher Education (MAHE)"
   start: "Aug 2023"
   graduation: "Jul 2027 (expected)"
-  cgpa: "CONFIRM (x.xx / 10)"
+  minor: "Minor in Data Science, MAHE × Johns Hopkins Bloomberg School of Public Health"
+  cgpa: "never on the résumé (your rule). If a form makes it mandatory, answer the form truthfully; don't volunteer it anywhere else"
   is_cs_related: "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
 
 availability:
-  internship: "Available for an internship from Jul 2026 within the institute's 11-month full-time internship window (CONFIRM the current status: are you already in it at Fettle?)"
-  full_time: "Available for full-time roles from Jul 2027"
-  notice_period: "CONFIRM (current internship notice)"
-  hours_per_week_while_studying: "CONFIRM"
+  # (you, 2026-10-26). Two windows; pick the line that matches the posting's type and location.
+  from_jan_2027:
+    what: ["remote internship", "remote permanent new-grad / entry-level role"]
+    line: "Available from January 2027 for remote internships or remote full-time new-grad roles."
+  from_jun_2027:
+    what: ["new-grad / entry-level, in-office in India: Bengaluru > Hyderabad > Pune (in that order)", "fully remote", "in-office or hybrid with relocation anywhere in India", "in-office or hybrid abroad with visa sponsorship"]
+    line: "Available from June 2027 for full-time new-grad roles: on-site or hybrid (Bengaluru, Hyderabad, Pune, or relocation within India or abroad with sponsorship) or remote."
+  degree_completion: "B.Tech expected Jul 2027. Starting full-time in Jun 2027 is compatible; say so if a form asks for the graduation date."
+  location_preference_india: [Bengaluru, Hyderabad, Pune]
+  not_available: "on-site roles before Jun 2027; any internship that needs on-site presence before then"
+  form_mapping:
+    "earliest start date (remote)": "Jan 2027"
+    "earliest start date (on-site / relocation)": "Jun 2027"
+    "willing to relocate": "Yes (within India and abroad; abroad needs sponsorship)"
 
 work_authorization:
   india: {authorized: true, sponsorship_needed: false}
@@ -36,8 +47,8 @@ work_authorization:
   australia: {authorized: false, sponsorship_needed: true}
   rule: "Never answer 'no sponsorship needed' to get past a filter. It surfaces at offer stage and voids the offer."
 
-relocation: "Yes: open to relocating within India and internationally, with visa sponsorship where required."
-remote: "Yes. IST (UTC+5:30); can overlap 4+ hours with EU and US-East."
+relocation: "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship."
+remote: "Yes, from Jan 2027. IST (UTC+5:30); can overlap 4+ hours with EU and US-East."
 
 compensation:
   rule: "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type."

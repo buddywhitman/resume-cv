@@ -1,0 +1,107 @@
+# DERIVED METRICS: extra, defensible numbers for impact, performance, scale, quality, ownership
+# and leadership, computed 2026-10-26. Same authority as ledger.yaml: a résumé number must come
+# from one of these two files.
+#
+# Every metric gives:
+#   value    the number
+#   forms    equivalent phrasings: ratio, percent, absolute. Pick by reader: multipliers
+#            read fast for humans; "-95%" or "2.2 s → 0.1 s" reads better for engineers
+#   how      the computation, so you can defend it in 10 seconds
+#   grade    V verified today (repo, git, live API, PostHog, npm/PyPI) | R repo-reported |
+#            A attested | D derived arithmetic from V/R/A inputs (inherits the weakest input's
+#            grade) | P projection (ALWAYS say "projected"/"estimated" and state the assumption)
+#   kind     impact | performance | scale | quality | ownership | velocity | leadership | adoption | business
+#   tracks   where it lands best
+#
+# Picking rule for the tailor: one headline metric per bullet, from the kind the reader values
+# most (company-types.yaml): scale-ups and startups → impact/business/adoption; AI labs and
+# inference → performance + quality; quant → performance + rigor (show the worst case); big tech →
+# scale + quality + ownership; leadership loops → leadership.
+
+schema_version: 1
+as_of: 2026-10-26
+
+metrics:
+
+# ═════════════ Employed / Guaq AI ═════════════
+  employed_live_postings:   {value: "616,472 live postings", grade: V, kind: scale, how: "Employed API count_jobs, 2026-10-26", tracks: [backend, data-eng, founding-eng]}
+  employed_reverify_rate:   {value: "~81K postings re-verified live per day", forms: ["566K re-confirmed in 7 days", "92% of the index re-verified weekly"], grade: D, kind: quality, how: "566,198 seen in the last 7 days / 7", tracks: [data-eng, backend, platform]}
+  employed_growth:          {value: "14.4x index growth in 9 weeks", forms: ["42.9K → 616K live postings", "~34% compounded week-over-week growth", "employer boards 2.1K → 14.4K (6.7x)"], grade: D, kind: velocity, how: "616.5K/42.9K = 14.4; 14.4^(1/9) = 1.345", tracks: [founding-eng, data-eng, backend]}
+  employed_feed_latency:    {value: "feed 2.2 s → 0.1 s (22x, -95%)", forms: ["search 9 s → 0.04 s (225x, -99.6%)"], grade: R, kind: performance, how: "before/after measurements in the repo (in-memory columnar feed index)", tracks: [backend, ml-infra, platform]}
+  employed_tests:           {value: "2,690 automated tests", forms: ["1,957 unit tests in 25 s in CI", "test code ≈ 23% of lines I added (40K of 179K)"], grade: V, kind: quality, how: "count of test functions in the repo; git numstat on test paths", tracks: [backend, platform, big_tech]}
+  employed_ownership:       {value: "615 commits, 94% of the history; ~179K lines authored", grade: V, kind: ownership, how: "git log --no-merges by author; numstat excluding vendored/lock/generated files", tracks: [founding-eng, backend]}
+  employed_adrs:            {value: "30 architecture decision records", grade: V, kind: quality, tracks: [backend, platform, big_tech]}
+  employed_dedup:           {value: "6,429 duplicate postings removed; 10,077 false deletions avoided", grade: R, kind: quality, tracks: [data-eng]}
+  employed_adoption:        {value: "~1.2K users since the Jun 2026 launch; 168 completed onboarding", forms: ["last 30 days: 970 visitors, 124 onboarded, 112 résumé imports, 349 apply clicks from 76 users, 71 checkouts started"], grade: V, kind: adoption, how: "PostHog, 2026-10-26 (unique persons; onboarding_completed; resume_import; apply_clicked; checkout_started)", tracks: [founding-eng, product, full-stack], caution: "modest absolute numbers: lead with them only for founder/product roles; elsewhere lead with scale and engineering"}
+  employed_onboarding_conv: {value: "~13% visitor → onboarded (30-day)", grade: D, kind: adoption, how: "124 / 970", tracks: [product, growth]}
+  employed_distribution:    {value: "620 npm downloads/month (employed-mcp)", forms: ["listed or submitted in 10+ AI-agent marketplaces (Claude, ChatGPT, Copilot, Cursor, Gemini, MCP Registry; submitted to Devin, Hermes, Warp, OpenHands, Z.ai, Cline, opencode, DeepSeek Harness)"], grade: V, kind: adoption, how: "api.npmjs.org last-month 2026-09-23..10-22; marketplace PR list", tracks: [sdk-devrel, ai-eng, founding-eng]}
+  guaq_run_rate:            {value: "~$96K annualized revenue run-rate", forms: ["~$8K MRR within 6 months", "~$1.3K average MRR per client (6+ clients)"], grade: D, kind: business, how: "8K × 12; 8K / 6", tracks: [founding-eng, product], caution: "inherits grade A from the MRR; say 'annualized run-rate', never 'ARR' unless the revenue is recurring contracts"}
+  guaq_events_build:        {value: "204 commits (96%), ~65K lines, 469 tests, 65 Prisma models", grade: V, kind: ownership, tracks: [full-stack, backend]}
+  vizbag_build:             {value: "121 commits (99%) in one month", grade: V, kind: velocity, tracks: [full-stack, ai-eng]}
+  fashion_quality:          {value: "color-swap discrimination 0.60 → 1.00", forms: ["P@5 0.817 = 92% of the 0.888 ceiling", "R@5 0.913", "query latency ~7x faster (75-190 ms → ~30 ms)", "evaluation suite 1,364x faster"], grade: R, kind: quality, tracks: [ml-eng, ai-eng, research]}
+
+# ═════════════ Fettle ═════════════
+  fettle_latency_ratio:     {value: "5x faster first response (~4 s → <800 ms, -80%)", grade: R, kind: performance, tracks: [ai-eng, ml-infra, backend]}
+  fettle_cpu:               {value: "-30% CPU on a 4 GB host", grade: R, kind: performance, tracks: [platform, ml-infra]}
+  fettle_ownership:         {value: "425 commits (70% of the voice-agent repo), ~48K lines", grade: V, kind: ownership, tracks: [ai-eng, backend, founding-eng]}
+  fettle_consolidation:     {value: "4 healthcare products merged onto 1 multi-tenant backend (38 tables, 69 indexes)", forms: ["a new hospital became a config change, not a code change"], grade: V, kind: impact, tracks: [backend, platform]}
+  fettle_backend_tests:     {value: "195 tests across unit, integration and per-persona E2E", grade: R, kind: quality, tracks: [backend]}
+  fettle_languages:         {value: "3 languages (English, Hindi, Telugu)", grade: V, kind: scale, tracks: [ai-eng]}
+  fettle_hospital_onboard:  {value: "38 doctors across ~20 departments onboarded for one multi-specialty hospital", grade: R, kind: scale, tracks: [forward-deployed, ai-eng]}
+  fettle_fte_freed:         {value: "PROJECTED: {calls_per_month} × {avg_handle_min} / 9,600 ≈ N FTE freed", grade: P, kind: business, how: "1 FTE ≈ 160 h/month = 9,600 min. The KPI layer you built already computes answer rate, bookings and FTE freed, so pull the real numbers from it and this becomes grade V", tracks: [forward-deployed, founding-eng, product], needs: "monthly call volume and handle time from the Fettle KPI dashboard"}
+
+# ═════════════ DCPR → Teachafy pipeline ═════════════
+  pipeline_throughput:      {value: "6.5x the n8n workflow's throughput (27.4 → 177.7 pages/min)", forms: ["~85% shorter turnaround (1 - 1/6.5)"], grade: V, kind: performance, how: "benchmark on real circulars, progression.md §1", tracks: [data-eng, backend]}
+  pipeline_scaling:         {value: "2.61x at 3 replicas (87% scaling efficiency), exactly-once", grade: V, kind: performance, tracks: [platform, backend, data-eng]}
+  pipeline_waste_cut:       {value: "-17% Gemini calls, -16% duplicate uploads", grade: V, kind: impact, how: "v2.0.13 vs fixed build at 3 replicas: 245 → 204 calls, 76 → 60 uploads", tracks: [platform, ml-infra]}
+  pipeline_fleet_capacity:  {value: "PROJECTED ~50K pages/hour at the 10-pod HPA ceiling", grade: P, kind: scale, how: "measured 264 pages/min at 3 replicas ≈ 88 pages/min/pod × 10 pods × 60 ≈ 53K/h, bounded by the Gemini quota", tracks: [platform, data-eng]}
+  pipeline_ocr_cost_saved:  {value: "PROJECTED: 17% of the monthly Gemini OCR bill avoided", grade: P, kind: business, how: "duplicate-call share eliminated × monthly OCR spend (fill the spend from billing)", tracks: [platform, founding-eng]}
+  pipeline_pypi:            {value: "3 PyPI releases; 1.4K+ downloads since Apr 2026 (189 excluding mirrors)", grade: V, kind: adoption, how: "pypistats.org", caution: "most downloads are mirrors. Say 'published on PyPI', not the download count, except to SDK/devtools readers"}
+
+# ═════════════ Teachafy ═════════════
+  teachafy_fte_equiv:       {value: "≈125 full-time-equivalents of manual work automated", grade: D, kind: impact, how: "5,000 hr/week ÷ 40 h", tracks: [forward-deployed, ai-eng, product], caution: "inherits grade A from the 5,000 hr/week"}
+  teachafy_sync_quality:    {value: "109 tests on the two-way Frappe ↔ Supabase sync", grade: V, kind: quality, tracks: [backend, data-eng]}
+
+# ═════════════ Research ═════════════
+  ordml_validation:         {value: "closed-form bias law within 2% of a 4,900-run factorial experiment", grade: V, kind: quality, tracks: [research, ml-eng, quant-research]}
+  ordml_ownership:          {value: "511 commits (94%), ~55K lines, CI-checked LaTeX numbers", grade: V, kind: ownership, tracks: [research]}
+  research_output:          {value: "2 peer-reviewed publications + 1 AISTATS (CORE A) submission + 3 provisional patents by the third year of a B.Tech", grade: V, kind: impact, tracks: [research, big_tech, ai_lab]}
+
+# ═════════════ Systems / OSS ═════════════
+  hft_perf:                 {value: "15 ns SPSC p99, 27 ns match p99, 57M ops/s, 8.3M FIX msg/s; worst case 11.6 µs disclosed", grade: V, kind: performance, tracks: [quant-dev, systems]}
+  hft_tests:                {value: "540 test assertions", grade: V, kind: quality, tracks: [quant-dev]}
+  oss_footprint:            {value: "9 substantive PRs to 7 orgs (vLLM, SGLang, Microsoft, JPMorgan, FINOS, Anthropic, listmonk); ~5K lines, ~99 tests (excluding the SSD PR)", grade: V, kind: impact, tracks: [ml-infra, sdk-devrel]}
+  oss_flowprefill:          {value: "P99 TTFT -21% (991 → 779 ms), mean -8.5%", grade: R, kind: performance, tracks: [ml-infra]}
+  oss_qokit:                {value: "4.9x faster at 18 qubits; up to 256 MB VRAM saved at 26", grade: R, kind: performance, tracks: [ml-infra, quant-dev]}
+  github_velocity:          {value: "2,456 GitHub contributions in 2026 to date (7.4x 2025)", grade: V, kind: velocity, how: "GitHub contribution graph: 332 (2025) → 2,456 (2026 to Oct 26)", tracks: [founding-eng, sdk-devrel], caution: "only for startup/founder readers; elsewhere it reads as vanity"}
+
+# ═════════════ Firmware / SolarMobil ═════════════
+  firmware_own:             {value: "12K+ lines of hand-written firmware", grade: V, kind: ownership, tracks: [embedded]}
+  mpc_horizon:              {value: "40-step (20 km) receding horizon solved in real time on a Raspberry Pi 5", grade: R, kind: performance, tracks: [controls-ev, research]}
+  team_codebase_review:     {value: "PENDING the SolarMobil document: ~100K+ lines reviewed across N repos; M juniors mentored", grade: A, kind: leadership, tracks: [embedded, leadership]}
+
+# ═════════════ Cross-portfolio aggregates (use one, in a summary line only) ═════════════
+  tests_total:              {value: "3,600+ automated tests across systems I own", grade: D, kind: quality, how: "Employed 2,690 + Events 469 + Fettle backend 195 + Teachafy sync 109 + Market OS 84 + PDF pipeline 28 + VizBag 16 + robin 14 = 3,605", tracks: [backend, platform, big_tech]}
+  orgs_shipped:             {value: "production software shipped at 4 companies + 6 client engagements", grade: D, kind: impact, how: "Fettle, Guaq AI, DCPR AI, Teachafy Labs; clients: Aqua Ventures, BNVCA, VizBag, fashion retrieval, Vidya, Synovatech", tracks: [founding-eng, forward-deployed]}
+  users_reached:            {value: "20K+ (Fettle) · 260K+ MAU (MTTN) · ~50K MAU (Council ticketing) · 35K peak DAU (M# 2024)", grade: A, kind: scale, caution: "never add these into one total: they overlap (same campus) and they're different metrics"}
+
+# ═════════════ Leadership (fill the blanks, they're high-value) ═════════════
+  leadership_counts:
+    grade: A
+    kind: leadership
+    fill:
+      juniors_mentored_total: "CONFIRM (SolarMobil + M# 2025 + MTTN + Council)"
+      prs_reviewed: "CONFIRM (GitHub + Bitbucket)"
+      team_sizes_led: {council_dev_team: "CONFIRM", fate: "8+ countries, 5+ time zones (count: CONFIRM)", solarmobil_electronics: "CONFIRM"}
+      events_run: "M# 2024 (100+ teams), M# 2025, 4+ MOSS workshops (300+ participants)"
+    why: "Big-tech behavioural loops and EM-track screeners look for counts of people and reviews, not lines of code"
+
+# ═════════════ Worth collecting next (each upgrades P/A → V) ═════════════
+collect_next:
+  - {metric: "Fettle calls handled/month, answer rate, bookings, revenue influenced", source: "the KPI/ROI layer you built", unlocks: fettle_fte_freed}
+  - {metric: "Employed paid conversions and current MRR", source: "Dodo dashboard", unlocks: "a V-grade revenue line for Employed specifically"}
+  - {metric: "Employed MCP tool calls/week and active API keys", source: "server logs / Axiom", unlocks: "agent adoption metric"}
+  - {metric: "Gemini monthly OCR spend (DCPR/Teachafy)", source: "GCP billing", unlocks: pipeline_ocr_cost_saved}
+  - {metric: "pages processed per day, before vs after", source: "pipeline JSON logs", unlocks: "a turnaround metric measured in production rather than on the benchmark"}
+  - {metric: "SolarMobil race results; energy or time saved vs the fixed-speed baseline", source: "strategy desk simulator + race logs", unlocks: "the impact line for the VTC work"}
+  - {metric: "Teachafy clock-ins/day and clients live", source: "attendance service DB", unlocks: "a V-grade replacement for the 5,000 hr/week math"}

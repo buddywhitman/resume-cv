@@ -11,7 +11,9 @@ tracks: [data-eng, backend, platform, devops, document-ai, ai-eng]
 tier: S   # 50TB+ output; measured throughput progression in ../progression.md §1
 ```
 
-> **⚠ Reconcile before using:** the git history runs **Jul-Sep 2025**, but résumés list DCPR AI
+> **✅ Resolved 2026-10-26:** DCPR AI and Teachafy Labs are sister companies, and Teachafy was an internal transfer. You **built** the pipeline at DCPR (Jul-Dec 2024; 50TB+ output) and **used, maintained, improved and published** it at Teachafy (Jul-Dec 2025). The public 2025 git history (v1 → v2, PyPI, K8s HPA) is the Teachafy-era work. Split the facts per `claims/ledger.yaml` → `pipeline_attribution`.
+>
+> *(Previous note, kept for context:)* the git history runs **Jul-Sep 2025**, but résumés list DCPR AI
 > as **Jul-Dec 2024**. Also, the `Teachafy/pdf-cleaner` mirror and the "EasyPanel deployment"
 > commits point to Teachafy infrastructure. Pick one story: either the DCPR dates on the résumé
 > are wrong, or this public repo is a 2025 re-implementation of the 2024 DCPR system. Interviewers

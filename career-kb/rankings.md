@@ -54,8 +54,8 @@ bullet must carry its own evidence.
 |---|---|---|---|
 | **Guaq AI**, Founder | Employed | Events platform; client work: fashion retrieval, VizBag; one clause for client sites (aquaculture D2C, CA firm, education) and the 8-vertical demo suite | lead-intel API, CRM scaffold, marketing site (except growth roles) |
 | **Fettle**, SWE Intern (Platform) | Voice agent; 20K+ users across Fettle products | Unified FastAPI backend, hospital dashboard, teledermatology LangGraph | Thrive, Amor, PWA sync (fold into the 20K line) |
-| **Teachafy Labs**, AI Eng Intern | WhatsApp HR agent (Google ADK), Frappe ↔ Supabase sync | geofenced clock-in (robin) | forks (supabase, easypanel); the OCR pipeline (it's DCPR's) |
-| **DCPR AI**, Data Eng Intern | Distributed OCR pipeline (50TB+ output, on PyPI, 6.5× vs the n8n flow) | the benchmark-found regression and its fix | |
+| **Teachafy Labs**, AI Eng Intern | WhatsApp HR agent (Google ADK), Frappe ↔ Supabase sync | geofenced clock-in (robin) | forks (supabase, easypanel). The OCR pipeline is shared: built at DCPR, productized and published here (ledger pipeline_attribution) |
+| **DCPR AI**, Data Eng Intern | Distributed OCR pipeline: built here, 50TB+ output | | the PyPI/v2/benchmark facts (they sit under Teachafy) |
 | **SolarMobil**, Strategy & Embedded Engineer (experience) | Strategy Desk → IEEE VTC 2026 | STM32H750 firmware, 3 patents, telemetry warehouse | telemetry dashboard |
 | **Research** | OR-DML (AISTATS) | Sci. Reports biofeedback (ECG monitor + released dataset) | |
 | **Open source** (its own section) | vLLM FlowPrefill | SGLang P-EAGLE + DSpark fix, Vidur MoE/P-D, QOKit kernel, Anthropic SDK | vLLM SSD (closed-as-slop), listmonk, marketplace listings |

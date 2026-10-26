@@ -9,7 +9,8 @@
 #   grade     V verified | R repo-reported | A attested by you (prep an interview story)
 #   text      full bullet (ATS-dense: mechanism + stack + number)
 #   short     human-scan variant (≤ ~110 chars, number-first) for dense or 1-page layouts
-#   claims    claims/ledger.yaml metric ids. Numbers MUST match the ledger canonical value;
+#   employer_default / employers_allowed  pipeline bullets may sit under DCPR or Teachafy (ledger pipeline_attribution); use the default split
+#   claims    claims/ledger.yaml or claims/derived.yaml metric ids. Numbers MUST match the ledger canonical value;
 #             a `{claim_id}` placeholder in text is filled from the ledger at render time
 #   variant_group  bullets that say the same thing. Use at most one per résumé
 #   nameable  false = never print the repo/product codename (org name is fine)
@@ -115,6 +116,7 @@ bullets:
   short: Built a distributed OCR + translation pipeline (PyPI) that produced 50TB+ of output.
   claims:
   - dcpr_volume
+  - pipeline_attribution
   numbers:
   - 50TB+
   skills:
@@ -123,6 +125,10 @@ bullets:
   - redis
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+  employer_default: exp-dcpr
+  employers_allowed:
+  - exp-dcpr
+  - exp-teachafy
 - id: exp-dcpr.02
   entry: exp-dcpr
   component: pdf-pipeline
@@ -139,7 +145,8 @@ bullets:
   - govtech
   length: 1-line
   text: Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
-  claims: []
+  claims:
+  - pipeline_attribution
   numbers:
   - '10'
   - 70%
@@ -148,6 +155,10 @@ bullets:
   - lockfree
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+  employer_default: exp-teachafy
+  employers_allowed:
+  - exp-dcpr
+  - exp-teachafy
 - id: exp-dcpr.03
   entry: exp-dcpr
   component: pdf-pipeline
@@ -164,12 +175,17 @@ bullets:
   - govtech
   length: 1-line
   text: Packaged and published it to PyPI with a pluggable storage interface (GCS service account / Drive OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
-  claims: []
+  claims:
+  - pipeline_attribution
   numbers: []
   skills:
   - docker
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+  employer_default: exp-teachafy
+  employers_allowed:
+  - exp-dcpr
+  - exp-teachafy
 - id: exp-dcpr.04
   entry: exp-dcpr
   component: pdf-pipeline
@@ -190,6 +206,7 @@ bullets:
   claims:
   - dcpr_turnaround
   - dcpr_scaling
+  - pipeline_attribution
   numbers:
   - 6.5×
   - 2.61×
@@ -198,6 +215,10 @@ bullets:
   - redis
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+  employer_default: exp-teachafy
+  employers_allowed:
+  - exp-dcpr
+  - exp-teachafy
 - id: exp-dcpr.05
   entry: exp-dcpr
   component: pdf-pipeline
@@ -216,13 +237,18 @@ bullets:
   text: Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with
     AST-level regression tests.
   short: Benchmarked every release; caught and fixed a lint-induced regression that corrupted multi-page OCR.
-  claims: []
+  claims:
+  - pipeline_attribution
   numbers:
   - ~20%
   skills:
   - llm_apis
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+  employer_default: exp-teachafy
+  employers_allowed:
+  - exp-dcpr
+  - exp-teachafy
 - id: exp-dcpr.06
   entry: exp-dcpr
   component: pdf-pipeline
@@ -240,11 +266,16 @@ bullets:
   - govtech
   length: 1-line
   text: Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries and per-page fault isolation.
-  claims: []
+  claims:
+  - pipeline_attribution
   numbers: []
   skills: []
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+  employer_default: exp-dcpr
+  employers_allowed:
+  - exp-dcpr
+  - exp-teachafy
 - id: exp-guaq.01
   entry: exp-guaq
   component: employed
@@ -2760,3 +2791,156 @@ bullets:
   - minor_data_science
   text: 'Minor in Data Science, MAHE jointly with Johns Hopkins Bloomberg School of Public Health (thesis: causal inference under latent Markov confounding, submitted to AISTATS 2027).'
   nameable: true
+- id: exp-guaq.31
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: D
+  tracks:
+  - data-eng
+  - backend
+  - platform
+  length: 1-line
+  text: Re-verify ~81K job postings per day against employers’ own ATS boards, keeping 92% of a 616K-posting index confirmed live within 7 days.
+  short: Re-verify ~81K postings/day; 92% of a 616K index confirmed live weekly.
+  claims:
+  - employed_reverify_rate
+  - employed_live_postings
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-guaq.32
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - founding-eng
+  - product
+  - full-stack
+  length: 1-line
+  text: Launched Employed in Jun 2026 to ~1.2K users; in the last 30 days 970 visitors, 124 completed onboarding (~13%), 112 imported résumés and 71 started checkout.
+  short: Launched to ~1.2K users; ~13% visitor-to-onboarded, 112 résumé imports in 30 days.
+  claims:
+  - employed_adoption
+  - employed_onboarding_conv
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-guaq.33
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - founding-eng
+  length: 1-line
+  text: Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+  short: 94% of 615 commits; 2,690 tests; 30 ADRs.
+  claims:
+  - employed_ownership
+  - employed_tests
+  - employed_adrs
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-guaq.34
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - sdk-devrel
+  - ai-eng
+  - founding-eng
+  length: 1-line
+  text: Distributed the product as an MCP server and npm CLI (620 downloads/month) across 10+ AI-agent marketplaces.
+  short: 'MCP server + npm CLI: 620 downloads/month, 10+ agent marketplaces.'
+  claims:
+  - employed_distribution
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-guaq.35
+  entry: exp-guaq
+  component: null
+  status: ship
+  grade: A
+  tracks:
+  - founding-eng
+  - product
+  length: 1-line
+  text: Grew Guaq AI to ~$8K MRR (~$96K annualized run-rate) within 6 months across 6+ clients in hospitality, real estate, education, government, finance and retail.
+  short: ~$8K MRR (~$96K run-rate) in 6 months, 6+ clients.
+  claims:
+  - guaq_mrr
+  - guaq_run_rate
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-fettle.21
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - founding-eng
+  length: 2-line
+  text: Consolidated 4 healthcare products onto one multi-tenant FastAPI/PostgreSQL backend (38 tables, 69 indexes, 195 tests), turning each new hospital into a config change instead of a code change.
+  short: 4 products → 1 multi-tenant backend; a new hospital is a config change.
+  claims:
+  - fettle_consolidation
+  - fettle_backend_tests
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-fettle.22
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - founding-eng
+  length: 1-line
+  text: Owned 70% of the hospital voice agent’s 607-commit history, making first response 5x faster (~4 s → <800 ms) and cutting CPU 30% on a 4 GB host.
+  short: 5x faster first response; -30% CPU; 70% of 607 commits.
+  claims:
+  - fettle_ownership
+  - fettle_latency_ratio
+  - fettle_cpu
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-teachafy.06
+  entry: exp-teachafy
+  component: teachafy
+  status: ship
+  grade: A
+  tracks:
+  - forward-deployed
+  - ai-eng
+  - product
+  length: 1-line
+  text: Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with WhatsApp agents over Frappe.
+  short: ~5,000 hr/week automated (≈125 FTE) across 17+ clients.
+  claims:
+  - teachafy_hours
+  - teachafy_fte_equiv
+  nameable: true
+  source: claims/derived.yaml
+- id: exp-teachafy.07
+  entry: exp-teachafy
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - platform
+  - data-eng
+  - ml-infra
+  length: 1-line
+  text: Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a 3-replica benchmark.
+  short: -17% Gemini calls, -16% duplicate uploads via lock fixes.
+  claims:
+  - pipeline_waste_cut
+  - pipeline_attribution
+  nameable: true
+  source: claims/derived.yaml
