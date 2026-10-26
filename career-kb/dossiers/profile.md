@@ -38,6 +38,21 @@ work_authorization: India. Others need sponsorship (see market-strategy.md)
 ## Patents (Indian provisional, MAHE/DGIP; outputs of the SolarMobil work)
 Adaptive EV Interface (202541050036) · Long-Range EV Telemetry (202541064383) · Robotic Solar Panel Cleaning (202541079610).
 
+## GitHub activity (verified 2026-10-26)
+- Account since May 2018; 106 public repos; Pull Shark x3, Pair Extraordinaire x3.
+- Contributions: 317 (2023), 77 (2024), 332 (2025), **2,456 (2026 to date)**.
+- 47 PRs authored. 9 substantive upstream PRs in 2026 (vLLM, SGLang, Microsoft, JPMorgan, FINOS,
+  Anthropic) plus marketplace listings. 1 merged upstream (docs, 2023). See open-source.md.
+- A second commit identity, `stinkypanda`, signs some commits. Link it, or set `user.email`, so
+  CLAs and contribution graphs credit buddywhitman.
+- GitHub bio: "Inference Optimization | Multimodal Physiological Systems | Embedded Controls".
+
+## Leadership / activities (confirm the details)
+- Dev Team Lead, Student Council (Jan-Jun 2025): see smaller-projects §E.
+- Organising committee, Manipal Hackathon 2025 / M# (TechTatva '25): built the live event
+  display; org admin over ~20 team repos. Confirm the title and numbers.
+- Cryptonite (MIT security team) taskphase 2023: OverTheWire Bandit 0-21, picoCTF, TryHackMe.
+
 ## Honours
 - 8th of 13K+ teams, Emergent × YC VibeCon 2025.
 - IAESTE nomination (Lumiphase AG, Germany).

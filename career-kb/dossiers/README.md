@@ -18,7 +18,9 @@ publications and honours.
 | **Experience: Student Council** (Dev Team Lead) | [smaller-projects §E](smaller-projects.md) | A-grade claims, no repo | n/a |
 | **Research** | [or-dml-aistats](or-dml-aistats.md) · [biomedical-research](biomedical-research.md) (Sci. Reports) | S | yes |
 | **Projects** | [hft-engine](hft-engine.md) · [market-os](market-os.md) · [smaller-projects](smaller-projects.md) (RV32I, Power BI, counsellor app) | S · A · C | yes |
-| **Open source** | *next pass: vLLM, SGLang, Vidur, Anthropic SDK PRs* | | |
+| **Open source** | [open-source](open-source.md): vLLM FlowPrefill, SGLang P-EAGLE/DSpark, Vidur, QOKit, PyLegend, Anthropic SDK (every PR, honest status) | A (unmerged) | PRs public; you don't link them |
+| **Guaq clients / demos / site** | [guaq-client-sites](guaq-client-sites.md) | B/C | mixed |
+| **Leadership / activities** | [smaller-projects §E, §G, §I](smaller-projects.md) (Student Council, hackathon OC, Cryptonite) | | n/a |
 
 ## Rules every tailoring agent must follow
 1. **Never name or link a `public: false` repo** (Fettle, Teachafy). Describe the system instead.
@@ -26,4 +28,5 @@ publications and honours.
 3. **Claim only the "Mine" column** of each dossier's ownership table.
 4. **Use the verified numbers**, not README headlines (hft-engine, market-os).
 5. Prefer one strong number per bullet; pick bullets by `[track]` tag, then by keyword overlap with the job description.
-6. Reconcile the open items before using a section: DCPR dates; the Spark/Kafka digital-twin line; Teachafy's old RAG numbers.
+6. Reconcile the open items before using a section: DCPR dates; the Spark/Kafka digital-twin line; Teachafy's old RAG numbers; the biofeedback dataset provenance; your hackathon OC role.
+7. **Open source = "proposed" / "authored (open)", never "contributed" as if merged.** Never cite vLLM #44802 (closed-as-slop).

@@ -71,7 +71,30 @@ Recruiters click the top 2-3 links. Make those land:
 - Private org repos (`public: false` in the catalog) are never named or linked. Their bullets must stand on their own, so their dossiers need the most detail.
 - VizBag and fashion retrieval are client work delivered under Guaq AI.
 - `powerbi-sales-performance` is yours (now catalogued, tier C).
-- Still open: OSS contributions (vLLM, SGLang, Vidur, Anthropic SDK) as their own dossier.
+- OSS contributions are now their own dossier (open-source.md), with every PR's real status.
+- You won't link GitHub repos on résumés, so bullets carry all the evidence. Public PRs are still
+  searchable: wording must match their state.
+
+## 6b. Pass-2 actions (2026-10-26)
+1. **Convert proposed to merged** (open-source.md §5):
+   - sign the FINOS CLA (pylegend #311);
+   - fix the three Copilot findings on vidur #80;
+   - ping vLLM #44794 code owners or split out a slim first PR;
+   - reopen the SGLang P-EAGLE and DSpark fixes with `run-ci`;
+   - open the aiter `fp8_max` NaN fix upstream.
+2. **Rotate or scrub more secrets found in pass 2:**
+   - the Gemini key hardcoded in `hospitality-demo` (commit "Hardcode Gemini API key");
+   - `.env` files committed in `fettle_oss_backend-1` / `fettle_oss_frontend-1` and in
+     SciChart PR #267;
+   - the Razorpay test key and the founder's phone number in `guaqai/aqua` ADR 0001.
+3. **Fix before showing Aqua:** the checkout amount comes from the query string (the client
+   sets the price), and webhook verification is skipped when the secret is unset and isn't a
+   constant-time compare.
+4. **Biofeedback dataset provenance:** the released CSVs show extreme effect sizes and constant
+   fields. Know exactly which columns are raw, derived or imputed before quoting numbers from them.
+5. **Confirm:** your hackathon OC title and numbers; your SolarMobil title and dates; DCPR dates;
+   which version produced the 50TB.
+6. Link the `stinkypanda` commit email to the buddywhitman account.
 
 ## 7. Where to aim
 

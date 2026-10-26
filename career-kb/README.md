@@ -15,7 +15,7 @@ Built 2026-10-26.
 
 ## Summary
 
-- **48 repos in scope.** 24 kept as projects (some merge several repos), 20 eliminated, the rest folded into a parent project.
+- **Every repo the account can reach (~211 incl. forks), plus all 47 authored PRs.** Pass 1 (48 attached repos) gave 24 projects; pass 2 (2026-10-26) added the open-source dossier, Guaq client sites and demo suite, the marketing site and hackathon organising: **29 projects**, **40 eliminated entries** (some grouped), the rest folded into a parent project.
 - **Tier S (5):** Employed by Guaq AI · OR-DML causal inference (AISTATS 2027 submission) · Fettle trilingual voice agent · HFT engine · compositional fashion retrieval.
 - **Tier A (7):** Guaq Events · distributed OCR pipeline (PyPI) · VizBag.AI · Market OS · Frappe↔Supabase sync · Fettle unified backend · WhatsApp HR suite.
 - **Tier B/C:** solar strategy, firmware, ECG, RV32I, freelance and mobile apps. Track-specific only.

@@ -37,6 +37,39 @@ Published in Scientific Reports (Q1), 2026.
   Pan-Tompkins, calibration tooling, Firebase pipeline, dashboard integration). Firebase/WiFi
   `.env` files were committed, so rotate those credentials.
 
+## 2b. The paper's code and data package (`zeyadehsan/Bio-FeedBack-App`, found 2026-10-26)
+The co-author's desktop app (PyQt6 breathing pacer + webcam emotion CNN `emotion_model.h5` +
+Firebase HRV fetch). **Your commit (2026-07-10, +1,776 lines in 13 files) turned it into the
+journal's data and code availability package:**
+- De-identified datasets: `comprehensive_biofeedback_dataset.csv` (1,200 rows × 28 fields:
+  HR, RR, GSR, ECG quality, HRV SDNN/RMSSD/pNN50/LF/HF/LF:HF, stress index, vagal tone,
+  respiration state, tidal volume, RSA), `participant_profiles.csv` (**N = 30**),
+  `psychometric_validation_results.csv` (PSS-10 and GAD-7 at T0/T2, adherence, mastery), and
+  `trial_protocol_metadata.csv`. The protocol: Phase I 5 min baseline, Phase II 10 min
+  emotion-adaptive pacer ("resonance search"), Phase III; ECG 250 / Resp 100 / GSR 10 Hz.
+- `scripts/analyze_data.py`, `scripts/algorithm_RR.py` (the `RRAdaptation` pacing algorithm,
+  120 lines), `benchmark_model.py` (emotion-CNN latency), and ESP32 Pan-Tompkins firmware.
+- **What the released data shows** (computed today, grade V on the released files):
+
+  | Measure | Baseline → final | Change |
+  |---|---|---|
+  | PSS-10 (perceived stress) | 22.7 → 12.6 | **-44%** |
+  | GAD-7 (anxiety) | 9.6 → 4.1 | **-58%** |
+  | Respiration rate, Phase I → II | 15.4 → 10.9 br/min | toward resonance (~6-10) |
+  | RMSSD, Phase I → II | 42.6 → 58.7 ms | **+38%** (vagal) |
+  | LF/HF, Phase I → II | 1.5 → 0.5 | parasympathetic shift |
+  | Adherence / mastery | 92.4% / 8.3 of 10 | |
+
+- **⚠ Read before any interview that might open this dataset:**
+  - The paired effect sizes are extreme (Cohen's dz ≈ 5.0 for PSS-10, 3.5 for GAD-7).
+  - Some fields are perfectly regular: tidal volume is a constant 500, timestamps are round
+    30-second steps, and the LF/HF values repeat.
+  - A sharp reviewer will ask whether the rows are simulated or smoothed. Know the honest
+    provenance of every column (raw device export vs derived vs imputed) before you put a
+    number from it on a page. Until then, quote the paper's own reported results, not these.
+  - `benchmark_output.txt` is a PowerShell error, not a benchmark. Re-run it or delete it.
+- Bullet (only after the provenance check): `[research][1-line]` Prepared the Q1-journal data and code availability package for a 30-participant biofeedback trial (de-identified physiological and psychometric datasets, analysis scripts, MCU firmware).
+
 ## 3. Other research roles (no repos; from the CV)
 - **Geospatial computer vision** (2024-25, mentor Dr. Amrita Jash, commissioned by a national
   think tank): big-data and image-processing methods on large satellite-imagery datasets of

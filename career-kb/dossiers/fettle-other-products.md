@@ -10,6 +10,7 @@ Three smaller Fettle products. They count toward the **20K+ users across Fettle 
 ```yaml
 id: fettle-teledermatology
 repos: [FettleConnect/fettle_oss_backend (11 of 331 commits), FettleConnect/fettle_oss_frontend (4 of 534)]
+also: [FettleConnect/fettle_oss_backend-1 (4 of 6 commits; +2.1K/-0.8K lines, Feb 8-16), FettleConnect/fettle_oss_frontend-1 (4 of 5; +3.9K/-1.2K)]   # the Feb 2026 snapshot where your version lives most cleanly; both commit .env files, so rotate the keys
 period: 2026-02-08 -> 2026-02-26 (early architecture); team (fettledevops, Atulya, Harshitha) owns it after
 tracks: [ai-eng, llm-apps, backend, healthtech]
 tier: B

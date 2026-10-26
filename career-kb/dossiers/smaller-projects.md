@@ -103,6 +103,49 @@ tooling, if at all.**
 
 ---
 
+## G. Hackathon organising: Manipal Hackathon 2025 / M# (TechTatva '25) (confirm your role)
+- **Evidence:** push access to the `Manipal-Hackathon-2025` (≈20 per-team `*-Bugbounty` repos),
+  `M-Hash-2025-OC` ("OC" = organising committee; bug-bounty portal, bug tracker, member task
+  repos) and `TechTatva-25` orgs, and membership of `ManipalHackathon2024`. Your own commits are
+  in `TechTatva-25/m-hash-display` (4 of 5, Oct 7-8 2025, ~1.1K lines): the projected live
+  status board for the hackathon. It has round countdowns from a JSON config, a test mode, and
+  "Big Boss"-style queued voice announcements that respect browser autoplay rules, served by a
+  small Node server. The bug-bounty portal and tracker were built by other OC members.
+- **Use:** a leadership line ("Organising committee, Manipal Hackathon 2025: built the live event
+  display; ran per-team bug-bounty repos for ~20 teams"). **Confirm** your title, team count,
+  participant count and what you ran (judging? infra? bug bounty?) before using it.
+
+## H. Take-home assessments (keep private, never list)
+- `nextflow` (Mar 2026): a Krea.ai-style LLM workflow builder (Turborepo, Next.js 16, React
+  Flow, Zustand, Prisma/Neon, Clerk, Trigger.dev, Transloadit, Gemini). 17 of 22 commits are v0;
+  your 5 wire in Neon, Trigger.dev and Transloadit and fix Vercel CI.
+- `task-manager` / `nexttask-manager` (Jun 2026): an Express + Prisma + Postgres Kanban app with
+  JWT auth, optimistic updates with rollback, skeletons, and DB verification at startup ("API docs
+  landing page for assignment submission").
+- Useful only as interview stories about shipping fast under a spec.
+
+## I. Earlier work, 2020-2024 (timeline and "how long have you been building" answers)
+| Year | Repo | What | Keep? |
+|---|---|---|---|
+| 2020 | WakeWord_Recognition | CNN wake-word detector: record → dataset → train → listen (~350 lines) | story only ("first ML project, age ~16") |
+| 2021-23 | flatcalc | Java CLI real-estate budget calculator (taxes, bank fees, EMI) | no |
+| 2021-26 | my-website | Next.js/Chakra portfolio, 325 commits over 5 years, GitHub-GraphQL-driven open-source page | portfolio link only |
+| 2021-23 | VaxBot | Co-WIN API vaccine-slot finder (README + page; the bot code isn't in the repo) | no |
+| 2023 | cryptonite-tp | Cryptonite (MIT's security team) taskphase write-ups: OverTheWire Bandit 0-21, picoCTF, TryHackMe Advent of Cyber | **yes for security roles**: one line under activities |
+| 2023 | isa-achievements | ISA taskphase site, built with a teammate (42 of 57 commits) | no |
+| 2023 | schedul.io | an LLM message → calendar scheduler skeleton (Slack/Teams/Telegram parsers; Google/Outlook/Apple calendar clients) | no (skeleton) |
+| 2023 | crud-app-backend/frontend | Spring Boot MVC REST + Maven publish workflow; React frontend | no |
+| 2023 | grocery-ecommerce | Bootstrap template customization | no |
+| 2023 | electronica | an EEE notes repository | no |
+| 2023-24 | ACM-AIML-23-24/BATCH2 | ACM AI/ML batch assignments (3 commits) | no |
+| 2023 | aghogwarts/JTP23-WriteUps | 1 commit to a security club's write-ups | no |
+
+## J. Personal content sites (2026)
+`desihippe` (an essays/podcast site with Markdown content, auto-tagging and a "constellation"
+UI, plus a cross-posting script) and `2wenzy` (a musician site). Not engineering evidence.
+
+---
+
 ## F. Eliminated (never put on a résumé)
 Empty repos (agentic-ai, buddywhitman/fettle_oss_frontend), README-only stm32g491re, forks with
 no commits from you (Teachafy/supabase, Teachafy/easypanel-compose), other people's repos
@@ -110,3 +153,19 @@ no commits from you (Teachafy/supabase, Teachafy/easypanel-compose), other peopl
 foodswipe, nest-ai, manipal-nexus), a vendor example (vitals-monitoring), coursework
 (pml-barbell-lift-prediction: list under certifications only), ltf-inference (LiteLLM gateway
 scripts, ~250 lines).
+
+**Added 2026-10-26:**
+- `s-election`: a copy of someone else's IIITA ASP.NET voting project (the README credits
+  srajat). **Not yours; never list it.**
+- `nest-ai-gemini` / `-replit` / `-bolt`: AI-builder variants of nest-ai; bolt is empty.
+- `soil.io`: CRA boilerplate.
+- `dotfiles`: empty.
+- Coursera R repos (`courseproject1`, `courseprojectshiny`, `gettingcleaningdata`,
+  `datasciencecoursera`, `r-markdown-plotly-presentation`, `leaflet-map-wonders`, the
+  `ProgrammingAssignment2` / `RepData` / `ExData` forks): certification evidence only.
+- `Guaq-AI/employed-dsh`: a 2-commit DeepSeek Harness bundle, folded into Employed distribution.
+- `FettleConnect/fettle-pwa2`: other people's work (0 of 12 commits).
+- `Teachafy/teachafy-fastapi-assignments`: someone else's (1 commit).
+- The M-Hash and Manipal-Hackathon team repos: participants' code (0 commits from you).
+- 2016-2023 forks with no commits from you (EQGRP-Free-Files, CloudAttack, sparrow-wifi,
+  github-dorks, smartphone-bci-hardware, text-to-handwriting, raspberry-pi-os and others).
