@@ -11,7 +11,7 @@ Built 2026-10-26.
 | [`rankings.md`](rankings.md) | Human view: overall ranking, what each experience entry should lead with, and the best five projects for each of 14 role tracks. |
 | [`market-strategy.md`](market-strategy.md) | 2026-27 new-grad market research (sourced) and the recommended target mix. |
 | [`next-steps.md`](next-steps.md) | Claims on current résumés that need a source, impact numbers to collect, the dossier plan, the tailoring layer, and repo cleanup. |
-| [`dossiers/`](dossiers/) | One deep write-up per S/A project. [`employed.md`](dossiers/employed.md) is the drafted pilot; [`_template.md`](dossiers/_template.md) is the shape for the rest. |
+| [`dossiers/`](dossiers/) | **Exhaustive interview-grade write-ups for every kept project**, indexed by résumé section in [`dossiers/README.md`](dossiers/README.md), plus [`profile.md`](dossiers/profile.md) (identity, education, publications, patents, skills inventory). |
 
 ## Summary
 
@@ -39,6 +39,7 @@ Every metric in `catalog.yaml` carries one:
 - **V**: verified today against the repo or a live system (Employed API, PostHog, PyPI, npm, git).
 - **R**: reported in the repo's own docs or results files.
 - **A**: attested by you first-hand, no artifact in a repo (e.g. 20K+ Fettle users, 50TB+ DCPR output). Fine to ship; keep the source ready for interviews.
+- **P**: projected or estimated from a stated formula (the ROI sections in the dossiers). Ship only labelled as an estimate.
 - **U**: no source yet. Don't ship it.
 
 Private org repos are marked `public: false`. Never name or link them on a résumé; their bullets have to carry the proof alone.

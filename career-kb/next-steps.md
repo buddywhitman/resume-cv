@@ -39,23 +39,11 @@ Rule for every résumé from here on: a number ships only if it has `grade: V` o
 
 Ask each manager for one quotable sentence while you're at it. They're worth more than a number.
 
-## 3. Write one dossier per S and A project (11 dossiers)
+## 3. Dossiers: done (2026-10-26)
 
-Use [`dossiers/_template.md`](dossiers/_template.md). One is already drafted as a pilot:
-[`dossiers/employed.md`](dossiers/employed.md). Each dossier holds:
-
-1. **Context**: the problem, who had it, why it was hard.
-2. **What I owned**, separate from what the team did. Interviews probe this.
-3. **Architecture**: a diagram and the 3-5 decisions that mattered, with the alternatives you rejected.
-4. **Hard problems**: each one written up as symptom → diagnosis → fix → result.
-5. **Metrics**, each with its evidence grade and source.
-6. **Bullet bank**: 8-15 bullets per project, each tagged by role track and length (one line / two lines).
-7. **Keyword map**: ATS keywords for the project, by track.
-8. **Interview prep**: likely questions, a 60-second pitch, a 5-minute deep dive, and weaknesses to own.
-9. **Links**: repo, live URL, paper, demo video, screenshots.
-
-Suggested order: Fettle voice agent → OR-DML → HFT → fashion retrieval → events → OCR pipeline →
-VizBag → Market OS → sync service → unified backend → WhatsApp HR.
+Every kept project now has an exhaustive dossier (see `dossiers/README.md`). What's left is
+**filling the `U`/collect rows** in them with real numbers from section 2. Each dossier's metrics
+table says exactly which query or dashboard to pull from.
 
 ## 4. Build the tailoring layer
 

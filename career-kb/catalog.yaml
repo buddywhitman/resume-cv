@@ -15,6 +15,7 @@
 # evidence_grade on each metric: V = verified live/in repo today, R = in repo docs (author-reported),
 #   A = attested by you first-hand (e.g. production user counts) with no artifact in a repo -
 #       fine to ship, but keep the source (dashboard, manager, logs) ready for an interview.
+#   P = projected / estimated (ROI formulas in the dossiers) - ship only labelled as an estimate.
 #   U = unverified claim - never ship U without a source.
 #
 # Naming policy: entries with public: false come from private org repos. Never name or link
@@ -39,6 +40,7 @@ projects:
 
   # ───────────────────────────── TIER S ─────────────────────────────
   - id: employed
+    dossier: dossiers/employed.md
     repo: buddywhitman/resume-cv          # scraper/ is the product; plugins mirrored to Guaq-AI/employed-plugins
     also: [Guaq-AI/employed-plugins]
     name: "Employed by Guaq AI - live job index + B2C/B2B SaaS + MCP connector"
@@ -73,6 +75,7 @@ projects:
       - "Revenue/paid-user counts not yet pulled - get from Dodo before quoting any."
 
   - id: or-dml-aistats
+    dossier: dossiers/or-dml-aistats.md
     repo: buddywhitman/aqi-informatics-india
     name: "Reliable Causal Estimation under Latent Markov Confounding (AISTATS 2027 submission)"
     org: mit_research
@@ -96,6 +99,7 @@ projects:
     caveats: ["Under review - write 'submitted to AISTATS 2027', never 'accepted'.", "Anonymized submission: confirm author list before naming co-authors."]
 
   - id: hft-engine
+    dossier: dossiers/hft-engine.md
     repo: buddywhitman/hft-engine
     name: "Lock-free order book + kernel-bypass FIX pipeline + FPGA FIX parser"
     org: independent
@@ -123,6 +127,7 @@ projects:
       - "Heavily AI-assisted; be ready to whiteboard the memory-ordering and ladder design yourself."
 
   - id: fettle-voice-agent
+    dossier: dossiers/fettle-voice-agent.md
     repo: FettleConnect/fettle_hospital_backend
     also: [FettleConnect/frontend_fettel, FettleConnect/pwa-plan]
     name: "Fettle hospital voice AI: trilingual inbound/outbound LiveKit SIP agent + outreach platform"
@@ -149,6 +154,7 @@ projects:
     caveats: ["Private repo - do not name or link it. '20K+ users' is attested across Fettle products; attribute it to the platform, not to this one service."]
 
   - id: fashion-retrieval
+    dossier: dossiers/fashion-retrieval.md
     repo: buddywhitman/multimodal-fashion-retrieval
     name: "glance - compositional multimodal fashion retrieval"
     org: guaq_ai   # client engagement delivered under Guaq AI
@@ -170,6 +176,7 @@ projects:
       - "Fixed CLIP's bag-of-concepts failure ('red tie, white shirt' vs the reverse): per-garment crop embeddings + exact (category, color) re-ranking + depth-verified layering took discrimination from 0.60 to 1.00, with R@5 0.913 over 2,010 queries at ~32 ms."
 
   - id: market-os
+    dossier: dossiers/market-os.md
     repo: buddywhitman/market-os
     name: "Market OS - quant research platform with enforced anti-leakage principles"
     org: independent
@@ -190,6 +197,7 @@ projects:
 
   # ───────────────────────────── TIER A ─────────────────────────────
   - id: guaq-events
+    dossier: dossiers/guaq-events.md
     repo: buddywhitman/events
     also: [buddywhitman/guaq-events-api]
     name: "Guaq AI Events - multi-tenant ticketing platform + Venue OS"
@@ -207,6 +215,7 @@ projects:
       - {what: "events / tickets sold / GMV", value: "TO COLLECT", grade: U}
 
   - id: fettle-unified-backend
+    dossier: dossiers/fettle-unified-backend.md
     repo: FettleConnect/fettle-backend
     public: false
     name: "Fettle unified multi-tenant backend (FastAPI) - sprints 1-5 scaffold"
@@ -224,6 +233,7 @@ projects:
       - "Designed Fettle's unified multi-tenant FastAPI backend (schema, auth, tenant branding, Celery workers, LiveKit dispatch, webhooks) and the legacy-data porting script that merged three products onto it."
 
   - id: pdf-pipeline
+    dossier: dossiers/dcpr-pdf-pipeline.md
     repo: buddywhitman/dist-gcs-pdf-processing
     also: [Teachafy/pdf-cleaner]   # identical history
     name: "Distributed OCR pipeline for GCS/Drive (published on PyPI)"
@@ -242,6 +252,7 @@ projects:
       - {what: "turnaround / cost", value: "resume says -80% turnaround, $600+/month saved", grade: U, source: "find job logs or billing to upgrade to A"}
 
   - id: vizbag
+    dossier: dossiers/vizbag.md
     repo: buddywhitman/design-viz
     name: "VizBag.AI - LLM bag design + manufacturing costing + depth-conditioned image generation"
     org: guaq_ai   # client engagement delivered under Guaq AI
@@ -255,6 +266,7 @@ projects:
     tier: A
 
   - id: teachafy-sync
+    dossier: dossiers/teachafy.md
     repo: Teachafy/frappe_supabase_sync
     public: false
     name: "Bidirectional Frappe ERPNext <-> Supabase sync service"
@@ -269,6 +281,7 @@ projects:
     tier: A
 
   - id: teachafy-whatsapp-hr
+    dossier: dossiers/teachafy.md
     repo: buddywhitman/hr_agent
     also: [buddywhitman/robin]
     name: "WhatsApp HR suite: ADK/Gemini HR agent, geofenced clock-in, birthday worker"
@@ -287,6 +300,7 @@ projects:
 
   # ───────────────────────────── TIER B ─────────────────────────────
   - id: solar-strategy-desk
+    dossier: dossiers/solarmobil.md
     repo: buddywhitman/strategy
     also: [solarmobil/strategy, solarmobil/dashboard]
     name: "Apex Solar Strategy Desk - DP + MPC + PINN digital twin (code behind the IEEE VTC paper)"
@@ -302,6 +316,7 @@ projects:
     caveats: ["Repo shows 1 Hz XBee + asyncio on a Pi 5. The SWE resume's 'Kafka/Spark/Zookeeper/Hadoop, >500 Hz' digital-twin line has no repo evidence - reconcile before reuse."]
 
   - id: solarmobil-firmware
+    dossier: dossiers/solarmobil.md
     repo: solarmobil/stm32h750b-dk
     also: [solarmobil/heliark-h7-v2]   # v2 is a teammate's continuation
     name: "STM32H750 driver display firmware (FreeRTOS + TouchGFX, GPS, I2C, Tracealyzer)"
@@ -316,6 +331,7 @@ projects:
     tier: B
 
   - id: ecg-vitals-monitor
+    dossier: dossiers/biomedical-research.md
     repo: buddywhitman/SciChart.JS.Examples   # fork; your work is the vital-signs-monitor branch only
     name: "ESP32 ECG vital-signs monitor (AD8232 + Pan-Tompkins + Firebase + SciChart)"
     org: mit_research
@@ -329,6 +345,7 @@ projects:
     tier: B
 
   - id: fettle-dashboard-frontend
+    dossier: dossiers/fettle-voice-agent.md
     repo: FettleConnect/frontend_fettel
     public: false
     name: "Fettle hospital dashboard (React) - KPIs, campaigns, transcripts, escalations"
@@ -341,6 +358,7 @@ projects:
     tier: B   # fold into fettle-voice-agent bullets
 
   - id: fettle-teledermatology
+    dossier: dossiers/fettle-other-products.md
     repo: FettleConnect/fettle_oss_backend
     public: false
     also: [FettleConnect/fettle_oss_frontend]
@@ -354,6 +372,7 @@ projects:
     tier: B   # claim only the parts you wrote: multi-thread archival, AI session naming, payment verification, mode switching
 
   - id: fettle-thrive
+    dossier: dossiers/fettle-other-products.md
     repo: FettleConnect/final_team_thrive_backend
     public: false
     also: [FettleConnect/final_team_thrive_f_frontend, FettleConnect/final_team_thrive_desktop]
@@ -370,6 +389,7 @@ projects:
 
   # ───────────────────────────── TIER C ─────────────────────────────
   - id: risc-v-core
+    dossier: dossiers/smaller-projects.md
     repo: buddywhitman/risc-v-core
     name: "RV32I single-cycle core in Verilog with testbench"
     org: independent
@@ -381,6 +401,7 @@ projects:
     tier: C   # keep for VLSI/RTL tracks only; upgrade by adding pipelining + riscv-tests compliance
 
   - id: counsellor-booking
+    dossier: dossiers/smaller-projects.md
     repo: unmutedcare/CounsellorPage
     name: "Unmuted Care counsellor booking app (React + Firebase + Playwright)"
     org: unmuted
@@ -392,6 +413,7 @@ projects:
     tier: C
 
   - id: amor-diagnostics
+    dossier: dossiers/fettle-other-products.md
     repo: FettleConnect/amor-diagnostics
     public: false
     name: "Amor Diagnostics Android app (Kotlin, Jetpack Compose, Room, Razorpay)"
@@ -404,6 +426,7 @@ projects:
     tier: C   # backend is mocked in the repo; part of the Fettle product family (20K+ users, grade A)
 
   - id: guaq-lead-intel
+    dossier: dossiers/guaq-events.md
     repo: buddywhitman/guaq-events-api
     name: "Lead-intelligence API (FastAPI, Qdrant, Gemini vision)"
     org: guaq_ai
@@ -414,6 +437,7 @@ projects:
     tier: C
 
   - id: solar-telemetry-dashboard
+    dossier: dossiers/solarmobil.md
     repo: solarmobil/dashboard
     name: "Solar race telemetry dashboard (Next.js, InfluxDB, maps, strategy terminal)"
     org: solarmobil
@@ -422,6 +446,7 @@ projects:
     tier: C   # mention only as part of solar-strategy-desk
 
   - id: powerbi-sales
+    dossier: dossiers/smaller-projects.md
     repo: buddywhitman/powerbi-sales-performance
     name: "Sales performance BI - Power BI model generated as code (PBIP/TMDL) + paginated report"
     org: independent
