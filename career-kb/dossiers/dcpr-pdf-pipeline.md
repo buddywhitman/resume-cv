@@ -8,7 +8,7 @@ repos: [buddywhitman/dist-gcs-pdf-processing (public), Teachafy/pdf-cleaner (ide
 period_in_git: 2025-07-03 -> 2025-09-17
 public: true                    # the package is on PyPI under your name, so it can be linked
 tracks: [data-eng, backend, platform, devops, document-ai, ai-eng]
-tier: A
+tier: S   # 50TB+ output; measured throughput progression in ../progression.md §1
 ```
 
 > **⚠ Reconcile before using:** the git history runs **Jul-Sep 2025**, but résumés list DCPR AI

@@ -127,3 +127,6 @@ Python, NumPy, SciPy, scikit-learn, statsmodels, LaTeX.
 - *What would you do next?* Debiased extensions for nonlinear regime effects (the ICML follow-up
   branch), calibrated posteriors via conformal methods, transfer to financial regimes
   (`financial_regime_transfer.py` exists).
+
+## 9. Progression
+Mar → Oct 2026: result files 0 → 136, generated manuscript numbers 0 → 247, Python modules 24 → 188 (V); the reliability-rule finding (ε/λ ρ 0.995 → 0.52) emerged from that expansion.

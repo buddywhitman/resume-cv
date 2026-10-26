@@ -225,3 +225,6 @@ Prometheus, structlog, Docker, EasyPanel, supervisord, pytest.
   location plausibility checks, and photo selfies.
 - *Why push shift data from Frappe instead of querying on every clock-in?* ERP latency and rate
   limits; a lookahead push keeps the hot path local.
+
+## 6. Progression
+Clock-in: an n8n export with no tests → a Python service with 14 tests. Sync service: 77 → 109 tests in two days (V).

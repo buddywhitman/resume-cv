@@ -389,3 +389,10 @@ runner.
   E2E tests (`test_risk_gate_e2e`, `test_record_target_health_drift`).
 - **Weaknesses to own:** small user base so far; bus factor of one; security headers stripped
   at the edge; one machine at home; Lighthouse performance 69.
+
+## 18. Progression (first → last commit), see `../progression.md` §2
+- Verified employer boards **2,143 → 14,395 (6.7×)** in 9 weeks, after purging an inflated 4,962 list (V).
+- Live index **~42.9K → 616K postings (~14×)** (08-23 → 10-26); stale share 68% → 8% (R → V).
+- Feed 2.2 s → 0.1 s (22×), search 9 s → 0.04 s (225×), scrape 4.7× faster, CI feedback ~7 min → ~35 s (R).
+- Test cases 480 → 2,683 (5.6×) and scrapers 19 → 49 while all of that shipped (V).
+- Bullet: `[2-line]` Grew the verified index ~14× in nine weeks (42.9K → 616K live postings; 2.1K → 14.4K employer boards) while cutting feed latency 22× and scaling the test suite 5.6× to 2,683 tests.

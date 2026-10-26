@@ -376,3 +376,7 @@ hospital."
 **Weaknesses to own:** thin automated tests; secrets were committed to the repo (deploy key,
 LiveKit keys), so rotate them; the very commit-heavy fix sprints show iteration in production
 rather than staging; single host, no HA.
+
+## 11. Progression (first → last commit), see `../progression.md` §3
+Vapi + Twilio prototype (10.7K lines, 0 tests, Feb 23) → self-hosted LiveKit + SIP (Feb 28) → Soniox en/hi/te + gpt-4o (Apr 9) → latency sprint (May 23-26: first greeting **~4 s → <800 ms**) → host networking + baked models (**CPU -30%**) → crash-safe key locks (Jun 15) → metrics audit (answer rate fixed from an always-100% bug; data freshness 5 min → 5 s). 16.8K lines and 29 tests at handoff.
+- Bullet: `[1-line]` Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.

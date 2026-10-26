@@ -118,3 +118,7 @@ PyTorch, HuggingFace Transformers, OpenCLIP.
 - *What's your evaluation's weakness?* Auto-generated queries come from the same annotations
   used for attributes (optimistic). Mitigations: the PRD queries plus visual contact sheets; a
   human-labelled set is next.
+
+## 9. Progression (across its 10 commits), see `../progression.md` §4
+PRD P@5 **0.60 → 1.00**; benchmark grown **189 → 2,010 queries** (and P@5 held at 0.817 on the harder set); latency regressed to 75-190 ms when zero-shot features landed, then **batched back to ~30 ms (~7×)**; eval suite **385.8 s → 0.283 s (1,364×)**.
+- Bullet: `[1-line]` Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising PRD precision from 0.60 to 1.00.

@@ -153,3 +153,6 @@ it only as context for Prism's origins.
   webhooks should be idempotent by order id.
 - *k-anonymity limits?* It's vulnerable to linkage and homogeneity attacks; next would be
   l-diversity and differential-privacy noise on counts, plus rate limits on segment queries.
+
+## 11. Progression
+Feb → Sep 2026: Prisma models 19 → 65, API modules 13 → 22, test cases 9 → 477, code 8.6K → 42.7K lines (V).

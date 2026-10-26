@@ -244,9 +244,10 @@ projects:
     tracks: [data-eng, backend, platform, devops, ai-eng]
     stack: [Python, Gemini API, Redis, Kubernetes HPA, Docker, GCS, Google Drive API, Supabase, GitHub Actions, PyPI]
     keywords: [distributed locking, dead-letter queue, resumable processing, backpressure, rate limiting, autoscaling, OCR]
-    scores: {depth: 4, rigor: 3, ownership: 5, engineering: 4, aura: 3, composite: 3.9}
-    tier: A
+    scores: {depth: 4, rigor: 4, ownership: 5, engineering: 5, aura: 4, composite: 4.4}
+    tier: S   # upgraded 2026-10-26: 50TB+ output + measured throughput progression (progression.md section 1)
     metrics:
+      - {what: "throughput vs the n8n-shaped sequential baseline", value: "see progression.md section 1 (measured today)", grade: V}
       - {what: "PyPI releases", value: "3 (0.1.0, 1.0.0, 2.0.0)", grade: V}
       - {what: "output processed during tenure", value: "50TB+", grade: A, source: "you, DCPR AI"}
       - {what: "turnaround / cost", value: "resume says -80% turnaround, $600+/month saved", grade: U, source: "find job logs or billing to upgrade to A"}

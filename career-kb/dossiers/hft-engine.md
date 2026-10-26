@@ -101,3 +101,6 @@ Verilator, CMake, Ninja, Linux.
   sockets.
 - *What's missing for production?* Risk checks, position tracking, a sequencer/journal, market
   data feed handling, sharding by symbol, NUMA pinning, hugepages, isolated cores.
+
+## 7. Progression (be precise about this)
+The order-book and SPSC hot-path code is **unchanged** from first to last commit. What changed: native-Linux build fixes, a FIX validation fix, a benchmark-counter fix (`SetItemsProcessed` iteration multiplier), hazard pointers, a real AF_XDP path, the FPGA parser. The **numbers changed because measurement got honest**: worst case 3.0 µs (undocumented machine) → 11.6 µs native. Don't present that as an optimization story.

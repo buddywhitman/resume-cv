@@ -182,3 +182,6 @@ modeling, API design, backward compatibility.
   outbox-style webhooks.
 - *Weakness to own:* I wrote it fast in one burst of sprints and handed it off, so later
   production fixes and the Transcribe module are the team's.
+
+## 13. Progression
+0 → 184 test functions across my sprint commits; 233 in the repo today (V). See `../progression.md` §3.
