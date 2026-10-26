@@ -1,0 +1,99 @@
+# COMPANY TYPE / SIZE / CULTURE LENS: applied after the track. It changes emphasis, tone,
+# order and what to cut. It never changes facts.
+#
+#   screen_for  what their screen actually filters on
+#   surface     signals (entries.yaml `signals`) to push up
+#   tone        voice of the bullets
+#   cut         what to remove or shrink
+#   length      page guidance (geographies.yaml can override)
+#   examples    to recognise the type (non-exhaustive)
+
+schema_version: 1
+
+types:
+
+- id: big_tech
+  examples: [Google, Microsoft, Amazon, Meta, Apple, Adobe, Atlassian, Uber, Salesforce, Oracle, Flipkart, Walmart Global Tech]
+  screen_for: ["CS fundamentals proxied by school, GPA and known names", "scale numbers", "clean, conventional format", "grad date fits the new-grad cycle"]
+  surface: [scale, production, rigor, leadership]
+  tone: "plain XYZ bullets (accomplished X, measured by Y, by doing Z); no startup bravado"
+  cut: ["founder's-office, freelance and student-venture lines", "more than 1 line of research unless the role is research"]
+  length: "1 page"
+  notes: ["Behavioural loops (Amazon LPs, Google Googliness): keep 1-2 leadership/mentoring lines", "List the internships by company with plain titles; 'Founding Engineer' reads as noise here"]
+
+- id: ai_lab
+  examples: [Anthropic, OpenAI, Google DeepMind, Mistral, Cohere, xAI, Sarvam, Krutrim]
+  screen_for: ["evidence of exceptional output: OSS in serious repos, papers, hard systems", "taste and honesty about results", "research or infra depth over breadth"]
+  surface: [ml_depth, research, rigor, honesty, low_level]
+  tone: "dense and specific; mechanisms over adjectives; show the negative result (market-os null test, hft 11.6 µs)"
+  cut: ["client websites, demo suites, BI", "generic 'AI engineer' lines without numbers"]
+  length: "1 page (2 if publications are strong)"
+  lead_entries: [oss, exp-fettle, res-or-dml, proj-hft]
+
+- id: inference_infra_startup
+  examples: [Together AI, Fireworks, Baseten, Modal, Anyscale, Groq, Cerebras, SambaNova, Lepton, Simplismart, TrueFoundry]
+  screen_for: ["vLLM/SGLang/TensorRT-LLM familiarity", "latency and throughput numbers", "can ship in a small team"]
+  surface: [ml_depth, low_level, production, ownership, speed]
+  tone: "numbers-first"
+  lead_entries: [oss, exp-fettle, proj-hft, exp-dcpr]
+
+- id: scaleup
+  examples: ["Series B-D", Razorpay, Zerodha, CRED, Postman, BrowserStack, Swiggy, Zepto, Meesho, PhonePe, Rippling, Databricks]
+  screen_for: ["production ownership", "impact at scale", "speed plus quality"]
+  surface: [production, ownership, scale, customer]
+  tone: "impact-led; business outcome first, then the mechanism"
+  length: "1 page"
+
+- id: early_startup
+  examples: ["Seed - Series A", "YC companies", "stealth"]
+  screen_for: ["shipped 0->1 alone", "breadth (backend + infra + product)", "users or revenue", "will they need hand-holding"]
+  surface: [founder, ownership, speed, customer, production]
+  tone: "direct, a bit of personality; 'I built and ran'"
+  cut: ["academic coursework", "certificates"]
+  length: "1 page; a link to Employed live is the strongest artifact"
+  notes: ["Founding/'Co-Founder' titles help here and nowhere else", "MRR must be confirmed (ledger guaq_mrr) before you say it"]
+
+- id: quant_hft
+  examples: [Jane Street, Citadel, Citadel Securities, Optiver, IMC, Jump, Hudson River Trading, Tower, DRW, Graviton, Quadeye, AlphaGrep, Tower Research, Squarepoint, DE Shaw]
+  screen_for: ["school, GPA, Olympiad/competitive programming (none: compensate with hft-engine and rigor)", "C++ and Linux depth", "maths/stats", "precision about claims"]
+  surface: [low_level, rigor, honesty, research]
+  tone: "terse, exact, conservative numbers; no marketing verbs"
+  cut: ["client sites, BI, demos, product/founder's-office lines", "LLM app work except the OSS kernels and schedulers"]
+  length: "1 page, education at top"
+  lead_entries: [proj-hft, oss, res-or-dml, proj-market-os, exp-solarmobil]
+
+- id: semis_hardware
+  examples: [NVIDIA, AMD, Qualcomm, Intel, Texas Instruments, NXP, Infineon, Analog Devices, Micron, Synopsys, Cadence, Arm, MediaTek, Samsung Semiconductor]
+  screen_for: ["EE/ECE degree (you have it: put it high)", "RTL/embedded/kernel evidence", "tools named exactly"]
+  surface: [low_level, research, rigor]
+  lead_entries: [exp-coreel, exp-solarmobil, proj-risc-v, oss, proj-hft]
+  notes: ["NVIDIA/AMD software roles: lead with OSS (Triton kernel, FP8 GEMM, vLLM) plus CUDA, not RTL", "AMD: the aiter fork work (FP8 split-K, fp8_max NaN fix) is directly relevant; open it upstream first"]
+
+- id: auto_ev_oem
+  examples: [Tesla, Rivian, Ola Electric, Ather, Ultraviolette, Bosch, Continental, Mercedes-Benz R&D India, Tata Elxsi, KPIT, Honeywell, Dassault Systèmes]
+  screen_for: ["CAN, RTOS, embedded C", "controls/BMS", "safety-mindedness (careful with ISO 26262 claims)"]
+  surface: [low_level, research, production]
+  lead_entries: [exp-solarmobil, res-vtc, exp-coreel, exp-symbionic]
+  notes: ["ESVC 2025 award and the 3 patents go above the fold"]
+
+- id: consulting_services
+  examples: [Accenture, Deloitte, TCS, Infosys, Wipro, Thoughtworks, Tiger Analytics, Fractal, ZS]
+  screen_for: ["breadth of client delivery", "communication", "certifications"]
+  surface: [customer, leadership, production]
+  cut: ["deep kernel/latency detail"]
+
+- id: research_lab
+  examples: [MSR India, Google Research, IISc/IIT labs, TIFR, university groups, ISRO/DRDO labs]
+  screen_for: ["publications, advisors, methods"]
+  surface: [research, rigor]
+  length: "academic CV, 2+ pages OK"
+
+- id: govt_psu
+  examples: [ISRO, DRDO, BEL, BHEL, NTPC, C-DAC]
+  screen_for: ["degree, GPA, exam ranks (GATE) and format conventions"]
+  notes: ["Often needs DOB, category and a formal format: geographies.yaml india.psu"]
+
+- id: finance_ib
+  examples: [Goldman Sachs, JPMorgan, Morgan Stanley, Deutsche Bank, Barclays]
+  screen_for: ["school, GPA, structured achievements", "technology (strats/engineering) vs business-analyst split"]
+  notes: ["Engineering roles: like big_tech + quant_dev", "Analyst roles: Kraftr founder's office, Guaq co-founder, quant projects"]

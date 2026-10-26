@@ -1,0 +1,2711 @@
+# L2: BULLET BANK. Atomic, tagged claims: the only text a tailored résumé is assembled from.
+#
+# Select by: entry chosen in entries.yaml → bullets with that entry → filter by `tracks`
+# (primary track first) → rank by keyword overlap with the JD, using skills.yaml `ats` forms
+# → respect `status` and `grade`.
+#
+#   status    ship | confirm (cites a ledger claim still awaiting your call; use only after
+#             confirming, or swap to the ledger fallback) | never
+#   grade     V verified | R repo-reported | A attested by you (prep an interview story)
+#   text      full bullet (ATS-dense: mechanism + stack + number)
+#   short     human-scan variant (≤ ~110 chars, number-first) for dense or 1-page layouts
+#   claims    claims/ledger.yaml metric ids. Numbers MUST match the ledger canonical value;
+#             a `{claim_id}` placeholder in text is filled from the ledger at render time
+#   variant_group  bullets that say the same thing. Use at most one per résumé
+#   nameable  false = never print the repo/product codename (org name is fine)
+#   skills    skills.yaml ids detected in the text (for coverage checks against the JD)
+#
+# Writing rules for new bullets: rules/writing.md. Regenerate from dossiers when they change
+# (the generator lived in the session scratchpad; the layout is simple enough to extend by hand).
+schema_version: 1
+bullets:
+- id: res-biofeedback.01
+  entry: res-biofeedback
+  component: ecg-vitals-monitor
+  status: ship
+  grade: R
+  tracks:
+  - research
+  - biomedical
+  - embedded
+  industries:
+  - healthtech
+  - medtech
+  - research
+  length: 1-line
+  text: Prepared the Q1-journal data and code availability package for a 30-participant biofeedback trial (de-identified physiological and psychometric datasets, analysis scripts, MCU firmware).
+  claims: []
+  numbers:
+  - '30'
+  skills: []
+  nameable: true
+  source: dossiers/biomedical-research.md#2b. The paper's code and data package (`zeyadehsan/Bio-FeedB
+- id: res-biofeedback.02
+  entry: res-biofeedback
+  component: ecg-vitals-monitor
+  status: ship
+  grade: R
+  tracks:
+  - research
+  - biomedical
+  - embedded
+  industries:
+  - healthtech
+  - medtech
+  - research
+  length: 1-line
+  text: 'Co-authored a Scientific Reports (Q1, 2026) paper validating a multimodal, emotion-adaptive biofeedback system: ECG/EMG DSP, an MCU-optimized Pan-Tompkins R-R detector and a new IMU-based respiration metric with sensor
+    fusion.'
+  short: 'Co-authored Scientific Reports (Q1, 2026): emotion-adaptive biofeedback with MCU-optimized ECG DSP.'
+  claims: []
+  numbers:
+  - 1,
+  - '2026'
+  skills:
+  - dsp
+  - estimation
+  nameable: true
+  source: dossiers/biomedical-research.md#4. Bullets
+- id: res-biofeedback.03
+  entry: res-biofeedback
+  component: ecg-vitals-monitor
+  status: ship
+  grade: R
+  tracks:
+  - embedded
+  - biomedical
+  - research
+  industries:
+  - healthtech
+  - medtech
+  - research
+  length: 1-line
+  text: Built an ESP32 vital-signs monitor (ECG 250 Hz, respiration 100 Hz, GSR 10 Hz) with on-device Pan-Tompkins QRS detection (adaptive threshold, 200 ms refractory), calibration tooling, Firebase streaming and a WebGL
+    live dashboard.
+  claims: []
+  numbers:
+  - '32'
+  - 250 Hz
+  - 100 Hz
+  - 10 Hz
+  - 200 ms
+  skills:
+  - dsp
+  - esp32
+  - supabase
+  nameable: true
+  source: dossiers/biomedical-research.md#4. Bullets
+- id: exp-dcpr.01
+  entry: exp-dcpr
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - data-eng
+  - backend
+  - platform
+  industries:
+  - proptech
+  - regtech
+  - ai_ml
+  - govtech
+  length: 2-line
+  text: Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed
+    locks and dead-letter queues.
+  short: Built a distributed OCR + translation pipeline (PyPI) that produced 50TB+ of output.
+  claims:
+  - dcpr_volume
+  numbers:
+  - 50TB+
+  skills:
+  - llm_apis
+  - queues
+  - redis
+  nameable: true
+  source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+- id: exp-dcpr.02
+  entry: exp-dcpr
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - platform
+  - data-eng
+  - backend
+  industries:
+  - proptech
+  - regtech
+  - ai_ml
+  - govtech
+  length: 1-line
+  text: Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
+  claims: []
+  numbers:
+  - '10'
+  - 70%
+  skills:
+  - k8s
+  - lockfree
+  nameable: true
+  source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+- id: exp-dcpr.03
+  entry: exp-dcpr
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - platform
+  industries:
+  - proptech
+  - regtech
+  - ai_ml
+  - govtech
+  length: 1-line
+  text: Packaged and published it to PyPI with a pluggable storage interface (GCS service account / Drive OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
+  claims: []
+  numbers: []
+  skills:
+  - docker
+  nameable: true
+  source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+- id: exp-dcpr.04
+  entry: exp-dcpr
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - data-eng
+  - backend
+  - platform
+  industries:
+  - proptech
+  - regtech
+  - ai_ml
+  - govtech
+  length: 1-line
+  text: Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  short: 'Page-parallel worker: 6.5× the n8n flow’s throughput; 2.61× scaling at 3 replicas, exactly-once.'
+  claims:
+  - dcpr_turnaround
+  - dcpr_scaling
+  numbers:
+  - 6.5×
+  - 2.61×
+  skills:
+  - python
+  - redis
+  nameable: true
+  source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+- id: exp-dcpr.05
+  entry: exp-dcpr
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - platform
+  - data-eng
+  - backend
+  industries:
+  - proptech
+  - regtech
+  - ai_ml
+  - govtech
+  length: 1-line
+  text: Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with
+    AST-level regression tests.
+  short: Benchmarked every release; caught and fixed a lint-induced regression that corrupted multi-page OCR.
+  claims: []
+  numbers:
+  - ~20%
+  skills:
+  - llm_apis
+  nameable: true
+  source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+- id: exp-dcpr.06
+  entry: exp-dcpr
+  component: pdf-pipeline
+  status: ship
+  grade: V
+  tracks:
+  - ai-eng
+  - data-eng
+  - backend
+  - platform
+  industries:
+  - proptech
+  - regtech
+  - ai_ml
+  - govtech
+  length: 1-line
+  text: Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries and per-page fault isolation.
+  claims: []
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
+- id: exp-guaq.01
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source integrations, with 92% re-verified live each week.
+  short: Built a live index of 616K+ job postings from 14,395 employer ATS boards, 92% re-verified weekly.
+  claims:
+  - employed_scale
+  numbers:
+  - 616K+
+  - 14,395
+  - '49'
+  - 92%
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.02
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Found that most of the early target list was fabricated (3,335 of 4,962 hosts didn't resolve) and traced it to a resolver that guessed URLs on every run. Rebuilt discovery to verify before writing, growing verified
+    coverage from 2.1K to 14.4K employers.
+  claims:
+  - employed_scale
+  numbers:
+  - 3,335
+  - 4,962
+  - 2.1K
+  - 14.4K
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.03
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Added seedless coverage by reading ATS vendors' published tenant directories, adding 11.6K small-business employers (JazzHR, a white-labelled HiringThing across 55 domains) that no aggregator lists.
+  claims: []
+  numbers:
+  - 11.6K
+  - '55'
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.04
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Made the apply URL a posting's identity, removing 6,429 duplicates without deleting real requisitions (title-based keys would have deleted 10,077).
+  claims: []
+  numbers:
+  - 6,429
+  - 10,077
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.05
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Parallelized scraping 4.7× with per-host socket caps and per-vendor rate gates, DNS pre-checks and retrying transports, so a full catalogue refresh fits in an 8-hour cycle.
+  claims: []
+  numbers:
+  - 4.7×
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.06
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: 'Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is marked degraded and fed into an audited auto-repair loop. It caught a silent ATS
+    migration at a Fortune-50 employer.'
+  claims: []
+  numbers:
+  - 40%
+  - '50'
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.07
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: 'Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2 s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.'
+  short: 'Replaced per-request SQL with an in-memory columnar feed engine: feed 2.2 s → 0.1 s, search 9 s → 0.04 s.'
+  claims: []
+  numbers:
+  - ~540K
+  - 60 s
+  - 2.2 s
+  - 0.1 s
+  - 9 s
+  - 0.04 s
+  - '18'
+  skills:
+  - bigquery
+  - sql
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.08
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Designed deterministic, auditable classification for seniority, eligibility (visa tri-state, work mode, education, clearance) and location scope, and fixed classes of mislabels across 600K rows (e.g. 25.6K senior roles
+    typed as internships).
+  claims: []
+  numbers:
+  - 600K
+  - 25.6K
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.09
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry,
+    plus an npm CLI with 620 monthly downloads.
+  short: Shipped a remote MCP server (OAuth 2.1, PKCE, DCR) listed in Claude, ChatGPT, Copilot, Cursor and 6 more marketplaces.
+  claims: []
+  numbers:
+  - '2.1'
+  - '620'
+  skills:
+  - auth
+  - llm_apis
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.10
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Closed a reported OAuth consent-phishing vector in a public MCP authorization server (unverified-callback labelling, product-name spoofing blocked, per-IP registration rate limits).
+  claims: []
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.11
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Built composite abuse-risk scoring (0-100 across five tiers that set per-caller limits; no single signal can block; fails open; nothing permanent without a human). It replaced a never-wired device cap that would have
+    suspended paying users after a browser update.
+  claims: []
+  numbers:
+  - '100'
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.12
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Built billing in six currency bands where only the payment webhook can change a plan and the charged price follows the card's billing country, closing a query-string PPP loophole.
+  claims: []
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.13
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a self-hosted runner, with an AST-derived deploy manifest that ended a recurring
+    stale-file production bug.
+  claims: []
+  numbers:
+  - 1,957
+  - 25 s
+  skills:
+  - cicd
+  - postgres
+  - scraping
+  - testing
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.14
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and operations, documented in 30 architecture decision records.
+  claims: []
+  numbers:
+  - '30'
+  skills:
+  - adr
+  nameable: true
+  source: dossiers/employed.md#15. Bullet bank
+- id: exp-guaq.15
+  entry: exp-guaq
+  component: employed
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - data-eng
+  - founding-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Grew the verified index ~14× in nine weeks (42.9K → 616K live postings; 2.1K → 14.4K employer boards) while cutting feed latency 22× and scaling the test suite 5.6× to 2,683 tests.
+  short: Grew the verified index 14× in nine weeks (42.9K → 616K postings) while cutting feed latency 22×.
+  claims:
+  - employed_scale
+  numbers:
+  - ~14×
+  - 42.9K
+  - 616K
+  - 2.1K
+  - 14.4K
+  - 22×
+  - 5.6×
+  - 2,683
+  skills: []
+  nameable: true
+  source: dossiers/employed.md#18. Progression (first → last commit), see `../progression.m
+- id: exp-guaq.16
+  entry: exp-guaq
+  component: fashion-retrieval
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - ai-eng
+  - research
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Built compositional fashion image search (per-garment CLIP crops + mask-derived (category, color) attributes in CIE Lab + depth-verified layering) that took color-swap discrimination from 0.60 (vanilla CLIP) to 1.00
+    at ~32 ms per query.
+  short: 'Compositional fashion search: color-swap discrimination 0.60 (CLIP) → 1.00 at ~32 ms/query.'
+  claims: []
+  numbers:
+  - '0.60'
+  - '1.00'
+  - ~32 ms
+  skills:
+  - clip_retrieval
+  nameable: true
+  source: dossiers/fashion-retrieval.md#6. Bullet bank
+- id: exp-guaq.17
+  entry: exp-guaq
+  component: fashion-retrieval
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - ai-eng
+  - research
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight ablations, a backbone comparison and latency profiling.
+  claims: []
+  numbers:
+  - 2,010
+  - '0.817'
+  - '0.888'
+  - '0.913'
+  skills:
+  - perf_eng
+  nameable: true
+  source: dossiers/fashion-retrieval.md#6. Bullet bank
+- id: exp-guaq.18
+  entry: exp-guaq
+  component: fashion-retrieval
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - ai-eng
+  - research
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Made query parsing zero-shot for unseen garment words with a two-prototype fashion-CLIP classifier (8/8 recall, 3/3 precision) and showed location terms double precision (+0.30 P@5).
+  claims: []
+  numbers:
+  - '0.30'
+  skills:
+  - clip_retrieval
+  nameable: true
+  source: dossiers/fashion-retrieval.md#6. Bullet bank
+- id: exp-guaq.19
+  entry: exp-guaq
+  component: fashion-retrieval
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - ai-eng
+  - research
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising PRD precision from 0.60
+    to 1.00.
+  claims: []
+  numbers:
+  - ~7×
+  - '75'
+  - 190 ms
+  - ~30 ms
+  - 1,364×
+  - '0.60'
+  - 1.00.
+  skills: []
+  nameable: true
+  source: dossiers/fashion-retrieval.md#9. Progression (across its 10 commits), see `../progression.
+- id: exp-fettle.01
+  entry: exp-fettle
+  component: fettle-teledermatology
+  status: ship
+  grade: V
+  tracks:
+  - ai-eng
+  - backend
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: 'Built the first version of a paid teledermatology assistant: a LangGraph state machine (education → payment → AI clinical intake with photos → dermatologist review) with mode-specific prompting and a doctor-only clinical
+    context.'
+  claims: []
+  numbers: []
+  skills:
+  - langgraph
+  nameable: false
+  source: 'dossiers/fettle-other-products.md#A. Teledermatology platform (Dr. Attili): LangGraph consulta'
+- id: exp-fettle.02
+  entry: exp-fettle
+  component: fettle-teledermatology
+  status: ship
+  grade: V
+  tracks:
+  - ai-eng
+  - backend
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Added multi-thread consultations with LLM-generated case titles, doctor unread tracking, multimodal image intake via S3, and a prompt the doctor can version without a deploy.
+  claims: []
+  numbers:
+  - 3,
+  skills:
+  - aws
+  nameable: false
+  source: 'dossiers/fettle-other-products.md#A. Teledermatology platform (Dr. Attili): LangGraph consulta'
+- id: exp-fettle.03
+  entry: exp-fettle
+  component: fettle-teledermatology
+  status: ship
+  grade: V
+  tracks:
+  - ai-eng
+  - backend
+  - full-stack
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: 'Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS with S3 uploads, bookings, notifications and HR analytics.'
+  claims: []
+  numbers:
+  - '24'
+  skills:
+  - aws
+  - django
+  - react
+  nameable: false
+  source: 'dossiers/fettle-other-products.md#B. Team Thrive: corporate wellness platform'
+- id: exp-fettle.04
+  entry: exp-fettle
+  component: fettle-teledermatology
+  status: ship
+  grade: V
+  tracks:
+  - ai-eng
+  - backend
+  - full-stack
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Built a three-persona Android app (patients, admins, field staff) for diagnostic-test booking in Kotlin/Jetpack Compose with Room, MVVM, Razorpay/UPI checkout and an order-fulfilment pipeline.
+  claims: []
+  numbers: []
+  skills:
+  - android
+  - jetson
+  - kotlin
+  - payments
+  nameable: false
+  source: 'dossiers/fettle-other-products.md#C. Amor Diagnostics: Android diagnostics-booking app'
+- id: exp-fettle.05
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - ai-eng
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: Designed Fettle's multi-tenant FastAPI backend, merging four healthcare products onto one PostgreSQL schema (38 tables, 69 indexes) with JWT-derived column tenancy, async SQLAlchemy 2.0 and Alembic. A new hospital
+    became a config row instead of a code fork.
+  short: Merged four healthcare products onto one multi-tenant FastAPI/PostgreSQL backend (38 tables, 195 tests).
+  claims: []
+  numbers:
+  - '38'
+  - '69'
+  - '2.0'
+  skills:
+  - auth
+  - fastapi
+  - orms
+  - postgres
+  - sql
+  nameable: false
+  source: dossiers/fettle-unified-backend.md#10. Bullet bank
+- id: exp-fettle.06
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - ai-eng
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: 'Built per-tenant telephony provisioning: each hospital''s DID gets its own LiveKit SIP trunk and dispatch rule, rebuilt automatically at agent startup, with tenant context carried in room metadata so the agent never
+    hardcodes a customer.'
+  claims: []
+  numbers: []
+  skills:
+  - android
+  - networking
+  nameable: false
+  source: dossiers/fettle-unified-backend.md#10. Bullet bank
+- id: exp-fettle.07
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - data-eng
+  - ai-eng
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Wrote an idempotent async migration that ports 15 legacy Django models (users, patients, calls, campaigns, consultations) into the unified schema, with dry-run support.
+  claims: []
+  numbers:
+  - '15'
+  skills:
+  - django
+  nameable: false
+  source: dossiers/fettle-unified-backend.md#10. Bullet bank
+- id: exp-fettle.08
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - ai-eng
+  - ml-infra
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient, agent webhooks), running in Docker in CI.
+  claims: []
+  numbers:
+  - '195'
+  skills:
+  - apis
+  - docker
+  nameable: false
+  source: dossiers/fettle-unified-backend.md#10. Bullet bank
+- id: exp-fettle.09
+  entry: exp-fettle
+  component: fettle-unified-backend
+  status: ship
+  grade: V
+  tracks:
+  - backend
+  - platform
+  - full-stack
+  - ai-eng
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which enabled automated 24 h / 1 h reminder calls.
+  claims: []
+  numbers:
+  - 24 h
+  - 1 h
+  skills: []
+  nameable: false
+  source: dossiers/fettle-unified-backend.md#10. Bullet bank
+- id: exp-fettle.10
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
+  short: 'Trilingual hospital voice agent on self-hosted LiveKit + SIP: first response ~4 s → <800 ms.'
+  claims:
+  - fettle_latency
+  numbers:
+  - ~4 s
+  - 800 ms
+  skills:
+  - livekit
+  - networking
+  nameable: false
+  variant_group: vg5
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.11
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: 'Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a
+    shared inference pool that fits a 4 GB VM.'
+  claims: []
+  numbers:
+  - 4 GB
+  skills:
+  - android
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.12
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk, which gave Fettle control over latency, recordings, languages and per-minute cost.
+  claims: []
+  numbers: []
+  skills:
+  - networking
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.13
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: 'Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots whenever a SIP call failed before its room existed. This ended "stalled campaign"
+    deadlocks.'
+  short: Ended campaign deadlocks with crash-safe per-call Redis TTL locks for SIP concurrency.
+  claims: []
+  numbers:
+  - '600'
+  skills:
+  - android
+  - lockfree
+  - networking
+  - redis
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.14
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: Led the May 2026 outage post-mortem (Docker userland-proxy crash on 10K UDP ports, DNS override, CRLF configs, models downloaded at runtime). Moved voice to host networking, baked models into images and added swap,
+    cutting CPU 30% and stabilizing a 4 GB host.
+  short: Led an outage post-mortem; host networking and baked models cut CPU 30% on a 4 GB host.
+  claims: []
+  numbers:
+  - '2026'
+  - 10K
+  - 30%
+  - 4 GB
+  skills:
+  - docker
+  - networking
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.15
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Built Celery campaign orchestration that drip-feeds batches of 20 with back-pressure on queue depth, idempotent per-patient dispatch, retries with backoff and Beat-scheduled reminders.
+  claims: []
+  numbers:
+  - '20'
+  skills:
+  - queues
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.16
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: Built the hospital KPI and ROI layer (answer rate, bookings, escalations, revenue influenced, leakage prevented, FTE freed) and fixed a bug that reported 100% answer rate by switching the denominator from feedback
+    rows to call attempts.
+  claims: []
+  numbers:
+  - 100%
+  skills: []
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.17
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-ups via the Meta WABA templates).
+  claims: []
+  numbers: []
+  skills:
+  - aws
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.18
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with GitHub Actions build-and-deploy.
+  claims: []
+  numbers: []
+  skills:
+  - cicd
+  - react
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.19
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 2-line
+  text: 'Deployed and ran the agent for a multi-specialty hospital: onboarded a 38-doctor, ~20-department directory, Excel patient ingestion with immutable upload batches for campaign targeting, and on-site debugging of live
+    calls via journald and Redis.'
+  claims: []
+  numbers:
+  - '38'
+  - ~20
+  skills:
+  - redis
+  nameable: false
+  source: dossiers/fettle-voice-agent.md#8. Bullet bank (never name the repo)
+- id: exp-fettle.20
+  entry: exp-fettle
+  component: fettle-voice-agent
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - ml-infra
+  - backend
+  industries:
+  - healthtech
+  - ai_ml
+  - saas
+  length: 1-line
+  text: Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  claims:
+  - fettle_latency
+  numbers:
+  - ~4 s
+  - 800 ms
+  - 30%
+  - 4 GB
+  skills: []
+  nameable: false
+  variant_group: vg5
+  source: dossiers/fettle-voice-agent.md#11. Progression (first → last commit), see `../progression.m
+- id: exp-guaq.20
+  entry: exp-guaq
+  component: guaq-client-sites
+  status: ship
+  grade: V
+  tracks:
+  - full-stack
+  - founding-eng
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: 'Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks, KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B
+    leads to the founder.'
+  claims: []
+  numbers: []
+  skills:
+  - apis
+  - payments
+  nameable: true
+  source: 'dossiers/guaq-client-sites.md#A. Aqua Ventures Coorg: D2C commerce + AI concierge (Sep 202'
+- id: exp-guaq.21
+  entry: exp-guaq
+  component: guaq-client-sites
+  status: ship
+  grade: V
+  tracks:
+  - full-stack
+  - founding-eng
+  - product
+  - backend
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Shipped 8 vertical AI-agent demo dashboards (hospitality, real estate, F&B, retail, finance, education, government, events) used in Guaq's sales motion, with a documented production design (n8n ingress, Dify RAG, ~80/20
+    local-Llama/Gemini routing).
+  claims: []
+  numbers:
+  - ~80
+  - '20'
+  skills:
+  - llm_apis
+  - rag
+  nameable: true
+  source: 'dossiers/guaq-client-sites.md#D. Vertical demo suite: 8 AI-agent dashboards (Dec 2025 - Ma'
+- id: exp-guaq.22
+  entry: exp-guaq
+  component: guaq-client-sites
+  status: ship
+  grade: V
+  tracks:
+  - full-stack
+  - founding-eng
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Built a deterministic static blog pipeline (JSON-LD, RSS, llms.txt, scheduled publishing, copy-lint gates) and consent-gated PostHog analytics deferred off the critical path.
+  claims: []
+  numbers: []
+  skills:
+  - observability
+  nameable: true
+  source: dossiers/guaq-client-sites.md#E. guaqai.me marketing site (Jan-Oct 2026, C)
+- id: exp-guaq.23
+  entry: exp-guaq
+  component: guaq-events
+  status: ship
+  grade: R
+  tracks:
+  - backend
+  - full-stack
+  - founding-eng
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on Prisma/Postgres (65 models) with BullMQ and 471 API tests.
+  claims: []
+  numbers:
+  - '65'
+  - '471'
+  skills:
+  - nestjs
+  - orms
+  - postgres
+  - queues
+  - react
+  nameable: true
+  source: dossiers/guaq-events.md#7. Bullet bank
+- id: exp-guaq.24
+  entry: exp-guaq
+  component: guaq-events
+  status: ship
+  grade: R
+  tracks:
+  - backend
+  - full-stack
+  - founding-eng
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: Prevented overselling during burst drops with atomic Redis Lua reservations made before the database transaction (batch all-or-nothing with rollback) plus a DB re-check, with Razorpay signature-verified payments behind
+    a four-provider adapter.
+  short: Prevented ticket overselling under burst drops with atomic Redis Lua reservations ahead of the DB transaction.
+  claims: []
+  numbers: []
+  skills:
+  - payments
+  - redis
+  nameable: true
+  source: dossiers/guaq-events.md#7. Bullet bank
+- id: exp-guaq.25
+  entry: exp-guaq
+  component: guaq-events
+  status: ship
+  grade: R
+  tracks:
+  - backend
+  - full-stack
+  - founding-eng
+  - product
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Shipped Venue OS for wedding and event venues (inquiry CRM, seasonal space pricing, availability calendar, installment payments, run-of-show, vendor and staff management).
+  claims: []
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/guaq-events.md#7. Bullet bank
+- id: exp-guaq.26
+  entry: exp-guaq
+  component: guaq-events
+  status: ship
+  grade: R
+  tracks:
+  - backend
+  - full-stack
+  - founding-eng
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: 'Designed a consent-first attendee data marketplace under DPDP/GDPR: k-anonymous (k ≥ 50) segments, opt-in declared-interest leads, a consent ledger, and revenue sharing that pays attendees when their data is sold.'
+  claims: []
+  numbers:
+  - '50'
+  skills: []
+  nameable: true
+  source: dossiers/guaq-events.md#7. Bullet bank
+- id: proj-hft.01
+  entry: proj-hft
+  component: hft-engine
+  status: ship
+  grade: V
+  tracks:
+  - quant-dev
+  industries:
+  - quant_fin
+  - devtools
+  length: 2-line
+  text: 'Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured
+    with RDTSC and perf counters on a pinned core.'
+  short: 'C++20 lock-free matching engine: 15 ns SPSC p99, 27 ns match p99, 57M ops/s (perf-verified).'
+  claims:
+  - hft_numbers
+  numbers:
+  - '20'
+  - 15 ns
+  - 99,
+  - 27 ns
+  - '99'
+  - 57M
+  skills:
+  - cpp
+  - linux
+  nameable: true
+  source: dossiers/hft-engine.md#4. Bullets
+- id: proj-hft.02
+  entry: proj-hft
+  component: hft-engine
+  status: ship
+  grade: V
+  tracks:
+  - quant-dev
+  industries:
+  - quant_fin
+  - devtools
+  length: 1-line
+  text: Wrote a zero-copy FIX 4.2 parser (8.3M msg/s) and an AF_XDP/eBPF ingress path that steers the FIX UDP port into user space, benchmarked against a 1.37 µs recvfrom baseline.
+  short: Zero-copy FIX 4.2 parser at 8.3M msg/s plus an AF_XDP/eBPF kernel-bypass ingress path.
+  claims:
+  - hft_numbers
+  numbers:
+  - '4.2'
+  - 8.3M
+  - 1.37 µs
+  skills:
+  - kernel_bypass
+  - networking
+  nameable: true
+  source: dossiers/hft-engine.md#4. Bullets
+- id: proj-hft.03
+  entry: proj-hft
+  component: hft-engine
+  status: ship
+  grade: V
+  tracks:
+  - vlsi-fpga
+  - quant-dev
+  industries:
+  - quant_fin
+  - devtools
+  length: 1-line
+  text: Designed a byte-streaming Verilog FIX parser FSM for Artix-7 (200 MHz target, ~300-400 ns deterministic) with a Verilator testbench and Vivado build script.
+  claims: []
+  numbers:
+  - 200 M
+  - ~300
+  - 400 ns
+  skills:
+  - fpga_tools
+  - verilog
+  nameable: true
+  source: dossiers/hft-engine.md#4. Bullets
+- id: proj-hft.04
+  entry: proj-hft
+  component: hft-engine
+  status: ship
+  grade: V
+  tracks:
+  - quant-dev
+  industries:
+  - quant_fin
+  - devtools
+  length: 1-line
+  text: Reported tail behaviour honestly (11.6 µs worst-case 100-level sweep; superseded earlier numbers from an undocumented machine) with 540 test assertions.
+  claims:
+  - hft_numbers
+  numbers:
+  - 11.6 µs
+  - '100'
+  - '540'
+  skills: []
+  nameable: true
+  source: dossiers/hft-engine.md#4. Bullets
+- id: exp-coreel.01
+  entry: exp-coreel
+  component: exp-coreel
+  status: ship
+  grade: A
+  tracks:
+  - vlsi-fpga
+  - embedded
+  industries:
+  - semiconductors
+  - defence_aerospace
+  - embedded_iot
+  length: 1-line
+  text: Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA (Vivado/Vitis), closing timing with the UVM verification team.
+  claims: []
+  numbers:
+  - '7000'
+  skills:
+  - buses
+  - fpga_tools
+  - uvm
+  - verilog
+  nameable: true
+  source: 'dossiers/legacy-experience.md#CoreEL Technologies: Digital Design Engineering Intern (May-'
+- id: exp-coreel.02
+  entry: exp-coreel
+  component: exp-coreel
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - vlsi-fpga
+  industries:
+  - semiconductors
+  - defence_aerospace
+  - embedded_iot
+  length: 1-line
+  text: Implemented CAN and I2C controller RTL and validated it on-FPGA, working through synthesis, constraints and timing closure.
+  claims: []
+  numbers: []
+  skills:
+  - buses
+  - fpga_tools
+  - verilog
+  nameable: true
+  source: 'dossiers/legacy-experience.md#CoreEL Technologies: Digital Design Engineering Intern (May-'
+- id: exp-krop.01
+  entry: exp-krop
+  component: exp-krop
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - robotics
+  - ml-eng
+  industries:
+  - agritech
+  - embedded_iot
+  length: 1-line
+  text: Wrote ESP32 DMA drivers for Atlas Scientific I2C sensing probes and a Jetson Nano crop-health vision model (93.47% test accuracy on field-collected plantation imagery).
+  claims: []
+  numbers:
+  - '32'
+  - 93.47%
+  skills:
+  - buses
+  - esp32
+  nameable: true
+  source: 'dossiers/legacy-experience.md#Krop AI: Embedded Software Engineering Intern (Sep-Nov 2024,'
+- id: exp-symbionic.01
+  entry: exp-symbionic
+  component: exp-symbionic
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - ml-eng
+  - biomedical
+  industries:
+  - healthtech
+  - medtech
+  - embedded_iot
+  length: 2-line
+  text: Built a DMA-backed multi-channel EMG/EEG acquisition pipeline on ESP32 with STFT features, feeding a TensorRT-optimized LSTM + transformer classifier on Jetson Orin (~95% accuracy, sub-second control latency, 30 W
+    budget).
+  claims: []
+  numbers:
+  - '32'
+  - ~95%
+  - 30 W
+  skills:
+  - buses
+  - dsp
+  - esp32
+  - jetson
+  - pinn
+  - tensorrt
+  nameable: true
+  source: 'dossiers/legacy-experience.md#Symbionic: Embedded Systems Engineering Intern (2025; dates '
+- id: exp-mttn.01
+  entry: exp-mttn
+  component: exp-mttn
+  status: confirm
+  grade: A
+  tracks:
+  - full-stack
+  - backend
+  - platform
+  industries:
+  - media
+  - education
+  length: 1-line
+  text: Built the student media org's web and Android apps (Next.js on AWS ELB over a Spring Boot API on Kubernetes with ELK monitoring; Flutter/Firebase app), cutting FCP by 510 ms; mentored junior developers.
+  claims:
+  - mttn_scale
+  numbers:
+  - 510 ms
+  skills:
+  - android
+  - aws
+  - dart
+  - java
+  - k8s
+  - react
+  - supabase
+  nameable: true
+  source: 'dossiers/legacy-experience.md#MTTN: Software Engineer (Sep 2024 - Feb 2025; dates to confi'
+- id: proj-hologram.01
+  entry: proj-hologram
+  component: proj-hologram
+  status: ship
+  grade: A
+  tracks:
+  - embedded
+  - robotics
+  industries:
+  - consumer_hw
+  - embedded_iot
+  length: 1-line
+  text: Building a gesture- and voice-controlled holographic interface on Jetson AGX Orin (custom Yocto, Wayland IPC control, TensorRT/VPI inference on CSI-camera and I2S-mic streams) targeting sub-250 ms end-to-end latency.
+  claims: []
+  numbers:
+  - 250 ms
+  skills:
+  - embedded_linux
+  - tensorrt
+  nameable: true
+  source: dossiers/legacy-experience.md#Holographic computing interface (2025; confirm status)
+- id: proj-regulatory-intel.01
+  entry: proj-regulatory-intel
+  component: proj-regulatory-intel
+  status: confirm
+  grade: A
+  tracks:
+  - ai-eng
+  - data-eng
+  - backend
+  industries:
+  - regtech
+  - legal
+  - saas
+  length: 2-line
+  text: Built event-driven ingestion over the Federal Register, eCFR and 50+ US state agencies with LegalBERT topic classification (95%+), semantic diffing of rule changes and human-in-the-loop review, delivering updates to
+    compliance teams in under 15 minutes.
+  claims:
+  - regulatory_intel
+  numbers:
+  - 50+
+  - 95%+
+  - '15'
+  skills: []
+  nameable: true
+  source: dossiers/legacy-experience.md#Regulatory intelligence platform (Guaq AI, Dec 2025; confirm
+- id: lead-hackathon-2024.01
+  entry: lead-hackathon-2024
+  component: lead-hackathon-2024
+  status: confirm
+  grade: A
+  tracks:
+  - full-stack
+  - platform
+  industries:
+  - events
+  - education
+  length: 1-line
+  text: Built and ran the registration and project-management portals for Manipal Hackathon 2024 (100+ teams) through 35K+ peak DAU, cutting FCP 68% with code splitting and CDN edge caching.
+  short: Built and ran Manipal Hackathon 2024’s portals (100+ teams) through 35K+ peak DAU; FCP -68%.
+  claims:
+  - hackathon_2024_portals
+  numbers:
+  - '2024'
+  - 100+
+  - 35K+
+  - 68%
+  skills:
+  - cloudflare
+  - web_perf
+  nameable: true
+  source: 'dossiers/legacy-experience.md#Manipal Hackathon 2024 (M#): portal developer (2024)'
+- id: lead-hackathon-2025.01
+  entry: lead-hackathon-2025
+  component: lead-hackathon-2025
+  status: ship
+  grade: A
+  tracks:
+  - leadership
+  - full-stack
+  industries:
+  - events
+  - education
+  length: 1-line
+  text: Mentored the organising committee's junior developers through Manipal Hackathon 2025's build sprints (code review, sprint planning) across the bug-bounty portal, bug tracker and event display, which I built.
+  claims: []
+  numbers:
+  - '2025'
+  skills:
+  - agile
+  nameable: true
+  source: 'dossiers/legacy-experience.md#Manipal Hackathon 2025 (M#, TechTatva ''25): mentor and revie'
+- id: proj-market-os.01
+  entry: proj-market-os
+  component: market-os
+  status: ship
+  grade: V
+  tracks:
+  - quant-research
+  - ml-eng
+  industries:
+  - quant_fin
+  length: 2-line
+  text: Built a walk-forward alpha research stack (PLS supervised-latent features, HMM regimes, XGBoost, purged and embargoed splits, Monte Carlo expectancy) and invalidated my own 1.59-Sharpe result with a label-shuffle null
+    test (67% retained under random labels), then made "beats its own null" a hard gate.
+  short: Walk-forward alpha stack; a label-shuffle null test invalidated my own 1.59-Sharpe result.
+  claims: []
+  numbers:
+  - '1.59'
+  - 67%
+  skills:
+  - classical_ml
+  nameable: true
+  source: dossiers/market-os.md#5. Bullets
+- id: proj-market-os.02
+  entry: proj-market-os
+  component: market-os
+  status: ship
+  grade: V
+  tracks:
+  - data-eng
+  - quant-research
+  - ml-eng
+  industries:
+  - quant_fin
+  length: 1-line
+  text: Integrated 29 market and alternative data sources (EDGAR, CFTC, BIS, EIA, Comtrade, NSE, Angel One, hiring signals, flights, weather, prediction markets) into an immutable, hash-verified point-in-time Parquet lake.
+  claims: []
+  numbers:
+  - '29'
+  skills:
+  - bigquery
+  nameable: true
+  source: dossiers/market-os.md#5. Bullets
+- id: proj-market-os.03
+  entry: proj-market-os
+  component: market-os
+  status: ship
+  grade: V
+  tracks:
+  - quant-dev
+  - quant-research
+  - ml-eng
+  industries:
+  - quant_fin
+  length: 1-line
+  text: Encoded research hygiene as executable assertions (no lookahead, monotonic as-of time, minimum sample size, survivorship, label-shuffle survival) with 84 tests.
+  claims: []
+  numbers:
+  - '84'
+  skills: []
+  nameable: true
+  source: dossiers/market-os.md#5. Bullets
+- id: oss.01
+  entry: oss
+  component: open-source
+  status: ship
+  grade: R
+  tracks:
+  - ml-infra
+  industries:
+  - ai_ml
+  - devtools
+  - quant_fin
+  length: 2-line
+  text: 'Contributed FlowPrefill to vLLM''s v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero
+    added host syncs.'
+  short: 'Contributed FlowPrefill to vLLM: prefill preemption cutting P99 TTFT 21% (991 → 779 ms).'
+  claims:
+  - oss_flowprefill_desc
+  - oss_verb
+  numbers:
+  - '99'
+  - 21%
+  - '991'
+  - 779 ms
+  - 8.5%
+  - '1.7'
+  skills:
+  - cuda
+  - vllm
+  nameable: true
+  source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+- id: oss.02
+  entry: oss
+  component: open-source
+  status: ship
+  grade: R
+  tracks:
+  - ml-infra
+  industries:
+  - ai_ml
+  - devtools
+  - quant_fin
+  length: 1-line
+  text: 'Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x faster than the PyTorch reference) plus host-sync-free dynamic speculation
+    length.'
+  short: Contributed P-EAGLE parallel speculative drafting to SGLang (fused Triton kernel, 1.6-3.2×).
+  claims:
+  - oss_peagle_kernel
+  - oss_verb
+  numbers:
+  - '1.6'
+  - 3.2x
+  skills:
+  - pytorch
+  - sglang
+  - spec_decode
+  - triton
+  nameable: true
+  source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+- id: oss.03
+  entry: oss
+  component: open-source
+  status: ship
+  grade: R
+  tracks:
+  - ml-infra
+  industries:
+  - ai_ml
+  - devtools
+  - quant_fin
+  length: 1-line
+  text: Diagnosed and contributed a fix for an SGLang DSpark checkpoint-convention mismatch that collapsed speculative accept length from ~4 to ~1.1 and ported a gated fix with 8 regression tests.
+  short: Fixed an SGLang DSpark checkpoint bug that collapsed speculative accept length ~4 → ~1.1.
+  claims:
+  - oss_dspark_accept
+  - oss_verb
+  numbers:
+  - ~4
+  - ~1.1
+  skills:
+  - sglang
+  nameable: true
+  source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+- id: oss.04
+  entry: oss
+  component: open-source
+  status: ship
+  grade: R
+  tracks:
+  - ml-infra
+  industries:
+  - ai_ml
+  - devtools
+  - quant_fin
+  length: 1-line
+  text: 'Contributed to Microsoft''s Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.'
+  short: Contributed MoE models and a disaggregated prefill/decode scheduler to Microsoft’s Vidur simulator.
+  claims:
+  - oss_verb
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+- id: oss.05
+  entry: oss
+  component: open-source
+  status: ship
+  grade: R
+  tracks:
+  - ml-infra
+  - quant-research
+  industries:
+  - ai_ml
+  - devtools
+  - quant_fin
+  length: 1-line
+  text: Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and up to 256 MB less VRAM at 26.
+  short: 'Contributed a lazy Ising-energy CUDA kernel to JPMorgan QOKit: 4.9× faster at 18 qubits.'
+  claims:
+  - oss_verb
+  numbers:
+  - 4.9x
+  - '18'
+  - 256 M
+  - '26.'
+  skills:
+  - cuda
+  nameable: true
+  source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+- id: oss.06
+  entry: oss
+  component: open-source
+  status: ship
+  grade: R
+  tracks:
+  - ml-infra
+  - sdk-devrel
+  - quant-dev
+  industries:
+  - ai_ml
+  - devtools
+  - quant_fin
+  length: 1-line
+  text: 'Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON assembly to block end (fixes #1649).'
+  claims:
+  - oss_verb
+  numbers:
+  - '1649'
+  skills:
+  - python
+  nameable: true
+  source: dossiers/open-source.md#3. Bullet bank (only true phrasings)
+- id: res-or-dml.01
+  entry: res-or-dml
+  component: or-dml-aistats
+  status: ship
+  grade: V
+  tracks:
+  - research
+  - ml-eng
+  - quant-research
+  industries:
+  - research
+  - ai_ml
+  - environment
+  - quant_fin
+  length: 2-line
+  text: 'First-authored an AISTATS 2027 submission on causal inference under latent Markov confounding: identified "phantom causal resolution" (state error inflates λ_min) and derived exact bias laws plus a posterior-adjusted,
+    Neyman-orthogonal regime-aware DML estimator.'
+  short: 'First author, AISTATS 2027 submission: exact bias laws for causal inference under latent Markov confounding.'
+  claims: []
+  numbers:
+  - '2027'
+  skills:
+  - causal
+  nameable: true
+  source: dossiers/or-dml-aistats.md#6. Bullet bank
+- id: res-or-dml.02
+  entry: res-or-dml
+  component: or-dml-aistats
+  status: ship
+  grade: V
+  tracks:
+  - research
+  - ml-eng
+  - quant-research
+  industries:
+  - research
+  - ai_ml
+  - environment
+  - quant_fin
+  length: 1-line
+  text: Validated the closed-form law against a 4,900-run factorial experiment (within 2%) and a real-data-calibrated semi-synthetic benchmark across four Indian megacities' air-quality networks.
+  short: Closed-form bias law matches a 4,900-run factorial experiment within 2%.
+  claims: []
+  numbers:
+  - 4,900
+  - 2%
+  skills: []
+  nameable: true
+  source: dossiers/or-dml-aistats.md#6. Bullet bank
+- id: res-or-dml.03
+  entry: res-or-dml
+  component: or-dml-aistats
+  status: ship
+  grade: V
+  tracks:
+  - ml-eng
+  - research
+  - quant-research
+  industries:
+  - research
+  - ai_ml
+  - environment
+  - quant_fin
+  length: 1-line
+  text: 'Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked against result files in CI, and one-command reproduction.'
+  claims: []
+  numbers: []
+  skills:
+  - latex
+  nameable: true
+  source: dossiers/or-dml-aistats.md#6. Bullet bank
+- id: res-or-dml.04
+  entry: res-or-dml
+  component: or-dml-aistats
+  status: ship
+  grade: V
+  tracks:
+  - quant-research
+  - research
+  - ml-eng
+  industries:
+  - research
+  - ai_ml
+  - environment
+  - quant_fin
+  length: 1-line
+  text: Showed why regime posteriors help as features but hurt as weights, which matters for any regime-switching model (financial regimes, sensors), and that the standard "confident posterior + well-conditioned Jacobian"
+    trust rule is miscalibrated.
+  claims: []
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/or-dml-aistats.md#6. Bullet bank
+- id: proj-risc-v.01
+  entry: proj-risc-v
+  component: proj-risc-v
+  status: ship
+  grade: R
+  tracks:
+  - vlsi-fpga
+  - embedded
+  industries:
+  - semiconductors
+  length: 1-line
+  text: Designed a single-cycle RV32I core in Verilog (decode, control, ALU, branch unit, load/store alignment, register file) and verified it with a waveform-driven testbench.
+  claims: []
+  numbers:
+  - '32'
+  skills:
+  - verilog
+  nameable: true
+  source: dossiers/smaller-projects.md#A. RV32I single-cycle RISC-V core (Verilog)
+- id: proj-powerbi.01
+  entry: proj-powerbi
+  component: proj-powerbi
+  status: ship
+  grade: R
+  tracks:
+  - data-analyst
+  industries:
+  - retail_d2c
+  - consulting
+  length: 1-line
+  text: Built a six-page Power BI sales performance model as code (TMDL semantic model with 38 DAX measures, time intelligence, what-if scenario parameters, paginated RDL report) with an automated test harness reconciling
+    every KPI against the source data.
+  claims: []
+  numbers:
+  - '38'
+  skills:
+  - dax
+  nameable: true
+  source: 'dossiers/smaller-projects.md#B. Sales Performance BI: Power BI semantic model generated a'
+- id: proj-counsellor.01
+  entry: proj-counsellor
+  component: proj-counsellor
+  status: ship
+  grade: R
+  tracks:
+  - full-stack
+  industries: []
+  length: 1-line
+  text: Delivered a counselling booking app for a mental-health startup (student intake, emotion check-in, counsellor scheduling, payments, session countdown) on React and Firebase with Playwright end-to-end tests.
+  claims: []
+  numbers: []
+  skills:
+  - react
+  - scraping
+  - supabase
+  - testing
+  nameable: true
+  source: 'dossiers/smaller-projects.md#C. Unmuted Care: counsellor booking web app (freelance)'
+- id: exp-solarmobil.01
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - controls-ev
+  - embedded
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 2-line
+  text: 'Built the team''s real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT receding-horizon MPC under race regulations (5% SoC floor, 17:00 cutoff), running on a Raspberry
+    Pi 5 from live XBee telemetry. Published at IEEE VTC 2026.'
+  short: 'Race strategy engine: DP energy envelope + 40-step CasADi/IPOPT MPC on a Raspberry Pi 5 (IEEE VTC 2026).'
+  claims:
+  - vtc_venue
+  numbers:
+  - '40'
+  - 5%
+  - '17'
+  - '00'
+  - '2026.'
+  skills:
+  - embedded_linux
+  - mpc
+  - telemetry_rf
+  nameable: true
+  variant_group: vg0
+  source: 'dossiers/solarmobil.md#Experience entry: how to present it'
+- id: exp-solarmobil.02
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - embedded
+  - controls-ev
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: Estimated rolling and aero drag (Crr, CdA) online with a physics-informed LSTM digital twin, gated by EKF innovation residuals so bad telemetry can't corrupt the car model.
+  claims: []
+  numbers: []
+  skills:
+  - estimation
+  - pinn
+  nameable: true
+  variant_group: vg1
+  source: 'dossiers/solarmobil.md#Experience entry: how to present it'
+- id: exp-solarmobil.03
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - embedded
+  - controls-ev
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: Wrote the driver-display firmware on an STM32H750 (FreeRTOS tasks and queues for GPS, rear-MCU telemetry and I2C sensors; TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
+  short: 'STM32H750 driver-display firmware: FreeRTOS, TouchGFX, QSPI boot, Tracealyzer.'
+  claims: []
+  numbers:
+  - '32'
+  - '750'
+  skills:
+  - buses
+  - freertos
+  - perf_eng
+  - touchgfx
+  - tracealyzer
+  nameable: true
+  variant_group: vg3
+  source: 'dossiers/solarmobil.md#Experience entry: how to present it'
+- id: exp-solarmobil.04
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - research
+  - embedded
+  - controls-ev
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: 'Co-invented 3 Indian provisional patents from the team''s work: Adaptive EV Interface, Long-Range EV Telemetry, Robotic Solar Panel Cleaning.'
+  claims:
+  - patents_count
+  numbers: []
+  skills: []
+  nameable: true
+  variant_group: vg4
+  source: 'dossiers/solarmobil.md#Experience entry: how to present it'
+- id: exp-solarmobil.05
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - data-eng
+  - embedded
+  - controls-ev
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: Built a cross-race telemetry warehouse (partitioned Parquet → BigQuery with an idempotent sync manifest) for post-race strategy analysis.
+  claims: []
+  numbers: []
+  skills:
+  - bigquery
+  nameable: true
+  variant_group: vg2
+  source: 'dossiers/solarmobil.md#Experience entry: how to present it'
+- id: exp-solarmobil.06
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - controls-ev
+  - embedded
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 2-line
+  text: 'Built a real-time solar race strategy engine on a Raspberry Pi 5: a dynamic-programming SoC envelope over the route, tracked by a 40-step (20 km) CasADi/IPOPT receding-horizon MPC with regulation constraints (5% SoC
+    floor, 17:00 cutoff) and terminal SoC tracking.'
+  claims: []
+  numbers:
+  - '40'
+  - '20'
+  - 5%
+  - '17'
+  - '00'
+  skills:
+  - embedded_linux
+  - mpc
+  nameable: true
+  variant_group: vg0
+  source: 'dossiers/solarmobil.md#A. Apex Solar Strategy Desk (`buddywhitman/strategy`): the c'
+- id: exp-solarmobil.07
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - ml-eng
+  - embedded
+  - controls-ev
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: Estimated rolling and aero drag (Crr, CdA) online with a physics-informed LSTM digital twin, gated by EKF innovation residuals and vibration, from XBee telemetry fused with a Hampel filter and EKF.
+  claims: []
+  numbers: []
+  skills:
+  - estimation
+  - pinn
+  - telemetry_rf
+  nameable: true
+  variant_group: vg1
+  source: 'dossiers/solarmobil.md#A. Apex Solar Strategy Desk (`buddywhitman/strategy`): the c'
+- id: exp-solarmobil.08
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - research
+  - embedded
+  - controls-ev
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: Published as "Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing" (IEEE VTC 2026, accepted).
+  claims:
+  - vtc_venue
+  numbers:
+  - 2026,
+  skills: []
+  nameable: true
+  source: 'dossiers/solarmobil.md#A. Apex Solar Strategy Desk (`buddywhitman/strategy`): the c'
+- id: exp-solarmobil.09
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - data-eng
+  - embedded
+  - controls-ev
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 1-line
+  text: Added a cross-race telemetry warehouse (partitioned Parquet → BigQuery with an idempotent manifest).
+  claims: []
+  numbers: []
+  skills:
+  - bigquery
+  nameable: true
+  variant_group: vg2
+  source: 'dossiers/solarmobil.md#A. Apex Solar Strategy Desk (`buddywhitman/strategy`): the c'
+- id: exp-solarmobil.10
+  entry: exp-solarmobil
+  component: solar-strategy-desk
+  status: ship
+  grade: R
+  tracks:
+  - embedded
+  - controls-ev
+  - research
+  industries:
+  - automotive_ev
+  - energy
+  - embedded_iot
+  - research
+  length: 2-line
+  text: 'Wrote driver-display firmware for a solar race car on an STM32H750 (Cortex-M7, external QSPI boot): FreeRTOS tasks and queues for GPS (UART/NMEA), inter-MCU telemetry from the rear STM32G4, and I2C sensors, rendered
+    with TouchGFX and profiled with Tracealyzer.'
+  claims: []
+  numbers:
+  - '32'
+  - '750'
+  - 7,
+  - '32'
+  - 4,
+  skills:
+  - buses
+  - freertos
+  - stm32
+  - touchgfx
+  - tracealyzer
+  nameable: true
+  variant_group: vg3
+  source: dossiers/solarmobil.md#B. STM32H750 driver-display firmware (`solarmobil/stm32h750b
+- id: exp-teachafy.01
+  entry: exp-teachafy
+  component: teachafy
+  status: ship
+  grade: R
+  tracks:
+  - backend
+  - ai-eng
+  - forward-deployed
+  industries:
+  - hrtech
+  - edtech
+  - saas
+  - ai_ml
+  length: 2-line
+  text: 'Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing, shift-day validation, duplicate protection and HR alerts, integrated with Frappe
+    HRMS.'
+  claims: []
+  numbers: []
+  skills:
+  - python
+  nameable: false
+  source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
+- id: exp-teachafy.02
+  entry: exp-teachafy
+  component: teachafy
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - backend
+  - forward-deployed
+  industries:
+  - hrtech
+  - edtech
+  - saas
+  - ai_ml
+  length: 2-line
+  text: Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109
+    tests.
+  short: Two-way Frappe ↔ Supabase sync with conflict resolution, loop prevention and 109 tests.
+  claims: []
+  numbers:
+  - '109'
+  skills:
+  - apis
+  - redis
+  - supabase
+  nameable: false
+  source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
+- id: exp-teachafy.03
+  entry: exp-teachafy
+  component: teachafy
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - backend
+  - forward-deployed
+  industries:
+  - hrtech
+  - edtech
+  - saas
+  - ai_ml
+  length: 1-line
+  text: Unified a company's WhatsApp channel behind one webhook that routes attendance messages to deterministic handlers and everything else to a Gemini-based HR agent (Google ADK).
+  short: Routed a company WhatsApp channel to deterministic handlers plus a Google ADK HR agent.
+  claims: []
+  numbers: []
+  skills:
+  - google_adk
+  - llm_apis
+  nameable: false
+  source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
+- id: exp-teachafy.04
+  entry: exp-teachafy
+  component: teachafy
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - backend
+  - forward-deployed
+  industries:
+  - hrtech
+  - edtech
+  - saas
+  - ai_ml
+  length: 1-line
+  text: Wrote a Frappe/ERPNext app that pushes upcoming shifts, assigned employees and geofences to the attendance service every 5 minutes, across multiple companies.
+  claims: []
+  numbers: []
+  skills: []
+  nameable: false
+  source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
+- id: exp-teachafy.05
+  entry: exp-teachafy
+  component: teachafy
+  status: ship
+  grade: R
+  tracks:
+  - forward-deployed
+  - ai-eng
+  - backend
+  industries:
+  - hrtech
+  - edtech
+  - saas
+  - ai_ml
+  length: 1-line
+  text: Fixed recurring identity bugs across WhatsApp, Twilio and Frappe by standardizing phone handling (last-10 for ERP lookups, E.164 for messaging) and working within Meta's 24-hour template rules.
+  claims: []
+  numbers:
+  - '10'
+  - '164'
+  - '24'
+  skills: []
+  nameable: false
+  source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
+- id: exp-guaq.27
+  entry: exp-guaq
+  component: vizbag
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - full-stack
+  - ml-eng
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 2-line
+  text: 'Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials costed from the factory''s real inventory and budget tiers, rendered photoreal through
+    depth/normal-guided FLUX ControlNet across six camera angles.'
+  claims: []
+  numbers: []
+  skills:
+  - diffusion
+  nameable: true
+  source: dossiers/vizbag.md#5. Bullet bank
+- id: exp-guaq.28
+  entry: exp-guaq
+  component: vizbag
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - full-stack
+  - ml-eng
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Fixed geometry drift in diffusion renders with template-derived control images, per-type shape constraints and a vision-model YES/NO verifier that fails open.
+  claims: []
+  numbers: []
+  skills: []
+  nameable: true
+  source: dossiers/vizbag.md#5. Bullet bank
+- id: exp-guaq.29
+  entry: exp-guaq
+  component: vizbag
+  status: ship
+  grade: R
+  tracks:
+  - ai-eng
+  - full-stack
+  - ml-eng
+  - backend
+  - data-eng
+  industries:
+  - saas
+  - hrtech
+  - ai_ml
+  - devtools
+  length: 1-line
+  text: Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+  claims: []
+  numbers: []
+  skills:
+  - react
+  - scraping
+  - supabase
+  - testing
+  nameable: true
+  source: dossiers/vizbag.md#5. Bullet bank
+- id: exp-council.01
+  entry: exp-council
+  component: null
+  status: confirm
+  grade: A
+  tracks:
+  - platform
+  - backend
+  - full-stack
+  industries: []
+  length: 2-line
+  text: Led the Student Council dev team building distributed ticketing for MAHE’s cultural fest on AWS ECS/Fargate with autoscaling, sustaining 10× burst loads at 99.99% uptime during peak booking windows, validated with
+    JMeter at 100K+ requests/hour.
+  claims:
+  - council_ticketing
+  - council_uptime_load
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-council.02
+  entry: exp-council
+  component: null
+  status: confirm
+  grade: A
+  tracks:
+  - full-stack
+  - platform
+  industries: []
+  length: 1-line
+  text: Cut TTFB by {council_ttfb} and FCP/LCP by ~70% on booking pages with CDN edge caching and code splitting.
+  claims:
+  - council_ttfb
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-council.03
+  entry: exp-council
+  component: null
+  status: ship
+  grade: A
+  tracks:
+  - leadership
+  - product
+  industries: []
+  length: 1-line
+  text: Introduced code reviews and Agile sprints (Jira, Confluence) across the student dev team.
+  claims: []
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-fate.01
+  entry: exp-fate
+  component: null
+  status: ship
+  grade: A
+  tracks:
+  - leadership
+  - full-stack
+  industries: []
+  length: 1-line
+  text: Led a volunteer team of teen developers across 8+ countries and 5+ time zones shipping a Flutter + Firebase + Maps app that redistributed 1,000+ kg of surplus food to feed stray animals (500+ users).
+  claims: []
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-kraftr.01
+  entry: exp-kraftr
+  component: null
+  status: ship
+  grade: A
+  tracks:
+  - product
+  industries: []
+  length: 1-line
+  text: Built investor decks and ran outreach to 30+ VCs and angels; shaped strategy with the CEO for a sustainable-fashion brand.
+  claims: []
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: res-geospatial.01
+  entry: res-geospatial
+  component: null
+  status: ship
+  grade: A
+  tracks:
+  - ml-eng
+  - research
+  industries: []
+  length: 1-line
+  text: Analyzed large-scale satellite imagery of naval and coastal infrastructure across the Indian Ocean Region (Google Earth Engine, OpenCV, geopandas) for a strategic-affairs think tank’s policy white paper.
+  claims: []
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: proj-patient-monitoring.01
+  entry: proj-patient-monitoring
+  component: null
+  status: confirm
+  grade: A
+  tracks:
+  - embedded
+  - biomedical
+  industries: []
+  length: 1-line
+  text: 'Built a multi-bed vitals monitor: ISR-driven Pan-Tompkins ECG, GSR and gyroscope-derived respiration on ESP32, streamed over WebSockets into InfluxDB/Grafana with ward-level emergency alerts.'
+  claims:
+  - patient_monitoring_alerts
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: lead-workshops.01
+  entry: lead-workshops
+  component: null
+  status: confirm
+  grade: A
+  tracks:
+  - vlsi-fpga
+  - leadership
+  industries: []
+  length: 1-line
+  text: Led hands-on OpenLANE / SkyWater SKY130 RTL-to-GDSII workshops for 300+ participants.
+  claims:
+  - workshops_openlane
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-sp-robotics.01
+  entry: exp-sp-robotics
+  component: null
+  status: ship
+  grade: A
+  tracks:
+  - robotics
+  - embedded
+  industries: []
+  length: 1-line
+  text: Built biped, rover and octapod robots on Raspberry Pi, Arduino and ESP32 with HC-05/RF/LoRa/Zigbee control links, plus a custom Cortex-A53 bootloader on a Raspberry Pi 3B+.
+  claims: []
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: exp-guaq.30
+  entry: exp-guaq
+  component: guaq-client-sites
+  status: confirm
+  grade: A
+  tracks:
+  - full-stack
+  - founding-eng
+  - forward-deployed
+  - product
+  industries: []
+  length: 1-line
+  text: Delivered AI systems and sites for clients in fashion retail, bag manufacturing, aquaculture D2C, chartered accountancy and education.
+  claims:
+  - guaq_mrr
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md
+- id: oss.07
+  entry: oss
+  component: open-source
+  status: ship
+  grade: V
+  tracks:
+  - ml-infra
+  - research
+  industries: []
+  length: 1-line
+  text: Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative decoding, scheduler preemption, MoE serving simulation, GPU kernels).
+  claims:
+  - oss_verb
+  numbers: []
+  nameable: true
+  source: claims/ledger.yaml + dossiers/legacy-experience.md

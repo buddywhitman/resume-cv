@@ -11,10 +11,11 @@ tier: A as a section (S-level targets, but nothing substantive is merged yet)
 public: true            # upstream PRs are public; you won't link them, but anyone can search them
 ```
 
-> **The one rule for this section:** none of the substantive upstream PRs is merged. Say
-> "proposed", "authored (open, under review)" or "authored", never "contributed to vLLM" as if
-> it landed. Interviewers at inference companies **will** search the PR. Each row below says
-> exactly what state it is in and what a reviewer said, so you're never surprised.
+> **Wording rule (your decision, 2026-10-26):** résumés say **"contributed"** (e.g. "Contributed
+> FlowPrefill to vLLM") until a PR merges; then add its link. Never write "merged", "landed",
+> "upstreamed" or "shipped in vLLM vX". Never cite vLLM #44802 (closed-as-slop) or listmonk
+> #3080. Interviewers at inference companies **will** search the PR, so each row below records
+> its exact state and what reviewers said. Know it before the call.
 
 ## 0. Summary table (state as of 2026-10-26)
 
@@ -163,16 +164,16 @@ Variant and Binary deliberately map onto String. 20 tests; flake8 and mypy --str
 | GitHub contributions | 317 (2023) · 77 (2024) · 332 (2025) · **2,456 (2026 to date)** | V |
 
 ## 3. Bullet bank (only true phrasings)
-- `[inference][2-line]` Proposed FlowPrefill for vLLM's v1 scheduler (open PR): CUDA-event sub-chunk prefill preemption with a starvation bound found during benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-- `[inference][1-line]` Implemented P-EAGLE parallel speculative drafting for SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-- `[inference][1-line]` Diagnosed an SGLang DSpark checkpoint-convention mismatch that collapsed speculative accept length from ~4 to ~1.1 and ported a gated fix with 8 regression tests.
-- `[ml-systems][1-line]` Extended Microsoft's Vidur LLM-serving simulator with DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
-- `[gpu/quant][1-line]` Moved Ising-energy evaluation into JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and up to 256 MB less VRAM at 26.
-- `[sdk/perf][1-line]` Made the Anthropic Python SDK's streaming drain path linear-time by skipping event construction and deferring text/JSON assembly to block end (open PR, fixes #1649).
-- **Section line (no links):** "Open source: authored PRs to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative decoding, scheduler preemption, MoE serving simulation, GPU kernels)."
+- `[inference][2-line]` Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+- `[inference][1-line]` Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+- `[inference][1-line]` Diagnosed and contributed a fix for an SGLang DSpark checkpoint-convention mismatch that collapsed speculative accept length from ~4 to ~1.1 and ported a gated fix with 8 regression tests.
+- `[ml-systems][1-line]` Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
+- `[gpu/quant][1-line]` Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and up to 256 MB less VRAM at 26.
+- `[sdk/perf][1-line]` Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON assembly to block end (fixes #1649).
+- **Section line (no links):** "Open source: contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative decoding, scheduler preemption, MoE serving simulation, GPU kernels)."
 
 ## 4. Interview drill
-- *"Was it merged?"* "Not yet. vLLM #44794 is open and waiting on code owners; the SGLang
+- *"Was it merged?"* (Expect this, since the résumé says "contributed".) "Not yet. vLLM #44794 is open and waiting on code owners; the SGLang
   ones were auto-closed as stale without a maintainer review, and I plan to reopen P-EAGLE with CI
   labels." Then go straight to the design. Don't defend merge status, defend the engineering.
 - *"You used AI for these?"* Yes, and the PRs disclose it (Claude Code co-authored). Your part:

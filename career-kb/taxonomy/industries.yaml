@@ -1,0 +1,32 @@
+# INDUSTRY / DOMAIN LENS: decides which entries become "relevant domain experience" and which
+# domain vocabulary to mirror from the JD. Only use the vocabulary when an entry actually
+# supports it.
+
+schema_version: 1
+
+industries:
+  ai_ml:          {label: "AI / ML products and infra", entries: [oss, exp-fettle, exp-guaq, res-or-dml], vocabulary: [LLM, inference, evaluation, agents, retrieval]}
+  healthtech:     {label: "Healthtech / digital health", entries: [exp-fettle, res-biofeedback, exp-symbionic, proj-patient-monitoring], vocabulary: [patient engagement, clinical workflows, telehealth, PHI handling, audit trails], cautions: ["Never claim HIPAA compliance (India; not evidenced)", "Patients never saw diagnosis language: the safety boundary in the teledermatology flow is a good talking point"]}
+  medtech:        {label: "Medical devices / biosignals", entries: [res-biofeedback, exp-symbionic, proj-patient-monitoring], vocabulary: [ECG, EMG, EEG, Pan-Tompkins, signal quality, validation]}
+  hrtech:         {label: "HR tech / recruiting", entries: [exp-guaq, exp-teachafy], vocabulary: [ATS, job data, matching, HRMS, onboarding], note: "Employed IS hrtech: lead with it for any recruiting-tech company (Greenhouse, Lever, Ashby, LinkedIn, Indeed, Eightfold, Darwinbox)"}
+  saas:           {label: "B2B / B2C SaaS", entries: [exp-guaq, exp-fettle, exp-teachafy], vocabulary: [multi-tenant, billing, auth, webhooks, usage metering]}
+  devtools:       {label: "Developer tools", entries: [proj-employed-oss-dist, oss, exp-dcpr], vocabulary: [SDK, CLI, MCP, packaging, API design]}
+  quant_fin:      {label: "Trading / quant finance", entries: [proj-hft, proj-market-os, oss, res-or-dml], vocabulary: [market microstructure, order book, latency, backtesting, risk]}
+  fintech:        {label: "Payments / fintech", entries: [exp-guaq], vocabulary: [payments, webhooks, idempotency, reconciliation, Razorpay, Stripe, UPI]}
+  regtech:        {label: "RegTech / compliance", entries: [exp-dcpr, proj-regulatory-intel], vocabulary: [regulatory documents, compliance, citation accuracy, audit]}
+  proptech:       {label: "Real estate", entries: [exp-dcpr, exp-guaq], vocabulary: [RERA, zoning, DCPR, brokers]}
+  govtech:        {label: "Government / public sector", entries: [exp-dcpr, res-geospatial], vocabulary: [government records, multilingual documents, policy]}
+  edtech:         {label: "Education", entries: [exp-teachafy, exp-freelance], vocabulary: [institutions, LMS, ERP]}
+  events:         {label: "Events / ticketing", entries: [exp-guaq, exp-council, lead-hackathon-2024], vocabulary: [ticketing, burst traffic, payments, check-in]}
+  automotive_ev:  {label: "Automotive / EV", entries: [exp-solarmobil, res-vtc], vocabulary: [ECU, CAN, BMS, powertrain, energy management, telemetry]}
+  energy:         {label: "Energy / solar", entries: [exp-solarmobil, res-vtc], vocabulary: [solar irradiance, energy optimization, forecasting]}
+  semiconductors: {label: "Semiconductors / EDA", entries: [exp-coreel, proj-risc-v, lead-workshops, oss], vocabulary: [RTL, FPGA, timing closure, verification, FP8, kernels]}
+  embedded_iot:   {label: "Embedded / IoT", entries: [exp-solarmobil, exp-symbionic, exp-krop, res-biofeedback], vocabulary: [firmware, RTOS, peripherals, low power]}
+  defence_aerospace: {label: "Defence / aerospace", entries: [exp-coreel, res-geospatial], vocabulary: [FPGA, bus protocols, geospatial intelligence], cautions: ["Some employers require citizenship or clearance: check before applying"]}
+  agritech:       {label: "Agritech", entries: [exp-krop], vocabulary: [crop health, field sensing]}
+  retail_d2c:     {label: "Retail / D2C / e-commerce", entries: [exp-guaq], vocabulary: [catalog, checkout, recommendations, visual search]}
+  manufacturing:  {label: "Manufacturing", entries: [exp-guaq], vocabulary: [bill of materials, costing, 3D], note: "VizBag (bag-manufacturer costing + renders)"}
+  media:          {label: "Media / content", entries: [exp-mttn, exp-freelance]}
+  nonprofit:      {label: "Non-profit / social impact", entries: [exp-fate]}
+  research:       {label: "Academic research", entries: [cred-publications, res-or-dml, res-vtc, res-biofeedback, res-geospatial]}
+  environment:    {label: "Climate / environment", entries: [res-or-dml], vocabulary: [air quality, PM2.5, causal effects]}

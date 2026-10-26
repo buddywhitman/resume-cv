@@ -36,7 +36,7 @@ organizations:
   fettle_user_base: {note: "Fettle products (hospital voice/outreach platform, Team Thrive, Amor Diagnostics, Transcribe PWA) serve 20K+ users in production - attested (grade A)"}
   mit_council:  {name: "Student Council / MTTN, MIT Manipal", relation: "Dev Team Lead, Jan 2025 - Jun 2025", note: "repos archived or access lost; the ticketing claims are grade A (attested), no artifact"}
   independent:  {name: "Independent", relation: "Personal projects"}
-  hackathon_oc: {name: "Manipal Hackathon 2025 / M# (TechTatva '25) organising committee", relation: "Organiser (confirm title)", evidence: "push access to Manipal-Hackathon-2025, M-Hash-2025-OC, TechTatva-25 orgs; member of ManipalHackathon2024; 4 of 5 commits in m-hash-display"}
+  hackathon_oc: {name: "Manipal Hackathon 2025 / M# (TechTatva '25) organising committee", relation: "2024: built + maintained the event portals; 2025: mentor and code reviewer for the junior devs (leadership)", evidence: "push access to Manipal-Hackathon-2025, M-Hash-2025-OC, TechTatva-25 orgs; member of ManipalHackathon2024; 4 of 5 commits in m-hash-display"}
   guaq_clients: {name: "Guaq AI clients", members: ["Aqua Ventures Coorg (aquaculture / D2C, 4 brands)", "B.N. Vaidya & Associates (CA firm, Mumbai)", "Vidya Tuition", "Synovatech", "fashion-retrieval client", "VizBag (bag manufacturer)"]}
 github_activity:
   account: {login: buddywhitman, since: "2018-05-22", public_repos: 106, followers: 14, achievements: ["Pull Shark x3", "Pair Extraordinaire x3", "YOLO", "Quickdraw"], second_commit_identity: "stinkypanda (Pulkit Kumar) - some commits resolve to it; FINOS CLA blocked on it"}

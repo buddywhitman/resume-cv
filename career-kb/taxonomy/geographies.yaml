@@ -1,0 +1,81 @@
+# GEOGRAPHY LENS: format and personal-data conventions, plus the eligibility lines that stop
+# auto-rejects. Apply it after track and company type. Check market-strategy.md for where to aim.
+#
+# Universal: PDF, single column, real text (no text-in-images), standard section headings,
+# dates as "Mon YYYY", consistent with LinkedIn. No photo, DOB, marital status or religion
+# unless a row below says the market expects it.
+
+schema_version: 1
+
+regions:
+
+  india:
+    paper: A4
+    length: "1 page (2 only for research/PSU)"
+    photo: no            # PSU/government forms may require one: their own format
+    personal: "name, phone (+91), email, LinkedIn, portfolio; city"
+    gpa: "show if >= ~7.5/10, or the posting asks; many service companies and PSUs have hard cutoffs (often 6.0-7.0) and screen on them. Omit for product startups when weak"
+    education_position: "top for campus/new-grad and PSU; bottom for startups once you have strong experience"
+    work_auth: "not needed"
+    availability_line: "state the graduation month (Jul 2027) and the 11-month internship window from Jul 2026, so recruiters can map you to intern vs FTE drives"
+    notes: ["Off-campus new-grad hiring screens heavily on grad year; put 'Expected Jul 2027' visibly", "Mention notice period or availability on forms, not on the résumé"]
+    psu: {format: "formal, DOB and category often required by the form", note: "use the employer's form, not this résumé"}
+
+  us:
+    paper: Letter
+    length: "1 page (new grad); research CV separate"
+    photo: no
+    personal: "no DOB, nationality or photo (anti-discrimination norms)"
+    gpa: "list if >= 3.5/4 equivalent; a 10-point CGPA needs no conversion, just write '/10'"
+    spelling: American
+    work_auth: "Needs sponsorship (F-1/OPT doesn't apply to Indian-university grads; H-1B lottery). Answer honestly on forms. Don't write it on the résumé, but target companies with a sponsorship history (market-strategy.md)."
+    notes: ["Remote-from-India roles: say 'Bengaluru, IN · open to remote (US hours overlap)'", "US interns from abroad need J-1 sponsorship: rare; aim at US-remote or India offices of US companies"]
+    degree_equivalence: "B.Tech = Bachelor of Technology (4-year, equivalent to a US BS)"
+
+  canada:
+    paper: Letter
+    length: "1-2 pages"
+    photo: no
+    work_auth: "needs a work permit; Global Talent Stream employers move fast"
+
+  uk:
+    paper: A4
+    length: "2 pages is normal ('CV'); 1 page for tech is fine"
+    photo: no
+    spelling: British
+    gpa: "translate to a UK class if asked (no official mapping: give the raw CGPA)"
+    work_auth: "Skilled Worker visa (sponsor licence list); Graduate visa doesn't apply to non-UK grads"
+
+  eu:
+    paper: A4
+    length: "1-2 pages"
+    photo: "Germany/Austria/Switzerland: traditionally expected but not required; tech companies don't need it. Default: no"
+    personal: "DACH may expect a fuller profile; keep DOB off by default"
+    work_auth: "EU Blue Card (salary threshold); Netherlands HSM (kennismigrant); Germany has a job-seeker route"
+    notes: ["IAESTE nomination (Lumiphase AG, Germany): put it in Honours for EU applications", "Europass format isn't needed for tech"]
+
+  singapore:
+    paper: A4
+    length: "1-2 pages"
+    photo: "optional; default no"
+    work_auth: "Employment Pass (COMPASS points: salary, qualifications, firm diversity); state 'requires Employment Pass' on forms"
+
+  uae_middle_east:
+    paper: A4
+    length: "1-2 pages"
+    photo: "commonly expected"
+    personal: "nationality is commonly asked; visa status line is common"
+    work_auth: "employer-sponsored residence visa (normal practice)"
+
+  japan:
+    paper: A4
+    format: "Japanese companies may require the rirekisho/shokumu-keirekisho format; foreign tech firms accept an English résumé"
+    photo: "required on rirekisho"
+
+  australia:
+    paper: A4
+    length: "2 pages typical"
+    work_auth: "TSS 482 / Skills in Demand visa; graduate visa doesn't apply"
+
+  remote_global:
+    notes: ["List the time zone ('IST, UTC+5:30; 4+ h overlap with EU/US-East')", "Employer-of-record contractors (Deel/Remote): no visa needed"]

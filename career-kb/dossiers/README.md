@@ -20,6 +20,7 @@ publications and honours.
 | **Projects** | [hft-engine](hft-engine.md) · [market-os](market-os.md) · [smaller-projects](smaller-projects.md) (RV32I, Power BI, counsellor app) | S · A · C | yes |
 | **Open source** | [open-source](open-source.md): vLLM FlowPrefill, SGLang P-EAGLE/DSpark, Vidur, QOKit, PyLegend, Anthropic SDK (every PR, honest status) | A (unmerged) | PRs public; you don't link them |
 | **Guaq clients / demos / site** | [guaq-client-sites](guaq-client-sites.md) | B/C | mixed |
+| **Experience: legacy roles** (CoreEL, Krop AI, Symbionic, MTTN, Kraftr, freelance, fAte, SP Robotics) + hologram, regulatory intel, hackathon 2024/2025 | [legacy-experience](legacy-experience.md) | grade A, no repos | n/a |
 | **Leadership / activities** | [smaller-projects §E, §G, §I](smaller-projects.md) (Student Council, hackathon OC, Cryptonite) | | n/a |
 
 ## Rules every tailoring agent must follow

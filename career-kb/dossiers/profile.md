@@ -19,7 +19,11 @@ education:
 work_authorization: India. Others need sponsorship (see market-strategy.md)
 ```
 
-## Experience timeline (as currently presented on your résumés: verify the dates)
+## Experience timeline
+> **Canonical titles and dates now live in `claims/ledger.yaml` → `entries`.** The table below is a summary;
+> legacy roles (CoreEL, Krop AI, Symbionic, MTTN, Kraftr, freelance, Project fAte, SP Robotics) are in
+> `entries.yaml` and `dossiers/legacy-experience.md`.
+
 | Dates | Org | Title | Dossier |
 |---|---|---|---|
 | Jan 2026 - present | Fettle (Hyderabad) | Software Engineering Intern (Platform) | fettle-* |
@@ -49,13 +53,25 @@ Adaptive EV Interface (202541050036) · Long-Range EV Telemetry (202541064383) �
 
 ## Leadership / activities (confirm the details)
 - Dev Team Lead, Student Council (Jan-Jun 2025): see smaller-projects §E.
-- Organising committee, Manipal Hackathon 2025 / M# (TechTatva '25): built the live event
-  display; org admin over ~20 team repos. Confirm the title and numbers.
+- **Manipal Hackathon 2024 (M#):** built and maintained the registration and project-management
+  portals (100+ teams) at peak load (DAU figure in the ledger: confirm).
+- **Manipal Hackathon 2025 (M#, TechTatva '25):** leadership role. Mentored juniors and
+  code-reviewed their dev sprints; built the live event display.
 - Cryptonite (MIT security team) taskphase 2023: OverTheWire Bandit 0-21, picoCTF, TryHackMe.
 
 ## Honours
-- 8th of 13K+ teams, Emergent × YC VibeCon 2025.
+- **Best Engineering Design & Fastest Acceleration, ESVC 2025** (Team SolarMobil).
+- 8th of 13K+ teams, Emergent × YC VibeCon 2025 (not a YC batch).
 - IAESTE nomination (Lumiphase AG, Germany).
+- 2nd prize, intercollegiate science fair, 2020 (ESP32 voice assistant, in 10th grade).
+- National robotics competition awards, 2019 (confirm names).
+
+## Certifications (exact wording: see claims/ledger.yaml)
+- Johns Hopkins Data Science Specialization (Coursera). Never "Minors in Data Science".
+- Deep Learning Specialization (DeepLearning.AI, Coursera). Never "Stanford".
+
+## School
+St. Francis De Sales Public School, Bengaluru: ISC (Computer Science), 2017-2023.
 
 ## Research roles without repos (keep for completeness)
 - Geospatial CV for a national think tank (Indian Ocean Region infrastructure, satellite imagery), mentor Dr. Amrita Jash, 2024-25.

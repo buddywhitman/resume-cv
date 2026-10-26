@@ -1,0 +1,72 @@
+# APPLICATION-FORM ANSWERS: consistent, truthful, reusable. Knockout questions cause more
+# auto-rejects than résumés do. Keep these identical across every application.
+
+schema_version: 1
+
+identity:
+  legal_name: "Pulkit Kumar"
+  email: "pulkit.talks@gmail.com"
+  university_email: "pulkit.kumar@learner.manipal.edu"
+  phone: "CONFIRM (+91 ...)"
+  location: "Bengaluru, Karnataka, India (studying in Manipal)"
+  links: {linkedin: "https://linkedin.com/in/buddywhitman", portfolio: "https://buddywhitman.vercel.app", product: "https://jobs.guaqai.me", orcid: "https://orcid.org/0000-0003-4078-1780", github: "https://github.com/buddywhitman  # profile only, if a form demands it"}
+
+education:
+  degree: "Bachelor of Technology (B.Tech), Electrical and Electronics Engineering"
+  school: "Manipal Institute of Technology, Manipal Academy of Higher Education (MAHE)"
+  start: "Aug 2023"
+  graduation: "Jul 2027 (expected)"
+  cgpa: "CONFIRM (x.xx / 10)"
+  is_cs_related: "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
+
+availability:
+  internship: "Available for an internship from Jul 2026 within the institute's 11-month full-time internship window (CONFIRM the current status: are you already in it at Fettle?)"
+  full_time: "Available for full-time roles from Jul 2027"
+  notice_period: "CONFIRM (current internship notice)"
+  hours_per_week_while_studying: "CONFIRM"
+
+work_authorization:
+  india: {authorized: true, sponsorship_needed: false}
+  united_states: {authorized: false, sponsorship_needed: true, note: "No F-1/OPT; would need H-1B or similar. Open to remote/contract via an employer of record."}
+  united_kingdom: {authorized: false, sponsorship_needed: true, note: "Skilled Worker visa"}
+  eu: {authorized: false, sponsorship_needed: true, note: "EU Blue Card / national highly-skilled routes"}
+  singapore: {authorized: false, sponsorship_needed: true, note: "Employment Pass"}
+  uae: {authorized: false, sponsorship_needed: true, note: "employer-sponsored residence visa (standard)"}
+  canada: {authorized: false, sponsorship_needed: true}
+  australia: {authorized: false, sponsorship_needed: true}
+  rule: "Never answer 'no sponsorship needed' to get past a filter. It surfaces at offer stage and voids the offer."
+
+relocation: "Yes: open to relocating within India and internationally, with visa sponsorship where required."
+remote: "Yes. IST (UTC+5:30); can overlap 4+ hours with EU and US-East."
+
+compensation:
+  rule: "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type."
+  india_new_grad_sde_range: "CONFIRM from market-strategy.md before quoting"
+
+how_did_you_hear: "Company careers page (found via my own job-index tool, Employed)"
+# A small differentiator. Use it where the form has a free-text field.
+
+eeo_optional: {gender: "CONFIRM or 'Decline to state'", veteran: "Not a veteran", disability: "CONFIRM or 'Decline to state'", ethnicity: "Decline to state (US forms)"}
+
+short_answers:
+  tell_us_about_a_project: >
+    I built Employed, a live index of 616K job postings read directly from 14,395 employer
+    applicant-tracking boards, with 92% re-verified every week. The hard parts were proving every
+    board was real (most of the original list was fabricated), deduplicating by apply URL, and
+    replacing per-request SQL with an in-memory columnar feed engine (2.2 s → 0.1 s). It has
+    2,683 tests and a remote MCP server listed in 10+ AI-agent marketplaces.
+  hardest_bug: >
+    On a 50TB OCR pipeline I benchmarked every release against real documents and found that a
+    lint cleanup had dropped the f-prefix from 21 strings. Every page of a PDF was written to the
+    same path, so multi-page documents were OCR'd as their last page N times, and every file
+    shared one lock. I fixed it, added an AST test that fails CI on the pattern, and measured the
+    fix: 2.61x throughput at 3 replicas with exactly-once delivery.
+  open_source: >
+    I contributed FlowPrefill to vLLM: CUDA-event sub-chunk prefill preemption with a starvation
+    bound I found while benchmarking. It cut P99 time-to-first-token 21% on Qwen3-1.7B. I also
+    contributed parallel speculative drafting (P-EAGLE) and a checkpoint-convention fix to SGLang.
+  why_this_role_template: >
+    {company} is working on {specific product/problem from their engineering blog or JD}. I've
+    built {closest entry's one_liner}, and {one specific way that experience maps to their stack}.
+    I'd like to work on {named team/problem}.
+  # Fill from entries.yaml one_liner + the JD. Never send the template text verbatim.
