@@ -211,8 +211,9 @@ check `docker ps -a` for exited containers that depend on it.
 
 ## Host cleanup 2026-11-05
 
-Moved (not deleted) to `/mnt/nas/shared/backups/server/cleanup-20261105/`, with every move
-listed in its `MANIFEST.txt`: dated `.bak` copies of cron scripts and crontabs, one-off logs
+Moved first to `/mnt/nas/shared/backups/server/cleanup-20261105/`, then erased once the new
+layout had run cleanly (the same evening; nothing referenced the archive). The list of what
+went is kept at `~/ops/state/cleanup-20261105-MANIFEST.txt` on the edge node: dated `.bak` copies of cron scripts and crontabs, one-off logs
 and scripts from August-October (`backfill_driver.*`, `manual_scrape*.log`, `cov/`,
 `load_test.py`, `lt_up.sh`, `post_scrape_host.sh`, `zp.py`, undo CSVs), the July-era loose
 files at the root of `~/guaq-ai/employed/` (an old `dashboard.py`, `scraper.py`, compose

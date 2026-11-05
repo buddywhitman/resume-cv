@@ -2,8 +2,8 @@
 
 `buddywhitman@edge-node` (192.168.1.200, Tailscale 100.109.10.43). This file is installed at
 `~/ops/README.md`; its source is `ops/edge-node/` in the `resume-cv` repo. Reorganised
-2026-11-05; everything moved out of the home root is listed in
-`/mnt/nas/shared/backups/server/cleanup-20261105/MANIFEST.txt`.
+2026-11-05; everything removed from the home root then is listed in
+`~/ops/state/cleanup-20261105-MANIFEST.txt` (the archive itself was erased).
 
 ## Home directory map
 
