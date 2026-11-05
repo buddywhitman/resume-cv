@@ -6,7 +6,7 @@
 # (pk_live_) are public by design and deliberately not matched.
 #
 # Run by scraper-ci.yml's unit-tests job (gates the deploy) and by secret-scan.yml on every
-# push and pull request (edge runner, no hosted minutes). Locally: bash scripts/secret_scan.sh
+# push to main (edge runner, no hosted minutes; not PRs, it is the production box). Locally: bash scripts/secret_scan.sh
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 PATTERN='gsk_[A-Za-z0-9]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{10,}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|whsec_[A-Za-z0-9+/=]{24,}|guaq_sk_[A-Za-z0-9_-]{30,}'

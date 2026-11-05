@@ -49,7 +49,8 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   runner was registered once by hand (`gh api repos/<owner>/<repo>/actions/runners/registration-token
   -X POST`); `ops/edge-node/bin/runner_watchdog.sh` restarts it if it dies or stops polling.
 - `.github/workflows/secret-scan.yml`: the same `scripts/secret_scan.sh` on **every** push to
-  `main` and every PR, whatever paths they touch, on the edge runner (no hosted minutes).
+  `main`, whatever paths it touches, on the edge runner (no hosted minutes). Not on PRs: that
+  runner is the production box, so only reviewed code on `main` runs there.
 - The blog publisher (`blog-publish.yml`, hourly) runs on the edge runner and deploys with
   `EDGE_LOCAL=1 scripts/deploy_manual.sh`; its `GITHUB_TOKEN` push does not trigger CI.
   *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
