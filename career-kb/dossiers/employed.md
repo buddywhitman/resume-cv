@@ -290,10 +290,11 @@ runner.
   creation; the compose `environment:` block is an allowlist.
 - **CI (`scraper-ci.yml`, ADR 027/028):** a parallel DAG. `unit-tests` (1,957 tests, 145
   modules, ~25 s, no DB, ~35 s feedback), `integration-tests` (Postgres 16 service), `browser-e2e`
-  (Playwright cached, ~50 s saved), `secret-scan`, then `deploy` on a **self-hosted runner on the
+  (Playwright cached, ~50 s saved), then `deploy` on a **self-hosted runner on the
   edge node** (no SSH secrets). Concurrency cancels superseded PR runs and never cancels `main`.
   After hitting 80% of the Actions quota (188 runs a week, ~8 billed minutes each), PRs run only
-  unit + secret scan. E2E state isolation (a shared dev_admin profile) is encoded in step order.
+  unit tests (secret scan folded in; a standalone scan runs free on the self-hosted runner), and
+  push/PR triggers are path-filtered after October 2026 used 2,935 of 3,000 minutes. E2E state isolation (a shared dev_admin profile) is encoded in step order.
 - **Observability:** Sentry (10% traces, version-tolerant init), Axiom (per-route server time,
   worker logs; noisy httpx lines silenced, previously 72% of events), PostHog (web vitals, product
   events), all no-ops until keys are set. Cloudflare settings tuned (ETags dropped on uncached
