@@ -12465,7 +12465,15 @@ function intelFetch(p){
 }
 function renderCoverage(panel){
   var el = $("intelCoverage"); if (!el) return;
-  if (!panel || !panel.length) { el.style.display = "none"; return; }
+  if (!panel || !panel.length) {
+    // Said, not hidden: with no snapshot yet every series below is unmeasured, and a
+    // blank banner let a reader take that silence as data (test_intel_workspace_e2e).
+    el.style.display = "block";
+    el.innerHTML = "<b>Panel coverage:</b> no daily panel snapshot yet. " +
+      "<span style='opacity:.7'>Time series below are not measured until the first snapshot is taken; " +
+      "treat any gap as missing data, not a hiring decline.</span>";
+    return;
+  }
   var d = panel[0];
   var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
   // Stated plainly rather than hidden: a reader who does not know coverage was
