@@ -40,7 +40,7 @@ working on removing stale jobs faster right now it only checks every 8 hours so 
 this job sourced from linkedin is no longer accepting applications: 
 "Ilex Softhub Pvt Ltd Software Support Executive New Delhi, Delhi, India · 1 week ago · Over 100 applicants Promoted by hirer · Actively reviewing applicants On-site Full-time" but still showed up in feed, despite being posted over 1 week ago;)
 
-reviewer API key: guaq_sk_mpoA_NRYtQyVoAiZLAY8KeuuoTVhhtqbYt_heHczvQc
+reviewer API key: in docs/reviewer-api-key.local (uncommitted; removed from git 2026-11-05, rotate after reviews)
 
 "what is your highest education, and in what?" screen shows "field of study" section without any UI
 
