@@ -436,8 +436,11 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.signup(clerk, f"np_{RUN}@x.test")
         s, d = call(self.base + f"/api/user/notification-prefs?clerk_id={clerk}")
         self.assertEqual(s, 200, d)
-        on = {"digest": True, "campaign": True, "role_alerts": True}
-        self.assertEqual(d["prefs"], {"email": on, "telegram": on, "in_app": on})
+        # From the module, not a literal: intel_alerts (#215) was added to CATEGORIES and
+        # this hardcoded dict went stale while CI was paused.
+        import notification_prefs
+        on = {c: True for c in notification_prefs.CATEGORIES}
+        self.assertEqual(d["prefs"], {ch: on for ch in notification_prefs.CHANNELS})
         self.assertFalse(d["telegram_connected"])
 
         s, d = call(self.base + "/api/user/notification-prefs",

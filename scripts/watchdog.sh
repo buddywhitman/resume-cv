@@ -13,7 +13,8 @@
 # target_health design exists because a WARNING nobody reads is not observability.
 set -uo pipefail
 
-NTFY="http://localhost:8087/guaq-alerts"
+# Alerts go out through notify.sh (email via Resend, ntfy best-effort).
+source /home/buddywhitman/notify.sh
 ENV_FILE="/home/buddywhitman/job-alerts/scraper/.env"
 BACKUP_DIR="/home/buddywhitman/backups/postgres/daily"
 STATE="/home/buddywhitman/.watchdog_state"
@@ -22,9 +23,14 @@ PROBLEMS=()
 
 alert() { PROBLEMS+=("$1"); }
 
-# 1. Dashboard reachable
-if ! curl -sf --max-time 10 http://localhost:8050/ -o /dev/null; then
-  alert "dashboard NOT responding on :8050"
+# 1. Dashboard serving FROM THE DATABASE. /healthz does a SELECT 1; `/` is a static page
+#    and answered 200 for six hours on 2026-11-05 while the app had no database at all.
+if ! curl -sf --max-time 15 http://localhost:8050/healthz -o /dev/null; then
+  if curl -sf --max-time 10 http://localhost:8050/ -o /dev/null; then
+    alert "dashboard is up but /healthz fails: the app cannot reach Postgres"
+  else
+    alert "dashboard NOT responding on :8050"
+  fi
 fi
 
 # 2. Index actually still growing. The cron runs every 8h, so nothing new in 26h means
@@ -67,13 +73,9 @@ PREV=$(cat "$STATE" 2>/dev/null || echo "ok")
 echo "$NOW" > "$STATE"
 
 if [ "$NOW" = "bad" ] && [ "$PREV" = "ok" ]; then
-  curl -s -o /dev/null --max-time 10 \
-    -H "Title: Employed: problem detected" -H "Priority: high" -H "Tags: warning" \
-    -d "$MSG" "$NTFY"
+  notify "Employed: problem detected" "$MSG" high
 elif [ "$NOW" = "ok" ] && [ "$PREV" = "bad" ]; then
-  curl -s -o /dev/null --max-time 10 \
-    -H "Title: Employed: recovered" -H "Tags: white_check_mark" \
-    -d "all checks passing again" "$NTFY"
+  notify "Employed: recovered" "all watchdog checks passing again"
 fi
 
 [ "$NOW" = "ok" ] || { echo "$(date -Is) $MSG" >> /home/buddywhitman/watchdog.log; exit 1; }

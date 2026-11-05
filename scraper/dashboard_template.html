@@ -12465,7 +12465,15 @@ function intelFetch(p){
 }
 function renderCoverage(panel){
   var el = $("intelCoverage"); if (!el) return;
-  if (!panel || !panel.length) { el.style.display = "none"; return; }
+  if (!panel || !panel.length) {
+    // Said, not hidden: with no snapshot yet every series below is unmeasured, and a
+    // blank banner let a reader take that silence as data (test_intel_workspace_e2e).
+    el.style.display = "block";
+    el.innerHTML = "<b>Panel coverage:</b> no daily panel snapshot yet. " +
+      "<span style='opacity:.7'>Time series below are not measured until the first snapshot is taken; " +
+      "treat any gap as missing data, not a hiring decline.</span>";
+    return;
+  }
   var d = panel[0];
   var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
   // Stated plainly rather than hidden: a reader who does not know coverage was
@@ -15137,9 +15145,25 @@ async function bootApp(){
         var email = state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "user@local";
         var name = state.user.fullName || "User";
 
+        var loadProfile = function(attempt){
         authFetch("/api/user/profile?clerk_id=" + clerkId)
-          .then(function(r){ return r.json(); })
+          .then(function(r){
+            // 503 = the server is up but cannot reach the database, so it does not know
+            // this person's profile. Reading its body as a profile is what sent every
+            // signed-in user into the wizard during the 2026-11-05 outage (no
+            // onboarding_completed field -> falsy), and finishing the wizard then would
+            // have overwritten their saved answers. Wait and retry; never route on it.
+            if (r.status === 503) {
+              var wait = Math.min(30000, 3000 * Math.pow(2, attempt || 0));
+              toast("We can't reach your profile right now. Retrying in " +
+                    Math.round(wait / 1000) + "s…");
+              setTimeout(function(){ loadProfile((attempt || 0) + 1); }, wait);
+              return null;
+            }
+            return r.json();
+          })
           .then(function(prof){
+            if (!prof) return;
             // The server could not verify who we are, so `prof` is a set of DEFAULTS,
             // not this person's saved answers. Writing them into state.profile is what
             // made a fully-populated account read as "wiped, working, 0-3 years" while
@@ -15239,6 +15263,8 @@ async function bootApp(){
             renderFilters();
             fetchBackendJobs();
           });
+        };
+        loadProfile(0);
       } else {
         // Unauthenticated -> Show Landing Page Only
         $("view-landing").style.display = "block";
