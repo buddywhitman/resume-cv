@@ -10993,7 +10993,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if evt_type.startswith("organization") and db_pool:
                     _oc = db_pool.getconn()
                     try:
-                        organizations.sync_clerk_event(_oc, evt_type, data)
+                        # `orgs`, the name it is imported under: `organizations.` raised
+                        # NameError on every organization webhook (Sentry PYTHON-2P, 64x).
+                        orgs.sync_clerk_event(_oc, evt_type, data)
                     finally:
                         db_pool.putconn(_oc)
                 # Other events aren't acted on - add a branch when one needs behaviour.

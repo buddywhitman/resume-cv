@@ -34,8 +34,11 @@ import json, os
 print(json.dumps({"from": os.environ["FROM"], "to": [os.environ["TO"]],
                   "subject": os.environ["TITLE"],
                   "text": os.environ["BODY"] + "\n\nhost: edge-node"}))')"
-    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
-              -H "Authorization: Bearer $key" -H "Content-Type: application/json" \
+    # The key goes in on stdin (-H @-), never argv: argv is readable by every user on
+    # this shared host through ps. The payload is not secret.
+    code="$(printf 'Authorization: Bearer %s\n' "$key" | \
+            curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+              -H @- -H "Content-Type: application/json" \
               -d "$payload" https://api.resend.com/emails)"
     case "$code" in 2*) sent="email" ;; esac
     echo "$(date -Is) email $code: $title" >> "$NOTIFY_LOG"
