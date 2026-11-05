@@ -14,10 +14,10 @@
 set -uo pipefail
 
 # Alerts go out through notify.sh (email via Resend, ntfy best-effort).
-source /home/buddywhitman/notify.sh
-ENV_FILE="/home/buddywhitman/job-alerts/scraper/.env"
+source /home/buddywhitman/ops/bin/notify.sh
+ENV_FILE="/home/buddywhitman/guaq-ai/employed/scraper/.env"
 BACKUP_DIR="/home/buddywhitman/backups/postgres/daily"
-STATE="/home/buddywhitman/.watchdog_state"
+STATE="/home/buddywhitman/ops/state/watchdog.state"
 PG_CONTAINER="guaq-ai-postgres-1"
 PROBLEMS=()
 
@@ -78,5 +78,5 @@ elif [ "$NOW" = "ok" ] && [ "$PREV" = "bad" ]; then
   notify "Employed: recovered" "all watchdog checks passing again"
 fi
 
-[ "$NOW" = "ok" ] || { echo "$(date -Is) $MSG" >> /home/buddywhitman/watchdog.log; exit 1; }
+[ "$NOW" = "ok" ] || { echo "$(date -Is) $MSG" >> /home/buddywhitman/ops/logs/watchdog.log; exit 1; }
 exit 0

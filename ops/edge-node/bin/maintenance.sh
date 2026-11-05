@@ -27,10 +27,10 @@ set -uo pipefail
 
 PROFILE="${1:-}"
 C=job-scraper-dashboard
-SYNC_REPO=/home/buddywhitman/targets-sync
-HOST_TARGETS=/home/buddywhitman/job-alerts/scraper/targets.json
-LOG=/home/buddywhitman/job-alerts/maintenance.log
-source /home/buddywhitman/notify.sh   # email via Resend; ntfy best-effort
+SYNC_REPO=/home/buddywhitman/guaq-ai/employed/targets-sync
+HOST_TARGETS=/home/buddywhitman/guaq-ai/employed/scraper/targets.json
+LOG=/home/buddywhitman/ops/logs/employed-maintenance.log
+source /home/buddywhitman/ops/bin/notify.sh   # email via Resend; ntfy best-effort
 FAILED=()
 
 log() { echo "$(date -Iseconds) [$PROFILE] $*" >> "$LOG"; }

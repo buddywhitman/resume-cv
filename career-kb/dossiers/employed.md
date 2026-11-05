@@ -280,7 +280,7 @@ runner.
 - **Edge node:** a self-hosted Linux box on the home LAN (`192.168.1.200`) / Tailscale
   (`100.109.10.43`); the same Intel i5-6300U / 7.6 GB machine used for the hft-engine
   benchmarks. Served behind Cloudflare. Shared Postgres with `pg_stat_statements`; `pg_backup.sh`
-  and `backfill_tick.sh` crons; `scripts/maintenance.sh` daily profile.
+  and `backfill_tick.sh` crons; `ops/edge-node/bin/maintenance.sh` daily profile.
 - **Deploy:** `deploy.ps1` / `deploy_manual.sh` hot-swap the files the entrypoints import into
   the running container (`docker cp` + restart in under 2 s), keeping `.prev` copies,
   smoke-testing `/healthz`, `/v1` and `/api/pricing`, and rolling back on failure.

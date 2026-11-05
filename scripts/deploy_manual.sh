@@ -47,7 +47,7 @@ echo "$FILES" > "$TMP/files.txt"
 cat > "$TMP/remote.sh" <<'REMOTE'
 #!/usr/bin/env bash
 set -euo pipefail
-DEST=~/job-alerts/scraper
+DEST=~/guaq-ai/employed/scraper
 NEW="$DEST.new"; PREV="$DEST.prev"
 FILES="$(cat "$1/files.txt")"
 X="$1/x"; rm -rf "$NEW" "$PREV" "$X"; mkdir -p "$NEW" "$PREV" "$X"

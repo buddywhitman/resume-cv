@@ -532,6 +532,6 @@ exchanges are skipped because market-os has no prices for them. `asof_ts` is the
 backtest never sees a number before it existed. Rules: no row below 10 open roles, no row
 whose chained index collapsed to 1 or below, the 28-day change is blank when a coverage step
 or new board falls inside the window. A `_employed` broadcast row carries market, US, India
-and engineering indices. The daily step runs after `panel_snapshot` in `scripts/maintenance.sh`
+and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`
 (the host copy is installed by hand). `scripts/audits/hiring_backtest.py` is the read-only
 sanity backtest; its price cleaner drops market-os's weekend carry-forward and spike rows.

@@ -153,7 +153,7 @@ if (-not $SkipTests) {
 }
 
 Write-Host "Syncing files to Edge Node ($EdgeHost)..." -ForegroundColor Cyan
-ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
+ssh "buddywhitman@$EdgeHost" "mkdir -p ~/guaq-ai/employed/scraper"
 
 # A file's own subdirectory (assets/, or any future one) has to exist on the host
 # before scp can write into it - scp does not create parent directories itself. This
@@ -166,9 +166,9 @@ ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
 foreach ($f in $Files) {
     $subdir = Split-Path $f -Parent
     if ($subdir) {
-        ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper/$($subdir -replace '\\','/')"
+        ssh "buddywhitman@$EdgeHost" "mkdir -p ~/guaq-ai/employed/scraper/$($subdir -replace '\\','/')"
     }
-    scp "scraper/$f" "buddywhitman@${EdgeHost}:~/job-alerts/scraper/$f"
+    scp "scraper/$f" "buddywhitman@${EdgeHost}:~/guaq-ai/employed/scraper/$f"
     if ($LASTEXITCODE -ne 0) {
         Write-Host "scp failed for $f. Deployment aborted." -ForegroundColor Red
         exit 1

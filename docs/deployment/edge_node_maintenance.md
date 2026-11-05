@@ -1,5 +1,10 @@
 # Edge node storage & maintenance
 
+> **Paths below are as of the audit.** Since 2026-11-05 every cron script, log and state
+> file lives under `~/ops/` and the crontab is versioned in `ops/edge-node/` (see its
+> README). The scraper log is now `~/ops/logs/employed-scraper.log`, rotated by
+> `housekeeping.sh` instead of its own crontab line.
+
 Audited 2026-08-21. The disk was at **91% (377GB / 437GB)**. That was almost entirely one
 thing - not the scraper, not Postgres, not logs:
 
@@ -118,7 +123,7 @@ actual fix.
 
 ---
 
-# Self-improvement loop (`~/maintenance.sh`, added 2026-09-07)
+# Self-improvement loop (`~/ops/bin/maintenance.sh`, added 2026-09-07)
 
 Every tool it runs already existed and **none of them ever ran**. `discover_targets.py`
 is documented in CLAUDE.md as "the highest-yield coverage lever, by a distance" (585
@@ -160,7 +165,7 @@ maintenance.sh {daily|weekly|monthly}
 5. **Failures push, they don't just log.** ntfy, same as the watchdog.
 
 Each job has its own timeout so one wedged tool can't hold the lock all day, and the
-whole run logs to `~/job-alerts/maintenance.log`.
+whole run logs to `~/ops/logs/employed-maintenance.log`.
 
 ## Backup retention
 

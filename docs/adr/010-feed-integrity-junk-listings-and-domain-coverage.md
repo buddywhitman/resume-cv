@@ -120,7 +120,7 @@ Soft-deletes (`is_active = FALSE`, the mechanism already used for stale rows) ra
 Applied to production: **73,548 rows deactivated, 4,409 titles cleaned, 37,669 real
 listings remain**, and a re-run converges at 0 - the gate is now idempotent against its
 own output. Undo files are on the edge node at
-`~/job-alerts/scraper/purge_undo_*.json`; `--restore FILE` reverses a run.
+`~/guaq-ai/employed/scraper/purge_undo_*.json` (`~/job-alerts/scraper/` before 2026-11-05); `--restore FILE` reverses a run.
 
 ## Consequences
 
