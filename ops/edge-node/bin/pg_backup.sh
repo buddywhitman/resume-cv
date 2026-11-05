@@ -15,8 +15,8 @@ set -euo pipefail
 
 PG_CONTAINER="guaq-ai-postgres-1"
 BACKUP_DIR="/home/buddywhitman/backups/postgres"
-ENV_FILE="/home/buddywhitman/job-alerts/scraper/.env"
-LOG="/home/buddywhitman/backups/backup.log"
+ENV_FILE="/home/buddywhitman/guaq-ai/employed/scraper/.env"
+LOG="/home/buddywhitman/ops/logs/backup-postgres.log"
 KEEP_DAILY=14
 KEEP_WEEKLY=8
 

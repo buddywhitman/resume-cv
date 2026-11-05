@@ -40,7 +40,7 @@ if problems:
     print("Image is behind requirements.txt:")
     print("\n".join(problems))
     print("\nA file copy + `docker restart` cannot install these. Rebuild on the edge node:")
-    print("  cd ~/job-alerts/scraper/deployment")
+    print("  cd ~/guaq-ai/employed/scraper/deployment")
     print("  docker compose build && docker stop job-scraper-dashboard "
           "&& docker rm job-scraper-dashboard && docker compose --env-file ../.env up -d")
     sys.exit(1)

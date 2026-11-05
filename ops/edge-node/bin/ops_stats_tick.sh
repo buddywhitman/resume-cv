@@ -4,7 +4,7 @@
 # process list, and upserts both into ops_resources (db_schema.OPS_PROGRESS_SQL).
 #
 # Install (cron, every minute; the loop below samples every 15s within it):
-#   * * * * * /home/buddywhitman/ops_stats_tick.sh >/dev/null 2>&1
+#   * * * * * /home/buddywhitman/ops/bin/ops_stats_tick.sh >/dev/null 2>&1
 #
 # Read-only on Docker, one tiny upsert per sample. Never exits non-zero: a missed sample
 # shows up in the console as an age ("sampled 3m ago"), which is the honest signal.

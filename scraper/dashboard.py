@@ -12600,7 +12600,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     var cs = ((L.resources||{}).containers||{}).data || [];
     var rs = '<div class="livecard"><h3>Containers</h3><div class="meta">' + (L.resources && L.resources.containers
       ? 'sampled ' + fmtDur(L.resources.containers.age_secs) + ' ago' +
-        (L.resources.containers.age_secs > 120 ? ' (host tick not running?)' : '') : 'no samples yet - install scripts/ops_stats_tick.sh on the host') +
+        (L.resources.containers.age_secs > 120 ? ' (host tick not running?)' : '') : 'no samples yet - install ops/edge-node/bin/ops_stats_tick.sh on the host') +
       '</div><div class="bars">' + cs.map(function(c){
         return pctBar(c.name + " CPU", c.cpu_pct, c.cpu_pct.toFixed(0) + "%") +
                pctBar(c.name + " mem", c.mem_pct, c.mem_used + " / " + c.mem_limit);

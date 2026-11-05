@@ -227,7 +227,7 @@ jobs:
       - name: Deploy (stage, swap, smoke-test, roll back on failure)
         run: |
           set -euo pipefail
-          DEST=~/job-alerts/scraper
+          DEST=~/guaq-ai/employed/scraper
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.

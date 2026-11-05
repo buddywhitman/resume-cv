@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared alert sink for the edge node's cron scripts (watchdog.sh, maintenance.sh).
 #
-#   source /home/buddywhitman/notify.sh
+#   source /home/buddywhitman/ops/bin/notify.sh
 #   notify "Employed: problem detected" "$MSG" high
 #
 # Email through Resend to ADMIN_EMAIL is the channel that actually reaches a person. It
@@ -14,9 +14,9 @@
 # Reads RESEND_API_KEY, ADMIN_EMAIL and ALERTS_FROM from the app's .env (the single
 # source of truth - no second copy of a secret here). Never fails the caller.
 
-NOTIFY_ENV_FILE="${NOTIFY_ENV_FILE:-/home/buddywhitman/job-alerts/scraper/.env}"
+NOTIFY_ENV_FILE="${NOTIFY_ENV_FILE:-/home/buddywhitman/guaq-ai/employed/scraper/.env}"
 NOTIFY_NTFY="${NOTIFY_NTFY:-http://localhost:8087/guaq-alerts}"
-NOTIFY_LOG="${NOTIFY_LOG:-/home/buddywhitman/notify.log}"
+NOTIFY_LOG="${NOTIFY_LOG:-/home/buddywhitman/ops/logs/notify.log}"
 
 _notify_env() { grep -m1 "^$1=" "$NOTIFY_ENV_FILE" 2>/dev/null | cut -d= -f2- | tr -d '\r'; }
 
