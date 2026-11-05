@@ -1,11 +1,22 @@
 ---
 name: ship-and-verify
-description: Use before pushing to main, after a CI failure, or when a test passes locally but fails in CI. Covers the CI-equivalent test run, state isolation between E2E tests, the local dev_admin profile trap, and verifying production after deploy. Pushing to main auto-deploys to production.
+description: Use before pushing to main, after a CI failure, or when a test passes locally but fails in CI. Covers the CI-equivalent test run, state isolation between E2E tests, the local dev_admin profile trap, and verifying production after deploy. CI is dispatch-only (since 2026-10-14): a push to main does not deploy by itself.
 ---
 
 # Ship and verify
 
-Pushing to `main` deploys to production once CI is green. Read this before you push.
+Pushing to `main` used to deploy once CI was green. Since 2026-10-14 `scraper-ci.yml` runs
+only on `workflow_dispatch` (Actions minutes), so nothing runs or deploys on a push. To test a
+branch with every suite, dispatch it on the branch (the deploy job only runs for `main`):
+
+```bash
+gh workflow run scraper-ci.yml --ref <branch>
+```
+
+To deploy, merge, then either dispatch it on `main` (tests gate the deploy) or run
+`scripts/deploy_manual.sh` with HEAD at `origin/main`. `gh` is authenticated on the edge node
+(`ssh buddywhitman@192.168.1.200 gh ...`), not necessarily on the laptop. Read this before you
+ship.
 
 ## 1. Run what CI runs, not what the docs list
 
