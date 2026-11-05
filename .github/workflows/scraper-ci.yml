@@ -1,16 +1,38 @@
 name: Scraper CI
 
-# Only runs when scraper/ code actually changes - the rest of this repo is a personal
-# job-search reference vault (empty folders, résumé LaTeX sources), not something CI
-# needs to touch.
+# Runs only when deployable code changes: scraper/ (not its Markdown), the deploy scripts and
+# this file. docs/, ops/ and the résumé vault are neither built nor deployed here;
+# secret-scan.yml scans every push and PR on the edge runner instead.
 #
-# PAUSED to dispatch-only (2026-10-14): the account's Actions minutes are used up for the
-# month, so every push and PR run was failing in 2 s and nothing deployed. Until the quota
-# resets, run the suites locally (ship-and-verify skill) and deploy with
-# scripts/deploy_manual.sh. To re-enable, restore the push/pull_request triggers:
-#   push: {branches: [main], paths: ["scraper/**", "deploy.ps1", ".github/workflows/scraper-ci.yml"]}
-#   pull_request: {paths: [same]}
+# Actions minutes (private repo, 3,000/month). October 2026 used 2,935 hosted minutes in 500
+# runs (PRs 1,492, pushes 1,404) and the quota ran out on 2026-10-14, after which this workflow
+# was dispatch-only until 2026-11-05. What changed to keep it under budget, measured per job
+# in docs/deployment/deploy-and-ci.md ("Actions minutes budget"):
+#   - pull requests run only unit-tests (integration and browser suites: push to main, or a PR
+#     labelled `full-ci`)
+#   - the secret scan is a step of unit-tests here (every job bills at least one whole minute)
+#     and its own workflow on the self-hosted runner
+#   - path filters below, and a timeout on every hosted job
+# If the quota runs out again: remove push/pull_request below, deploy with
+# scripts/deploy_manual.sh, and run the suites locally (ship-and-verify skill).
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scraper/**"
+      - "!scraper/**/*.md"
+      - "deploy.ps1"
+      - "scripts/deploy_manual.sh"
+      - "scripts/secret_scan.sh"
+      - ".github/workflows/scraper-ci.yml"
+  pull_request:
+    paths:
+      - "scraper/**"
+      - "!scraper/**/*.md"
+      - "deploy.ps1"
+      - "scripts/deploy_manual.sh"
+      - "scripts/secret_scan.sh"
+      - ".github/workflows/scraper-ci.yml"
   # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
   # workflows; it dispatches this one instead, and the deploy job accepts that event.
   workflow_dispatch:
@@ -27,8 +49,14 @@ concurrency:
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+
+      - name: Refuse committed secrets
+        # Was its own job until 2026-11-05: every job bills at least a whole minute, which
+        # made a ~5 s grep cost 428 of October's 2,935 minutes. Here it still gates deploy.
+        run: bash scripts/secret_scan.sh
 
       - uses: actions/setup-python@v6
         with:
@@ -58,6 +86,8 @@ jobs:
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
       && !inputs.deploy_only
     runs-on: ubuntu-22.04
+    # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -139,6 +169,8 @@ jobs:
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
       && !inputs.deploy_only
     runs-on: ubuntu-22.04
+    # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
+    timeout-minutes: 20
 
     services:
       postgres:
@@ -204,7 +236,7 @@ jobs:
     # executes ON the edge node itself (self-hosted runner registered there - see
     # docs/deployment/edge_node.md), so "deploy" is just a local file copy + docker
     # restart. No SSH keys or network access to the home LAN needed as GitHub secrets.
-    needs: [unit-tests, integration-tests, browser-e2e, secret-scan]
+    needs: [unit-tests, integration-tests, browser-e2e]
     # Gated on a repo variable, not just the branch - was OFF for a while because the
     # self-hosted runner had never been registered (0 runners), so every push queued a
     # deploy job that waited ~24h for a runner that would never appear. Confirmed
@@ -231,7 +263,7 @@ jobs:
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py data_export.py digest.py digest_runner.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/listed_issuers.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py intel_alerts.py city_resolver.py signals.py intel.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png"
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py data_export.py digest.py digest_runner.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/listed_issuers.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py intel_alerts.py city_resolver.py signals.py intel.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml"
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`
@@ -297,20 +329,3 @@ jobs:
           # in production from launch. Go red here instead. (Not rolled back: the image is
           # the same either way - the fix is a rebuild, which the output spells out.)
           docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
-
-  secret-scan:
-    # Two live LLM API keys were once committed in scraper/hybrid_parameterizer.py. This
-    # fails any push whose TRACKED tree contains a credential-shaped string. It does not
-    # clean history - a key that was ever pushed must be rotated, not just deleted.
-    # (Publishable keys like pk_live_ are public by design and deliberately not matched.)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Refuse committed secrets
-        run: |
-          PATTERN='gsk_[A-Za-z0-9]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{10,}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|whsec_[A-Za-z0-9+/=]{24,}|guaq_sk_[A-Za-z0-9_-]{30,}'
-          if git grep -nIE "$PATTERN" -- . ':!*.pdf'; then
-            echo "::error::Credential-shaped string(s) committed (above). Remove them AND rotate the key."
-            exit 1
-          fi
-          echo "No committed secrets found."

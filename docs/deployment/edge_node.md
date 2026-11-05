@@ -10,7 +10,7 @@ The Employed by GuaqAI platform runs its primary ingestion engine and real-time 
 ```bash
 ~/guaq-ai/employed/
 ├── scraper/          # deployed code, bind-mounted at /app into both containers
-│   ├── deployment/   # docker-compose.yml + Dockerfile (hand-maintained on the box)
+│   ├── deployment/   # docker-compose.yml (shipped by every deploy since 2026-11-05) + Dockerfile
 │   ├── .env          # every secret the app and the ops scripts read
 │   └── targets.json  # the employer-board catalogue
 ├── scraper.new/      # deploy staging (scripts/deploy_manual.sh, CI deploy job)
@@ -63,6 +63,11 @@ identity for every request in production, and `skill_syncer.py` couldn't run eit
 The Dockerfile also used to hardcode its own separate package list instead of
 installing from `requirements.txt` - the two had already drifted. Fixed by having
 the Dockerfile `pip install -r requirements.txt` directly (one list, not two).
+
+The compose file is in the deploy manifest (since 2026-11-05), so the copy on the box is
+always the repo's, but a deploy only *copies* it: limits, healthchecks and new env vars take
+effect on the next recreate. Before that the edge copy had drifted (dashboard at 0.5 CPU /
+768 MB against the repo's 1 CPU / 1280 MB).
 
 Whenever `requirements.txt` changes, or a new env var needs to reach the container,
 hot-swap isn't sufficient - do a real rebuild + recreate from

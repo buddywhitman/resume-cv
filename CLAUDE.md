@@ -91,7 +91,7 @@ Full mechanism-by-mechanism detail, measurements and the "don't sell this as a w
 ## Handoff and procedures (read before shipping or handing off)
 
 - **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
-- **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** - before shipping to `main` (CI is dispatch-only since 2026-10-14, so a push alone does not deploy - dispatch `scraper-ci.yml` on `main` or run `scripts/deploy_manual.sh`): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
+- **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** - before shipping to `main` (CI runs on push/PR again since 2026-11-05, path-filtered to deployable code and budgeted for Actions minutes - see docs/deployment/deploy-and-ci.md; a push to `main` touching `scraper/` deploys once green, `scripts/deploy_manual.sh` is the fallback): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
 
 ## Architecture
 

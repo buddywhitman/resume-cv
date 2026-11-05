@@ -132,6 +132,9 @@ $Files = @(
     "assets/brand/logo-square.svg",
     "assets/brand/logo-square-512.png",
     "assets/brand/logo-square-1024.png",
+    # Copied, not applied: a recreate (docs/deployment/edge_node.md) is what applies it. Shipped
+    # so the edge copy cannot drift from the repo (it ran 0.5 CPU / 768 MB until 2026-11-05).
+    "deployment/docker-compose.yml",
     # Not imported by anything - shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
