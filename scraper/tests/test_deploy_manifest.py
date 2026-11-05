@@ -23,7 +23,7 @@ import re
 import unittest
 from pathlib import Path
 
-SCRAPER_DIR = Path(__file__).parent.parent
+SCRAPER_DIR = Path(__file__).resolve().parent.parent  # resolve(): run_fast_tests imports with a relative __file__
 REPO_ROOT = SCRAPER_DIR.parent
 DEPLOY_PS1 = REPO_ROOT / "deploy.ps1"
 CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "scraper-ci.yml"

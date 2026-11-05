@@ -30,7 +30,7 @@ C=job-scraper-dashboard
 SYNC_REPO=/home/buddywhitman/targets-sync
 HOST_TARGETS=/home/buddywhitman/job-alerts/scraper/targets.json
 LOG=/home/buddywhitman/job-alerts/maintenance.log
-NTFY="http://localhost:8087/guaq-alerts"
+source /home/buddywhitman/notify.sh   # email via Resend; ntfy best-effort
 FAILED=()
 
 log() { echo "$(date -Iseconds) [$PROFILE] $*" >> "$LOG"; }
@@ -184,9 +184,7 @@ fi
 
 # Rule 5.
 if [ ${#FAILED[@]} -gt 0 ]; then
-  curl -s -o /dev/null --max-time 10 -H "Title: Employed $PROFILE maintenance failed" \
-       -H "Priority: default" -H "Tags: warning" \
-       -d "$(printf '%s\n' "${FAILED[@]}")" "$NTFY"
+  notify "Employed $PROFILE maintenance failed" "$(printf '%s\n' "${FAILED[@]}")"
   exit 1
 fi
 log "profile complete"

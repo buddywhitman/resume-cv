@@ -184,15 +184,65 @@ the *silent* failures, where the process serves 200s while the product rots:
 
 | check | threshold |
 |---|---|
-| dashboard responds on :8050 | immediate |
+| dashboard answers `/healthz` (a real `SELECT 1`), not just `/` | immediate |
 | new jobs ingested | none in 26h (≈3 missed 8-hourly runs) |
 | database backup exists | none newer than 48h |
 | disk usage on `/` | ≥ 90% |
 
-Alerts push to **ntfy** (`http://localhost:8087/guaq-alerts`), not a log file - a
-WARNING nobody reads is not observability, which is the same reason `target_health`
-exists. It only notifies on a *state change*, so a persistent problem doesn't push
-every 30 minutes and train you to ignore it.
+Alerts go through **`~/notify.sh`** (source: `scripts/notify.sh`): an email via Resend
+to `ADMIN_EMAIL`, with ntfy tried best-effort; every attempt is logged to `~/notify.log`.
+`maintenance.sh` uses the same sink. It only notifies on a *state change*, so a persistent
+problem doesn't email every 30 minutes and train you to ignore it.
+
+Deploy all three from the repo (`scripts/watchdog.sh`, `scripts/maintenance.sh`,
+`scripts/notify.sh`) with `scp` to `/home/buddywhitman/` and `chmod +x`.
+
+## Incident 2026-11-05: Postgres could not start after a reboot (6h)
+
+What happened, in order:
+
+1. An unclean shutdown/reboot at about 10:30 IST. Postgres's WAL was fine.
+2. `guaq-ai-postgres-1` failed to start with exit 127 (`OCI runtime create failed`):
+   `~/guaq-ai/docker-compose.yml` bind-mounts `./scripts/init-multiple-dbs.sh` and
+   `./scripts/init_rag.sql`, and a home-directory reorganisation that morning had deleted
+   `~/guaq-ai/scripts/`. A bind mount whose source is missing stops the container from
+   being created at all, even though those files only run on a brand-new data volume.
+3. The dashboard booted, retried the pool for 60s, gave up, and never tried again.
+4. `GET /api/user/profile` answered 200 with defaults (`onboarding_completed: false`), so
+   every signed-in user was sent into onboarding. Finishing it crashed with
+   `UnboundLocalError: signup_notice` (64 × HTTP 500, "Something went wrong on our side").
+5. The container healthcheck probed `/` (static, 200) and the watchdog's alerts went to
+   ntfy, which had been removed from compose. Nobody was told.
+
+Fixed: `~/guaq-ai/scripts/` recreated (do not delete it; both files carry a header saying
+so). The app now retries the pool every 15s in the background and applies the schema and
+feed index when it arrives (`recover_db_pool`); profile and onboarding answer 503 with no
+database, and the client retries instead of opening the wizard; the healthcheck probes
+`/healthz`; alerts email. Axiom monitor **"Employed: dashboard has no database"** fires on
+pool failures or "database unavailable" answers. Regression test:
+`scraper/tests/test_db_outage_handling.py`.
+
+The same outage stopped `events-events-api-1` (Prisma P1001, `restart: on-failure` gave up)
+and with it `events-nginx-1`, which cannot resolve its upstream. After any Postgres outage,
+check `docker ps -a` for exited containers that depend on it.
+
+## Host cleanup 2026-11-05
+
+Moved (not deleted) to `/mnt/nas/shared/backups/server/cleanup-20261105/`, with every move
+listed in its `MANIFEST.txt`: dated `.bak` copies of cron scripts and crontabs, one-off logs
+and scripts from August-October (`backfill_driver.*`, `manual_scrape*.log`, `cov/`,
+`load_test.py`, `lt_up.sh`, `post_scrape_host.sh`, `zp.py`, undo CSVs), the July-era loose
+files at the root of `~/guaq-ai/employed/` (an old `dashboard.py`, `scraper.py`, compose
+file and test scripts that nothing ran), and stale `~/guaq-ai` copies
+(`docker-compose.yml.bak/.save`, `.env.bak`, `update_pass.sql`).
+
+Removed: the `job-scraper-staging` container. Its code and compose file under
+`~/guaq-ai/staging` were already gone (since 2026-11-02), so it failed on every boot; its
+`docker inspect` is saved in the archive and the `job_alerts_staging` database is untouched.
+
+Kept on purpose: every script crontab calls stays at its current path in `~`, and
+`~/guaq-ai/employed/scraper.new` / `scraper.prev` are the CI deploy's staging and rollback
+directories (`.github/workflows/scraper-ci.yml`, `scripts/deploy_manual.sh`).
 
 ### GitHub Actions runner watchdog (`~/runner_watchdog.sh`, every 10 min)
 Source of truth: `scraper/deployment/runner_watchdog.sh` - copy it to
@@ -227,7 +277,8 @@ backoff signature reappeared immediately after the next job completed.
   dataset (`axiom_sink.py`). Enabled by `AXIOM_TOKEN` in the edge `.env`. Both containers
   need the token in their compose `environment:` block, or the variable is silently absent.
 - **Monitors** (Axiom, email notifier "Employed ops email"): 5xx spike, dashboard ERROR logs,
-  and no dashboard traffic in 30 minutes.
+  no dashboard traffic in 30 minutes, and (since 2026-11-05) "dashboard has no database":
+  any pool failure or "database unavailable" answer in 10 minutes.
 - **Dashboard:** "Employed: platform health" (six panels on `employed-server`).
 - **Compose drift:** the edge `docker-compose.yml` is hand-maintained and the deploy does not
   rewrite it. A new env var must be added on the edge as well as in the repo.

@@ -789,8 +789,12 @@ DB_POOL_RETRIES = 0 if SKIP_DB_POOL else int(os.getenv("DB_POOL_RETRIES", "1" if
 db_pool = None
 
 
-def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max_conn: Optional[int] = None):
-    """Initializes or returns the database connection pool. Supports testing and fast recovery."""
+def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max_conn: Optional[int] = None,
+              quiet: bool = False):
+    """Initializes or returns the database connection pool. Supports testing and fast recovery.
+
+    quiet=True logs a final failure at DEBUG: the background recovery loop calls this every
+    few seconds during an outage and would otherwise file an error event each time."""
     global db_pool
     if db_pool is not None:
         return db_pool
@@ -803,7 +807,8 @@ def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max
             return db_pool
         except Exception as e:
             if _attempt == _retries - 1:
-                log.error(f"Failed to initialize DB connection pool after {_retries} attempts: {e}")
+                (log.debug if quiet else log.error)(
+                    f"Failed to initialize DB connection pool after {_retries} attempts: {e}")
             else:
                 log.warning(f"DB pool not ready ({e}); retrying in 5s [{_attempt + 1}/{_retries}]")
                 time.sleep(5)
@@ -6424,6 +6429,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # writes to it were refused it collected at least one real person's
                 # onboarding answers, and this route handed them to any visitor.
                 _anonymous = clerk_id in SYNTHETIC_IDENTITIES and not ENABLE_DEV_BYPASS
+                # No database means we do not know this person's profile. Answering with
+                # the defaults above (onboarding_completed=False) sent every signed-in
+                # user back into the wizard during the 2026-11-05 outage, and finishing
+                # it would have written those answers over their saved profile the
+                # moment the database came back. Say so instead; the client retries.
+                if not db_pool and not _anonymous:
+                    self.send_json({"error": "database unavailable", "unavailable": True}, 503)
+                    return
                 if db_pool and not _anonymous:
                     conn = db_pool.getconn()
                     with conn.cursor() as cur:
@@ -9188,6 +9201,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except (TypeError, ValueError):
                 grad_year = None
             ref_info = {"submitted": bool((body.get("referred_by_code") or "").strip())}
+            # Bound before the branch: with no pool the old code skipped the assignment
+            # and crashed on `if signup_notice` below, answering 500 - and before that it
+            # claimed success for a write that never happened. 64 of those on 2026-11-05
+            # while Postgres was down after a reboot.
+            signup_notice = None
+            if not db_pool:
+                self.send_json({"error": "database unavailable", "unavailable": True}, 503)
+                return
 
             try:
                 if db_pool:
@@ -13766,9 +13787,55 @@ def _flush_feed_daily_forever():
                 db_pool.putconn(conn)
 
 
+DB_POOL_RECOVERY_INTERVAL_S = int(os.getenv("DB_POOL_RECOVERY_INTERVAL_S", "15"))
+
+
+def recover_db_pool(retries: int = 1) -> bool:
+    """One recovery attempt: build the pool, then everything boot skipped without it.
+
+    Returns True once a pool exists. Safe to call when one already does."""
+    if db_pool is not None:
+        return True
+    if init_pool(retries=retries, quiet=True) is None:
+        return False
+    log.warning("DB pool recovered after a failed boot; applying schema and starting the feed index")
+    init_db_schema()
+    try:
+        start_feed_index()
+    except Exception as e:
+        log.warning(f"feed index start after pool recovery: {e}")
+    try:
+        _safe_warm()
+    except Exception as e:
+        log.warning(f"cache warm after pool recovery: {e}")
+    return True
+
+
+def _recover_db_pool_forever(interval: Optional[int] = None):
+    """Keep trying until the pool exists.
+
+    init_pool gives up after DB_POOL_RETRIES x 5s, and nothing used to try again, so a
+    Postgres that came up later than that left the site up but database-less until a
+    manual restart. On 2026-11-05 Postgres could not start at all after a reboot (a
+    bind-mount source had been deleted) and the dashboard stayed in that state for
+    hours, sending every signed-in user back to onboarding."""
+    interval = interval or DB_POOL_RECOVERY_INTERVAL_S
+    started, last_warn = time.time(), 0.0
+    while not recover_db_pool():
+        # One line every five minutes, not one per attempt.
+        if time.time() - last_warn >= 300:
+            last_warn = time.time()
+            log.error(f"Still no database after {int(time.time() - started)}s; "
+                      f"retrying every {interval}s")
+        time.sleep(interval)
+
+
 def run_server(port=8050):
     server_address = ("", port)
     httpd = _Server(server_address, DashboardHandler)
+    if db_pool is None and not SKIP_DB_POOL:
+        threading.Thread(target=_recover_db_pool_forever, daemon=True,
+                         name="db-pool-recovery").start()
     threading.Thread(target=_flush_feed_daily_forever, daemon=True).start()
     # Warm the slow caches off the request path, so the first visitor after a deploy
     # does not pay for them.

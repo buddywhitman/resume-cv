@@ -40,8 +40,12 @@ ENV PYTHONUNBUFFERED=1
 EXPOSE 8050
 
 # Healthcheck directive to ensure automated restart on failure
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD curl -f http://localhost:8050/ || exit 1
+# /healthz, not /: `/` is a static page and answered 200 for hours on 2026-11-05 while
+# the app had no database, so autoheal saw a healthy container. /healthz needs a real
+# SELECT 1. Generous start period and retries: boot waits up to a minute for Postgres,
+# and one slow query under a heavy scrape should not get the dashboard restarted.
+HEALTHCHECK --interval=30s --timeout=12s --start-period=120s --retries=5 \
+  CMD curl -fsS --max-time 10 -o /dev/null http://localhost:8050/healthz || exit 1
 
 # Entrypoint using tini to reap zombie processes automatically
 ENTRYPOINT ["tini", "--"]
