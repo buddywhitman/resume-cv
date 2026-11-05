@@ -75,9 +75,12 @@ rounded **up** to a whole minute; re-measure with `scripts/actions_usage.py`):
 
 Since then: PRs run only `unit-tests` (2026-10-13); the secret scan became a step of
 `unit-tests` plus a free self-hosted workflow, triggers are path-filtered, and every hosted job
-has a timeout (2026-11-05). Expected cost: ~1-2 min per PR run, ~8-9 min per deploying push.
-At October's pace (~200 pushes, ~220 PR runs) that is about 2,100 minutes, inside the quota.
-Batching related work into one PR is still the biggest lever.
+has a timeout (2026-11-05). Measured on the first runs after that: a PR run bills 2 minutes
+(`unit-tests` 1m03s); a deploying push bills about 10 (`unit-tests` 1m02s, `integration-tests`
+1m44s, `browser-e2e` 5m14s; `deploy` and the secret scan run free on the edge runner). At
+October's pace (~200 pushes, ~220 PR runs) that is about 2,440 minutes, inside the quota with
+~18% headroom. Batching related work into one PR is still the biggest lever, and
+`browser-e2e` is the job to look at first if the budget gets tight again.
 
 If the quota runs out again, every run fails in ~2 s and nothing deploys. Then:
 1. Remove the `push`/`pull_request` triggers from `scraper-ci.yml` (dispatch stays).
