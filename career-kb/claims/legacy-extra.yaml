@@ -1,0 +1,140 @@
+# LEGACY EXTRAS: everything found in the personal/ résumé corpus (2026-10-27 sweep of 125 PDFs +
+# orphan .tex + .docx/.md) that wasn't already a claim. NOTHING here is dropped for being unverified
+# or risky; each carries a status so a tailoring agent can decide per role. Full raw lines:
+# sources/legacy-inventory.md. Posture is aggressive (ledger: flexible by default).
+#
+# status: ship | ship-labelled | stretch (unverified/attested; have a defense line) | risky (public
+#         evidence or a different résumé contradicts it) | private (keep off public artifacts)
+schema_version: 1
+as_of: 2026-10-27
+
+# ───────────────────────── Credentials, tests, languages ─────────────────────────
+certifications:
+  status: stretch
+  items:
+    - "AWS Certified Solutions Architect (Associate) — appears on ~15 résumés; confirm pass date / cert ID for BGV"
+    - "ISC2 SSCP (Systems Security Certified Practitioner)"
+    - "ISC2 Healthcare — named on the Sarvam healthcare résumé only; confirm it exists (ISC2's healthcare cert is HCISPP)"
+    - "Claude Certified Architect - Foundations (Anthropic)"
+    - "Coursera: Deep Learning Specialization (DeepLearning.AI) — write DeepLearning.AI, risky: 'Stanford'"
+    - "JHU Data Science Specialization (the Minor coursework, ledger minor_data_science)"
+  rules:
+    - "Trailing line only; AWS/Claude certs on agentic-AI and cloud variants, not embedded/automotive (ledger certifications_rule)"
+    - "Don't invent cert IDs. If one can't be confirmed, drop that line rather than guess a number"
+
+languages_spoken:
+  status: ship
+  canonical: "English (native/bilingual), Hindi (native/bilingual), Kannada (working), Tamil (elementary), German (elementary), French (elementary)"
+  note: "From Profile.pdf. For IAESTE Germany, the language-certificate forms list a self-assessed CEFR level; use the exact level on the signed form, not 'fluent'."
+
+test_scores:
+  status: stretch
+  items:
+    - "39th international rank, International Olympiad of English Language (SilverZone) — school-era; use only where 'test scores' is explicitly asked (e.g. YC under-25)"
+  note: "No JEE/SAT/GRE in the corpus. CGPA stays off (your rule)."
+
+# ───────────────────────── Recommenders (for BGV / references, not résumé bullets) ─────────────────────────
+references:
+  status: private   # names of real people; use on reference lists and IAESTE forms, not on public artifacts
+  letters_on_file:
+    - {name: "Dr. Vijay Babu Koreboina", role: "Associate Professor, Mechatronics, MIT Manipal; SolarMobil Faculty Advisor; your IEEE VTC co-author", covers: "SolarMobil ECU firmware, ESVC 2025, patents"}
+    - {name: "Dr. Ganesh Kudva", role: "Assistant Professor (Senior Scale), EEE, MIT Manipal; taught Electrical Machinery (3rd sem)", covers: "initiative, SolarMobil, patents/publication intent"}
+    - {name: "Dr. C. R. Srinivasan", role: "SOEE, MIT Manipal; biofeedback paper lead author / mentor", covers: "biomedical DSP, patient-monitoring UI"}
+    - {name: "Dr. Amrita Jash", role: "mentor, geospatial CV think-tank project", covers: "satellite-imagery CV, policy whitepaper"}
+    - {name: "Dr. Ashwatha N. Prabhu", role: "Physics, MIT Manipal", covers: "thermoelectric materials review"}
+  note: "Keep the signed PDFs for background checks. Ask each before listing as a live reference."
+
+# ───────────────────────── Work items not yet first-class entries ─────────────────────────
+new_entries:
+  exp-open-horizon:
+    title: "External Relations / Corporate Liaison, Open Horizon Robotics (open-source robotics community)"
+    status: stretch
+    grade: A
+    claims: ["$35K+ cash/in-kind sponsorships", "18+ partnership collaborators", "52% YoY growth", "218% increase in collaborators", "50% more sponsors via a 4-KPI value proposition", "12+ collaboration packages / 50+ orgs pitched"]
+    use: "BD / founder's-office / growth variants. Define what '52% YoY' measures before an interview."
+  exp-kraftr:
+    title: "Founder's Office / Freelance Design & Strategy, Kraftr Global Lifestyle (sustainable fashion), Jul-Dec 2023"
+    status: risky   # numbers vary across files
+    claims: ["$100K+ term sheet", "30+ VCs & angels engaged (GS file) vs 10+ (Notion)", "4+ enterprise clients vs 3+", "brand kit + company strategy with CEO"]
+    note: "The $100K term sheet and VC counts appear only in the GS cover letter. Use for finance/BD/founder's-office; have the real figure ready."
+  proj-foodswipe:
+    title: "FoodSwipe — swipe-to-agree group food-ordering recommender (student venture)"
+    status: stretch
+    claims: ["content + collaborative filtering over climate/time/location/friends' histories", "85%+ positive A/B rating (grade A, no artifact)"]
+  proj-nestai:
+    title: "NeST.AI — natural-language people-discovery recommender (student venture, co-founder)"
+    status: stretch
+  proj-fate:
+    title: "CTO (volunteer), Project fAte — Food for Good (stray-animal food redistribution), Feb-Aug 2022"
+    status: ship
+    claims: ["team of teen devs across 8+ countries / 5+ time zones", "500+ users", "1,000+ kg food saved over the year"]
+  proj-algo-trading:
+    title: "Algorithmic trading infrastructure (personal), 2025"
+    status: stretch
+    claims: ["live NSE/F&O execution on Angel One SmartAPI and Zerodha KiteConnect", "WebSocket tick-feed handler + Redis order state", "OpenBB/Fincept data pipelines, FastAPI control layer", "5-year Angel One customer", "strategy logic withheld ('actively profitable' is unverifiable: say 'personal project', not a return figure)"]
+    note: "Good for quant/fintech. Never quote a P&L or Sharpe you can't show."
+  proj-holographic:
+    title: "Holographic computing interface — gesture + voice NLP HCI (Jetson AGX), Sept 2025"
+    status: stretch
+    claims: ["TI LightCrafter DLP2000, Leap 2 / Ultraleap motion, Sony IMX678 CSI, I2S MEMS mic", "Yocto image + Wayland/Sway compositor, Whisper/Riva STT, YOLO/TensorRT/VPI", "sub-250 ms multimodal HMI"]
+    note: "This is the 'Hologram' research prototype (entries.yaml proj-hologram / research under Dr. Kanthi M.). Keep it one system, not two."
+  exp-gramhealth:
+    title: "UI/UX Designer, GramHealth (health-records platform), freelance"
+    status: stretch
+    claims: ["health-ID record sync across partnered hospitals", "System Usability Scale 85/100", "+20 pt satisfaction, +35% retention (grade A)"]
+  work-freelance-media:
+    title: "Freelance design / media / growth (Manipal Updates, Kraftr, Teen Business Podcast, GramHealth, MyCaptain, Vestarch)"
+    status: stretch
+    claims: ["Teen Business Podcast: 30+ episodes, 30K+ views, top-10% worldwide, audio + brand kit", "Manipal Updates / Guzzler's Inn: +78% footfall, +55% revenue during engagement", "Adobe Pr/Ae/Ps/Ai + DaVinci; Figma/XD brand kits"]
+    note: "Design/marketing/growth variants only; attribution is hard, so grade A."
+
+# ───────────────────────── Early / school projects (hardware depth; 'building for 5+ years' proof) ─────────────────────────
+early_projects:
+  status: stretch
+  grade: A
+  items:
+    - "R/C electric skateboard: 300 kV BLDC, 2x 3S 6000 mAh LiPo, 120 A ESC, Wii Nunchuck + Arduino Uno; ~32 km/h; 1st prize, intercollegiate science fair 2019"
+    - "ESP32 voice assistant (Xesbi Cloud/Systems): AWS EC2+RDS, Google Cloud NLP, AWS Polly TTS over HTTP; custom GRU wake word; 2nd prize intercollegiate science fair (10th grade)"
+    - "Wake-word recognition GRNN (TensorFlow/Keras), Xesbi Systems: 94%+ on own test set"
+    - "Semi-autonomous mining robot: Cartesian arm, servos + 12V DC, IR/Zigbee C2, HC-SR04 + L293D"
+    - "Debris rescue robot (SP Robotics): Raspberry Pi 3B+ + Logitech cam, Arduino Uno, MQ-135/MQ-4, PIR, HC-05"
+    - "Piano Tiles bot: Arduino Mega, IR sensors, 4 servos, capacitive-touch emulation"
+    - "Handheld metal detector; gadget detector for exams; intruder-detection system (IR/PIR/seismic/magnetic/photoelectric)"
+    - "Rotating-wheel space-station prototype + rocket-fuel synthesis (school science fair)"
+    - "RPi 3B+ bootloader for ARM Cortex-A53; nand2tetris (build a computer from first principles)"
+    - "Arduino LiquidCrystal contribution: 5x10 char LCD support, overloaded init, docs updated (ledger workshops_openlane ties to MOSS)"
+  note: "Use one or two on hardware/embedded résumés to show a long building streak; they're school-era, so keep them in a short 'earlier' line."
+
+# ───────────────────────── Memberships, coursework, misc verifiable facts ─────────────────────────
+affiliations:
+  status: ship
+  clubs: "ACM, IEEE, IEEE&C, IECSE, GDSC, ISA, ASME, SolarMobil, Cryptonite, Project Manas, Robotics & Circuits, MOSS, plus cultural (Dramatics, Chords & Co, Blank101, Naqaab, RSM)"
+  ncc: "National Cadet Corps (1 KAR BN) — leadership/discipline signal for some employers"
+  school_leadership: "House Captain (Mercury House, AY 2020-21); student cabinet; reversed a multi-year house losing streak"
+coursework:
+  status: ship
+  canonical: "DSP, Microcontrollers, VLSI, RTOS, Analog/Digital System Design, Problem Solving using Computers, Basic Electronics, Communication Systems, Control & Embedded Systems, AI/ML/DL, EV Technology, Data Science, Computer Architecture, Linear Algebra, Statistical Methods, OOP (Java)"
+  note: "Pick the 4-6 that match the JD's 'CS/related' filter (ledger blocker 8)."
+school:
+  status: ship
+  canonical: "St. Francis De Sales Public School, Bengaluru — ISC (Computer Science), 2017-2023; Fr. Peter Mermier Scholarship (10th-grade marks)"
+publications_early:
+  status: stretch
+  items:
+    - "The Resurgence Question: A Critical Study from the Lens of Industry and Democracy (Junior Social Scientist Conference; doi 10.13140/RG.2.2.26602.59844, ORCID)"
+    - "Improvisation of Nuclear Reactors based on DEC and the Seebeck Effect (supervised-student publication; doi 10.13140/RG.2.2.21569.43367, ORCID)"
+    - "Doped/Composite Bismuth Chalcogenide Compounds for Thermoelectrics — review, with Dr. Ashwatha N. Prabhu (intended review article)"
+  note: "ORCID lists the two DOIs. School/early work: list under Publications only on research CVs, after the IEEE/Springer ones."
+
+# ───────────────────────── Risky claims to retire or heavily caveat (public evidence disagrees) ─────────────────────────
+retire_or_caveat:
+  status: risky
+  items:
+    - {claim: "EKF-based SoC / L9963E+L9963T ISOSPI distributed BMS, 48-800V, 1-31 nodes, WaveSculptor22 FOC motor control", why: "The Ultraviolette résumé invents a production-grade BMS/motor stack. The repo + training report show Coulomb-counting SoC (ledger soc_estimation) and no WaveSculptor. Use only if you actually did this on a Bitbucket repo you can show; otherwise it's a different (aspirational) build."}
+    - {claim: "80K+ / 120+ sensors, 108 ms (55%), 210 ms, schedule adherence 92%, driver response -40%", why: "ledger firmware_* — use the canonical 12K lines / 40+ sensors / 100+ ms DMA figures"}
+    - {claim: "500+ concurrent sessions under K8s HPA; sub-100 ms state sync; Spark/Kafka/Zookeeper/HDFS", why: "ledger fettle_concurrency / digital_twin_stack — contradicted by the repos"}
+    - {claim: "~$10K MRR / 15-17 clients; 45%+ MoM growth; $600/mo or $1600/yr savings; 25TB/250TB", why: "ledger guaq_mrr ($25K MRR B2B now) / dcpr_volume (50TB) — pick the canonical number"}
+    - {claim: "VTC 'IEEE A*' / 'A*'", why: "CORE doesn't rank VTC A*; write 'IEEE VTC 2026' (ledger vtc_venue)"}
+    - {claim: "160k vs 260k MAU, FCP -70% vs -510 ms vs -750 ms, 150K users, doubling uptime to 99.99%", why: "ledger council_*/mttn_scale — one number per system, no 'doubling uptime'"}
+    - {claim: "RTL2GDSII / timing closure / DFT+PPA at CoreEL", why: "FPGA internship, not a tape-out; ledger — omit the quantified silicon-flow claim until you have Vivado numbers"}
+  note: "These aren't banned. If one is actually true and you can defend it, use it. The caveat is: a reviewer who opens the repo or the paper will see the smaller number, so lead with the canonical one unless the role specifically rewards the bigger claim and you can show it."
