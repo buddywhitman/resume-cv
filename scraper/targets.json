@@ -174602,5 +174602,18 @@
     "scrape_method": "playwright_html",
     "region": "singapore_apac",
     "repaired_from": "dead_host_2026-11-11"
+  },
+  {
+    "id": "pramaana-labs",
+    "name": "Pramaana Labs",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/pramaana-labs",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pramaana-labs",
+    "scrape_method": "ashby_api",
+    "discovered_from": "probe_employer_boards"
   }
 ]
