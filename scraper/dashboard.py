@@ -6719,6 +6719,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     posted_within_hours = None
             user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             user_prefs_str = query.get("user_prefs", ["{}"])[0]
+            profile_fallback = False   # True when the saved profile replaced a blank one (feed_prefs_for_request)
 
             is_pro_access = ENABLE_DEV_BYPASS
             plan_tier = "pro" if ENABLE_DEV_BYPASS else "free"
@@ -6748,7 +6749,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             u_row = None
                         if u_row:
                             try:
+                                _sent_prefs = user_prefs_str
                                 user_prefs_str = feed_prefs_for_request(user_prefs_str, cur, u_row[6])
+                                profile_fallback = user_prefs_str != _sent_prefs
                             except Exception as e:
                                 conn.rollback()
                                 log.warning(f"[feed] saved-profile fallback failed: {e}")
@@ -7075,6 +7078,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         analytics.capture(
                             "feed_served", user_clerk_id,
                             match_total=total_eligible,
+                            profile_fallback=profile_fallback,
                             shown=len(jobs),
                             window_saturated=window_saturated,
                             routes=",".join(sorted(sel_routes)) or "unrestricted",
