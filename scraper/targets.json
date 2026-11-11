@@ -14531,8 +14531,8 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://liveramp.wd5.myworkdayjobs.com/en-US/LiverampCareers",
-    "scrape_url": "https://liveramp.wd5.myworkdayjobs.com/wday/cxs/liveramp/LiverampCareers/jobs",
+    "careers_url": "https://liveramp.wd5.myworkdayjobs.com/en-US/LiveRampCareers",
+    "scrape_url": "https://liveramp.wd5.myworkdayjobs.com/wday/cxs/liveramp/LiveRampCareers/jobs",
     "scrape_method": "workday_api",
     "repaired_from": "workday_api"
   },
@@ -24817,8 +24817,8 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://tranetechnologies.wd5.myworkdayjobs.com/en-US/Trane_Technologies_Careers",
-    "scrape_url": "https://tranetechnologies.wd5.myworkdayjobs.com/wday/cxs/tranetechnologies/Trane_Technologies_Careers/jobs",
+    "careers_url": "https://tranetechnologies.wd12.myworkdayjobs.com/en-US/Trane_Technologies_Careers",
+    "scrape_url": "https://tranetechnologies.wd12.myworkdayjobs.com/wday/cxs/tranetechnologies/Trane_Technologies_Careers/jobs",
     "scrape_method": "workday_api",
     "repaired_from": "playwright_html"
   },
@@ -174525,5 +174525,61 @@
     "scrape_url": "https://zoominfo.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
     "scrape_method": "zoho_recruit_api",
     "discovered_from": "zoho_slug_probe"
+  },
+  {
+    "id": "ajanta-pharma",
+    "name": "Ajanta Pharma",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ajantapharma.com/ajanta/Career/work_with_us",
+    "scrape_url": "https://www.ajantapharma.com/ajanta/Career/work_with_us",
+    "scrape_method": "playwright_html",
+    "region": "india_pharma_manufacturing",
+    "repaired_from": "dead_host_2026-11-11"
+  },
+  {
+    "id": "alkem-laboratories",
+    "name": "Alkem Laboratories",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.alkemlabs.com/",
+    "scrape_url": "https://www.alkemlabs.com/",
+    "scrape_method": "playwright_html",
+    "region": "india_pharma_manufacturing",
+    "repaired_from": "dead_host_2026-11-11"
+  },
+  {
+    "id": "sage-group",
+    "name": "Sage Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sage.com/en-gb/company/careers/job-search/",
+    "scrape_url": "https://www.sage.com/en-gb/company/careers/job-search/",
+    "scrape_method": "playwright_html",
+    "market": "uk",
+    "repaired_from": "dead_host_2026-11-11"
+  },
+  {
+    "id": "toyota-motor",
+    "name": "Toyota Motor Europe",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "icims",
+    "careers_url": "https://experienced-toyota-europe.icims.com/jobs/search?ss=1",
+    "scrape_url": "https://experienced-toyota-europe.icims.com/jobs/search?ss=1",
+    "scrape_method": "playwright_html",
+    "region": "singapore_apac",
+    "repaired_from": "dead_host_2026-11-11"
   }
 ]
