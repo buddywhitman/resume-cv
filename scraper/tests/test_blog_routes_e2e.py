@@ -35,7 +35,7 @@ try:
     from blog_data import BLOG_SLUGS, BLOG_POSTS
 except ImportError:
     from scraper.blog_data import BLOG_SLUGS, BLOG_POSTS
-INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed_indexnow_4a8b792c68f1418e9508bf0304d44549")
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508bf0304d44549")
 
 
 def http_get(path, headers=None):
