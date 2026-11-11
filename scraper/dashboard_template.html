@@ -12148,6 +12148,10 @@ function fetchNextPage(){
 // click) and hid the fact that the client-side pass has already narrowed the visible rows
 // correctly - the server round trip only *widens* the pool beyond the current page.
 function fetchBackendJobs(opts){
+  // Signed in but the saved profile has not answered yet: a request now would carry the browser's
+  // blank default profile and rank a random feed (53% of served feeds before the server fallback).
+  // loadProfile() clears the flag and fetches again with the real answers.
+  if (state.profilePending) { state.loading = true; renderList(); return; }
   var silent = !!(opts && opts.silent), force = !!(opts && opts.force);
   // A filter change starts again at page one; only the pager keeps its page.
   if (!(opts && opts.keepPage)) state.pageNo = 0;
@@ -15059,6 +15063,7 @@ async function bootApp(){
         setHadSession(true);
         await registerDevice();
         $("view-landing").style.display = "none";
+        state.profilePending = true;
         $("view-app").style.display = "block"; enterApp();
 
         // The header's Profile control shows the user's own avatar rather than a second
@@ -15159,6 +15164,8 @@ async function bootApp(){
               var wait = Math.min(30000, 3000 * Math.pow(2, attempt || 0));
               toast("We can't reach your profile right now. Retrying in " +
                     Math.round(wait / 1000) + "s…");
+              // After a few tries stop holding the feed back: the server falls back to the saved profile.
+              if ((attempt || 0) >= 3 && state.profilePending) { state.profilePending = false; fetchBackendJobs(); }
               setTimeout(function(){ loadProfile((attempt || 0) + 1); }, wait);
               return null;
             }
@@ -15166,6 +15173,7 @@ async function bootApp(){
           })
           .then(function(prof){
             if (!prof) return;
+            state.profilePending = false;
             // The server could not verify who we are, so `prof` is a set of DEFAULTS,
             // not this person's saved answers. Writing them into state.profile is what
             // made a fully-populated account read as "wiped, working, 0-3 years" while
@@ -15266,6 +15274,7 @@ async function bootApp(){
               setTimeout(function(){ loadProfile((attempt || 0) + 1); }, 2000 * ((attempt || 0) + 1));
               return;
             }
+            state.profilePending = false;
             if (!state.onboarded) {
               state.ob.i = onboardingStepIndexFromUrl();
               $("obWrap").classList.add("on");
