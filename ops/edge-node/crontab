@@ -43,4 +43,4 @@
 */10 *   *   *   *    /home/buddywhitman/ops/bin/runner_watchdog.sh >/dev/null 2>&1
 
 # --- guaqai.me website -----------------------------------------------------------------
-5   *    *   *   *    cd /home/buddywhitman/guaq-ai/main && /home/buddywhitman/.nvm/versions/node/v24.15.0/bin/node scripts/build-blog.mjs >> /home/buddywhitman/ops/logs/guaqai-blog-build.log 2>&1
+5   *    *   *   *    cd /home/buddywhitman/guaq-ai/main && git pull --ff-only -q && /home/buddywhitman/.nvm/versions/node/v24.15.0/bin/node scripts/build-blog.mjs >> /home/buddywhitman/ops/logs/guaqai-blog-build.log 2>&1
