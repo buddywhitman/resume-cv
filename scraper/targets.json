@@ -25368,7 +25368,9 @@
     "ats": "custom",
     "careers_url": "https://ubisoft.com/jobs",
     "scrape_url": "https://ubisoft.com/jobs",
-    "scrape_method": "playwright_html"
+    "scrape_method": "playwright_html",
+    "unresolvable": true,
+    "unresolvable_reason": "Ubisoft roles are ingested from the SmartRecruiters board under target ubisoft2 (290 live roles); this careers page reads zero roles, so it is redundant."
   },
   {
     "id": "ubs",
