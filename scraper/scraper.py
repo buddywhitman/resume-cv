@@ -305,7 +305,10 @@ DEGRADED_HOST_DRIFT_MIN_JOBS = 10
 # ordinary rhythm of a small employer's hiring, not a source that stopped meaning what it
 # used to: on 2026-10-15 that alone was ~1,200 of 2,236 `degraded` rows, which buried the
 # 85 real collapses.
-DEGRADED_COUNT_MIN_HISTORY = 10
+# Raised 10 -> 50 on 2026-11-11: 229 rows were degraded, ~150 of them JazzHR/HiringThing boards
+# whose peak (never decays) was 15-40 roles and whose live count fell with the hiring cycle.
+# A vendor migration or broken pagination shows on boards big enough to have history.
+DEGRADED_COUNT_MIN_HISTORY = 50
 
 
 _SECOND_LEVEL = {"co", "com", "org", "net", "gov", "ac", "edu"}

@@ -22,9 +22,9 @@ class TestSmallBoardNoise(unittest.TestCase):
         self.assertEqual(status, "ok")
 
     def test_real_collapse_above_the_floor_still_degrades(self):
-        status, reason = classify_health_status("ok", 3, 3, 40, "x.com", "x.com")
+        status, reason = classify_health_status("ok", 3, 3, 120, "x.com", "x.com")
         self.assertEqual(status, "degraded")
-        self.assertIn("historical max 40", reason)
+        self.assertIn("historical max 120", reason)
 
     def test_peak_is_the_gated_count_not_the_raw_one(self):
         """A target returning 70 links and keeping 2 must not look degraded because an
@@ -108,6 +108,13 @@ class TestClassifyHealthStatus(unittest.TestCase):
             apply_host="boards.greenhouse.io", prev_apply_host="boards.greenhouse.io")
         self.assertEqual(status, "degraded")
         self.assertIn("jobs_kept", reason)
+
+    def test_small_board_hiring_dip_is_not_a_collapse(self):
+        """A board that peaked at 30 roles and now lists 4 is a hiring cycle, not a broken source."""
+        status, _ = classify_health_status("ok", 4, 4, 30, "h", "h")
+        self.assertEqual(status, "ok")
+        status, _ = classify_health_status("ok", 4, 4, 60, "h", "h")
+        self.assertEqual(status, "degraded")
 
     def test_small_targets_dont_flag_on_host_drift_alone(self):
         """Below DEGRADED_HOST_DRIFT_MIN_JOBS, a host change is too little history to call
