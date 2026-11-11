@@ -40,6 +40,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          python3 - <<'PY'
+          import sys; sys.path.insert(0, 'scraper')
+          import blog_data as b
+          if not b.BLOG_SCHEDULED:
+              print('::warning title=Blog queue empty::No scheduled posts left (last build %s). Add dated posts to scraper/content/blogs/.' % b.BLOG_AS_OF)
+          PY
           if git diff --quiet -- scraper/blog_data.py; then
             echo "Nothing due"; exit 0
           fi
@@ -51,3 +57,5 @@ jobs:
           # Deploy from this runner directly: it is the edge node, so no hosted minutes are
           # spent on a unit-test job just to copy one regenerated file.
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh
+          # Tell IndexNow engines (Bing, Yandex, Seznam, Naver) about the new URLs. Best effort.
+          python3 scraper/scripts/maintenance/ping_indexnow.py || echo "IndexNow ping failed (non-fatal)"
