@@ -106,8 +106,8 @@ class ClientDoesNotRouteOnA503(unittest.TestCase):
     def test_profile_503_retries_instead_of_opening_the_wizard(self):
         html = dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8")
         start = html.index("var loadProfile = function(attempt)")
-        block = html[start:start + 1500]
-        self.assertIn("r.status === 503", block)
+        block = html[start:start + 2200]
+        self.assertIn("r.status >= 500", block)
         self.assertIn("loadProfile((attempt || 0) + 1)", block)
         self.assertIn("if (!prof) return;", block)
 

@@ -1851,6 +1851,39 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
     return {"onboarding_completed": bool(ob_done), "preferences": preferences}
 
 
+# employment_types is left out on purpose: the browser's default profile pre-ticks ["full_time"].
+PROFILE_ANSWER_KEYS = ("fields", "categories", "cities", "location_countries", "work_auth", "kinds",
+                       "skills", "field_of_study", "routes")
+
+
+def profile_has_answers(p) -> bool:
+    """True when the profile carries at least one real onboarding answer (a field, a place, work
+    authorisation, ...). A profile object made only of the client's defaults has none."""
+    return isinstance(p, dict) and any(p.get(k) for k in PROFILE_ANSWER_KEYS)
+
+
+def feed_prefs_for_request(sent: str, cur, user_id) -> str:
+    """The profile the feed should rank with. The browser sends its profile with every request; when
+    that profile has no answers in it (it was rendered before the saved one loaded, a retry after a
+    503, a profile fetch that returned defaults) the person gets an unpersonalised feed with no
+    "similar roles" boundary: random roles for someone who picked Bengaluru. For a signed-in person
+    with a saved, onboarded profile, use the saved one instead. A literal `{}` is left alone: the
+    onboarding match counter sends it on purpose and ranks nothing."""
+    try:
+        parsed = json.loads(sent or "{}")
+    except (TypeError, ValueError):
+        parsed = None
+    if isinstance(parsed, dict) and (not parsed or profile_has_answers(parsed)):
+        return sent
+    if user_id is None:
+        return sent
+    loaded = load_profile_preferences(cur, user_id)
+    if loaded and loaded["onboarding_completed"] and profile_has_answers(loaded["preferences"]):
+        log.info("[feed] request carried no profile answers; ranking with user %s's saved profile", user_id)
+        return json.dumps(loaded["preferences"])
+    return sent
+
+
 def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
     """The top n roles for one user, ranked by the same scorer the feed uses, for digests.
 
@@ -6702,7 +6735,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # canonical_user exists to close, just never applied here.
                         cur.execute(
                             "SELECT is_pro, resume_text, COALESCE(plan_tier,'free'), "
-                            "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until "
+                            "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, id "
                             "FROM users WHERE id = COALESCE("
                             "  (SELECT merged_into FROM users WHERE clerk_id = %s),"
                             "  (SELECT id FROM users WHERE clerk_id = %s));",
@@ -6714,6 +6747,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         if u_row and user_clerk_id in SYNTHETIC_IDENTITIES and not ENABLE_DEV_BYPASS:
                             u_row = None
                         if u_row:
+                            try:
+                                user_prefs_str = feed_prefs_for_request(user_prefs_str, cur, u_row[6])
+                            except Exception as e:
+                                conn.rollback()
+                                log.warning(f"[feed] saved-profile fallback failed: {e}")
                             # Paid access follows plan_tier alone. The legacy is_pro column is
                             # not trusted here: the dev-bypass era set it for everyone, so
                             # free accounts still carry is_pro=TRUE and saw the whole feed.

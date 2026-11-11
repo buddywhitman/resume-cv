@@ -15153,7 +15153,9 @@ async function bootApp(){
             // signed-in user into the wizard during the 2026-11-05 outage (no
             // onboarding_completed field -> falsy), and finishing the wizard then would
             // have overwritten their saved answers. Wait and retry; never route on it.
-            if (r.status === 503) {
+            // Any 5xx is the same situation (a 500 with an error body, a 502 from the proxy):
+            // not a profile, so never read as one.
+            if (r.status >= 500) {
               var wait = Math.min(30000, 3000 * Math.pow(2, attempt || 0));
               toast("We can't reach your profile right now. Retrying in " +
                     Math.round(wait / 1000) + "s…");
@@ -15255,6 +15257,15 @@ async function bootApp(){
             // already done it costs them one click on Skip; skipping it for someone who
             // has not leaves them with no profile, an unranked feed, and no idea the
             // setup existed. So when we do not know, ask.
+            //
+            // But a dropped connection or an unreadable body is usually over in seconds, and
+            // ranking the feed with the blank default profile in the meantime shows people who
+            // picked Bengaluru random roles with no "similar roles" boundary. Retry a few times
+            // first; only an answer that keeps failing falls through to asking.
+            if ((attempt || 0) < 3) {
+              setTimeout(function(){ loadProfile((attempt || 0) + 1); }, 2000 * ((attempt || 0) + 1));
+              return;
+            }
             if (!state.onboarded) {
               state.ob.i = onboardingStepIndexFromUrl();
               $("obWrap").classList.add("on");
