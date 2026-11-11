@@ -71,19 +71,6 @@
     "discovered_from": "ingested_job_urls"
   },
   {
-    "id": "abb-india",
-    "name": "ABB India",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.abb-india.com/careers",
-    "scrape_url": "https://www.abb-india.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "india_pharma_manufacturing"
-  },
-  {
     "id": "abbott",
     "name": "Abbott",
     "tier": 2,
@@ -727,19 +714,6 @@
     "notes": "Track open issues for contribution opportunities. Auth: GitHub token."
   },
   {
-    "id": "ajanta-pharma",
-    "name": "Ajanta Pharma",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.ajanta-pharma.com/careers",
-    "scrape_url": "https://www.ajanta-pharma.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "india_pharma_manufacturing"
-  },
-  {
     "id": "ajax",
     "name": "AJAX",
     "scrape_method": "lever_api",
@@ -992,19 +966,6 @@
     "region": "us_pharma_healthcare"
   },
   {
-    "id": "alkem-laboratories",
-    "name": "Alkem Laboratories",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.alkem-laboratories.com/careers",
-    "scrape_url": "https://www.alkem-laboratories.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "india_pharma_manufacturing"
-  },
-  {
     "id": "allegro",
     "unresolvable": true,
     "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
@@ -1249,6 +1210,7 @@
   },
   {
     "id": "amazon",
+    "timeout_seconds": 900,
     "name": "Amazon",
     "tier": 2,
     "track": [
@@ -1275,6 +1237,7 @@
   },
   {
     "id": "amd",
+    "timeout_seconds": 900,
     "name": "AMD",
     "tier": 1,
     "track": [
@@ -1524,6 +1487,7 @@
   },
   {
     "id": "anthropic",
+    "timeout_seconds": 900,
     "name": "Anthropic",
     "tier": 1,
     "track": [
@@ -3971,6 +3935,7 @@
   },
   {
     "id": "bosch_india",
+    "timeout_seconds": 900,
     "name": "Bosch India (RBEI)",
     "tier": 2,
     "track": [
@@ -7283,6 +7248,7 @@
   },
   {
     "id": "delivery-hero",
+    "timeout_seconds": 900,
     "name": "Delivery Hero",
     "tier": 1,
     "track": [
@@ -7479,6 +7445,7 @@
   },
   {
     "id": "dhl",
+    "timeout_seconds": 900,
     "name": "Dhl",
     "tier": 2,
     "track": [
@@ -8793,6 +8760,7 @@
   },
   {
     "id": "ericsson_india",
+    "timeout_seconds": 900,
     "name": "Ericsson India",
     "tier": 2,
     "track": [
@@ -10080,19 +10048,6 @@
     "scrape_url": "https://gea.wd3.myworkdayjobs.com/wday/cxs/gea/GeaCareers/jobs",
     "scrape_method": "workday_api",
     "discovered_from": "mnc_expansion_2"
-  },
-  {
-    "id": "gea-group",
-    "name": "GEA Group",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.gea-group.com/careers",
-    "scrape_url": "https://www.gea-group.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
   },
   {
     "id": "gehc-gehc-externalsite",
@@ -11507,6 +11462,7 @@
   },
   {
     "id": "hmgroup",
+    "timeout_seconds": 900,
     "name": "H&M Group",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/hmgroup/postings",
@@ -11549,6 +11505,7 @@
   },
   {
     "id": "home-depot",
+    "timeout_seconds": 900,
     "name": "The Home Depot",
     "tier": "tier2",
     "track": "non_tech",
@@ -12300,6 +12257,7 @@
   },
   {
     "id": "infineon",
+    "timeout_seconds": 900,
     "name": "Infineon Technologies India",
     "tier": 2,
     "track": [
@@ -13490,19 +13448,6 @@
     "scrape_url": "https://keppel.wd3.myworkdayjobs.com/wday/cxs/keppel/KeppelCareers/jobs",
     "scrape_method": "workday_api",
     "discovered_from": "mnc_expansion_2"
-  },
-  {
-    "id": "keppel-corporation",
-    "name": "Keppel Corporation",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.keppel-corporation.com/careers",
-    "scrape_url": "https://www.keppel-corporation.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "sg"
   },
   {
     "id": "kering",
@@ -15927,6 +15872,7 @@
   },
   {
     "id": "micron_india",
+    "timeout_seconds": 900,
     "name": "Micron Technology India",
     "tier": 2,
     "track": [
@@ -19775,6 +19721,7 @@
   },
   {
     "id": "qualcomm",
+    "timeout_seconds": 900,
     "name": "Qualcomm",
     "tier": 1,
     "track": [
@@ -19795,6 +19742,7 @@
   },
   {
     "id": "qualcomm_india",
+    "timeout_seconds": 900,
     "name": "Qualcomm India (QNN/ADAS)",
     "tier": 1,
     "track": [
@@ -21434,19 +21382,6 @@
     "scrape_method": "playwright_html"
   },
   {
-    "id": "sage-group",
-    "name": "Sage Group",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.sage-group.com/careers",
-    "scrape_url": "https://www.sage-group.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "uk"
-  },
-  {
     "id": "sage-intact",
     "name": "Sage Intact",
     "tier": 2,
@@ -21870,19 +21805,6 @@
     "scrape_method": "playwright_html"
   },
   {
-    "id": "seagate-technology",
-    "name": "Seagate Technology",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.seagate-technology.com/careers",
-    "scrape_url": "https://www.seagate-technology.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
-  },
-  {
     "id": "searchsentences",
     "name": "Searchsentences",
     "tier": 2,
@@ -21911,6 +21833,7 @@
   },
   {
     "id": "securitas",
+    "timeout_seconds": 900,
     "name": "Securitas",
     "tier": 2,
     "track": [
@@ -23091,6 +23014,7 @@
   },
   {
     "id": "st_micro",
+    "timeout_seconds": 900,
     "name": "STMicroelectronics India",
     "tier": 1,
     "track": [
@@ -24821,19 +24745,6 @@
     "notes": "HFT, Gurgaon India office. C++ systems + quant. Greenhouse slug may vary."
   },
   {
-    "id": "toyota-motor",
-    "name": "Toyota Motor",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.toyota-motor.com/careers",
-    "scrape_url": "https://www.toyota-motor.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "singapore_apac"
-  },
-  {
     "id": "trade-republic",
     "name": "Trade Republic",
     "tier": 1,
@@ -25629,6 +25540,7 @@
   },
   {
     "id": "under-armour",
+    "timeout_seconds": 900,
     "name": "Under Armour",
     "tier": 2,
     "track": [
@@ -26398,6 +26310,7 @@
   },
   {
     "id": "vestas",
+    "timeout_seconds": 900,
     "name": "Vestas",
     "tier": 2,
     "track": [
@@ -27248,6 +27161,7 @@
   },
   {
     "id": "wise",
+    "timeout_seconds": 900,
     "name": "Wise",
     "tier": 1,
     "track": [
@@ -27833,19 +27747,6 @@
     "careers_url": "https://zoho.com/careers",
     "scrape_url": "https://zoho.com/careers",
     "scrape_method": "playwright_html"
-  },
-  {
-    "id": "zoho-corporation",
-    "name": "Zoho Corporation",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
-    "careers_url": "https://www.zoho-corporation.com/careers",
-    "scrape_url": "https://www.zoho-corporation.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "india_conglomerates_nifty"
   },
   {
     "id": "zomato",
@@ -168867,6 +168768,7 @@
   },
   {
     "id": "dominos",
+    "timeout_seconds": 900,
     "name": "Domino's",
     "tier": 2,
     "track": [
@@ -169157,6 +169059,7 @@
   },
   {
     "id": "cintas",
+    "timeout_seconds": 900,
     "name": "Cintas",
     "tier": 2,
     "track": [
@@ -169185,6 +169088,7 @@
   },
   {
     "id": "sephora",
+    "timeout_seconds": 900,
     "name": "Sephora",
     "tier": 2,
     "track": [
@@ -169257,6 +169161,7 @@
   },
   {
     "id": "aecom2",
+    "timeout_seconds": 900,
     "name": "AECOM",
     "tier": 3,
     "track": "general",
@@ -169290,6 +169195,7 @@
   },
   {
     "id": "accorhotel",
+    "timeout_seconds": 900,
     "name": "AccorHotel",
     "tier": 3,
     "track": "general",
@@ -169400,6 +169306,7 @@
   },
   {
     "id": "averydennison",
+    "timeout_seconds": 900,
     "name": "Avery Dennison",
     "tier": 3,
     "track": "general",
@@ -170324,6 +170231,7 @@
   },
   {
     "id": "sgs",
+    "timeout_seconds": 900,
     "name": "SGS",
     "tier": 3,
     "track": "general",
@@ -170533,6 +170441,7 @@
   },
   {
     "id": "turnertownsend",
+    "timeout_seconds": 900,
     "name": "Turner & Townsend",
     "tier": 3,
     "track": "general",
@@ -170599,6 +170508,7 @@
   },
   {
     "id": "veoliaenvironnementsa",
+    "timeout_seconds": 900,
     "name": "Veolia Environnement SA",
     "tier": 3,
     "track": "general",
@@ -171607,6 +171517,7 @@
   },
   {
     "id": "hdfc-ergo",
+    "timeout_seconds": 900,
     "name": "HDFC ERGO",
     "tier": 2,
     "track": [
@@ -173342,6 +173253,7 @@
   },
   {
     "id": "medhealth3",
+    "timeout_seconds": 900,
     "name": "MedHealth",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/medhealth3/postings",
@@ -173352,6 +173264,7 @@
   },
   {
     "id": "groupementmousquetaires",
+    "timeout_seconds": 900,
     "name": "Groupement Mousquetaires",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/groupementmousquetaires/postings",
