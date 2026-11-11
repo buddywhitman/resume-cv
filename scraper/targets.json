@@ -24613,10 +24613,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.tokyoelectron.com/careers",
-    "scrape_url": "https://www.tokyoelectron.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "workday",
+    "careers_url": "https://tel.wd3.myworkdayjobs.com/en-US/TEL-Careers",
+    "scrape_url": "https://tel.wd3.myworkdayjobs.com/wday/cxs/tel/TEL-Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
     "region": "singapore_apac"
   },
   {
