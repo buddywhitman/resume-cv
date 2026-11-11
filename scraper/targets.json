@@ -49,6 +49,7 @@
   },
   {
     "id": "abb",
+    "timeout_seconds": 900,
     "name": "Abb",
     "tier": 2,
     "track": [
@@ -62,6 +63,7 @@
   },
   {
     "id": "abb-external-career-page",
+    "timeout_seconds": 900,
     "name": "ABB",
     "scrape_method": "workday_api",
     "scrape_url": "https://abb.wd3.myworkdayjobs.com/wday/cxs/abb/external_career_page/jobs",
@@ -2400,6 +2402,7 @@
   },
   {
     "id": "atlassian",
+    "timeout_seconds": 900,
     "name": "Atlassian",
     "tier": 2,
     "track": [
@@ -2735,6 +2738,7 @@
   },
   {
     "id": "bae",
+    "timeout_seconds": 900,
     "name": "Bae",
     "tier": 2,
     "track": [
@@ -3011,6 +3015,7 @@
   },
   {
     "id": "bayer",
+    "timeout_seconds": 900,
     "name": "Bayer",
     "tier": 1,
     "track": [
@@ -3449,6 +3454,7 @@
   },
   {
     "id": "birlasoft",
+    "timeout_seconds": 900,
     "name": "Birlasoft",
     "tier": 2,
     "track": [
@@ -4997,6 +5003,7 @@
   },
   {
     "id": "cemex",
+    "timeout_seconds": 900,
     "name": "Cemex",
     "tier": 2,
     "track": [
@@ -13133,6 +13140,7 @@
   },
   {
     "id": "jobgether",
+    "timeout_seconds": 900,
     "name": "Jobgether",
     "scrape_method": "lever_api",
     "scrape_url": "https://api.lever.co/v0/postings/jobgether?mode=json",
@@ -13218,6 +13226,7 @@
   },
   {
     "id": "jpmorgan",
+    "timeout_seconds": 900,
     "name": "JPMorgan Chase",
     "tier": 1,
     "track": [
@@ -15215,6 +15224,7 @@
   },
   {
     "id": "marsh-mclennan",
+    "timeout_seconds": 900,
     "name": "Marsh & McLennan",
     "tier": 1,
     "track": [
@@ -17294,8 +17304,8 @@
       "hardware"
     ],
     "ats": "workday",
-    "careers_url": "https://nio.wd3.myworkdayjobs.com/en-US/Nio_Careers",
-    "scrape_url": "https://nio.wd3.myworkdayjobs.com/wday/cxs/nio/Nio_Careers/jobs",
+    "careers_url": "https://nio.wd3.myworkdayjobs.com/en-US/NIO_Careers",
+    "scrape_url": "https://nio.wd3.myworkdayjobs.com/wday/cxs/nio/NIO_Careers/jobs",
     "scrape_method": "workday_api",
     "discovered_from": "mnc_expansion_2"
   },
@@ -17746,7 +17756,7 @@
       "hardware"
     ],
     "ats": "workday",
-    "careers_url": "https://careers.nxp.com/search/#q=intern&sortCriteria=postedOn&sortDirection=descending&location=India",
+    "careers_url": "https://nxp.wd3.myworkdayjobs.com/careers",
     "scrape_url": "https://nxp.wd3.myworkdayjobs.com/wday/cxs/nxp/careers/jobs",
     "scrape_method": "workday_api",
     "india_offices": [
@@ -22966,6 +22976,7 @@
   },
   {
     "id": "squarespace",
+    "timeout_seconds": 900,
     "name": "Squarespace",
     "tier": 2,
     "track": [
@@ -27147,6 +27158,7 @@
   },
   {
     "id": "wipro",
+    "timeout_seconds": 900,
     "name": "Wipro",
     "tier": 1,
     "track": [
@@ -28710,8 +28722,8 @@
       "research-govt"
     ],
     "ats": "custom",
-    "careers_url": "https://find-a-job.dwp.gov.uk/",
-    "scrape_url": "https://find-a-job.dwp.gov.uk/",
+    "careers_url": "https://findajob.dwp.gov.uk/",
+    "scrape_url": "https://findajob.dwp.gov.uk/",
     "scrape_method": "playwright_html",
     "notes": "UK government job search (all sectors incl. civil service). civil-service-jobs.service.gov.uk itself blocks automated indexing -- this is the real alternative. Unreachable from the dev sandbox (000/connection fail), likely geo/network filtering; DNS pre-check will skip it non-destructively if the edge node hits the same wall."
   },
@@ -28769,6 +28781,7 @@
   },
   {
     "id": "usajobs",
+    "timeout_seconds": 900,
     "name": "USAJOBS (US Federal Government)",
     "tier": 1,
     "track": [
@@ -169549,6 +169562,7 @@
   },
   {
     "id": "egisgroup",
+    "timeout_seconds": 900,
     "name": "Egis Group",
     "tier": 3,
     "track": "general",
@@ -169593,6 +169607,7 @@
   },
   {
     "id": "eurofins",
+    "timeout_seconds": 900,
     "name": "Eurofins",
     "tier": 3,
     "track": "general",
@@ -172536,6 +172551,7 @@
   },
   {
     "id": "neogov-contracosta",
+    "timeout_seconds": 900,
     "name": "Contra Costa County",
     "tier": 2,
     "track": [
@@ -172671,6 +172687,7 @@
   },
   {
     "id": "neogov-raleighnc",
+    "timeout_seconds": 900,
     "name": "City of Raleigh",
     "tier": 2,
     "track": [
@@ -172686,6 +172703,7 @@
   },
   {
     "id": "neogov-broward",
+    "timeout_seconds": 900,
     "name": "Broward County",
     "tier": 2,
     "track": [
@@ -173725,6 +173743,7 @@
   },
   {
     "id": "pilotcompany",
+    "timeout_seconds": 900,
     "name": "Pilot Company",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/pilotcompany/postings",
