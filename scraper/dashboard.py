@@ -11573,7 +11573,7 @@ def security_txt():
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 
 # IndexNow Instant Indexing key (indexnow.org)
-INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed_indexnow_4a8b792c68f1418e9508bf0304d44549")
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508bf0304d44549")
 
 # /api, /v1 and /admin are machine or operator surfaces with nothing to index; the app
 # screens and onboarding steps are the same signed-in shell under many URLs, which a

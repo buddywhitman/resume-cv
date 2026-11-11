@@ -27,7 +27,7 @@ except ImportError:
     from scraper.blog_data import BLOG_SLUGS
 
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
-INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed_indexnow_4a8b792c68f1418e9508bf0304d44549")
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508bf0304d44549")
 INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
 
 

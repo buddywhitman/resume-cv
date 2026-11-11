@@ -57,7 +57,7 @@ In `scraper/dashboard.py`:
   - `generate_sitemap_xml()` dynamically indexes `/blogs` and all `/blogs/<slug>` posts with `<changefreq>weekly</changefreq>` and priority `0.8`.
   - `ROBOTS_TXT` explicitly includes `Allow: /blogs/` and links to `/sitemap.xml`.
 - **Instant Indexing (IndexNow)**:
-  - Serves key verification endpoint `/{INDEXNOW_KEY}.txt` (`employed_indexnow_4a8b792c68f1418e9508bf0304d44549.txt`).
+  - Serves key verification endpoint `/{INDEXNOW_KEY}.txt` (`employed-indexnow-4a8b792c68f1418e9508bf0304d44549.txt`).
   - Added `scraper/scripts/maintenance/ping_indexnow.py` to notify IndexNow search engines (Bing, Yandex, Seznam, Naver) immediately upon publication.
 
 - **Short search titles and descriptions (rule, 2026-10-13)**: Bing Webmaster's Site Scan
