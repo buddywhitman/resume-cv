@@ -14539,10 +14539,10 @@
     "track": [
       "software"
     ],
-    "ats": "workday",
-    "careers_url": "https://liveramp.wd5.myworkdayjobs.com/en-US/LiveRampCareers",
-    "scrape_url": "https://liveramp.wd5.myworkdayjobs.com/wday/cxs/liveramp/LiveRampCareers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/liveramp-inc",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/liveramp-inc",
+    "scrape_method": "ashby_api",
     "repaired_from": "workday_api"
   },
   {
@@ -174615,5 +174615,88 @@
     "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pramaana-labs",
     "scrape_method": "ashby_api",
     "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "cushman-wakefield",
+    "name": "Cushman & Wakefield",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "workday",
+    "careers_url": "https://cw.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://cw.wd1.myworkdayjobs.com/wday/cxs/cw/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "atkinsrealis",
+    "name": "AtkinsRéalis",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "workday",
+    "careers_url": "https://slihrms.wd3.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://slihrms.wd3.myworkdayjobs.com/wday/cxs/slihrms/Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "web_search",
+    "notes": "Workday tenant is slihrms (legacy Atkins/SNC-Lavalin HRMS), not atkinsrealis."
+  },
+  {
+    "id": "emergent-labs",
+    "name": "Emergent Labs",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/emergentlabsinc",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/emergentlabsinc/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "india_offices": [
+      "Bengaluru"
+    ],
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "npci",
+    "name": "NPCI (National Payments Corporation of India)",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://careers.npci.org.in/jobs/Careers",
+    "scrape_url": "https://careers.npci.org.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "mott-macdonald-sf",
+    "name": "Mott MacDonald",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://apply.mottmac.com/search/",
+    "scrape_url": "https://apply.mottmac.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "web_search",
+    "notes": "Own SuccessFactors career site. The SmartRecruiters slug mott-macdonald is a different board (1 role); do not use."
+  },
+  {
+    "id": "wsp-oracle",
+    "name": "WSP",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/requisitions",
+    "scrape_url": "https://emit.fa.ca3.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_2001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "web_search"
   }
 ]
