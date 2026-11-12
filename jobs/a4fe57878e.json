@@ -16,7 +16,7 @@
  "first_seen": "2026-11-12T07:00:18Z",
  "history": [],
  "id": "a4fe57878e",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "USA - Remote",
  "location_scope": "remote",
  "posted_at": "2026-02-18",
@@ -28,11 +28,11 @@
  ],
  "score": 80,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "deep",
  "title": "Backend Software Engineer - Engine Team (Voice Agent)",
  "track": "ai-eng",
- "updated_at": "2026-11-12T17:12:26Z",
+ "updated_at": "2026-11-12T17:16:52Z",
  "url": "https://jobs.ashbyhq.com/Deepgram/7c7064bb-2bf0-4f64-81cc-14afe79a15c1",
  "work_mode": "remote"
 }
