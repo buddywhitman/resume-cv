@@ -20,10 +20,28 @@ profile:
     - "IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing"
     - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal inference, under review)"
     - "3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design twice)"
-  availability:                             # (you, 2026-11-11) remote now; Bengaluru in-office from July
+  availability:                             # (you, 2026-11-12) the dates the eligibility gate enforces are under `eligibility`
     remote: "Available immediately for remote roles (4+ h overlap with EU / US-East)."
-    onsite_india: "Available on-site in Bengaluru from July 2027; remote immediately."
-    onsite_abroad: "Available to relocate from July 2027 (requires visa sponsorship); remote immediately."
+    onsite_india: "Remote immediately; in-office in Bengaluru from May 2027 (full-time from July 2027)."
+    onsite_abroad: "Remote immediately; able to relocate from July 2027 (requires visa sponsorship)."
+
+# ───────────── Who may apply where (eligibility.py; applied to every role in both tiers before any tailoring) ─────────────
+eligibility:
+  citizenship: India
+  work_authorisation: [India]               # nowhere else: abroad on-site needs stated sponsorship, remote must be open to India
+  graduation: "2027-07"                     # B.Tech; cohort-restricted postings must include 2027
+  remote_from: "2026-12"                    # remote only until the in-office dates below
+  onsite_intern_from: "2027-05"             # in-office or hybrid internships must start on or after this
+  onsite_fulltime_from: "2027-07"           # in-office or hybrid full-time roles (no longer a student)
+  abroad_onsite:                            # in-office outside India: only where the posting states visa sponsorship or relocation …
+    exclude: [us]                           # … and never the US (H-1B lottery; no US degree, so no OPT). Empty list to allow it.
+  startup_gate:
+    min_stage: "Series A"                   # a publicly stated Series A or later (company_stage.yaml + state branch companies.json) …
+    or_min_base_lpa: 12                     # … or the posting itself states base pay at or above this (top of a range counts)
+  usd_inr: 88
+  eur_inr: 96
+  gbp_inr: 113
+  apply_verdicts: {mass: [ok, stretch], deep: [ok, stretch]}   # `watch` and `unknown` roles are kept in the queue but never packeted
 
 # ───────────── What to hunt ─────────────
 targeting:
@@ -35,7 +53,7 @@ targeting:
     - {name: "founding engineer", tracks: [founding-eng, full-stack], title_regex: "founding"}
     - {name: "full-stack / product engineering", tracks: [full-stack, ai-eng], title_regex: "full.?stack|product engineer"}
     - {name: "AI / agent engineering", tracks: [ai-eng, full-stack], title_regex: "ai engineer|agent|applied ai|genai|generative ai|llm engineer|software engineer.*(ai|llm)"}
-    - {name: "embedded / firmware / silicon software", tracks: [embedded, vlsi-fpga], title_regex: "firmware|embedded|\\bbsp\\b|device driver|silicon|\\brtl\\b|fpga"}
+    - {name: "embedded / firmware / silicon software", tracks: [embedded, vlsi-fpga], title_regex: "firmware|embedded|\\bbsp\\b|device driver|silicon|\\brtl\\b|fpga|systems? engineering|electronics|hardware (engineer|design|intern)|\\bbms\\b|battery management|vehicle (software|systems|integration|controls)|avionics|robotics|mechatronics|control systems?|autosar|motor control|\\bpcb\\b|\\basic\\b|\\bvlsi\\b|design verification|\\bsoc\\b"}
     - {name: "platform / infrastructure", tracks: [platform, backend], title_regex: "platform engineer|infrastructure engineer|\\bsre\\b|devops|reliability"}
     - {name: "systems / backend / distributed", tracks: [backend, platform], title_regex: "backend|distributed systems|systems engineer|member of technical staff|software engineer|software developer|\\bsde\\b"}
   seniority:
@@ -44,17 +62,16 @@ targeting:
     stretch_yoe_for_deep_targets: 3
   location:
     remote_ok: true                         # anywhere, immediately
-    india_onsite_cities: [Bengaluru, Bangalore]   # in-office from July 2027
-    india_onsite_from: "2027-07"
-    abroad_onsite: sponsorship_or_internship   # sponsorship_or_internship | any | never. On-site abroad is queued only when the
-                                            # posting signals sponsorship or it is an internship; flip to `any` to chase US/EU on-site roles too
+    india_onsite_cities: [Bengaluru, Bangalore]   # dates: eligibility.onsite_intern_from / onsite_fulltime_from
+    abroad_onsite: sponsorship_stated       # sponsorship_stated | any | never. On-site abroad is queued only when the listing or the
+                                            # description states visa sponsorship or relocation (Indian citizen, no other work authorisation)
   company:
-    startup_min_stage: "Series A"           # seed/pre-seed only if the role is founding-engineer and pay is disclosed
+    startup_min_stage: "Series A"           # enforced by eligibility.startup_gate (Series A+ publicly stated, or 12 LPA+ base stated in the posting)
     prefer: ["AI-native startups (inference, agents, infra, devtools)", "research labs", "semiconductor/HPC software"]
   compensation:
     optimise_for: "highest total cash the profile is eligible for"
     floors:                                 # skip below these when the posting discloses pay
-      india_fulltime_lpa: 18
+      india_fulltime_lpa: 12
       india_intern_per_month_inr: 60000
       remote_usd_per_year: 40000
   exclude_companies: ["Fettle", "Teachafy", "DCPR", "Guaq"]   # own employers

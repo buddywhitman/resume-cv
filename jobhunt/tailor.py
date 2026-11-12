@@ -411,11 +411,17 @@ def fit(model, args, ov):
 def answers_json(args):
     a = kb.answers()
     prof = kb.config()["profile"]
-    geo = args.geo
-    wa = (a.get("work_authorization") or {})
+    wa = a.get("work_authorization") or {}
+    country = {"india": "india", "us": "united_states", "uk": "united_kingdom", "ca": "canada", "sg": "singapore", "au": "australia"}.get(args.geo)
+    mode = "remote" if args.work_mode == "remote" else ("onsite_india" if args.geo == "india" else "onsite_abroad")
+    intern = bool(re.search(r"\bintern", args.title.lower()))
+    kb_mode = "remote" if mode == "remote" else ("onsite_abroad" if mode == "onsite_abroad" else ("onsite_internship" if intern else "onsite_fulltime"))
     return {"identity": a.get("identity"), "education": a.get("education"),
-            "work_authorization": wa.get(geo) or wa.get("india" if geo == "india" else geo) or wa,
-            "availability_line": prof["availability"]["remote" if args.work_mode == "remote" else ("onsite_india" if geo == "india" else "onsite_abroad")],
+            "work_authorization": wa.get(country) if country else {"note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"},
+            "availability": (a.get("availability") or {}).get(kb_mode), "availability_line": prof["availability"][mode],
+            "form_mapping": (a.get("availability") or {}).get("form_mapping"),
+            "relocation": a.get("relocation"), "compensation": a.get("compensation"), "how_did_you_hear": a.get("how_did_you_hear"),
+            "eeo_optional": a.get("eeo_optional"),
             "source_of_truth": "career-kb/answers.yaml (never guess a legal or demographic answer; hold the application instead)"}
 
 

@@ -54,6 +54,8 @@ def detect(url):
     if "smartrecruiters.com" in host:
         m = re.search(r"^/([^/]+)/(\d+)", path)
         return ("smartrecruiters", m.groups()) if m else ("generic", None)
+    if "zohorecruit." in host or re.search(r"^/jobs/Careers/\d+", path):
+        return ("zoho_recruit", None)      # description is rendered into the page: read through the browser below
     return ("generic", None)
 
 
@@ -102,9 +104,12 @@ def fetch(url):
         r = subprocess.run(["node", "-e", js, url], capture_output=True, text=True, timeout=90)
         if r.returncode == 0:
             t = json.loads(r.stdout.strip().splitlines()[-1])
-            out["text"] = t["text"].strip()
+            text = t["text"].strip()
+            if ats == "zoho_recruit":       # drop the cookie banner and share buttons around the posting
+                text = re.sub(r"(?s)^.*?Manage cookies\s*Accept all Decline non-essential\s*", "", text)
+                text = re.sub(r"(?s)\n\s*I'm interested\s*View all jobs.*$", "", text)
+            out["text"] = text
             out["title"] = out["title"] or t["title"]
-            out["ats"] = ats if ats != "generic" else "generic"
     return out
 
 

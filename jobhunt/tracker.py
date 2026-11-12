@@ -12,7 +12,12 @@
     python jobhunt/tracker.py run-mass [--limit 25]     # packet every scored mass-tier role, newest first
     python jobhunt/tracker.py stats
 
-Statuses: new → scored | skipped → tailored | held → applied → (acknowledged | assessment | interview | offer | rejected | ghosted)
+    python jobhunt/tracker.py check [--limit N]         # read descriptions, apply the eligibility rules (no model calls)
+    python jobhunt/tracker.py stage "Company" --stage "Series B" --kind startup --source URL
+    python jobhunt/tracker.py elig <id>                 # explain one role's eligibility verdict
+
+Statuses: new → scored | needs_check | watch | skipped | overflow → tailored | held → applied → (acknowledged | assessment | interview | offer | rejected | ghosted)
+  needs_check = eligibility undecided (description unread or funding stage not on file); watch = right role, wrong timing; never packeted.
 """
 import argparse
 import datetime as dt
@@ -30,33 +35,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kb  # noqa: E402
 import fetch_jd  # noqa: E402
 
-INDIA = re.compile(r"india|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|mumbai|chennai|delhi", re.I)
-BLOCKERS = [
-    (r"(must|need to|required to) (be |have )?(legally |currently )?(authori[sz]ed|eligible|permitted|the right) to work in (the )?(u\.?s\.?a?\b|united states|uk\b|united kingdom|canada|eu\b|europe|germany|australia)", "requires existing work authorisation abroad"),
-    (r"(unable|not able|cannot|can't|do not|does not|don't|will not|won't) (to )?(provide|offer|support) (visa |immigration |work )?sponsor", "states no visa sponsorship"),
-    (r"without (the need for )?(visa |employer )?sponsorship", "requires no-sponsorship work authorisation"),
-    (r"\bu\.?s\.? (citizen|person)|security clearance|\bitar\b", "citizenship / clearance requirement"),
-    (r"must (be located|reside|be based|live) in (the )?(u\.?s|united states|canada|uk|united kingdom|europe|eu\b|emea|north america)", "must live in a region you're not in"),
-    (r"(currently )?(enrolled in|pursuing) an? (ph\.?d|doctoral)|ph\.?d\.? (student|candidate)s? (only|required)", "PhD students only"),
-]
+import eligibility  # noqa: E402
+
+INDIA = eligibility.INDIA
 
 
 def jd_blockers(text, job):
-    """Hard eligibility problems stated in the JD. India-based roles skip the work-authorisation checks."""
-    out = []
-    india = (job.get("location_scope") == "india") or bool(INDIA.search(job.get("location") or ""))
-    low = text.lower()
-    for rx, why in BLOCKERS:
-        if india and "authoris" in why or india and "sponsorship" in why or india and "region" in why:
-            continue
-        if re.search(rx, low):
-            out.append(why)
-    yrs = [int(x) for x in re.findall(r"(\d{1,2})\+?\s*(?:-\s*\d{1,2}\s*)?years? of (?:professional |industry |relevant |hands-on |full-time |work )*(?:experience|exp)", low)]
-    T = kb.config()["targeting"]["seniority"]
-    limit = T["stretch_yoe_for_deep_targets"] if job.get("tier") == "deep" else T["max_yoe_required"]
-    if yrs and min(yrs) > limit:
-        out.append("asks for %d+ years of experience" % min(yrs))
-    return out
+    """Kept for callers: the reasons the eligibility gate gives for a hard 'no' on this description."""
+    e = eligibility.check(job, text)
+    return [r.split(": ", 1)[1] for r in e["reasons"] if r.startswith("no:")] if e["verdict"] == "no" else []
 
 
 STATE = os.environ.get("JOBHUNT_STATE") or os.path.join(kb.ROOT, ".jobhunt-state")
@@ -159,7 +146,7 @@ def score(job):
     if any(x.lower() in (job.get("company") or "").lower() for x in T["exclude_companies"]):
         return 0, "skip", ["own employer"], None
     junior_marker = re.search(r"junior|new grad|\\bintern|early career|university|graduate|pre-?doc|fellow|resident", tl)
-    hard = re.search(r"sales|recruit|marketing|account executive|customer success|support engineer|technical support|solutions architect|partner|strategist|mandarin|japanese|korean|spanish|speaking|manager|director|head of|\\bvp\\b|phd|postdoc|federal|public sector|clearance|data scientist, capacity", tl)
+    hard = re.search(r"sales|recruit|marketing|account executive|customer success|support engineer|technical support|architect|\\bit (systems|support|engineer|admin)|technical (writer|documentation)|documentation|partner|strategist|mandarin|japanese|korean|spanish|speaking|manager|director|head of|\\bvp\\b|phd|postdoc|federal|public sector|clearance|data scientist, capacity", tl)
     if hard or (re.search(T["exclude_title_regex"], tl) and not junior_marker):
         return 0, "skip", ["title outside target seniority/function"], None
 
@@ -197,12 +184,11 @@ def score(job):
         blr = any(c.lower() in loc.lower() for c in T["location"]["india_onsite_cities"])
         pts, why = (20, "Bengaluru on-site") if blr else (13, "India on-site, not Bengaluru")
     else:
-        visa = job.get("visa_supported") is True or float(job.get("visa_likelihood") or 0) >= 0.6
-        intern = rt == "internship"
-        policy = T["location"].get("abroad_onsite", "sponsorship_or_internship")
-        if policy == "never" or (policy == "sponsorship_or_internship" and not (visa or intern)):
-            return 0, "skip", ["on-site abroad with no sponsorship signal (config targeting.location.abroad_onsite)"], None
-        pts, why = (13, "abroad, sponsorship likely") if visa else ((9, "abroad internship") if intern else (5, "abroad on-site"))
+        visa = job.get("visa_supported") is True
+        policy = T["location"].get("abroad_onsite", "sponsorship_stated")
+        if policy == "never":
+            return 0, "skip", ["on-site abroad (config targeting.location.abroad_onsite: never)"], None
+        pts, why = (13, "abroad, sponsorship stated") if visa else (5, "abroad on-site: needs stated sponsorship (checked against the description)")
     total += pts
     reasons.append("location: %s (+%d)" % (why, pts))
 
@@ -257,13 +243,16 @@ def apply_caps():
 def rescore():
     n = 0
     for j in all_jobs():
-        if j.get("status") not in ("scored", "skipped", "overflow", "new"):
+        if j.get("status") not in ("scored", "skipped", "overflow", "new", "needs_check", "watch"):
             continue
         sc, tier, reasons, track = score(j)
         st = "skipped" if tier == "skip" else "scored"
         if (sc, tier, st) != (j.get("score"), j.get("tier"), j.get("status") if j.get("status") != "overflow" else "scored"):
             n += 1
         j.update(score=sc, tier=tier, reasons=reasons, track=track, status=st)
+        if tier != "skip":
+            p = jd_path(j["id"])
+            gate(j, open(p, encoding="utf-8").read() if os.path.exists(p) else None)
         save(j)
     return n
 
@@ -284,12 +273,96 @@ def add(row, source):
                                       "tech_stack", "posted_at", "visa_supported", "visa_likelihood", "category_path") if row.get(k) is not None}}
     job["work_mode"] = row.get("work_mode") or row.get("work_arrangement")
     job["ats"] = fetch_jd.detect(url)[0]
+    for k in ("stage", "company_kind", "pay_note"):
+        if row.get(k):
+            job[k] = row[k]
     job["score"], job["tier"], job["reasons"], job["track"] = score(job)
     job["status"] = "skipped" if job["tier"] == "skip" else "scored"
-    if job["tier"] == "skip" and source.startswith("board:"):
+    text = row.get("_jd") if len(row.get("_jd") or "") >= 300 else None
+    if job["tier"] != "skip":
+        gate(job, text)
+    if job["status"] == "skipped" and source.startswith("board:"):
         return jid, False            # don't store skipped rows from bulk board reads; keeps the state branch small
+    if text and job["status"] != "skipped":      # keep the description the board already gave us
+        os.makedirs(os.path.join(APPS, jid), exist_ok=True)
+        with open(jd_path(jid), "w", encoding="utf-8") as f:
+            f.write("# %s\n%s · %s\n%s\n\n%s\n" % (job["title"], job.get("company"), job.get("location"), job["url"], text))
     save(job)
     return jid, True
+
+
+ELIG_STATUS = {"ok": "scored", "stretch": "scored", "watch": "watch", "unknown": "needs_check", "no": "skipped"}
+
+
+def gate(job, text=None):
+    """Run the eligibility rules and set status from the verdict. `text` is the description when we already have it."""
+    e = eligibility.check(job, text)
+    job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"))
+    job["status"] = ELIG_STATUS[e["verdict"]]
+    if e["verdict"] == "no":
+        job["tier_before_gate"], job["tier"] = job.get("tier"), "skip"
+    return e
+
+
+def jd_path(jid):
+    return os.path.join(APPS, jid, "jd.md")
+
+
+def read_jd(job, max_age_days=5, need_questions=False):
+    """Description text for a job: the cached copy if fresh, else fetched from the posting (plain HTTP, no model)."""
+    p = jd_path(job["id"])
+    fresh = os.path.exists(p) and (dt.datetime.now().timestamp() - os.path.getmtime(p)) < max_age_days * 86400
+    if fresh and (not need_questions or os.path.exists(os.path.join(os.path.dirname(p), "questions.json"))):
+        return open(p, encoding="utf-8").read(), None
+    jd = fetch_jd.fetch(job["url"])
+    if len(jd["text"]) < 300:
+        return None, jd.get("api_error", "page text too short")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write("# %s\n%s · %s\n%s\n\n%s\n" % (jd["title"] or job["title"], job.get("company"), jd["location"] or job.get("location"), job["url"], jd["text"]))
+    with open(os.path.join(os.path.dirname(p), "questions.json"), "w", encoding="utf-8") as f:
+        json.dump(jd["questions"], f, indent=1, ensure_ascii=False)
+    return open(p, encoding="utf-8").read(), None
+
+
+def prune():
+    """Drop ineligible rows that came from bulk board reads and never had a packet: they are re-evaluated for free on the next read."""
+    import shutil
+    n = 0
+    for j in all_jobs():
+        if j.get("status") == "skipped" and str(j.get("source") or "").startswith("board:") and not j.get("gate") and not j.get("applied_at"):
+            os.remove(path(j["id"]))
+            shutil.rmtree(os.path.join(APPS, j["id"]), ignore_errors=True)
+            n += 1
+    return n
+
+
+def check_pending(limit=200, recheck=False):
+    """Read the description of every queued role not yet checked against it and apply the eligibility rules."""
+    out = {"checked": 0, "ok": 0, "stretch": 0, "watch": 0, "no": 0, "unknown": 0, "unreadable": 0, "needs_stage": []}
+    todo = [j for j in all_jobs() if j.get("status") in ("scored", "overflow", "needs_check", "watch", "tailored", "held")
+            and (recheck or not (j.get("elig") or {}).get("checked_with_jd") or (j.get("elig") or {}).get("needs"))]
+    for j in sorted(todo, key=lambda j: -(j.get("score") or 0))[:limit]:
+        text, err = read_jd(j)
+        if text is None:
+            out["unreadable"] += 1
+            j["jd_failures"] = int(j.get("jd_failures") or 0) + 1
+            j["elig"] = {"verdict": "unknown", "reasons": ["unknown: could not read the description (%s)" % err], "needs": ["jd"], "checked_with_jd": False}
+            j["status"] = "closed" if j["jd_failures"] >= 2 else "needs_check"     # unreadable on two runs: the posting is gone
+            save(j)
+            continue
+        before = j["status"]
+        e = gate(j, text)
+        if before in ("overflow", "tailored") and j["status"] == "scored":
+            j["status"] = before                   # still eligible: keep its place (and its packet)
+        elif before == "held" and j["status"] == "scored" and not str(j.get("hold_reason") or "").startswith("JD blocker"):
+            j["status"] = "held"                   # held for another reason (form question, sign-in): leave it held
+        save(j)
+        out["checked"] += 1
+        out[e["verdict"]] += 1
+        if "stage" in e["needs"] and j.get("company") not in out["needs_stage"]:
+            out["needs_stage"].append(j.get("company"))
+    return out
 
 
 def set_fields(jid, pairs):
@@ -311,22 +384,27 @@ def packet(jid, overrides=None, reviewed=False, force=False):
     job = load(jid)
     out = os.path.join(APPS, jid)
     os.makedirs(out, exist_ok=True)
-    jd = fetch_jd.fetch(job["url"])
-    if len(jd["text"]) < 300:
-        set_fields(jid, ["status=held", "hold_reason=could not read the job description (%s)" % jd.get("api_error", "page text too short")])
+    text, err = read_jd(job, need_questions=True)
+    if text is None:
+        set_fields(jid, ["status=held", "hold_reason=could not read the job description (%s)" % err])
         return False
-    with open(os.path.join(out, "jd.md"), "w", encoding="utf-8") as f:
-        f.write("# %s\n%s · %s\n%s\n\n%s\n" % (jd["title"] or job["title"], job.get("company"), jd["location"] or job.get("location"), job["url"], jd["text"]))
-    with open(os.path.join(out, "questions.json"), "w", encoding="utf-8") as f:
-        json.dump(jd["questions"], f, indent=1, ensure_ascii=False)
-    blockers = [] if force else jd_blockers(jd["text"], job)
-    if blockers:
-        set_fields(jid, ["status=held", "hold_reason=%s" % json.dumps("JD blocker: " + "; ".join(blockers)), "packet=applications/%s" % jid])
-        print(jid, job.get("company"), "|", job["title"], "→ HOLD (JD blocker):", "; ".join(blockers))
-        return False
+    if not force:
+        e = eligibility.check(job, text)
+        allowed = (kb.config().get("eligibility") or {}).get("apply_verdicts", {}).get(job.get("tier") or "mass", ["ok", "stretch"])
+        if e["verdict"] not in allowed:
+            job = load(jid)
+            gate(job, text)
+            job["packet"] = "applications/%s" % jid
+            if e["verdict"] == "no":
+                job["status"], job["hold_reason"] = "skipped", "not eligible: " + "; ".join(r.split(": ", 1)[1] for r in e["reasons"] if r.startswith("no:"))
+            save(job)
+            print(jid, job.get("company"), "|", job["title"], "→ %s:" % e["verdict"].upper(), "; ".join(e["reasons"][:2]))
+            return False
+        job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"))
+        save(job)
     scope = (job.get("location_scope") or "").lower()
     geo = "india" if scope == "india" else (scope if scope in ("us", "uk", "ca") else "remote")
-    mode = "remote" if (job.get("work_mode") == "remote" or scope == "remote") else "onsite"
+    mode = "remote" if (job.get("work_mode") == "remote" or scope == "remote" or (job.get("elig") or {}).get("remote")) else "onsite"
     cmd = [sys.executable, os.path.join(kb.HERE, "tailor.py"), "--title", job["title"], "--company", job.get("company") or "",
            "--jd", os.path.join(out, "jd.md"), "--out", out, "--geo", geo, "--work-mode", mode]
     ov = overrides or (os.path.join(out, "overrides.yaml") if os.path.exists(os.path.join(out, "overrides.yaml")) else None)
@@ -357,7 +435,7 @@ def main():
     p = sub.add_parser("add")
     for a in ("url", "title", "company"):
         p.add_argument("--" + a, required=True)
-    for a in ("location", "source", "role_type", "work_mode", "location_scope"):
+    for a in ("location", "source", "role_type", "work_mode", "location_scope", "stage", "company_kind"):
         p.add_argument("--" + a)
     p = sub.add_parser("list"); p.add_argument("--status"); p.add_argument("--tier"); p.add_argument("--limit", type=int, default=50)
     p = sub.add_parser("show"); p.add_argument("id")
@@ -367,6 +445,11 @@ def main():
     p = sub.add_parser("run-mass"); p.add_argument("--limit", type=int)
     sub.add_parser("stats")
     sub.add_parser("rescore")
+    p = sub.add_parser("check", help="read descriptions and apply the eligibility rules to queued roles")
+    p.add_argument("--limit", type=int, default=200); p.add_argument("--recheck", action="store_true")
+    p = sub.add_parser("stage", help="record a company's funding stage (looked up once, kept on the state branch)")
+    p.add_argument("company"); p.add_argument("--stage"); p.add_argument("--kind", choices=["startup", "established"]); p.add_argument("--source")
+    p = sub.add_parser("elig", help="explain the eligibility verdict for one role"); p.add_argument("id")
     a = ap.parse_args()
 
     if a.cmd == "init":
@@ -374,7 +457,29 @@ def main():
     if a.cmd == "sync":
         return sync(a.m)
     if a.cmd == "rescore":
-        print(json.dumps({"rescored": rescore(), "capped": apply_caps()}))
+        print(json.dumps({"rescored": rescore(), "capped": apply_caps(), "pruned": prune()}))
+        return
+    if a.cmd == "check":
+        res = check_pending(a.limit, a.recheck)
+        res["capped"] = apply_caps()
+        res["pruned"] = prune()
+        print(json.dumps(res, ensure_ascii=False))
+        return
+    if a.cmd == "stage":
+        rec = eligibility.learn_stage(a.company, a.stage, a.kind, a.source)
+        n = 0
+        for j in all_jobs():
+            if j.get("status") == "needs_check" and "stage" in ((j.get("elig") or {}).get("needs") or []) and eligibility._norm(j.get("company")) == eligibility._norm(a.company):
+                p = jd_path(j["id"])
+                gate(j, open(p, encoding="utf-8").read() if os.path.exists(p) else None)
+                save(j)
+                n += 1
+        print(json.dumps({"company": a.company, **rec, "roles_rechecked": n}, ensure_ascii=False))
+        return
+    if a.cmd == "elig":
+        j = load(a.id)
+        p = jd_path(a.id)
+        print(json.dumps(eligibility.check(j, open(p, encoding="utf-8").read() if os.path.exists(p) else None), indent=1, ensure_ascii=False))
         return
     if a.cmd == "ingest":
         rows = json.load(open(a.file, encoding="utf-8"))
@@ -386,15 +491,21 @@ def main():
                           "deep": [(j["id"], j["company"], j["title"], j["score"]) for j in fresh if j["tier"] == "deep"],
                           "mass": len([j for j in fresh if j["tier"] == "mass"]), "skipped": len([j for j in fresh if j["tier"] == "skip"])}, ensure_ascii=False))
     elif a.cmd == "add":
-        row = {k: getattr(a, k) for k in ("url", "title", "company", "location", "role_type", "work_mode", "location_scope")}
+        row = {k: getattr(a, k) for k in ("url", "title", "company", "location", "role_type", "work_mode", "location_scope", "stage", "company_kind")}
         jid, isnew = add(row, a.source or "manual")
-        print(json.dumps({"id": jid, "new": isnew, **({k: load(jid)[k] for k in ("score", "tier", "status", "reasons")} if jid else {})}, ensure_ascii=False))
+        if jid and isnew and load(jid)["status"] in ("scored", "needs_check"):   # one posting: read its description now
+            j = load(jid)
+            text, err = read_jd(j)
+            if text:
+                gate(j, text)
+                save(j)
+        print(json.dumps({"id": jid, "new": isnew, **({k: load(jid).get(k) for k in ("score", "tier", "status", "reasons", "elig")} if jid else {})}, ensure_ascii=False))
     elif a.cmd == "list":
         jobs = [j for j in all_jobs() if (not a.status or j.get("status") == a.status) and (not a.tier or j.get("tier") == a.tier)]
         jobs.sort(key=lambda j: (-(j.get("score") or 0), j.get("first_seen")))
         for j in jobs[: a.limit]:
-            print("%s | %3s | %-5s | %-9s | %-8s | %s | %s | %s" % (j["id"], j.get("score"), j.get("tier"), j.get("status"), j.get("ats"),
-                                                                 j.get("company"), j.get("title"), j.get("location")))
+            print("%s | %3s | %-5s | %-11s | %-7s | %-8s | %s | %s | %s" % (j["id"], j.get("score"), j.get("tier"), j.get("status"), (j.get("elig") or {}).get("verdict", "-"),
+                                                                           j.get("ats"), j.get("company"), j.get("title"), j.get("location")))
     elif a.cmd == "show":
         print(json.dumps(load(a.id), indent=1, ensure_ascii=False))
     elif a.cmd == "set":

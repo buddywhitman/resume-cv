@@ -1,0 +1,83 @@
+# Funding stage per employer, for the eligibility rule "startups only at Series A or later" (config.yaml → eligibility.startup_gate).
+#
+# Seed list written from memory on 2026-11-12. `stage` is the latest round I am confident was publicly announced
+# (the company may be further along); the rule only needs "Series A or later". Companies whose round I could not
+# place with confidence are left out on purpose, so the scout looks them up once and records the answer with its
+# source in the state branch (.jobhunt-state/companies.json, which overrides this file):
+#
+#     python jobhunt/tracker.py stage "Company" --stage "Series B" --kind startup --source https://…
+#
+# kind: startup | established (public company, big-company subsidiary, GCC, research lab, university, government)
+companies:
+  # ── AI startups ──
+  Together AI:   {kind: startup, stage: "Series B", aliases: ["Together"]}
+  Fireworks AI:  {kind: startup, stage: "Series B", aliases: ["Fireworks"]}
+  Baseten:       {kind: startup, stage: "Series C"}
+  Modal:         {kind: startup, stage: "Series B", aliases: ["Modal Labs"]}
+  Anyscale:      {kind: startup, stage: "Series C"}
+  Groq:          {kind: startup, stage: "Series D"}
+  Cerebras:      {kind: startup, stage: "Series F", aliases: ["Cerebras Systems"]}
+  SambaNova:     {kind: startup, stage: "Series D", aliases: ["SambaNova Systems"]}
+  Tensordyne:    {kind: startup, stage: "Series C", aliases: ["Recogni"]}
+  Lightning AI:  {kind: startup, stage: "Series B"}
+  Lambda:        {kind: startup, stage: "Series D", aliases: ["Lambda Labs"]}
+  CoreWeave:     {kind: established, stage: "Public"}
+  Hugging Face:  {kind: startup, stage: "Series D"}
+  Mistral AI:    {kind: startup, stage: "Series C", aliases: ["Mistral"]}
+  Cohere:        {kind: startup, stage: "Series D"}
+  Simplismart:   {kind: startup, stage: "Series A"}
+  Neysa:         {kind: startup, stage: "Series A"}
+  TrueFoundry:   {kind: startup, stage: "Series A"}
+  Sarvam AI:     {kind: startup, stage: "Series A", aliases: ["Sarvam"]}
+  LiveKit:       {kind: startup, stage: "Series B"}
+  Deepgram:      {kind: startup, stage: "Series B"}
+  ElevenLabs:    {kind: startup, stage: "Series C"}
+  Cartesia:      {kind: startup, stage: "Series A"}
+  Vapi:          {kind: startup, stage: "Series A"}
+  Cursor:        {kind: startup, stage: "Series C", aliases: ["Anysphere"]}
+  Cognition:     {kind: startup, stage: "Series C", aliases: ["Cognition AI"]}
+  Sierra:        {kind: startup, stage: "Series C"}
+  Decagon:       {kind: startup, stage: "Series C"}
+  Harvey:        {kind: startup, stage: "Series D"}
+  Glean:         {kind: startup, stage: "Series F"}
+  LangChain:     {kind: startup, stage: "Series B"}
+  LlamaIndex:    {kind: startup, stage: "Series A"}
+  Composio:      {kind: startup, stage: "Series A"}
+  Emergent:      {kind: startup, stage: "Series A", aliases: ["Emergent Labs"]}
+  Scale AI:      {kind: startup, stage: "Series F", aliases: ["Scale"]}
+  Perplexity:    {kind: startup, stage: "Series D", aliases: ["Perplexity AI"]}
+  Anthropic:     {kind: startup, stage: "Series F"}
+  OpenAI:        {kind: startup, stage: "Late stage"}
+  Ultraviolette: {kind: startup, stage: "Series E", aliases: ["Ultraviolette Automotive"]}
+  # RunPod, Smallest AI, Portkey: round not placed with confidence; left for the scout to look up.
+
+  # ── Established employers, labs and GCCs (the startup rule does not apply) ──
+  Microsoft:          {kind: established, aliases: ["Microsoft Research", "Microsoft Research India"]}
+  Google:             {kind: established, aliases: ["Google DeepMind", "DeepMind", "Google Research", "Alphabet"]}
+  IBM:                {kind: established, aliases: ["IBM Research", "IBM Research India"]}
+  Adobe:              {kind: established, aliases: ["Adobe Research"]}
+  NVIDIA:             {kind: established}
+  Qualcomm:           {kind: established}
+  AMD:                {kind: established, aliases: ["Advanced Micro Devices"]}
+  Intel:              {kind: established}
+  Arm:                {kind: established}
+  Apple:              {kind: established}
+  Amazon:             {kind: established, aliases: ["AWS", "Amazon Web Services"]}
+  Meta:               {kind: established}
+  Samsung:            {kind: established, aliases: ["Samsung Research", "Samsung Semiconductor"]}
+  Texas Instruments:  {kind: established}
+  NXP:                {kind: established, aliases: ["NXP Semiconductors"]}
+  Micron:             {kind: established, aliases: ["Micron Technology"]}
+  Marvell:            {kind: established}
+  MediaTek:           {kind: established}
+  Broadcom:           {kind: established}
+  Synopsys:           {kind: established}
+  Cadence:            {kind: established, aliases: ["Cadence Design Systems"]}
+  Bosch:              {kind: established, aliases: ["Robert Bosch", "Bosch Global Software Technologies"]}
+  Oracle:             {kind: established}
+  Salesforce:         {kind: established}
+  Atlassian:          {kind: established}
+  Databricks:         {kind: startup, stage: "Series J"}
+  Snowflake:          {kind: established}
+  Cloudflare:         {kind: established}
+  Zoho:               {kind: established, aliases: ["Zoho Corporation"]}

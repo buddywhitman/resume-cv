@@ -10,7 +10,9 @@
 Board lookup order: explicit `board:` in targets.yaml → scraper/targets.json (14K verified boards) → slug guessing
 against Greenhouse / Ashby / Lever / SmartRecruiters / Workable. Resolved boards are cached in the state
 branch (boards.json). Only titles matching a role family in config.yaml are queued; everything goes
-through tracker scoring, so seniority and location rules still apply.
+through tracker scoring and the eligibility gate (eligibility.py). Greenhouse, Ashby and Lever return each role's
+description in the same request, so those roles are checked against the full posting at no extra cost.
+Zoho Recruit career sites are read with `--board zoho_recruit:<host>` (for example ultraviolette.zohorecruit.in).
 """
 import argparse
 import json
@@ -22,7 +24,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kb  # noqa: E402
 import tracker  # noqa: E402
-from fetch_jd import get  # noqa: E402
+from fetch_jd import get, strip  # noqa: E402
 
 CACHE = os.path.join(tracker.STATE, "boards.json")
 INDIA = re.compile(r"india|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|mumbai|chennai|delhi", re.I)
@@ -36,19 +38,23 @@ def list_board(ats, slug):
     """→ list of rows (title, url, location, work_mode, posted_at) or None if the board doesn't exist."""
     try:
         if ats == "greenhouse":
-            j = json.loads(get("https://boards-api.greenhouse.io/v1/boards/%s/jobs" % slug))
+            j = json.loads(get("https://boards-api.greenhouse.io/v1/boards/%s/jobs?content=true" % slug))
             return [{"title": x["title"], "url": x["absolute_url"], "location": (x.get("location") or {}).get("name", ""),
-                     "posted_at": (x.get("first_published") or x.get("updated_at") or "")[:10]} for x in j.get("jobs", [])]
+                     "posted_at": (x.get("first_published") or x.get("updated_at") or "")[:10], "_raw": x.get("content")} for x in j.get("jobs", [])]
         if ats == "ashby":
-            j = json.loads(get("https://api.ashbyhq.com/posting-api/job-board/%s" % slug))
+            j = json.loads(get("https://api.ashbyhq.com/posting-api/job-board/%s?includeCompensation=true" % slug))
             return [{"title": x["title"], "url": x.get("jobUrl"), "location": x.get("location", ""),
                      "work_mode": "remote" if x.get("isRemote") else None, "employment_type": x.get("employmentType"),
-                     "posted_at": (x.get("publishedAt") or "")[:10]} for x in j.get("jobs", []) if x.get("isListed", True)]
+                     "posted_at": (x.get("publishedAt") or "")[:10],
+                     "_jd": (x.get("descriptionPlain") or "") + ("\nCompensation: " + c if (c := (x.get("compensation") or {}).get("compensationTierSummary")) else "")}
+                    for x in j.get("jobs", []) if x.get("isListed", True)]
         if ats == "lever":
             j = json.loads(get("https://api.lever.co/v0/postings/%s?mode=json" % slug))
             return [{"title": x["text"], "url": x["hostedUrl"], "location": (x.get("categories") or {}).get("location", ""),
                      "work_mode": "remote" if x.get("workplaceType") == "remote" else None,
-                     "employment_type": (x.get("categories") or {}).get("commitment")} for x in j]
+                     "employment_type": (x.get("categories") or {}).get("commitment"),
+                     "_jd": "\n".join([x.get("descriptionPlain") or ""] + ["%s\n%s" % (l.get("text", ""), strip(l.get("content"))) for l in x.get("lists") or []]
+                                      + [x.get("additionalPlain") or "", "Compensation: " + (x.get("salaryDescriptionPlain") or "") if x.get("salaryDescriptionPlain") else ""])} for x in j]
         if ats == "smartrecruiters":
             j = json.loads(get("https://api.smartrecruiters.com/v1/companies/%s/postings?limit=100" % slug))
             if not j.get("content"):
@@ -61,6 +67,13 @@ def list_board(ats, slug):
             j = json.loads(get("https://apply.workable.com/api/v1/widget/accounts/%s" % slug))
             return [{"title": x["title"], "url": x.get("url") or x.get("shortlink"), "location": ", ".join(filter(None, [x.get("city"), x.get("country")])),
                      "work_mode": "remote" if x.get("telecommuting") else None, "posted_at": (x.get("published_on") or "")[:10]} for x in j.get("jobs", [])]
+        if ats == "zoho_recruit":            # slug is the career-site host, e.g. ultraviolette.zohorecruit.in
+            j = json.loads(get("https://%s/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite" % slug))
+            return [{"title": " ".join(str(x.get("Posting_Title") or x.get("Job_Opening_Name") or "").split()),
+                     "url": (x.get("$url") or "https://%s/jobs/Careers/%s" % (slug, x.get("id"))).split("?")[0],
+                     "location": ", ".join(dict.fromkeys(str(v).strip() for v in (x.get("City"), x.get("State"), x.get("Country")) if v)),
+                     "work_mode": "remote" if x.get("Remote_Job") else None, "employment_type": x.get("Job_Type"),
+                     "posted_at": str(x.get("Date_Opened") or "")[:10]} for x in j.get("data") or [] if x.get("Publish") is not False]
     except Exception:
         return None
     return None
@@ -78,6 +91,9 @@ def catalogue():
 
 
 def board_from_url(url):
+    m = re.search(r"https?://([\w.-]+)/recruit/v2/public/Job_Openings|https?://([\w-]+\.zohorecruit\.(?:in|com|eu))", url or "")
+    if m:
+        return "zoho_recruit", m.group(1) or m.group(2)
     for ats, rx in (("greenhouse", r"greenhouse\.io/(?:v1/boards/)?([\w-]+)"), ("ashby", r"ashbyhq\.com/(?:posting-api/job-board/)?([\w.-]+)"),
                     ("lever", r"lever\.co/(?:v0/postings/)?([\w-]+)"), ("smartrecruiters", r"smartrecruiters\.com/(?:v1/companies/)?([\w-]+)"),
                     ("workable", r"workable\.com/(?:api/v1/widget/accounts/)?([\w-]+)")):
@@ -120,7 +136,9 @@ def resolve(name, aliases=(), explicit=None, cache=None):
 def infer(row, company):
     t, loc = row["title"].lower(), row.get("location") or ""
     row["company"] = company
-    if re.search(r"\bintern(ship)?\b|working student|co-?op", t):
+    if row.get("_raw") and not row.get("_jd"):
+        row["_jd"] = strip(row.pop("_raw"))
+    if re.search(r"\bintern(ship)?\b|working student|co-?op", t) or re.search(r"intern", str(row.get("employment_type") or ""), re.I):
         row["role_type"] = "internship"
     elif re.search(r"new grad|university grad|early career|graduate|entry.level|\bjunior\b|associate (software|engineer)|fellow|pre-?doc|resident", t):
         row["role_type"] = "new_grad"
@@ -150,7 +168,9 @@ def scan(company, ats, slug, source):
     new = [tracker.add(r, source) for r in keep]
     fresh = [tracker.load(j) for j, isnew in new if isnew and j]
     return {"company": company, "board": "%s:%s" % (ats, slug), "open_roles": len(rows), "matching_titles": len(keep), "new": len(fresh),
-            "queued": [(j["id"], j["tier"], j["score"], j["title"], j.get("location")) for j in fresh if j["tier"] != "skip"]}
+            "queued": [(j["id"], j["tier"], j["score"], (j.get("elig") or {}).get("verdict"), j["title"], j.get("location")) for j in fresh if j["status"] == "scored"],
+            "watch": [(j["id"], j["title"], ((j.get("elig") or {}).get("reasons") or [""])[0]) for j in fresh if j["status"] == "watch"],
+            "needs_check": [(j["id"], j["title"], (j.get("elig") or {}).get("needs")) for j in fresh if j["status"] == "needs_check"]}
 
 
 def hn():
@@ -194,7 +214,9 @@ def main():
     if a.targets:
         for t in tracker.targets():
             todo.append((t["name"], t.get("aliases") or [], t.get("board")))
-    todo += [(c, [], None) for c in a.company]
+    for c in a.company:
+        t = tracker.match_target(c)
+        todo.append((t["name"], t.get("aliases") or [], t.get("board")) if t else (c, [], None))
     todo += [(b.split(":", 1)[1], [], b) for b in a.board]
     if a.catalogue:
         rx = re.compile(a.catalogue, re.I)
@@ -211,7 +233,7 @@ def main():
     json.dump(cache, open(CACHE, "w"), indent=1, sort_keys=True)
     tracker.apply_caps()
     for r in results:
-        if r.get("queued") or r.get("error"):
+        if r.get("queued") or r.get("error") or r.get("watch") or r.get("needs_check"):
             print(json.dumps(r, ensure_ascii=False))
     print(json.dumps({"companies": len(todo), "boards_read": len([r for r in results if not r.get("error")]),
                       "new_queued": sum(len(r.get("queued", [])) for r in results),

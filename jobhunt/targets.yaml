@@ -56,6 +56,9 @@ targets:
   - {name: "Perplexity", aliases: ["Perplexity AI"], kind: ai_startup, contact: team_led, edge: "search index over 616K postings; inference PRs", roles: "inference|software engineer|search"}
   - {name: "Anthropic", kind: ai_lab, contact: referral_program, edge: "Anthropic Python SDK streaming PR; MCP server with OAuth 2.1; Claude Certified Architect", roles: "forward deployed|applied ai|inference|software engineer|fellow"}
   - {name: "OpenAI", kind: ai_lab, contact: referral_program, edge: "inference PRs; MCP/Apps distribution", roles: "inference|forward deployed|residency|software engineer"}
+  # ── Embedded / EV / robotics (SolarMobil ECU, BMS, CAN, telemetry; 2 patents, IEEE VTC 2026) ──
+  - {name: "Ultraviolette", aliases: ["Ultraviolette Automotive"], kind: ev_startup, contact: team_led, board: "zoho_recruit:ultraviolette.zohorecruit.in", edge: "STM32H7/FreeRTOS ECU with 40+ CAN drivers, custom BMS, vehicle-level integration on a solar race car", roles: "system|embedded|firmware|electronics|bms|software"}
+
   # ── Research labs and GCCs in India (pre-doc / research fellow / research engineering) ──
   - {name: "Microsoft Research", aliases: ["MSR", "Microsoft Research India", "Microsoft Research Lab India"], kind: research_lab, contact: research_lab, edge: "AISTATS 2027 causal-inference submission, IEEE VTC first author, Sci. Reports; systems PRs", roles: "research fellow|pre.?doc|research intern|research software"}
   - {name: "Google DeepMind", aliases: ["DeepMind", "Google Research", "Google Research India"], kind: research_lab, contact: research_lab, edge: "publications + inference systems PRs", roles: "pre.?doc|student researcher|research engineer|research (fellow|intern|associate)"}

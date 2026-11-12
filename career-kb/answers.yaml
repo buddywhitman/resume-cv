@@ -21,20 +21,35 @@ education:
   is_cs_related: "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
 
 availability:
-  # (you, 2026-10-26). Two windows; pick the line that matches the posting's type and location.
-  from_jan_2027:
-    what: ["remote internship", "remote permanent new-grad / entry-level role"]
-    line: "Available from January 2027 for remote internships or remote full-time new-grad roles."
-  from_jun_2027:
-    what: ["new-grad / entry-level, in-office in India: Bengaluru > Hyderabad > Pune (in that order)", "fully remote", "in-office or hybrid with relocation anywhere in India", "in-office or hybrid abroad with visa sponsorship"]
-    line: "Available from June 2027 for full-time new-grad roles: on-site or hybrid (Bengaluru, Hyderabad, Pune, or relocation within India or abroad with sponsorship) or remote."
-  degree_completion: "B.Tech expected Jul 2027. Starting full-time in Jun 2027 is compatible; say so if a form asks for the graduation date."
+  # (you, 2026-11-12) Remote only from Dec 2026. In-office from May 2027 (internship) and July 2027 (permanent, after graduation).
+  # Supersedes the 2026-10-26 and 2026-11-11 windows. The job-hunt eligibility gate enforces the same dates (jobhunt/config.yaml → eligibility).
+  remote:
+    what: ["remote internship", "remote full-time / new-grad / entry-level, India or abroad"]
+    from: "2026-12"
+    line: "Available immediately for remote roles."
+  onsite_internship:
+    what: ["in-office or hybrid internship in Bengaluru (first choice); Hyderabad or Pune if the role is worth it"]
+    from: "2027-05"
+    line: "Available in-office in Bengaluru from May 2027; remote immediately."
+  onsite_fulltime:
+    what: ["in-office or hybrid full-time in Bengaluru (first choice), Hyderabad or Pune; abroad only with visa sponsorship"]
+    from: "2027-07"
+    line: "Available in-office full-time from July 2027 (in-office from May 2027 as an intern); remote immediately."
+  onsite_abroad:
+    what: ["in-office or hybrid abroad, only with visa sponsorship"]
+    from: "2027-07"
+    line: "Able to relocate from July 2027 with visa sponsorship; remote immediately."
+  degree_completion: "B.Tech expected Jul 2027. Final-year student until then: say so when a form asks about current enrolment or graduation date."
   location_preference_india: [Bengaluru, Hyderabad, Pune]
-  not_available: "on-site roles before Jun 2027; any internship that needs on-site presence before then"
+  not_available: "in-office or hybrid work before May 2027; in-office full-time before July 2027; internships for students returning to study after summer 2027"
   form_mapping:
-    "earliest start date (remote)": "Jan 2027"
-    "earliest start date (on-site / relocation)": "Jun 2027"
-    "willing to relocate": "Yes (within India and abroad; abroad needs sponsorship)"
+    "earliest start date (remote)": "Immediately"
+    "earliest start date (on-site internship)": "May 2027"
+    "earliest start date (on-site full-time / relocation)": "July 2027"
+    "expected graduation": "July 2027"
+    "currently a student": "Yes, final year (until July 2027)"
+    "willing to relocate": "Yes (Bengaluru preferred; abroad needs sponsorship)"
+    "notice period": "None"
 
 work_authorization:
   india: {authorized: true, sponsorship_needed: false}
