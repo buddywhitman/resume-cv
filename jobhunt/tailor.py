@@ -286,6 +286,7 @@ def build_html(model, args, ov, rows):
     top_sk = [v["form"] for k, v in sorted(model["jd_skills"].items(), key=lambda kv: -(kv[1]["count"] + 2 * pref.get(kb.skills()[kv[0]]["category"], 0)))
               if kb.skills()[k]["level"] in rc["skill_levels_always"] and kb.skills()[k]["category"] in pref][:2]
     clean_title = re.sub(r"\s*[\(\[][^)\]]*[\)\]]\s*$", "", args.title).strip()
+    top_sk = [f for f in top_sk if model["jd_skills"].get(next((k for k, v in model["jd_skills"].items() if v["form"] == f), ""), {}).get("count", 0) >= 2]
     headline = ov.get("headline") or " · ".join([clean_title] + top_sk)
     avail_key = "remote" if args.work_mode == "remote" else ("onsite_india" if args.geo == "india" else "onsite_abroad")
     parts = ['<div id="page">', "<h1>%s</h1>" % html.escape(prof["name"]),

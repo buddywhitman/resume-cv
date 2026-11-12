@@ -29,7 +29,7 @@ profile:
 targeting:
   # Role families in priority order. Each maps to a career-kb track (taxonomy/tracks.yaml).
   role_families:                            # first family whose regex matches the title sets the primary track
-    - {name: "inference / ML systems / HPC / kernels", tracks: [ml-infra], title_regex: "inference|ml (infra|systems|platform)|ai infra|llm (serving|infra)|gpu|\\bhpc\\b|performance engineer|compiler|kernel|runtime|model optimi[sz]ation|ml systems|accelerat"}
+    - {name: "inference / ML systems / HPC / kernels", tracks: [ml-infra], title_regex: "inference|ml (infra|systems|platform)|ai infra|llm (serving|infra)|gpu (programming|kernel|software|systems|compute|performance)|\\bhpc\\b|performance engineer|compiler|kernel|runtime|model optimi[sz]ation|ml systems|speculative decoding|systems research"}
     - {name: "forward deployed / solutions", tracks: [forward-deployed, ai-eng], title_regex: "forward.?deployed|\\bfde\\b|solutions engineer|deployment engineer|customer engineer|deployed engineer"}
     - {name: "research (pre-doc, fellowships, research engineering)", tracks: [research, ml-eng], title_regex: "pre.?doc|research (fellow|intern|engineer|associate|software engineer|scientist)|ai resident|student researcher"}
     - {name: "founding engineer", tracks: [founding-eng, full-stack], title_regex: "founding"}
@@ -46,7 +46,8 @@ targeting:
     remote_ok: true                         # anywhere, immediately
     india_onsite_cities: [Bengaluru, Bangalore]   # in-office from July 2027
     india_onsite_from: "2027-07"
-    abroad_onsite: "only if the posting states visa sponsorship"
+    abroad_onsite: sponsorship_or_internship   # sponsorship_or_internship | any | never. On-site abroad is queued only when the
+                                            # posting signals sponsorship or it is an internship; flip to `any` to chase US/EU on-site roles too
   company:
     startup_min_stage: "Series A"           # seed/pre-seed only if the role is founding-engineer and pay is disclosed
     prefer: ["AI-native startups (inference, agents, infra, devtools)", "research labs", "semiconductor/HPC software"]
@@ -57,7 +58,8 @@ targeting:
       india_intern_per_month_inr: 60000
       remote_usd_per_year: 40000
   exclude_companies: ["Fettle", "Teachafy", "DCPR", "Guaq"]   # own employers
-  exclude_title_regex: "senior|staff|principal|lead\\b|manager|director|\\bvp\\b|head of|sales|recruit|marketing|account executive|\\bii+\\b|\\b[3-9]\\+? years"
+  exclude_title_regex: "senior|\\bsr\\b|staff|principal|\\blead\\b|manager|director|\\bvp\\b|head of|sales|recruit|marketing|account executive|customer success|support engineer|technical support|solutions architect|partner|\\bii+\\b|\\b[3-9]\\+? years|mandarin|japanese|korean|german speaking|french speaking|phd|postdoc"
+  per_company_open_cap: {deep: 3, mass: 2}  # best-scoring roles per company; the rest wait as `overflow`
 
 # ───────────── Tiers ─────────────
 tiers:

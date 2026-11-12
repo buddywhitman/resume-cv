@@ -137,7 +137,8 @@ def _skill_patterns():
 
 
 def find_skills(text):
-    """{skill_id: {'form': first surface form found in text, 'count': n}}"""
+    """{skill_id: {'form': first surface form found in text, 'count': n}}. Also registers generic
+    vocabulary terms (vocab.yaml) as pseudo-skills `v:<term>` whose evidence is a usable KB bullet."""
     found = {}
     for sid, form, rx in _skill_patterns():
         n = len(rx.findall(text))
@@ -146,7 +147,36 @@ def find_skills(text):
             if n > cur["count"]:
                 cur["form"] = rx.search(text).group(0)
             cur["count"] += n
+    known = {f.lower() for sid in found for f in skills()[sid]["forms"]} | {f.lower() for m in _base_skills().values() for f in m["forms"]}
+    for cat, term, rx in _vocab_patterns():
+        if term.lower() in known:
+            continue
+        n = len(rx.findall(text))
+        if n:
+            sid = "v:" + term.lower()
+            if sid not in skills():
+                ev = bool(rx.search(_bullet_corpus()))
+                skills()[sid] = {"forms": [term], "level": "proficient" if ev else "unverified", "evidence": ["bullets"] if ev else [], "category": cat}
+            found[sid] = {"form": rx.search(text).group(0), "count": n}
     return found
+
+
+@functools.lru_cache(maxsize=None)
+def _base_skills():
+    return {k: v for k, v in skills().items() if not k.startswith("v:")}
+
+
+@functools.lru_cache(maxsize=None)
+def _vocab_patterns():
+    with open(os.path.join(HERE, "vocab.yaml"), encoding="utf-8") as f:
+        v = yaml.safe_load(f)
+    return [(cat, str(t), _form_regex(str(t))) for cat, terms in v.items() for t in terms if len(str(t)) > 1]
+
+
+@functools.lru_cache(maxsize=None)
+def _bullet_corpus():
+    ok = set(config()["resume"]["claims_allowed_unattended"])
+    return "\n".join(b["text"] for b in bullets() if b.get("status", "ship") in ok)
 
 
 def text_has(text, forms):

@@ -30,6 +30,35 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kb  # noqa: E402
 import fetch_jd  # noqa: E402
 
+INDIA = re.compile(r"india|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|mumbai|chennai|delhi", re.I)
+BLOCKERS = [
+    (r"(must|need to|required to) (be |have )?(legally |currently )?(authori[sz]ed|eligible|permitted|the right) to work in (the )?(u\.?s\.?a?\b|united states|uk\b|united kingdom|canada|eu\b|europe|germany|australia)", "requires existing work authorisation abroad"),
+    (r"(unable|not able|cannot|can't|do not|does not|don't|will not|won't) (to )?(provide|offer|support) (visa |immigration |work )?sponsor", "states no visa sponsorship"),
+    (r"without (the need for )?(visa |employer )?sponsorship", "requires no-sponsorship work authorisation"),
+    (r"\bu\.?s\.? (citizen|person)|security clearance|\bitar\b", "citizenship / clearance requirement"),
+    (r"must (be located|reside|be based|live) in (the )?(u\.?s|united states|canada|uk|united kingdom|europe|eu\b|emea|north america)", "must live in a region you're not in"),
+    (r"(currently )?(enrolled in|pursuing) an? (ph\.?d|doctoral)|ph\.?d\.? (student|candidate)s? (only|required)", "PhD students only"),
+]
+
+
+def jd_blockers(text, job):
+    """Hard eligibility problems stated in the JD. India-based roles skip the work-authorisation checks."""
+    out = []
+    india = (job.get("location_scope") == "india") or bool(INDIA.search(job.get("location") or ""))
+    low = text.lower()
+    for rx, why in BLOCKERS:
+        if india and "authoris" in why or india and "sponsorship" in why or india and "region" in why:
+            continue
+        if re.search(rx, low):
+            out.append(why)
+    yrs = [int(x) for x in re.findall(r"(\d{1,2})\+?\s*(?:-\s*\d{1,2}\s*)?years? of (?:professional |industry |relevant |hands-on |full-time |work )*(?:experience|exp)", low)]
+    T = kb.config()["targeting"]["seniority"]
+    limit = T["stretch_yoe_for_deep_targets"] if job.get("tier") == "deep" else T["max_yoe_required"]
+    if yrs and min(yrs) > limit:
+        out.append("asks for %d+ years of experience" % min(yrs))
+    return out
+
+
 STATE = os.environ.get("JOBHUNT_STATE") or os.path.join(kb.ROOT, ".jobhunt-state")
 JOBS, APPS = os.path.join(STATE, "jobs"), os.path.join(STATE, "applications")
 NOW = lambda: dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
@@ -129,7 +158,9 @@ def score(job):
     target = match_target(job.get("company"))
     if any(x.lower() in (job.get("company") or "").lower() for x in T["exclude_companies"]):
         return 0, "skip", ["own employer"], None
-    if re.search(T["exclude_title_regex"], tl) and not re.search(r"junior|new grad|intern|early|associate", tl):
+    junior_marker = re.search(r"junior|new grad|\\bintern|early career|university|graduate|pre-?doc|fellow|resident", tl)
+    hard = re.search(r"sales|recruit|marketing|account executive|customer success|support engineer|technical support|solutions architect|partner|strategist|mandarin|japanese|korean|spanish|speaking|manager|director|head of|\\bvp\\b|phd|postdoc|federal|public sector|clearance|data scientist, capacity", tl)
+    if hard or (re.search(T["exclude_title_regex"], tl) and not junior_marker):
         return 0, "skip", ["title outside target seniority/function"], None
 
     fams = [f["name"] for f in T["role_families"]]
@@ -144,7 +175,7 @@ def score(job):
     max_yoe = T["seniority"]["stretch_yoe_for_deep_targets"] if target else T["seniority"]["max_yoe_required"]
     if yoe is not None and yoe > max_yoe:
         return 0, "skip", ["asks for %d+ years" % yoe], None
-    if rt in T["seniority"]["accept_role_types"]:
+    if rt in T["seniority"]["accept_role_types"] or junior_marker:
         pts = 25
     elif rt in ("senior", "lead_exec"):
         return 0, "skip", ["seniority: %s" % rt], None
@@ -154,15 +185,24 @@ def score(job):
     reasons.append("seniority %s, yoe_min %s (+%d)" % (rt, yoe, pts))
 
     scope, loc = (job.get("location_scope") or "").lower(), (job.get("location") or "")
-    remote = (job.get("work_mode") or job.get("work_arrangement")) == "remote" or scope == "remote" or re.search(r"\bremote\b", loc, re.I)
-    if remote:
-        pts, why = 20, "remote"
-    elif scope == "india" or re.search(r"india|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|mumbai|chennai", loc, re.I):
+    flag = (job.get("work_mode") or job.get("work_arrangement")) == "remote"
+    india = scope == "india" or bool(INDIA.search(loc))
+    text_remote = bool(re.search(r"\bremote\b|anywhere|worldwide|distributed", loc, re.I)) or scope == "remote" or (flag and not loc.strip())
+    rest = re.sub(r"remote|friendly|office|hybrid|travel.required|[^a-z ]", " ", loc.lower()).strip()
+    if text_remote and (india or not rest or re.search(r"\b(apac|asia|global|worldwide|anywhere|international)\b", rest)):
+        pts, why = 20, "remote, open to India"
+    elif text_remote:
+        pts, why = 9, "remote but region-locked (%s): eligibility checked against the JD" % rest[:30]
+    elif india:
         blr = any(c.lower() in loc.lower() for c in T["location"]["india_onsite_cities"])
         pts, why = (20, "Bengaluru on-site") if blr else (13, "India on-site, not Bengaluru")
     else:
         visa = job.get("visa_supported") is True or float(job.get("visa_likelihood") or 0) >= 0.6
-        pts, why = (13, "abroad, sponsorship likely") if visa else (5, "abroad, no sponsorship signal")
+        intern = rt == "internship"
+        policy = T["location"].get("abroad_onsite", "sponsorship_or_internship")
+        if policy == "never" or (policy == "sponsorship_or_internship" and not (visa or intern)):
+            return 0, "skip", ["on-site abroad with no sponsorship signal (config targeting.location.abroad_onsite)"], None
+        pts, why = (13, "abroad, sponsorship likely") if visa else ((9, "abroad internship") if intern else (5, "abroad on-site"))
     total += pts
     reasons.append("location: %s (+%d)" % (why, pts))
 
@@ -189,6 +229,45 @@ def score(job):
     return total, tier, reasons, (kb.pick_tracks(title)[0] if fam else None)
 
 
+def apply_caps():
+    """Per company keep the best N open roles per tier; the rest become `overflow` (re-queued when a slot frees)."""
+    caps = kb.config()["targeting"].get("per_company_open_cap", {"deep": 3, "mass": 2})
+    by = {}
+    for j in all_jobs():
+        if j.get("tier") in caps and j.get("status") in ("scored", "overflow"):
+            by.setdefault((re.sub(r"[^a-z0-9]", "", (j.get("company") or "").lower()), j["tier"]), []).append(j)
+    active = {}
+    for j in all_jobs():
+        if j.get("status") in ("tailored", "held", "ready", "applied"):
+            k = re.sub(r"[^a-z0-9]", "", (j.get("company") or "").lower())
+            active[k] = active.get(k, 0) + 1
+    changed = 0
+    for (comp, tier), jobs in by.items():
+        jobs.sort(key=lambda j: (-(j.get("score") or 0), j.get("first_seen") or ""))
+        room = max(0, caps[tier] - active.get(comp, 0))
+        for i, j in enumerate(jobs):
+            want = "scored" if i < room else "overflow"
+            if j["status"] != want:
+                j["status"] = want
+                save(j)
+                changed += 1
+    return changed
+
+
+def rescore():
+    n = 0
+    for j in all_jobs():
+        if j.get("status") not in ("scored", "skipped", "overflow", "new"):
+            continue
+        sc, tier, reasons, track = score(j)
+        st = "skipped" if tier == "skip" else "scored"
+        if (sc, tier, st) != (j.get("score"), j.get("tier"), j.get("status") if j.get("status") != "overflow" else "scored"):
+            n += 1
+        j.update(score=sc, tier=tier, reasons=reasons, track=track, status=st)
+        save(j)
+    return n
+
+
 def add(row, source):
     url = row.get("url") or row.get("apply_url")
     if not url:
@@ -207,6 +286,8 @@ def add(row, source):
     job["ats"] = fetch_jd.detect(url)[0]
     job["score"], job["tier"], job["reasons"], job["track"] = score(job)
     job["status"] = "skipped" if job["tier"] == "skip" else "scored"
+    if job["tier"] == "skip" and source.startswith("board:"):
+        return jid, False            # don't store skipped rows from bulk board reads; keeps the state branch small
     save(job)
     return jid, True
 
@@ -226,7 +307,7 @@ def set_fields(jid, pairs):
     return job
 
 
-def packet(jid, overrides=None, reviewed=False):
+def packet(jid, overrides=None, reviewed=False, force=False):
     job = load(jid)
     out = os.path.join(APPS, jid)
     os.makedirs(out, exist_ok=True)
@@ -238,6 +319,11 @@ def packet(jid, overrides=None, reviewed=False):
         f.write("# %s\n%s · %s\n%s\n\n%s\n" % (jd["title"] or job["title"], job.get("company"), jd["location"] or job.get("location"), job["url"], jd["text"]))
     with open(os.path.join(out, "questions.json"), "w", encoding="utf-8") as f:
         json.dump(jd["questions"], f, indent=1, ensure_ascii=False)
+    blockers = [] if force else jd_blockers(jd["text"], job)
+    if blockers:
+        set_fields(jid, ["status=held", "hold_reason=%s" % json.dumps("JD blocker: " + "; ".join(blockers)), "packet=applications/%s" % jid])
+        print(jid, job.get("company"), "|", job["title"], "→ HOLD (JD blocker):", "; ".join(blockers))
+        return False
     scope = (job.get("location_scope") or "").lower()
     geo = "india" if scope == "india" else (scope if scope in ("us", "uk", "ca") else "remote")
     mode = "remote" if (job.get("work_mode") == "remote" or scope == "remote") else "onsite"
@@ -277,18 +363,24 @@ def main():
     p = sub.add_parser("show"); p.add_argument("id")
     p = sub.add_parser("set"); p.add_argument("id"); p.add_argument("pairs", nargs="+")
     p = sub.add_parser("packet"); p.add_argument("id"); p.add_argument("--overrides"); p.add_argument("--reviewed", action="store_true")
+    p.add_argument("--force", action="store_true", help="ignore JD blockers (you checked the posting yourself)")
     p = sub.add_parser("run-mass"); p.add_argument("--limit", type=int)
     sub.add_parser("stats")
+    sub.add_parser("rescore")
     a = ap.parse_args()
 
     if a.cmd == "init":
         return init()
     if a.cmd == "sync":
         return sync(a.m)
+    if a.cmd == "rescore":
+        print(json.dumps({"rescored": rescore(), "capped": apply_caps()}))
+        return
     if a.cmd == "ingest":
         rows = json.load(open(a.file, encoding="utf-8"))
         rows = rows.get("jobs", rows) if isinstance(rows, dict) else rows
         new = [add(r, a.source) for r in rows]
+        apply_caps()
         fresh = [load(j) for j, isnew in new if isnew]
         print(json.dumps({"rows": len(rows), "new": len(fresh),
                           "deep": [(j["id"], j["company"], j["title"], j["score"]) for j in fresh if j["tier"] == "deep"],
@@ -308,7 +400,7 @@ def main():
     elif a.cmd == "set":
         print(json.dumps({k: v for k, v in set_fields(a.id, a.pairs).items() if k in ("id", "status", "tier", "score")}))
     elif a.cmd == "packet":
-        sys.exit(0 if packet(a.id, a.overrides, a.reviewed) else 2)
+        sys.exit(0 if packet(a.id, a.overrides, a.reviewed, a.force) else 2)
     elif a.cmd == "run-mass":
         cap = a.limit or kb.config()["tiers"]["mass"]["max_new_per_day"]
         todo = sorted([j for j in all_jobs() if j.get("status") == "scored" and j.get("tier") == "mass"], key=lambda j: -(j.get("score") or 0))[:cap]
