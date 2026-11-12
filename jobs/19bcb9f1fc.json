@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "Anyscale",
+ "coverage": 1.0,
+ "dedupe_key": "anyscalesoftwareengineerraycore",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:11Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-12T07:01:18Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "19bcb9f1fc",
+ "location": "Bengaluru, Karnataka",
+ "location_scope": "india",
+ "packet": "applications/19bcb9f1fc",
+ "posted_at": "2026-07-28",
+ "reasons": [
+  "role family: systems / backend / distributed (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Anyscale (+15)"
+ ],
+ "score": 85,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Software Engineer, Ray Core",
+ "track": "backend",
+ "updated_at": "2026-11-12T17:07:32Z",
+ "url": "https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042",
+ "work_mode": null
+}

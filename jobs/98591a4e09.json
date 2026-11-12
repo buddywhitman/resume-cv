@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaiappliedaiengineeraiformistral",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 3+ years (- At least 3 years building and deploying production AI software.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:43Z",
+ "history": [],
+ "id": "98591a4e09",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-09-11",
+ "reasons": [
+  "role family: AI / agent engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Applied AI Engineer, AI for Mistral",
+ "track": "ai-eng",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/b85acb55-fe6d-4f63-80bb-6309dd26ec58",
+ "work_mode": null
+}

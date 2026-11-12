@@ -1,0 +1,61 @@
+                                                       Pulkit Kumar
+                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
+                                Full Stack Machine Learning Engineer · inference · LLM inference
+            Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027 (full-time from July 2027).
+Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in
+Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack.
+EXPERIENCE
+Chief Technology Officer                                                                                            Nov 2025 - Present
+Guaq AI                                                                                                                    Bengaluru, IN
+   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+   integrations, with 92% re-verified live each week.
+   Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364×
+   by removing redundant ground-truth recomputation, while raising PRD precision from 0.60 to 1.00.
+   Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
+   costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
+   six camera angles.
+   Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-
+   3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+   Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight
+   ablations, a backbone comparison and latency profiling.
+Software Engineer                                                                                                    Jan 2026 - Jul 2026
+Fettle                                                                                                                    Hyderabad, IN
+   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+   with S3 uploads, bookings, notifications and HR analytics.
+   Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which
+   enabled automated 24 h / 1 h reminder calls.
+AI Engineer                                                                                                         Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                              Bengaluru, IN
+   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
+   WhatsApp agents over Frappe.
+   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+  Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
+  scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+SKILLS
+ML / AI: LLM, MoE, PyTorch, batching, embeddings, latency, speculative decoding, throughput, GPU, LLM inference, inference
+Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
+Systems: kernel, profiling, TCP/IP, lock-free data structures
+Backend & Data: caching, Redis, web scraping, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, Django, Supabase
+Practices: debugging, unit testing, Agile, architecture decision records, mentoring
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
+  inference, under review)
+  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
+  twice)
+

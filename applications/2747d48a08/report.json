@@ -1,0 +1,159 @@
+{
+ "title": "Performance Engineer, Inference",
+ "company": "Sarvam AI",
+ "tracks": [
+  "ml-infra",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.973,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "C++",
+   "CUDA",
+   "vLLM",
+   "SGLang",
+   "Speculative decoding",
+   "KV cache",
+   "TensorRT",
+   "TTS",
+   "perf",
+   "Performance Engineering",
+   "LLM",
+   "LLMs",
+   "Inference",
+   "GPU",
+   "TTFT",
+   "throughput",
+   "latency",
+   "p99",
+   "MoE",
+   "multi-tenant",
+   "kernel"
+  ],
+  "on_page": [
+   "C++",
+   "CUDA",
+   "vLLM",
+   "SGLang",
+   "Speculative decoding",
+   "KV cache",
+   "TensorRT",
+   "TTS",
+   "perf",
+   "Performance Engineering",
+   "LLM",
+   "LLMs",
+   "Inference",
+   "GPU",
+   "TTFT",
+   "throughput",
+   "latency",
+   "p99",
+   "MoE",
+   "multi-tenant",
+   "kernel"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "distillation",
+   "model serving",
+   "ASR",
+   "rest",
+   "SRE",
+   "On-call",
+   "cache"
+  ],
+  "coverage": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.02",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

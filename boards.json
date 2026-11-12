@@ -1,0 +1,161 @@
+{
+ "adoberesearch": null,
+ "amd": null,
+ "anthropic": [
+  "greenhouse",
+  "anthropic"
+ ],
+ "anyscale": [
+  "ashby",
+  "anyscale"
+ ],
+ "arm": null,
+ "baseten": [
+  "ashby",
+  "baseten"
+ ],
+ "cartesia": [
+  "ashby",
+  "cartesia"
+ ],
+ "cerebras": [
+  "ashby",
+  "cerebras"
+ ],
+ "cognition": [
+  "ashby",
+  "cognition"
+ ],
+ "cohere": [
+  "ashby",
+  "cohere"
+ ],
+ "composio": [
+  "ashby",
+  "composio"
+ ],
+ "coreweave": [
+  "greenhouse",
+  "coreweave"
+ ],
+ "cursor": [
+  "ashby",
+  "cursor"
+ ],
+ "decagon": [
+  "ashby",
+  "decagon"
+ ],
+ "deepgram": [
+  "ashby",
+  "deepgram"
+ ],
+ "elevenlabs": [
+  "ashby",
+  "elevenlabs"
+ ],
+ "emergent": [
+  "greenhouse",
+  "emergentlabsinc"
+ ],
+ "fireworksai": [
+  "ashby",
+  "fireworks"
+ ],
+ "glean": [
+  "greenhouse",
+  "gleanwork"
+ ],
+ "googledeepmind": null,
+ "groq": null,
+ "harvey": [
+  "ashby",
+  "harvey"
+ ],
+ "huggingface": null,
+ "ibmresearch": null,
+ "intel": null,
+ "lambda": [
+  "ashby",
+  "lambda"
+ ],
+ "langchain": [
+  "ashby",
+  "langchain"
+ ],
+ "lightningai": [
+  "greenhouse",
+  "lightningai"
+ ],
+ "livekit": [
+  "ashby",
+  "livekit"
+ ],
+ "llamaindex": [
+  "ashby",
+  "llamaindex"
+ ],
+ "microsoftresearch": null,
+ "mistralai": [
+  "ashby",
+  "mistral.ai"
+ ],
+ "modal": [
+  "ashby",
+  "modal"
+ ],
+ "neysa": null,
+ "nvidia": null,
+ "openai": [
+  "ashby",
+  "openai"
+ ],
+ "perplexity": [
+  "ashby",
+  "perplexity"
+ ],
+ "portkey": null,
+ "qualcomm": null,
+ "runpod": [
+  "ashby",
+  "runpod"
+ ],
+ "sambanova": [
+  "greenhouse",
+  "sambanovasystems"
+ ],
+ "sarvamai": [
+  "ashby",
+  "sarvam"
+ ],
+ "scaleai": [
+  "greenhouse",
+  "scaleai"
+ ],
+ "sierra": [
+  "ashby",
+  "sierra"
+ ],
+ "simplismart": null,
+ "smallestai": [
+  "ashby",
+  "smallest"
+ ],
+ "tensordyne": [
+  "greenhouse",
+  "tensordyne"
+ ],
+ "togetherai": [
+  "greenhouse",
+  "togetherai"
+ ],
+ "truefoundry": [
+  "greenhouse",
+  "truefoundry"
+ ],
+ "ultraviolette": null,
+ "vapi": [
+  "ashby",
+  "vapi"
+ ]
+}

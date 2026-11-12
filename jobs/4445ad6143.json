@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaiappliedsciencerobotics",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:44Z",
+ "history": [],
+ "id": "4445ad6143",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-10-19",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 66,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Applied Science - Robotics",
+ "track": "embedded",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/1fbe19e3-3663-4ad6-bdfc-21ffefbed7cb",
+ "work_mode": "hybrid"
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "dedupe_key": "sarvamaiembeddeddatascientistchanakya",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:17Z",
+ "history": [],
+ "id": "16ef0a5e8b",
+ "location": "Delhi",
+ "location_scope": "india",
+ "posted_at": "2026-04-17",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 74,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Embedded Data Scientist, Chanakya",
+ "track": "embedded",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/dc047f4f-97be-4bb3-a9f1-cebbfc4de3e6",
+ "work_mode": null
+}

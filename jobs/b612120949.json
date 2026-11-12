@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "dedupe_key": "elevenlabsfullstackengineerproductions",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series C (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:19Z",
+ "history": [],
+ "id": "b612120949",
+ "location": "Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-02",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 91,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Full-Stack Engineer - Productions",
+ "track": "full-stack",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/10e6475e-67ef-4621-8718-7b087c354651",
+ "work_mode": "remote"
+}

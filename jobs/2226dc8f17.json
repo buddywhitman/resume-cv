@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "TrueFoundry",
+ "dedupe_key": "truefoundrybackendinterns",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "watch: in-office internship with no start date stated; these usually start within weeks and you are in-office from 2027-05"
+  ],
+  "remote": false,
+  "verdict": "watch"
+ },
+ "first_seen": "2026-11-12T07:00:17Z",
+ "history": [],
+ "id": "2226dc8f17",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-02-20",
+ "reasons": [
+  "role family: systems / backend / distributed (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "deep target: TrueFoundry (+15)"
+ ],
+ "score": 78,
+ "source": "board:greenhouse",
+ "status": "watch",
+ "tier": "deep",
+ "title": "Backend Interns",
+ "track": "backend",
+ "updated_at": "2026-11-12T17:11:39Z",
+ "url": "https://app.careerpuck.com/job-board/truefoundry/job/5126892008?gh_jid=5126892008",
+ "work_mode": null
+}

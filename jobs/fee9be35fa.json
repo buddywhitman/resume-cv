@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaidatacenterhardwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:43Z",
+ "history": [],
+ "id": "fee9be35fa",
+ "location": "Bessé-sur-Braye, Pays de la Loire",
+ "location_scope": "abroad",
+ "posted_at": "2026-10-22",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 66,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Data Center Hardware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/df585c2e-bd15-4a7e-bf10-02e30a57323c",
+ "work_mode": null
+}

@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "Cerebras",
+ "coverage": 1.0,
+ "dedupe_key": "cerebrasfullstackmachinelearningengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:12Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-12T17:10:37Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "0aba42c2a5",
+ "location": "Bengaluru, IND",
+ "location_scope": "india",
+ "packet": "applications/0aba42c2a5",
+ "posted_at": "2026-10-09",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Cerebras (+15)"
+ ],
+ "score": 91,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Full Stack Machine Learning Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-12T17:10:37Z",
+ "url": "https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e",
+ "work_mode": "hybrid"
+}

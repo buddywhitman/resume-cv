@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaiappliedaisoftwareengineerdefense",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:43Z",
+ "history": [],
+ "id": "1f5f42b2c2",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-09-23",
+ "reasons": [
+  "role family: AI / agent engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Applied AI Software Engineer - Defense",
+ "track": "ai-eng",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/4f2f058d-3a04-4b0d-b964-700c1d7790ac",
+ "work_mode": null
+}

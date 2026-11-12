@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "coverage": 1.0,
+ "dedupe_key": "sarvamaiperformanceengineerkernels",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (- 5+ years in ML systems, with 2+ years authoring production CUDA kernels. You have a kern); the limit for this tier is 3",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:17Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-12T07:01:00Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "f3ba739859",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/f3ba739859",
+ "posted_at": "2026-08-10",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 94,
+ "source": "board:ashby",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Performance Engineer, Kernels",
+ "track": "ml-infra",
+ "updated_at": "2026-11-12T17:11:40Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/72783205-b637-4431-9a0e-676a8223b063",
+ "work_mode": null
+}

@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Deepgram",
+ "dedupe_key": "deepgrambackendsoftwareengineerengineteamvoiceagent",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:18Z",
+ "history": [],
+ "id": "a4fe57878e",
+ "jd_failures": 1,
+ "location": "USA - Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-02-18",
+ "reasons": [
+  "role family: AI / agent engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote but region-locked (usa): eligibility checked against the JD (+9)",
+  "deep target: Deepgram (+15)"
+ ],
+ "score": 80,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "deep",
+ "title": "Backend Software Engineer - Engine Team (Voice Agent)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-12T17:12:26Z",
+ "url": "https://jobs.ashbyhq.com/Deepgram/7c7064bb-2bf0-4f64-81cc-14afe79a15c1",
+ "work_mode": "remote"
+}

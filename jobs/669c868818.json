@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicappliedaiengineerbeneficialdeploymentslabautomation",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-12T17:10:56Z",
+ "history": [],
+ "id": "669c868818",
+ "location": "London, UK",
+ "location_scope": "abroad",
+ "posted_at": "2026-10-13",
+ "reasons": [
+  "role family: AI / agent engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Anthropic (+15)"
+ ],
+ "score": 76,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Applied AI Engineer, Beneficial Deployments (Lab Automation)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5440821008",
+ "work_mode": null
+}

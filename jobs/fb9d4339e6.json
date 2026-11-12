@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaisitereliabilityengineerfleethealthdelivery",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:43Z",
+ "history": [],
+ "id": "fb9d4339e6",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-07-06",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Site Reliability Engineer, Fleet Health & Delivery",
+ "track": "platform",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/8edf24c6-7d7c-41eb-a7e9-cdc710704faf",
+ "work_mode": "hybrid"
+}

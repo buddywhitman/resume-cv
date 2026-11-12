@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicresearchengineermachinelearningreinforcementlearning",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-12T17:10:57Z",
+ "history": [],
+ "id": "9c7583f62c",
+ "location": "London, UK",
+ "location_scope": "abroad",
+ "posted_at": "2026-02-11",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Anthropic (+15)"
+ ],
+ "score": 79,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Research Engineer, Machine Learning (Reinforcement Learning)",
+ "track": "research",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5115935008",
+ "work_mode": null
+}

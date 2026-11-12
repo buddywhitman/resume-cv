@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "dedupe_key": "sarvamaistrategicdeploymentengineerchanakya",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 3+ years (• 3–6 years in software or ML engineering, with at least one full-cycle on-prem or enterpr)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:17Z",
+ "history": [],
+ "id": "2a0afc5cf3",
+ "location": "Delhi",
+ "location_scope": "india",
+ "posted_at": "2026-04-17",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 87,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Strategic Deployment Engineer, Chanakya",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-12T17:11:40Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/87d5a5af-ea7d-4b94-a0fa-81dc64e54907",
+ "work_mode": null
+}

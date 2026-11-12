@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralairesearchengineerinferencefoundation",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:44Z",
+ "history": [],
+ "id": "e17728bd07",
+ "location": "Munich",
+ "location_scope": "abroad",
+ "posted_at": "2026-10-06",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Research Engineer, Inference Foundation",
+ "track": "ml-infra",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/162e8d27-8a88-403e-9f35-2bf541b387d7",
+ "work_mode": "hybrid"
+}

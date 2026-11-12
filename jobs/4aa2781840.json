@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralairesearchengineerrobotics",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T17:10:43Z",
+ "history": [],
+ "id": "4aa2781840",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-10-29",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Research Engineer,  Robotics",
+ "track": "research",
+ "updated_at": "2026-11-12T17:11:40Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/25944723-62e2-498e-8149-a588907c39d6",
+ "work_mode": null
+}

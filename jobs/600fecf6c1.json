@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Harvey",
+ "coverage": 1.0,
+ "dedupe_key": "harveyresearchengineerinfrastructure",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series D (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:25Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-12T07:01:14Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "600fecf6c1",
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/600fecf6c1",
+ "posted_at": "2026-11-02",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)",
+  "deep target: Harvey (+15)"
+ ],
+ "score": 94,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Research Engineer, Infrastructure",
+ "track": "research",
+ "updated_at": "2026-11-12T17:07:32Z",
+ "url": "https://jobs.ashbyhq.com/harvey/9b63e15d-2d43-4c4a-94be-75908e942ea7",
+ "work_mode": "remote"
+}

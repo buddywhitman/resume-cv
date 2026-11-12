@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "dedupe_key": "sarvamaidevopsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 3+ years (• 3+ years in DevOps, SRE, or platform / infrastructure engineering, with hands-on ownersh)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:17Z",
+ "history": [],
+ "id": "b7008a2e7a",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-08-28",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 85,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "DevOps Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-12T17:11:42Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf",
+ "work_mode": null
+}

@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "coverage": 1.0,
+ "dedupe_key": "elevenlabsfullstackengineerbackendleaningplatformengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote; the description prefers certain regions but leaves the door open"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:18Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-12T07:01:05Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "ca9979f304",
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/ca9979f304",
+ "posted_at": "2026-11-02",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 91,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Full-Stack Engineer (Backend Leaning) - Platform Engineering",
+ "track": "full-stack",
+ "updated_at": "2026-11-12T17:07:32Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/ce3d5a59-fb8c-482b-bc3f-60e44576c5e0",
+ "work_mode": "remote"
+}

@@ -1,0 +1,67 @@
+{
+ "identity": {
+  "legal_name": "Pulkit Kumar",
+  "email": "pulkit.talks@gmail.com",
+  "university_email": "pulkit.kumar@learner.manipal.edu",
+  "phone": "+91 90030 37804",
+  "location": "Bengaluru, Karnataka, India (studying in Manipal)",
+  "links": {
+   "linkedin": "https://linkedin.com/in/buddywhitman",
+   "portfolio": "https://buddywhitman.vercel.app",
+   "product": "https://jobs.guaqai.me",
+   "orcid": "https://orcid.org/0000-0003-4078-1780",
+   "github": "https://github.com/buddywhitman"
+  }
+ },
+ "education": {
+  "degree": "Bachelor of Technology (B.Tech), Electrical and Electronics Engineering",
+  "school": "Manipal Institute of Technology, Manipal Academy of Higher Education (MAHE)",
+  "start": "Aug 2023",
+  "graduation": "Jul 2027 (expected)",
+  "minor": "Minor in Data Science, MAHE × Johns Hopkins Bloomberg School of Public Health",
+  "cgpa": "rarely on the résumé (your rule). If a form makes it mandatory, answer 6.95",
+  "is_cs_related": "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
+ },
+ "work_authorization": {
+  "india": {
+   "authorized": true,
+   "sponsorship_needed": false
+  },
+  "united_states": {
+   "authorized": false,
+   "sponsorship_needed": true,
+   "note": "No F-1/OPT; would need H-1B or similar. Open to remote/contract via an employer of record."
+  },
+  "united_kingdom": {
+   "authorized": false,
+   "sponsorship_needed": true,
+   "note": "Skilled Worker visa"
+  },
+  "eu": {
+   "authorized": false,
+   "sponsorship_needed": true,
+   "note": "EU Blue Card / national highly-skilled routes"
+  },
+  "singapore": {
+   "authorized": false,
+   "sponsorship_needed": true,
+   "note": "Employment Pass"
+  },
+  "uae": {
+   "authorized": false,
+   "sponsorship_needed": true,
+   "note": "employer-sponsored residence visa (standard)"
+  },
+  "canada": {
+   "authorized": false,
+   "sponsorship_needed": true
+  },
+  "australia": {
+   "authorized": false,
+   "sponsorship_needed": true
+  },
+  "rule": "Riskier to answer 'no sponsorship needed' to get past a filter. It surfaces at offer stage and voids the offer."
+ },
+ "availability_line": "Available to relocate from July 2027 (requires visa sponsorship); remote immediately.",
+ "source_of_truth": "career-kb/answers.yaml (never guess a legal or demographic answer; hold the application instead)"
+}

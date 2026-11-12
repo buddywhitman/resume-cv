@@ -1,0 +1,38 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Ultraviolette",
+ "dedupe_key": "ultraviolettesystemengineeringintern",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "watch: in-office internship with no start date stated; these usually start within weeks and you are in-office from 2027-05"
+  ],
+  "remote": false,
+  "verdict": "watch"
+ },
+ "employment_type": "Intern",
+ "first_seen": "2026-11-12T17:05:23Z",
+ "history": [],
+ "id": "3df842ce79",
+ "location": "Bangalore North, India",
+ "location_scope": "india",
+ "packet": "applications/3df842ce79",
+ "posted_at": "",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Ultraviolette (+15)"
+ ],
+ "role_type": "internship",
+ "score": 90,
+ "source": "board:zoho_recruit",
+ "status": "watch",
+ "tier": "deep",
+ "title": "System Engineering Intern",
+ "track": "embedded",
+ "updated_at": "2026-11-12T17:11:41Z",
+ "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009384143/System-Engineering-Intern",
+ "work_mode": null
+}

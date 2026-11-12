@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Harvey",
+ "dedupe_key": "harveyresearchengineerscientistreinforcementlearning",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series D (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-12T07:00:25Z",
+ "history": [],
+ "id": "49c270f8ea",
+ "location": "Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-02",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)",
+  "deep target: Harvey (+15)"
+ ],
+ "score": 94,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Research Engineer / Scientist, Reinforcement Learning",
+ "track": "research",
+ "updated_at": "2026-11-12T17:11:41Z",
+ "url": "https://jobs.ashbyhq.com/harvey/30df72cf-ee68-4194-864e-47745ca8b6e0",
+ "work_mode": "remote"
+}

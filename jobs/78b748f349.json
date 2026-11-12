@@ -1,0 +1,45 @@
+{
+ "ats": "generic",
+ "company": "SambaNova",
+ "coverage": 1.0,
+ "dedupe_key": "sambanovaforwarddeploymentengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-12T07:00:12Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-12T07:01:28Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "78b748f349",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "packet": "applications/78b748f349",
+ "posted_at": "2026-07-14",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: SambaNova (+15)"
+ ],
+ "score": 94,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Forward Deployment Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-12T17:07:32Z",
+ "url": "https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004",
+ "work_mode": null
+}

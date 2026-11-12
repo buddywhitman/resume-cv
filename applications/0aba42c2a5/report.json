@@ -1,0 +1,160 @@
+{
+ "title": "Full Stack Machine Learning Engineer",
+ "company": "Cerebras",
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.986,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "PyTorch",
+   "speculative decoding",
+   "LLM inference",
+   "profiling",
+   "LLM",
+   "embeddings",
+   "inference",
+   "batching",
+   "GPU",
+   "throughput",
+   "latency",
+   "MoE",
+   "caching",
+   "kernel",
+   "debugging"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "PyTorch",
+   "speculative decoding",
+   "LLM inference",
+   "profiling",
+   "LLM",
+   "embeddings",
+   "inference",
+   "batching",
+   "GPU",
+   "throughput",
+   "latency",
+   "MoE",
+   "caching",
+   "kernel",
+   "debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "quantization",
+   "agentic",
+   "attention",
+   "OpenAI",
+   "GPUs",
+   "FP8",
+   "LLVM",
+   "MLIR",
+   "cache",
+   "open source"
+  ],
+  "coverage": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.09",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
