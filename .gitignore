@@ -35,3 +35,6 @@ hr_os_deployment/
 # coverage.py data files
 .coverage
 .coverage.*
+
+# job-hunt state worktree (lives on the jobhunt-state branch)
+.jobhunt-state/

@@ -1,0 +1,68 @@
+# DEEP-TIER TARGETS: any matching role at these companies gets team research, a referral hunt and personalised
+# outreach before the application goes in. The scout adds companies it finds (status: proposed) and you promote
+# or delete them. `edge` = the proof of work to lead with; `contact` = who to reach first, by company size.
+#
+# Stages and headcounts below are a seed list from memory. The deep routine re-checks each company's stage,
+# headcount and remote policy on first use and writes what it finds to notes.
+schema_version: 1
+
+contact_strategy:
+  founder_led:      "< 50 people: the founder/CTO or the hiring manager directly. They decide, and they read cold notes that show real work."
+  team_led:         "50-500: the engineering manager or tech lead of the exact team, plus one engineer on it. Skip HR for first contact."
+  referral_program: "500+ and GCCs: an engineer on the exact team first (referral bonus gives them a reason), MIT Manipal alumni next, the req's recruiter last."
+  research_lab:     "the researcher whose recent paper is closest to your work; cite the paper and say what you would extend. Programme managers for pre-doc/fellow calls."
+
+targets:
+  # ── Inference / ML systems (your sharpest edge: vLLM + SGLang PRs, HFT engine) ──
+  - {name: "Together AI", kind: ai_startup, contact: team_led, edge: "oss.01 FlowPrefill (vLLM scheduler), oss.02 P-EAGLE (SGLang), Vidur MoE/PD modelling", roles: "inference|research intern|systems|performance"}
+  - {name: "Fireworks AI", aliases: ["Fireworks"], kind: ai_startup, contact: team_led, edge: "inference scheduling + speculative decoding PRs", roles: "inference|performance|systems"}
+  - {name: "Baseten", kind: ai_startup, contact: team_led, edge: "vLLM/SGLang PRs; voice-AI serving on constrained hosts", roles: "inference|model performance|forward deployed|infrastructure"}
+  - {name: "Modal", aliases: ["Modal Labs"], kind: ai_startup, contact: founder_led, edge: "systems depth: HFT engine, distributed OCR pipeline", roles: "systems|engineer"}
+  - {name: "Anyscale", kind: ai_startup, contact: team_led, edge: "distributed pipeline (2.61x on 3 replicas), inference PRs", roles: "inference|ray|systems|software engineer"}
+  - {name: "Groq", kind: ai_startup, contact: team_led, edge: "inference scheduling + FPGA/RTL background (CoreEL, RV32I core)", roles: "inference|compiler|systems|software"}
+  - {name: "Cerebras", aliases: ["Cerebras Systems"], kind: ai_startup, contact: team_led, edge: "inference PRs + hardware/firmware background", roles: "inference|kernel|compiler|performance|systems"}
+  - {name: "SambaNova", aliases: ["SambaNova Systems"], kind: ai_startup, contact: team_led, edge: "inference + hardware-software co-design", roles: "inference|compiler|performance|systems"}
+  - {name: "Tensordyne", kind: ai_startup, contact: founder_led, edge: "LLM inference performance + silicon background", roles: "inference|performance|working student"}
+  - {name: "Lightning AI", kind: ai_startup, contact: team_led, edge: "PyTorch inference work", roles: "inference|engineer"}
+  - {name: "RunPod", kind: ai_startup, contact: founder_led, edge: "GPU serving + self-hosted inference", roles: "engineer"}
+  - {name: "Lambda", aliases: ["Lambda Labs"], kind: ai_startup, contact: team_led, edge: "GPU cluster work (SLURM + CUDA-aware MPI), inference PRs", roles: "hpc|inference|systems|software engineer"}
+  - {name: "CoreWeave", kind: ai_startup, contact: referral_program, edge: "HPC cluster + Kubernetes autoscaling pipeline", roles: "hpc|inference|kernel|systems"}
+  - {name: "Hugging Face", kind: ai_startup, contact: team_led, edge: "open-source inference contributions", roles: "inference|ml engineer|open source"}
+  - {name: "Mistral AI", aliases: ["Mistral"], kind: ai_startup, contact: team_led, edge: "inference PRs; Vidur MoE (Mixtral) modelling", roles: "inference|research engineer|software engineer|forward deployed|applied"}
+  - {name: "Cohere", kind: ai_startup, contact: team_led, edge: "inference PRs; RAG/agents in production", roles: "inference|forward deployed|ml|software engineer"}
+  - {name: "Simplismart", kind: ai_startup, contact: founder_led, edge: "inference PRs (India, Bengaluru)", roles: "inference|engineer"}
+  - {name: "Neysa", kind: ai_startup, contact: founder_led, edge: "GPU cloud / inference (India)", roles: "engineer|inference"}
+  - {name: "TrueFoundry", kind: ai_startup, contact: founder_led, edge: "ML platform + Kubernetes pipeline (India)", roles: "engineer|forward deployed"}
+  - {name: "Sarvam AI", aliases: ["Sarvam"], kind: ai_startup, contact: team_led, edge: "trilingual (English/Hindi/Telugu) voice agent in production; inference PRs", roles: "inference|engineer|research|voice"}
+  # ── Voice / agents / full-stack AI / FDE (Fettle voice agent, Employed, Guaq client work) ──
+  - {name: "LiveKit", kind: ai_startup, contact: team_led, edge: "self-hosted LiveKit SFU + SIP voice agent for hospitals (replaced Vapi/Twilio), outage post-mortem", roles: "engineer|agents|solutions|forward deployed"}
+  - {name: "Deepgram", kind: ai_startup, contact: team_led, edge: "production voice agent latency work (~4 s → <800 ms)", roles: "engineer|solutions|forward deployed"}
+  - {name: "ElevenLabs", kind: ai_startup, contact: team_led, edge: "voice agents in production, multilingual", roles: "forward deployed|engineer|full.?stack"}
+  - {name: "Cartesia", kind: ai_startup, contact: founder_led, edge: "voice latency engineering", roles: "engineer|forward deployed"}
+  - {name: "Vapi", kind: ai_startup, contact: founder_led, edge: "migrated a hospital agent off Vapi to self-hosted LiveKit: know both sides", roles: "engineer|forward deployed"}
+  - {name: "Smallest AI", aliases: ["Smallest.ai", "smallest"], kind: ai_startup, contact: founder_led, edge: "Indian-language voice agents in production", roles: "engineer"}
+  - {name: "Cursor", aliases: ["Anysphere"], kind: ai_startup, contact: team_led, edge: "inference routing role ↔ vLLM scheduler PR; heavy agentic-coding user", roles: "inference|software engineer|infrastructure"}
+  - {name: "Cognition", aliases: ["Cognition AI"], kind: ai_startup, contact: team_led, edge: "MCP server in 10+ agent marketplaces (incl. Devin submission)", roles: "engineer|forward deployed|deployed"}
+  - {name: "Sierra", kind: ai_startup, contact: team_led, edge: "customer-facing agents in production (hospital voice, WhatsApp ERP)", roles: "agent engineer|forward deployed|software engineer"}
+  - {name: "Decagon", kind: ai_startup, contact: team_led, edge: "customer-ops agents; FDE-style delivery for 17+ institutions", roles: "forward deployed|agent|software engineer"}
+  - {name: "Harvey", kind: ai_startup, contact: team_led, edge: "regulatory/legal RAG (LegalBERT, citation accuracy), FDE delivery", roles: "forward deployed|applied|software engineer"}
+  - {name: "Glean", kind: ai_startup, contact: referral_program, edge: "search/retrieval + connectors (Bengaluru office)", roles: "software engineer|forward deployed|solutions"}
+  - {name: "LangChain", kind: ai_startup, contact: team_led, edge: "LangGraph in production (teledermatology assistant), MCP server", roles: "engineer|deployed|forward deployed"}
+  - {name: "LlamaIndex", kind: ai_startup, contact: founder_led, edge: "document OCR/RAG pipeline at 50TB", roles: "engineer|forward deployed"}
+  - {name: "Composio", kind: ai_startup, contact: founder_led, edge: "MCP/OAuth 2.1 server, agent tool integrations (India)", roles: "engineer"}
+  - {name: "Portkey", kind: ai_startup, contact: founder_led, edge: "LLM gateway work (LiteLLM gateway), inference PRs (India)", roles: "engineer"}
+  - {name: "Emergent", aliases: ["Emergent Labs"], kind: ai_startup, contact: founder_led, edge: "8th of 13K teams at Emergent x YC VibeCon 2025", roles: "engineer|forward deployed"}
+  - {name: "Scale AI", aliases: ["Scale"], kind: ai_startup, contact: referral_program, edge: "FDE-style delivery + evals", roles: "forward deployed|software engineer|new grad"}
+  - {name: "Perplexity", aliases: ["Perplexity AI"], kind: ai_startup, contact: team_led, edge: "search index over 616K postings; inference PRs", roles: "inference|software engineer|search"}
+  - {name: "Anthropic", kind: ai_lab, contact: referral_program, edge: "Anthropic Python SDK streaming PR; MCP server with OAuth 2.1; Claude Certified Architect", roles: "forward deployed|applied ai|inference|software engineer|fellow"}
+  - {name: "OpenAI", kind: ai_lab, contact: referral_program, edge: "inference PRs; MCP/Apps distribution", roles: "inference|forward deployed|residency|software engineer"}
+  # ── Research labs and GCCs in India (pre-doc / research fellow / research engineering) ──
+  - {name: "Microsoft Research", aliases: ["MSR", "Microsoft Research India", "Microsoft Research Lab India"], kind: research_lab, contact: research_lab, edge: "AISTATS 2027 causal-inference submission, IEEE VTC first author, Sci. Reports; systems PRs", roles: "research fellow|pre.?doc|research intern|research software"}
+  - {name: "Google DeepMind", aliases: ["DeepMind", "Google Research", "Google Research India"], kind: research_lab, contact: research_lab, edge: "publications + inference systems PRs", roles: "pre.?doc|student researcher|research engineer|research (fellow|intern|associate)"}
+  - {name: "IBM Research", aliases: ["IBM Research India", "IBM"], kind: research_lab, contact: research_lab, edge: "publications; LLM serving simulation (Vidur)", roles: "research (software engineer|engineer|intern|scientist)|inference"}
+  - {name: "Adobe Research", aliases: ["Adobe"], kind: research_lab, contact: research_lab, edge: "compositional image retrieval (CLIP), diffusion + ControlNet product work", roles: "research (intern|associate|engineer)"}
+  - {name: "NVIDIA", kind: semis_gcc, contact: referral_program, edge: "CUDA/Triton kernels (SGLang, QOKit), TensorRT on Jetson, vLLM scheduler PR", roles: "inference|deep learning|performance|kernel|compiler|system software|intern|new college grad|hpc"}
+  - {name: "Qualcomm", aliases: ["Qualcomm India"], kind: semis_gcc, contact: referral_program, edge: "edge inference (Jetson/TensorRT), embedded firmware (STM32/FreeRTOS), RTL background", roles: "ai (software|systems)|inference|embedded|kernel|machine learning|associate engineer|intern"}
+  - {name: "AMD", aliases: ["Advanced Micro Devices"], kind: semis_gcc, contact: referral_program, edge: "ROCm-side inference kernel work (Triton), Zynq/Vivado RTL internship, systems C++", roles: "ai (software|systems)|inference|kernel|compiler|performance|rocm|firmware|intern|new college grad"}
+  - {name: "Intel", kind: semis_gcc, contact: referral_program, edge: "systems + inference kernels", roles: "ai software|inference|kernel|compiler|graduate"}
+  - {name: "Arm", kind: semis_gcc, contact: referral_program, edge: "Cortex-M firmware, RV32I core, kernels", roles: "graduate|ml|kernel|compiler|software engineer"}
