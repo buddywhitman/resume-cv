@@ -174699,5 +174699,20 @@
     "scrape_url": "https://emit.fa.ca3.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_2001,limit=100,sortBy=POSTING_DATES_DESC",
     "scrape_method": "oracle_api",
     "discovered_from": "web_search"
+  },
+  {
+    "id": "jacobs",
+    "timeout_seconds": 900,
+    "name": "Jacobs",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "jobsyn",
+    "careers_url": "https://jacobs.jobs/jobs/",
+    "scrape_url": "https://jacobs.jobs/",
+    "scrape_method": "jobsyn_api",
+    "discovered_from": "web_search",
+    "notes": "Public Jobsyn JSON API (prod-search-api.jobsyn.org, x-origin host). Jacobs' Avature site is behind an AWS WAF challenge; this feed is the same data."
   }
 ]
