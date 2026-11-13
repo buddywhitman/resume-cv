@@ -119,6 +119,24 @@ def resolve_entity(conn, key: str) -> dict:
                 raise LookupError(f"No company in the index is mapped to ticker {t}.")
             return {"key": "T:" + t, "label": t, "ticker": t, "canonical": rows[0][1],
                     "companies": sorted({r[0] for r in rows})}
+        if key[:2].upper() in ("S:", "I:"):
+            # S:<sector> / I:<industry>, optionally "|sourced" to drop inferred rows.
+            col = "sector" if key[:2].upper() == "S:" else "industry"
+            val, _, mode = key[2:].strip().partition("|")
+            val = val.strip()
+            src = " AND sector_source NOT LIKE 'inferred:%%'" if mode.strip() == "sourced" else ""
+            cur.execute(f"SELECT raw_company, sector_source FROM company_entities "
+                        f"WHERE lower({col}) = lower(%s){src};", (val,))
+            rows = cur.fetchall()
+            if not rows:
+                raise LookupError(f"No company in the index has the {col} {val!r}.")
+            by_src: dict = {}
+            for _co, s_ in rows:
+                k = "inferred" if (s_ or "").startswith("inferred:") else "sourced"
+                by_src[k] = by_src.get(k, 0) + 1
+            return {"key": key[:2].upper() + key[2:].strip(), "label": val, "ticker": None,
+                    "canonical": val, "companies": sorted({r[0] for r in rows}),
+                    "classification": by_src}
         if key[:2].upper() == "P:":
             p = key[2:].strip()
             cur.execute("SELECT raw_company FROM company_entities WHERE lower(parent) = lower(%s);",
@@ -155,7 +173,8 @@ def tickers(conn, days: int = 30) -> dict:
         if not d1:
             return {"as_of": None, "tickers": []}
         cur.execute("""
-            WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent
+            WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent,
+                              sector, industry, sector_source
                        FROM company_entities WHERE ticker IS NOT NULL),
             d AS (SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7)  AS d7,
                          max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s) AS dn
@@ -166,18 +185,22 @@ def tickers(conn, days: int = 30) -> dict:
                 WHERE c.snapshot_date IN (%(d1)s, (SELECT d7 FROM d), (SELECT dn FROM d))
             ),
             now_ AS (SELECT ticker, company, open_roles FROM snap WHERE snapshot_date = %(d1)s),
+            nowo AS (SELECT ticker, company, open_roles FROM snap
+                     WHERE snapshot_date = %(d1)s AND observed),
             w7 AS (SELECT ticker, company, open_roles FROM snap
                    WHERE snapshot_date = (SELECT d7 FROM d) AND observed),
             wn AS (SELECT ticker, company, open_roles FROM snap
                    WHERE snapshot_date = (SELECT dn FROM d) AND observed)
             SELECT m.ticker, MIN(m.canonical) AS name, MIN(m.exchange) AS exchange,
                    MIN(m.country) AS country, MIN(m.parent) AS parent,
+                   MIN(m.sector) AS sector, MIN(m.industry) AS industry,
+                   MIN(m.sector_source) AS sector_source,
                    COUNT(DISTINCT m.raw_company) AS companies,
                    (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.ticker = m.ticker) AS open_roles,
-                   (SELECT SUM(n.open_roles) FROM now_ n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
-                   (SELECT SUM(w7.open_roles) FROM now_ n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS then_7,
-                   (SELECT SUM(n.open_roles) FROM now_ n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
-                   (SELECT SUM(wn.open_roles) FROM now_ n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
+                   (SELECT SUM(w7.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS then_7,
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
+                   (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
             FROM m GROUP BY m.ticker ORDER BY open_roles DESC;
         """, {"d1": d1, "n": days})
         rows = _rows(cur)
@@ -186,6 +209,52 @@ def tickers(conn, days: int = 30) -> dict:
         r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
     return {"as_of": d1.isoformat(), "window_days": days, "tickers": rows,
             "note": "Changes are same-store: only companies observed on both dates count."}
+
+
+def sectors(conn, days: int = 30, level: str = "sector") -> dict:
+    """Every sector (or industry) with today's open roles and same-store change over 7 and
+    N days, and how many of its employers are sourced vs inferred classifications."""
+    days = _days(days)
+    col = "industry" if level == "industry" else "sector"
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        if not d1:
+            return {"as_of": None, "level": col, "rows": []}
+        cur.execute(f"""
+            WITH m AS (SELECT raw_company, {col} AS g, sector, sector_source LIKE 'inferred:%%' AS inf
+                       FROM company_entities WHERE {col} IS NOT NULL),
+            d AS (SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7)  AS d7,
+                         max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s) AS dn
+                  FROM company_daily),
+            c AS (SELECT c.snapshot_date, c.company, c.open_roles, c.observed, m.g
+                  FROM company_daily c JOIN m ON m.raw_company = c.company
+                  WHERE c.snapshot_date IN (%(d1)s, (SELECT d7 FROM d), (SELECT dn FROM d))),
+            now_ AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s),
+            -- A change needs a real read on BOTH days: a row the scrape has not reached yet
+            -- carries yesterday's count forward and would dilute every change toward zero.
+            nowo AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s AND observed),
+            w7 AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = (SELECT d7 FROM d) AND observed),
+            wn AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = (SELECT dn FROM d) AND observed)
+            SELECT m.g AS name, MIN(m.sector) AS sector,
+                   COUNT(*) FILTER (WHERE NOT m.inf) AS sourced_companies,
+                   COUNT(*) FILTER (WHERE m.inf) AS inferred_companies,
+                   (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.g = m.g) AS open_roles,
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN w7 USING (g, company) WHERE n.g = m.g) AS now_7,
+                   (SELECT SUM(w7.open_roles) FROM nowo n JOIN w7 USING (g, company) WHERE n.g = m.g) AS then_7,
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (g, company) WHERE n.g = m.g) AS now_n,
+                   (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (g, company) WHERE n.g = m.g) AS then_n
+            FROM m GROUP BY m.g ORDER BY open_roles DESC;
+        """, {"d1": d1, "n": days})
+        rows = _rows(cur)
+    for r in rows:
+        r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
+        r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
+        r["key"] = ("S:" if col == "sector" else "I:") + r["name"]
+    return {"as_of": d1.isoformat(), "window_days": days, "level": col, "rows": rows,
+            "note": "Same-store changes. Sourced = GICS/ICB/NSE constituent lists or a listed "
+                    "parent's; inferred = a name or role-mix rule. Use key S:<sector>|sourced "
+                    "elsewhere to drop inferred employers."}
 
 
 def _pct(before, after) -> Optional[float]:
@@ -650,8 +719,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     """Largest same-store changes between the latest snapshot and the one `days` before.
 
     kind   total | function | seniority | country | city | skill | visa
-    group  company | ticker | market (market sums every company per key: "which countries
-           surged", independent of who drove it)
+    group  company | ticker | sector | industry | market (market sums every company per key:
+           "which countries surged", independent of who drove it; sector/industry sum the
+           employers classified into each, sourced and inferred alike)
     Ranked by a Poisson-style score (delta / sqrt(base + 1)) so a move from 2 to 6 does not
     outrank one from 400 to 520; the percentage is returned alongside.
     """
@@ -659,8 +729,8 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     min_base = max(1, min(int(min_base or 10), 100000))
     limit = max(1, min(int(limit or 25), 200))
     col = _dim(kind)
-    if group not in ("company", "ticker", "market"):
-        raise ValueError("group must be company, ticker or market")
+    if group not in ("company", "ticker", "sector", "industry", "market"):
+        raise ValueError("group must be company, ticker, sector, industry or market")
     if group == "market" and not col:
         raise ValueError("market movers need a dimension (country, city, function, ...)")
     with conn.cursor() as cur:
@@ -679,9 +749,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         p = {"d1": d1, "d0": d0, "cos": companies or [], "key": key, "excl": excl}
         per_company = kind == "city" and group == "market"
         gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g",
+                "sector": "e.sector AS g", "industry": "e.industry AS g",
                 "market": "'market' AS g"}["company" if per_company else group]
-        gjoin = ("JOIN company_entities e ON e.raw_company = m.company AND e.ticker IS NOT NULL"
-                 if group == "ticker" else "")
+        gjoin = (f"JOIN company_entities e ON e.raw_company = m.company AND e.{group} IS NOT NULL"
+                 if group in ("ticker", "sector", "industry") else "")
         if not col:
             sql = f"""
                 WITH a AS (SELECT company, open_roles n FROM company_daily
@@ -1059,7 +1130,7 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
-TABS = ("overview", "watchlist", "compare", "movers", "geography", "visa", "roles", "news",
+TABS = ("overview", "watchlist", "compare", "movers", "sectors", "geography", "visa", "roles", "news",
         "settings")
 DEFAULT_SETTINGS = {
     "default_tab": "overview",

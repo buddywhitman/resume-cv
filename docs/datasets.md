@@ -8,10 +8,10 @@ node by the daily maintenance step `run datasets` (`ops/edge-node/bin/maintenanc
 
 | Name | Grain | What |
 |---|---|---|
-| `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, `prev_open_roles`, `coverage_step`, `first_seen` |
+| `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, sector/industry/sector_source, `prev_open_roles`, `coverage_step`, `first_seen` |
 | `company_breakdown` | employer x day x dimension x key | roles by function, seniority, country, city, skill (roles mentioning it), visa (stated), country_visa_stated_yes |
 | `market_breakdown` | day x dimension x key | market totals, raw and `roles_ex_coverage` (that day's coverage steps and first-seen boards removed), companies |
-| `entity_map` | raw employer x day | security master as of each day: canonical, ticker, exchange, country, parent, method, reviewed |
+| `entity_map` | raw employer x day | security master as of each day: canonical, ticker, exchange, country, parent, sector, industry, sector_source (GICS/ICB/NSE/index, parent:*, inferred:*), method, reviewed |
 | `ticker_features` | ticker x day | the market-os `employed_hiring` row: chained same-store index, 7d/28d change, coverage events, `knowledge_ts` |
 | `earnings_events` | report (snapshot) | hiring before each earnings report next to the share move |
 
