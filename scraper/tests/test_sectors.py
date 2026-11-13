@@ -38,13 +38,15 @@ class TestSectorFor(unittest.TestCase):
     def test_name_rules_are_labelled_inferred(self):
         for name, sector in (("Apollo Hospitals", "Health Care"), ("Stanford University", "Education & Research"),
                              ("First Citizens Bancorp Unlisted", "Financials"),
-                             ("Latham & Watkins LLP", "Industrials")):
+                             ("Nangia & Co LLP", "Industrials"), ("BSA & Associates LLP", "Industrials"),
+                             ("Kirkland Attorneys", "Industrials")):
             got = E.sector_for(E.resolve(name), name)
             self.assertEqual(got[0], sector, name)
             self.assertEqual(got[2], "inferred:name", name)
 
     def test_ambiguous_words_do_not_classify(self):
-        for name in ("Health Catalyst", "Acme Energy Software", "Bright Consulting"):
+        for name in ("Health Catalyst", "Acme Energy Software", "Bright Consulting",
+                     "Myxpresso Events Llp", "Techtivity Enterprise Solutions LLP"):   # Indian LLPs
             self.assertEqual(E.sector_for(E.resolve(name), name), (None, None, None), name)
 
     def test_role_rule_needs_volume_and_dominance(self):
@@ -96,6 +98,33 @@ class TestSectorEntities(unittest.TestCase):
     def test_movers_accepts_sector_grouping(self):
         with self.assertRaises(ValueError):
             intel.movers(_Conn([]), kind="total", group="galaxy")
+
+    def test_point_to_point_changes_leave_out_repaired_boards(self):
+        """Cushman & Wakefield went 11 -> 2,006 roles when its board was repaired on
+        2026-11-12; counted, Real Estate read +54% in a week."""
+        import datetime as dt
+        from unittest import mock
+        d1, d7, dn = dt.date(2026, 11, 12), dt.date(2026, 11, 5), dt.date(2026, 10, 13)
+        for fn in (intel.sectors, intel.tickers):
+            c = _Conn([])
+
+            class Cur:
+                def __enter__(s): return s
+                def __exit__(s, *a): return False
+                def execute(s, sql, args=None): c.sql.append((sql, args))
+                def fetchone(s): return (d1,)
+                def fetchall(s): return []
+                description = []
+            c.cursor = lambda: Cur()
+            with mock.patch.object(intel, "_window_days", return_value=(d7, dn)),                  mock.patch.object(intel, "_new_board_companies",
+                                   side_effect=lambda conn, a, b: ["Cushman & Wakefield"] if a == d7 else ["X"]):
+                out = fn(c, days=30)
+            sql, args = c.sql[-1]
+            self.assertIn("company <> ALL(%(x7)s)", sql, fn.__name__)
+            self.assertIn("company <> ALL(%(xn)s)", sql, fn.__name__)
+            self.assertEqual(args["x7"], ["Cushman & Wakefield"])
+            self.assertEqual(args["xn"], ["X"])
+            self.assertEqual(out["excluded_coverage_events"], {"7d": 1, "30d": 1})
 
     def test_sectors_is_a_workspace_tab(self):
         self.assertIn("sectors", intel.TABS)

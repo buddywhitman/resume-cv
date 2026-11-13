@@ -1496,18 +1496,18 @@ body.detail-open{overflow:hidden}
 .ia-card{padding:20px;margin-bottom:20px;min-width:0}
 .ia-cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .ia-inline{display:flex;gap:6px;flex-wrap:wrap}
-.ia-inline select,.ia-inline input,.ia-f select,.ia-f input,.ia-ent input,.ia-wlname{padding:7px 9px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;min-width:0;max-width:100%}
+.ia-inline select,.ia-inline input,.ia-f select,.ia-f input,.ia-ent input,.ia-wlname{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;min-width:0;max-width:100%}
 .ia-controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:0 0 14px}
 .ia-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
 .ia-f > span:first-child{font-weight:600}
 .ia-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 .ia-chk{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
-.ia-btn{padding:7px 12px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.ia-btn.primary{background:var(--ink);color:var(--bg)}
+.ia-btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ia-btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
 .ia-btn:disabled{opacity:.45;cursor:default}
 .ia-views{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:-4px 0 14px;padding:10px 12px;border:1px dashed var(--line-soft,rgba(20,17,15,.3));border-radius:10px}
 .ia-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
-.ia-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--ink);border-radius:999px;font-size:13px;background:var(--surface)}
+.ia-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--surface)}
 .ia-chip i,.ia-legend i,.ia-tip i,.ia-sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
 .ia-chip button{border:0;background:transparent;color:var(--text);cursor:pointer;font:inherit;padding:0 4px}
 .ia-chip .ia-wl{font-size:11px;color:var(--muted)}
@@ -1525,15 +1525,23 @@ body.detail-open{overflow:hidden}
 .ia-lbl{fill:var(--text);font-size:11px;font-weight:600}
 .ia-cross{stroke:var(--ia-axis);stroke-width:1}
 .ia-hit{fill:transparent;cursor:crosshair}
-.ia-tip{display:none;position:absolute;top:8px;min-width:150px;max-width:260px;padding:8px 10px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;pointer-events:none;box-shadow:var(--sh)}
+.ia-tip{display:none;position:absolute;top:8px;min-width:150px;max-width:260px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;pointer-events:none;box-shadow:var(--sh)}
 .ia-tip div{display:flex;align-items:center;gap:6px}
+.ia-codewrap{position:relative;margin:8px 0}
+.ia-code{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2,var(--surface));color:var(--text);font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;max-width:100%}
+.ia-codewrap .ia-copy{position:absolute;top:6px;right:6px;font-size:12px;padding:4px 8px}
+.ia-tog[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ia-bar{display:inline-block;vertical-align:middle;width:64px;height:8px;margin-right:6px;border-radius:4px;background:var(--ia-grid);overflow:hidden}
+.ia-bar i{display:block;height:100%;background:var(--ia-seq)}
+.ia-cols summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.ia-cols code{display:block;font-size:11px;white-space:normal;word-break:break-word;max-width:420px}
 .ia-tip b{margin-left:auto;font-variant-numeric:tabular-nums}
 .ia-tipd{font-weight:700;margin-bottom:4px}
 .ia-tipnote{color:var(--muted);font-size:11px;margin-top:4px}
 .ia-spark{width:80px;height:22px;display:block}
 .ia-spark path{fill:none;stroke:var(--ia-s1);stroke-width:1.6}
 .ia-tablewrap{overflow-x:auto;max-width:100%}
-.ia-table{width:100%;border-collapse:collapse;font-size:13px}
+.ia-table{width:100%;min-width:0;border-collapse:collapse;font-size:13px;color:var(--text)}
 .ia-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-soft,rgba(20,17,15,.3));cursor:pointer;white-space:nowrap;user-select:none}
 .ia-table td{padding:7px 8px;border-bottom:1px solid var(--surface-2);vertical-align:middle}
 .ia-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1546,12 +1554,12 @@ body.detail-open{overflow:hidden}
 .ia-div i{position:absolute;top:0;height:8px;border-radius:4px}
 .ia-div i.up{background:var(--ia-up)}
 .ia-div i.dn{background:var(--ia-dn)}
-.ia-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--ink);margin-left:4px}
+.ia-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--line);margin-left:4px}
 .ia-tag.warn{border-style:dashed}
 .ia-sub{font-size:11px;color:var(--muted);margin-left:4px}
 .ia-small{font-size:12px;margin:8px 0 0}
 .ia-facets{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:13px}
-.ia-fchip{border:1px solid var(--ink);background:var(--surface);color:var(--text);border-radius:999px;padding:3px 9px;margin:2px;font:inherit;font-size:12px;cursor:pointer}
+.ia-fchip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:3px 9px;margin:2px;font:inherit;font-size:12px;cursor:pointer}
 .ia-fchip span{color:var(--muted)}
 .ia-pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px}
 .ia-news{list-style:none;margin:8px 0 0;padding:0}
@@ -1561,7 +1569,7 @@ body.detail-open{overflow:hidden}
 .ia-ent{display:inline-flex}
 .ia-compact .ia-card{padding:12px;margin-bottom:12px}
 .ia-navsel{display:none;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 14px}
-.ia-navsel select{padding:9px 10px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}
+.ia-navsel select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}
 @media (max-width:900px){.ia-navsel{display:flex}#iaNav{display:none !important}}
 .ia-compact .ia-table td{padding:4px 6px}
 @media (max-width:700px){#intelScreen{padding:16px !important}.ia-head h3{font-size:20px}.ia-div{width:44px}}
@@ -2317,10 +2325,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <section data-itab="compare" hidden></section>
     <section data-itab="movers" hidden></section>
     <section data-itab="sectors" hidden></section>
+    <section data-itab="skills" hidden></section>
     <section data-itab="geography" hidden></section>
     <section data-itab="visa" hidden></section>
     <section data-itab="roles" hidden></section>
     <section data-itab="news" hidden></section>
+    <section data-itab="data" hidden></section>
     <section data-itab="settings" hidden></section>
   </div>
 </div>
@@ -12782,7 +12792,8 @@ var IA = window.IA = { tab: "", settings: null, cache: {}, ctl: {}, tickers: nul
                        compare: [], roleOffset: 0, wl: "default" };
 var IA_TABS = [["overview", "Overview"], ["watchlist", "Watchlist"], ["compare", "Compare"],
                ["movers", "Movers"], ["sectors", "Sectors"], ["geography", "Geography"], ["visa", "Visa & labour"],
-               ["roles", "Role explorer"], ["news", "News"], ["settings", "Settings"]];
+               ["skills", "Skills & vendors"], ["roles", "Role explorer"], ["news", "News"], ["data", "Data & API"],
+               ["settings", "Settings"]];
 // Days the corpus itself changed (re-tags, coverage pushes). Drawn on every time chart so
 // a step on those dates is read as our method changing, not employer behaviour.
 var IA_ANNOT = [
@@ -13142,7 +13153,7 @@ function iaShow(tab){
   if ($("iaNavSel")) $("iaNavSel").value = tab;
   document.querySelectorAll("#intelScreen > [data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
   try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
-  var fn = { overview: iaRenderOverview, watchlist: iaRenderWatchlist, compare: iaRenderCompare, movers: iaRenderMovers, sectors: iaRenderSectors,
+  var fn = { overview: iaRenderOverview, watchlist: iaRenderWatchlist, compare: iaRenderCompare, movers: iaRenderMovers, sectors: iaRenderSectors, skills: iaRenderSkills, data: iaRenderData,
              geography: iaRenderGeography, visa: iaRenderVisa, roles: iaRenderRoles, news: iaRenderNews,
              settings: iaRenderSettings }[tab];
   if (fn) fn();
@@ -13257,6 +13268,9 @@ function iaRenderCompare(){
       "<div id='iaCmpChips' class='ia-chips'></div><div id='iaCmpViews'></div>" +
       "<div class='card ia-card' data-iacard='compare-chart'><div class='sec-h'>Hiring over time</div><div id='iaCmpChart'></div></div>" +
       "<div class='card ia-card' data-iacard='compare-mix'><div class='sec-h'>Where each one is hiring now (share of its own open roles)</div><div id='iaCmpMix'></div></div>" +
+      "<div class='card ia-card' data-iacard='compare-lifecycle'><div class='sec-h'>Posting lifecycle (last 90 days)</div>" +
+      "<p class='sub ia-small'>How long each one's postings stayed open before they came down, how often a closed role reappears within 30 days, and how old today's open roles are. Time open is a lower bound set by how often we read the board, never a time-to-fill. A high same-day close share means the board rotates or truncates its feed, so its durations say little about hiring speed.</p>" +
+      "<div id='iaCmpLife'></div></div>" +
       "<div class='card ia-card' data-iacard='compare-earnings'><div class='sec-h'>Hiring before earnings reports</div>" +
       "<p class='sub ia-small'>Each ticker's same-store hiring change as published the day before its report (or today, for upcoming reports), next to the median of every other ticker we export on the same day. Descriptive only: a handful of reports is no evidence either way. Click a row to compare it.</p>" +
       "<div class='sec-h ia-small'>Upcoming</div><div id='iaErnUp'></div><div class='sec-h ia-small'>Reported</div><div id='iaErnPast'></div><p class='sub ia-small' id='iaErnNote'></p></div>";
@@ -13290,6 +13304,7 @@ function iaRenderCompare(){
     chips.querySelectorAll("button[data-k]:not(.ia-wl)").forEach(function(b){ b.onclick = function(){ IA.compare = IA.compare.filter(function(k){ return k !== b.getAttribute("data-k"); }); load(); }; });
     chips.querySelectorAll(".ia-wl").forEach(function(b){ b.onclick = function(){ iaAddToWatchlist(b.getAttribute("data-k")); }; });
     var el = $("iaCmpChart"), mixEl = $("iaCmpMix");
+    iaLifecycle();
     if (!IA.compare.length) { el.innerHTML = ""; mixEl.innerHTML = ""; return; }
     if (dim !== "total" && !key) { el.innerHTML = "<div class='intel-note'>Type the " + esc(dim) + " to measure, for example engineering.</div>"; return; }
     iaWait(el); iaWait(mixEl);
@@ -13388,6 +13403,306 @@ function iaRenderSectors(){
     }).catch(function(e){ iaErr(tbl, e, load); chart.innerHTML = ""; });
   }
   load();
+}
+
+function iaRenderSkills(){
+  var sec = iaSec("skills");
+  if (!IA.built.skills) {
+    IA.built.skills = true;
+    IA.skillPick = IA.skillPick || [];
+    sec.innerHTML = "<div class='ia-head'><h3>Skills and vendors</h3><p class='sub'>Which skills and vendors employers are asking for more, or less, often. Every figure is a share of all skill mentions on the same employers on both days, so a description re-read that adds mentions everywhere cancels out, and new careers boards are left out. Vendor share is share of hiring demand inside a category, not share of revenue.</p></div>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Window</span><select id='iaSkDays'><option>7</option><option>14</option><option>30</option><option>60</option><option>90</option></select></label>" +
+      "<label class='ia-f'><span>Ignore skills with fewer mentions than</span><select id='iaSkMin'><option>10</option><option>30</option><option>100</option><option>300</option></select></label>" +
+      "<label class='ia-f'><span>Only these employers (optional)</span><span id='iaSkEnt'></span></label>" +
+      "<button type='button' class='ia-btn' id='iaSkClear'>All employers</button></div>" +
+      "<div id='iaSkScope' class='ia-chips'></div><div id='iaSkViews'></div><div id='iaSkWarn'></div>" +
+      "<div class='intel-grid'>" +
+      "<div class='card ia-card' data-iacard='skills-emerging'><div class='sec-h'>Emerging</div><div id='iaSkUp'></div></div>" +
+      "<div class='card ia-card' data-iacard='skills-declining'><div class='sec-h'>Declining</div><div id='iaSkDn'></div></div></div>" +
+      "<div class='card ia-card' data-iacard='skills-new'><div class='sec-h'>New this window</div><p class='sub ia-small'>Skills these employers did not mention at the start of the window, though the rest of the panel already did.</p><div id='iaSkNew'></div></div>" +
+      "<div class='card ia-card' data-iacard='skills-explorer'><div class='sec-h'>Skill explorer</div>" +
+      "<p class='sub ia-small'>Up to eight skills. The line is each skill's share of all mentions, rebased to 100 on the first comparable day (the last tagging change), so a rise means employers ask for it more often relative to everything else. Click a row above to add it.</p>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Add a skill</span><input id='iaSkAdd' placeholder='snowflake' list='iaSkList'></label><datalist id='iaSkList'></datalist><button type='button' class='ia-btn' id='iaSkAddBtn'>Add</button></div>" +
+      "<div id='iaSkChips' class='ia-chips'></div><div id='iaSkChart'></div><div id='iaSkTbl'></div></div>" +
+      "<div class='card ia-card' data-iacard='skills-vendors'><div class='ia-cardhead'><div class='sec-h'>Vendor share by category</div>" +
+      "<label class='ia-f'><span>Category</span><select id='iaSkCat'></select></label></div>" +
+      "<p class='sub ia-small'>Two readings side by side. Employers: of the employers hiring for any vendor in the category, the share naming this one (live postings). Mention share: this vendor's share of the category's mentions on the same employers at both ends of the window, and how it moved.</p>" +
+      "<div id='iaSkVend'></div><p class='sub ia-small' id='iaSkVendNote'></p></div>";
+    $("iaSkDays").value = String(Math.min(90, iaS("window_days") || 30));
+    $("iaSkMin").value = "30";
+    var ent = iaEntityInput("Ticker, sector or employer"); $("iaSkEnt").appendChild(ent);
+    IA.skillScope = IA.skillScope || [];
+    ent.querySelector("input").onchange = function(){
+      var k = ent.value(); if (!k || IA.skillScope.indexOf(k) >= 0) return;
+      if (IA.skillScope.length >= 8) { toast("Eight at most."); return; }
+      IA.skillScope.push(k); ent.clear(); load(); explorer();
+    };
+    $("iaSkClear").onclick = function(){ IA.skillScope = []; load(); explorer(); };
+    ["iaSkDays", "iaSkMin"].forEach(function(id){ $(id).onchange = function(){ load(); explorer(); }; });
+    $("iaSkCat").onchange = vendors;
+    var add = function(){
+      var v = $("iaSkAdd").value.trim().toLowerCase(); if (!v) return;
+      if (IA.skillPick.indexOf(v) < 0) {
+        if (IA.skillPick.length >= 8) { toast("Eight at most on one chart."); return; }
+        IA.skillPick.push(v);
+      }
+      $("iaSkAdd").value = ""; explorer();
+    };
+    $("iaSkAddBtn").onclick = add;
+    $("iaSkAdd").onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); add(); } };
+    $("iaSkViews").appendChild(iaViewBar("skills", function(){
+      return { days: $("iaSkDays").value, min: $("iaSkMin").value, entity: IA.skillScope, skills: IA.skillPick, category: $("iaSkCat").value };
+    }, function(p){
+      $("iaSkDays").value = p.days || "30"; $("iaSkMin").value = p.min || "30";
+      IA.skillScope = (p.entity || "").split(",").filter(Boolean);
+      IA.skillPick = (p.skills || "").split(",").filter(Boolean);
+      if (p.category) { IA.skillCat = p.category; $("iaSkCat").value = p.category; }
+      load(); explorer(); vendors();
+    }));
+    iaGet("vendors", { category: IA.skillCat || "data_platform" }).then(function(d){
+      $("iaSkCat").innerHTML = (d.categories || []).map(function(c){ return "<option value='" + esc(c) + "'>" + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
+      $("iaSkCat").value = IA.skillCat || d.category || "data_platform";
+      vendors();
+    }).catch(function(e){ iaErr($("iaSkVend"), e); });
+  }
+  function scopeParams(extra){
+    var p = { days: $("iaSkDays").value, entity: IA.skillScope };
+    Object.keys(extra || {}).forEach(function(k){ p[k] = extra[k]; });
+    return p;
+  }
+  function drawScope(){
+    $("iaSkScope").innerHTML = IA.skillScope.map(function(k){
+      return "<span class='ia-chip'>" + esc(iaEntityLabel(k)) + "<button type='button' data-k='" + esc(k) + "' aria-label='Remove " + esc(iaEntityLabel(k)) + "'>×</button></span>";
+    }).join("") || "<span class='intel-note'>Whole panel: every employer we read on both days.</span>";
+    $("iaSkScope").querySelectorAll("button[data-k]").forEach(function(b){
+      b.onclick = function(){ IA.skillScope = IA.skillScope.filter(function(k){ return k !== b.getAttribute("data-k"); }); load(); explorer(); };
+    });
+  }
+  function pick(r){
+    if (IA.skillPick.indexOf(r.skill) < 0) {
+      if (IA.skillPick.length >= 8) IA.skillPick.shift();
+      IA.skillPick.push(r.skill);
+    }
+    explorer();
+    var c = document.querySelector("[data-iacard='skills-explorer']"); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function load(){
+    drawScope();
+    var up = $("iaSkUp"), dn = $("iaSkDn"), nw = $("iaSkNew"), warn = $("iaSkWarn");
+    iaWait(up); iaWait(dn); iaWait(nw); warn.innerHTML = "";
+    iaGet("skill_trends", scopeParams({ min_mentions: $("iaSkMin").value, limit: 40 }), "skillTrends").then(function(d){
+      if (d.warning || d.note && !d.since) warn.innerHTML = "<div class='intel-note'>" + esc(d.warning || d.note) + "</div>";
+      var cols = [
+        { key: "skill", label: "Skill" },
+        { key: "share_now_pct", label: "Share now", num: true, fmt: function(r){ return Number(r.share_now_pct).toFixed(2) + "%"; } },
+        { key: "share_change_pts", label: "Change (pts)", num: true, fmt: function(r){ return (r.share_change_pts > 0 ? "+" : "") + Number(r.share_change_pts).toFixed(2); } },
+        { key: "share_index", label: "Index", num: true, fmt: function(r){ return r.share_index == null ? "–" : Number(r.share_index).toFixed(1); } },
+        { key: "mentions_now", label: "Mentions", num: true, fmt: function(r){ return iaFmt(r.mentions_now); } }
+      ];
+      var tag = d.since ? "skills_" + d.since + "_" + d.as_of : "skills";
+      iaTable(up, cols, d.emerging || [], { sortKey: "share_index", csv: tag + "_emerging", empty: "Nothing rose by enough to show.", onRow: pick });
+      iaTable(dn, cols, d.declining || [], { csv: tag + "_declining", empty: "Nothing fell by enough to show.", onRow: pick });
+      iaTable(nw, [cols[0], cols[1], cols[4]], d["new"] || [], { sortKey: "mentions_now", csv: tag + "_new", empty: "No new skills with enough mentions.", onRow: pick });
+      if ((d.vocabulary_added || []).length) nw.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Left out because nobody was tagged with them at the start of the window (our tagger learned the word, so this is not demand): " + esc(d.vocabulary_added.slice(0, 40).join(", ")) + (d.vocabulary_added.length > 40 ? " and " + (d.vocabulary_added.length - 40) + " more" : "") + ".</p>");
+      var dl = $("iaSkList");
+      if (dl) dl.innerHTML = (d.emerging || []).concat(d.declining || [], d["new"] || []).map(function(r){ return "<option value='" + esc(r.skill) + "'>"; }).join("");
+      up.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + esc((d.since || "–") + " to " + (d.as_of || "–") + ". " + (d.excluded_new_boards || 0) + " new careers boards left out. ") + esc(d.note || "") + "</p>");
+    }).catch(function(e){ iaErr(up, e, load); dn.innerHTML = ""; nw.innerHTML = ""; });
+  }
+  function explorer(){
+    var chips = $("iaSkChips"), chart = $("iaSkChart"), tbl = $("iaSkTbl");
+    chips.innerHTML = IA.skillPick.map(function(s, i){
+      return "<span class='ia-chip'><i style='background:var(--ia-s" + (i + 1) + ")'></i>" + esc(s) + "<button type='button' data-k='" + esc(s) + "' aria-label='Remove " + esc(s) + "'>×</button></span>";
+    }).join("") || "<span class='intel-note'>Add skills (python, snowflake, kubernetes) or click a row above.</span>";
+    chips.querySelectorAll("button[data-k]").forEach(function(b){ b.onclick = function(){ IA.skillPick = IA.skillPick.filter(function(s){ return s !== b.getAttribute("data-k"); }); explorer(); }; });
+    if (!IA.skillPick.length) { chart.innerHTML = ""; tbl.innerHTML = ""; return; }
+    iaWait(chart); tbl.innerHTML = "";
+    iaGet("skills", scopeParams({ skills: IA.skillPick.join(","), days: Math.min(90, Math.max(30, Number($("iaSkDays").value))) }), "skillExplorer").then(function(d){
+      var from = d.momentum_valid_from || "";
+      var series = (d.skills || []).map(function(s){
+        var pts = (s.series || []).filter(function(p){ return p.mention_share_pct && (!from || p.d >= from); });
+        var b = pts.length ? pts[0].mention_share_pct : null;
+        return { name: s.skill, slot: IA.skillPick.indexOf(s.skill) + 1 || 1,
+                 points: pts.map(function(p){ return { d: p.d, v: b ? Math.round(10000 * p.mention_share_pct / b) / 100 : null }; }) };
+      });
+      iaLine(chart, series, { title: "Skill share of mentions", ref: 100, yfmt: function(v){ return Number(v).toFixed(1); },
+                              empty: "Not enough comparable days since the last tagging change yet." });
+      if ((d.missing || []).length) chart.insertAdjacentHTML("beforeend", "<div class='intel-note'>No mentions for: " + esc(d.missing.join(", ")) + ". Skill names are lowercase, as employers' postings are tagged (aws, gcp, react).</div>");
+      iaTable(tbl, [
+        { key: "skill", label: "Skill" },
+        { key: "mention_share_now", label: "Share of mentions", num: true, fmt: function(r){ return r.mention_share_now == null ? "–" : Number(r.mention_share_now).toFixed(2) + "%"; } },
+        { key: "share_index_now", label: "Share index", num: true, fmt: function(r){ return r.share_index_now == null ? "–" : Number(r.share_index_now).toFixed(1); } },
+        { key: "share_now", label: "Roles naming it", num: true, fmt: function(r){ return r.share_now == null ? "–" : Number(r.share_now).toFixed(1) + "%"; } },
+        { key: "relative_index_now", label: "Hiring vs market", num: true, fmt: function(r){ return r.relative_index_now == null ? "–" : Number(r.relative_index_now).toFixed(1); } },
+        { key: "event_days", label: "Coverage events", num: true }
+      ], d.skills || [], { csv: "skill_explorer", sortKey: "share_index_now" });
+      tbl.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Comparable from " + esc(from || "–") + ". Hiring vs market: postings naming the skill over all postings, same-store, start = 100. Coverage events: days a careers board was added or repaired inside the window.</p>");
+    }).catch(function(e){ iaErr(chart, e, explorer); });
+  }
+  function vendors(){
+    var el = $("iaSkVend"), cat = $("iaSkCat").value; if (!cat) return;
+    IA.skillCat = cat; iaWait(el);
+    Promise.all([
+      iaGet("vendors", { category: cat }),
+      iaGet("skill_trends", scopeParams({ category: cat }), "skillVendors").catch(function(){ return {}; })
+    ]).then(function(res){
+      var emp = res[0] || {}, tr = res[1] || {}, by = {};
+      (emp.vendors || []).forEach(function(v){ by[v.skill] = { skill: v.skill, employers: v.employers, emp_share: v.share_pct }; });
+      (tr.vendors || []).forEach(function(v){ var r = by[v.skill] = by[v.skill] || { skill: v.skill }; r.ms_now = v.share_now_pct; r.ms_then = v.share_then_pct; r.ms_chg = v.share_change_pts; r.mentions = v.mentions_now; });
+      var rows = Object.keys(by).map(function(k){ return by[k]; });
+      var bar = function(v){ return v == null ? "–" : "<span class='ia-bar'><i style='width:" + Math.max(1, Math.min(100, v)) + "%'></i></span>" + Number(v).toFixed(1) + "%"; };
+      iaTable(el, [
+        { key: "skill", label: "Vendor" },
+        { key: "employers", label: "Employers", num: true, fmt: function(r){ return iaFmt(r.employers); } },
+        { key: "emp_share", label: "Share of employers", num: true, fmt: function(r){ return bar(r.emp_share); } },
+        { key: "ms_now", label: "Mention share", num: true, fmt: function(r){ return bar(r.ms_now); } },
+        { key: "ms_chg", label: "Change (pts)", num: true, fmt: function(r){ return r.ms_chg == null ? "–" : (r.ms_chg > 0 ? "+" : "") + Number(r.ms_chg).toFixed(2); } }
+      ], rows, { sortKey: "employers", csv: "vendor_share_" + cat, empty: "No employer names a vendor in this category yet.", onRow: pick });
+      $("iaSkVendNote").textContent = iaFmt(emp.employers_in_category) + " employers hire for this category." +
+        (tr.since ? " Mention share " + tr.since + " to " + tr.as_of + "." : "") + (tr.warning ? " " + tr.warning : "");
+    }).catch(function(e){ iaErr(el, e, vendors); });
+  }
+  load(); explorer();
+}
+
+function iaRenderData(){
+  var sec = iaSec("data");
+  if (IA.built.data) { iaDataKeys(); return; }
+  IA.built.data = true;
+  var base = location.origin;
+  sec.innerHTML = "<div class='ia-head'><h3>Data and API</h3><p class='sub'>Everything in this workspace is also available by machine: a JSON API with the same filters, and daily point-in-time Parquet panels you can load straight into pandas, polars, DuckDB, Spark or Snowflake. Your organisation's plan sets how much history each returns.</p></div>" +
+    "<div class='intel-grid'><div class='card ia-card' data-iacard='data-access'><div class='sec-h'>Your access</div><div id='iaDaEnt'></div></div>" +
+    "<div class='card ia-card' data-iacard='data-keys'><div class='sec-h'>API keys</div><div id='iaDaKeys'></div>" +
+    "<div class='ia-controls'><label class='ia-f'><span>New key name</span><input id='iaDaName' maxlength='60' placeholder='research-box'></label><button type='button' class='ia-btn primary' id='iaDaNew'>Create key</button></div>" +
+    "<div id='iaDaSecret'></div><p class='sub ia-small' id='iaDaStatus'></p></div></div>" +
+    "<div class='card ia-card' data-iacard='data-snippets'><div class='ia-cardhead'><div class='sec-h'>Quick start</div><div class='ia-inline' id='iaDaLang'></div></div><div id='iaDaCode'></div></div>" +
+    "<div class='card ia-card' data-iacard='data-datasets'><div class='sec-h'>Bulk datasets (Parquet)</div><div id='iaDaSets'></div><p class='sub ia-small' id='iaDaSetsNote'></p></div>" +
+    "<div class='card ia-card' data-iacard='data-endpoints'><div class='sec-h'>API endpoints</div><p class='sub ia-small'>Each workspace view is <code>GET " + esc(base) + "/v1/intel/&lt;name&gt;</code> with the same parameters, authorised with <code>Authorization: Bearer &lt;key&gt;</code>. Full reference: <a href='/docs#ep-intel' target='_blank' rel='noopener'>/docs</a>.</p><div id='iaDaEps'></div></div>";
+  var SNIP = {
+    curl: "curl -H \"Authorization: Bearer $GUAQ_API_KEY\" \\\n  \"" + base + "/v1/intel/series?entity=T:NVDA&days=90\"\n\n# Dataset catalog, then one day's file\ncurl -H \"Authorization: Bearer $GUAQ_API_KEY\" " + base + "/v1/datasets\ncurl -L -H \"Authorization: Bearer $GUAQ_API_KEY\" -o company_daily.parquet \\\n  " + base + "/v1/datasets/company_daily/date=YYYY-MM-DD/part-0.parquet",
+    python: "# pip not needed: download guaq_client.py from " + base + "/docs\nfrom guaq_client import Guaq\n\ng = Guaq(api_key=\"guaq_sk_...\")\nnvda = g.intel(\"series\", entity=\"T:NVDA\", days=90)\nmovers = g.intel(\"movers\", kind=\"country\", group=\"sector\", days=7)\nskills = g.intel(\"skill_trends\", days=30)\n\n# Mirror a dataset (skips files whose sha256 already matches)\ng.download_dataset(\"company_daily\", dest=\"./employed\", since=\"2026-10-01\")",
+    cli: "export GUAQ_API_KEY=guaq_sk_...\nguaq intel series --entity T:NVDA --days 90\nguaq intel sectors --level industry --days 30\nguaq intel skill_trends --days 30\nguaq datasets\nguaq datasets company_daily --download ./employed --since 2026-10-01",
+    polars: "import polars as pl\n\n# After g.download_dataset(\"company_daily\", dest=\"./employed\")\ndf = pl.scan_parquet(\"./employed/company_daily/**/*.parquet\", hive_partitioning=True)\n(df.filter(pl.col(\"ticker\") == \"NVDA\")\n   .select(\"date\", \"company\", \"open_roles\", \"coverage_step\")\n   .sort(\"date\")\n   .collect())",
+    duckdb: "-- After downloading company_daily and entity_map\nSELECT date, sector, SUM(open_roles) AS roles\nFROM read_parquet('employed/company_daily/**/*.parquet', hive_partitioning = true)\nWHERE sector IS NOT NULL AND NOT coverage_step\nGROUP BY ALL\nORDER BY date, sector;",
+    pandas: "import pandas as pd\n\n# pyarrow reads the Hive tree as one table; date comes from the folder names\ndf = pd.read_parquet(\"./employed/ticker_features\")\ndf[df[\"symbol\"] == \"MSFT\"].sort_values(\"date\").tail()"
+  };
+  var langs = [["curl", "curl"], ["python", "Python client"], ["cli", "CLI"], ["polars", "polars"], ["duckdb", "DuckDB"], ["pandas", "pandas"]];
+  function showLang(l){
+    $("iaDaLang").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-l") === l ? "true" : "false"); });
+    $("iaDaCode").innerHTML = "<div class='ia-codewrap'><pre class='ia-code'><code>" + esc(SNIP[l]) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div>";
+    $("iaDaCode").querySelector(".ia-copy").onclick = function(){
+      var t = SNIP[l];
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast("Copied."); }, function(){ toast("Select the text and copy it."); });
+    };
+  }
+  $("iaDaLang").innerHTML = langs.map(function(x){ return "<button type='button' class='ia-btn ia-tog' data-l='" + x[0] + "' aria-pressed='false'>" + esc(x[1]) + "</button>"; }).join("");
+  $("iaDaLang").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ showLang(b.getAttribute("data-l")); }; });
+  showLang("python");
+  $("iaDaNew").onclick = function(){
+    var st = $("iaDaStatus"); st.textContent = "Creating…";
+    authFetch("/api/user/api-keys", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clerk_id: state.clerkId || "", email: state.email || "", name: $("iaDaName").value.trim() || "workspace" }) })
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (d.error) { st.textContent = d.error; return; }
+        st.textContent = "";
+        $("iaDaName").value = "";
+        var key = (d.created || {}).key || "";
+        $("iaDaSecret").innerHTML = "<div class='intel-note'><b>Copy this key now.</b> " + esc(d.warning || "It is shown once.") +
+          "<div class='ia-codewrap'><pre class='ia-code'><code>" + esc(key) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div></div>";
+        $("iaDaSecret").querySelector(".ia-copy").onclick = function(){ if (navigator.clipboard) navigator.clipboard.writeText(key).then(function(){ toast("Copied."); }); };
+        iaDataKeys();
+      }).catch(function(){ st.textContent = "Request failed."; });
+  };
+  iaDataKeys();
+  var sets = $("iaDaSets"), eps = $("iaDaEps"); iaWait(sets); iaWait(eps);
+  iaGet("data", {}).then(function(d){
+    var names = Object.keys(d.datasets || {});
+    var rows = names.map(function(n){ var e = d.datasets[n]; return { name: n, kind: e.kind, description: e.description, rows: e.rows, bytes: e.bytes, first_date: e.first_date, last_date: e.last_date, partitions: e.partitions, columns: (e.columns || []).join(", ") }; });
+    iaTable(sets, [
+      { key: "name", label: "Dataset", fmt: function(r){ return "<b>" + esc(r.name) + "</b><div class='ia-sub'>" + esc(r.description || "") + "</div><details class='ia-cols'><summary>Columns</summary><code>" + esc(r.columns) + "</code></details>"; } },
+      { key: "kind", label: "Kind" },
+      { key: "partitions", label: "Days", num: true },
+      { key: "first_date", label: "From" },
+      { key: "last_date", label: "To" },
+      { key: "rows", label: "Rows", num: true, fmt: function(r){ return iaFmt(r.rows); } },
+      { key: "bytes", label: "Size", num: true, fmt: function(r){ return r.bytes == null ? "–" : (r.bytes / 1048576).toFixed(1) + " MB"; } }
+    ], rows, { empty: "No dataset has been built on this server yet." });
+    $("iaDaSetsNote").textContent = "Hive layout: <dataset>/date=YYYY-MM-DD/part-0.parquet, zstd, one file per day; the date lives in the folder name, not in the file. " +
+      "Every file has a sha256 in the catalog, so a mirror only fetches what changed. " +
+      (d.r2 ? "Downloads are served from object storage through short-lived signed links." : "Files are served directly by this server.") +
+      (d.generated ? " Catalog built " + d.generated + "." : "");
+    var epRows = Object.keys(d.endpoints || {}).map(function(n){ return { name: n, desc: d.endpoints[n] }; });
+    iaTable(eps, [
+      { key: "name", label: "Name", fmt: function(r){ return "<code>/v1/intel/" + esc(r.name) + "</code>"; } },
+      { key: "desc", label: "What it returns, and parameters" }
+    ], epRows, { sortKey: null, csv: "employed_api_endpoints" });
+  }).catch(function(e){ iaErr(sets, e); eps.innerHTML = ""; });
+}
+
+function iaDataKeys(){
+  var box = $("iaDaKeys"), ent = $("iaDaEnt"); if (!box) return;
+  iaWait(box);
+  authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") + "&email=" + encodeURIComponent(state.email || ""))
+    .then(function(r){ return r.json(); }).then(function(d){
+      var e = d.entitlements || {};
+      if (!d.entitlements) {
+        ent.innerHTML = "<div class='intel-note'>Sign in with an organisation seat to see your plan and create API keys.</div>";
+      }
+      var hist = e.intel_history_days ? e.intel_history_days + " days" : (d.entitlements ? "Full history" : "–");
+      if (d.entitlements) ent.innerHTML = [
+        ["Plan", e.tier || "–"],
+        ["API calls today", d.calls_today == null ? "–" : iaFmt(d.calls_today) + (d.quota ? " of " + iaFmt(d.quota) : " (no daily cap)")],
+        ["Intelligence API history", hist],
+        ["Bulk datasets", e.datasets ? "Included" : "Not on this plan"]
+      ].map(function(x){ return "<div class='kvrow'><span class='kvk'>" + esc(x[0]) + "</span><span class='kvv'>" + esc(String(x[1])) + "</span></div>"; }).join("") +
+        (e.datasets ? "" : "<p class='sub ia-small'>Trial organisations get the intelligence API with " + esc(e.intel_history_days || 30) + " days of history. Team and Enterprise add full history and the Parquet datasets. Ask your organisation admin to upgrade.</p>");
+      var keys = d.keys || [];
+      iaTable(box, [
+        { key: "name", label: "Name" },
+        { key: "key_prefix", label: "Key", fmt: function(r){ return "<code>" + esc((r.key_prefix || "") + "…") + "</code>" + (r.revoked_at ? " <span class='ia-sub'>revoked</span>" : ""); } },
+        { key: "created_at", label: "Created", fmt: function(r){ return esc(String(r.created_at || "").slice(0, 10)); } },
+        { key: "last_used_at", label: "Last used", fmt: function(r){ return esc(String(r.last_used_at || "never").slice(0, 10)); } },
+        { key: "revoke", label: "", fmt: function(r){ return r.revoked_at ? "" : "<button type='button' class='ia-btn ia-revoke' data-id='" + esc(r.id) + "'>Revoke</button>"; } }
+      ], keys, { empty: d.entitlements ? "No keys yet. Create one below." : "Sign in with an organisation seat to create keys." });
+      box.querySelectorAll(".ia-revoke").forEach(function(b){
+        b.onclick = function(ev){
+          ev.stopPropagation();
+          if (!confirm("Revoke this key? Anything using it stops working at once.")) return;
+          authFetch("/api/user/api-keys", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ clerk_id: state.clerkId || "", email: state.email || "", revoke: b.getAttribute("data-id") }) })
+            .then(function(r){ return r.json(); }).then(function(){ toast("Key revoked."); iaDataKeys(); })
+            .catch(function(){ toast("Could not revoke the key."); });
+        };
+      });
+    }).catch(function(e){ iaErr(box, e, iaDataKeys); });
+}
+
+function iaLifecycle(){
+  var el = $("iaCmpLife"); if (!el) return;
+  if (!IA.compare.length) { el.innerHTML = "<div class='intel-note'>Add a ticker or employer to see how long its postings stay open.</div>"; return; }
+  iaWait(el);
+  Promise.all(IA.compare.map(function(k){
+    return iaGet("lifecycle", { entity: k, days: 90 }).then(function(d){ return { key: k, d: d }; }, function(e){ return { key: k, err: e.message }; });
+  })).then(function(res){
+    var pct = function(v){ return v == null ? "–" : (100 * v).toFixed(0) + "%"; };
+    var rows = res.map(function(x){
+      var c = (x.d || {}).closed || {}, o = (x.d || {}).open || {};
+      return { key: x.key, err: x.err, closed: c.n, med: c.median_days_open, p25: c.p25_days_open, p75: c.p75_days_open,
+               fast: c.share_closed_within_14d, same: c.share_closed_same_day, repost: c.repost_rate,
+               open: o.n, age: o.median_age_days, old: o.share_older_than_60d };
+    });
+    iaTable(el, [
+      { key: "key", label: "Entity", fmt: function(r){ return esc(iaEntityLabel(r.key)) + (r.err ? "<div class='ia-sub'>" + esc(r.err) + "</div>" : ""); } },
+      { key: "closed", label: "Closed (90d)", num: true, fmt: function(r){ return iaFmt(r.closed); } },
+      { key: "med", label: "Median days open", num: true, fmt: function(r){ return r.med == null ? "–" : r.med + (r.p25 != null ? " <span class='ia-sub'>" + r.p25 + "–" + r.p75 + "</span>" : ""); } },
+      { key: "fast", label: "Closed < 14d", num: true, fmt: function(r){ return pct(r.fast); } },
+      { key: "same", label: "Closed same day", num: true, fmt: function(r){ return pct(r.same); } },
+      { key: "repost", label: "Reposted", num: true, fmt: function(r){ return pct(r.repost); } },
+      { key: "open", label: "Open now", num: true, fmt: function(r){ return iaFmt(r.open); } },
+      { key: "age", label: "Median age (days)", num: true },
+      { key: "old", label: "Open > 60d", num: true, fmt: function(r){ return pct(r.old); } }
+    ], rows, { csv: "posting_lifecycle" });
+  });
 }
 
 function iaRenderMovers(){
@@ -13665,7 +13980,7 @@ function loadNews(key){
 function iaRenderSettings(){
   var sec = iaSec("settings"), s = IA.settings || {};
   var u = (window.Clerk && Clerk.user) || null, org = (window.Clerk && Clerk.organization) || null;
-  var cards = [["compare-chart", "Compare: chart"], ["compare-mix", "Compare: mix table"], ["compare-earnings", "Compare: hiring before earnings"], ["sectors-index", "Sectors: index chart"], ["sectors-table", "Sectors: table"], ["ov-index", "Overview: same-store index"],
+  var cards = [["compare-chart", "Compare: chart"], ["compare-mix", "Compare: mix table"], ["compare-earnings", "Compare: hiring before earnings"], ["compare-lifecycle", "Compare: posting lifecycle"], ["skills-emerging", "Skills: emerging"], ["skills-declining", "Skills: declining"], ["skills-new", "Skills: new"], ["skills-explorer", "Skills: explorer"], ["skills-vendors", "Skills: vendor share"], ["data-snippets", "Data: quick start"], ["data-endpoints", "Data: endpoint list"], ["sectors-index", "Sectors: index chart"], ["sectors-table", "Sectors: table"], ["ov-index", "Overview: same-store index"],
                ["ov-movers", "Overview: country movers"], ["ov-flow", "Overview: weekly postings"], ["ov-vendors", "Overview: vendors"],
                ["ov-market", "Overview: market structure"], ["ov-tech", "Overview: technologies"]];
   sec.innerHTML = "<div class='ia-head'><h3>Settings</h3><p class='sub'>These follow your account, on every device.</p></div>" +
@@ -13696,7 +14011,7 @@ function iaRenderSettings(){
   var vw = $("iaStViews");
   vw.innerHTML = (s.saved_views || []).map(function(v, i){
     return "<div class='kvrow'><span class='kvk'>" + esc(v.name) + " <span class='ia-sub'>" + esc(v.tab) + "</span></span><span class='kvv'><button type='button' class='ia-btn ia-vopen' data-i='" + i + "'>Open</button> <button type='button' class='ia-btn ia-vrm' data-i='" + i + "'>Delete</button></span></div>";
-  }).join("") || "<div class='intel-note'>Save a view from Compare, Movers, Geography, Visa or the role explorer.</div>";
+  }).join("") || "<div class='intel-note'>Save a view from Compare, Movers, Skills, Geography, Visa or the role explorer.</div>";
   function collect(){
     var next = JSON.parse(JSON.stringify(IA.settings));
     sec.querySelectorAll("[data-s]").forEach(function(i){ var k = i.getAttribute("data-s"); next[k] = i.type === "number" ? Number(i.value) : i.value; });
