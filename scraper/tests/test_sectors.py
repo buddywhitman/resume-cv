@@ -38,13 +38,15 @@ class TestSectorFor(unittest.TestCase):
     def test_name_rules_are_labelled_inferred(self):
         for name, sector in (("Apollo Hospitals", "Health Care"), ("Stanford University", "Education & Research"),
                              ("First Citizens Bancorp Unlisted", "Financials"),
-                             ("Latham & Watkins LLP", "Industrials")):
+                             ("Nangia & Co LLP", "Industrials"), ("BSA & Associates LLP", "Industrials"),
+                             ("Kirkland Attorneys", "Industrials")):
             got = E.sector_for(E.resolve(name), name)
             self.assertEqual(got[0], sector, name)
             self.assertEqual(got[2], "inferred:name", name)
 
     def test_ambiguous_words_do_not_classify(self):
-        for name in ("Health Catalyst", "Acme Energy Software", "Bright Consulting"):
+        for name in ("Health Catalyst", "Acme Energy Software", "Bright Consulting",
+                     "Myxpresso Events Llp", "Techtivity Enterprise Solutions LLP"):   # Indian LLPs
             self.assertEqual(E.sector_for(E.resolve(name), name), (None, None, None), name)
 
     def test_role_rule_needs_volume_and_dominance(self):

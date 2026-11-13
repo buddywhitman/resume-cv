@@ -695,7 +695,11 @@ _NAME_RULES = [
     (re.compile(r"\b(hotels?|resorts?|hospitality)\b", re.I),
      "Consumer Discretionary", "Hotels, Restaurants & Leisure"),
     (re.compile(r"\b(airlines?|airways)\b", re.I), "Industrials", "Passenger Airlines"),
-    (re.compile(r"\b(law firm|attorneys|solicitors|legal)\b|\bLLP$", re.I),
+    # Not a bare "LLP": in India it is the default legal form for any small business (events,
+    # gadget repair, IT services); on prod 260 of 312 name-inferred Industrials were that.
+    # "& Co LLP" / "& Associates LLP" is the accounting and law partnership pattern.
+    (re.compile(r"\b(law firm|law offices?|attorneys|solicitors|advocates|legal)\b"
+                r"|&\s*(co\b\.?|associates\b).*\bLLP$", re.I),
      "Industrials", "Professional Services"),
     (re.compile(r"\b(government|ministry|county of|city of|state of|department of|federal)\b", re.I),
      "Government & Public Sector", "Government"),
@@ -791,15 +795,19 @@ def refresh(conn, limit: int = 0) -> dict:
                                      THEN EXCLUDED.parent ELSE company_entities.parent END,
                     business_unit = EXCLUDED.business_unit,
                     postings  = EXCLUDED.postings,
-                    -- A reviewer's sector survives; otherwise it follows the sources.
+                    -- A reviewer's sector survives; otherwise it follows the sources. An
+                    -- inferred one always follows them (reviewed_by can be a ticker review).
                     sector    = CASE WHEN company_entities.reviewed_by IS NULL
                                      OR company_entities.sector IS NULL
+                                     OR company_entities.sector_source LIKE 'inferred:%%'
                                      THEN EXCLUDED.sector ELSE company_entities.sector END,
                     industry  = CASE WHEN company_entities.reviewed_by IS NULL
                                      OR company_entities.sector IS NULL
+                                     OR company_entities.sector_source LIKE 'inferred:%%'
                                      THEN EXCLUDED.industry ELSE company_entities.industry END,
                     sector_source = CASE WHEN company_entities.reviewed_by IS NULL
                                      OR company_entities.sector IS NULL
+                                     OR company_entities.sector_source LIKE 'inferred:%%'
                                      THEN EXCLUDED.sector_source ELSE company_entities.sector_source END,
                     updated_at = NOW();
             """, (company, r["canonical"], r["ticker"], r["exchange"], r["country"],
