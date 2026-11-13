@@ -13252,7 +13252,11 @@ function iaRenderCompare(){
       "<label class='ia-f'><span>Show</span><select id='iaCmpNorm'><option value='index'>Index (start = 100)</option><option value='level'>Open roles</option></select></label></div>" +
       "<div id='iaCmpChips' class='ia-chips'></div><div id='iaCmpViews'></div>" +
       "<div class='card ia-card' data-iacard='compare-chart'><div class='sec-h'>Hiring over time</div><div id='iaCmpChart'></div></div>" +
-      "<div class='card ia-card' data-iacard='compare-mix'><div class='sec-h'>Where each one is hiring now (share of its own open roles)</div><div id='iaCmpMix'></div></div>";
+      "<div class='card ia-card' data-iacard='compare-mix'><div class='sec-h'>Where each one is hiring now (share of its own open roles)</div><div id='iaCmpMix'></div></div>" +
+      "<div class='card ia-card' data-iacard='compare-earnings'><div class='sec-h'>Hiring before earnings reports</div>" +
+      "<p class='sub ia-small'>Each ticker's same-store hiring change as published the day before its report (or today, for upcoming reports), next to the median of every other ticker we export on the same day. Descriptive only: a handful of reports is no evidence either way. Click a row to compare it.</p>" +
+      "<div class='sec-h ia-small'>Upcoming</div><div id='iaErnUp'></div><div class='sec-h ia-small'>Reported</div><div id='iaErnPast'></div><p class='sub ia-small' id='iaErnNote'></p></div>";
+    iaEarnings();
     var ent = iaEntityInput(); $("iaCmpEnt").appendChild(ent);
     $("iaCmpDays").value = String(iaS("window_days") || 30);
     $("iaCmpNorm").value = iaS("normalize") === "level" ? "level" : "index";
@@ -13310,6 +13314,34 @@ function iaRenderCompare(){
     }).catch(function(e){ iaErr(el, e, load); mixEl.innerHTML = ""; });
   }
   load();
+}
+
+function iaEarnings(){
+  var up = $("iaErnUp"), past = $("iaErnPast"), note = $("iaErnNote");
+  iaWait(up); past.innerHTML = "";
+  iaGet("earnings", {}).then(function(d){
+    if (d.available === false) { up.innerHTML = "<div class='intel-note'>" + esc(d.message || "Not available right now.") + "</div>"; return; }
+    function chg(r, k, f){ var v = ((r.pre || {})[k] || {})[f]; return v == null ? null : Number(v); }
+    var pick = function(r){ IA.compare = ["T:" + r.symbol]; IA.built.compareLoaded = false; iaShow("compare"); };
+    var base = [
+      { key: "symbol", label: "Ticker" },
+      { key: "report_date", label: "Report" },
+      { key: "roles", label: "Open roles", num: true, sortv: function(r){ return (r.pre || {}).open_roles; }, fmt: function(r){ return iaFmt((r.pre || {}).open_roles); }, csv: function(r){ return (r.pre || {}).open_roles; } },
+      { key: "c7", label: "7d change", num: true, sortv: function(r){ return chg(r, "chg_7d_pct", "own"); }, fmt: function(r){ return iaPct(chg(r, "chg_7d_pct", "own")); }, csv: function(r){ return chg(r, "chg_7d_pct", "own"); } },
+      { key: "a7", label: "7d vs panel", num: true, sortv: function(r){ return chg(r, "chg_7d_pct", "abnormal"); }, fmt: function(r){ return iaPct(chg(r, "chg_7d_pct", "abnormal")); }, csv: function(r){ return chg(r, "chg_7d_pct", "abnormal"); } },
+      { key: "a28", label: "28d vs panel", num: true, sortv: function(r){ return chg(r, "chg_28d_pct", "abnormal"); }, fmt: function(r){ return iaPct(chg(r, "chg_28d_pct", "abnormal")); }, csv: function(r){ return chg(r, "chg_28d_pct", "abnormal"); } },
+      { key: "ev", label: "Coverage events (28d)", num: true, sortv: function(r){ return (r.pre || {}).coverage_events_28d; }, fmt: function(r){ return iaFmt((r.pre || {}).coverage_events_28d); }, csv: function(r){ return (r.pre || {}).coverage_events_28d; } }
+    ];
+    iaTable(up, [base[0], base[1], { key: "days_to_report", label: "Days to go", num: true }].concat(base.slice(2)), d.upcoming || [],
+            { empty: "No reports scheduled for the tickers we cover.", csv: "earnings_upcoming", onRow: pick });
+    iaTable(past, base.concat([
+      { key: "px_reaction_pct", label: "Price, next close", num: true, fmt: function(r){ return iaPct(r.px_reaction_pct); } },
+      { key: "px_5d_pct", label: "Price, 5 closes", num: true, fmt: function(r){ return iaPct(r.px_5d_pct); } }
+    ]), d.past || [], { sortKey: "report_date", empty: "No report has fallen inside our hiring history yet.", csv: "earnings_reported", onRow: pick });
+    note.textContent = "Calendar covers " + (d.calendar_symbols || []).join(", ") + "." +
+      ((d.not_in_panel || []).length ? " Not in our hiring export yet: " + d.not_in_panel.join(", ") + "." : "") +
+      " A blank 28d figure means a careers-board change inside the window made it unreliable. Hiring history starts " + (d.panel_start || "recently") + ".";
+  }).catch(function(e){ iaErr(up, e, iaEarnings); });
 }
 
 function iaRenderMovers(){
@@ -13586,7 +13618,7 @@ function loadNews(key){
 function iaRenderSettings(){
   var sec = iaSec("settings"), s = IA.settings || {};
   var u = (window.Clerk && Clerk.user) || null, org = (window.Clerk && Clerk.organization) || null;
-  var cards = [["compare-chart", "Compare: chart"], ["compare-mix", "Compare: mix table"], ["ov-index", "Overview: same-store index"],
+  var cards = [["compare-chart", "Compare: chart"], ["compare-mix", "Compare: mix table"], ["compare-earnings", "Compare: hiring before earnings"], ["ov-index", "Overview: same-store index"],
                ["ov-movers", "Overview: country movers"], ["ov-flow", "Overview: weekly postings"], ["ov-vendors", "Overview: vendors"],
                ["ov-market", "Overview: market structure"], ["ov-tech", "Overview: technologies"]];
   sec.innerHTML = "<div class='ia-head'><h3>Settings</h3><p class='sub'>These follow your account, on every device.</p></div>" +

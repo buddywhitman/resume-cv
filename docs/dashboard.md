@@ -535,3 +535,22 @@ or new board falls inside the window. A `_employed` broadcast row carries market
 and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`
 (the host copy is installed by hand). `scripts/audits/hiring_backtest.py` is the read-only
 sanity backtest; its price cleaner drops market-os's weekend carry-forward and spike rows.
+
+**`idx_same_store` is chain-linked across rows (since 2026-11-13).** Each daily run chains a
+fresh 35-day window that starts at 100, so before this fix every row sat on its own base (AMD
+read 100.3, 127.5, 97.4 on three days with 294 roles throughout) and differencing the index
+across rows was meaningless. `link_rows` now carries the newest earlier stored row forward by
+the ratio of today's to that day's index in the current chain. Rows written before the fix
+were rewritten by a `--backfill` run. The per-row `chg_7d_pct`/`chg_28d_pct` were always
+internally consistent; prefer them to differencing the index.
+
+**Hiring before earnings (#78 item 3).** `market_export.earnings_study()` behind
+`/api/intel/earnings` (1 h cache, read-only connection to `marketos`) and the Compare tab card
+"Hiring before earnings reports". Report dates come from market-os's `earnings_calendar`
+family; a date that moved between snapshots (LMT 10-20 to 10-22) is one report, the newest
+snapshot wins. For each report inside our panel it shows the ticker's 7d/28d change as
+published the day before the report, the median of every other exported ticker that day, the
+difference, coverage events, and the price move to the next close and to the fifth close.
+Upcoming reports show the same numbers as of today. It is descriptive: with a handful of
+reports no z-score or significance is claimed. LMT has a calendar but no hiring row (its board
+gives us too few roles).
