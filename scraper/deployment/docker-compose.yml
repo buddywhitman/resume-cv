@@ -86,6 +86,15 @@ services:
       # GitHub API token for the scraper's GitHub-sourced targets; unauthenticated calls
       # hit the 60/hour limit within one run.
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      # Bulk datasets (datasets.py, /v1/datasets). The store lives under the mounted
+      # scraper dir by default; R2_* (all four) turns on the S3-compatible mirror and
+      # presigned downloads. Unset = files are served from this host.
+      - DATASETS_DIR=${DATASETS_DIR:-}
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID:-}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
+      - R2_BUCKET=${R2_BUCKET:-}
+      - R2_PREFIX=${R2_PREFIX:-v1}
       # This block is an explicit allowlist, not a pass-through of the host .env: a
       # variable that isn't named here simply never reaches the process, however it is
       # set. That cost an afternoon once - POSTHOG_KEY and SENTRY_DSN were in .env, the
