@@ -52,6 +52,7 @@ class _Conn:
 
 
 def _run(breaks=(), known=("rust",), rows=ROWS, **kw):
+    intel._BREAKS_MEMO.clear()
     with mock.patch.object(intel, "_total_mentions", return_value={}), \
          mock.patch.object(intel, "series", return_value={"series": []}), \
          mock.patch.object(intel, "tagging_breaks", return_value=list(breaks)), \
@@ -138,6 +139,28 @@ class TestSkillTrends(unittest.TestCase):
     def test_unknown_category_is_a_400(self):
         with self.assertRaises(ValueError):
             _run(category="no_such_category")
+
+    def test_breaks_are_memoised_per_scope_and_snapshot(self):
+        intel._BREAKS_MEMO.clear()
+        calls = []
+        with mock.patch.object(intel, "_total_mentions", side_effect=lambda *a: calls.append(1) or {}), \
+             mock.patch.object(intel, "series", return_value={"series": []}), \
+             mock.patch.object(intel, "tagging_breaks", return_value=[]):
+            c = _Conn()
+            intel._breaks_for(c, None, 30)
+            intel._breaks_for(c, None, 30)
+            intel._breaks_for(c, ["Acme"], 30)
+        self.assertEqual(len(calls), 2)
+
+    def test_the_tab_defaults_are_warmed(self):
+        """A warm key must equal what the browser sends, or the first analyst pays ~80 s."""
+        here = os.path.dirname(__file__)
+        src = open(os.path.join(here, "..", "dashboard.py"), encoding="utf-8").read()
+        tpl = open(os.path.join(here, "..", "dashboard_template.html"), encoding="utf-8").read()
+        self.assertIn('("skill_trends", {"days": ["30"], "min_mentions": ["30"], "limit": ["40"]})', src)
+        self.assertIn('scopeParams({ min_mentions: $("iaSkMin").value, limit: 40 })', tpl)
+        self.assertIn('$("iaSkMin").value = "30";', tpl)
+        self.assertIn('("skill_trends", {"days": ["30"], "category": ["data_platform"]})', src)
 
     def test_the_workspace_has_the_tabs(self):
         for t in ("skills", "data"):

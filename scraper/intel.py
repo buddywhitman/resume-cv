@@ -547,6 +547,35 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             ,"retag_days": list(RETAG_DAYS)}
 
 
+_BREAKS_MEMO: dict = {}
+BREAKS_TTL = 1800
+
+
+def _breaks_for(conn, companies: Optional[list], days: int) -> list:
+    """Detected tagging breaks plus RETAG_DAYS for a scope, memoised for BREAKS_TTL.
+
+    The detection needs the scope's daily mention total and open-role series: on prod
+    (2026-11-13) that is 15 s + 45 s for the whole market, and every skill_trends call
+    (each vendor category, each scope) needs the same answer. It only changes when a new
+    snapshot lands, so the key includes the newest snapshot date.
+    """
+    import time as _t
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        newest = cur.fetchone()[0]
+    key = (tuple(sorted(companies)) if companies else None, days, newest)
+    hit = _BREAKS_MEMO.get(key)
+    if hit and _t.time() - hit[0] < BREAKS_TTL:
+        return hit[1]
+    mentions = _total_mentions(conn, companies, days)
+    tot = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
+    out = sorted(set(tagging_breaks(mentions, tot)) | set(RETAG_DAYS))
+    if len(_BREAKS_MEMO) > 256:
+        _BREAKS_MEMO.clear()
+    _BREAKS_MEMO[key] = (_t.time(), out)
+    return out
+
+
 def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
                  companies: Optional[list] = None, category: str = "") -> dict:
     """Emerging and declining skills (or, with `category`, vendor share within a category).
@@ -566,11 +595,9 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
         members = [m.lower() for m in CATEGORY_MEMBERS.get(category, [])]
         if not members:
             raise ValueError(f"Unknown vendor category {category!r}.")
-    mentions = _total_mentions(conn, companies, days)
-    tot = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
     # Detected density jumps plus the re-tags we know we ran: either makes shares on the two
     # sides incomparable.
-    breaks = sorted(set(tagging_breaks(mentions, tot)) | set(RETAG_DAYS))
+    breaks = _breaks_for(conn, companies, days)
     with conn.cursor() as cur:
         cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
         d1 = cur.fetchone()[0]
