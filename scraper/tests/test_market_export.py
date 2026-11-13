@@ -35,6 +35,9 @@ class FakeCursor:
     def execute(self, sql, params=None):
         self.log.append((" ".join(sql.split()), params))
 
+    def fetchall(self):
+        return []
+
 
 class FakeConn:
     def __init__(self):
@@ -280,6 +283,66 @@ class TestUpcomingReports(unittest.TestCase):
         self.assertEqual(out[0]["chg_7d_pct"], 4.2)
         self.assertIsNone(out[1]["open_roles"])       # no hiring row yet: kept, not hidden
         self.assertIsNone(out[1]["eps_estimated"])
+
+
+D = dt.date
+
+
+class TestEarningsStudy(unittest.TestCase):
+    def test_moved_report_date_is_one_event_newest_snapshot_wins(self):
+        cal = [("LMT", D(2026, 9, 27), D(2026, 10, 20)), ("LMT", D(2026, 10, 19), D(2026, 10, 22)),
+               ("LMT", D(2026, 11, 8), D(2027, 1, 26)), ("X", D(2026, 1, 1), None)]
+        self.assertEqual(M.report_events(cal), {"LMT": [D(2026, 10, 22), D(2027, 1, 26)]})
+
+    def test_pre_report_reads_the_row_not_index_differences(self):
+        rows = {"AAA": {D(2026, 10, 27): {"chg_7d_pct": 5.0, "chg_28d_pct": None,
+                                          "idx_same_store": 9999.0, "open_roles": 300,
+                                          "coverage_events_28d": 2}},
+                "BBB": {D(2026, 10, 27): {"chg_7d_pct": 1.0, "chg_28d_pct": 2.0}},
+                "CCC": {D(2026, 10, 26): {"chg_7d_pct": 3.0, "chg_28d_pct": 4.0}},
+                "OLD": {D(2026, 10, 1): {"chg_7d_pct": 90.0}},          # outside the slack
+                "_employed": {D(2026, 10, 27): {"chg_7d_pct": 50.0}}}   # never a peer
+        p = M.pre_report_hiring("AAA", D(2026, 10, 27), rows)
+        self.assertEqual(p["chg_7d_pct"], {"own": 5.0, "panel_median": 2.0, "n_peers": 2, "abnormal": 3.0})
+        self.assertIsNone(p["chg_28d_pct"]["abnormal"])     # suppressed 28d stays suppressed
+        self.assertEqual(p["coverage_events_28d"], 2)
+
+    def test_missing_ticker_row_gives_nones(self):
+        p = M.pre_report_hiring("ZZZ", D(2026, 10, 27), {"BBB": {D(2026, 10, 27): {"chg_7d_pct": 1.0}}})
+        self.assertIsNone(p["chg_7d_pct"]["own"])
+        self.assertEqual(p["chg_7d_pct"]["panel_median"], 1.0)
+
+    def test_price_reaction_spans_the_report_day(self):
+        closes = {D(2026, 10, 27): 100.0, D(2026, 10, 28): 104.0, D(2026, 10, 29): 110.0,
+                  D(2026, 10, 30): 1, D(2026, 10, 31): 1, D(2026, 11, 3): 1, D(2026, 11, 4): 90.0}
+        r = M.price_reaction(closes, D(2026, 10, 28))
+        self.assertEqual(r["px_reaction_pct"], 10.0)      # close before -> first close after
+        self.assertEqual(r["px_5d_pct"], -10.0)
+        self.assertIsNone(M.price_reaction({}, D(2026, 10, 28))["px_reaction_pct"])
+
+
+class TestIndexLinking(unittest.TestCase):
+    def _ser(self, pairs):
+        return [{"d": d.isoformat(), "index": v} for d, v in pairs]
+
+    def test_index_continues_from_the_stored_row(self):
+        ser = self._ser([(D(2026, 11, 8), 100.0), (D(2026, 11, 9), 110.0)])   # fresh window base
+        self.assertEqual(M.link_index(250.0, D(2026, 11, 8), ser, D(2026, 11, 9)), 275.0)
+
+    def test_no_overlap_keeps_the_raw_value(self):
+        ser = self._ser([(D(2026, 11, 9), 110.0)])
+        self.assertIsNone(M.link_index(250.0, D(2026, 11, 8), ser, D(2026, 11, 9)))
+        self.assertIsNone(M.link_index(None, D(2026, 11, 9), ser, D(2026, 11, 9)))
+
+    def test_link_rows_uses_the_newest_earlier_row(self):
+        now = dt.datetime(2026, 11, 10, 1, tzinfo=dt.timezone.utc)
+        row = M.to_rows("AMD", D(2026, 11, 9), {"idx_same_store": 127.5}, now)
+        ser = self._ser([(D(2026, 11, 6), 90.0), (D(2026, 11, 8), 100.0), (D(2026, 11, 9), 100.0)])
+        prev = {"AMD": {D(2026, 11, 6): {"idx_same_store": 1.0},
+                        D(2026, 11, 8): {"idx_same_store": 100.3},
+                        D(2026, 11, 9): {"idx_same_store": 5.0}}}       # same day: ignored
+        self.assertEqual(M.link_rows([row], {"AMD": {"idx_same_store": ser}}, prev), 1)
+        self.assertEqual(row["features"]["idx_same_store"], 100.3)     # flat roles stay flat
 
 
 if __name__ == "__main__":

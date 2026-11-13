@@ -350,7 +350,7 @@ INTEL_FORBIDDEN = {"error": "forbidden",
 INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 900,
              "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
              "geography": 1800, "visa": 1800, "visa_series": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
-             "roles": 120, "facets": 180, "news": 900}
+             "roles": 120, "facets": 180, "news": 900, "earnings": 3600}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
 
 
@@ -362,6 +362,26 @@ def intel_cache_key(sub: str, query: dict) -> str:
 
 def _q1(query: dict, key: str, default: str = "") -> str:
     return (query.get(key) or [default])[0] or default
+
+
+def _earnings_study():
+    """Hiring before each earnings report (#78 item 3). Reads the marketos database in the
+    same Postgres instance, read-only, on its own short-lived connection."""
+    import market_export
+    try:
+        m = psycopg2.connect(market_export.marketos_url(os.getenv("DATABASE_URL", ""),
+                                                        os.getenv("MARKETOS_DATABASE_URL")),
+                             options="-c default_transaction_read_only=on", connect_timeout=5)
+    except Exception as e:
+        log.warning(f"intel earnings: marketos unavailable: {e}")
+        return {"available": False, "past": [], "upcoming": [],
+                "message": "The earnings calendar is not reachable right now."}
+    try:
+        out = market_export.earnings_study(m)
+        out["available"] = True
+        return out
+    finally:
+        m.close()
 
 
 def _intel_compute(conn, sub: str, query: dict):
@@ -403,6 +423,8 @@ def _intel_compute(conn, sub: str, query: dict):
         except ValueError:
             weeks = 6
         return _sig.posting_flow(conn, company=_q1(query, "company") or None, weeks=weeks)
+    if sub == "earnings":
+        return _earnings_study()
     if sub == "tickers":
         return _intel.tickers(conn, days=_q1(query, "days", "30"))
     if sub == "entity":
