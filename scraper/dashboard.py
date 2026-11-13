@@ -624,11 +624,16 @@ def datasets_api(rest: str, ent: dict, root=None):
     return "file", path
 
 
-# The workspace's landing views, computed ahead of the first analyst who asks.
+# The workspace's landing views, computed ahead of the first analyst who asks. A key must
+# match what the browser sends exactly (intel_cache_key), so these mirror the tabs' defaults.
 INTEL_WARM_QUERIES = [
     ("tickers", {"days": ["30"]}),
     ("sectors", {"days": ["30"]}),
+    ("sectors", {"days": ["30"], "level": ["sector"]}),
     ("skill_trends", {"days": ["30"]}),
+    ("skill_trends", {"days": ["30"], "min_mentions": ["30"], "limit": ["40"]}),
+    ("skill_trends", {"days": ["30"], "category": ["data_platform"]}),
+    ("vendors", {"category": ["data_platform"]}),
     ("series", {"days": ["30"], "dim": ["total"]}),
     ("movers", {"kind": ["total"], "days": ["7"], "group": ["company"]}),
     ("movers", {"kind": ["total"], "days": ["7"], "group": ["ticker"]}),
