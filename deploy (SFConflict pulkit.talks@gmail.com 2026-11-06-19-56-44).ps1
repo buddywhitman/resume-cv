@@ -1,0 +1,202 @@
+param (
+    [switch]$SkipTests = $false,
+    [string]$EdgeHost = "192.168.1.200"
+)
+
+$ErrorActionPreference = "Stop"
+
+# Everything dashboard.py and scraper.py import, plus what they read at runtime.
+#
+# This list is now enforced by scraper/tests/test_deploy_manifest.py, which walks both
+# entrypoints' imports (including the ones inside functions) and fails if any repo module
+# is missing here or from the same list in .github/workflows/scraper-ci.yml. Hand-syncing
+# it has drifted three times: db_schema.py once crashed a deploy on import, and
+# target_resolver.py - imported at scraper.py's top level - was absent for far longer,
+# so the container kept running a stale copy that re-fabricated targets every scrape.
+$Files = @(
+    "dashboard.py",
+    "dashboard_template.html",
+    "hierarchical_tagger.py",
+    "taxonomy.py",
+    "inference.py",
+    "compensation.py",
+    "suitability_scorer.py",
+    "sector_adapters.py",
+    "security_engine.py",
+    "risk_engine.py",
+    "dodo_payments.py",
+    "localized_prices.json",
+    "skill_catalogue.json",
+    "legal_pages.py",
+    "job_hubs.py",
+    "blog_data.py",
+    "email_alerts.py",
+    "webhook_handlers.py",
+    "reconcile_subscriptions.py",
+    "clerk_orgs.py",
+    "telemetry.py",
+    "analytics.py",
+    "scraper.py",
+    "db_schema.py",
+    "target_resolver.py",
+    "skill_syncer.py",
+    "referral_finder.py",
+    "telegram_bot.py",
+    # targets.json is the source of truth for *what gets scraped* - every repair, prune
+    # and discovery run rewrites it. It was never deployed, so all of that work stayed on
+    # the developer's laptop while production kept scraping the old, largely fabricated
+    # list.
+    "targets.json",
+    # Maintenance scripts - not imported by dashboard.py/scraper.py, but they have to be
+    # on the box to be runnable there (docker exec ... python purge_junk_listings.py).
+    "purge_junk_listings.py",
+    "retag_jobs.py",
+    "target_health_report.py",
+    "repair_targets.py",
+    "prune_dead_targets.py",
+    "discover_targets.py",
+    "discover_ats_tenants.py",
+    "dedupe_by_url.py",
+    "backfill_descriptions.py",
+    "discover_campus_boards.py",
+    "probe_employer_boards.py",
+    "verify_targets.py",
+    "merge_accounts.py",
+    "market_panel.py",
+    "market_export.py",
+    "intel_alerts.py",
+    "city_resolver.py",
+    "signals.py", "intel.py",
+    "device_manager.py",
+    "entities.py",
+    "organizations.py",
+    "api_keys.py",
+    "apply_tracking.py",
+    "company_alerts.py",
+    "clerk_oauth.py",
+    "axiom_sink.py",
+    "ops_integrations.py",
+    "ops_progress.py",
+    "feed_relax.py",
+    "feed_search.py",
+    "feed_index.py",
+    "refresh_postings.py",
+    "role_alerts.py",
+    "referral_payouts.py",
+    "user_notify.py",
+    "account_deletion.py",
+    "data_export.py",
+    "digest.py",
+    "digest_runner.py",
+    "campaign_email.py",
+    "send_campaign.py",
+    "email_unsubscribe.py",
+    "notification_prefs.py",
+    "email_campaigns/v1-0-release.json",
+    "data/world_cities.json",
+    "data/listed_issuers.json",
+    "public_api.py",
+    "guaq_client.py",
+    "guaq_cli.py",
+    "guaq_mcp.py",
+    "mcp_transport.py",
+    "oauth_flow.py",
+    "mcp_widget.py",
+    "connector_pages.py",
+    "vendors.py",
+    "resume_parser.py",
+    # Real product media the landing page embeds (see dashboard.py's /assets/ route) -
+    # not imports, but without them the hero slot 404s on every request for its video
+    # and poster/fallback image.
+    "assets/hero-product.jpg",
+    "assets/hero-demo.mp4",
+    "assets/hero-poster.jpg",
+    # The connector demo video linked from the OpenAI and Claude listings (build.DEMO_VIDEO_URL).
+    "assets/connector-demo.mp4",
+    "assets/connector-demo-poster.jpg",
+    # Directory carousel screenshots (Claude requires images served from our own domain).
+    "assets/connector-1-job-search.png",
+    "assets/connector-2-employer-profile.png",
+    "assets/connector-3-internships.png",
+    "assets/connector-4-job-detail.png",
+    # Served at /assets/brand/wordmark-light.png - the real email letterhead (digest.py's
+    # header_html, shared by digest/campaign_email/data_export). Without it every email's
+    # header is a broken image, not a fallback to the old recreated band.
+    "assets/brand/wordmark-light.png",
+    "assets/brand/wordmark-dark.png",
+    "assets/brand/apple-touch-icon-180.png",
+    # Public brand marks for marketplace listings (ChatGPT, Claude, Cursor): served at /assets/brand/<name>.
+    "assets/brand/icon.svg",
+    "assets/brand/icon-512.png",
+    "assets/brand/icon-192.png",
+    "assets/brand/logo-square.svg",
+    "assets/brand/logo-square-512.png",
+    "assets/brand/logo-square-1024.png",
+    # Copied, not applied: a recreate (docs/deployment/edge_node.md) is what applies it. Shipped
+    # so the edge copy cannot drift from the repo (it ran 0.5 CPU / 768 MB until 2026-11-05).
+    "deployment/docker-compose.yml",
+    # Not imported by anything - shipped because the image is built FROM it on the edge
+    # node. The host copy had drifted behind the repo, so a rebuild installed the old
+    # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
+    # once got installed, leaving error reporting a silent no-op in production.
+    "requirements.txt"
+)
+
+# NOTE: docker-compose.yml now mounts the ENTIRE scraper directory at /app, so every
+# file below is bind-mounted and the scp *is* the deploy. There is no docker cp step
+# any more (see the restart section at the bottom).
+
+if (-not $SkipTests) {
+    Write-Host "Running local test suite..." -ForegroundColor Cyan
+    python -m unittest scraper.tests.test_e2e_flow scraper.tests.test_suitability_scorer scraper.tests.test_job_posting_title_sanitization scraper.tests.test_hierarchical_tagger scraper.tests.test_risk_engine
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Tests failed. Deployment aborted." -ForegroundColor Red
+        exit 1
+    }
+}
+
+Write-Host "Syncing files to Edge Node ($EdgeHost)..." -ForegroundColor Cyan
+ssh "buddywhitman@$EdgeHost" "mkdir -p ~/guaq-ai/employed/scraper"
+
+# A file's own subdirectory (assets/, or any future one) has to exist on the host
+# before scp can write into it - scp does not create parent directories itself. This
+# broke a real deploy: the assets/ entries below landed after `mkdir -p .../assets`
+# was added by hand for that one directory, but scraper-ci.yml's matching step had no
+# such line at all and failed outright on `cp: ... No such file or directory`, silently
+# leaving a crash-looping production container un-deployed for two pushes in a row.
+# Deriving the mkdir from each file's own path, not a hardcoded directory name, is what
+# makes that class of miss impossible for the next nested file.
+foreach ($f in $Files) {
+    $subdir = Split-Path $f -Parent
+    if ($subdir) {
+        ssh "buddywhitman@$EdgeHost" "mkdir -p ~/guaq-ai/employed/scraper/$($subdir -replace '\\','/')"
+    }
+    scp "scraper/$f" "buddywhitman@${EdgeHost}:~/guaq-ai/employed/scraper/$f"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "scp failed for $f. Deployment aborted." -ForegroundColor Red
+        exit 1
+    }
+}
+
+Write-Host "Restarting container on Edge Node..." -ForegroundColor Cyan
+# The scp above is the entire deploy: the compose file mounts the whole scraper
+# directory at /app, so the container sees the new files immediately and only needs a
+# restart to re-import them. `docker cp` is gone - onto a mount it fails with "device
+# or resource busy", and writing into the container layer (what it used to do) was
+# itself the bug: `docker rm` discards that layer, so any recreate silently rolled
+# production back to the last built image.
+ssh "buddywhitman@$EdgeHost" "docker restart job-scraper-dashboard"
+
+# A restart re-imports the new code; it installs nothing. A new pin in requirements.txt
+# is therefore on disk and missing from the interpreter, and because those imports are
+# lazy on purpose the symptom is one dead feature, not a crash - resume PDF/DOCX upload
+# was broken in production from launch this way. Say so instead of printing "complete".
+Start-Sleep -Seconds 5
+Get-Content "scraper/deployment/check_image_deps.py" |
+    ssh "buddywhitman@$EdgeHost" "docker exec -i job-scraper-dashboard python -"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Code deployed, but the image is stale. Rebuild before calling this done." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "Deployment to Edge Node complete! Service is restarting." -ForegroundColor Green
