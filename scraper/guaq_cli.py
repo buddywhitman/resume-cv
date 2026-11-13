@@ -8,6 +8,7 @@
     guaq signals india
     guaq intel series --entity T:NVDA --days 90
     guaq intel movers --kind country --group market
+    guaq datasets company_daily --download ./employed --since 2026-10-01
     guaq company "Optiver"
 
 Stdlib only, one file, no install step beyond having guaq_client.py beside it. The people
@@ -126,6 +127,12 @@ def main(argv=None) -> int:
     for flag in ("days", "limit", "min_base", "weeks", "min_roles"):
         p.add_argument("--" + flag.replace("_", "-"), dest=flag, type=int)
 
+    p = sub.add_parser("datasets", help="bulk daily Parquet panels (Team/Enterprise orgs)")
+    p.add_argument("name", nargs="?", default="")
+    p.add_argument("--download", metavar="DIR", help="mirror the dataset's files under DIR")
+    p.add_argument("--since", default="")
+    p.add_argument("--until", default="")
+
     p = sub.add_parser("signals", help="market intelligence (organisation seats)")
     p.add_argument("name", nargs="?", default="overview")
     p.add_argument("--company")
@@ -218,6 +225,17 @@ def main(argv=None) -> int:
             params = {k.rstrip("_"): v for k, v in vars(args).items()
                       if k not in skip and v not in (None, "")}
             json.dump(g.intel(args.name, **params), sys.stdout, indent=2, default=str)
+            print()
+
+        elif args.cmd == "datasets":
+            if args.download:
+                if not args.name:
+                    raise SystemExit("--download needs a dataset name")
+                out = g.download_dataset(args.name, args.download, args.since, args.until,
+                                         progress=lambda p: print(p, file=sys.stderr))
+            else:
+                out = g.datasets(args.name)
+            json.dump(out, sys.stdout, indent=2, default=str)
             print()
 
         elif args.cmd == "signals":

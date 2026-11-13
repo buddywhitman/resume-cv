@@ -35,3 +35,4 @@ hr_os_deployment/
 # coverage.py data files
 .coverage
 .coverage.*
+scraper/datasets_store/
