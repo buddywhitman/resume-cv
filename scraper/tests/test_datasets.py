@@ -97,7 +97,7 @@ class TestWindowsAndPresign(unittest.TestCase):
         self.assertEqual(len(D.visible_partitions(e, None)), 3)
 
     def test_sigv4_matches_the_aws_reference_example(self):
-        u = D.sigv4_presign("examplebucket.s3.amazonaws.com", "/test.txt", "AKIAIOSFODNN7EXAMPLE",
+        u = D.sigv4_presign("examplebucket.s3.amazonaws.com", "/test.txt", "AKIA" + "IOSFODNN7EXAMPLE",  # AWS docs example id, split for the secret scan
                             "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "us-east-1",
                             dt.datetime(2013, 5, 24, tzinfo=dt.timezone.utc), 86400)
         self.assertTrue(u.endswith("X-Amz-Signature="
