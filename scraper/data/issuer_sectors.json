@@ -1,0 +1,3822 @@
+{
+ "generated": "2026-11-13",
+ "method": "Sector and industry for every listed issuer we map, read from index constituent pages.",
+ "issuers": {
+  "005930.KS": {
+   "sector": "Information Technology",
+   "industry": "IT",
+   "scheme": "GICS",
+   "source": "KOSPI 200, 2026-11-13"
+  },
+  "066570.KS": {
+   "sector": "Information Technology",
+   "industry": "IT",
+   "scheme": "GICS",
+   "source": "KOSPI 200, 2026-11-13"
+  },
+  "259960.KS": {
+   "sector": "Communication Services",
+   "industry": "Communication Services",
+   "scheme": "GICS",
+   "source": "KOSPI 200, 2026-11-13"
+  },
+  "A": {
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AA": {
+   "sector": "Materials",
+   "industry": "Aluminum",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "AAPL": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ABBN.SW": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ABBV": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ABI.BR": {
+   "sector": "Consumer Staples",
+   "industry": "Consumer Staples",
+   "scheme": "ICB",
+   "source": "BEL 20, 2026-11-13"
+  },
+  "ABNB": {
+   "sector": "Consumer Discretionary",
+   "industry": "Hotels, Resorts & Cruise Lines",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ABT": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AC.PA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Hotels, Restaurants & Leisure",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "ACM": {
+   "sector": "Industrials",
+   "industry": "Construction & Engineering",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "ACN": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ADANIENT": {
+   "sector": "Materials",
+   "industry": "Metals & Mining",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ADANIPORTS": {
+   "sector": "Industrials",
+   "industry": "Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ADANIPOWER": {
+   "sector": "Utilities",
+   "industry": "Power",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ADBE": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ADEN.SW": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ADI": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ADS.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Products and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ADSK": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ADYEN.AS": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "AFL": {
+   "sector": "Financials",
+   "industry": "Life & Health Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AI.PA": {
+   "sector": "Materials",
+   "industry": "Industrial Gases",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "AIG": {
+   "sector": "Financials",
+   "industry": "Multi-line Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AIR.PA": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "AKAM": {
+   "sector": "Information Technology",
+   "industry": "Internet Services & Infrastructure",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AKE.PA": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ALL": {
+   "sector": "Financials",
+   "industry": "Property & Casualty Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ALRM": {
+   "sector": "Financials",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "AMAT": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AMD": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AME": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AMGN": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AMZN": {
+   "sector": "Consumer Discretionary",
+   "industry": "Broadline Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ANET": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ANGELONE": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "AON": {
+   "sector": "Financials",
+   "industry": "Insurance Brokers",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "APH": {
+   "sector": "Information Technology",
+   "industry": "Electronic Components",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "APO": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "APP": {
+   "sector": "Communication Services",
+   "industry": "Advertising",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "APTV": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Parts & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ARE&M": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ARES": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ARLO": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "ARMK": {
+   "sector": "Consumer Discretionary",
+   "industry": "Distributors",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "ARW": {
+   "sector": "Information Technology",
+   "industry": "Technology Distributors",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "ASAHIINDIA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ASC.L": {
+   "sector": "Consumer Discretionary",
+   "industry": "Retailers",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "ASIANPAINT": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Durables",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ASML.AS": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "ASSA-B.ST": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "ATCO-A.ST": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "ATRL.TO": {
+   "sector": "Industrials",
+   "industry": "Construction & Engineering",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "AUBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "AUTO.L": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "AV.L": {
+   "sector": "Financials",
+   "industry": "Insurance",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "AVGO": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AVNT": {
+   "sector": "Materials",
+   "industry": "Specialty Chemicals",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "AVT": {
+   "sector": "Information Technology",
+   "industry": "Technology Distributors",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "AVY": {
+   "sector": "Materials",
+   "industry": "Paper & Plastic Packaging Products & Materials",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AXISBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "AXON": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AXP": {
+   "sector": "Financials",
+   "industry": "Consumer Finance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "AZN.L": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BA": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BA.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BAC": {
+   "sector": "Financials",
+   "industry": "Diversified Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BAER.SW": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BAJAJ-AUTO": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BAJAJFINSV": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BAJFINANCE": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BARC.L": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BAS.DE": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BAX": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BAYN.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BBOX": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BBVA.MC": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BEL": {
+   "sector": "Industrials",
+   "industry": "Capital Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BEN": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BERGEPAINT": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Durables",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BHARTIARTL": {
+   "sector": "Communication Services",
+   "industry": "Telecommunication",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BHEL": {
+   "sector": "Industrials",
+   "industry": "Capital Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BHP.AX": {
+   "sector": "Materials",
+   "industry": "Materials",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "BIIB": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BIOCON": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BKNG": {
+   "sector": "Consumer Discretionary",
+   "industry": "Hotels, Resorts & Cruise Lines",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BKR": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Equipment & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BLK": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BLKB": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "BMO.TO": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "BMW.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobiles and Parts",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BMY": {
+   "sector": "Health Care",
+   "industry": "Pharmaceuticals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BNP.PA": {
+   "sector": "Financials",
+   "industry": "Diversified Banks",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "BNS.TO": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "BNY": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BP.L": {
+   "sector": "Energy",
+   "industry": "Energy",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "BR": {
+   "sector": "Industrials",
+   "industry": "Data Processing & Outsourced Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BRK.B": {
+   "sector": "Financials",
+   "industry": "Multi-Sector Holdings",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "BSL.AX": {
+   "sector": "Materials",
+   "industry": "Materials",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "BSOFT": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "BSY": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "BVI.PA": {
+   "sector": "Industrials",
+   "industry": "Research & Consulting Services",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "BWA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Parts & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "BX": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "C": {
+   "sector": "Financials",
+   "industry": "Diversified Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CACI": {
+   "sector": "Industrials",
+   "industry": "Diversified Support Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "CANBK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "CAP.PA": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "CARR": {
+   "sector": "Industrials",
+   "industry": "Building Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CART": {
+   "sector": "Consumer Staples",
+   "industry": "Food Retail",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "CAT": {
+   "sector": "Industrials",
+   "industry": "Construction Machinery & Heavy Transportation Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CB": {
+   "sector": "Financials",
+   "industry": "Property & Casualty Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CDNS": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CDR.WA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Products and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "CDW": {
+   "sector": "Information Technology",
+   "industry": "Technology Distributors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CE": {
+   "sector": "Materials",
+   "industry": "Specialty Chemicals",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "CFR.SW": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Products and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "CG": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "CHD": {
+   "sector": "Consumer Staples",
+   "industry": "Household Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CHH": {
+   "sector": "Consumer Discretionary",
+   "industry": "Hotels, Resorts & Cruise Lines",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "CHRW": {
+   "sector": "Industrials",
+   "industry": "Air Freight & Logistics",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CI": {
+   "sector": "Health Care",
+   "industry": "Health Care Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CIEN": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CIGI.TO": {
+   "sector": "Real Estate",
+   "industry": "Real Estate",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "CIPLA": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "CL": {
+   "sector": "Consumer Staples",
+   "industry": "Household Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CLH": {
+   "sector": "Industrials",
+   "industry": "Environmental & Facilities Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "CM.TO": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "CMCSA": {
+   "sector": "Communication Services",
+   "industry": "Cable & Satellite",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CME": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CMG": {
+   "sector": "Consumer Discretionary",
+   "industry": "Restaurants",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CNC": {
+   "sector": "Health Care",
+   "industry": "Managed Health Care",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CNXC": {
+   "sector": "Industrials",
+   "industry": "Data Processing & Outsourced Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "COA.L": {
+   "sector": "Consumer Staples",
+   "industry": "Consumer Staples",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "COF": {
+   "sector": "Financials",
+   "industry": "Consumer Finance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "COFORGE": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "COHR": {
+   "sector": "Information Technology",
+   "industry": "Electronic Components",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "COHU": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "COIN": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CON.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobiles and Parts",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "COP": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Exploration & Production",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "COR": {
+   "sector": "Health Care",
+   "industry": "Health Care Distributors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "COROMANDEL": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "COST": {
+   "sector": "Consumer Staples",
+   "industry": "Consumer Staples Merchandise Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "COTY": {
+   "sector": "Consumer Staples",
+   "industry": "Personal Care Products",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "CPRT": {
+   "sector": "Industrials",
+   "industry": "Diversified Support Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CRH": {
+   "sector": "Materials",
+   "industry": "Construction Materials",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CRISIL": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "CRM": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CRWD": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CSCO": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CSU.TO": {
+   "sector": "Information Technology",
+   "industry": "Software",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "CTAS": {
+   "sector": "Industrials",
+   "industry": "Diversified Support Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CTSH": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CVE.TO": {
+   "sector": "Energy",
+   "industry": "Integrated Oil & Gas",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "CVS": {
+   "sector": "Health Care",
+   "industry": "Health Care Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "CVSA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Education Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "CWK": {
+   "sector": "Real Estate",
+   "industry": "Real Estate Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "CXM": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "CYIENT": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "DAN": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Parts & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "DASH": {
+   "sector": "Consumer Discretionary",
+   "industry": "Specialized Consumer Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DBD": {
+   "sector": "Information Technology",
+   "industry": "Electronic Equipment & Instruments",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "DBK.DE": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "DBX": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "DCH": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Parts & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "DD": {
+   "sector": "Industrials",
+   "industry": "Industrial Conglomerates",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DDOG": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DE": {
+   "sector": "Industrials",
+   "industry": "Agricultural & Farm Machinery",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DELHIVERY": {
+   "sector": "Industrials",
+   "industry": "Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "DELL": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DEMANT.CO": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "DG": {
+   "sector": "Consumer Staples",
+   "industry": "Consumer Staples Merchandise Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DGE.L": {
+   "sector": "Consumer Staples",
+   "industry": "Food, Beverage and Tobacco",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "DHER.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Products and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "DHL.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "DIVISLAB": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "DKS": {
+   "sector": "Consumer Discretionary",
+   "industry": "Other Specialty Retail",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "DLB": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "DOC": {
+   "sector": "Real Estate",
+   "industry": "Health Care REITs",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DOCS": {
+   "sector": "Health Care",
+   "industry": "Health Care Technology",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "DOCU": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "DOV": {
+   "sector": "Industrials",
+   "industry": "Industrial Machinery & Supplies & Components",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DOW": {
+   "sector": "Materials",
+   "industry": "Commodity Chemicals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DPZ": {
+   "sector": "Consumer Discretionary",
+   "industry": "Restaurants",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DRREDDY": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "DTE.DE": {
+   "sector": "Communication Services",
+   "industry": "Telecommunications",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "DUK": {
+   "sector": "Utilities",
+   "industry": "Electric Utilities",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "DUOL": {
+   "sector": "Consumer Discretionary",
+   "industry": "Education Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "DXC": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "DXCM": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "EBS.VI": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ECL": {
+   "sector": "Materials",
+   "industry": "Specialty Chemicals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "EDEN.PA": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "EFX": {
+   "sector": "Industrials",
+   "industry": "Research & Consulting Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ELM.L": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "ELV": {
+   "sector": "Health Care",
+   "industry": "Managed Health Care",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "EMAMILTD": {
+   "sector": "Consumer Staples",
+   "industry": "Fast Moving Consumer Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "EMG.L": {
+   "sector": "Financials",
+   "industry": "Investment Trusts",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "EMR": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ENEL.MI": {
+   "sector": "Utilities",
+   "industry": "Utilities",
+   "scheme": "ICB",
+   "source": "FTSE MIB, 2026-11-13"
+  },
+  "ENGI.PA": {
+   "sector": "Utilities",
+   "industry": "Gas Utilities",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "ENOV": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "ENPH": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "ENR.DE": {
+   "sector": "Energy",
+   "industry": "Energy",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ENT.L": {
+   "sector": "Consumer Discretionary",
+   "industry": "Travel & leisure",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "EOAN.DE": {
+   "sector": "Utilities",
+   "industry": "Utilities",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "EPAM": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "EQNR.OL": {
+   "sector": "Energy",
+   "industry": "integrated oil and gas",
+   "scheme": "ICB",
+   "source": "OBX, 2026-11-13"
+  },
+  "ERF.PA": {
+   "sector": "Health Care",
+   "industry": "Biotechnologies",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "ERIC-B.ST": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "ESAB": {
+   "sector": "Industrials",
+   "industry": "Industrial Machinery & Supplies & Components",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "ETN": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ETSY": {
+   "sector": "Consumer Discretionary",
+   "industry": "Broadline Retail",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "EVK.DE": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "EVO.ST": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Discretionary",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "EVR": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "EW": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "EXPD": {
+   "sector": "Industrials",
+   "industry": "Air Freight & Logistics",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "EXPE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Hotels, Resorts & Cruise Lines",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "EXPN.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "EYE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Other Specialty Retail",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "F": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile Manufacturers",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FA": {
+   "sector": "Industrials",
+   "industry": "Human Resource & Employment Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "FANG": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Exploration & Production",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FDS": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FDX": {
+   "sector": "Industrials",
+   "industry": "Air Freight & Logistics",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FFIV": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FGR.PA": {
+   "sector": "Industrials",
+   "industry": "Construction & Engineering",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "FIS": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FISV": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FIVN": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "FLEX": {
+   "sector": "Information Technology",
+   "industry": "Electronic Manufacturing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FLG": {
+   "sector": "Financials",
+   "industry": "Regional Banks",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "FLS": {
+   "sector": "Industrials",
+   "industry": "Industrial Machinery & Supplies & Components",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "FME.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "FORM": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "FORTUM.HE": {
+   "sector": "Utilities",
+   "industry": "Utilities",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "FR.PA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobiles and Parts",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "FRACTAL": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "FRAS.L": {
+   "sector": "Consumer Discretionary",
+   "industry": "Retailers",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "FRE.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "FTI": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Equipment & Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "FTNT": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "FTRE": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "G": {
+   "sector": "Industrials",
+   "industry": "Data Processing & Outsourced Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "G1A.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "GALD.SW": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "GD": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GE": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GEF": {
+   "sector": "Materials",
+   "industry": "Metal, Glass & Plastic Containers",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "GEHC": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GEV": {
+   "sector": "Industrials",
+   "industry": "Heavy Electrical Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GF.SW": {
+   "sector": "Industrials",
+   "industry": "Construction and Materials",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "GILD": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GIS": {
+   "sector": "Consumer Staples",
+   "industry": "Packaged Foods & Meats",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GLEN.L": {
+   "sector": "Materials",
+   "industry": "Basic Resources",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "GLENMARK": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "GODREJIND": {
+   "sector": "Industrials",
+   "industry": "Diversified",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "GODREJPROP": {
+   "sector": "Real Estate",
+   "industry": "Realty",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "GOOGL": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GPC": {
+   "sector": "Consumer Discretionary",
+   "industry": "Distributors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GPN": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GRMN": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Electronics",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GS": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "GSK.L": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "GTM": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "GXI.DE": {
+   "sector": "Materials",
+   "industry": "Packaging",
+   "scheme": "index",
+   "source": "MDAX, 2026-11-13"
+  },
+  "GXO": {
+   "sector": "Industrials",
+   "industry": "Air Freight & Logistics",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "HAE": {
+   "sector": "Health Care",
+   "industry": "Health Care Supplies",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "HAL": {
+   "sector": "Industrials",
+   "industry": "Capital Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HAL.US": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Equipment & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HCA": {
+   "sector": "Health Care",
+   "industry": "Health Care Facilities",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HCLTECH": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HD": {
+   "sector": "Consumer Discretionary",
+   "industry": "Home Improvement Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HDBFS": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HDFCBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HEI.DE": {
+   "sector": "Industrials",
+   "industry": "Construction and Materials",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "HEN3.DE": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "HEROMOTOCO": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HEXT": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HFG.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Meal kit",
+   "scheme": "index",
+   "source": "MDAX, 2026-11-13"
+  },
+  "HINDPETRO": {
+   "sector": "Energy",
+   "industry": "Oil Gas & Consumable Fuels",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HINDUNILVR": {
+   "sector": "Consumer Staples",
+   "industry": "Fast Moving Consumer Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "HLIT": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "HLMA.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "HM-B.ST": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Discretionary",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "HO.PA": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "HON": {
+   "sector": "Industrials",
+   "industry": "Industrial Conglomerates",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HOOD": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HPE": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HPQ": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HSBA.L": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "HUM": {
+   "sector": "Health Care",
+   "industry": "Managed Health Care",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "HWM": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IBE.MC": {
+   "sector": "Utilities",
+   "industry": "Utilities",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "IBKR": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IBM": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ICICIBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "IDEA": {
+   "sector": "Communication Services",
+   "industry": "Telecommunication",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "IDFCFIRSTB": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "IDXX": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IFF": {
+   "sector": "Materials",
+   "industry": "Specialty Chemicals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IFX.DE": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "IHG.L": {
+   "sector": "Consumer Discretionary",
+   "industry": "Travel and Leisure",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ILMN": {
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "INDIAMART": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "INDUSINDBK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "INF.L": {
+   "sector": "Communication Services",
+   "industry": "Media",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "INFY": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "INTC": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "INTELLECT": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "INTU": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IOC": {
+   "sector": "Energy",
+   "industry": "Oil Gas & Consumable Fuels",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "IP": {
+   "sector": "Materials",
+   "industry": "Paper & Plastic Packaging Products & Materials",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IQV": {
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IR": {
+   "sector": "Industrials",
+   "industry": "Industrial Machinery & Supplies & Components",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IRCTC": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "IRM": {
+   "sector": "Real Estate",
+   "industry": "Other Specialized REITs",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ISRG": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "IT": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ITC": {
+   "sector": "Consumer Staples",
+   "industry": "Fast Moving Consumer Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ITCHOTELS": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ITRI": {
+   "sector": "Information Technology",
+   "industry": "Electronic Equipment & Instruments",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "ITRK.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "IVZ": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "JBL": {
+   "sector": "Information Technology",
+   "industry": "Electronic Manufacturing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "JBLU": {
+   "sector": "Industrials",
+   "industry": "Passenger Airlines",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "JCI": {
+   "sector": "Industrials",
+   "industry": "Building Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "JLL": {
+   "sector": "Real Estate",
+   "industry": "Real Estate Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "JNJ": {
+   "sector": "Health Care",
+   "industry": "Pharmaceuticals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "JPM": {
+   "sector": "Financials",
+   "industry": "Diversified Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "JUBLINGREA": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "KAJARIACER": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Durables",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "KBX.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "KD": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "KGX.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "KHC": {
+   "sector": "Consumer Staples",
+   "industry": "Packaged Foods & Meats",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "KIMS": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "KIRLOSBROS": {
+   "sector": "Industrials",
+   "industry": "Capital Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "KLAC": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "KMB": {
+   "sector": "Consumer Staples",
+   "industry": "Household Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "KMI": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Storage & Transportation",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "KMX": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Retail",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "KNEBV.HE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "KOTAKBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "KPITTECH": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "KRYS": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "KSB": {
+   "sector": "Industrials",
+   "industry": "Capital Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "LEA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Parts & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "LECO": {
+   "sector": "Industrials",
+   "industry": "Industrial Machinery & Supplies & Components",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "LGEN.L": {
+   "sector": "Financials",
+   "industry": "Insurance",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "LH": {
+   "sector": "Health Care",
+   "industry": "Health Care Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LITE": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LKQ": {
+   "sector": "Consumer Discretionary",
+   "industry": "Distributors",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "LLOY.L": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "LNW.AX": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Discretionary",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "LOGN.SW": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "LONN.SW": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "LOW": {
+   "sector": "Consumer Discretionary",
+   "industry": "Home Improvement Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LR.PA": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "LRCX": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LSCC": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "LSEG.L": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "LT": {
+   "sector": "Industrials",
+   "industry": "Construction",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "LTF": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "LUPIN": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "LUV": {
+   "sector": "Industrials",
+   "industry": "Passenger Airlines",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LVS": {
+   "sector": "Consumer Discretionary",
+   "industry": "Casinos & Gaming",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LYB": {
+   "sector": "Materials",
+   "industry": "Specialty Chemicals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "LYFT": {
+   "sector": "Industrials",
+   "industry": "Passenger Ground Transportation",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "M&M": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "MA": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MAR": {
+   "sector": "Consumer Discretionary",
+   "industry": "Hotels, Resorts & Cruise Lines",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MARUTI": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "MAT": {
+   "sector": "Consumer Discretionary",
+   "industry": "Leisure Products",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "MBG.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobiles and Parts",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "MC": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "MC.PA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Apparel, Accessories & Luxury Goods",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "MCHP": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MCO": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MDT": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MEDP": {
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "MET": {
+   "sector": "Financials",
+   "industry": "Life & Health Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "META": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "METSO.HE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "MFC.TO": {
+   "sector": "Financials",
+   "industry": "Insurance",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "MKC": {
+   "sector": "Consumer Staples",
+   "industry": "Packaged Foods & Meats",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MMM": {
+   "sector": "Industrials",
+   "industry": "Industrial Conglomerates",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MOG.A": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "MORN": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "MOTILALOFS": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "MPHASIS": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "MQG.AX": {
+   "sector": "Financials",
+   "industry": "Financials",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "MRK.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "MRSH": {
+   "sector": "Financials",
+   "industry": "Insurance Brokers",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MRVL": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MS": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MSFT": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MSI": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MT.AS": {
+   "sector": "Materials",
+   "industry": "Basic Materials",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "MTX.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "MU": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "MUTHOOTFIN": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "MUV2.DE": {
+   "sector": "Financials",
+   "industry": "Insurance",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "MXL": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "NAB.AX": {
+   "sector": "Financials",
+   "industry": "Financials",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "NATL": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "NDA-FI.HE": {
+   "sector": "Financials",
+   "industry": "Financials",
+   "scheme": "index",
+   "source": "Euro Stoxx 50, 2026-11-13"
+  },
+  "NDAQ": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NEM.DE": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "NESTE.HE": {
+   "sector": "Energy",
+   "industry": "Energy",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "NESTLEIND": {
+   "sector": "Consumer Staples",
+   "industry": "Fast Moving Consumer Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "NFLX": {
+   "sector": "Communication Services",
+   "industry": "Movies & Entertainment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NKE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Apparel, Accessories & Luxury Goods",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NOC": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NOVN.SW": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "NOW": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NSC": {
+   "sector": "Industrials",
+   "industry": "Rail Transportation",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NTAP": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NTPC": {
+   "sector": "Utilities",
+   "industry": "Power",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "NTRS": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NUE": {
+   "sector": "Materials",
+   "industry": "Steel",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NVDA": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NWG.L": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "NXPI": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "NXT": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "NXT.AX": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "NYKAA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "NYT": {
+   "sector": "Communication Services",
+   "industry": "Publishing",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "OCDO.L": {
+   "sector": "Consumer Staples",
+   "industry": "Food & drug retailers",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "ODFL": {
+   "sector": "Industrials",
+   "industry": "Cargo Ground Transportation",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "OKTA": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "OMV.VI": {
+   "sector": "Energy",
+   "industry": "Energy",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ON": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ONGC": {
+   "sector": "Energy",
+   "industry": "Oil Gas & Consumable Fuels",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ORA.PA": {
+   "sector": "Communication Services",
+   "industry": "Integrated Telecommunication Services",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "ORCL": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "OSW": {
+   "sector": "Consumer Discretionary",
+   "industry": "Leisure Facilities",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "P": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PAGEIND": {
+   "sector": "Consumer Discretionary",
+   "industry": "Textiles",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "PANW": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PATH": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "PAYO": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "PAYTM": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "PAYX": {
+   "sector": "Industrials",
+   "industry": "Human Resource & Employment Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PERSISTENT": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "PFE": {
+   "sector": "Health Care",
+   "industry": "Pharmaceuticals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PG": {
+   "sector": "Consumer Staples",
+   "industry": "Personal Care Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PGR": {
+   "sector": "Financials",
+   "industry": "Property & Casualty Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PHIA.AS": {
+   "sector": "Health Care",
+   "industry": "Health Care",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "PINS": {
+   "sector": "Communication Services",
+   "industry": "Interactive Home Entertainment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "PIRAMALFIN": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "PLD": {
+   "sector": "Real Estate",
+   "industry": "Industrial REITs",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PLTR": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "POLICYBZR": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "POONAWALLA": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "PPLPHARMA": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "PRI": {
+   "sector": "Financials",
+   "industry": "Life & Health Insurance",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "PRU.L": {
+   "sector": "Financials",
+   "industry": "Insurance",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "PRX.AS": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "PSON.L": {
+   "sector": "Communication Services",
+   "industry": "Media",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "PTC": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "PUM.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Products and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "PYPL": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "QCOM": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "QIA.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "QLYS": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "QNST": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "R": {
+   "sector": "Industrials",
+   "industry": "Cargo Ground Transportation",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "RACE.MI": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobiles and Parts",
+   "scheme": "ICB",
+   "source": "FTSE MIB, 2026-11-13"
+  },
+  "RAMP": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "RAND.AS": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "RBLBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "RDDT": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "REGN": {
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "REL.L": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "RELIANCE": {
+   "sector": "Energy",
+   "industry": "Oil Gas & Consumable Fuels",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "RELY": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "RI.PA": {
+   "sector": "Consumer Staples",
+   "industry": "Distillers & Vintners",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "RJF": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "RKT.L": {
+   "sector": "Consumer Staples",
+   "industry": "Personal Care, Drug and Grocery Stores",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "RMD": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "RMV.L": {
+   "sector": "Communication Services",
+   "industry": "Media",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "RNG": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "ROK": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ROR.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Engineering",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "RSW.L": {
+   "sector": "Industrials",
+   "industry": "Electronic & Electrical Equipment",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "RTO.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "RTX": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "RVTY": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "RWE.DE": {
+   "sector": "Utilities",
+   "industry": "Utilities",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "RXL.PA": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SAF.PA": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "SAGILITY": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SAIL": {
+   "sector": "Materials",
+   "industry": "Metals & Mining",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SAN.MC": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SAN.PA": {
+   "sector": "Health Care",
+   "industry": "Pharmaceuticals",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "SAND.ST": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "SANM": {
+   "sector": "Information Technology",
+   "industry": "Electronic Manufacturing Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "SAP.DE": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SBIN": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SBUX": {
+   "sector": "Consumer Discretionary",
+   "industry": "Restaurants",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SDGR": {
+   "sector": "Health Care",
+   "industry": "Health Care Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "SEDG": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "SEK.AX": {
+   "sector": "Communication Services",
+   "industry": "Communication Services",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "SGSN.SW": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SHEL.L": {
+   "sector": "Energy",
+   "industry": "Energy",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SHL.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SIE.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SIKA.SW": {
+   "sector": "Industrials",
+   "industry": "Construction and Materials",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SKF-B.ST": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "SLB": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Equipment & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SMIN.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SNDK": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SNEX": {
+   "sector": "Financials",
+   "industry": "Investment Banking & Brokerage",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "SNPS": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SNX": {
+   "sector": "Information Technology",
+   "industry": "Technology Distributors",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "SNZ.AX": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "SOBHA": {
+   "sector": "Real Estate",
+   "industry": "Realty",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SOLB.BR": {
+   "sector": "Materials",
+   "industry": "Basic Materials",
+   "scheme": "ICB",
+   "source": "BEL 20, 2026-11-13"
+  },
+  "SPGI": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SPI.L": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment & Services",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "SREN.SW": {
+   "sector": "Financials",
+   "industry": "Insurance",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SRT3.DE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "ST": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "STAN.L": {
+   "sector": "Financials",
+   "industry": "Banks",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "STE": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "STLAP.PA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile Manufacturers",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "STMPA.PA": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "STT": {
+   "sector": "Financials",
+   "industry": "Asset Management & Custody Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "STX": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SU.PA": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "SUNPHARMA": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SUNTV": {
+   "sector": "Communication Services",
+   "industry": "Media Entertainment & Publication",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SW.PA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Travel and Leisure",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "SWED-A.ST": {
+   "sector": "Financials",
+   "industry": "Financials",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "SWIGGY": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SWKS": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SYK": {
+   "sector": "Health Care",
+   "industry": "Health Care Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "SYNGENE": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "SYY": {
+   "sector": "Consumer Staples",
+   "industry": "Food Distributors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TATACAP": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TATACOMM": {
+   "sector": "Communication Services",
+   "industry": "Telecommunication",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TATAELXSI": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TATAPOWER": {
+   "sector": "Utilities",
+   "industry": "Power",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TATASTEEL": {
+   "sector": "Materials",
+   "industry": "Metals & Mining",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TCS": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TDG": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TECH": {
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TECHM": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TEF.MC": {
+   "sector": "Communication Services",
+   "industry": "Telecommunications",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "TEJASNET": {
+   "sector": "Communication Services",
+   "industry": "Telecommunication",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TEL": {
+   "sector": "Information Technology",
+   "industry": "Electronic Manufacturing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TELIA.ST": {
+   "sector": "Communication Services",
+   "industry": "Communication Services",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "TEMN.SW": {
+   "sector": "Information Technology",
+   "industry": "Technology",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "TEP.PA": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "TFC": {
+   "sector": "Financials",
+   "industry": "Diversified Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TGT": {
+   "sector": "Consumer Staples",
+   "industry": "Consumer Staples Merchandise Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "THERMAX": {
+   "sector": "Industrials",
+   "industry": "Capital Goods",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TITAN": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Durables",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TKA.DE": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "TLS.AX": {
+   "sector": "Communication Services",
+   "industry": "Communication Services",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "TMO": {
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TMUS": {
+   "sector": "Communication Services",
+   "industry": "Wireless Telecommunication Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TOM.OL": {
+   "sector": "Industrials",
+   "industry": "machinery: industrial",
+   "scheme": "ICB",
+   "source": "OBX, 2026-11-13"
+  },
+  "TORNTPHARM": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TOST": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "TPR": {
+   "sector": "Consumer Discretionary",
+   "industry": "Apparel, Accessories & Luxury Goods",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TRENT": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "TRI.TO": {
+   "sector": "Industrials",
+   "industry": "Business Services",
+   "scheme": "GICS",
+   "source": "S&P/TSX Composite, 2026-11-13"
+  },
+  "TRIP": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "TRMB": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TRN.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Transportation",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "TRU": {
+   "sector": "Industrials",
+   "industry": "Research & Consulting Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "TRV": {
+   "sector": "Financials",
+   "industry": "Property & Casualty Insurance",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TSCO.L": {
+   "sector": "Consumer Staples",
+   "industry": "Personal Care, Drug and Grocery Stores",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "TSLA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile Manufacturers",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TT": {
+   "sector": "Industrials",
+   "industry": "Building Products",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TTE.PA": {
+   "sector": "Energy",
+   "industry": "Integrated Oil & Gas",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "TWLO": {
+   "sector": "Information Technology",
+   "industry": "Systems Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TXN": {
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "TXT": {
+   "sector": "Industrials",
+   "industry": "Aerospace & Defense",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "UAA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Apparel, Accessories & Luxury Goods",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "UBER": {
+   "sector": "Industrials",
+   "industry": "Passenger Ground Transportation",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "ULVR.L": {
+   "sector": "Consumer Staples",
+   "industry": "Personal Care, Drug and Grocery Stores",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "UMI.BR": {
+   "sector": "Materials",
+   "industry": "Basic Materials",
+   "scheme": "ICB",
+   "source": "BEL 20, 2026-11-13"
+  },
+  "UNOMINDA": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobile and Auto Components",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "UPL": {
+   "sector": "Materials",
+   "industry": "Chemicals",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "UPM.HE": {
+   "sector": "Materials",
+   "industry": "Basic Resources",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "UPWK": {
+   "sector": "Industrials",
+   "industry": "Human Resource & Employment Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "URBANCO": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "V": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "VC": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Parts & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "VECO": {
+   "sector": "Information Technology",
+   "industry": "Semiconductor Materials & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "VEEV": {
+   "sector": "Health Care",
+   "industry": "Health Care Technology",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "VIAV": {
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "VIE.PA": {
+   "sector": "Industrials",
+   "industry": "Multi-Utilities",
+   "scheme": "GICS",
+   "source": "CAC 40, 2026-11-13"
+  },
+  "VIRT": {
+   "sector": "Financials",
+   "industry": "Financial Exchanges & Data",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "VOE.VI": {
+   "sector": "Materials",
+   "industry": "Basic Resources",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "VOLV-B.ST": {
+   "sector": "Industrials",
+   "industry": "Industrials",
+   "scheme": "GICS",
+   "source": "OMXS30, 2026-11-13"
+  },
+  "VOW3.DE": {
+   "sector": "Consumer Discretionary",
+   "industry": "Automobiles and Parts",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "VRT": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "VSH": {
+   "sector": "Information Technology",
+   "industry": "Electronic Components",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "VTRS": {
+   "sector": "Health Care",
+   "industry": "Pharmaceuticals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "VWS.CO": {
+   "sector": "Energy",
+   "industry": "Energy",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "VYX": {
+   "sector": "Information Technology",
+   "industry": "IT Consulting & Other Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "VZ": {
+   "sector": "Communication Services",
+   "industry": "Integrated Telecommunication Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WAB": {
+   "sector": "Industrials",
+   "industry": "Construction Machinery & Heavy Transportation Equipment",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WDAY": {
+   "sector": "Information Technology",
+   "industry": "Application Software",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WDC": {
+   "sector": "Information Technology",
+   "industry": "Technology Hardware, Storage & Peripherals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WEX": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "WFC": {
+   "sector": "Financials",
+   "industry": "Diversified Banks",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WIPRO": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "WISE.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "WKL.AS": {
+   "sector": "Consumer Discretionary",
+   "industry": "Consumer Discretionary",
+   "scheme": "ICB",
+   "source": "AEX, 2026-11-13"
+  },
+  "WMB": {
+   "sector": "Energy",
+   "industry": "Oil & Gas Storage & Transportation",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WMG": {
+   "sector": "Communication Services",
+   "industry": "Movies & Entertainment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "WMT": {
+   "sector": "Consumer Staples",
+   "industry": "Consumer Staples Merchandise Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WOCKPHARMA": {
+   "sector": "Health Care",
+   "industry": "Healthcare",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "WPP.L": {
+   "sector": "Communication Services",
+   "industry": "Media",
+   "scheme": "ICB",
+   "source": "STOXX Europe 600, 2026-11-13"
+  },
+  "WSM": {
+   "sector": "Consumer Discretionary",
+   "industry": "Homefurnishing Retail",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "WWD": {
+   "sector": "Industrials",
+   "industry": "Electrical Components & Equipment",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "WYNN": {
+   "sector": "Consumer Discretionary",
+   "industry": "Casinos & Gaming",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "XOM": {
+   "sector": "Energy",
+   "industry": "Integrated Oil & Gas",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "XPO": {
+   "sector": "Industrials",
+   "industry": "Cargo Ground Transportation",
+   "scheme": "GICS",
+   "source": "S&P 400, 2026-11-13"
+  },
+  "XPP.L": {
+   "sector": "Industrials",
+   "industry": "Industrial Goods and Services",
+   "scheme": "ICB",
+   "source": "FTSE 250, 2026-11-13"
+  },
+  "XRO.AX": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "GICS",
+   "source": "S&P/ASX 200, 2026-11-13"
+  },
+  "XYL": {
+   "sector": "Industrials",
+   "industry": "Industrial Machinery & Supplies & Components",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "XYZ": {
+   "sector": "Financials",
+   "industry": "Transaction & Payment Processing Services",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  },
+  "YELP": {
+   "sector": "Communication Services",
+   "industry": "Interactive Media & Services",
+   "scheme": "GICS",
+   "source": "S&P 600, 2026-11-13"
+  },
+  "YESBANK": {
+   "sector": "Financials",
+   "industry": "Financial Services",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ZENSARTECH": {
+   "sector": "Information Technology",
+   "industry": "Information Technology",
+   "scheme": "NSE",
+   "source": "Nifty 500, 2026-11-13"
+  },
+  "ZTS": {
+   "sector": "Health Care",
+   "industry": "Pharmaceuticals",
+   "scheme": "GICS",
+   "source": "S&P 500, 2026-11-13"
+  }
+ }
+}

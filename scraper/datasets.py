@@ -66,7 +66,8 @@ def build_company_daily(src, day, mkt=None):
               AND observed ORDER BY company, snapshot_date DESC),
         first AS (SELECT company, min(snapshot_date) d0 FROM company_daily GROUP BY company)
         SELECT cu.snapshot_date AS date, cu.company, e.canonical, e.ticker, e.exchange,
-               e.country AS hq_country, e.parent, cu.open_roles, cu.opened, cu.closed,
+               e.country AS hq_country, e.parent, e.sector, e.industry, e.sector_source,
+               cu.open_roles, cu.opened, cu.closed,
                cu.median_age_days::float AS median_age_days, cu.observed,
                p.open_roles AS prev_open_roles,
                COALESCE({_step_sql()}, false) AS coverage_step,
@@ -121,6 +122,7 @@ def build_market_breakdown(src, day, mkt=None):
 def build_entity_map(src, day, mkt=None):
     return _q(src, """SELECT %(d)s::date AS date, raw_company, canonical, ticker, exchange,
                              country, parent, business_unit, method, postings,
+                             sector, industry, sector_source,
                              reviewed_by IS NOT NULL AS reviewed
                       FROM company_entities ORDER BY raw_company""", {"d": day})
 
@@ -181,7 +183,8 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                          "steps and first-seen boards removed (roles_ex_coverage)."),
     "entity_map": ("daily", build_entity_map,
                    "Security master as of each day: raw employer string -> canonical issuer, ticker, "
-                   "exchange, country, parent. Point-in-time, so a mapping change is visible."),
+                   "exchange, country, parent, sector, industry and sector_source (GICS/ICB/NSE "
+                   "or inferred:*). Point-in-time, so a mapping change is visible."),
     "ticker_features": ("daily", build_ticker_features,
                         "Per-ticker hiring features exactly as exported to market-os (chained "
                         "same-store index, 7d/28d change, coverage events); knowledge_ts is when "

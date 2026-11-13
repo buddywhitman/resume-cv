@@ -544,6 +544,23 @@ the ratio of today's to that day's index in the current chain. Rows written befo
 were rewritten by a `--backfill` run. The per-row `chg_7d_pct`/`chg_28d_pct` were always
 internally consistent; prefer them to differencing the index.
 
+**Sectors and industries (#78).** `company_entities.sector/industry/sector_source`, written by
+`entities.refresh` (daily). Order: sourced (`data/issuer_sectors.json`, built by
+`scripts/audits/ticker_registry/build_sectors.py` from index constituent pages: GICS for S&P
+500/400/600, KOSPI 200, OMXS30, CAC 40, S&P/TSX, S&P/ASX 200; ICB or NSE labels mapped onto a
+GICS sector otherwise; 636 of 710 symbols on 2026-11-13), then a listed parent's
+(`parent:<scheme>`), then two conservative rules labelled `inferred:name` (bank, insurance,
+hospital, pharma, university, hotel, airline, law firm/LLP, government words in the employer's
+own name) and `inferred:roles` (70%+ of 20+ live roles in life_sciences or law_policy). Inferred
+rows add two non-GICS sectors, "Education & Research" and "Government & Public Sector".
+Entity keys `S:<sector>` / `I:<industry>` (append `|sourced` to drop inferred) work in every
+intel view; `movers` groups by `sector`/`industry`; `/api/intel/sectors` (and `/v1/intel/sectors`)
+lists them with same-store change and sourced/inferred counts; the Sectors tab draws them.
+`tickers()` and `sectors()` count a change only where the newest row was actually read
+(`observed`): a row the running scrape has not reached carries yesterday's count forward.
+A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the ticker registry
+(quarterly; README in that directory).
+
 **`/v1/intel/*` (#78 item 8).** Every workspace read except `settings` over an API key with
 the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
 API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`

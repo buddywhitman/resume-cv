@@ -142,6 +142,8 @@ class TestRefreshReachesInactiveCompanies(unittest.TestCase):
                     upserts.append(params)
 
             def fetchall(self):
+                if "industry_domain" in self.sql:          # the role-mix read for sectors
+                    return [("Siemens", "hardware_engineering", 12)]
                 if "FROM jobs" in self.sql:
                     return [("Siemens", 12)]
                 return [("ASML", 0)]
