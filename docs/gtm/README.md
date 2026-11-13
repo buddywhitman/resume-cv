@@ -41,6 +41,7 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | [india-fundraising-and-structure.md](india-fundraising-and-structure.md) | #228 | instruments, tax, DPDP, questions for counsel |
 | [fund-contacts.md](fund-contacts.md) | #228, #227 | named investing people and platforms, with sources |
 | [coverage-and-cases-2026-10-16.md](coverage-and-cases-2026-10-16.md) | #227 | coverage tiers, worked cases, cohorts |
+| [accelerators/](accelerators/README.md) | #228 | accelerator applications: claims reconciliation, market sizing, projections model, answer bank |
 
 ## Founder inputs already established
 | Input | Value | Source |
