@@ -542,12 +542,24 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
             raise ValueError(f"Unknown vendor category {category!r}.")
     mentions = _total_mentions(conn, companies, days)
     tot = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
-    breaks = tagging_breaks(mentions, tot)
+    # Detected density jumps plus the re-tags we know we ran: either makes shares on the two
+    # sides incomparable.
+    breaks = sorted(set(tagging_breaks(mentions, tot)) | set(RETAG_DAYS))
     with conn.cursor() as cur:
         cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "emerging": [], "declining": []}
+        held_back = None
+        while d1.isoformat() in breaks:
+            # The newest day starts a new tagging regime: nothing before it compares with
+            # it. Step back to the last day that is not itself a break (re-tags can run on
+            # consecutive days) rather than show a table of artefacts.
+            cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date < %s;", (d1,))
+            prev = cur.fetchone()[0]
+            if not prev or prev >= d1:
+                break
+            held_back, d1 = held_back or d1, prev
         floor = max([d1 - _dt.timedelta(days=days)] +
                     [_dt.date.fromisoformat(b) for b in breaks if _dt.date.fromisoformat(b) < d1])
         cur.execute("SELECT MIN(snapshot_date) FROM company_daily WHERE snapshot_date >= %s;", (floor,))
@@ -573,12 +585,30 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
         then, now = {}, {}
         for is_now, k, n in cur.fetchall():
             (now if is_now else then)[k] = int(n)
-    t0, t1 = sum(then.values()) or 1, sum(now.values()) or 1
-    warning = ("Tagging density changed on the latest day itself; today's shares are not yet "
-               "comparable with earlier days." if breaks and breaks[-1] == d1.isoformat() else None)
+        # A skill absent from the same-store set at the base can be new demand, or a word the
+        # tagger did not know yet. Only the first counts: the skill must have been tagged
+        # SOMEWHERE in the panel on the base day.
+        fresh = [k for k in now if not then.get(k)]
+        known_then: set = set()
+        if fresh:
+            cur.execute("""
+                SELECT DISTINCT lower(t.k)
+                FROM company_daily c, jsonb_object_keys(COALESCE(c.by_skill, '{}'::jsonb)) t(k)
+                WHERE c.snapshot_date = %s AND lower(t.k) = ANY(%s);
+            """, (d0, fresh))
+            known_then = {r[0] for r in cur.fetchall()}
+    # Words the tagger learned inside the window are left out of BOTH the rows and the
+    # denominator: counted, they shrink every older skill's share (a vocabulary push of a few
+    # hundred skills reads as python and go collapsing).
+    vocab = {k for k in now if not then.get(k) and k not in known_then}
+    now_cmp = {k: v for k, v in now.items() if k not in vocab}
+    t0, t1 = sum(then.values()) or 1, sum(now_cmp.values()) or 1
+    warning = (f"Tagging changed on {held_back.isoformat()}, so that day does not compare with "
+               f"earlier ones yet; showing the last comparable window, ending {d1.isoformat()}."
+               if held_back else None)
     rows = []
-    for k in set(then) | set(now):
-        a, b = then.get(k, 0), now.get(k, 0)
+    for k in set(then) | set(now_cmp):
+        a, b = then.get(k, 0), now_cmp.get(k, 0)
         s0, s1 = 100.0 * a / t0, 100.0 * b / t1
         rows.append({"skill": k, "mentions_then": a, "mentions_now": b,
                      "share_then_pct": round(s0, 3), "share_now_pct": round(s1, 3),
@@ -588,6 +618,7 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
         rows.sort(key=lambda r: -r["share_now_pct"])
         return {"as_of": d1.isoformat(), "since": d0.isoformat(), "category": category,
                 "vendors": rows, "mentions_then": t0, "mentions_now": t1,
+                "vocabulary_added": sorted(vocab),
                 "excluded_new_boards": len(excl), "tagging_breaks": breaks, "warning": warning,
                 "note": "Share of the category's skill mentions on the same employers on both "
                         "days. Market share of hiring demand, not of revenue."}
@@ -596,14 +627,20 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
                       key=lambda r: -(r["share_index"] or 0))[:limit]
     declining = sorted([r for r in big if r["share_change_pts"] < 0],
                        key=lambda r: (r["share_index"] or 0))[:limit]
-    new = sorted([r for r in rows if r["mentions_then"] == 0 and r["mentions_now"] >= min_mentions],
-                 key=lambda r: -r["mentions_now"])[:limit]
+    fresh_rows = [r for r in rows if r["mentions_then"] == 0 and r["mentions_now"] >= min_mentions]
+    new = sorted(fresh_rows, key=lambda r: -r["mentions_now"])[:limit]
+    vocabulary_added = sorted(k for k in vocab if now[k] >= min_mentions)
     return {"as_of": d1.isoformat(), "since": d0.isoformat(), "min_mentions": min_mentions,
             "emerging": emerging, "declining": declining, "new": new,
+            "vocabulary_added": vocabulary_added,
             "excluded_new_boards": len(excl), "tagging_breaks": breaks, "warning": warning,
             "note": "Share of all skill mentions on employers read on both days (new boards and "
                     "coverage steps left out), measured no earlier than the last tagging change. "
-                    "share_index: share now over share then x 100."}
+                    "share_index: share now over share then x 100. new: skills these employers "
+                    "did not mention at the base but the panel already tagged elsewhere; "
+                    "vocabulary_added: skills nobody was tagged with at the base (the tagger "
+                    "learned the word); left out of the rows AND the denominator, so they are "
+                    "not counted as demand and do not dilute older skills."}
 
 
 def lifecycle(conn, companies: list, days: int = 90) -> dict:
@@ -1215,7 +1252,7 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
-TABS = ("overview", "watchlist", "compare", "movers", "sectors", "geography", "visa", "roles", "news",
+TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
         "settings")
 DEFAULT_SETTINGS = {
     "default_tab": "overview",

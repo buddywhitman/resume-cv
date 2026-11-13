@@ -467,8 +467,9 @@ Eligibility is pragmatic, not only the stated degree level:
 
 ## Hiring intelligence suite for organisation seats (issue #78, 2026-10-14)
 
-The org workspace (`#view-org`) has nine tabs: Overview, Watchlist, Compare, Movers, Geography,
-Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; routes
+The org workspace (`#view-org`) has twelve tabs: Overview, Watchlist, Compare, Movers, Sectors,
+Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Settings
+(`IA_TABS` in the template must list every name in `intel.TABS`; a test checks it). Back end: `scraper/intel.py`; routes
 `GET /api/intel/<sub>` and `POST /api/intel/settings` in `dashboard.py`.
 
 - **Access**: `DashboardHandler.intel_role()` - staff roles, or an `org_admin`/`analyst` seat
@@ -501,6 +502,10 @@ Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; rout
 - **Settings** (`intel_user_settings`, validated by `intel.clean_settings`): default tab, windows,
   normalisation, surge threshold, minimum base, density, news topic, hidden cards, up to 20
   watchlists of 50 entities, up to 50 saved views.
+- **Dark mode**: the global `table` rule sets `color:var(--ink)`, and `--ink` stays dark in both
+  themes. Workspace tables set `color:var(--text)` and workspace borders use `var(--line)`; a
+  primary button is `var(--text)` on `var(--bg)`. Before 2026-11-13 every workspace table was
+  dark on dark.
 - **Charts** use the dataviz reference palette, validated against the card surface in both themes
   (light slots 3-5 are under 3:1, so every chart has direct labels and a Table view).
 
@@ -512,13 +517,44 @@ mentioning it and `share_pct` of all open roles on the same observed set. Order 
 a key with no mentions is listed in `missing`. Use the index for change and the share for
 size: a share can move because our coverage moved.
 
+### Emerging and declining skills, vendor share (`/api/intel/skill_trends`, Skills & vendors tab)
+
+`intel.skill_trends` compares two snapshots on the same employers (read on both days, minus
+the window's new boards and coverage steps). Each skill's measure is its share of all skill
+mentions, so a description re-read that adds mentions everywhere cancels out. Rules that keep it
+honest:
+
+- The base day is never earlier than the last tagging break: detected density jumps
+  (`tagging_breaks`) plus the re-tags we know we ran (`RETAG_DAYS`).
+- If the newest day is itself a break, the window steps back to the last comparable day and
+  says so in `warning` (re-tags ran on consecutive days in Oct 2026, so it loops).
+- A skill nobody in the panel was tagged with on the base day is a word the tagger learned,
+  not demand: it goes to `vocabulary_added` and is left out of the rows AND the denominator.
+  Counted, a vocabulary push of ~300 skills read as python and go collapsing.
+- `new` is only a skill these employers did not name at the base though the panel already did.
+- `category=<vendor category>` (from `vendors.CATEGORY_MEMBERS`) returns `vendors`: each
+  vendor's share of the category's mentions. The tab shows it beside `/api/intel/vendors`
+  (share of employers hiring for the category that name the vendor, live postings).
+
+The tab also has a skill explorer (`/api/intel/skills`, `mention_share_pct` rebased to 100 at
+`momentum_valid_from`) and saved views.
+
+### Data & API tab
+
+`/api/intel/data` returns `INTEL_API_DOCS` and the dataset catalog summary. The tab shows the
+seat's plan (from `GET /api/user/api-keys` entitlements: tier, calls today, intel history cap,
+datasets), lists and creates keys (`POST /api/user/api-keys {name}`, revoke with `{revoke:id}`;
+the plaintext is shown once), and gives copyable snippets for curl, the Python client, the CLI,
+polars, DuckDB and pandas.
+
 ### Posting lifecycle (`/api/intel/lifecycle`, #78 item 4)
 
 For one entity (`entities=T:NVDA`): median and quartile days open for postings that closed in
 the window, the share closed within 14 days, the repost rate (same company, title and location
 back within 30 days of a close), and the age of what is open now. No schema change: it uses
 `scraped_at` (first seen), `last_seen_at` and `is_active` on `jobs`. Time open is a lower bound
-quantised by scrape cadence, so call it "time open", never "time to fill". Skill series are
+quantised by scrape cadence, so call it "time open", never "time to fill". The Compare tab's
+"Posting lifecycle" card shows it for every compared entity. Skill series are
 measured from the last tagging regime break (`tagging_breaks`), because a description re-read
 changes mention density without any hiring change.
 
