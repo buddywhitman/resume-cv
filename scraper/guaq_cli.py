@@ -6,6 +6,8 @@
     guaq count --company "Jane Street" --role-type new_grad
     guaq export jobs.parquet --format parquet --domain finance
     guaq signals india
+    guaq intel series --entity T:NVDA --days 90
+    guaq intel movers --kind country --group market
     guaq company "Optiver"
 
 Stdlib only, one file, no install step beyond having guaq_client.py beside it. The people
@@ -116,6 +118,14 @@ def main(argv=None) -> int:
     p.add_argument("out", help="destination file")
     p.add_argument("--format", default="jsonl", choices=["jsonl", "csv", "parquet"])
 
+    p = sub.add_parser("intel", help="hiring intelligence (organisation seats); no name lists endpoints")
+    p.add_argument("name", nargs="?", default="")
+    for flag in ("entity", "dim", "key", "kind", "group", "level", "country", "skills",
+                 "category", "company", "name_", "topic"):
+        p.add_argument("--" + flag.rstrip("_"), dest=flag)
+    for flag in ("days", "limit", "min_base", "weeks", "min_roles"):
+        p.add_argument("--" + flag.replace("_", "-"), dest=flag, type=int)
+
     p = sub.add_parser("signals", help="market intelligence (organisation seats)")
     p.add_argument("name", nargs="?", default="overview")
     p.add_argument("--company")
@@ -202,6 +212,13 @@ def main(argv=None) -> int:
             total = g.export(args.out, fmt=args.format, progress=show,
                              **filters_from(args))
             print(f"\rwrote {args.out} ({total/1e6:.1f} MB)", file=sys.stderr)
+
+        elif args.cmd == "intel":
+            skip = {"cmd", "name", "api_key", "base", "func"}
+            params = {k.rstrip("_"): v for k, v in vars(args).items()
+                      if k not in skip and v not in (None, "")}
+            json.dump(g.intel(args.name, **params), sys.stdout, indent=2, default=str)
+            print()
 
         elif args.cmd == "signals":
             params = {k: v for k, v in vars(args).items()

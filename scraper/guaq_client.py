@@ -132,6 +132,13 @@ class Guaq:
     def company(self, name: str) -> dict:
         return self._request("/v1/companies/" + urllib.parse.quote(name, safe=""))
 
+    def intel(self, name: str = "", **params) -> dict:
+        """Hiring intelligence (organisation seats): tickers, series, compare, movers,
+        geography, visa, skills, lifecycle, earnings, ... `intel()` lists them. List
+        values (entity=["T:NVDA", "T:AMD"]) are sent comma-joined."""
+        q = {k: ",".join(v) if isinstance(v, (list, tuple)) else v for k, v in params.items()}
+        return self._request("/v1/intel/" + name if name else "/v1/intel", q)
+
     def signal(self, name: str, **params) -> dict:
         return self._request(f"/v1/signals/{name}", params)
 

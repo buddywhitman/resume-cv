@@ -37,10 +37,16 @@ log = logging.getLogger("job_scraper.orgs")
 ROLES = ("org_admin", "analyst", "viewer")
 
 # Entitlements by org tier. `None` means unlimited.
+# intel_history_days: how far back /v1/intel/* may look (None = the whole panel). A trial
+# sees enough to judge the data, not enough to backtest on it. datasets: the bulk daily
+# Parquet panels under /v1/datasets (and the R2 mirror).
 TIERS = {
-    "trial":      {"seats": 2,  "api_calls_per_day": 500,    "bulk_export": False},
-    "team":       {"seats": 5,  "api_calls_per_day": 20000,  "bulk_export": True},
-    "enterprise": {"seats": 25, "api_calls_per_day": None,   "bulk_export": True},
+    "trial":      {"seats": 2,  "api_calls_per_day": 500,    "bulk_export": False,
+                   "intel_history_days": 30, "datasets": False},
+    "team":       {"seats": 5,  "api_calls_per_day": 20000,  "bulk_export": True,
+                   "intel_history_days": None, "datasets": True},
+    "enterprise": {"seats": 25, "api_calls_per_day": None,   "bulk_export": True,
+                   "intel_history_days": None, "datasets": True},
 }
 
 SCHEMA_SQL = """
