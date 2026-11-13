@@ -544,6 +544,13 @@ the ratio of today's to that day's index in the current chain. Rows written befo
 were rewritten by a `--backfill` run. The per-row `chg_7d_pct`/`chg_28d_pct` were always
 internally consistent; prefer them to differencing the index.
 
+**`/v1/intel/*` (#78 item 8).** Every workspace read except `settings` over an API key with
+the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
+API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`
+clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Clients:
+`Guaq.intel()`, `guaq intel <name>`, and the stdio MCP tool `hiring_intel` (held back from the
+hosted connector until the marketplace listings, which state a tool count, are resubmitted).
+
 **Hiring before earnings (#78 item 3).** `market_export.earnings_study()` behind
 `/api/intel/earnings` (1 h cache, read-only connection to `marketos`) and the Compare tab card
 "Hiring before earnings reports". Report dates come from market-os's `earnings_calendar`

@@ -1,0 +1,66 @@
+"""/v1/intel/*: the workspace's reads over an API key, with the trial history cap."""
+import os
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+import dashboard  # noqa: E402
+import organizations  # noqa: E402
+
+
+class TestIntelApi(unittest.TestCase):
+    def _call(self, name, params, tier):
+        ent = dict(organizations.TIERS[tier])
+        seen = {}
+
+        def fake_cached(conn, sub, q):
+            seen.update(sub=sub, q=q)
+            return 200, {"ok": True}
+        with mock.patch.object(dashboard, "intel_cached", fake_cached):
+            status, payload = dashboard.intel_api(None, name, params, ent)
+        return status, payload, seen
+
+    def test_trial_history_is_capped(self):
+        _, _, seen = self._call("series", {"days": ["180"], "entity": ["T:NVDA"]}, "trial")
+        self.assertEqual(seen["q"]["days"], ["30"])
+        self.assertEqual(seen["q"]["entity"], ["T:NVDA"])
+
+    def test_trial_cap_applies_when_days_is_omitted_or_junk(self):
+        _, _, seen = self._call("movers", {}, "trial")
+        self.assertEqual(seen["q"]["days"], ["30"])
+        _, _, seen = self._call("movers", {"days": ["abc"]}, "trial")
+        self.assertEqual(seen["q"]["days"], ["30"])
+
+    def test_paid_tiers_keep_full_history(self):
+        for tier in ("team", "enterprise"):
+            _, _, seen = self._call("series", {"days": ["180"]}, tier)
+            self.assertEqual(seen["q"]["days"], ["180"])
+
+    def test_api_key_never_reaches_the_cache_key(self):
+        _, _, seen = self._call("tickers", {"api_key": ["guaq_sk_x"]}, "team")
+        self.assertNotIn("api_key", seen["q"])
+
+    def test_settings_and_unknown_names_are_not_served(self):
+        for name in ("settings", "nope"):
+            status, payload, seen = self._call(name, {}, "team")
+            self.assertEqual(status, 404)
+            self.assertFalse(seen)
+
+    def test_index_lists_every_endpoint_the_workspace_computes(self):
+        status, payload, _ = self._call("", {}, "trial")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["history_days"], 30)
+        for name in dashboard.INTEL_API_DOCS:
+            self.assertIn(name, dashboard.INTEL_TTL, name)      # every documented one is cached
+
+    def test_tiers_declare_the_new_entitlements(self):
+        for tier, row in organizations.TIERS.items():
+            self.assertIn("intel_history_days", row, tier)
+            self.assertIn("datasets", row, tier)
+        self.assertFalse(organizations.TIERS["trial"]["datasets"])
+
+
+if __name__ == "__main__":
+    unittest.main()

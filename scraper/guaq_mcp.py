@@ -225,6 +225,41 @@ TOOLS = [
         },
     },
     {
+        "name": "hiring_intel",
+        "title": "Hiring intelligence by ticker, employer, country or function",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Daily hiring panel for analysts: chained same-store indices (careers boards we "
+                       "added or repaired are excluded, so a coverage change never reads as hiring). "
+                       "Only available to organisation accounts. Endpoints: tickers (every mapped "
+                       "ticker with open roles and change); series (one entity, a dimension or the "
+                       "market over time); compare (up to eight entities); movers (largest surges and "
+                       "declines; group company, ticker or market); geography; visa and visa_series "
+                       "(stated sponsorship only); skills (share-of-mentions momentum); lifecycle (days "
+                       "open, repost rate; needs entity); earnings (hiring before each earnings report, "
+                       "next to the share move; descriptive only). Entity keys: T:<ticker>, "
+                       "P:<parent>, C:<company> or an employer name; several are comma-separated.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "endpoint": {"type": "string", "description": "Which view to fetch.",
+                             "enum": ["tickers", "series", "compare", "movers", "geography", "visa",
+                                      "visa_series", "skills", "lifecycle", "earnings", "entity"]},
+                "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
+                           "employer name; comma-separated for compare."},
+                "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},
+                "dim": {"type": "string", "enum": ["total", "country", "city", "function", "seniority", "skill"]},
+                "key": {"type": "string", "description": "Value of dim, e.g. india or engineering."},
+                "kind": {"type": "string", "description": "movers: what moved (same values as dim)."},
+                "group": {"type": "string", "enum": ["company", "ticker", "market"]},
+                "level": {"type": "string", "enum": ["country", "city"]},
+                "country": {"type": "string"},
+                "skills": {"type": "string", "description": "Comma-separated, e.g. python,rust."},
+                "limit": {"type": "integer"},
+            },
+            "required": ["endpoint"],
+        },
+    },
+    {
         "name": "export_jobs",
         "title": "Export jobs to a file",
         "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
@@ -450,6 +485,7 @@ _OUTPUT_SCHEMAS = {
         "longest_open_roles": {"type": "array"}, "posting_flow": {"type": "object"}},
         "required": ["company"]},
     "market_signal": {"type": "object"},
+    "hiring_intel": {"type": "object"},
     "api_meta": {"type": "object"},
     "export_jobs": {"type": "object", "properties": {"written": {"type": "string"},
                                                      "bytes": {"type": "integer"}}},
@@ -648,6 +684,11 @@ def call_tool(g: Guaq, name: str, args: dict):
                   if k in ("company", "city", "category", "ticker", "tickers", "weeks")
                   and v}
         return g.signal(args["signal"], **params)
+    if name == "hiring_intel":
+        params = {k: v for k, v in args.items() if k != "endpoint" and v not in (None, "")}
+        if args["endpoint"] == "entity" and "entity" in params:
+            params["key"] = params.pop("entity")
+        return g.intel(args["endpoint"], **params)
     if name == "export_jobs":
         path = args["path"]
         n = g.export(path, fmt=args.get("format") or "jsonl", **_filters(args))
