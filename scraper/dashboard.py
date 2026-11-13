@@ -351,7 +351,7 @@ INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 90
              "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
              "geography": 1800, "visa": 1800, "visa_series": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
              "roles": 120, "facets": 180, "news": 900, "earnings": 3600,
-             "sectors": 1800}
+             "sectors": 1800, "skill_trends": 1800, "data": 600}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
 
 
@@ -426,6 +426,21 @@ def _intel_compute(conn, sub: str, query: dict):
         return _sig.posting_flow(conn, company=_q1(query, "company") or None, weeks=weeks)
     if sub == "earnings":
         return _earnings_study()
+    if sub == "skill_trends":
+        return _intel.skill_trends(conn, days=_q1(query, "days", "30"), limit=_q1(query, "limit", "30"),
+                                   min_mentions=_q1(query, "min_mentions", "30"),
+                                   companies=companies_of(ents), category=_q1(query, "category"))
+    if sub == "data":
+        # What a seat can pull by machine: the API endpoints and the dataset catalog.
+        import datasets as _ds
+        cat = _ds.read_catalog()
+        return {"endpoints": INTEL_API_DOCS, "r2": bool(_ds.r2_config()),
+                "generated": cat.get("generated"),
+                "datasets": {n: {k: e.get(k) for k in ("kind", "description", "rows", "bytes",
+                                                         "first_date", "last_date")}
+                             | {"columns": [c["name"] for c in e.get("columns", [])],
+                                "partitions": len(e.get("partitions", []))}
+                             for n, e in cat.get("datasets", {}).items()}}
     if sub == "sectors":
         return _intel.sectors(conn, days=_q1(query, "days", "30"), level=_q1(query, "level", "sector"))
     if sub == "tickers":
@@ -548,6 +563,9 @@ INTEL_API_DOCS = {
             "min_roles, limit, entity",
     "visa_series": "Stated sponsorship share over time. entity, country, days",
     "skills": "Skill share-of-mentions momentum. skills=python,rust, entity, days",
+    "skill_trends": "Emerging, declining and new skills by share of all mentions, same-store; with "
+                    "category=<vendor category>, vendor share within that category. days, limit, "
+                    "min_mentions, entity, category",
     "lifecycle": "Days open, same-day closes, repost rate. entity (required), days",
     "earnings": "Hiring before each earnings report, next to the price reaction",
     "roles": "Live postings behind any view (filters as /v1/jobs), entity",
@@ -610,6 +628,7 @@ def datasets_api(rest: str, ent: dict, root=None):
 INTEL_WARM_QUERIES = [
     ("tickers", {"days": ["30"]}),
     ("sectors", {"days": ["30"]}),
+    ("skill_trends", {"days": ["30"]}),
     ("series", {"days": ["30"], "dim": ["total"]}),
     ("movers", {"kind": ["total"], "days": ["7"], "group": ["company"]}),
     ("movers", {"kind": ["total"], "days": ["7"], "group": ["ticker"]}),

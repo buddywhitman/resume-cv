@@ -521,6 +521,91 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             ,"retag_days": list(RETAG_DAYS)}
 
 
+def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
+                 companies: Optional[list] = None, category: str = "") -> dict:
+    """Emerging and declining skills (or, with `category`, vendor share within a category).
+
+    Same-store between two snapshots: employers read on BOTH days, minus the day-window's new
+    boards and coverage steps (as in movers). The measure is each skill's share of ALL skill
+    mentions (or of the category's mentions), so a description re-read that adds mentions
+    everywhere cancels out. The base day is never earlier than the last tagging break
+    (`tagging_breaks`): shares either side of a break are not comparable.
+    """
+    days = min(_days(days), 90)
+    limit = max(1, min(int(limit or 30), 200))
+    min_mentions = max(1, int(min_mentions or 30))
+    members: list = []
+    if category:
+        from vendors import CATEGORY_MEMBERS
+        members = [m.lower() for m in CATEGORY_MEMBERS.get(category, [])]
+        if not members:
+            raise ValueError(f"Unknown vendor category {category!r}.")
+    mentions = _total_mentions(conn, companies, days)
+    tot = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
+    breaks = tagging_breaks(mentions, tot)
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        if not d1:
+            return {"as_of": None, "emerging": [], "declining": []}
+        floor = max([d1 - _dt.timedelta(days=days)] +
+                    [_dt.date.fromisoformat(b) for b in breaks if _dt.date.fromisoformat(b) < d1])
+        cur.execute("SELECT MIN(snapshot_date) FROM company_daily WHERE snapshot_date >= %s;", (floor,))
+        d0 = cur.fetchone()[0]
+        if not d0 or d0 >= d1:
+            return {"as_of": d1.isoformat(), "since": None, "emerging": [], "declining": [],
+                    "note": "Not enough history since the last tagging change yet."}
+        excl = _new_board_companies(conn, d0, d1)
+        co = "AND c.company = ANY(%(cos)s)" if companies else ""
+        ks = "AND t.k = ANY(%(members)s)" if members else ""
+        cur.execute(f"""
+            WITH both_ AS (
+                SELECT company FROM company_daily WHERE snapshot_date = %(d0)s AND observed
+                INTERSECT
+                SELECT company FROM company_daily WHERE snapshot_date = %(d1)s AND observed)
+            SELECT c.snapshot_date = %(d1)s AS now_, lower(t.k), SUM(t.v::int)
+            FROM company_daily c JOIN both_ USING (company),
+                 jsonb_each_text(COALESCE(c.by_skill, '{{}}'::jsonb)) t(k, v)
+            WHERE c.snapshot_date IN (%(d0)s, %(d1)s) AND t.v ~ '^[0-9]+$'
+              AND c.company <> ALL(%(excl)s) {co} {ks}
+            GROUP BY 1, 2;
+        """, {"d0": d0, "d1": d1, "excl": excl, "cos": companies or [], "members": members})
+        then, now = {}, {}
+        for is_now, k, n in cur.fetchall():
+            (now if is_now else then)[k] = int(n)
+    t0, t1 = sum(then.values()) or 1, sum(now.values()) or 1
+    warning = ("Tagging density changed on the latest day itself; today's shares are not yet "
+               "comparable with earlier days." if breaks and breaks[-1] == d1.isoformat() else None)
+    rows = []
+    for k in set(then) | set(now):
+        a, b = then.get(k, 0), now.get(k, 0)
+        s0, s1 = 100.0 * a / t0, 100.0 * b / t1
+        rows.append({"skill": k, "mentions_then": a, "mentions_now": b,
+                     "share_then_pct": round(s0, 3), "share_now_pct": round(s1, 3),
+                     "share_change_pts": round(s1 - s0, 3),
+                     "share_index": round(100.0 * s1 / s0, 1) if s0 else None})
+    if category:
+        rows.sort(key=lambda r: -r["share_now_pct"])
+        return {"as_of": d1.isoformat(), "since": d0.isoformat(), "category": category,
+                "vendors": rows, "mentions_then": t0, "mentions_now": t1,
+                "excluded_new_boards": len(excl), "tagging_breaks": breaks, "warning": warning,
+                "note": "Share of the category's skill mentions on the same employers on both "
+                        "days. Market share of hiring demand, not of revenue."}
+    big = [r for r in rows if min(r["mentions_then"], r["mentions_now"]) >= min_mentions]
+    emerging = sorted([r for r in big if r["share_change_pts"] > 0],
+                      key=lambda r: -(r["share_index"] or 0))[:limit]
+    declining = sorted([r for r in big if r["share_change_pts"] < 0],
+                       key=lambda r: (r["share_index"] or 0))[:limit]
+    new = sorted([r for r in rows if r["mentions_then"] == 0 and r["mentions_now"] >= min_mentions],
+                 key=lambda r: -r["mentions_now"])[:limit]
+    return {"as_of": d1.isoformat(), "since": d0.isoformat(), "min_mentions": min_mentions,
+            "emerging": emerging, "declining": declining, "new": new,
+            "excluded_new_boards": len(excl), "tagging_breaks": breaks, "warning": warning,
+            "note": "Share of all skill mentions on employers read on both days (new boards and "
+                    "coverage steps left out), measured no earlier than the last tagging change. "
+                    "share_index: share now over share then x 100."}
+
+
 def lifecycle(conn, companies: list, days: int = 90) -> dict:
     """How long postings stay open and how often they come back, for one entity.
 
