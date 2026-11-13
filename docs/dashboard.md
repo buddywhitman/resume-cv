@@ -591,7 +591,10 @@ own name) and `inferred:roles` (70%+ of 20+ live roles in life_sciences or law_p
 rows add two non-GICS sectors, "Education & Research" and "Government & Public Sector".
 Entity keys `S:<sector>` / `I:<industry>` (append `|sourced` to drop inferred) work in every
 intel view; `movers` groups by `sector`/`industry`; `/api/intel/sectors` (and `/v1/intel/sectors`)
-lists them with same-store change and sourced/inferred counts; the Sectors tab draws them.
+lists them with same-store change and sourced/inferred counts; the Sectors tab draws them. Point-to-point
+changes there and in `tickers()` leave out employers whose board we added or repaired inside
+the window (`_new_board_companies`), as the chained series and Movers do: on 2026-11-12 one
+repaired board (Cushman & Wakefield, 11 to 2,006 roles) read as Real Estate +54% in a week.
 `tickers()` and `sectors()` count a change only where the newest row was actually read
 (`observed`): a row the running scrape has not reached carries yesterday's count forward.
 A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the ticker registry

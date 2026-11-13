@@ -164,6 +164,26 @@ def resolve_entity(conn, key: str) -> dict:
             "canonical": cos[0], "companies": cos}
 
 
+def _window_days(cur, d1, days: int):
+    """The newest snapshot on or before d1-7 and d1-days (the two comparison bases)."""
+    cur.execute("""
+        SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7),
+               max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s)
+        FROM company_daily;
+    """, {"d1": d1, "n": days})
+    return cur.fetchone()
+
+
+def _coverage_excluded(conn, d1, d7, dn) -> tuple[list, list]:
+    """Employers whose move inside each window is our reading changing (a board added or
+    repaired), not hiring. A point-to-point change must leave them out exactly as the chained
+    series and movers do: one repaired board (Cushman & Wakefield, 11 -> 2,006 roles on
+    2026-11-12) otherwise reads as Real Estate +54% in a week."""
+    x7 = _new_board_companies(conn, d7, d1) if d7 else []
+    xn = _new_board_companies(conn, dn, d1) if dn else []
+    return x7, xn
+
+
 def tickers(conn, days: int = 30) -> dict:
     """The ticker universe with today's open roles and same-store change over 7 and N days."""
     days = _days(days)
@@ -172,25 +192,25 @@ def tickers(conn, days: int = 30) -> dict:
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "tickers": []}
+        d7, dn = _window_days(cur, d1, days)
+    x7, xn = _coverage_excluded(conn, d1, d7, dn)
+    with conn.cursor() as cur:
         cur.execute("""
             WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent,
                               sector, industry, sector_source
                        FROM company_entities WHERE ticker IS NOT NULL),
-            d AS (SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7)  AS d7,
-                         max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s) AS dn
-                  FROM company_daily),
             snap AS (
                 SELECT m.ticker, c.snapshot_date, c.company, c.open_roles, c.observed
                 FROM m JOIN company_daily c ON c.company = m.raw_company
-                WHERE c.snapshot_date IN (%(d1)s, (SELECT d7 FROM d), (SELECT dn FROM d))
+                WHERE c.snapshot_date IN (%(d1)s, %(d7)s, %(dn)s)
             ),
             now_ AS (SELECT ticker, company, open_roles FROM snap WHERE snapshot_date = %(d1)s),
             nowo AS (SELECT ticker, company, open_roles FROM snap
                      WHERE snapshot_date = %(d1)s AND observed),
             w7 AS (SELECT ticker, company, open_roles FROM snap
-                   WHERE snapshot_date = (SELECT d7 FROM d) AND observed),
+                   WHERE snapshot_date = %(d7)s AND observed AND company <> ALL(%(x7)s)),
             wn AS (SELECT ticker, company, open_roles FROM snap
-                   WHERE snapshot_date = (SELECT dn FROM d) AND observed)
+                   WHERE snapshot_date = %(dn)s AND observed AND company <> ALL(%(xn)s))
             SELECT m.ticker, MIN(m.canonical) AS name, MIN(m.exchange) AS exchange,
                    MIN(m.country) AS country, MIN(m.parent) AS parent,
                    MIN(m.sector) AS sector, MIN(m.industry) AS industry,
@@ -202,13 +222,15 @@ def tickers(conn, days: int = 30) -> dict:
                    (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
                    (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
             FROM m GROUP BY m.ticker ORDER BY open_roles DESC;
-        """, {"d1": d1, "n": days})
+        """, {"d1": d1, "d7": d7, "dn": dn, "x7": x7, "xn": xn})
         rows = _rows(cur)
     for r in rows:
         r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
         r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
     return {"as_of": d1.isoformat(), "window_days": days, "tickers": rows,
-            "note": "Changes are same-store: only companies observed on both dates count."}
+            "excluded_coverage_events": {"7d": len(x7), f"{days}d": len(xn)},
+            "note": "Changes are same-store: only companies observed on both dates count, and a "
+                    "board we added or repaired inside the window is left out of that window."}
 
 
 def sectors(conn, days: int = 30, level: str = "sector") -> dict:
@@ -221,21 +243,23 @@ def sectors(conn, days: int = 30, level: str = "sector") -> dict:
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "level": col, "rows": []}
+        d7, dn = _window_days(cur, d1, days)
+    x7, xn = _coverage_excluded(conn, d1, d7, dn)
+    with conn.cursor() as cur:
         cur.execute(f"""
             WITH m AS (SELECT raw_company, {col} AS g, sector, sector_source LIKE 'inferred:%%' AS inf
                        FROM company_entities WHERE {col} IS NOT NULL),
-            d AS (SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7)  AS d7,
-                         max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s) AS dn
-                  FROM company_daily),
             c AS (SELECT c.snapshot_date, c.company, c.open_roles, c.observed, m.g
                   FROM company_daily c JOIN m ON m.raw_company = c.company
-                  WHERE c.snapshot_date IN (%(d1)s, (SELECT d7 FROM d), (SELECT dn FROM d))),
+                  WHERE c.snapshot_date IN (%(d1)s, %(d7)s, %(dn)s)),
             now_ AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s),
             -- A change needs a real read on BOTH days: a row the scrape has not reached yet
             -- carries yesterday's count forward and would dilute every change toward zero.
             nowo AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s AND observed),
-            w7 AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = (SELECT d7 FROM d) AND observed),
-            wn AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = (SELECT dn FROM d) AND observed)
+            w7 AS (SELECT g, company, open_roles FROM c
+                   WHERE snapshot_date = %(d7)s AND observed AND company <> ALL(%(x7)s)),
+            wn AS (SELECT g, company, open_roles FROM c
+                   WHERE snapshot_date = %(dn)s AND observed AND company <> ALL(%(xn)s))
             SELECT m.g AS name, MIN(m.sector) AS sector,
                    COUNT(*) FILTER (WHERE NOT m.inf) AS sourced_companies,
                    COUNT(*) FILTER (WHERE m.inf) AS inferred_companies,
@@ -245,14 +269,16 @@ def sectors(conn, days: int = 30, level: str = "sector") -> dict:
                    (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (g, company) WHERE n.g = m.g) AS now_n,
                    (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (g, company) WHERE n.g = m.g) AS then_n
             FROM m GROUP BY m.g ORDER BY open_roles DESC;
-        """, {"d1": d1, "n": days})
+        """, {"d1": d1, "d7": d7, "dn": dn, "x7": x7, "xn": xn})
         rows = _rows(cur)
     for r in rows:
         r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
         r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
         r["key"] = ("S:" if col == "sector" else "I:") + r["name"]
     return {"as_of": d1.isoformat(), "window_days": days, "level": col, "rows": rows,
-            "note": "Same-store changes. Sourced = GICS/ICB/NSE constituent lists or a listed "
+            "excluded_coverage_events": {"7d": len(x7), f"{days}d": len(xn)},
+            "note": "Same-store changes; a board we added or repaired inside a window is left "
+                    "out of that window. Sourced = GICS/ICB/NSE constituent lists or a listed "
                     "parent's; inferred = a name or role-mix rule. Use key S:<sector>|sourced "
                     "elsewhere to drop inferred employers."}
 
