@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "N-able",
+ "coverage": 1.0,
+ "dedupe_key": "nablesoftwareengineerjava",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T12:18:18Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "ad06121675",
+ "jd_match": 1.0,
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "packet": "applications/ad06121675",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "mid",
+ "score": 64,
+ "source": "employed",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer - Java",
+ "track": "backend",
+ "updated_at": "2026-11-14T12:18:18Z",
+ "url": "https://globalcareers-n-able.icims.com/jobs/21090/job",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,26 @@
+{
+ "ats": "lever",
+ "company": "Jobgether",
+ "dedupe_key": "jobgethersoftwareengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "f581e276fc",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Software Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T12:16:59Z",
+ "url": "https://jobs.lever.co/jobgether/eba5568a-d839-4f78-965e-9db899c4de48",
+ "work_mode": "remote",
+ "yoe_min": 2
+}

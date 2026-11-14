@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "SDM Technology Private Limited",
+ "dedupe_key": "sdmtechnologyprivatelimitedfullstackdeveloperinternship",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "watch: in-office internship with no start date stated; these usually start within weeks and you are in-office from 2027-05",
+   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "watch"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "6ff017665a",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 78,
+ "source": "employed",
+ "status": "watch",
+ "tier": "mass",
+ "title": "Full Stack Developer Internship",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T12:17:11Z",
+ "url": "https://unstop.com/internships/full-stack-developer-internship-sdm-technology-private-limited-1809668",
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

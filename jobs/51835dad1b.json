@@ -1,0 +1,28 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "dedupe_key": "clerallmdataresearcher",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "51835dad1b",
+ "location": "Barcelona",
+ "location_scope": "es",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "LLM Data Researcher",
+ "track": null,
+ "updated_at": "2026-11-14T12:16:59Z",
+ "url": "https://jobs.ashbyhq.com/Clera/58dfbafa-9426-4773-b576-2557984f4c46",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

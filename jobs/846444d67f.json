@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Wipro",
+ "dedupe_key": "wiprocopilotstudioalongwithgenaiaiagentintegrationwithimmediatejoining",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "846444d67f",
+ "jd_failures": 2,
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "junior",
+ "score": 75,
+ "source": "employed",
+ "status": "closed",
+ "tier": "mass",
+ "title": "Copilot Studio along with GenAI & AI Agent Integration with Immediate joining",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T12:18:15Z",
+ "url": "https://careers.wipro.com/job/Copilot-Studio-along-with-GenAI-%26amp%3B-AI-Agent-Integration-with-Immediate-joining/213172-en_US",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

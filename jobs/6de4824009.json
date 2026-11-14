@@ -1,0 +1,27 @@
+{
+ "ats": "smartrecruiters",
+ "company": "Bosch",
+ "dedupe_key": "bosch202602hwdeveloperforelectroniccontrolunit",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "6de4824009",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "mid",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "2026/02: HW Developer for Electronic Control Unit",
+ "track": null,
+ "updated_at": "2026-11-14T12:16:59Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161028378-2026-02-hw-developer-for-electronic-control-unit?oga=true",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

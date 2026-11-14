@@ -1,0 +1,78 @@
+# Software Engineer Job in Bangalore at Airkrit India Pvt. Ltd. | Unstop
+Airkrit India Pvt. Ltd. · Bangalore, India
+https://unstop.com/jobs/software-engineer-airkrit-india-pvt-ltd-1810534
+
+Home
+Internships
+Jobs
+Competitions
+Hiring Practice
+Mock Tests
+Mock Interview
+Mentorship
+Prep Zone
+Description
+Compensation
+Reviews
+FAQs & Discussions
+Login
+In Office
+Software Engineer
+Airkrit India Pvt. Ltd.
+Location
+Bangalore
+Number of Openings
+1
+Software Development
+Full Stack Development
+Eligibility
+Fresher
+Experienced Professionals
+Locations
+Bangalore
+Details
+
+About the Company
+
+Airkrit India Pvt. Ltd. is seeking an early-career Software Engineer to contribute to technology products and deliver reliable, user-focused software. The role offers the opportunity to work across the application stack while building practical engineering experience in a collaborative environment.
+
+Responsibilities
+
+Develop and maintain features across frontend and backend components of web applications.
+Work with teammates to translate product requirements into maintainable technical solutions.
+Write readable code, participate in reviews, and help identify and resolve defects.
+Support testing, debugging, and documentation throughout the software development lifecycle.
+Collaborate with design, product, and engineering colleagues to improve application quality and usabilit...
+Read More
+If an employer asks you to pay any kind of fee, please notify us immediately. Unstop does not charge any fee from the applicants and we do not allow other companies also to do so.
+Feedback & Rating
+Frequently Asked Questions/Discussions
+Updated On: 14 Nov 26, 12:06 PM CUT
+The data on this page gets updated every 15 minutes.
+This opportunity has been listed by Airkrit India Pvt. Ltd.. Unstop is not liable for any content mentioned in this opportunity or the process followed by the organizers for this opportunity. However, please raise a complaint if you want Unstop to look into the matter.
+Raise a Complaint
+Report An Issue
+Job
+Software Engineer
+13
+Days Left
+Think you've got it?
+Prove it, register below.
+Quick Apply
+Already registered?
+Login
+Share with Friends
+Refer now
+Featured
+Amp it Up by Amara Raja
+Explore Now
+SupeRR Selector Season 2: Help Shape Rajasthan Royals' IPL 2027 Auction Strategy
+Hackathon
+Seed Hackathon 2026
+Register Now
+L’Oréal Brandstorm 2027
+REGISTER NOW!
+Dream to be an IITian?
+Register Now!
+Powered By
+Best Viewed in Chrome, Opera, Mozilla, EDGE & Safari.Copyright © 2026 FLIVE Consulting Pvt Ltd - All rights reserved.

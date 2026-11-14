@@ -1,0 +1,48 @@
+{
+ "ats": "workday",
+ "company": "Cisco",
+ "coverage": 1.0,
+ "dedupe_key": "ciscoitsoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T12:17:56Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "dfe67be8ec",
+ "jd_match": null,
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "packet": "applications/dfe67be8ec",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "mid",
+ "score": 64,
+ "source": "employed",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "IT Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T12:17:56Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/en-US/cisco_careers/job/Bangalore-India/IT-Software-Engineer_2026174",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -5,6 +5,12 @@
   "source": "posting text: \"nasdaq: bkng\"",
   "stage": "Public"
  },
+ "AlphaGrep Securities": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"founded in 2010\"",
+  "stage": "Established"
+ },
  "Alphadesign": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -167,6 +173,12 @@
   "source": "posting text: \"unding team, backed by a $32m series b led by khosla ventures and plural. monumental is ba\"",
   "stage": "Series B"
  },
+ "N-able": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "https://www.sec.gov/Archives/edgar/data/1834488/000183448826000007/nabl-20251231.htm",
+  "stage": "Public"
+ },
  "Navana.ai": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -286,5 +298,11 @@
   "kind": "startup",
   "source": "https://www.finsmes.com/?p=223370",
   "stage": "Seed"
+ },
+ "Wipro": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: wit\"",
+  "stage": "Public"
  }
 }

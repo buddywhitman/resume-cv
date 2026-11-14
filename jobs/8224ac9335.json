@@ -1,0 +1,27 @@
+{
+ "ats": "workday",
+ "company": "Cisco",
+ "dedupe_key": "ciscocloudengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "8224ac9335",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "mid",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Cloud Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T12:16:59Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/en-US/cisco_careers/job/Bangalore-India/Cloud-Engineer_2025380-1",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

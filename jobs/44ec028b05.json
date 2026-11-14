@@ -1,0 +1,47 @@
+{
+ "ats": "generic",
+ "company": "Wipro",
+ "coverage": 1.0,
+ "dedupe_key": "wiprodevopsengineerl2",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T12:17:53Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "44ec028b05",
+ "jd_match": 0.8,
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "packet": "applications/44ec028b05",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "junior",
+ "score": 72,
+ "source": "employed",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "DEVOPS ENGINEER L2",
+ "track": "platform",
+ "updated_at": "2026-11-14T12:17:53Z",
+ "url": "https://careers.wipro.com/job/DEVOPS-ENGINEER-L2/213261-en_US",
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

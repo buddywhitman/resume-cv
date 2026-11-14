@@ -1,0 +1,27 @@
+{
+ "ats": "generic",
+ "company": "Wipro",
+ "dedupe_key": "wiprodeveloperl2",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "a3d6f6ee6c",
+ "location": "Chennai, Tamil Nadu, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "junior",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "DEVELOPER L2",
+ "track": null,
+ "updated_at": "2026-11-14T12:16:59Z",
+ "url": "https://careers.wipro.com/job/DEVELOPER-L2/212747-en_US",
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,45 @@
+{
+ "ats": "greenhouse",
+ "company": "Bitgo",
+ "coverage": 1.0,
+ "dedupe_key": "bitgosocanalyst",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T12:15:24Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T12:17:59Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "4b7e161613",
+ "jd_match": 1.0,
+ "location": "India",
+ "location_scope": "india",
+ "packet": "applications/4b7e161613",
+ "posted_at": "2026-05-01",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "SOC Analyst",
+ "track": "embedded",
+ "updated_at": "2026-11-14T12:17:59Z",
+ "url": "https://job-boards.greenhouse.io/bitgo/jobs/8527761002",
+ "work_mode": null
+}

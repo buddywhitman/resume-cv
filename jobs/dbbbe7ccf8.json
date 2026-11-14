@@ -1,0 +1,38 @@
+{
+ "ats": "smartrecruiters",
+ "company": "Bosch",
+ "dedupe_key": "bosch2027bgswembeddedapplicationsoftwaredeveloperintegratoraswcobegm1sgm",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (Job Description: Senior Software Engineer - Brake Application SoftwareRole Overview:We are); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T12:16:59Z",
+ "history": [],
+ "id": "dbbbe7ccf8",
+ "location": "Coimbatore, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "mid",
+ "score": 63,
+ "source": "employed",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "2027_BGSW_Embedded_Application_Software_Developer_Integrator_ASW_COB_EGM1_SGM",
+ "track": "embedded",
+ "updated_at": "2026-11-14T12:17:51Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161026409-2027-bgsw-embedded-application-software-developer-integrator-asw-cob-egm1-sgm?oga=true",
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}
