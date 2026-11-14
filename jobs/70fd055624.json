@@ -4,15 +4,12 @@
  "dedupe_key": "smallestaisoftwareengineersystemsandreliablity",
  "elig": {
   "checked_with_jd": true,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:19Z",
@@ -29,11 +26,11 @@
  ],
  "score": 85,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "scored",
  "tier": "deep",
  "title": "Software Engineer - Systems and Reliablity",
  "track": "backend",
- "updated_at": "2026-11-12T17:12:16Z",
+ "updated_at": "2026-11-12T17:17:05Z",
  "url": "https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b",
  "work_mode": null
 }

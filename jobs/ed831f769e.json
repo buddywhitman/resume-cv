@@ -16,7 +16,7 @@
  "first_seen": "2026-11-12T07:00:18Z",
  "history": [],
  "id": "ed831f769e",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "USA - Remote",
  "location_scope": "remote",
  "posted_at": "2026-07-09",
@@ -28,11 +28,11 @@
  ],
  "score": 83,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "deep",
  "title": "Backend Engineer- Inference Services",
  "track": "ml-infra",
- "updated_at": "2026-11-12T17:12:21Z",
+ "updated_at": "2026-11-12T17:16:48Z",
  "url": "https://jobs.ashbyhq.com/Deepgram/2084edc0-2df0-4bd4-b759-0f05c38d5ef5",
  "work_mode": "remote"
 }
