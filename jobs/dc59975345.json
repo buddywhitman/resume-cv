@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Supabase",
+ "coverage": 1.0,
+ "dedupe_key": "supabaseperformanceengineerbenchmarking",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series F (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:43:43Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:46:55Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "dc59975345",
+ "jd_match": 1.0,
+ "location": "Remote, Global",
+ "location_scope": "remote",
+ "packet": "applications/dc59975345",
+ "posted_at": "2026-07-28",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Performance Engineer - Benchmarking",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T05:50:41Z",
+ "url": "https://jobs.ashbyhq.com/supabase/11beb619-0c25-4b11-9818-3f18e278c65b",
+ "work_mode": "remote"
+}

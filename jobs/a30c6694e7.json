@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "Ema",
+ "coverage": 1.0,
+ "dedupe_key": "emaforwarddeployedbuilder",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united kingdom', and the description is open to hires outside it"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:15Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:53:06Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "a30c6694e7",
+ "jd_match": 1.0,
+ "location": "United Kingdom (Remote)",
+ "location_scope": "remote",
+ "packet": "applications/a30c6694e7",
+ "posted_at": "2026-08-07",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote but region-locked (united kingdom): eligibility checked against the JD (+9)"
+ ],
+ "score": 68,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward Deployed Builder",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T05:53:06Z",
+ "url": "https://jobs.ashbyhq.com/ema/b6114740-f6a9-4d98-8d2c-6c6017ba9417",
+ "work_mode": "remote"
+}

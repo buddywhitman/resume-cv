@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "CynLr",
+ "coverage": 1.0,
+ "dedupe_key": "cynlrsoftwareengineeringroles",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:00Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:48:32Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "3e4021e71b",
+ "jd_match": null,
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/3e4021e71b",
+ "posted_at": "2026-09-02",
+ "reasons": [
+  "role family: systems / backend / distributed (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineering Roles",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:51:02Z",
+ "url": "https://jobs.ashbyhq.com/cynlr/770171cb-9407-4903-b87a-99f39b620710",
+ "work_mode": null
+}

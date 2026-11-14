@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "Google",
+ "company_kind": "established",
+ "coverage": 1.0,
+ "deadline": "2026-12-04",
+ "dedupe_key": "googlestudentresearcher2027",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T05:43:35Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:44:05Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "2adc290756",
+ "location": "India (remote eligible)",
+ "note": "Fixed-date call: one application covers Google Research, DeepMind and Cloud. Deadline per third-party summaries; confirm on the posting.",
+ "packet": "applications/2adc290756",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "internship",
+ "score": 88,
+ "source": "manual",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Student Researcher, 2027",
+ "track": "research",
+ "updated_at": "2026-11-14T05:44:18Z",
+ "url": "https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher",
+ "work_mode": "remote"
+}

@@ -1,0 +1,45 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "coverage": 1.0,
+ "dedupe_key": "gitlabintermediatebackendengineersecurityfactory",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:29Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:48:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "e5da86e347",
+ "jd_match": 0.824,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/e5da86e347",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Intermediate Backend Engineer , Security Factory",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:50:13Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8890971002",
+ "work_mode": null
+}

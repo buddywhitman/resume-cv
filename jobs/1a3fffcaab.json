@@ -1,0 +1,46 @@
+{
+ "ats": "lever",
+ "company": "Hevo Data",
+ "coverage": 1.0,
+ "dedupe_key": "hevodatasolutionsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (This role is a strong fit for data engineers with 2 to 4 years of experience who want to t)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full time",
+ "first_seen": "2026-11-14T05:41:37Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:46:43Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "1a3fffcaab",
+ "jd_match": 0.684,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/1a3fffcaab",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:lever",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Solutions Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T05:50:18Z",
+ "url": "https://jobs.lever.co/hevodata/ee02ca24-94ec-415b-ab36-7dec4d62099b",
+ "work_mode": null
+}

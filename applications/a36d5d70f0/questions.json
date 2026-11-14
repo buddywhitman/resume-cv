@@ -1,0 +1,95 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Are you a currently Group ABInBev | Ambev employee?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If Yes, what is your employee´s ID?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Have you ever been a Group ABInBev | Ambev employee? ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Do you have any relatives currently working at ABInBev (Ambev, Ambev Global Tech, AmbevTech, Zé Delivery, BEES, TaDa)?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If yes, what is the relationship with the person?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How did you hear about us?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Bees.com",
+   "AbInbev.com",
+   "Ambev.com",
+   "Linkedin company page",
+   "Linkedin prospecting",
+   "Glassdoor",
+   "Events",
+   "Data Hackers partnership",
+   "Marketing email",
+   "The Developers Conference",
+   "Other"
+  ]
+ },
+ {
+  "label": "If it is from an EVENT or you clicked OTHER, please specify:",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

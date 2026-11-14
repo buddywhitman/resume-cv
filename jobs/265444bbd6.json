@@ -20,18 +20,18 @@
  "location_scope": "abroad",
  "posted_at": "2026-11-10",
  "reasons": [
-  "role family: AI / agent engineering (+32)",
+  "role family: AI / agent engineering (+22)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: Mistral AI (+15)"
  ],
- "score": 76,
+ "score": 66,
  "source": "board:ashby",
  "status": "overflow",
  "tier": "deep",
  "title": "Applied AI Engineer, Australia",
  "track": "ai-eng",
- "updated_at": "2026-11-12T17:11:42Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/ece48460-4c38-4f0e-880d-7dae96b2ad7d",
  "work_mode": null
 }

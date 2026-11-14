@@ -1,0 +1,45 @@
+{
+ "ats": "greenhouse",
+ "company": "Enterpret",
+ "coverage": 1.0,
+ "dedupe_key": "enterpretappliedairesearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:16Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "08a66cf147",
+ "jd_match": 1.0,
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/08a66cf147",
+ "posted_at": "2026-01-07",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Applied AI Research Engineer",
+ "track": "research",
+ "updated_at": "2026-11-14T05:51:30Z",
+ "url": "https://job-boards.greenhouse.io/enterpret/jobs/7580532003",
+ "work_mode": null
+}

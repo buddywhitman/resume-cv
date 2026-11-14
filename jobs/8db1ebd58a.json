@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Ema",
+ "coverage": 1.0,
+ "dedupe_key": "emasolutionsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (- 2–5 years of relevant work experience in a customer-facing technical role, such as Solut)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:15Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:46:48Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "8db1ebd58a",
+ "jd_match": 0.8,
+ "location": "India - Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/8db1ebd58a",
+ "posted_at": "2026-10-26",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Solutions Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T05:50:24Z",
+ "url": "https://jobs.ashbyhq.com/ema/5224df3c-9bef-406d-8b0c-381f2055c6c4",
+ "work_mode": "hybrid"
+}

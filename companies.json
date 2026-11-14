@@ -1,14 +1,236 @@
 {
+ "Agoda": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nasdaq: bkng\"",
+  "stage": "Public"
+ },
+ "Alphadesign": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"t ai agents. the company is a series a company backed by tier-1 vc firms. chipagents is de\"",
+  "stage": "Series A"
+ },
+ "Apex.AI": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised over $75 million\"",
+  "stage": "Series A or later (states $75M raised)"
+ },
+ "Applied Intuition": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"valued at $15 billion\"",
+  "stage": "Late stage"
+ },
+ "Astera Labs": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nasdaq: alab\"",
+  "stage": "Public"
+ },
+ "Astranis": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised over $1.2 billion\"",
+  "stage": "Series A or later (states $1200M raised)"
+ },
+ "Bitgo": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: btgo\"",
+  "stage": "Public"
+ },
+ "CHAOS Industries": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised $1b\"",
+  "stage": "Series A or later (states $1000M raised)"
+ },
  "Cerebras": {
   "checked": "2026-11-12",
   "kind": "established",
   "source": "https://dealroom.co/news/128936-cerebras-raises-5-55b-in-biggest-us-ipo-of-2026/",
   "stage": "Public"
  },
+ "Clay": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"h. in 2026, we raised a $115m series d https://www.linkedin.com/safety/go/?url=https%3a%2f\"",
+  "stage": "Series D"
+ },
+ "Clera": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"seed-stage\"",
+  "stage": "Seed"
+ },
+ "Cresta": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised more than $270 million\"",
+  "stage": "Series A or later (states $270M raised)"
+ },
+ "DevRev": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"backed by khosla ventures and mayfield with $150m\"",
+  "stage": "Series A or later (states $150M raised)"
+ },
+ "Elise": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \".com/blog/eliseai-raises-250m-series-e) startup that’s scaling so fast. that means that in\"",
+  "stage": "Series E"
+ },
+ "Elwood": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"al leave why elwood? - join a series a fintech company and help shape the future of financ\"",
+  "stage": "Series A"
+ },
+ "Enpal": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"unicorn\"",
+  "stage": "Late stage"
+ },
+ "Fivetran": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"valued at over $5.6 billion\"",
+  "stage": "Late stage"
+ },
+ "Harness": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"valued at $5.5b\"",
+  "stage": "Late stage"
+ },
+ "Lightmatter": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"er raised $400 million in its series d round, reaching a valuation of $4.4 billion. we wil\"",
+  "stage": "Series D"
+ },
+ "Lyft": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"public company\"",
+  "stage": "Public"
+ },
+ "Mercor": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"ecently raised a $750 million series d at a $20 billion valuation. we work in person five\"",
+  "stage": "Series D"
+ },
+ "Merkle Science": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised over us$27 mm\"",
+  "stage": "Series A or later (states $27M raised)"
+ },
+ "Meshy": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised $52 million\"",
+  "stage": "Series A or later (states $52M raised)"
+ },
+ "Monumental": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"unding team, backed by a $32m series b led by khosla ventures and plural. monumental is ba\"",
+  "stage": "Series B"
+ },
+ "Nebius": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"listed on nasdaq\"",
+  "stage": "Public"
+ },
+ "Netskope": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nasdaq: ntsk\"",
+  "stage": "Public"
+ },
+ "Nuro": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised over $2b\"",
+  "stage": "Series A or later (states $2000M raised)"
+ },
+ "Offerzen": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"valued at $2b\"",
+  "stage": "Late stage"
+ },
+ "PagerDuty": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: pd\"",
+  "stage": "Public"
+ },
+ "Plume": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"category, and we achieved our series f funding in just four years. our customers include m\"",
+  "stage": "Series F"
+ },
+ "PostHog": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"public company\"",
+  "stage": "Public"
+ },
+ "Pure Storage": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: p\"",
+  "stage": "Public"
+ },
+ "Render": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised an additional $100m in series c financing, bringing our total funding to $260m, to\"",
+  "stage": "Series C"
+ },
+ "Roku": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"public company\"",
+  "stage": "Public"
+ },
+ "Rubrik": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: rbrk\"",
+  "stage": "Public"
+ },
+ "Samsara": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: iot\"",
+  "stage": "Public"
+ },
+ "Sigma Computing": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \". sigma announced its $80m in series e financing in may 2026. the round was led by princev\"",
+  "stage": "Series E"
+ },
  "Smallest AI": {
   "checked": "2026-11-12",
   "kind": "startup",
   "source": "https://smallest.ai/blog/series-a-funding-13m-next-generation-voice-ai",
   "stage": "Series A"
+ },
+ "Supabase": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"b raised (including our $500m series f) - 540,000+ community members we move fast, build i\"",
+  "stage": "Series F"
  }
 }

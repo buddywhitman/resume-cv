@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Tailscale",
+ "dedupe_key": "tailscalesecuritysoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states', and the description is open to hires outside it"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:43:44Z",
+ "history": [],
+ "id": "d6102b24f3",
+ "location": "Remote (United States)",
+ "location_scope": "remote",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote but region-locked (united states): eligibility checked against the JD (+9)",
+  "deep target: Scale AI (+15)"
+ ],
+ "score": 68,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Security Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:52:28Z",
+ "url": "https://job-boards.greenhouse.io/tailscale/jobs/4733115005",
+ "work_mode": "remote"
+}

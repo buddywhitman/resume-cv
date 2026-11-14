@@ -19,18 +19,18 @@
  "location_scope": "abroad",
  "posted_at": "2026-10-06",
  "reasons": [
-  "role family: AI / agent engineering (+32)",
+  "role family: AI / agent engineering (+22)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: Anthropic (+15)"
  ],
- "score": 76,
+ "score": 66,
  "source": "board:greenhouse",
  "status": "overflow",
  "tier": "deep",
  "title": "Applied AI Engineer, Beneficial Deployments (Clinical Development, Rare and Neglected Diseases)",
  "track": "ai-eng",
- "updated_at": "2026-11-12T17:11:42Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5445760008",
  "work_mode": null
 }

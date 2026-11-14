@@ -1,0 +1,45 @@
+{
+ "ats": "greenhouse",
+ "company": "Cresta",
+ "coverage": 1.0,
+ "dedupe_key": "crestacustomerengineerapac",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'australia', and the description is open to hires outside it"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:40:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:53:03Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "9d57f20670",
+ "jd_match": 1.0,
+ "location": "Australia (Remote)",
+ "location_scope": "remote",
+ "packet": "applications/9d57f20670",
+ "posted_at": "2026-08-16",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote but region-locked (australia): eligibility checked against the JD (+9)"
+ ],
+ "score": 68,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Customer Engineer, APAC",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T05:53:03Z",
+ "url": "https://job-boards.greenhouse.io/cresta/jobs/5389409008",
+ "work_mode": "remote"
+}

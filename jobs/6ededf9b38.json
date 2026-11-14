@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Supabase",
+ "dedupe_key": "supabaseaiplatformengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series F (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:43:43Z",
+ "history": [],
+ "id": "6ededf9b38",
+ "location": "Remote, Global",
+ "location_scope": "remote",
+ "posted_at": "2026-07-31",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "AI Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://jobs.ashbyhq.com/supabase/3b5d54ca-741b-45ac-bd3f-31605a0d3541",
+ "work_mode": "remote"
+}

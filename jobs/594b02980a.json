@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "coverage": 1.0,
+ "dedupe_key": "cleraproductengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 198.0 LPA ($100,000 to $225,000 annually), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:40:49Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:20Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "594b02980a",
+ "jd_match": 0.8,
+ "location": "remote",
+ "location_scope": "remote",
+ "packet": "applications/594b02980a",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Product Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T05:50:54Z",
+ "url": "https://jobs.ashbyhq.com/Clera/b18c581a-ed4e-4544-af94-6dddfe49b6bf",
+ "work_mode": "remote"
+}

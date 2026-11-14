@@ -20,18 +20,18 @@
  "location_scope": "india",
  "posted_at": "2026-07-31",
  "reasons": [
-  "role family: systems / backend / distributed (+26)",
+  "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
   "location: Bengaluru on-site (+20)",
   "deep target: Anyscale (+15)"
  ],
- "score": 85,
+ "score": 79,
  "source": "board:ashby",
  "status": "scored",
  "tier": "deep",
  "title": "Software Engineer, Platform Infrastructure (Foundations)",
  "track": "backend",
- "updated_at": "2026-11-12T17:11:41Z",
+ "updated_at": "2026-11-14T05:52:31Z",
  "url": "https://jobs.ashbyhq.com/anyscale/316cf655-f3f1-40c2-823f-34f1fce54fdc",
  "work_mode": null
 }

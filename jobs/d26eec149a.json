@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalsitereliabilityengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T05:40:42Z",
+ "history": [],
+ "id": "d26eec149a",
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "posted_at": "2022-08-08",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Site Reliability Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/4468036",
+ "work_mode": "remote"
+}

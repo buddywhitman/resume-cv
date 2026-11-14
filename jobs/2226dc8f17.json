@@ -18,18 +18,18 @@
  "location_scope": "india",
  "posted_at": "2026-02-20",
  "reasons": [
-  "role family: systems / backend / distributed (+26)",
-  "seniority None, yoe_min None (+16)",
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+25)",
   "location: India on-site, not Bengaluru (+13)",
   "deep target: TrueFoundry (+15)"
  ],
- "score": 78,
+ "score": 81,
  "source": "board:greenhouse",
  "status": "watch",
  "tier": "deep",
  "title": "Backend Interns",
  "track": "backend",
- "updated_at": "2026-11-12T17:11:39Z",
+ "updated_at": "2026-11-14T05:52:29Z",
  "url": "https://app.careerpuck.com/job-board/truefoundry/job/5126892008?gh_jid=5126892008",
  "work_mode": null
 }

@@ -19,18 +19,18 @@
  "location_scope": "india",
  "posted_at": "2026-10-22",
  "reasons": [
-  "role family: systems / backend / distributed (+26)",
+  "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
   "location: Bengaluru on-site (+20)",
   "deep target: Smallest AI (+15)"
  ],
- "score": 85,
+ "score": 79,
  "source": "board:ashby",
  "status": "scored",
  "tier": "deep",
  "title": "Software Engineer - Systems and Reliablity",
  "track": "backend",
- "updated_at": "2026-11-12T17:17:05Z",
+ "updated_at": "2026-11-14T05:52:28Z",
  "url": "https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b",
  "work_mode": null
 }

@@ -6,34 +6,12 @@ Inference performance engineer: modelled MoE serving and disaggregated prefill/d
 TTFT 21% (991 → 779 ms) with sub-chunk prefill preemption, wrote a fused Triton speculative-decoding kernel for SGLang (1.6-3.2x),
 and built a C++20 matching engine at 27 ns p99.
 OPEN SOURCE
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-  Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and
-  up to 256 MB less VRAM at 26.
   Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
   scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
-EXPERIENCE
-Chief Technology Officer                                                                                           Nov 2025 - Present
-Guaq AI                                                                                                                  Bengaluru, IN
-   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-   integrations, with 92% re-verified live each week.
-   Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight
-   ablations, a backbone comparison and latency profiling.
-Electronics Head                                                                                                 Sep 2023 - Aug 2026
-Team SolarMobil, MIT Manipal                                                                                               Manipal, IN
-   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
-   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
-Software Engineer                                                                                                   Jan 2026 - Jul 2026
-Fettle                                                                                                                   Hyderabad, IN
-   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-   Led the May 2026 outage post-mortem (Docker userland-proxy crash on 10K UDP ports, DNS override, CRLF configs, models
-   downloaded at runtime). Moved voice to host networking, baked models into images and added swap, cutting CPU 30% and
-   stabilizing a 4 GB host.
-Data Engineer                                                                                                      Jul 2024 - Dec 2024
-DCPR AI                                                                                                                  Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -43,8 +21,29 @@ HFT engine (C++20)
 RV32I core (Verilog/SystemVerilog)
   Designed a single-cycle RV32I core in Verilog (decode, control, ALU, branch unit, load/store alignment, register file) and verified it
   with a waveform-driven testbench.
+EXPERIENCE
+Chief Technology Officer                                                                                              Nov 2025 - Present
+Guaq AI                                                                                                                     Bengaluru, IN
+  Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364×
+  by removing redundant ground-truth recomputation, while raising PRD precision from 0.60 to 1.00.
+  Grew the verified index ~14× in nine weeks (42.9K → 616K live postings; 2.1K → 14.4K employer boards) while cutting feed latency
+  22× and scaling the test suite 5.6× to 2,683 tests.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+Software Engineer                                                                                                      Jan 2026 - Jul 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+  Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
+  escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
+Data Engineer                                                                                                         Jul 2024 - Dec 2024
+DCPR AI                                                                                                                     Bengaluru, IN
+  Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+  → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
 SKILLS
-ML / AI: CUDA, LLM, latency, GPU, inference, throughput, OpenAI API, AI agents, LiveKit Agents, PyTorch, RAG
+ML / AI: CUDA, LLM, inference, latency, GPU, throughput, OpenAI API, AI agents, LiveKit Agents, PyTorch, RAG
 Systems: CPU, kernel, profiling, TCP/IP, lock-free data structures
 Languages: Python, C++, Verilog, Bash, C, LaTeX, SQL, TypeScript
 Practices: debugging, unit testing, Agile, architecture decision records, mentoring

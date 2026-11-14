@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Constructor",
+ "coverage": 1.0,
+ "dedupe_key": "constructordataengineermerchantintelligenceagent",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:40:55Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:25Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "no longer matches targeting: role family: none (+6)",
+ "id": "956aa2db04",
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/956aa2db04",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 50,
+ "source": "board:ashby",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Data Engineer: Merchant Intelligence Agent",
+ "track": null,
+ "updated_at": "2026-11-14T05:52:30Z",
+ "url": "https://jobs.ashbyhq.com/constructor/16d7a5fa-06fe-4e66-9709-072435a324ae",
+ "work_mode": "remote"
+}

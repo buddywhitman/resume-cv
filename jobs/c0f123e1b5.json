@@ -1,0 +1,34 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalubuntusoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for 2+ years (- At least 2 to 4 years of professional software engineering experience post University)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:40:42Z",
+ "history": [],
+ "id": "c0f123e1b5",
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "posted_at": "2025-11-07",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Ubuntu Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/6707824",
+ "work_mode": "remote"
+}

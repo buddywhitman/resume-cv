@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Supabase",
+ "coverage": 1.0,
+ "dedupe_key": "supabaseperformanceengineerperformanceanalysistuning",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series F (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:43:43Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:10Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "e8cfa026db",
+ "jd_match": 1.0,
+ "location": "Remote, Global",
+ "location_scope": "remote",
+ "packet": "applications/e8cfa026db",
+ "posted_at": "2026-07-28",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Performance Engineer - Performance Analysis & Tuning",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T05:51:32Z",
+ "url": "https://jobs.ashbyhq.com/supabase/98ef6a11-9898-4960-9931-1264285849f3",
+ "work_mode": "remote"
+}

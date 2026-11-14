@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "company": "Merkle Science",
+ "dedupe_key": "merklesciencesoftwareengineerinternfrontend",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "watch: in-office internship with no start date stated; these usually start within weeks and you are in-office from 2027-05"
+  ],
+  "remote": false,
+  "verdict": "watch"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-11-14T05:42:15Z",
+ "history": [],
+ "id": "a694aa3833",
+ "location": "Bangalore",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 73,
+ "source": "board:lever",
+ "status": "watch",
+ "tier": "mass",
+ "title": "Software Engineer - Intern (Frontend)",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:52:28Z",
+ "url": "https://jobs.lever.co/merklescience/20675d00-156c-4f3f-a9bf-4cacee176bc2",
+ "work_mode": null
+}

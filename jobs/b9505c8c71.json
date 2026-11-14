@@ -1,0 +1,35 @@
+{
+ "ats": "ashby",
+ "company": "CynLr",
+ "dedupe_key": "cynlrembeddedsystemsengineeringproductdesignfpga",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:00Z",
+ "history": [],
+ "id": "b9505c8c71",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-08-27",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Embedded Systems Engineering - Product Design / FPGA",
+ "track": "embedded",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://jobs.ashbyhq.com/cynlr/38454e0c-4c0a-470d-8c21-f452517850be",
+ "work_mode": null
+}

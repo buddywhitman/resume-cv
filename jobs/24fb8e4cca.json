@@ -1,0 +1,45 @@
+{
+ "ats": "lever",
+ "company": "Fi",
+ "coverage": 1.0,
+ "dedupe_key": "ficustomerexperienceagent",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: asks for 1 year(s) or fewer",
+   "ok: startup at Series C (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "Full Time / On site or Remote",
+ "first_seen": "2026-11-14T05:41:21Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:17Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "no longer matches targeting: title outside target seniority/function",
+ "id": "24fb8e4cca",
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/24fb8e4cca",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "board:lever",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Customer Experience Agent",
+ "track": null,
+ "updated_at": "2026-11-14T05:52:29Z",
+ "url": "https://jobs.lever.co/fi/3023da51-fe37-4ca6-8552-491e5b2a6bc8",
+ "work_mode": "remote"
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalsoftwareengineercloudsustainingengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T05:40:42Z",
+ "history": [],
+ "id": "4c5d203de8",
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "posted_at": "2021-07-09",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 66,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Cloud - Sustaining Engineering",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/3062022",
+ "work_mode": "remote"
+}

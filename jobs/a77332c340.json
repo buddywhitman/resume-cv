@@ -1,0 +1,45 @@
+{
+ "ats": "greenhouse",
+ "company": "Toradex",
+ "coverage": 1.0,
+ "dedupe_key": "toradexdevopsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:43:52Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:48:12Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "a77332c340",
+ "jd_match": 0.905,
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "packet": "applications/a77332c340",
+ "posted_at": "2026-07-07",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "DevOps Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T05:50:28Z",
+ "url": "https://job-boards.greenhouse.io/toradex/jobs/7797417003",
+ "work_mode": null
+}

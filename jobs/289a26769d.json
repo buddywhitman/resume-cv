@@ -1,0 +1,34 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalpcplatformskernelengineerubuntulinux",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'based   beijing  china    based   taipei', and the description is open to hires outside it"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:40:42Z",
+ "history": [],
+ "id": "289a26769d",
+ "location": "Office Based - Beijing, China; Office Based - Taipei, Taiwan",
+ "location_scope": "abroad",
+ "posted_at": "2023-09-26",
+ "reasons": [
+  "role family: OS / Linux kernel / low-level systems (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "PC Platforms Kernel Engineer - Ubuntu Linux",
+ "track": "embedded",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/5396437",
+ "work_mode": null
+}

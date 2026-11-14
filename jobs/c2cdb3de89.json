@@ -20,18 +20,18 @@
  "location_scope": "abroad",
  "posted_at": "2026-10-20",
  "reasons": [
-  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: Mistral AI (+15)"
  ],
- "score": 79,
+ "score": 74,
  "source": "board:ashby",
  "status": "overflow",
  "tier": "deep",
  "title": "Research Engineer, Latency & Throughput",
  "track": "research",
- "updated_at": "2026-11-12T17:11:42Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/8d384b55-6341-40a7-ba37-6ab362e9b303",
  "work_mode": null
 }

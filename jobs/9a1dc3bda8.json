@@ -1,0 +1,45 @@
+{
+ "ats": "generic",
+ "company": "Elastic",
+ "coverage": 1.0,
+ "dedupe_key": "elasticagenticaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:14Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:44Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "9a1dc3bda8",
+ "jd_match": 0.667,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/9a1dc3bda8",
+ "posted_at": "2026-10-06",
+ "reasons": [
+  "role family: AI / agent engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 76,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Agentic AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T05:51:22Z",
+ "url": "https://jobs.elastic.co/jobs?gh_jid=8247206&gh_jid=8247206",
+ "work_mode": null
+}

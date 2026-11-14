@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Tailscale",
+ "dedupe_key": "tailscalesecurityinfrastructureengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'canada', and the description is open to hires outside it"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:43:44Z",
+ "history": [],
+ "id": "623a8b13f0",
+ "location": "Remote (Canada)",
+ "location_scope": "remote",
+ "posted_at": "2026-08-20",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote but region-locked (canada): eligibility checked against the JD (+9)",
+  "deep target: Scale AI (+15)"
+ ],
+ "score": 74,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Security Infrastructure Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T05:52:28Z",
+ "url": "https://job-boards.greenhouse.io/tailscale/jobs/4726152005",
+ "work_mode": "remote"
+}

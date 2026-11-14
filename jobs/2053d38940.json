@@ -1,0 +1,35 @@
+{
+ "ats": "ashby",
+ "company": "CynLr",
+ "dedupe_key": "cynlrpcbdesignengineerproductdesign",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:00Z",
+ "history": [],
+ "id": "2053d38940",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-08-26",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "PCB Design Engineer - Product Design",
+ "track": "embedded",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://jobs.ashbyhq.com/cynlr/45975413-7505-4dbd-9b93-8efbe37177c6",
+ "work_mode": null
+}

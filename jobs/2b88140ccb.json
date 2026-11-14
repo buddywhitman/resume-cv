@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Esri",
+ "coverage": 1.0,
+ "dedupe_key": "esriproductengineersoftwarereliability",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (2-6 years in a position with operational responsibilities, such as monitoring, maintaining)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:17Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:52:58Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "2b88140ccb",
+ "jd_match": 1.0,
+ "location": "New Delhi, Delhi, India",
+ "location_scope": "india",
+ "packet": "applications/2b88140ccb",
+ "posted_at": "2026-05-04",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 69,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Product Engineer - Software Reliability",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T05:52:58Z",
+ "url": "https://www.esri.com/careers/5123410007?gh_jid=5123410007",
+ "work_mode": null
+}

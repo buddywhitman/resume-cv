@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "Rubrik",
+ "dedupe_key": "rubriksoftwareengineercpdwinterintern",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "watch: in-office from 2027-01; you are in-office from 2027-05 (remote until then)"
+  ],
+  "remote": false,
+  "verdict": "watch"
+ },
+ "first_seen": "2026-11-14T05:43:13Z",
+ "history": [],
+ "id": "ca4322b839",
+ "location": "Bangalore",
+ "location_scope": "india",
+ "posted_at": "2026-09-06",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "watch",
+ "tier": "mass",
+ "title": "Software Engineer (CPD) - Winter Intern",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:52:28Z",
+ "url": "https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
+ "work_mode": null
+}

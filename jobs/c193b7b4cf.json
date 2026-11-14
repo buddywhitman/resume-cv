@@ -1,0 +1,34 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabsoftwareengineerdeliveryrelease",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:29Z",
+ "history": [],
+ "id": "c193b7b4cf",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-10-28",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Delivery : Release",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8916232002",
+ "work_mode": null
+}

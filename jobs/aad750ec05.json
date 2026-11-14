@@ -1,0 +1,45 @@
+{
+ "ats": "lever",
+ "company": "Hevo Data",
+ "coverage": 1.0,
+ "dedupe_key": "hevodatasdei",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full time",
+ "first_seen": "2026-11-14T05:41:37Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:53:39Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "aad750ec05",
+ "jd_match": 1.0,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/aad750ec05",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:lever",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "SDE I",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:53:39Z",
+ "url": "https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a",
+ "work_mode": null
+}

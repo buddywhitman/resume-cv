@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "company": "Mactores",
+ "dedupe_key": "mactoresfullstackproductengineeragentnative",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full time (Remote)",
+ "first_seen": "2026-11-14T05:42:11Z",
+ "history": [],
+ "id": "aca46eddfa",
+ "location": "Mumbai, MH",
+ "location_scope": "india",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 69,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Full Stack Product Engineer, Agent Native",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T05:52:31Z",
+ "url": "https://jobs.lever.co/mactores/d928d43f-80ac-42f2-bb85-c717cefc83cb",
+ "work_mode": "hybrid"
+}

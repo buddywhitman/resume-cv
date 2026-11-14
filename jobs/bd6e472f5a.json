@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Graviton Research Capital",
+ "coverage": 1.0,
+ "dedupe_key": "gravitonresearchcapitalapplicationreliabilityengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (2-5 years of experience in Python, Shell/Bash scripting.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:32Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:53:44Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "bd6e472f5a",
+ "jd_match": 0.8,
+ "location": "Gurugram, Haryana, India",
+ "location_scope": "india",
+ "packet": "applications/bd6e472f5a",
+ "posted_at": "2026-09-04",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Application Reliability Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T05:53:44Z",
+ "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8781321002",
+ "work_mode": null
+}

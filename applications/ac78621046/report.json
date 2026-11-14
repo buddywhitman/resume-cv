@@ -1,0 +1,213 @@
+{
+ "title": "Site Reliability Engineer (SRE) / DevOps Engineer",
+ "company": "New Era Technology",
+ "tracks": [
+  "platform",
+  "backend",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "Prometheus",
+   "Linux",
+   "Git",
+   "TCP/IP",
+   "JIRA",
+   "Claude",
+   "REST",
+   "Kubernetes",
+   "observability",
+   "monitoring",
+   "incident response",
+   "networking",
+   "testing",
+   "documentation",
+   "debugging",
+   "Root Cause Analysis",
+   "Security",
+   "compliance"
+  ],
+  "on_page": [
+   "Python",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "Prometheus",
+   "Linux",
+   "Git",
+   "TCP/IP",
+   "JIRA",
+   "Claude",
+   "REST",
+   "Kubernetes",
+   "observability",
+   "monitoring",
+   "incident response",
+   "networking",
+   "testing",
+   "documentation",
+   "debugging",
+   "Root Cause Analysis",
+   "Security",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform",
+   "Azure",
+   "Jenkins",
+   "load balancing",
+   "SRE"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.828
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.14",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-council.01",
+   "entry": "exp-council",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-council.03",
+   "entry": "exp-council",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "code reviews",
+   "site",
+   "first",
+   "platform",
+   "code",
+   "python",
+   "docker",
+   "kubernetes",
+   "security",
+   "github",
+   "analysis",
+   "windows",
+   "dns",
+   "jira",
+   "confluence",
+   "copilot",
+   "claude",
+   "data"
+  ],
+  "in_kb_not_on_page": [
+   "operations",
+   "github actions",
+   "power bi",
+   "actions",
+   "json",
+   "policy",
+   "grafana",
+   "power"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "sre devops",
+   "site reliability",
+   "reliability engineer sre",
+   "era technology",
+   "production environments",
+   "error budgets",
+   "docker and kubernetes"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

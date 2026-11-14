@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicallinuxkernelengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T05:40:42Z",
+ "history": [],
+ "id": "f11bc14103",
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "posted_at": "2023-10-18",
+ "reasons": [
+  "role family: OS / Linux kernel / low-level systems (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Linux Kernel Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/5151903",
+ "work_mode": "remote"
+}

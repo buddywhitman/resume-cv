@@ -1,0 +1,179 @@
+{
+ "title": "Student Researcher, 2027",
+ "company": "Google",
+ "tracks": [
+  "research",
+  "ml-eng",
+  "quant-research"
+ ],
+ "pages": 1,
+ "fill": 0.986,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "JavaScript",
+   "RTL",
+   "Java",
+   "Go",
+   "Gemini",
+   "Computer Vision",
+   "CPU"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "JavaScript",
+   "RTL",
+   "Java",
+   "Go",
+   "Gemini",
+   "Computer Vision",
+   "CPU"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.16",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.06",
+   "entry": "exp-solarmobil",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.08",
+   "entry": "exp-solarmobil",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.03",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "education",
+  "publications",
+  "research",
+  "open_source",
+  "experience",
+  "skills",
+  "projects"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "student",
+   "search",
+   "data",
+   "research",
+   "management",
+   "performance",
+   "test",
+   "government",
+   "education",
+   "gemini",
+   "strategy",
+   "vision",
+   "python"
+  ],
+  "in_kb_not_on_page": [
+   "staff",
+   "infrastructure",
+   "google",
+   "operations",
+   "policy",
+   "english",
+   "academic",
+   "deployed",
+   "intelligence",
+   "connected",
+   "public",
+   "site",
+   "sales",
+   "generative",
+   "acquisition",
+   "analytics",
+   "human",
+   "machine",
+   "manufacturing"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "student researcher",
+   "sunnyvale ca usa",
+   "alphabet inc",
+   "view ca usa",
+   "remote eligible",
+   "mountain view ca",
+   "google cloud",
+   "ca usa senior",
+   "ca usa san",
+   "york ny usa",
+   "whether we re",
+   "veteran status marital",
+   "utilize the latest",
+   "users we serve",
+   "usa san francisco"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

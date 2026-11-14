@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "coverage": 1.0,
+ "dedupe_key": "canonicaljuniorlinuxkernelengineerubuntu",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T05:40:41Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:46:38Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "2c483fdf20",
+ "jd_match": 0.867,
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "packet": "applications/2c483fdf20",
+ "posted_at": "2024-02-25",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 88,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Junior Linux Kernel Engineer - Ubuntu",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T05:52:07Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/5370815",
+ "work_mode": "remote"
+}

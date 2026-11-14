@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "CynLr",
+ "coverage": 1.0,
+ "dedupe_key": "cynlrsolutionsengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:00Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:02Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "f6a35ba00c",
+ "jd_match": null,
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/f6a35ba00c",
+ "posted_at": "2026-09-02",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Solutions Engineering",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T05:51:16Z",
+ "url": "https://jobs.ashbyhq.com/cynlr/691a208a-1c8d-43df-b29f-af86d8a1bce8",
+ "work_mode": null
+}

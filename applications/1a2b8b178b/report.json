@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.992,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -49,21 +49,21 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.17",
+   "id": "exp-guaq.19",
    "entry": "exp-guaq",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.13",
-   "entry": "exp-solarmobil",
-   "grade": "A",
+   "id": "exp-guaq.15",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -73,7 +73,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.14",
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
@@ -103,19 +109,19 @@
    "status": "ship"
   },
   {
-   "id": "oss.02",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.05",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "oss.04",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -129,8 +135,8 @@
  ],
  "section_order": [
   "open_source",
-  "experience",
   "projects",
+  "experience",
   "skills",
   "education",
   "publications"
@@ -139,50 +145,12 @@
   "shared_on_page": [
    "performance",
    "architecture",
-   "inference",
-   "throughput",
    "kernel",
-   "models",
-   "data",
-   "profiling",
-   "python",
-   "faster",
-   "order",
-   "user",
-   "debugging",
-   "runtime",
    "engine",
-   "open",
-   "source",
-   "around",
-   "review",
-   "simulator",
-   "cuda",
-   "latency"
+   "llm",
+   "cuda"
   ],
-  "in_kb_not_on_page": [
-   "model",
-   "end-to-end",
-   "growth",
-   "cluster",
-   "deploy",
-   "real-time",
-   "state",
-   "tooling",
-   "global",
-   "constraints",
-   "services",
-   "intelligence",
-   "them",
-   "infrastructure",
-   "code",
-   "startup",
-   "analysis",
-   "companies",
-   "research",
-   "every",
-   "platform"
-  ],
+  "in_kb_not_on_page": [],
   "repeated_in_jd_not_in_kb": [
    "performance modeling",
    "model inference speed",

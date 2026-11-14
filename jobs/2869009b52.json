@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "ClickHouse",
+ "coverage": 1.0,
+ "dedupe_key": "clickhousefullstacksoftwareengineerpostgres",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:40:51Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:52:40Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "2869009b52",
+ "jd_match": 0.923,
+ "location": "India",
+ "location_scope": "india",
+ "packet": "applications/2869009b52",
+ "posted_at": "2026-10-06",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 69,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Full Stack Software Engineer - Postgres",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T05:52:40Z",
+ "url": "https://jobs.ashbyhq.com/clickhouse/8d7ef0a5-5a0a-4598-b39d-c4c0ac011547",
+ "work_mode": "hybrid"
+}

@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "Wing Assistant",
+ "dedupe_key": "wingassistantfullstackdeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (- 2+ years of full stack development experience (adjustable))"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full Time",
+ "first_seen": "2026-11-14T05:41:28Z",
+ "history": [],
+ "id": "17488b59ad",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 76,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Full Stack Developer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T05:52:30Z",
+ "url": "https://jobs.lever.co/getwingapp/934adc4e-6f13-4e6b-ae22-526502280c32",
+ "work_mode": "hybrid"
+}

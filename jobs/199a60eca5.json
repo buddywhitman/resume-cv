@@ -20,18 +20,18 @@
  "location_scope": "abroad",
  "posted_at": "2026-11-03",
  "reasons": [
-  "role family: AI / agent engineering (+32)",
+  "role family: AI / agent engineering (+22)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: OpenAI (+15)"
  ],
- "score": 76,
+ "score": 66,
  "source": "board:ashby",
  "status": "overflow",
  "tier": "deep",
  "title": "Applied AI Engineer, Digital Natives",
  "track": "ai-eng",
- "updated_at": "2026-11-12T17:11:42Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://jobs.ashbyhq.com/openai/7be58f3a-6005-42ed-86fa-77773ebfb294",
  "work_mode": "hybrid"
 }

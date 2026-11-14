@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabintermediatebackendengineerauthorization",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (- Solid experience building and maintaining production Ruby on Rails applications, typical)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:41:29Z",
+ "history": [],
+ "id": "723ec31acd",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-03",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Intermediate Backend Engineer, Authorization",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8905402002",
+ "work_mode": null
+}

@@ -95,6 +95,10 @@
   "ashby",
   "llamaindex"
  ],
+ "micron": [
+  "workday",
+  "micron.wd1.myworkdayjobs.com/micron/External"
+ ],
  "microsoftresearch": null,
  "mistralai": [
   "ashby",
@@ -106,6 +110,10 @@
  ],
  "neysa": null,
  "nvidia": null,
+ "nxp": [
+  "workday",
+  "nxp.wd3.myworkdayjobs.com/nxp/careers"
+ ],
  "openai": [
   "ashby",
   "openai"

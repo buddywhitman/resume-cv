@@ -1,0 +1,45 @@
+{
+ "ats": "greenhouse",
+ "company": "Pure Storage",
+ "coverage": 1.0,
+ "dedupe_key": "purestoragemtsperformanceengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:43:00Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:46:58Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "6eac9e1898",
+ "jd_match": 1.0,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/6eac9e1898",
+ "posted_at": "2026-10-05",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "MTS - Performance Engineering",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T05:50:57Z",
+ "url": "https://job-boards.greenhouse.io/purestorage/jobs/8242551",
+ "work_mode": null
+}

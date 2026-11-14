@@ -1,0 +1,169 @@
+{
+ "title": "Product Engineer - Geospatial Data Science",
+ "company": "Esri",
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "data-eng"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Pytest",
+   "Agile",
+   "testing",
+   "documentation",
+   "Technical writing",
+   "compliance",
+   "GDPR"
+  ],
+  "on_page": [
+   "Python",
+   "Pytest",
+   "Agile",
+   "testing",
+   "documentation",
+   "Technical writing",
+   "compliance",
+   "GDPR"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.26",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.09",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.02",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "data",
+   "job",
+   "sdk",
+   "python"
+  ],
+  "in_kb_not_on_page": [
+   "arcgis",
+   "satellite imagery",
+   "category",
+   "events",
+   "level"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "geospatial data",
+   "deep learning",
+   "write test code",
+   "tools apis",
+   "search jobs",
+   "models for geospatial",
+   "implement test plans",
+   "gis geography",
+   "delhi delhi india",
+   "data scientists",
+   "creating positive",
+   "blog posts"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

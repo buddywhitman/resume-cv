@@ -1,0 +1,45 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "coverage": 1.0,
+ "dedupe_key": "cleraindustrialplantreliabilitymaintenanceexpertaievaluation",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 164.7 LPA ($90 per hour), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "Contract",
+ "first_seen": "2026-11-14T05:40:50Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:48:27Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "no longer matches targeting: title outside target seniority/function",
+ "id": "971d210b3b",
+ "location": "remote",
+ "location_scope": "remote",
+ "packet": "applications/971d210b3b",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "board:ashby",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Industrial Plant Reliability & Maintenance Expert (AI Evaluation)",
+ "track": null,
+ "updated_at": "2026-11-14T05:52:29Z",
+ "url": "https://jobs.ashbyhq.com/Clera/cc3fcfe8-4600-4cc3-bf8d-765fefc4c855",
+ "work_mode": "remote"
+}

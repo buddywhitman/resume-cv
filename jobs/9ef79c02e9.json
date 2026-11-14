@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "Applied Intuition",
+ "coverage": 1.0,
+ "dedupe_key": "appliedintuitionfirmwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:40:28Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:52:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "9ef79c02e9",
+ "jd_match": 0.889,
+ "location": "Bangalore",
+ "location_scope": "india",
+ "packet": "applications/9ef79c02e9",
+ "posted_at": "2026-08-27",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Firmware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T05:52:36Z",
+ "url": "https://jobs.ashbyhq.com/applied/4cee3e2f-3fec-42fd-a700-d570798d815a",
+ "work_mode": null
+}

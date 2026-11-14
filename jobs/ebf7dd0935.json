@@ -20,18 +20,18 @@
  "location_scope": "india",
  "posted_at": "2026-08-20",
  "reasons": [
-  "role family: AI / agent engineering (+32)",
+  "role family: AI / agent engineering (+22)",
   "seniority None, yoe_min None (+16)",
   "location: Bengaluru on-site (+20)",
   "deep target: Sarvam AI (+15)"
  ],
- "score": 91,
+ "score": 81,
  "source": "board:ashby",
- "status": "scored",
+ "status": "overflow",
  "tier": "deep",
  "title": "Agent Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-12T17:11:40Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://jobs.ashbyhq.com/sarvam/36f89b00-2010-4d23-aae3-17a2f53d9eaa",
  "work_mode": null
 }

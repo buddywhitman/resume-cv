@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Constructor",
+ "coverage": 1.0,
+ "dedupe_key": "constructorfullstackengineerprospectdatasolutions",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:40:55Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:47:12Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "600936c004",
+ "jd_match": 0.583,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/600936c004",
+ "posted_at": "2026-09-03",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "FullStack Engineer - Prospect Data Solutions",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T05:50:09Z",
+ "url": "https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f",
+ "work_mode": "remote"
+}

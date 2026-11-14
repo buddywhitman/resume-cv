@@ -20,18 +20,18 @@
  "location_scope": "abroad",
  "posted_at": "2026-10-19",
  "reasons": [
-  "role family: embedded / firmware / silicon software (+22)",
+  "role family: embedded / firmware / silicon software (+26)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: Mistral AI (+15)"
  ],
- "score": 66,
+ "score": 70,
  "source": "board:ashby",
  "status": "overflow",
  "tier": "deep",
  "title": "Applied Science - Robotics",
  "track": "embedded",
- "updated_at": "2026-11-12T17:11:42Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/1fbe19e3-3663-4ad6-bdfc-21ffefbed7cb",
  "work_mode": "hybrid"
 }

@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "coverage": 1.0,
+ "dedupe_key": "canonicaljuniorubuntusoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T05:40:41Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:46:52Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "59489850b8",
+ "jd_match": 0.8,
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "packet": "applications/59489850b8",
+ "posted_at": "2025-11-07",
+ "reasons": [
+  "role family: systems / backend / distributed (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 79,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Junior Ubuntu Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:50:32Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/6707669",
+ "work_mode": "remote"
+}

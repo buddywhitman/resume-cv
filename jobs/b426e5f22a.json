@@ -20,18 +20,18 @@
  "location_scope": "abroad",
  "posted_at": "2026-10-21",
  "reasons": [
-  "role family: systems / backend / distributed (+26)",
+  "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: Mistral AI (+15)"
  ],
- "score": 70,
+ "score": 64,
  "source": "board:ashby",
  "status": "overflow",
  "tier": "deep",
  "title": "Software Engineer (Golang), Managed K8s",
  "track": "backend",
- "updated_at": "2026-11-12T17:11:42Z",
+ "updated_at": "2026-11-14T05:52:32Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/037f507d-f369-4d2a-a939-45bb740df644",
  "work_mode": "hybrid"
 }

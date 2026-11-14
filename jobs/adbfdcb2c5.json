@@ -20,18 +20,18 @@
  "location_scope": "india",
  "posted_at": "",
  "reasons": [
-  "role family: embedded / firmware / silicon software (+22)",
+  "role family: embedded / firmware / silicon software (+26)",
   "seniority None, yoe_min None (+16)",
   "location: Bengaluru on-site (+20)",
   "deep target: Ultraviolette (+15)"
  ],
- "score": 81,
+ "score": 85,
  "source": "board:zoho_recruit",
  "status": "scored",
  "tier": "deep",
  "title": "Power Electronics Engineer",
  "track": "embedded",
- "updated_at": "2026-11-12T17:11:41Z",
+ "updated_at": "2026-11-14T05:52:31Z",
  "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000008222003/Power-Electronics-Engineer",
  "work_mode": null
 }

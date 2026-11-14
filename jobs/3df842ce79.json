@@ -20,19 +20,19 @@
  "packet": "applications/3df842ce79",
  "posted_at": "",
  "reasons": [
-  "role family: embedded / firmware / silicon software (+22)",
+  "role family: embedded / firmware / silicon software (+26)",
   "seniority internship, yoe_min None (+25)",
   "location: Bengaluru on-site (+20)",
   "deep target: Ultraviolette (+15)"
  ],
  "role_type": "internship",
- "score": 90,
+ "score": 94,
  "source": "board:zoho_recruit",
  "status": "watch",
  "tier": "deep",
  "title": "System Engineering Intern",
  "track": "embedded",
- "updated_at": "2026-11-12T17:11:41Z",
+ "updated_at": "2026-11-14T05:52:31Z",
  "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009384143/System-Engineering-Intern",
  "work_mode": null
 }

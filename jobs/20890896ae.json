@@ -19,18 +19,18 @@
  "location_scope": "abroad",
  "posted_at": "2025-03-31",
  "reasons": [
-  "role family: research (pre-doc, fellowships, research engineering) (+35)",
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "deep target: Anthropic (+15)"
  ],
- "score": 79,
+ "score": 74,
  "source": "board:greenhouse",
  "status": "scored",
  "tier": "deep",
  "title": "[Expression of Interest] Research Engineer / Scientist, Alignment - London",
  "track": "research",
- "updated_at": "2026-11-12T17:11:37Z",
+ "updated_at": "2026-11-14T05:52:28Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/4610158008",
  "work_mode": null
 }

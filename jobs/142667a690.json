@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Project44",
+ "coverage": 1.0,
+ "dedupe_key": "project44softwareengineer2",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (- 2+ years professional experience building large scale and real time or near real time cl)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T05:42:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:48:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "142667a690",
+ "jd_match": 0.75,
+ "location": "Bangalore",
+ "location_scope": "india",
+ "packet": "applications/142667a690",
+ "posted_at": "2026-04-06",
+ "reasons": [
+  "role family: systems / backend / distributed (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer 2",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:51:07Z",
+ "url": "https://job-boards.greenhouse.io/project44/jobs/7771208",
+ "work_mode": null
+}

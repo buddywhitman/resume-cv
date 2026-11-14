@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "Constructor",
+ "coverage": 1.0,
+ "dedupe_key": "constructorbackendengineerexperiments",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote; the description prefers certain regions but leaves the door open"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:40:55Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T05:53:13Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "46bcdc7454",
+ "jd_match": 0.889,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/46bcdc7454",
+ "posted_at": "2026-07-06",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "BackEnd Engineer: Experiments",
+ "track": "backend",
+ "updated_at": "2026-11-14T05:53:13Z",
+ "url": "https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a",
+ "work_mode": "remote"
+}

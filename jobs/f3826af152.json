@@ -1,0 +1,35 @@
+{
+ "ats": "ashby",
+ "company": "CynLr",
+ "dedupe_key": "cynlrdesigndevelopmentrobotics",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T05:41:01Z",
+ "history": [],
+ "id": "f3826af152",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-09-02",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Design & Development - Robotics",
+ "track": "embedded",
+ "updated_at": "2026-11-14T05:52:32Z",
+ "url": "https://jobs.ashbyhq.com/cynlr/376f9df8-a77e-45f1-bf5c-1647506074a1",
+ "work_mode": null
+}
