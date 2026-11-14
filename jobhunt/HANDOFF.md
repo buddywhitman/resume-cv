@@ -3,7 +3,25 @@
 For the next agent or person picking this up. `README.md` in this folder is the operator manual (how it works, commands);
 this file is the working state: what is running, what is proven, what is not, and what to do next. Update it when any of that changes.
 
-Last updated: 2026-11-14.
+Last updated: 2026-11-14 (second round: contractor route, funding inference, open-web discovery, token-cheap scout).
+
+## 0. Rules changed on 2026-11-14 (read first; supersedes older text below)
+- **Remote contractor route**: remote roles abroad need no visa; the owner engages through their Indian private limited (or the employer's EOR).
+  Only residency, citizenship/clearance, "no contractors" and "does not hire outside region" close a remote role. A posting demanding local
+  work authorisation is `stretch` (deep tier, outreach first) or `no` (mass). Packets get mode `contractor`.
+- **Dates**: no internships from May 2027 (remote and finishing before May only; summer 2027 out; in-office internships out). Permanent
+  in-office from May 2027. US in-office excluded.
+- **Funding implies pay**: verified raise >= $3M (India) or >= $5M (other) satisfies the 12 LPA floor; so does stated pay >= 12 LPA, or Series A+.
+  The old $20M rule is gone. Record with `tracker.py stage "Co" --raised N [--india]`.
+- **Discovery is open, not target-bound**: `run.py scout` (zero model tokens) = state, inbox links, Employed pull (`employed.py`) or direct
+  readers only for gaps, one catalogue slice, eligibility, mass packets, sync. The model adds <= 6 searches from `queries.py` (224 rotating
+  queries, `allowed_domains` not `site:`) and feeds URLs to `tracker.py intake`. Closed postings become company leads.
+- **Employed first**: needs `GUAQ_API_KEY` in the session env (currently unset, every call 401, so direct readers are the fallback). Gaps logged to `employed_gaps.md`. No redundant readers (Workday reader removed).
+- **People**: `people.py` (public commit history, no API). Needs `github: [owner/repo:path]` and `email_domain` on `targets.yaml` entries; not yet filled in. Use it in deep step 3a.
+- **KB**: added Guaq infra Linux evidence (`exp-guaq.41-43`), homelab (`proj-homelab`, SLURM/OpenMPI, 35B MoE, self-hosted services), ledger `apb_paper`
+  (second Springer paper; title, author position and date still needed from the owner).
+- **PDF**: tagged, ligatures disabled, visible link text; verified with pdftotext, pdfminer, pypdf, pymupdf and Employed's resume_parser. LaTeX gives no ATS gain.
+- **Open items**: owner to set `GUAQ_API_KEY`; supply `apb_paper` details; say which viewer shows dead links; scout trigger prompt can only be edited from the operator session (cron already 07:43 and 19:43 IST).
 
 ## 1. What the owner asked for (their words, condensed)
 - A job-finding machine that runs with little manual work: scheduled scouting, cheap tailoring for mass applications, deep
@@ -29,7 +47,7 @@ Last updated: 2026-11-14.
 | State: roles, packets, learned funding stages, board cache, inbox | branch `jobhunt-state`, checked out at `.jobhunt-state/` by `tracker.py init`; written only through `tracker.py sync` |
 | Worked deep-tier example | `.jobhunt-state/applications/1a2b8b178b/` (Cerebras): `research.md`, `overrides.yaml`, `outreach.md`, `resume.pdf`, `report.json` |
 | Operator session (cloud) | "Job hunt - operator (scout, inbox, weekly review)", id `session_01HrSrR4w19v4x7kUJBZ5URU`, Sonnet 5.5, has the repository and the Employed tools |
-| Scheduled tasks (all fire into the operator session, IST) | scout 07:43 and 17:43 daily (`trig_01R32yktGfr8ERio8skzWrFR`); inbox 13:12 daily (`trig_017pwu9ufdvHTRKLvUu4WRSA`); weekly review Sunday 10:21 (`trig_01PyBqa1f5nN922Ty6p8v3dw`) |
+| Scheduled tasks (all fire into the operator session, IST) | scout 07:43 and 19:43 daily (`trig_01R32yktGfr8ERio8skzWrFR`); inbox 13:12 daily (`trig_017pwu9ufdvHTRKLvUu4WRSA`); weekly review Sunday 10:21 (`trig_01PyBqa1f5nN922Ty6p8v3dw`) |
 
 Until PR #263 merges, routines check out the PR branch (their setup step does this). After the merge they use `main` with no change needed.
 
@@ -61,7 +79,7 @@ fixed-date programmes are tracked in `calendar.md`.
 ## 4. Not proven or not working yet
 | Item | State | What to do |
 |---|---|---|
-| Workday boards (`discover.py`, ATS `workday`) | Written, **never read successfully**: every Workday tenant returned HTTP 521 on 2026-11-14 (their side) | Run `python jobhunt/discover.py --company NVIDIA --company Adobe --company Micron` on another day; fix whatever the first real response breaks |
+| Workday boards | Reader removed (HTTP 521 on every tenant); Employed covers Workday | Rely on Employed once the key is set |
 | Qualcomm, Microsoft (Eightfold), AMD (iCIMS), Google, IBM, Intel, Arm boards | No reader | Either add readers (the scraper has `eightfold_api` and `icims_api` implementations to copy from) or leave to the browser scout and Employed |
 | Gmail | The connector exposes only `delete_draft` in cloud sessions | Owner enables search, read and create-draft for the Gmail connector. Until then the inbox task replies with one line and stops |
 | Local routines (`jobhunt-scout-browser`, `jobhunt-apply`) | Skills written, **never run**: they need the owner's computer and signed-in browser | Owner creates a local scheduled task in the Claude desktop app (see README "Your part"); first run should use `apply.mode: dry_run` |

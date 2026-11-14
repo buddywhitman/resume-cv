@@ -41,6 +41,11 @@ Verdicts map to statuses: `ok`/`stretch` → `scored`; `watch` → `watch`; `unk
 Only `scored` roles get packets. `python jobhunt/tracker.py elig <id>` explains any verdict.
 `python jobhunt/eligibility.py --selftest` runs the rule tests.
 
+## Scripted scout (no model tokens)
+`python jobhunt/run.py scout [--packets N]` does feed, eligibility, packets and sync; `run.py status` summarises. `queries.py next --n 6` gives the
+open-web searches for the model; results go through `tracker.py intake URL...`. `people.py repo|company|proof` finds named contacts from public commits.
+Remote contractor roles are eligible (see HANDOFF section 0 for the current date and funding rules).
+
 ## Commands
 
 ```bash
@@ -64,7 +69,7 @@ and `answers.json`; deep-tier packets add `research.md`, `overrides.yaml`, `answ
 
 | Routine | Where it runs | When (IST) | What it does |
 |---|---|---|---|
-| `jobhunt-scout` | cloud operator session | 07:43 and 17:43 daily | boards, Employed, HN, pasted links → score → eligibility → mass packets |
+| `jobhunt-scout` | cloud operator session | 07:43 and 19:43 daily | boards, Employed, HN, pasted links → score → eligibility → mass packets |
 | `jobhunt-inbox` | cloud operator session (needs Gmail search/read/draft) | 13:12 daily | replies → tracker, reply drafts, deadlines |
 | `jobhunt-review` | cloud operator session | Sunday 10:21 | funnel, blockers, keyword gaps, eligibility-rule audit |
 | `jobhunt-deep` | cloud, on demand ("prepare the top deep-tier roles") | not scheduled yet | research, contacts, tuned résumé, outreach drafts for up to 4 deep-tier roles |
