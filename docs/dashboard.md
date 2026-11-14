@@ -467,8 +467,9 @@ Eligibility is pragmatic, not only the stated degree level:
 
 ## Hiring intelligence suite for organisation seats (issue #78, 2026-10-14)
 
-The org workspace (`#view-org`) has nine tabs: Overview, Watchlist, Compare, Movers, Geography,
-Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; routes
+The org workspace (`#view-org`) has twelve tabs: Overview, Watchlist, Compare, Movers, Sectors,
+Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Settings
+(`IA_TABS` in the template must list every name in `intel.TABS`; a test checks it). Back end: `scraper/intel.py`; routes
 `GET /api/intel/<sub>` and `POST /api/intel/settings` in `dashboard.py`.
 
 - **Access**: `DashboardHandler.intel_role()` - staff roles, or an `org_admin`/`analyst` seat
@@ -501,6 +502,10 @@ Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; rout
 - **Settings** (`intel_user_settings`, validated by `intel.clean_settings`): default tab, windows,
   normalisation, surge threshold, minimum base, density, news topic, hidden cards, up to 20
   watchlists of 50 entities, up to 50 saved views.
+- **Dark mode**: the global `table` rule sets `color:var(--ink)`, and `--ink` stays dark in both
+  themes. Workspace tables set `color:var(--text)` and workspace borders use `var(--line)`; a
+  primary button is `var(--text)` on `var(--bg)`. Before 2026-11-13 every workspace table was
+  dark on dark.
 - **Charts** use the dataviz reference palette, validated against the card surface in both themes
   (light slots 3-5 are under 3:1, so every chart has direct labels and a Table view).
 
@@ -512,13 +517,44 @@ mentioning it and `share_pct` of all open roles on the same observed set. Order 
 a key with no mentions is listed in `missing`. Use the index for change and the share for
 size: a share can move because our coverage moved.
 
+### Emerging and declining skills, vendor share (`/api/intel/skill_trends`, Skills & vendors tab)
+
+`intel.skill_trends` compares two snapshots on the same employers (read on both days, minus
+the window's new boards and coverage steps). Each skill's measure is its share of all skill
+mentions, so a description re-read that adds mentions everywhere cancels out. Rules that keep it
+honest:
+
+- The base day is never earlier than the last tagging break: detected density jumps
+  (`tagging_breaks`) plus the re-tags we know we ran (`RETAG_DAYS`).
+- If the newest day is itself a break, the window steps back to the last comparable day and
+  says so in `warning` (re-tags ran on consecutive days in Oct 2026, so it loops).
+- A skill nobody in the panel was tagged with on the base day is a word the tagger learned,
+  not demand: it goes to `vocabulary_added` and is left out of the rows AND the denominator.
+  Counted, a vocabulary push of ~300 skills read as python and go collapsing.
+- `new` is only a skill these employers did not name at the base though the panel already did.
+- `category=<vendor category>` (from `vendors.CATEGORY_MEMBERS`) returns `vendors`: each
+  vendor's share of the category's mentions. The tab shows it beside `/api/intel/vendors`
+  (share of employers hiring for the category that name the vendor, live postings).
+
+The tab also has a skill explorer (`/api/intel/skills`, `mention_share_pct` rebased to 100 at
+`momentum_valid_from`) and saved views.
+
+### Data & API tab
+
+`/api/intel/data` returns `INTEL_API_DOCS` and the dataset catalog summary. The tab shows the
+seat's plan (from `GET /api/user/api-keys` entitlements: tier, calls today, intel history cap,
+datasets), lists and creates keys (`POST /api/user/api-keys {name}`, revoke with `{revoke:id}`;
+the plaintext is shown once), and gives copyable snippets for curl, the Python client, the CLI,
+polars, DuckDB and pandas.
+
 ### Posting lifecycle (`/api/intel/lifecycle`, #78 item 4)
 
 For one entity (`entities=T:NVDA`): median and quartile days open for postings that closed in
 the window, the share closed within 14 days, the repost rate (same company, title and location
 back within 30 days of a close), and the age of what is open now. No schema change: it uses
 `scraped_at` (first seen), `last_seen_at` and `is_active` on `jobs`. Time open is a lower bound
-quantised by scrape cadence, so call it "time open", never "time to fill". Skill series are
+quantised by scrape cadence, so call it "time open", never "time to fill". The Compare tab's
+"Posting lifecycle" card shows it for every compared entity. Skill series are
 measured from the last tagging regime break (`tagging_breaks`), because a description re-read
 changes mention density without any hiring change.
 
@@ -535,3 +571,49 @@ or new board falls inside the window. A `_employed` broadcast row carries market
 and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`
 (the host copy is installed by hand). `scripts/audits/hiring_backtest.py` is the read-only
 sanity backtest; its price cleaner drops market-os's weekend carry-forward and spike rows.
+
+**`idx_same_store` is chain-linked across rows (since 2026-11-13).** Each daily run chains a
+fresh 35-day window that starts at 100, so before this fix every row sat on its own base (AMD
+read 100.3, 127.5, 97.4 on three days with 294 roles throughout) and differencing the index
+across rows was meaningless. `link_rows` now carries the newest earlier stored row forward by
+the ratio of today's to that day's index in the current chain. Rows written before the fix
+were rewritten by a `--backfill` run. The per-row `chg_7d_pct`/`chg_28d_pct` were always
+internally consistent; prefer them to differencing the index.
+
+**Sectors and industries (#78).** `company_entities.sector/industry/sector_source`, written by
+`entities.refresh` (daily). Order: sourced (`data/issuer_sectors.json`, built by
+`scripts/audits/ticker_registry/build_sectors.py` from index constituent pages: GICS for S&P
+500/400/600, KOSPI 200, OMXS30, CAC 40, S&P/TSX, S&P/ASX 200; ICB or NSE labels mapped onto a
+GICS sector otherwise; 636 of 710 symbols on 2026-11-13), then a listed parent's
+(`parent:<scheme>`), then two conservative rules labelled `inferred:name` (bank, insurance,
+hospital, pharma, university, hotel, airline, law firm/LLP, government words in the employer's
+own name) and `inferred:roles` (70%+ of 20+ live roles in life_sciences or law_policy). Inferred
+rows add two non-GICS sectors, "Education & Research" and "Government & Public Sector".
+Entity keys `S:<sector>` / `I:<industry>` (append `|sourced` to drop inferred) work in every
+intel view; `movers` groups by `sector`/`industry`; `/api/intel/sectors` (and `/v1/intel/sectors`)
+lists them with same-store change and sourced/inferred counts; the Sectors tab draws them. Point-to-point
+changes there and in `tickers()` leave out employers whose board we added or repaired inside
+the window (`_new_board_companies`), as the chained series and Movers do: on 2026-11-12 one
+repaired board (Cushman & Wakefield, 11 to 2,006 roles) read as Real Estate +54% in a week.
+`tickers()` and `sectors()` count a change only where the newest row was actually read
+(`observed`): a row the running scrape has not reached carries yesterday's count forward.
+A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the ticker registry
+(quarterly; README in that directory).
+
+**`/v1/intel/*` (#78 item 8).** Every workspace read except `settings` over an API key with
+the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
+API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`
+clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Clients:
+`Guaq.intel()`, `guaq intel <name>`, and the stdio MCP tool `hiring_intel` (held back from the
+hosted connector until the marketplace listings, which state a tool count, are resubmitted).
+
+**Hiring before earnings (#78 item 3).** `market_export.earnings_study()` behind
+`/api/intel/earnings` (1 h cache, read-only connection to `marketos`) and the Compare tab card
+"Hiring before earnings reports". Report dates come from market-os's `earnings_calendar`
+family; a date that moved between snapshots (LMT 10-20 to 10-22) is one report, the newest
+snapshot wins. For each report inside our panel it shows the ticker's 7d/28d change as
+published the day before the report, the median of every other exported ticker that day, the
+difference, coverage events, and the price move to the next close and to the fifth close.
+Upcoming reports show the same numbers as of today. It is descriptive: with a handful of
+reports no z-score or significance is claimed. LMT has a calendar but no hiring row (its board
+gives us too few roles).

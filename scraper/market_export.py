@@ -183,6 +183,50 @@ def broadcast_features(series_by_slice: dict) -> Optional[dict]:
     return out or None
 
 
+def link_index(prev_idx, prev_day: _dt.date, series: list[dict], day: _dt.date) -> Optional[float]:
+    """Carry the stored index forward: prev_idx x (index[day] / index[prev_day]) from ONE chain.
+
+    Each daily run chains a fresh window that starts at 100, so its raw index is not on the
+    same base as yesterday's stored row (AMD read 100.3, 127.5, 97.4 on three days with 294
+    roles throughout). Linking keeps `idx_same_store` one continuous series across rows.
+    None when the window does not reach back to prev_day (the caller keeps the raw value)."""
+    at = {r["d"]: r.get("index") for r in series}
+    a, b = at.get(prev_day.isoformat()), at.get(day.isoformat())
+    if prev_idx is None or not a or b is None:
+        return None
+    return round(float(prev_idx) * float(b) / float(a), 2)
+
+
+def previous_rows(dst_conn, days: int = 45, schema: str = "marketos") -> dict:
+    """{symbol: {date: features}} for our family over the last `days` days."""
+    with dst_conn.cursor() as cur:
+        cur.execute(f"SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date, features FROM {schema}.features "
+                    "WHERE family = %s AND asof_ts > now() - %s * interval '1 day'", (FAMILY, days))
+        out: dict = {}
+        for sym, d, f in cur.fetchall():
+            out.setdefault(sym, {})[d] = f
+    return out
+
+
+def link_rows(rows: list[dict], series_of: dict, prev: dict) -> int:
+    """Rewrite each row's index keys (`series_of[symbol]` = {feature key: chain}) onto the
+    base of that symbol's newest earlier stored row. Returns how many keys were linked."""
+    n = 0
+    for r in rows:
+        day = r["asof_ts"].date()
+        hist = prev.get(r["symbol"], {})
+        earlier = [d for d in hist if d < day]
+        if not earlier:
+            continue
+        pd = max(earlier)
+        for key, ser in series_of.get(r["symbol"], {}).items():
+            v = link_index(hist[pd].get(key), pd, ser, day)
+            if v is not None and key in r["features"]:
+                r["features"][key] = v
+                n += 1
+    return n
+
+
 def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] = None,
                dry_run: bool = True, history: bool = False) -> dict:
     """Build one row per exportable ticker for the latest snapshot and (optionally) write it.
@@ -195,7 +239,7 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
     import intel
     now = now or _dt.datetime.now(_dt.timezone.utc)
     listing = intel.tickers(src_conn, 7)
-    out, skipped = [], []
+    out, skipped, series_of = [], [], {}
     for t in listing.get("tickers", []):
         sym = to_market_symbol(t["ticker"])
         if not sym:
@@ -215,6 +259,7 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
                 if hist is not None:
                     out.append(to_rows(sym, _dt.date.fromisoformat(observed[i]["d"]), hist, now))
             continue
+        series_of[sym] = {"idx_same_store": observed}
         out.append(to_rows(sym, _dt.date.fromisoformat(observed[-1]["d"]), feat, now))
     if not history:
         sl = {}
@@ -228,6 +273,9 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
             last = [r for r in sl.get("all", []) if r.get("level") is not None]
             if last:
                 out.append(to_rows(BROADCAST_SYMBOL, _dt.date.fromisoformat(last[-1]["d"]), bf, now))
+                series_of[BROADCAST_SYMBOL] = {f"{n}_idx": ser for n, ser in sl.items()}
+        if dst_conn is not None:
+            link_rows(out, series_of, previous_rows(dst_conn))
     written = removed = 0
     if not dry_run:
         written = write_features(dst_conn, out)
@@ -339,7 +387,7 @@ def upcoming_reports(dst_conn, today: Optional[_dt.date] = None, within_days: in
                 FROM marketos.features WHERE family = %s
                 ORDER BY symbol, asof_ts DESC)
             SELECT c.symbol, c.features ->> 'report_date', c.features ->> 'eps_estimated',
-                   h.asof_ts::date, h.features
+                   (h.asof_ts AT TIME ZONE 'UTC')::date, h.features
             FROM cal c LEFT JOIN hire h USING (symbol)
             WHERE (c.features ->> 'report_date')::date BETWEEN %s AND %s
             ORDER BY (c.features ->> 'report_date')::date, c.symbol;
@@ -356,6 +404,145 @@ def upcoming_reports(dst_conn, today: Optional[_dt.date] = None, within_days: in
                     "chg_28d_pct": f.get("chg_28d_pct"),
                     "coverage_events_28d": f.get("coverage_events_28d")})
     return out
+
+
+# --------------------------------------------------------------------------------------
+# Earnings event study (#78 item 3): hiring before each report, against the panel.
+# Descriptive only: a handful of reports and a panel that started 2026-09-06.
+# --------------------------------------------------------------------------------------
+
+PRE_FIELDS = ("chg_7d_pct", "chg_28d_pct")
+_SLACK_DAYS = 3          # the row read for "the day before" may be this many days older
+
+
+def report_events(cal_rows: Iterable[tuple]) -> dict:
+    """[(symbol, asof_date, report_date)] -> {symbol: [report_date, ...]} (oldest first).
+
+    Every calendar snapshot repeats the next report, and a date can move between snapshots
+    (LMT 10-20 -> 10-22). Dates within 45 days of each other are one report; the date in
+    the newest snapshot wins.
+    """
+    by_sym: dict = {}
+    for sym, asof, rd in cal_rows:
+        if rd is not None:
+            by_sym.setdefault(sym, []).append((rd, asof))
+    out = {}
+    for sym, rows in by_sym.items():
+        rows.sort()
+        groups, cur = [], [rows[0]]
+        for r in rows[1:]:
+            if (r[0] - cur[-1][0]).days <= 45:
+                cur.append(r)
+            else:
+                groups.append(cur)
+                cur = [r]
+        groups.append(cur)
+        out[sym] = [max(g, key=lambda r: (r[1], r[0]))[0] for g in groups]
+    return out
+
+
+def _row_at_or_before(rows: dict, day: _dt.date) -> Optional[dict]:
+    """rows: {date: features}. The newest row on or before `day`, within the slack."""
+    best = None
+    for d in sorted(rows):
+        if d <= day:
+            best = d
+        else:
+            break
+    if best is None or (day - best).days > _SLACK_DAYS:
+        return None
+    return rows[best]
+
+
+def pre_report_hiring(sym: str, day: _dt.date, rows_by_sym: dict) -> dict:
+    """What the export said about `sym` on `day` (the day before a report, or today for an
+    upcoming one), next to the median of every other exported ticker on the same day.
+
+    Uses each row's own 7d/28d change, never differences of `idx_same_store` across rows:
+    every row is computed from its own chain, so these are point-in-time numbers a fund
+    could have read that morning. A 28d change the export suppressed for a coverage event
+    stays None here."""
+    own = _row_at_or_before(rows_by_sym.get(sym, {}), day) or {}
+    out = {"coverage_events_28d": own.get("coverage_events_28d"),
+           "open_roles": own.get("open_roles")}
+    peers = [r for s, rows in rows_by_sym.items() if s != sym and not s.startswith("_")
+             for r in [_row_at_or_before(rows, day)] if r]
+    for k in PRE_FIELDS:
+        vals = [float(r[k]) for r in peers if r.get(k) is not None]
+        bench = round(_median(vals), 2) if vals else None
+        mine = own.get(k)
+        out[k] = {"own": mine, "panel_median": bench, "n_peers": len(vals),
+                  "abnormal": (round(float(mine) - bench, 2)
+                               if mine is not None and bench is not None else None)}
+    return out
+
+
+def _median(xs: list) -> float:
+    import statistics
+    return statistics.median(xs)
+
+
+def price_reaction(closes: dict, report: _dt.date) -> dict:
+    """Close before the report day to the first close after it (covers both a pre-market and
+    an after-close report), and to the fifth close after it. `closes` is cleaned
+    ({date: close}, see `clean_closes`)."""
+    days = sorted(closes)
+    before = [d for d in days if d < report]
+    after = [d for d in days if d > report]
+    if not before or not after:
+        return {"px_reaction_pct": None, "px_5d_pct": None}
+    base = closes[before[-1]]
+    return {"px_reaction_pct": _pct(base, closes[after[0]]),
+            "px_5d_pct": _pct(base, closes[after[4]]) if len(after) >= 5 else None}
+
+
+def earnings_study(dst_conn, today: Optional[_dt.date] = None) -> dict:
+    """Hiring momentum before every report market-os knows about that falls inside our
+    panel, with the price reaction next to it, plus upcoming reports with momentum to date.
+    Read-only. Descriptive: a handful of reports, never a statistical claim."""
+    today = today or _dt.datetime.now(_dt.timezone.utc).date()
+    with dst_conn.cursor() as cur:
+        cur.execute("SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date, (features ->> 'report_date')::date "
+                    "FROM marketos.features WHERE family = 'earnings_calendar'")
+        cal = report_events(cur.fetchall())
+        cur.execute("SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date, features FROM marketos.features "
+                    "WHERE family = %s", (FAMILY,))
+        rows_by_sym: dict = {}
+        for sym, d, f in cur.fetchall():
+            rows_by_sym.setdefault(sym, {})[d] = f
+        cur.execute("SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date, (features ->> 'close')::float, "
+                    "(features ->> 'volume')::float FROM marketos.features "
+                    "WHERE family = 'ohlcv' AND symbol = ANY(%s)", (sorted(cal),))
+        raw: dict = {}
+        for sym, d, px, vol in cur.fetchall():
+            if px is not None:
+                raw.setdefault(sym, {})[d] = (px, vol)
+    closes = {s: clean_closes(r)[0] for s, r in raw.items()}
+    starts = [min(r) for s, r in rows_by_sym.items() if r and not s.startswith("_")]
+    panel_start = min(starts) if starts else None
+    past, upcoming, not_in_panel = [], [], set()
+    for sym, dates in sorted(cal.items()):
+        if sym not in rows_by_sym:
+            not_in_panel.add(sym)
+            continue
+        for rd in dates:
+            if panel_start is None or rd <= panel_start + _dt.timedelta(days=_WEEK):
+                continue          # no hiring history before this report
+            row = {"symbol": sym, "report_date": rd.isoformat()}
+            if rd <= today:
+                row.update(pre=pre_report_hiring(sym, rd - _dt.timedelta(days=1), rows_by_sym),
+                           **price_reaction(closes.get(sym, {}), rd))
+                past.append(row)
+            else:
+                row.update(days_to_report=(rd - today).days,
+                           pre=pre_report_hiring(sym, today, rows_by_sym))
+                upcoming.append(row)
+    past.sort(key=lambda r: r["report_date"], reverse=True)
+    upcoming.sort(key=lambda r: r["report_date"])
+    return {"asof": today.isoformat(), "panel_start": panel_start.isoformat() if panel_start else None,
+            "fields": list(PRE_FIELDS), "past": past, "upcoming": upcoming,
+            "calendar_symbols": sorted(cal), "not_in_panel": sorted(not_in_panel),
+            "note": "Descriptive only: too few reports for any statistical claim."}
 
 
 def marketos_url(database_url: str, explicit: Optional[str] = None) -> str:

@@ -119,6 +119,24 @@ def resolve_entity(conn, key: str) -> dict:
                 raise LookupError(f"No company in the index is mapped to ticker {t}.")
             return {"key": "T:" + t, "label": t, "ticker": t, "canonical": rows[0][1],
                     "companies": sorted({r[0] for r in rows})}
+        if key[:2].upper() in ("S:", "I:"):
+            # S:<sector> / I:<industry>, optionally "|sourced" to drop inferred rows.
+            col = "sector" if key[:2].upper() == "S:" else "industry"
+            val, _, mode = key[2:].strip().partition("|")
+            val = val.strip()
+            src = " AND sector_source NOT LIKE 'inferred:%%'" if mode.strip() == "sourced" else ""
+            cur.execute(f"SELECT raw_company, sector_source FROM company_entities "
+                        f"WHERE lower({col}) = lower(%s){src};", (val,))
+            rows = cur.fetchall()
+            if not rows:
+                raise LookupError(f"No company in the index has the {col} {val!r}.")
+            by_src: dict = {}
+            for _co, s_ in rows:
+                k = "inferred" if (s_ or "").startswith("inferred:") else "sourced"
+                by_src[k] = by_src.get(k, 0) + 1
+            return {"key": key[:2].upper() + key[2:].strip(), "label": val, "ticker": None,
+                    "canonical": val, "companies": sorted({r[0] for r in rows}),
+                    "classification": by_src}
         if key[:2].upper() == "P:":
             p = key[2:].strip()
             cur.execute("SELECT raw_company FROM company_entities WHERE lower(parent) = lower(%s);",
@@ -146,6 +164,26 @@ def resolve_entity(conn, key: str) -> dict:
             "canonical": cos[0], "companies": cos}
 
 
+def _window_days(cur, d1, days: int):
+    """The newest snapshot on or before d1-7 and d1-days (the two comparison bases)."""
+    cur.execute("""
+        SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7),
+               max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s)
+        FROM company_daily;
+    """, {"d1": d1, "n": days})
+    return cur.fetchone()
+
+
+def _coverage_excluded(conn, d1, d7, dn) -> tuple[list, list]:
+    """Employers whose move inside each window is our reading changing (a board added or
+    repaired), not hiring. A point-to-point change must leave them out exactly as the chained
+    series and movers do: one repaired board (Cushman & Wakefield, 11 -> 2,006 roles on
+    2026-11-12) otherwise reads as Real Estate +54% in a week."""
+    x7 = _new_board_companies(conn, d7, d1) if d7 else []
+    xn = _new_board_companies(conn, dn, d1) if dn else []
+    return x7, xn
+
+
 def tickers(conn, days: int = 30) -> dict:
     """The ticker universe with today's open roles and same-store change over 7 and N days."""
     days = _days(days)
@@ -154,38 +192,95 @@ def tickers(conn, days: int = 30) -> dict:
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "tickers": []}
+        d7, dn = _window_days(cur, d1, days)
+    x7, xn = _coverage_excluded(conn, d1, d7, dn)
+    with conn.cursor() as cur:
         cur.execute("""
-            WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent
+            WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent,
+                              sector, industry, sector_source
                        FROM company_entities WHERE ticker IS NOT NULL),
-            d AS (SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7)  AS d7,
-                         max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s) AS dn
-                  FROM company_daily),
             snap AS (
                 SELECT m.ticker, c.snapshot_date, c.company, c.open_roles, c.observed
                 FROM m JOIN company_daily c ON c.company = m.raw_company
-                WHERE c.snapshot_date IN (%(d1)s, (SELECT d7 FROM d), (SELECT dn FROM d))
+                WHERE c.snapshot_date IN (%(d1)s, %(d7)s, %(dn)s)
             ),
             now_ AS (SELECT ticker, company, open_roles FROM snap WHERE snapshot_date = %(d1)s),
+            nowo AS (SELECT ticker, company, open_roles FROM snap
+                     WHERE snapshot_date = %(d1)s AND observed),
             w7 AS (SELECT ticker, company, open_roles FROM snap
-                   WHERE snapshot_date = (SELECT d7 FROM d) AND observed),
+                   WHERE snapshot_date = %(d7)s AND observed AND company <> ALL(%(x7)s)),
             wn AS (SELECT ticker, company, open_roles FROM snap
-                   WHERE snapshot_date = (SELECT dn FROM d) AND observed)
+                   WHERE snapshot_date = %(dn)s AND observed AND company <> ALL(%(xn)s))
             SELECT m.ticker, MIN(m.canonical) AS name, MIN(m.exchange) AS exchange,
                    MIN(m.country) AS country, MIN(m.parent) AS parent,
+                   MIN(m.sector) AS sector, MIN(m.industry) AS industry,
+                   MIN(m.sector_source) AS sector_source,
                    COUNT(DISTINCT m.raw_company) AS companies,
                    (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.ticker = m.ticker) AS open_roles,
-                   (SELECT SUM(n.open_roles) FROM now_ n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
-                   (SELECT SUM(w7.open_roles) FROM now_ n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS then_7,
-                   (SELECT SUM(n.open_roles) FROM now_ n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
-                   (SELECT SUM(wn.open_roles) FROM now_ n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
+                   (SELECT SUM(w7.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS then_7,
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
+                   (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
             FROM m GROUP BY m.ticker ORDER BY open_roles DESC;
-        """, {"d1": d1, "n": days})
+        """, {"d1": d1, "d7": d7, "dn": dn, "x7": x7, "xn": xn})
         rows = _rows(cur)
     for r in rows:
         r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
         r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
     return {"as_of": d1.isoformat(), "window_days": days, "tickers": rows,
-            "note": "Changes are same-store: only companies observed on both dates count."}
+            "excluded_coverage_events": {"7d": len(x7), f"{days}d": len(xn)},
+            "note": "Changes are same-store: only companies observed on both dates count, and a "
+                    "board we added or repaired inside the window is left out of that window."}
+
+
+def sectors(conn, days: int = 30, level: str = "sector") -> dict:
+    """Every sector (or industry) with today's open roles and same-store change over 7 and
+    N days, and how many of its employers are sourced vs inferred classifications."""
+    days = _days(days)
+    col = "industry" if level == "industry" else "sector"
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        if not d1:
+            return {"as_of": None, "level": col, "rows": []}
+        d7, dn = _window_days(cur, d1, days)
+    x7, xn = _coverage_excluded(conn, d1, d7, dn)
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            WITH m AS (SELECT raw_company, {col} AS g, sector, sector_source LIKE 'inferred:%%' AS inf
+                       FROM company_entities WHERE {col} IS NOT NULL),
+            c AS (SELECT c.snapshot_date, c.company, c.open_roles, c.observed, m.g
+                  FROM company_daily c JOIN m ON m.raw_company = c.company
+                  WHERE c.snapshot_date IN (%(d1)s, %(d7)s, %(dn)s)),
+            now_ AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s),
+            -- A change needs a real read on BOTH days: a row the scrape has not reached yet
+            -- carries yesterday's count forward and would dilute every change toward zero.
+            nowo AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s AND observed),
+            w7 AS (SELECT g, company, open_roles FROM c
+                   WHERE snapshot_date = %(d7)s AND observed AND company <> ALL(%(x7)s)),
+            wn AS (SELECT g, company, open_roles FROM c
+                   WHERE snapshot_date = %(dn)s AND observed AND company <> ALL(%(xn)s))
+            SELECT m.g AS name, MIN(m.sector) AS sector,
+                   COUNT(*) FILTER (WHERE NOT m.inf) AS sourced_companies,
+                   COUNT(*) FILTER (WHERE m.inf) AS inferred_companies,
+                   (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.g = m.g) AS open_roles,
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN w7 USING (g, company) WHERE n.g = m.g) AS now_7,
+                   (SELECT SUM(w7.open_roles) FROM nowo n JOIN w7 USING (g, company) WHERE n.g = m.g) AS then_7,
+                   (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (g, company) WHERE n.g = m.g) AS now_n,
+                   (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (g, company) WHERE n.g = m.g) AS then_n
+            FROM m GROUP BY m.g ORDER BY open_roles DESC;
+        """, {"d1": d1, "d7": d7, "dn": dn, "x7": x7, "xn": xn})
+        rows = _rows(cur)
+    for r in rows:
+        r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
+        r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
+        r["key"] = ("S:" if col == "sector" else "I:") + r["name"]
+    return {"as_of": d1.isoformat(), "window_days": days, "level": col, "rows": rows,
+            "excluded_coverage_events": {"7d": len(x7), f"{days}d": len(xn)},
+            "note": "Same-store changes; a board we added or repaired inside a window is left "
+                    "out of that window. Sourced = GICS/ICB/NSE constituent lists or a listed "
+                    "parent's; inferred = a name or role-mix rule. Use key S:<sector>|sourced "
+                    "elsewhere to drop inferred employers."}
 
 
 def _pct(before, after) -> Optional[float]:
@@ -452,6 +547,155 @@ def skill_momentum(conn, skills: list[str], companies: Optional[list] = None, da
             ,"retag_days": list(RETAG_DAYS)}
 
 
+_BREAKS_MEMO: dict = {}
+BREAKS_TTL = 1800
+
+
+def _breaks_for(conn, companies: Optional[list], days: int) -> list:
+    """Detected tagging breaks plus RETAG_DAYS for a scope, memoised for BREAKS_TTL.
+
+    The detection needs the scope's daily mention total and open-role series: on prod
+    (2026-11-13) that is 15 s + 45 s for the whole market, and every skill_trends call
+    (each vendor category, each scope) needs the same answer. It only changes when a new
+    snapshot lands, so the key includes the newest snapshot date.
+    """
+    import time as _t
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        newest = cur.fetchone()[0]
+    key = (tuple(sorted(companies)) if companies else None, days, newest)
+    hit = _BREAKS_MEMO.get(key)
+    if hit and _t.time() - hit[0] < BREAKS_TTL:
+        return hit[1]
+    mentions = _total_mentions(conn, companies, days)
+    tot = {r["d"]: r["level"] for r in series(conn, companies, days)["series"]}
+    out = sorted(set(tagging_breaks(mentions, tot)) | set(RETAG_DAYS))
+    if len(_BREAKS_MEMO) > 256:
+        _BREAKS_MEMO.clear()
+    _BREAKS_MEMO[key] = (_t.time(), out)
+    return out
+
+
+def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
+                 companies: Optional[list] = None, category: str = "") -> dict:
+    """Emerging and declining skills (or, with `category`, vendor share within a category).
+
+    Same-store between two snapshots: employers read on BOTH days, minus the day-window's new
+    boards and coverage steps (as in movers). The measure is each skill's share of ALL skill
+    mentions (or of the category's mentions), so a description re-read that adds mentions
+    everywhere cancels out. The base day is never earlier than the last tagging break
+    (`tagging_breaks`): shares either side of a break are not comparable.
+    """
+    days = min(_days(days), 90)
+    limit = max(1, min(int(limit or 30), 200))
+    min_mentions = max(1, int(min_mentions or 30))
+    members: list = []
+    if category:
+        from vendors import CATEGORY_MEMBERS
+        members = [m.lower() for m in CATEGORY_MEMBERS.get(category, [])]
+        if not members:
+            raise ValueError(f"Unknown vendor category {category!r}.")
+    # Detected density jumps plus the re-tags we know we ran: either makes shares on the two
+    # sides incomparable.
+    breaks = _breaks_for(conn, companies, days)
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        if not d1:
+            return {"as_of": None, "emerging": [], "declining": []}
+        held_back = None
+        while d1.isoformat() in breaks:
+            # The newest day starts a new tagging regime: nothing before it compares with
+            # it. Step back to the last day that is not itself a break (re-tags can run on
+            # consecutive days) rather than show a table of artefacts.
+            cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date < %s;", (d1,))
+            prev = cur.fetchone()[0]
+            if not prev or prev >= d1:
+                break
+            held_back, d1 = held_back or d1, prev
+        floor = max([d1 - _dt.timedelta(days=days)] +
+                    [_dt.date.fromisoformat(b) for b in breaks if _dt.date.fromisoformat(b) < d1])
+        cur.execute("SELECT MIN(snapshot_date) FROM company_daily WHERE snapshot_date >= %s;", (floor,))
+        d0 = cur.fetchone()[0]
+        if not d0 or d0 >= d1:
+            return {"as_of": d1.isoformat(), "since": None, "emerging": [], "declining": [],
+                    "note": "Not enough history since the last tagging change yet."}
+        excl = _new_board_companies(conn, d0, d1)
+        co = "AND c.company = ANY(%(cos)s)" if companies else ""
+        ks = "AND t.k = ANY(%(members)s)" if members else ""
+        cur.execute(f"""
+            WITH both_ AS (
+                SELECT company FROM company_daily WHERE snapshot_date = %(d0)s AND observed
+                INTERSECT
+                SELECT company FROM company_daily WHERE snapshot_date = %(d1)s AND observed)
+            SELECT c.snapshot_date = %(d1)s AS now_, lower(t.k), SUM(t.v::int)
+            FROM company_daily c JOIN both_ USING (company),
+                 jsonb_each_text(COALESCE(c.by_skill, '{{}}'::jsonb)) t(k, v)
+            WHERE c.snapshot_date IN (%(d0)s, %(d1)s) AND t.v ~ '^[0-9]+$'
+              AND c.company <> ALL(%(excl)s) {co} {ks}
+            GROUP BY 1, 2;
+        """, {"d0": d0, "d1": d1, "excl": excl, "cos": companies or [], "members": members})
+        then, now = {}, {}
+        for is_now, k, n in cur.fetchall():
+            (now if is_now else then)[k] = int(n)
+        # A skill absent from the same-store set at the base can be new demand, or a word the
+        # tagger did not know yet. Only the first counts: the skill must have been tagged
+        # SOMEWHERE in the panel on the base day.
+        fresh = [k for k in now if not then.get(k)]
+        known_then: set = set()
+        if fresh:
+            cur.execute("""
+                SELECT DISTINCT lower(t.k)
+                FROM company_daily c, jsonb_object_keys(COALESCE(c.by_skill, '{}'::jsonb)) t(k)
+                WHERE c.snapshot_date = %s AND lower(t.k) = ANY(%s);
+            """, (d0, fresh))
+            known_then = {r[0] for r in cur.fetchall()}
+    # Words the tagger learned inside the window are left out of BOTH the rows and the
+    # denominator: counted, they shrink every older skill's share (a vocabulary push of a few
+    # hundred skills reads as python and go collapsing).
+    vocab = {k for k in now if not then.get(k) and k not in known_then}
+    now_cmp = {k: v for k, v in now.items() if k not in vocab}
+    t0, t1 = sum(then.values()) or 1, sum(now_cmp.values()) or 1
+    warning = (f"Tagging changed on {held_back.isoformat()}, so that day does not compare with "
+               f"earlier ones yet; showing the last comparable window, ending {d1.isoformat()}."
+               if held_back else None)
+    rows = []
+    for k in set(then) | set(now_cmp):
+        a, b = then.get(k, 0), now_cmp.get(k, 0)
+        s0, s1 = 100.0 * a / t0, 100.0 * b / t1
+        rows.append({"skill": k, "mentions_then": a, "mentions_now": b,
+                     "share_then_pct": round(s0, 3), "share_now_pct": round(s1, 3),
+                     "share_change_pts": round(s1 - s0, 3),
+                     "share_index": round(100.0 * s1 / s0, 1) if s0 else None})
+    if category:
+        rows.sort(key=lambda r: -r["share_now_pct"])
+        return {"as_of": d1.isoformat(), "since": d0.isoformat(), "category": category,
+                "vendors": rows, "mentions_then": t0, "mentions_now": t1,
+                "vocabulary_added": sorted(vocab),
+                "excluded_new_boards": len(excl), "tagging_breaks": breaks, "warning": warning,
+                "note": "Share of the category's skill mentions on the same employers on both "
+                        "days. Market share of hiring demand, not of revenue."}
+    big = [r for r in rows if min(r["mentions_then"], r["mentions_now"]) >= min_mentions]
+    emerging = sorted([r for r in big if r["share_change_pts"] > 0],
+                      key=lambda r: -(r["share_index"] or 0))[:limit]
+    declining = sorted([r for r in big if r["share_change_pts"] < 0],
+                       key=lambda r: (r["share_index"] or 0))[:limit]
+    fresh_rows = [r for r in rows if r["mentions_then"] == 0 and r["mentions_now"] >= min_mentions]
+    new = sorted(fresh_rows, key=lambda r: -r["mentions_now"])[:limit]
+    vocabulary_added = sorted(k for k in vocab if now[k] >= min_mentions)
+    return {"as_of": d1.isoformat(), "since": d0.isoformat(), "min_mentions": min_mentions,
+            "emerging": emerging, "declining": declining, "new": new,
+            "vocabulary_added": vocabulary_added,
+            "excluded_new_boards": len(excl), "tagging_breaks": breaks, "warning": warning,
+            "note": "Share of all skill mentions on employers read on both days (new boards and "
+                    "coverage steps left out), measured no earlier than the last tagging change. "
+                    "share_index: share now over share then x 100. new: skills these employers "
+                    "did not mention at the base but the panel already tagged elsewhere; "
+                    "vocabulary_added: skills nobody was tagged with at the base (the tagger "
+                    "learned the word); left out of the rows AND the denominator, so they are "
+                    "not counted as demand and do not dilute older skills."}
+
+
 def lifecycle(conn, companies: list, days: int = 90) -> dict:
     """How long postings stay open and how often they come back, for one entity.
 
@@ -650,8 +894,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     """Largest same-store changes between the latest snapshot and the one `days` before.
 
     kind   total | function | seniority | country | city | skill | visa
-    group  company | ticker | market (market sums every company per key: "which countries
-           surged", independent of who drove it)
+    group  company | ticker | sector | industry | market (market sums every company per key:
+           "which countries surged", independent of who drove it; sector/industry sum the
+           employers classified into each, sourced and inferred alike)
     Ranked by a Poisson-style score (delta / sqrt(base + 1)) so a move from 2 to 6 does not
     outrank one from 400 to 520; the percentage is returned alongside.
     """
@@ -659,8 +904,8 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     min_base = max(1, min(int(min_base or 10), 100000))
     limit = max(1, min(int(limit or 25), 200))
     col = _dim(kind)
-    if group not in ("company", "ticker", "market"):
-        raise ValueError("group must be company, ticker or market")
+    if group not in ("company", "ticker", "sector", "industry", "market"):
+        raise ValueError("group must be company, ticker, sector, industry or market")
     if group == "market" and not col:
         raise ValueError("market movers need a dimension (country, city, function, ...)")
     with conn.cursor() as cur:
@@ -679,9 +924,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         p = {"d1": d1, "d0": d0, "cos": companies or [], "key": key, "excl": excl}
         per_company = kind == "city" and group == "market"
         gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g",
+                "sector": "e.sector AS g", "industry": "e.industry AS g",
                 "market": "'market' AS g"}["company" if per_company else group]
-        gjoin = ("JOIN company_entities e ON e.raw_company = m.company AND e.ticker IS NOT NULL"
-                 if group == "ticker" else "")
+        gjoin = (f"JOIN company_entities e ON e.raw_company = m.company AND e.{group} IS NOT NULL"
+                 if group in ("ticker", "sector", "industry") else "")
         if not col:
             sql = f"""
                 WITH a AS (SELECT company, open_roles n FROM company_daily
@@ -1059,7 +1305,7 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
-TABS = ("overview", "watchlist", "compare", "movers", "geography", "visa", "roles", "news",
+TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
         "settings")
 DEFAULT_SETTINGS = {
     "default_tab": "overview",

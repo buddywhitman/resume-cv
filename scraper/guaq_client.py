@@ -132,6 +132,13 @@ class Guaq:
     def company(self, name: str) -> dict:
         return self._request("/v1/companies/" + urllib.parse.quote(name, safe=""))
 
+    def intel(self, name: str = "", **params) -> dict:
+        """Hiring intelligence (organisation seats): tickers, series, compare, movers,
+        geography, visa, skills, lifecycle, earnings, ... `intel()` lists them. List
+        values (entity=["T:NVDA", "T:AMD"]) are sent comma-joined."""
+        q = {k: ",".join(v) if isinstance(v, (list, tuple)) else v for k, v in params.items()}
+        return self._request("/v1/intel/" + name if name else "/v1/intel", q)
+
     def signal(self, name: str, **params) -> dict:
         return self._request(f"/v1/signals/{name}", params)
 
@@ -219,6 +226,56 @@ class Guaq:
                     progress(total)
         os.replace(tmp, out_path)
         return total
+
+    def datasets(self, name: str = "") -> dict:
+        """The bulk dataset catalog (Team/Enterprise organisations), or one dataset's
+        partitions with rows, bytes and sha256."""
+        return self._request("/v1/datasets/" + name if name else "/v1/datasets")
+
+    def download_dataset(self, name: str, dest: str = ".", since: str = "", until: str = "",
+                         progress=None) -> dict:
+        """Mirror one dataset's Hive tree under `dest/<name>/`, skipping files whose sha256
+        already matches. Read the result with
+        polars.scan_parquet(f"{dest}/{name}/**/*.parquet", hive_partitioning=True)."""
+        import hashlib
+
+        class _NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None                 # handled below, WITHOUT our Authorization header
+        opener = urllib.request.build_opener(_NoRedirect)
+        entry = self.datasets(name)
+        got = skipped = 0
+        for p in entry.get("partitions", []):
+            d = p.get("date") or ""
+            if (since and d and d < since) or (until and d and d > until):
+                continue
+            out = os.path.join(dest, name, *p["path"].split("/"))
+            if os.path.exists(out):
+                h = hashlib.sha256()
+                with open(out, "rb") as fh:
+                    for b in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(b)
+                if h.hexdigest() == p["sha256"]:
+                    skipped += 1
+                    continue
+            req = urllib.request.Request(self.base + p["url"], headers={
+                "Authorization": f"Bearer {self.api_key}", "User-Agent": USER_AGENT})
+            try:
+                resp = opener.open(req, timeout=self.timeout)
+            except urllib.error.HTTPError as e:
+                if e.code not in (301, 302, 303, 307, 308):
+                    raise GuaqError(f"{p['path']}: HTTP {e.code}", e.code)
+                resp = urllib.request.urlopen(e.headers["Location"], timeout=self.timeout)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out + ".part", "wb") as fh:
+                for b in iter(lambda: resp.read(1 << 20), b""):
+                    fh.write(b)
+            os.replace(out + ".part", out)
+            got += 1
+            if progress:
+                progress(p["path"])
+        return {"dataset": name, "downloaded": got, "unchanged": skipped,
+                "path": os.path.join(dest, name)}
 
     def retry(self, fn, attempts: int = 3, backoff: float = 2.0):
         """Retry a transient failure. 4xx is never retried - a bad filter or an exhausted

@@ -59,3 +59,20 @@ reviewer, not an answer. The rejections on 2026-10-14 show why:
 ## Known gaps
 
 No usable constituent lists for Tokyo, Singapore or Bursa Malaysia. Wikipedia has no table for them, and Nikkei's page is rendered by script. So Bridgestone, Dentsu, Nidec, Sharp, Trend Micro, UOB, Keppel, CapitaLand and Hong Leong Bank stay unresolved until a source is added.
+
+## Sectors (`build_sectors.py` -> `scraper/data/issuer_sectors.json`)
+
+Run after the registry is rebuilt, from the same work directory:
+`python build_sectors.py <workdir> YYYY-MM-DD`. The file names it opens are short:
+`sp500.html`, `sp400.html`, `sp600.html`, `kospi200.html`, `omxs30.html`, `cac40.html`,
+`tsx.html`, `tsx60.html`, `asx200.html`, `nifty500.csv`, `ftse250.html`, `aex.html`, `ftsemib.html`,
+`bel20.html`, `obx.html`, `stoxx600.html`, `dax.html`, `mdax.html`, `smi.html`, `ibex.html` and
+`es50.html`. Each is the Wikipedia constituent page for that index.
+
+- **Ordering.** GICS sources come first, and the first row for a symbol wins.
+- **Mapping.** ICB, NSE and free-text labels are mapped onto a GICS sector through `LABEL_MAP`.
+  The original label is kept as `industry`, and `scheme` records where the label came from.
+- **Unmapped labels.** The script prints them. Extend `LABEL_MAP`; never let one through as None.
+- **Unclassified symbols.** The script prints these too. On 2026-11-13 there were 74, mostly
+  Nasdaq-only listings and ADRs, such as SNOW, MDB, NET and TSM. They stay unclassified (or
+  inferred) until a constituent list that carries them is added. Never fill them from memory.

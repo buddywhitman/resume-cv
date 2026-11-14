@@ -125,6 +125,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/billing.md](docs/billing.md)** - `dodo_payments.py`: tier-name-only checkout,
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
 - **[docs/mcp-connector.md](docs/mcp-connector.md)** - the hosted remote MCP server (`/mcp`, `mcp_transport.py`, `oauth_flow.py`, `mcp_widget.py`): tool metadata rules, OAuth/PKCE/DCR, the result widget for Claude and ChatGPT, /connectors and /support pages, /.well-known files, OpenID discovery + `/oauth/userinfo` (ChatGPT needs them), the free-plan API trial (50 calls until 2026-11-12), the Cloudflare skip rule and robots/sitemap/llms.txt for AI crawlers, marketplace submission checklist and the env vars it needs.
+- **[docs/datasets.md](docs/datasets.md)** - bulk point-in-time Parquet panels (`datasets.py`, `/v1/datasets`, Hive layout, R2 mirror and presigned downloads, tier gating).
 - **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
 - **[docs/blogging.md](docs/blogging.md)** - how a post reaches jobs.guaqai.me/blogs (hourly edge-runner publish), how to add one, troubleshooting.
 - **[docs/plugins.md](docs/plugins.md)** - `plugins/`: the one source tree for every agent marketplace (Claude, OpenAI, Copilot, Cursor, Kiro, Microsoft 365, MiniMax, MCP Registry, ...), generated manifests, validation, and the mirror to the public `Guaq-AI/employed-plugins` repo.

@@ -651,7 +651,88 @@ CREATE TABLE IF NOT EXISTS company_entities (
 CREATE INDEX IF NOT EXISTS idx_company_entities_ticker ON company_entities (ticker)
     WHERE ticker IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_company_entities_canonical ON company_entities (canonical);
+-- Sector/industry (#78). sector_source says where it came from: GICS, ICB, NSE or index
+-- (a constituent list), parent:<scheme> (a listed parent's), inferred:name or
+-- inferred:roles (a rule, never presented as a classification). NULL = unclassified.
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS sector TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS industry TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS sector_source TEXT;
+CREATE INDEX IF NOT EXISTS idx_company_entities_sector ON company_entities (sector)
+    WHERE sector IS NOT NULL;
 """
+
+
+# ---------------------------------------------------------------------------
+# Sectors. Sourced first (scraper/data/issuer_sectors.json, built from index constituent
+# pages by scripts/audits/ticker_registry/build_sectors.py), then a listed parent's, then
+# two conservative inference rules. An inferred sector is labelled as such everywhere it
+# is shown; a consumer filtering on "sourced only" drops every inferred:* row.
+# ---------------------------------------------------------------------------
+_SECTORS_FILE = Path(__file__).parent / "data" / "issuer_sectors.json"
+
+
+def _load_sectors() -> dict:
+    try:
+        return json.loads(_SECTORS_FILE.read_text(encoding="utf-8")).get("issuers", {})
+    except (OSError, ValueError):
+        return {}
+
+
+SECTORS: dict = _load_sectors()
+
+# Name rules: a word in the employer's own name that names its line of business. Only
+# words that are rarely used for anything else. "health" alone is NOT here (Health Catalyst
+# is software); neither is "energy" or "consulting".
+_NAME_RULES = [
+    (re.compile(r"\b(bank|bancorp|banco|banque|bankshares)\b", re.I), "Financials", "Banks"),
+    (re.compile(r"\b(insurance|assurance|reinsurance)\b", re.I), "Financials", "Insurance"),
+    (re.compile(r"\b(hospitals?|clinics?|medical cent(er|re)s?|health ?systems?|healthcare)\b", re.I),
+     "Health Care", "Health Care Providers & Services"),
+    (re.compile(r"\b(pharma|pharmaceuticals?|therapeutics|biotech|biosciences?|biologics|biopharma)\b", re.I),
+     "Health Care", "Pharmaceuticals, Biotechnology & Life Sciences"),
+    (re.compile(r"\b(universit(y|ies)|college|school district|academy)\b", re.I),
+     "Education & Research", "Education"),
+    (re.compile(r"\b(hotels?|resorts?|hospitality)\b", re.I),
+     "Consumer Discretionary", "Hotels, Restaurants & Leisure"),
+    (re.compile(r"\b(airlines?|airways)\b", re.I), "Industrials", "Passenger Airlines"),
+    # Not a bare "LLP": in India it is the default legal form for any small business (events,
+    # gadget repair, IT services); on prod 260 of 312 name-inferred Industrials were that.
+    # "& Co LLP" / "& Associates LLP" is the accounting and law partnership pattern.
+    (re.compile(r"\b(law firm|law offices?|attorneys|solicitors|advocates|legal)\b"
+                r"|&\s*(co\b\.?|associates\b).*\bLLP$", re.I),
+     "Industrials", "Professional Services"),
+    (re.compile(r"\b(government|ministry|county of|city of|state of|department of|federal)\b", re.I),
+     "Government & Public Sector", "Government"),
+]
+# Role rule: most of what an employer posts sits in one domain that implies an industry.
+_ROLE_RULES = {"life_sciences": ("Health Care", "Pharmaceuticals, Biotechnology & Life Sciences"),
+               "law_policy": ("Industrials", "Professional Services")}
+ROLE_RULE_SHARE, ROLE_RULE_MIN = 0.7, 20
+
+
+def sector_for(r: dict, raw: str = "", domain_mix: Optional[dict] = None) -> tuple:
+    """(sector, industry, sector_source) for a resolve() result, or (None, None, None)."""
+    if r.get("ticker") and r["ticker"] in SECTORS:
+        x = SECTORS[r["ticker"]]
+        return x["sector"], x.get("industry"), x.get("scheme")
+    parent = r.get("parent")
+    if parent and parent in ENTITIES and ENTITIES[parent][0]:
+        sym = symbol(ENTITIES[parent][0], ENTITIES[parent][1])
+        if sym in SECTORS:
+            x = SECTORS[sym]
+            return x["sector"], x.get("industry"), "parent:" + str(x.get("scheme"))
+    name = raw or r.get("canonical") or ""
+    for rx, sector, industry in _NAME_RULES:
+        if rx.search(name):
+            return sector, industry, "inferred:name"
+    if domain_mix:
+        total = sum(domain_mix.values())
+        if total >= ROLE_RULE_MIN:
+            dom, n = max(domain_mix.items(), key=lambda kv: kv[1])
+            if dom in _ROLE_RULES and n >= ROLE_RULE_SHARE * total:
+                return (*_ROLE_RULES[dom], "inferred:roles")
+    return None, None, None
+
 
 
 def refresh(conn, limit: int = 0) -> dict:
@@ -676,17 +757,27 @@ def refresh(conn, limit: int = 0) -> dict:
                         "WHERE NOT (raw_company = ANY(%s));", (live,))
             rows += cur.fetchall()
 
-        stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0}
+        cur.execute("""
+            SELECT company, industry_domain, COUNT(*) FROM jobs
+            WHERE is_active AND company IS NOT NULL GROUP BY 1, 2;""")
+        mix: dict = {}
+        for co, dom, n in cur.fetchall():
+            mix.setdefault(co, {})[dom or "unspecified"] = n
+        stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0, "with_sector": 0}
         for company, postings in rows:
             r = resolve(company)
+            sector, industry, sector_source = sector_for(r, company, mix.get(company))
+            if sector:
+                stats["with_sector"] += 1
             if r["ticker"]:
                 stats["with_ticker"] += 1
             if r["method"] == "normalized_only":
                 stats["normalized_only"] += 1
             cur.execute("""
                 INSERT INTO company_entities (raw_company, canonical, ticker, exchange,
-                    country, parent, business_unit, method, postings, updated_at)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s, NOW())
+                    country, parent, business_unit, method, postings, sector, industry,
+                    sector_source, updated_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, NOW())
                 ON CONFLICT (raw_company) DO UPDATE SET
                     canonical = CASE WHEN company_entities.reviewed_by IS NULL
                                      THEN EXCLUDED.canonical ELSE company_entities.canonical END,
@@ -704,8 +795,23 @@ def refresh(conn, limit: int = 0) -> dict:
                                      THEN EXCLUDED.parent ELSE company_entities.parent END,
                     business_unit = EXCLUDED.business_unit,
                     postings  = EXCLUDED.postings,
+                    -- A reviewer's sector survives; otherwise it follows the sources. An
+                    -- inferred one always follows them (reviewed_by can be a ticker review).
+                    sector    = CASE WHEN company_entities.reviewed_by IS NULL
+                                     OR company_entities.sector IS NULL
+                                     OR company_entities.sector_source LIKE 'inferred:%%'
+                                     THEN EXCLUDED.sector ELSE company_entities.sector END,
+                    industry  = CASE WHEN company_entities.reviewed_by IS NULL
+                                     OR company_entities.sector IS NULL
+                                     OR company_entities.sector_source LIKE 'inferred:%%'
+                                     THEN EXCLUDED.industry ELSE company_entities.industry END,
+                    sector_source = CASE WHEN company_entities.reviewed_by IS NULL
+                                     OR company_entities.sector IS NULL
+                                     OR company_entities.sector_source LIKE 'inferred:%%'
+                                     THEN EXCLUDED.sector_source ELSE company_entities.sector_source END,
                     updated_at = NOW();
             """, (company, r["canonical"], r["ticker"], r["exchange"], r["country"],
-                  r["parent"], r["business_unit"], r["method"], postings))
+                  r["parent"], r["business_unit"], r["method"], postings, sector, industry,
+                  sector_source))
     conn.commit()
     return stats
