@@ -3131,6 +3131,85 @@ class TalentBrewScraper:
         return jobs
 
 
+class JobsynScraper:
+    """
+    Jobsyn / DirectEmployers "<employer>.jobs" career sites (Jacobs, and many more).
+    The site is a Nuxt shell over a public JSON API that is keyed by the Host header:
+    GET https://prod-search-api.jobsyn.org/api/v1/solr/search?q=&offset=N  with
+    `x-origin: <host>`. The API serves 10 rows a page whatever `num_items` says.
+
+    target: scrape_url = the site (https://jacobs.jobs/), scrape_method `jobsyn_api`.
+    A job's page is {site}/{city-st}/{title_slug}/{guid}/job/.
+    """
+    API = "https://prod-search-api.jobsyn.org/api/v1/solr/search"
+    PAGE = 10
+    BATCH = 20
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def _page(self, host: str, offset: int):
+        r = await self.client.get(self.API, params={"q": "", "offset": offset},
+                                  headers={"x-origin": host, "Accept": "application/json"},
+                                  timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        return r.json()
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        import urllib.parse
+        site = target.get("scrape_url", "")
+        host = urllib.parse.urlparse(site).netloc
+        if not host:
+            return []
+        try:
+            first = await self._page(host, 0)
+        except Exception as e:
+            log.warning(f"[jobsyn:{target['id']}] fetch error: {e}")
+            return None
+        total = min(int((first.get("pagination") or {}).get("total") or 0), MAX_JOBS_PER_TARGET)
+        pages = [first] + [None] * (len(range(self.PAGE, total, self.PAGE)))
+        offsets = list(range(self.PAGE, total, self.PAGE))
+        for i in range(0, len(offsets), self.BATCH):
+            chunk = offsets[i:i + self.BATCH]
+            res = await asyncio.gather(*[self._page(host, o) for o in chunk], return_exceptions=True)
+            for o, d in zip(chunk, res):
+                if isinstance(d, Exception):
+                    log.warning(f"[jobsyn:{target['id']}] offset {o} failed: {d}")
+                else:
+                    pages[o // self.PAGE] = d
+
+        return self.parse([j for d in pages for j in (d or {}).get("jobs", [])], target, host)
+
+    @staticmethod
+    def parse(rows: list, target: dict, host: str) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+        for j in rows:
+            guid = j.get("guid") or ""
+            title = (j.get("title_exact") or "").strip()
+            if not guid or not title or guid in seen:
+                continue
+            seen.add(guid)
+            location = j.get("location_exact") or ""
+            description = j.get("description") or ""
+            if not is_eligible(title, location, description):
+                continue
+            city = re.sub(r"[^a-z0-9]+", "-", f"{j.get('city_exact') or ''}-{j.get('state_short') or ''}".lower()).strip("-") or "jobs"
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=f"https://{host}/{city}/{j.get('title_slug') or 'job'}/{guid}/job/",
+                location=location,
+                posted_at=(j.get("date_new") or j.get("date_added") or "")[:10],
+                job_id=str(j.get("reqid") or guid),
+                description=description,
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+
 class GreyOrangeScraper:
     """
     GreyOrange's custom WordPress AJAX jobs API.
@@ -7819,6 +7898,7 @@ async def scrape_target(
     zwayam_scraper: Optional["ZwayamScraper"] = None,
     zappyhire_scraper: Optional["ZappyhireScraper"] = None,
     zoho_recruit_scraper: Optional["ZohoRecruitScraper"] = None,
+    jobsyn_scraper: Optional["JobsynScraper"] = None,
     amazon_scraper: Optional["AmazonScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
@@ -7885,6 +7965,7 @@ async def scrape_target(
         "zwayam_api": zwayam_scraper,
         "zappyhire_api": zappyhire_scraper,
         "zoho_recruit_api": zoho_recruit_scraper,
+        "jobsyn_api": jobsyn_scraper,
         "amazon_api": amazon_scraper,
     }
 
@@ -7984,7 +8065,7 @@ CADENCE_METHODS = {
     "jazzhr_api", "hiringthing_html", "playwright_html", "greenhouse_api", "lever_api",
     "ashby_api", "workday_api", "smartrecruiters_api", "successfactors_api", "workable_api",
     "oracle_api", "icims_api", "taleo_api", "brassring_api", "phenom_api", "eightfold_api",
-    "recruitee_api", "keka_api", "peoplestrong_api", "zwayam_api", "zappyhire_api",
+    "recruitee_api", "keka_api", "peoplestrong_api", "zwayam_api", "zappyhire_api", "jobsyn_api",
 }
 # A run starts ~8h after the last; allow slack so a 16h interval is not missed by minutes.
 CADENCE_SLACK_HOURS = 1.5
@@ -8342,6 +8423,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             zwayam = ZwayamScraper(client)
             zappyhire = ZappyhireScraper(client)
             zoho_recruit = ZohoRecruitScraper(client)
+            jobsyn = JobsynScraper(client)
             amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
@@ -8551,7 +8633,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
                                 json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong,
                                 recruitee_scraper=recruitee, keka_scraper=keka, zwayam_scraper=zwayam,
-                                zappyhire_scraper=zappyhire, zoho_recruit_scraper=zoho_recruit,
+                                zappyhire_scraper=zappyhire, zoho_recruit_scraper=zoho_recruit, jobsyn_scraper=jobsyn,
                                 amazon_scraper=amazon
                             ),
                             timeout=target_timeout(target)
