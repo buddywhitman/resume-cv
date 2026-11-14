@@ -1,0 +1,50 @@
+{
+ "ats": "generic",
+ "company": "WRS Health",
+ "dedupe_key": "wrshealthaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "335ffbafeb",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: anthropic, java, python, pytorch, tensorflow (+15)"
+ ],
+ "role_type": "junior",
+ "score": 82,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "java",
+  "llm",
+  "tensorflow",
+  "huggingface",
+  "anthropic_api",
+  "c++"
+ ],
+ "tier": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:13:45Z",
+ "url": "https://wrshealth.applytojob.com/apply/lUvjfH08xV/AI-Engineer",
+ "visa_likelihood": 0.385,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

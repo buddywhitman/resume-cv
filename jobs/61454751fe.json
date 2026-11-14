@@ -1,0 +1,40 @@
+{
+ "ats": "workday",
+ "company": "NTU",
+ "dedupe_key": "nturesearchfellowpowerelectronicsandwirelesspowertransfer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "61454751fe",
+ "location": "NTU Main Campus, Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Fellow (Power Electronics and Wireless Power Transfer)",
+ "track": "research",
+ "updated_at": "2026-11-14T11:12:28Z",
+ "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Power-Electronics-and-Wireless-Power-Transfer-_R00026349",
+ "visa_likelihood": 0.605,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

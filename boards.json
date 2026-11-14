@@ -1,5 +1,8 @@
 {
- "adoberesearch": null,
+ "adoberesearch": [
+  "workday",
+  "adobe.wd5.myworkdayjobs.com/adobe/external_experienced"
+ ],
  "amd": null,
  "anthropic": [
   "greenhouse",
@@ -50,6 +53,7 @@
   "ashby",
   "deepgram"
  ],
+ "deepinfra": null,
  "elevenlabs": [
   "ashby",
   "elevenlabs"
@@ -62,6 +66,7 @@
   "ashby",
   "fireworks"
  ],
+ "gimletlabs": null,
  "glean": [
   "greenhouse",
   "gleanwork"
@@ -72,7 +77,10 @@
   "ashby",
   "harvey"
  ],
- "huggingface": null,
+ "huggingface": [
+  "workable",
+  "huggingface"
+ ],
  "ibmresearch": null,
  "intel": null,
  "lambda": [
@@ -108,8 +116,12 @@
   "ashby",
   "modal"
  ],
+ "navanaai": null,
  "neysa": null,
- "nvidia": null,
+ "nvidia": [
+  "workday",
+  "nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite"
+ ],
  "nxp": [
   "workday",
   "nxp.wd3.myworkdayjobs.com/nxp/careers"
@@ -124,6 +136,7 @@
  ],
  "portkey": null,
  "qualcomm": null,
+ "ringgai": null,
  "runpod": [
   "ashby",
   "runpod"

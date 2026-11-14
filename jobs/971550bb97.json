@@ -1,0 +1,30 @@
+{
+ "ats": "workday",
+ "company": "Cisco",
+ "dedupe_key": "ciscomachinelearningengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:12Z",
+ "history": [],
+ "id": "971550bb97",
+ "location": "Hyderabad, Telangāna, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "mid",
+ "score": 43,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Machine Learning Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:12Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers/job/Hyderabad-India/Machine-Learning-Engineer_2030936/apply",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

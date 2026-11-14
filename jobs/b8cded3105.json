@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "company": "404Minds Technologies",
+ "dedupe_key": "404mindstechnologiesaimlinternshipremote",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "b8cded3105",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "AI/ML Internship (Remote)",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://unstop.com/internships/aiml-internship-remote-404minds-technologies-1805355",
+ "visa_likelihood": 0.028,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

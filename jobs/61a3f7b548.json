@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Isourse",
+ "dedupe_key": "isourseaimlengineerinternshipindelhi",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "61a3f7b548",
+ "location": "Delhi, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: computer vision, mlops, python, pytorch (+12)"
+ ],
+ "role_type": "internship",
+ "score": 56,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "computer vision",
+  "mlops"
+ ],
+ "tier": "skip",
+ "title": "AI/ML Engineer Internship in Delhi",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://in.linkedin.com/jobs/view/ai-ml-engineer-internship-in-delhi-at-isourse-4491029012",
+ "visa_likelihood": 0.193,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

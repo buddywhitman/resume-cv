@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "company": "BP",
+ "dedupe_key": "bpforwarddeployedengineeraitrading",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:12Z",
+ "history": [],
+ "id": "2a2bfdf6cd",
+ "location": "US: Chicago",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "llm",
+  "sql"
+ ],
+ "tier": "skip",
+ "title": "Forward Deployed Engineer – AI & Trading",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T11:11:12Z",
+ "url": "https://bpinternational.wd3.myworkdayjobs.com/en-US/bpCareers/job/US-Chicago/Forward-Deployed-Engineer---AI---Trading_RQ118100-1",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

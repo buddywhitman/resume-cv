@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Amazon",
+ "dedupe_key": "amazonkernelhypervisorengineerfirecrackerfirecracker",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "9748038feb",
+ "location": "New York, New York, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: OS / Linux kernel / low-level systems (+35)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java (+3)"
+ ],
+ "role_type": "junior",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "aws",
+  "c++"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Kernel / Hypervisor Engineer - Firecracker, Firecracker",
+ "track": "embedded",
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://www.amazon.jobs/en/jobs/10601837/kernel-hypervisor-engineer-firecracker-firecracker",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

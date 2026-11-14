@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "company": "Jobgether",
+ "dedupe_key": "jobgethergenerativeaideveloperengineeranalyst",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "49d49b80be",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "react",
+  "llm",
+  "rag"
+ ],
+ "tier": "skip",
+ "title": "Generative AI Developer / Engineer/Analyst",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://jobs.lever.co/jobgether/6383b079-9ed0-45dd-a00e-307db527ae20",
+ "visa_likelihood": 0.028,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

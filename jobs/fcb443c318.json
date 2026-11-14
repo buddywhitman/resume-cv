@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "company": "Google",
+ "dedupe_key": "googlesoftwareengineeraimlphdearlycareer2026",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "fcb443c318",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "go",
+  "c++"
+ ],
+ "tier": "skip",
+ "title": "Software Engineer - AI/ML - PhD - Early Career - 2026",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://www.google.com/about/careers/applications/jobs/results/127602843300307654",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

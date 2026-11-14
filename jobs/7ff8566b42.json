@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "company": "Microsoft",
+ "dedupe_key": "microsoftsoftwareengineer2",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "7ff8566b42",
+ "location": "India, Telangana, Hyderabad",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure (+3)"
+ ],
+ "role_type": "mid",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "azure",
+  "csharp"
+ ],
+ "tier": "skip",
+ "title": "Software Engineer 2",
+ "track": "backend",
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://apply.careers.microsoft.com/careers/job/1970393557054138",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "company": "Citi",
+ "dedupe_key": "citimachinelearninganalystpythonandsql",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "23eb49866f",
+ "location": "Gurugram Haryana India; Pune Maharashtra India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql"
+ ],
+ "tier": "skip",
+ "title": "Machine Learning Analyst-Python and SQL",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://citi.wd5.myworkdayjobs.com/en-US/2/job/Gurugram-Haryana-India/Machine-Learning-Analyst-Python-and-SQL_261007175",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

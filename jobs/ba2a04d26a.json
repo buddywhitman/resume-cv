@@ -1,0 +1,49 @@
+{
+ "ats": "generic",
+ "company": "Amazon",
+ "dedupe_key": "amazonsoftwaredevelopmentengineerawsforwarddeployedengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:12Z",
+ "history": [],
+ "id": "ba2a04d26a",
+ "location": "Seoul, KOR",
+ "location_scope": "kr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python, react, typescript (+9)"
+ ],
+ "role_type": "junior",
+ "score": 74,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "typescript",
+  "react",
+  "aws",
+  "llm",
+  "rag"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Development Engineer, AWS Forward Deployed Engineering",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T11:11:53Z",
+ "url": "https://www.amazon.jobs/en/jobs/10603982/software-development-engineer-aws-forward-deployed-engineering",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

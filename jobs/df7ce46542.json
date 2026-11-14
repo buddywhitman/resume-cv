@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "AMD",
+ "dedupe_key": "amdcpuverificationengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "df7ce46542",
+ "jd_failures": 2,
+ "location": "Hyderabad, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: systemverilog (+3)",
+  "deep target: AMD (+15)"
+ ],
+ "role_type": "mid",
+ "score": 53,
+ "source": "employed",
+ "status": "closed",
+ "tech_stack": [
+  "systemverilog",
+  "c++"
+ ],
+ "tier": "deep",
+ "title": "CPU Verification Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T11:13:53Z",
+ "url": "https://careers.amd.com/careers-home/jobs/97428",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

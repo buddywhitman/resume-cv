@@ -1,0 +1,44 @@
+{
+ "ats": "workday",
+ "company": "NTU",
+ "dedupe_key": "nturesearchfellowquantumenhancedlearningagentsandalgorithms",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "a1feb65d25",
+ "location": "NTU Main Campus, Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority mid, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: reinforcement learning (+3)"
+ ],
+ "role_type": "mid",
+ "score": 63,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "reinforcement learning"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Fellow (Quantum-Enhanced Learning, Agents and Algorithms)",
+ "track": "research",
+ "updated_at": "2026-11-14T11:12:41Z",
+ "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Quantum-Enhanced-Learning--Agents-and-Algorithms-_R00026346",
+ "visa_likelihood": 1.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

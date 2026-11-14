@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Cresta",
+ "dedupe_key": "crestaaiagentevaluationengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "81f928df17",
+ "location": "Canada (Remote); United States (Remote)",
+ "location_scope": "multiple",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote but region-locked (canada      united states): eligibility checked against the JD (+9)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm",
+  "vertexai",
+  "statistics"
+ ],
+ "tier": "skip",
+ "title": "AI Agent Evaluation Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://job-boards.greenhouse.io/cresta/jobs/5480801008",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

@@ -1,0 +1,59 @@
+{
+ "ats": "smartrecruiters",
+ "company": "Sia",
+ "coverage": 1.0,
+ "dedupe_key": "siaagenticaibuilder",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (- 2 to 6 years of software or AI engineering experience.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:11Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "007ce938de",
+ "jd_match": 0.8,
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "packet": "applications/007ce938de",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: fastapi, kubernetes, langchain, python (+12)"
+ ],
+ "role_type": "junior",
+ "score": 72,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "kubernetes",
+  "llm",
+  "langchain",
+  "rag",
+  "fastapi"
+ ],
+ "tier": "mass",
+ "title": "Agentic AI Builder",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:14:11Z",
+ "url": "https://jobs.smartrecruiters.com/Sia/744000161263709",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

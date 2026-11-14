@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "company": "Qualcomm",
+ "dedupe_key": "qualcommassociateengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "6e722bbda6",
+ "location": "Hyderabad, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "deep target: Qualcomm (+15)"
+ ],
+ "role_type": "junior",
+ "score": 67,
+ "source": "employed",
+ "status": "overflow",
+ "tech_stack": [],
+ "tier": "deep",
+ "title": "Associate Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T11:12:34Z",
+ "url": "https://unstop.com/jobs/associate-engineer-qualcomm-1805743",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

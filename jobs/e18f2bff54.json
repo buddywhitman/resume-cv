@@ -1,0 +1,61 @@
+{
+ "ats": "workday",
+ "company": "SS&C",
+ "coverage": 1.0,
+ "dedupe_key": "sscgenerativeaideveloperengineeranalyst",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: asks for 1 year(s) or fewer",
+   "ok: enterprise applicant system (workday): treated as an established employer"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:13:58Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "e18f2bff54",
+ "jd_match": null,
+ "location": "Remote - Karnataka",
+ "location_scope": "remote",
+ "packet": "applications/e18f2bff54",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: java, javascript, python, react (+12)"
+ ],
+ "role_type": "junior",
+ "score": 79,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "react",
+  "llm",
+  "rag"
+ ],
+ "tier": "mass",
+ "title": "Generative AI Developer / Engineer/Analyst",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:13:58Z",
+ "url": "https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

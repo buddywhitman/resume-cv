@@ -1,0 +1,54 @@
+{
+ "ats": "smartrecruiters",
+ "company": "Informa Group Plc.",
+ "dedupe_key": "informagroupplcaimlresearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: PhD or PhD students only",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (We are seeking an AI/ML Research Engineer (NLP & Knowledge Graphs) to join our Applied AI )",
+   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "73596d72a6",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: azure, python, pytorch (+9)"
+ ],
+ "role_type": "junior",
+ "score": 84,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "aws",
+  "azure",
+  "llm",
+  "sql",
+  "huggingface",
+  "rag",
+  "nlp"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI/ML Research Engineer",
+ "track": "research",
+ "updated_at": "2026-11-14T11:11:20Z",
+ "url": "https://jobs.smartrecruiters.com/InformaGroupPlc/744000161309459",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

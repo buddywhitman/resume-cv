@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "EcoRatings",
+ "dedupe_key": "ecoratingsaimlengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "bb675c6731",
+ "location": "Noida, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: langchain, python, pytorch (+9)"
+ ],
+ "role_type": "junior",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "llm",
+  "langchain",
+  "rag"
+ ],
+ "tier": "skip",
+ "title": "AI/ML Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://in.linkedin.com/jobs/view/ai-ml-engineer-at-ecoratings-4489204109",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

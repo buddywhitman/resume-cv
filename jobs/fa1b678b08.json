@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "company": "Honeywell",
+ "dedupe_key": "honeywellinternbachelorsai",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "fa1b678b08",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Intern Bachelors AI",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://ibqbjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/161525",
+ "visa_likelihood": 0.028,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

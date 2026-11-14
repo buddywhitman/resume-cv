@@ -1,0 +1,57 @@
+{
+ "ats": "workday",
+ "company": "Kyndryl",
+ "coverage": 1.0,
+ "dedupe_key": "kyndrylagenticaiengineermainframemodernization",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "8c3ba0f00d",
+ "jd_match": 1.0,
+ "location": "Bangalore, Karnataka, India; Pune, Maharashtra, India",
+ "location_scope": "india",
+ "packet": "applications/8c3ba0f00d",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: prompt engineering, python (+6)"
+ ],
+ "role_type": "junior",
+ "score": 73,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "llm",
+  "rag",
+  "prompt engineering"
+ ],
+ "tier": "mass",
+ "title": "Agentic AI Engineer – Mainframe Modernization",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:14:07Z",
+ "url": "https://kyndryl.wd5.myworkdayjobs.com/en-US/kyndrylprofessionalcareers/job/Bangalore-Karnataka-India/Agentic-AI-Engineer---Mainframe-Modernization_R-71697",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

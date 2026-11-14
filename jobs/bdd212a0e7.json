@@ -1,0 +1,32 @@
+{
+ "ats": "lever",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherappliedmlengineermodelrd",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "bdd212a0e7",
+ "location": "Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "rust",
+  "nlp",
+  "mlops"
+ ],
+ "tier": "skip",
+ "title": "Applied ML Engineer - Model R&D",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://jobs.lever.co/jobgether/85c00f38-52e2-4375-aa50-68c5ddd4e1aa",
+ "visa_likelihood": 0.95,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

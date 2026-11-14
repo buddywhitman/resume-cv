@@ -71,6 +71,18 @@
   "source": "posting text: \"raised more than $270 million\"",
   "stage": "Series A or later (states $270M raised)"
  },
+ "DeepInfra": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "https://deepinfra.com/blog/deepinfra-series-b",
+  "stage": "Series B"
+ },
+ "DeepIntent": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "https://deepintent.com/news/deepintent-vitruvian-partners-strategic-investment",
+  "stage": "Late stage"
+ },
  "DevRev": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -101,11 +113,23 @@
   "source": "posting text: \"valued at over $5.6 billion\"",
   "stage": "Late stage"
  },
+ "Gimlet Labs": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "https://pulse2.com/gimlet-labs-raises-300-million-series-b-led-by-andreessen-horowitz-at-3-billion-valuation/",
+  "stage": "Series B"
+ },
  "Harness": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"valued at $5.5b\"",
   "stage": "Late stage"
+ },
+ "IFS": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"7000+ employees\"",
+  "stage": "Established"
  },
  "Lightmatter": {
   "checked": "2026-11-14",
@@ -142,6 +166,12 @@
   "kind": "startup",
   "source": "posting text: \"unding team, backed by a $32m series b led by khosla ventures and plural. monumental is ba\"",
   "stage": "Series B"
+ },
+ "Navana.ai": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "https://analyticsindiamag.com/ai-news/voice-ai-startup-navanaai-secures-40-crore-series-a-led-by-ronnie-screwvala",
+  "stage": "Series A"
  },
  "Nebius": {
   "checked": "2026-11-14",
@@ -197,6 +227,12 @@
   "source": "posting text: \"raised an additional $100m in series c financing, bringing our total funding to $260m, to\"",
   "stage": "Series C"
  },
+ "Ringg AI": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "https://yourstory.com/2026/08/voice-ai-startup-ringg-ai-raises-10m-series-a-peak-xv-partners",
+  "stage": "Series A"
+ },
  "Roku": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -209,11 +245,23 @@
   "source": "posting text: \"nyse: rbrk\"",
   "stage": "Public"
  },
+ "RunPod": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"e requests. we closed a $100m series a in june 2026. we're at an inflection point for ai i\"",
+  "stage": "Series A"
+ },
  "Samsara": {
   "checked": "2026-11-14",
   "kind": "established",
   "source": "posting text: \"nyse: iot\"",
   "stage": "Public"
+ },
+ "Sia": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"founded in 1999\"",
+  "stage": "Established"
  },
  "Sigma Computing": {
   "checked": "2026-11-14",
@@ -232,5 +280,11 @@
   "kind": "startup",
   "source": "posting text: \"b raised (including our $500m series f) - 540,000+ community members we move fast, build i\"",
   "stage": "Series F"
+ },
+ "Wing Assistant": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "https://www.finsmes.com/?p=223370",
+  "stage": "Seed"
  }
 }

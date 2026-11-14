@@ -1,0 +1,45 @@
+{
+ "ats": "workday",
+ "company": "NTU",
+ "dedupe_key": "nturesearchfellowaiineducation",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: asks for 2+ years (- At least 2 years of relevant hands-on technical experience in AI, machine learning or ge)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "11f2808319",
+ "location": "NTU Main Campus, Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: prototyping (+3)"
+ ],
+ "role_type": "junior",
+ "score": 63,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "prototyping"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Fellow (AI in Education)",
+ "track": "research",
+ "updated_at": "2026-11-14T11:12:41Z",
+ "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--AI-in-Education-_R00026361",
+ "visa_likelihood": 0.605,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "AMD",
+ "dedupe_key": "amdsilicondesignengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "ae512eef44",
+ "jd_failures": 2,
+ "location": "Hyderabad, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: verilog (+3)",
+  "deep target: AMD (+15)"
+ ],
+ "role_type": "mid",
+ "score": 73,
+ "source": "employed",
+ "status": "closed",
+ "tech_stack": [
+  "systemverilog",
+  "verilog",
+  "uvm",
+  "c++"
+ ],
+ "tier": "deep",
+ "title": "Silicon Design Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T11:13:49Z",
+ "url": "https://careers.amd.com/careers-home/jobs/97437",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

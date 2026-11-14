@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "company": "Microsoft",
+ "dedupe_key": "microsoftsoftwareengineerii",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "f082d753a5",
+ "location": "India, Karnataka, Bangalore, India, Telangana, Hyderabad, India, Uttar Pradesh, Noida",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "azure",
+  "csharp"
+ ],
+ "tier": "skip",
+ "title": "Software Engineer II",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://apply.careers.microsoft.com/careers/job/1970393557044902",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

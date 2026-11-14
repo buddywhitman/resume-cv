@@ -1,0 +1,51 @@
+{
+ "ats": "generic",
+ "company": "Google",
+ "coverage": 1.0,
+ "dedupe_key": "googlecloudaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:16Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b23388c790",
+ "jd_match": 1.0,
+ "location": "Bangalore, India, Gurgaon, India, Pune, India",
+ "location_scope": "india",
+ "packet": "applications/b23388c790",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "mid",
+ "score": 66,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Cloud AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:14:16Z",
+ "url": "https://unstop.com/jobs/cloud-ai-engineer-google-1805714",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "Advantage HQ",
+ "dedupe_key": "advantagehqaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "needs": [],
+  "reasons": [
+   "no: asks for 4+ years (Do you have at least 4 years of professional software engineering experience, including at); the limit for this tier is 2"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "4d43e8c42b",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: anthropic, python, typescript (+9)"
+ ],
+ "role_type": "junior",
+ "score": 76,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "typescript",
+  "llm",
+  "sql",
+  "anthropic_api",
+  "rag"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T11:11:42Z",
+ "url": "https://bmdigital.applytojob.com/apply/0IXydRorlr/AI-Engineer",
+ "visa_likelihood": 0.385,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,25 +1,33 @@
 {
  "ats": "greenhouse",
  "company": "DeepIntent",
+ "coverage": 1.0,
  "dedupe_key": "deepintentsitereliabilityengineer",
  "elig": {
   "checked_with_jd": true,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
    "stretch: asks for 2+ years (- 2+ years of experience in a Site Reliability Engineer role or similar.)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "first_seen": "2026-11-14T05:41:03Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:19Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "3aad9136fb",
+ "jd_match": 0.609,
  "location": "Pune, India ",
  "location_scope": "india",
+ "packet": "applications/3aad9136fb",
  "posted_at": "2026-09-22",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -28,11 +36,11 @@
  ],
  "score": 63,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "tailored",
  "tier": "mass",
  "title": "Site Reliability Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T05:52:29Z",
+ "updated_at": "2026-11-14T11:14:19Z",
  "url": "https://job-boards.greenhouse.io/deepintent/jobs/6204899004",
  "work_mode": null
 }

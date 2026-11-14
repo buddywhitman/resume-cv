@@ -1,0 +1,45 @@
+{
+ "ats": "workday",
+ "company": "NVIDIA",
+ "dedupe_key": "nvidiaperformanceengineeringinternplatformperformanceandpowerspring2027",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "unknown: in-office internship: needs the description for the start date"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T11:11:13Z",
+ "history": [],
+ "id": "3938069a5c",
+ "location": "US, CA, Santa Clara",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)",
+  "deep target: NVIDIA (+15)"
+ ],
+ "role_type": "internship",
+ "score": 83,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Performance Engineering Intern, Platform Performance and Power - Spring 2027",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T11:11:13Z",
+ "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Performance-Engineering-Intern--Platform-Performance-and-Power----Spring-2027_JR2029541",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

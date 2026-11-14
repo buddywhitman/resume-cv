@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "company": "Zoox",
+ "dedupe_key": "zooxcontractstudentworkermachinelearningengineer",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T11:11:12Z",
+ "history": [],
+ "id": "84790bbfac",
+ "location": "Boston, MA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: computer vision, python (+6)"
+ ],
+ "role_type": "mid",
+ "score": 33,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "computer vision"
+ ],
+ "tier": "skip",
+ "title": "Contract Student Worker - Machine Learning Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:12Z",
+ "url": "https://jobs.lever.co/zoox/79cd1de5-c540-4917-8820-960f65fb8f9e",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

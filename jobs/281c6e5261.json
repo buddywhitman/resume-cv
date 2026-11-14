@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "company": "Arm",
+ "dedupe_key": "armmachinelearningengineeringinternmsphd",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T11:11:12Z",
+ "history": [],
+ "id": "281c6e5261",
+ "location": "Austin, Texas",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "tensorflow"
+ ],
+ "tier": "skip",
+ "title": "Machine Learning Engineering Intern (MS/PhD)",
+ "track": null,
+ "updated_at": "2026-11-14T11:11:12Z",
+ "url": "https://careers.arm.com/job/austin/machine-learning-engineering-intern-ms-phd/33099/103250201872",
+ "visa_likelihood": 0.0,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}
