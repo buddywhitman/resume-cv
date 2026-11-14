@@ -102,12 +102,27 @@ class TestZohoRecruit(unittest.TestCase):
         self.assertTrue(j.url.endswith("/Technical-Support-Engineers"))
 
 
+class TestJobsyn(unittest.TestCase):
+    T = {"id": "jacobs", "name": "Jacobs"}
+
+    def test_parse(self):
+        rows = [{"guid": "037022400E8445EFA7BACC6A745A6711", "title_exact": "Software Engineer", "city_exact": "Portland",
+                 "state_short": "OR", "location_exact": "Portland, OR", "title_slug": "software-engineer",
+                 "reqid": "48355", "date_new": "2026-11-13T03:45:07Z", "description": "Build things"},
+                {"guid": "037022400E8445EFA7BACC6A745A6711", "title_exact": "Software Engineer"},
+                {"title_exact": "No guid"}]
+        jobs = S.JobsynScraper.parse(rows, self.T, "jacobs.jobs")
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].url, "https://jacobs.jobs/portland-or/software-engineer/037022400E8445EFA7BACC6A745A6711/job/")
+        self.assertEqual((jobs[0].job_id, jobs[0].posted_at), ("48355", "2026-11-13"))
+
+
 class TestDispatch(unittest.TestCase):
     def test_methods_are_dispatched(self):
         import inspect
         src = inspect.getsource(S.scrape_target)
         for m in ("peoplestrong_api", "zwayam_api", "keka_api", "recruitee_api",
-                  "zappyhire_api", "zoho_recruit_api"):
+                  "zappyhire_api", "zoho_recruit_api", "jobsyn_api"):
             self.assertIn(f'"{m}":', src)
 
 

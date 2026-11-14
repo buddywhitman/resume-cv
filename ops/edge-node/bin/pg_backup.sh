@@ -9,7 +9,7 @@
 # only the pg_wrapper stub (no postgresql-client-N package), and dumping from inside
 # also guarantees the client major version always matches the server it is dumping.
 #
-# Keeps 14 daily + 8 weekly (Sunday) dumps, gzipped custom-format (-Fc) so pg_restore
+# Keeps the newest 3 daily + 1 weekly (newest Sunday) dumps, gzipped custom-format (-Fc) so pg_restore
 # can restore one table rather than all-or-nothing.
 set -euo pipefail
 
@@ -17,8 +17,8 @@ PG_CONTAINER="guaq-ai-postgres-1"
 BACKUP_DIR="/home/buddywhitman/backups/postgres"
 ENV_FILE="/home/buddywhitman/guaq-ai/employed/scraper/.env"
 LOG="/home/buddywhitman/ops/logs/backup-postgres.log"
-KEEP_DAILY=14
-KEEP_WEEKLY=8
+KEEP_DAILY=3
+KEEP_WEEKLY=1
 
 mkdir -p "$BACKUP_DIR/daily" "$BACKUP_DIR/weekly"
 

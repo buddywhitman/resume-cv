@@ -39,7 +39,7 @@
 | `bin/backfill_tick.sh` | every 10 min | restarts the in-container description refresh loop (`rb3.sh`) if it died | `employed-backfill.log` |
 | `bin/maintenance.sh daily\|weekly\|monthly` | 06:30 / Sun 06:45 / 1st 07:15 | discovery, repair, retag, panel snapshot, market export; pushes `targets.json` back to git via `~/guaq-ai/employed/targets-sync` | `employed-maintenance.log` |
 | `bin/ops_stats_tick.sh` | every minute | container CPU/memory samples for the ops console | (writes to Postgres) |
-| `bin/pg_backup.sh` | 02:30 | `pg_dump` of `job_alerts`, 14 daily + 8 weekly | `backup-postgres.log` |
+| `bin/pg_backup.sh` | 02:30 | `pg_dump` of `job_alerts`, 3 daily + 1 weekly | `backup-postgres.log` |
 | `bin/events_db_backup.sh` | 02:45 | dump of the events database | `backup-events.log` |
 | `bin/watchdog.sh` | every 30 min | `/healthz`, fresh jobs in 26h, backup age, disk; emails on a change of state | `watchdog.log`, state `state/watchdog.state` |
 | `bin/housekeeping.sh` | boot + hourly :17 | catch-up backup if the newest is over 26h old, prunes `.env` backups and old audit rows, rotates `~/ops/logs`, writes `state/backup-status.txt` | `housekeeping.log` |
