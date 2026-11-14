@@ -9,8 +9,8 @@ PG_CONTAINER="guaq-ai-postgres-1"
 BACKUP_DIR="/home/buddywhitman/backups/postgres-events"
 ENV_FILE="/home/buddywhitman/guaq-ai/clients/events/apps/api/.env"
 LOG="/home/buddywhitman/ops/logs/backup-events.log"
-KEEP_DAILY=14
-KEEP_WEEKLY=8
+KEEP_DAILY=3
+KEEP_WEEKLY=1
 
 mkdir -p "$BACKUP_DIR/daily" "$BACKUP_DIR/weekly"
 

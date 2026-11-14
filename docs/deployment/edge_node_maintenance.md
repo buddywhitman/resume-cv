@@ -169,7 +169,7 @@ whole run logs to `~/ops/logs/employed-maintenance.log`.
 
 ## Backup retention
 
-`pg_backup.sh` keeps 14 daily + 8 weekly dumps and prunes **by count, not age** - an age
+`pg_backup.sh` keeps 3 daily + 1 weekly dumps and prunes **by count, not age** - an age
 filter deletes everything if backups stop running for a fortnight, which is exactly when
 the old ones matter most. At ~44MB compressed that is roughly 1GB steady-state, against a
 437GB disk that sat at 91% from Docker images alone.
