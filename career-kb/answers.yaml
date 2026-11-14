@@ -9,7 +9,7 @@ identity:
   university_email: "pulkit.kumar@learner.manipal.edu"
   phone: "+91 90030 37804"
   location: "Bengaluru, Karnataka, India (studying in Manipal)"
-  links: {linkedin: "https://linkedin.com/in/buddywhitman", portfolio: "https://buddywhitman.vercel.app", product: "https://jobs.guaqai.me", orcid: "https://orcid.org/0000-0003-4078-1780", github: "https://github.com/buddywhitman  # profile only, if a form demands it"}
+  links: {linkedin: "https://linkedin.com/in/buddywhitman", portfolio: "https://buddywhitman.vercel.app", product: "https://jobs.guaqai.me", orcid: "https://orcid.org/0000-0003-4078-1780", github: "https://github.com/buddywhitman"}
 
 education:
   degree: "Bachelor of Technology (B.Tech), Electrical and Electronics Engineering"
@@ -17,7 +17,7 @@ education:
   start: "Aug 2023"
   graduation: "Jul 2027 (expected)"
   minor: "Minor in Data Science, MAHE × Johns Hopkins Bloomberg School of Public Health"
-  cgpa: "rarely on the résumé (your rule). If a form makes it mandatory, answer the form truthfully; don't volunteer it anywhere else"
+  cgpa: "rarely on the résumé (your rule). If a form makes it mandatory, answer 6.95"
   is_cs_related: "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
 
 availability:
@@ -54,10 +54,10 @@ compensation:
   rule: "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type."
   india_new_grad_sde_range: "CONFIRM from market-strategy.md before quoting"
 
-how_did_you_hear: "Company careers page (found via my own job-index tool, Employed)"
+how_did_you_hear: "Company careers page"
 # A small differentiator. Use it where the form has a free-text field.
 
-eeo_optional: {gender: "CONFIRM or 'Decline to state'", veteran: "Not a veteran", disability: "CONFIRM or 'Decline to state'", ethnicity: "Decline to state (US forms)"}
+eeo_optional: {gender: "Decline to state", veteran: "Not a veteran", disability: "Decline to state", ethnicity: "Asian"}
 
 short_answers:
   tell_us_about_a_project: >
@@ -123,10 +123,12 @@ yc_application:
       Engineering Design both years; 2nd in category 2026
     - 8th of 13,000+ teams, Emergent x YC VibeCon 2025
     - IAESTE international internship nomination (Germany)
-  test_scores: "Leave blank unless you have one that's strong (e.g. a JEE percentile or rank). Blank is fine; CGPA stays off by your rule."
+  test_scores: |
+    - ISC (12th): 93.8%
+    - ICSE (10th): 96.8%
   programs: |
-    - Emergent x YC VibeCon 2025 (8th of 13,000+ teams)
+    - ACM, IEEE, MIT Manipal: management committee, mentored juniors, organized events, liasoned with the regional ACs
     - Manipal Hackathon (M#): core organizing team 2024 (built the portals); mentor and code reviewer 2025
     - MOSS, MIT Manipal (open-source/hardware club): Hardware Lead, ran 4+ chip-design workshops for 300+ students
     - Team SolarMobil (student engineering team, run like a startup: sponsorships, vendor deals, budgets)
-    - Add any E-Cell, incubator, accelerator or hacker house you've been part of
+    - E-Cell, MIT Manipal: Executive member, oversaw institutional support to incubated startups

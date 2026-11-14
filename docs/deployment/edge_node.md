@@ -4,45 +4,27 @@
 The Employed by GuaqAI platform runs its primary ingestion engine and real-time dashboard on a dedicated local edge node at `100.109.10.43` (Tailscale) / `192.168.1.200`. This architecture supports massive multithreading and local PostgreSQL ingestion without bloating the cloud deployment resources, making it perfect for rapid iterations.
 
 ## Directory Structure
-The host structure at `100.109.10.43` revolves around `~/guaq-ai/employed` (see "Root
-path" below for why it isn't still called `job-alerts`) - `~/job-alerts` is a symlink to
-it, so either name reaches the same files:
+**The whole home-directory map lives in [`ops/edge-node/README.md`](../../ops/edge-node/README.md)**
+(installed on the box as `~/ops/README.md`). The parts that concern this product:
 
 ```bash
-~/guaq-ai/employed/          # (~/job-alerts is a symlink to this)
-├── docker-compose.yml         # Main orchestrator for the dashboard container
-├── scraper/                   # Python scripts (dashboard.py, tagger, scraper)
-│   ├── dashboard.py           # Multi-threaded HTTP Server for the UI
-│   ├── hierarchical_tagger.py # Progressive regex metadata parameterizer
-│   ├── suitability_scorer.py  # Match scoring logic based on user persona
-│   └── scraper.py             # Main ATS job board aggregator
-├── targets.json               # Seed files for target companies
-└── page_hashes.json           # Crawl state tracking
+~/guaq-ai/employed/
+├── scraper/          # deployed code, bind-mounted at /app into both containers
+│   ├── deployment/   # docker-compose.yml (shipped by every deploy since 2026-11-05) + Dockerfile
+│   ├── .env          # every secret the app and the ops scripts read
+│   └── targets.json  # the employer-board catalogue
+├── scraper.new/      # deploy staging (scripts/deploy_manual.sh, CI deploy job)
+├── scraper.prev/     # the files the last deploy replaced = the rollback source
+└── targets-sync/     # sparse clone of this repo; maintenance.sh pushes targets.json back
+~/ops/                # everything cron runs (bin/), its logs (logs/) and state (state/)
 ```
 
-## Root path: `~/guaq-ai/employed` (moved 2026-09-29, symlinked from `~/job-alerts`)
-The directory above physically lives at `~/guaq-ai/employed` now - the box hosts several
-unrelated projects in the same home directory (`lex-machina`, `agent-os`, `actions-runner`,
-...), and this platform's stuff sat loose at the home root under the old `job-alerts` name
-instead of its own namespace.
-
-The move was a same-filesystem `mv` (confirmed via matching device IDs, so it's an atomic
-rename - it does not disturb a Linux bind mount already established against the directory;
-both containers kept serving through it with zero downtime), followed by:
-
-```bash
-mv ~/job-alerts ~/guaq-ai/employed
-ln -s ~/guaq-ai/employed ~/job-alerts
-```
-
-**`~/job-alerts` is now a symlink, not a directory** - kept deliberately so every
-already-hardcoded reference (the two containers' bind-mount source, `docker-compose.yml`,
-and the `job-alerts` path baked into `watchdog.sh`, `maintenance.sh`, `housekeeping.sh`,
-`pg_backup.sh`, `backfill_tick.sh`, and three crontab lines) keeps working unchanged. None
-of those have been edited to say `guaq-ai/employed` yet - that's a follow-up cleanup, safe
-to do at leisure since nothing depends on the symlink going away, not an urgent fix. Until
-then, treat `~/job-alerts` and `~/guaq-ai/employed` as the same directory when reading any
-of those scripts.
+## Root path: `~/guaq-ai/employed` (the `~/job-alerts` symlink is gone)
+Moved from `~/job-alerts` on 2026-09-29 and kept reachable through a `~/job-alerts` symlink
+until 2026-11-05, when every reference (both containers' bind mounts, the compose file,
+the ops scripts, the crontab, the CI deploy job, `deploy.ps1`, `scripts/deploy_manual.sh`)
+was moved to the real path and the symlink removed. Nothing should say `job-alerts` any
+more except old ADRs and notes.
 
 ## Two containers, not one (since 2026-09-28)
 The 8-hourly `python scraper.py` cron job runs inside its own container, `job-scraper-worker`
@@ -65,7 +47,7 @@ The web server operates inside the `job-scraper-dashboard` Docker container, whi
 To minimize downtime and avoid full image rebuilds during iterative development, we use a Hot-Swap methodology.
 The local `deploy.ps1` automates this process:
 
-1. **SCP Transfer:** Pushes updated Python scripts to `~/job-alerts/scraper/` on the edge node.
+1. **SCP Transfer:** Pushes updated Python scripts to `~/guaq-ai/employed/scraper/` on the edge node.
 2. **Docker CP:** Copies the scripts directly into the running `/app` directory of the `job-scraper-dashboard` container.
 3. **Restart:** Restarts the container (`docker restart job-scraper-dashboard`), which takes less than 2 seconds, immediately applying the new application logic to the live UI at `jobs.guaqai.me`.
 
@@ -82,9 +64,14 @@ The Dockerfile also used to hardcode its own separate package list instead of
 installing from `requirements.txt` - the two had already drifted. Fixed by having
 the Dockerfile `pip install -r requirements.txt` directly (one list, not two).
 
+The compose file is in the deploy manifest (since 2026-11-05), so the copy on the box is
+always the repo's, but a deploy only *copies* it: limits, healthchecks and new env vars take
+effect on the next recreate. Before that the edge copy had drifted (dashboard at 0.5 CPU /
+768 MB against the repo's 1 CPU / 1280 MB).
+
 Whenever `requirements.txt` changes, or a new env var needs to reach the container,
 hot-swap isn't sufficient - do a real rebuild + recreate from
-`~/job-alerts/scraper/deployment/`:
+`~/guaq-ai/employed/scraper/deployment/`:
 
 ```bash
 docker stop job-scraper-dashboard && docker rm job-scraper-dashboard
@@ -141,7 +128,7 @@ answering `200` throughout, because the old code simply never imported them.
 container runs what is on host disk, so:
 
 - a recreate is harmless; nothing to re-copy afterwards
-- a deploy is `scp`/`cp` onto `~/job-alerts/scraper` + `docker restart`
+- a deploy is `scp`/`cp` onto `~/guaq-ai/employed/scraper` + `docker restart`
 - `scraper_state.json` and `scraper.log` persist instead of dying with the layer
 - **never reintroduce `docker cp`** - onto a mount it fails with *device or resource
   busy*, and `tests/test_deploy_manifest.py` fails the build if it reappears
@@ -154,7 +141,7 @@ no-op. It is in both deploy manifests now, pinned by a test.
 
 After any dependency change:
 ```bash
-cd ~/job-alerts/scraper/deployment
+cd ~/guaq-ai/employed/scraper/deployment
 docker compose --env-file ../.env build          # --env-file matters, see above
 docker compose --env-file ../.env up -d --force-recreate
 docker exec job-scraper-dashboard pip list | grep -i sentry   # confirm it landed
@@ -178,26 +165,85 @@ gunzip -c ~/backups/postgres/daily/job_alerts-<stamp>.dump.gz | \
 # inspect first:  ... | docker exec -i guaq-ai-postgres-1 pg_restore --list
 ```
 
-### Watchdog (`~/watchdog.sh`, every 30 min)
+### Watchdog (`~/ops/bin/watchdog.sh`, every 30 min)
 `autoheal` already restarts a container whose healthcheck fails. The watchdog covers
 the *silent* failures, where the process serves 200s while the product rots:
 
 | check | threshold |
 |---|---|
-| dashboard responds on :8050 | immediate |
+| dashboard answers `/healthz` (a real `SELECT 1`), not just `/` | immediate |
 | new jobs ingested | none in 26h (≈3 missed 8-hourly runs) |
 | database backup exists | none newer than 48h |
 | disk usage on `/` | ≥ 90% |
 
-Alerts push to **ntfy** (`http://localhost:8087/guaq-alerts`), not a log file - a
-WARNING nobody reads is not observability, which is the same reason `target_health`
-exists. It only notifies on a *state change*, so a persistent problem doesn't push
-every 30 minutes and train you to ignore it.
+Alerts go through **`~/ops/bin/notify.sh`** (source: `ops/edge-node/bin/notify.sh`): an email
+via Resend to `ADMIN_EMAIL`, with ntfy tried best-effort; every attempt is logged to
+`~/ops/logs/notify.log`.
+`maintenance.sh` uses the same sink. It only notifies on a *state change*, so a persistent
+problem doesn't email every 30 minutes and train you to ignore it.
 
-### GitHub Actions runner watchdog (`~/runner_watchdog.sh`, every 10 min)
-Source of truth: `scraper/deployment/runner_watchdog.sh` - copy it to
-`/home/buddywhitman/runner_watchdog.sh` and `chmod +x` it. It lived only on the box for a
-while, which meant a host rebuild would have silently lost it.
+Every ops script and the crontab are installed together from `ops/edge-node/` with its
+`install.sh` (see that directory's README).
+
+## Incident 2026-11-05: Postgres could not start after a reboot (6h)
+
+What happened, in order:
+
+1. An unclean shutdown/reboot at about 10:30 IST. Postgres's WAL was fine.
+2. `guaq-ai-postgres-1` failed to start with exit 127 (`OCI runtime create failed`):
+   `~/guaq-ai/docker-compose.yml` bind-mounts `./scripts/init-multiple-dbs.sh` and
+   `./scripts/init_rag.sql`, and a home-directory reorganisation that morning had deleted
+   `~/guaq-ai/scripts/`. A bind mount whose source is missing stops the container from
+   being created at all, even though those files only run on a brand-new data volume.
+3. The dashboard booted, retried the pool for 60s, gave up, and never tried again.
+4. `GET /api/user/profile` answered 200 with defaults (`onboarding_completed: false`), so
+   every signed-in user was sent into onboarding. Finishing it crashed with
+   `UnboundLocalError: signup_notice` (64 × HTTP 500, "Something went wrong on our side").
+5. The container healthcheck probed `/` (static, 200) and the watchdog's alerts went to
+   ntfy, which had been removed from compose. Nobody was told.
+
+Fixed: `~/guaq-ai/scripts/` recreated (do not delete it; both files carry a header saying
+so). The app now retries the pool every 15s in the background and applies the schema and
+feed index when it arrives (`recover_db_pool`); profile and onboarding answer 503 with no
+database, and the client retries instead of opening the wizard; the healthcheck probes
+`/healthz`; alerts email. Axiom monitor **"Employed: dashboard has no database"** fires on
+pool failures or "database unavailable" answers. Regression test:
+`scraper/tests/test_db_outage_handling.py`.
+
+The same outage stopped `events-events-api-1` (Prisma P1001, `restart: on-failure` gave up)
+and with it `events-nginx-1`, which cannot resolve its upstream. After any Postgres outage,
+check `docker ps -a` for exited containers that depend on it.
+
+## Host cleanup 2026-11-05
+
+Moved first to `/mnt/nas/shared/backups/server/cleanup-20261105/`, then erased once the new
+layout had run cleanly (the same evening; nothing referenced the archive). The list of what
+went is kept at `~/ops/state/cleanup-20261105-MANIFEST.txt` on the edge node: dated `.bak` copies of cron scripts and crontabs, one-off logs
+and scripts from August-October (`backfill_driver.*`, `manual_scrape*.log`, `cov/`,
+`load_test.py`, `lt_up.sh`, `post_scrape_host.sh`, `zp.py`, undo CSVs), the July-era loose
+files at the root of `~/guaq-ai/employed/` (an old `dashboard.py`, `scraper.py`, compose
+file and test scripts that nothing ran), and stale `~/guaq-ai` copies
+(`docker-compose.yml.bak/.save`, `.env.bak`, `update_pass.sql`).
+
+Removed: the `job-scraper-staging` container. Its code and compose file under
+`~/guaq-ai/staging` were already gone (since 2026-11-02), so it failed on every boot; its
+`docker inspect` is saved in the archive and the `job_alerts_staging` database is untouched.
+
+Second pass, the same day: the cron scripts, their logs and state moved from the home
+root into `~/ops/{bin,logs,state}`; the crontab became a versioned file
+(`ops/edge-node/crontab`) with an installer; the `~/job-alerts` symlink was retired;
+`market-os` and `hft-engine` moved under `~/projects/`; and a crontab job for
+`~/lex-machina`, which no longer exists, was dropped. `~/guaq-ai/employed/scraper.new` /
+`scraper.prev` stay: they are the deploy's staging and rollback directories.
+
+The same pass found `~/targets-sync` deleted (around 2026-11-03), so weekly discovery had no
+way to push `targets.json` back to git and the next deploy would have reverted it. It is
+recreated as a 1 MB sparse clone at `~/guaq-ai/employed/targets-sync`.
+
+### GitHub Actions runner watchdog (`~/ops/bin/runner_watchdog.sh`, every 10 min)
+Source of truth: `ops/edge-node/bin/runner_watchdog.sh`, installed with the rest of
+`ops/edge-node/`. It lived only on the box for a while, which meant a host rebuild would
+have silently lost it.
 
 The runner is **not** a systemd service (the deploy account has no root), so nothing else
 restarts it. Two distinct failure modes, both observed in production:
@@ -227,7 +273,8 @@ backoff signature reappeared immediately after the next job completed.
   dataset (`axiom_sink.py`). Enabled by `AXIOM_TOKEN` in the edge `.env`. Both containers
   need the token in their compose `environment:` block, or the variable is silently absent.
 - **Monitors** (Axiom, email notifier "Employed ops email"): 5xx spike, dashboard ERROR logs,
-  and no dashboard traffic in 30 minutes.
+  no dashboard traffic in 30 minutes, and (since 2026-11-05) "dashboard has no database":
+  any pool failure or "database unavailable" answer in 10 minutes.
 - **Dashboard:** "Employed: platform health" (six panels on `employed-server`).
 - **Compose drift:** the edge `docker-compose.yml` is hand-maintained and the deploy does not
   rewrite it. A new env var must be added on the edge as well as in the repo.

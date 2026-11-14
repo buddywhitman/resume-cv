@@ -106,7 +106,12 @@ class DashboardWiring(unittest.TestCase):
 
     def test_clerk_webhook_passes_organisation_events_to_the_sync(self):
         self.assertIn('evt_type.startswith("organization")', self.src)
-        self.assertIn("organizations.sync_clerk_event(", self.src)
+        # dashboard.py imports the module as `orgs`. This test used to pin the string
+        # "organizations.sync_clerk_event(", which is a NameError at runtime - the test
+        # passed while every organization webhook failed (Sentry PYTHON-2P).
+        self.assertIn("import organizations as orgs", self.src)
+        self.assertIn("orgs.sync_clerk_event(", self.src)
+        self.assertNotIn(" organizations.sync_clerk_event(", self.src)
 
     def test_admin_can_suspend_reinstate_and_remove_organisations(self):
         for action in ('action in ("suspend", "reinstate")', 'elif action == "remove":'):

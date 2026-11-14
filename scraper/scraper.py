@@ -7468,10 +7468,13 @@ class SpeedyApplyScraper:
                     jobs.append(posting)
 
             if len(jobs) >= MAX_JOBS_PER_TARGET:
-                log.info(f"[unstop] reached the per-target cap at page {page}")
+                log.info(f"[speedyapply] reached the per-target cap at {url}")
                 break
 
-        log.info(f"[unstop] {len(jobs)} opportunities over {page} page(s)")
+        # Was copied from the Unstop scraper with its `page` counter, which does not exist
+        # here: every run ended in NameError, and the target fell back to the slower
+        # Playwright path. Found by pyflakes on 2026-11-05.
+        log.info(f"[speedyapply] {len(jobs)} roles over {len(urls)} list(s)")
         return jobs
 
 

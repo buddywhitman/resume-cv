@@ -132,6 +132,9 @@ $Files = @(
     "assets/brand/logo-square.svg",
     "assets/brand/logo-square-512.png",
     "assets/brand/logo-square-1024.png",
+    # Copied, not applied: a recreate (docs/deployment/edge_node.md) is what applies it. Shipped
+    # so the edge copy cannot drift from the repo (it ran 0.5 CPU / 768 MB until 2026-11-05).
+    "deployment/docker-compose.yml",
     # Not imported by anything - shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
@@ -153,7 +156,7 @@ if (-not $SkipTests) {
 }
 
 Write-Host "Syncing files to Edge Node ($EdgeHost)..." -ForegroundColor Cyan
-ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
+ssh "buddywhitman@$EdgeHost" "mkdir -p ~/guaq-ai/employed/scraper"
 
 # A file's own subdirectory (assets/, or any future one) has to exist on the host
 # before scp can write into it - scp does not create parent directories itself. This
@@ -166,9 +169,9 @@ ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
 foreach ($f in $Files) {
     $subdir = Split-Path $f -Parent
     if ($subdir) {
-        ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper/$($subdir -replace '\\','/')"
+        ssh "buddywhitman@$EdgeHost" "mkdir -p ~/guaq-ai/employed/scraper/$($subdir -replace '\\','/')"
     }
-    scp "scraper/$f" "buddywhitman@${EdgeHost}:~/job-alerts/scraper/$f"
+    scp "scraper/$f" "buddywhitman@${EdgeHost}:~/guaq-ai/employed/scraper/$f"
     if ($LASTEXITCODE -ne 0) {
         Write-Host "scp failed for $f. Deployment aborted." -ForegroundColor Red
         exit 1

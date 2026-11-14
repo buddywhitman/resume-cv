@@ -82,3 +82,22 @@ Maintained strict equivalence between `FILES=` in `.github/workflows/scraper-ci.
 ### Invariants Maintained
 - `deploy.ps1` and `scraper-ci.yml` file lists remain 100% AST-synced.
 - Zero flaky interdependencies between unit tests and the Postgres container.
+
+---
+
+## Addendum (2026-11-05): Actions minutes
+
+The four-lane DAG made each run faster in wall-clock time but not cheaper in billed minutes:
+GitHub bills every hosted job separately, rounded up to a whole minute. October 2026 spent 2,935
+of the 3,000-minute quota (428 of it on the ~5 s `secret-scan` job alone), and CI was
+dispatch-only from 2026-10-14 to 2026-11-05. Changes, keeping the parallel lanes:
+
+- `secret-scan` is no longer a hosted job. `scripts/secret_scan.sh` is the first step of
+  `unit-tests` (so it still gates `deploy`, whose `needs:` is now the three test lanes) and runs
+  on every push to `main`, whatever it touches, in `secret-scan.yml` on the self-hosted edge
+  runner (not on PRs: unreviewed branch code must not run on the production box).
+- Push/PR triggers are path-filtered to deployable code; `timeout-minutes` on every hosted job.
+- PRs had already been cut to `unit-tests` on 2026-10-13 (`full-ci` label for the rest).
+
+Measurements and the fallback procedure: `docs/deployment/deploy-and-ci.md`, "Actions minutes
+budget".

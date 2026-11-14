@@ -103,7 +103,7 @@ Postgres (their whole pitch), so moving there is: create a Supabase project, tak
 connection string, set `DATABASE_URL` to it, start the app once - `db_schema.py` builds
 the entire schema from nothing. No dump/restore step is required for a fresh environment;
 one would only be needed to carry over existing PRODUCTION DATA (a `pg_dump` /
-`pg_restore` between the old and new Postgres, which `scripts/pg_backup.sh` already
+`pg_restore` between the old and new Postgres, which `ops/edge-node/bin/pg_backup.sh` already
 demonstrates the shape of).
 
 ## Keeping the codebase, prod env, and packaged surfaces from drifting apart
@@ -143,7 +143,7 @@ Judged against what's actually missing today, not by default-adding tools:
   exact hook point). Also solves account-related transactional email generally
   (receipts, password-adjacent flows) if any exist outside Clerk's own emails.
 - **Trigger.dev** - maybe, not urgently. The current cron-based scheduling
-  (`scripts/maintenance.sh`, crontab on the edge node) works and is simple; Trigger.dev
+  (`ops/edge-node/bin/maintenance.sh`, crontab on the edge node) works and is simple; Trigger.dev
   would buy retry/observability/backoff semantics cron doesn't have, which matters more
   once there's real background-job volume (e.g. once email sending exists and needs
   reliable delivery with retries). Reasonable to defer until that need is concrete.

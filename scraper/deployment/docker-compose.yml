@@ -8,6 +8,14 @@ services:
       dockerfile: deployment/Dockerfile
     container_name: job-scraper-dashboard
     restart: always
+    # Same probe as the Dockerfile's, declared here too so a compose recreate applies it
+    # without an image rebuild. See the Dockerfile for why it is /healthz and not /.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 10 -o /dev/null http://localhost:8050/healthz || exit 1"]
+      interval: 30s
+      timeout: 12s
+      retries: 5
+      start_period: 120s
     ports:
       - "8050:8050"
     # Docker's default json-file driver has NO size limit, and this container is the

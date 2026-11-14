@@ -1,11 +1,26 @@
 ---
 name: ship-and-verify
-description: Use before pushing to main, after a CI failure, or when a test passes locally but fails in CI. Covers the CI-equivalent test run, state isolation between E2E tests, the local dev_admin profile trap, and verifying production after deploy. Pushing to main auto-deploys to production.
+description: Use before pushing to main, after a CI failure, or when a test passes locally but fails in CI. Covers the CI-equivalent test run, state isolation between E2E tests, the local dev_admin profile trap, and verifying production after deploy. CI runs on push/PR (path-filtered, Actions-minutes budget); a push to main touching scraper/ deploys once green.
 ---
 
 # Ship and verify
 
-Pushing to `main` deploys to production once CI is green. Read this before you push.
+A push to `main` that touches deployable paths (`scraper/` except Markdown, `deploy.ps1`,
+`scripts/deploy_manual.sh`, `scripts/secret_scan.sh`, the workflow) runs every suite and deploys
+once green. Pull requests run only the unit tests (the secret scan is their first step).
+Docs/ops-only changes start no hosted CI; `secret-scan.yml` scans them on the edge runner. CI was
+dispatch-only from 2026-10-14 to 2026-11-05 after the Actions quota ran out (see
+docs/deployment/deploy-and-ci.md, "Actions minutes budget"). To test a branch with every suite,
+label its PR `full-ci` or dispatch it on the branch (the deploy job only runs for `main`):
+
+```bash
+gh workflow run scraper-ci.yml --ref <branch>
+```
+
+To deploy, merge: the push to `main` deploys. If the quota is exhausted again, dispatch fails
+too: run the suites locally and `scripts/deploy_manual.sh` with HEAD at `origin/main`. `gh` is authenticated on the edge node
+(`ssh buddywhitman@192.168.1.200 gh ...`), not necessarily on the laptop. Read this before you
+ship.
 
 ## 1. Run what CI runs, not what the docs list
 
@@ -21,7 +36,7 @@ python tests/test_<each standalone Playwright file in the UI step, in order>
 Order matters. Some E2E files change shared state (see step 2).
 
 Pull requests no longer run the integration or browser suites in CI (GitHub Actions minutes,
-2026-10-13): only the unit tests and the secret scan. Both suites still run on the push to
+2026-10-13): only the unit tests, whose first step is the secret scan. Both suites still run on the push to
 `main` and gate the deploy, so a failure there blocks production but leaves `main` red. Run
 them locally before merging anything that touches the server or the UI
 (`python tests/run_integration_tests.py`, `python tests/run_browser_e2e.py`), or label the PR

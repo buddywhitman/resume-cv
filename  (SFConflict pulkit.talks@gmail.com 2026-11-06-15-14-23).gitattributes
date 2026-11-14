@@ -1,0 +1,7 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+*.sh text eol=lf
+
+# Installed verbatim onto the Linux edge node (crontab rejects CR: "bad minute").
+ops/edge-node/** text eol=lf

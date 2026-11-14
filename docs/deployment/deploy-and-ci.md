@@ -25,40 +25,68 @@ Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine
 tailnet). Docker/Compose files are in `scraper/deployment/`.
 
 ## CI/CD (`.github/workflows/scraper-ci.yml`)
-The workflow operates as a parallel DAG with concurrency cancellation on PRs (`cancel-in-progress: true` for non-`main` branches; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurrency.md)):
-- `unit-tests` (`ubuntu-latest`): Pip cached on both requirements files. Runs bytecode compilation (`compileall`) and `python tests/run_fast_tests.py -v` (1,957 tests across 145 modules in ~25s, `SKIP_DB_POOL=1`, 0 DB dependency). Delivers feedback in ~35s.
-- `integration-tests` (`ubuntu-22.04` + `postgres:16` service): Initializes DB schema, runs `python tests/test_multi_domain_ingestion.py`, all DB-backed API E2E suites, scratch-port dashboard E2E tests, and feed integrity audits.
-- `browser-e2e` (`ubuntu-22.04`): Playwright Chromium cached via `actions/cache@v4` on `~/.cache/ms-playwright` keyed by OS + Playwright version (~50s download saved). Runs `python tests/run_browser_e2e.py` and `python -m unittest tests.test_routing_e2e -v`.
-- `secret-scan` (`ubuntu-latest`): Regex scanner refusing committed API credentials or secret tokens.
-- **Minutes budget (2026-10-13)**: the repo is private and had used 80% of its monthly Actions
-  minutes (188 CI runs in a week, 112 of them PRs, ~8 billed minutes each). Pull requests now run
-  only `unit-tests` and `secret-scan`; `integration-tests` and `browser-e2e` run on the push to
-  `main` (still gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging
-  (ship-and-verify skill). The scheduled blog publisher runs on the edge runner and dispatches CI
-  with `deploy_only=true`, which skips those two suites; `deploy` then needs only a green
-  `unit-tests` and no failed job.
-- `deploy` job (`needs: [unit-tests, integration-tests, browser-e2e, secret-scan]`, only on push to `main`): runs on a **self-hosted runner
-  registered directly on the edge node** (labels `[self-hosted, edge-node]`) - so "deploy" is
-  just `cp` + `docker cp` + `docker restart` on the same machine, no SSH keys or LAN access
-  needed as GitHub secrets. The runner itself has to be registered once by hand (short-lived
-  registration token from repo Settings → Actions → Runners, or `gh api
-  repos/<owner>/<repo>/actions/runners/registration-token -X POST`) - that's a one-time,
-  human-run setup step, not something to automate from CI itself.
-  *(See ADR 027 for test runner consolidation and ADR 028 for CI parallelism & caching architecture).*
+Triggers: push to `main` and pull requests, **path-filtered** to deployable code (`scraper/**`
+except `*.md`, `deploy.ps1`, `scripts/deploy_manual.sh`, `scripts/secret_scan.sh`, the workflow),
+plus `workflow_dispatch`. Docs, `ops/` and the résumé vault never start a hosted run.
+The jobs form a parallel DAG with concurrency cancellation on PRs (`cancel-in-progress: true` for
+non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurrency.md)):
+- `unit-tests` (`ubuntu-latest`, 10 min timeout): first `scripts/secret_scan.sh` (refuses
+  credential-shaped strings in the tracked tree), then `compileall` and
+  `python tests/run_fast_tests.py -v` (~2,490 tests, no DB). About 1-2 billed minutes.
+- `integration-tests` (`ubuntu-22.04` + `postgres:16` service, 20 min timeout): schema init,
+  `tests/test_multi_domain_ingestion.py`, every DB-backed API E2E suite, the scratch-port
+  dashboard E2E and the feed integrity audit. About 2 billed minutes.
+- `browser-e2e` (`ubuntu-22.04`, 20 min timeout): Playwright Chromium cached on
+  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 5
+  billed minutes, the most expensive job.
+- Pull requests run only `unit-tests`; `integration-tests` and `browser-e2e` run on the push to
+  `main` (gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging UI or DB
+  work (ship-and-verify skill).
+- `deploy` (`needs: [unit-tests, integration-tests, browser-e2e]`, push or dispatch on `main`,
+  gated on repo variable `EDGE_RUNNER_ONLINE`): runs on a **self-hosted runner on the edge node**
+  (labels `[self-hosted, edge-node]`), so a deploy is a local stage, rename and `docker restart`
+  with a smoke test and automatic rollback; no SSH keys or LAN access in GitHub secrets. The
+  runner was registered once by hand (`gh api repos/<owner>/<repo>/actions/runners/registration-token
+  -X POST`); `ops/edge-node/bin/runner_watchdog.sh` restarts it if it dies or stops polling.
+- `.github/workflows/secret-scan.yml`: the same `scripts/secret_scan.sh` on **every** push to
+  `main`, whatever paths it touches, on the edge runner (no hosted minutes). Not on PRs: that
+  runner is the production box, so only reviewed code on `main` runs there.
+- The blog publisher (`blog-publish.yml`, hourly) runs on the edge runner and deploys with
+  `EDGE_LOCAL=1 scripts/deploy_manual.sh`; its `GITHUB_TOKEN` push does not trigger CI.
+  *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
+  minutes addendum.)*
 
-## Manual deploy while Actions minutes are exhausted (2026-10-14)
+## Actions minutes budget
 
-`scraper-ci.yml` is dispatch-only until the monthly quota resets: with no minutes every push and
-PR run failed in 2 s and nothing deployed. Procedure:
+The repo is private: 3,000 hosted minutes a month (self-hosted minutes are free). Measured
+2026-11-05 from every job's start and end time in October (hosted jobs bill per job, each
+rounded **up** to a whole minute; re-measure with `scripts/actions_usage.py`):
 
-1. Run the CI test steps locally from a clean worktree of `origin/main` (ship-and-verify skill):
-   `python tests/run_fast_tests.py`, plus the integration/browser suites for UI or DB changes.
-2. `scripts/deploy_manual.sh` (laptop: scp to the edge node) or `EDGE_LOCAL=1 scripts/deploy_manual.sh`
-   on the edge node. It reads the file list from the workflow's `FILES=` line, swaps files by
-   rename keeping `.prev`, restarts `job-scraper-dashboard`, smoke-tests `/healthz`, `/v1` and
-   `/api/pricing`, and rolls back on failure. Never add `/v1/jobs/count` to the smoke test (401).
-3. The scheduled blog publisher now deploys through the same script on the edge runner instead of
-   dispatching CI.
+| October 2026 | Billed min |
+|---|---|
+| Total, 500 runs (quota ran out 2026-10-14) | 2,935 |
+| by event: pull requests / pushes to `main` | 1,492 / 1,404 |
+| old monolithic `test` job (before the ADR 028 split) | 948 |
+| `browser-e2e` | 877 |
+| `secret-scan` (a ~5 s grep, 428 runs x 1 min) | 428 |
+| `integration-tests` | 379 |
+| `unit-tests` | 264 |
+| blog publisher, npm publish, Copilot | 20 |
 
-To restore push/PR CI after the quota resets, put the `push`/`pull_request` triggers back (kept in
-the comment at the top of the workflow).
+Since then: PRs run only `unit-tests` (2026-10-13); the secret scan became a step of
+`unit-tests` plus a free self-hosted workflow, triggers are path-filtered, and every hosted job
+has a timeout (2026-11-05). Measured on the first runs after that: a PR run bills 2 minutes
+(`unit-tests` 1m03s); a deploying push bills about 10 (`unit-tests` 1m02s, `integration-tests`
+1m44s, `browser-e2e` 5m14s; `deploy` and the secret scan run free on the edge runner). At
+October's pace (~200 pushes, ~220 PR runs) that is about 2,440 minutes, inside the quota with
+~18% headroom. Batching related work into one PR is still the biggest lever, and
+`browser-e2e` is the job to look at first if the budget gets tight again.
+
+If the quota runs out again, every run fails in ~2 s and nothing deploys. Then:
+1. Remove the `push`/`pull_request` triggers from `scraper-ci.yml` (dispatch stays).
+2. Run the CI test steps locally from a clean worktree of `origin/main` (ship-and-verify skill).
+3. `scripts/deploy_manual.sh` (laptop: scp to the edge node) or `EDGE_LOCAL=1
+   scripts/deploy_manual.sh` on the edge node. It reads the file list from the workflow's
+   `FILES=` line, ships HEAD (not the working tree), swaps files by rename keeping `.prev`,
+   restarts `job-scraper-dashboard`, smoke-tests `/healthz`, `/v1` and `/api/pricing`, and rolls
+   back on failure. Never add `/v1/jobs/count` to the smoke test (401).
