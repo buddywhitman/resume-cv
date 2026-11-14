@@ -1,0 +1,54 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "The Cigna Group",
+ "dedupe_key": "thecignagrouphihcoopinternnonusonly",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "db59589724",
+ "location": "Greater Hyderabad Area",
+ "location_scope": "india",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile, java, javascript, python, react, snowflake (+15)"
+ ],
+ "role_type": "internship",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "react",
+  "snowflake",
+  "agile / scrum",
+  "process improvement",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "HIH - Co-Op/Intern (Non-US Only)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://in.linkedin.com/jobs/view/hih-co-op-intern-non-us-only-at-the-cigna-group-4487166915",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

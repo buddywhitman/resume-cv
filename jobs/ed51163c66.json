@@ -1,0 +1,50 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Bose",
+ "dedupe_key": "boseagenticaiengineeringcoopactivenoisecancellationfall2027",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "ed51163c66",
+ "location": "US, MA - Framingham",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: matlab, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 58,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm",
+  "matlab",
+  "signal processing"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Agentic AI Engineering Co-op – Active Noise Cancellation | Fall 2027",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://boseallaboutme.wd503.myworkdayjobs.com/en-US/Bose_Careers/job/US-MA---Framingham/Agentic-AI-Engineering-Co-op---Active-Noise-Cancellation---Fall-2027_R29391",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

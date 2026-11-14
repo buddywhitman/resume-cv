@@ -1,0 +1,49 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Graphcore",
+ "dedupe_key": "graphcorefirmwaresummerintern2027",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:00Z",
+ "history": [],
+ "id": "7cfdb55bba",
+ "location": "Bristol, United Kingdom",
+ "location_scope": "uk",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 62,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "agile / scrum",
+  "learning & development"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Firmware Summer Intern 2027",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:25:00Z",
+ "url": "https://job-boards.greenhouse.io/graphcore-early-careers/jobs/8902588002",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

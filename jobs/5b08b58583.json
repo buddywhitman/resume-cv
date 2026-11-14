@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales/ae",
+ "company": "Workato",
+ "dedupe_key": "workatoembeddedaccountexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "5b08b58583",
+ "location": "Palo Alto, California",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "salesforce",
+  "netsuite",
+  "servicenow",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Embedded Account Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://www.workato.com/careers?gh_jid=8935884002",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

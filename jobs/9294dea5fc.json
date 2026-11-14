@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/postdoc",
+ "company": "Cmu",
+ "dedupe_key": "cmuresearchassistantcollegeofengineeringdepartmentofchemicalengineering",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "9294dea5fc",
+ "location": "Pittsburgh, PA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Research Assistant - College of Engineering - Department of Chemical Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://cmu.wd115.myworkdayjobs.com/en-US/CMU/job/Pittsburgh-PA/Research-Assistant---College-of-Engineering---Department-of-Chemical-Engineering_2025345",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

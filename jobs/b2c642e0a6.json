@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "operations/maritime_aviation/aviation_crew",
+ "company": "Piramal Pharma Ltd",
+ "dedupe_key": "piramalpharmaltdtraineepilotplant",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "b2c642e0a6",
+ "location": "Thiruvottriyur, Tamil Nadu, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "sql",
+  "audit",
+  "drug discovery",
+  "animation",
+  "housekeeping operations"
+ ],
+ "tier": "skip",
+ "title": "Trainee - Pilot Plant",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://in.linkedin.com/jobs/view/trainee-pilot-plant-at-piramal-pharma-ltd-4488284908",
+ "visa_likelihood": 0.165,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

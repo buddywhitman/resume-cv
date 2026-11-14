@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificclinicalresearchassociatelevelii",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "472e328dae",
+ "location": "Prague, Czechia",
+ "location_scope": "cz",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "root cause analysis",
+  "audit",
+  "process improvement",
+  "regulatory compliance",
+  "clinical research",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Clinical Research Associate (Level II)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Prague-Czechia/Clinical-Research-Associate--Level-II-_R-01372819",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

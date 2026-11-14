@@ -1,0 +1,47 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Analog Devices",
+ "dedupe_key": "analogdevicesassociateengineerembeddedsoftware",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:56Z",
+ "history": [],
+ "id": "972935ca51",
+ "location": "Philippines, Bonifacio Global City",
+ "location_scope": "ph",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: rust (+3)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "rust",
+  "c++"
+ ],
+ "tier": "mass",
+ "title": "Associate Engineer, Embedded Software",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:56Z",
+ "url": "https://analogdevices.wd1.myworkdayjobs.com/en-US/external/job/Philippines-Bonifacio-Global-City/Associate-Engineer--Embedded-Software_R267193",
+ "visa_likelihood": 0.083,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

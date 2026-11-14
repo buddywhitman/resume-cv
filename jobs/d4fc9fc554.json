@@ -1,0 +1,51 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "NVIDIA",
+ "dedupe_key": "nvidiamachinelearningengineerdatacurationautonomousvehicles",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "d4fc9fc554",
+ "location": "US, CA, Santa Clara; US, WA, Redmond; US, WA, Seattle",
+ "location_scope": "us",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: computer vision, python, pytorch, tensorflow (+12)",
+  "deep target: NVIDIA (+15)"
+ ],
+ "role_type": "junior",
+ "score": 79,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "tensorflow",
+  "c++",
+  "computer vision"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Machine Learning Engineer, Data Curation - Autonomous Vehicles",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Machine-Learning-Engineer--Data-Curation---Autonomous-Vehicles_JR2028908",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

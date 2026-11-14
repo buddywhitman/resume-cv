@@ -1,0 +1,32 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales",
+ "company": "Allstate",
+ "dedupe_key": "allstateallstatesalesagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "d68e146073",
+ "location": "Toronto Centre Agency",
+ "location_scope": "ca",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "community outreach",
+  "lead generation"
+ ],
+ "tier": "skip",
+ "title": "Allstate Sales Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://allstate.wd5.myworkdayjobs.com/en-US/Allstate_Careers/job/Toronto-Centre-Agency/Allstate-Sales-Agent_R37005",
+ "visa_likelihood": 0.7,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

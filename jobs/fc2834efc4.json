@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare",
+ "company": "Regeneron",
+ "dedupe_key": "regeneronmedicalspecialistiallergyatlantanorthga",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "fc2834efc4",
+ "location": "Remote - United States; Atlanta, GA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, listed for united states  atlanta  ga: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advocacy"
+ ],
+ "tier": "skip",
+ "title": "Medical Specialist I - Allergy - Atlanta North, GA",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://regeneron.wd1.myworkdayjobs.com/en-US/careers/job/Remote---United-States/Medical-Specialist-I---Allergy---Atlanta-North--GA_R53076",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

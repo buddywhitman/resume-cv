@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware",
+ "company": "Jacobs",
+ "dedupe_key": "jacobsfacilitieselectricalengineeringownersrepresentative",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "4dd125b344",
+ "location": "Fargo, ND",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "autocad",
+  "revit",
+  "bim"
+ ],
+ "tier": "skip",
+ "title": "Facilities Electrical Engineering Owner’s Representative",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://jacobs.jobs/fargo-nd/facilities-electrical-engineering-owners-representative/699E5523B3274B29B1D5A8FCFC50AB1F/job",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

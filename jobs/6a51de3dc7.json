@@ -1,0 +1,51 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "Sentry",
+ "dedupe_key": "sentryforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: asks for 3+ years (- 3+ years of experience, with some mixture being Software Engineering and Solutions Engin); the limit for this tier is 2"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "6a51de3dc7",
+ "location": "San Francisco, California (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, listed for san francisco  california: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: java, javascript, node.js, python, react, ruby (+15)"
+ ],
+ "role_type": "junior",
+ "score": 89,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "react",
+  "ruby",
+  "php",
+  "node.js"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:26:12Z",
+ "url": "https://jobs.ashbyhq.com/sentry/9b759583-60d2-4673-9da6-026731956300",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

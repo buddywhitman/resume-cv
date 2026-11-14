@@ -1,0 +1,29 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "business/marketing",
+ "company": "Alphabe Insight Inc",
+ "dedupe_key": "alphabeinsightincmarketingagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "95268bd54b",
+ "location": "Orlando, FL, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Marketing Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://jobs.smartrecruiters.com/AlphabeInsightInc/744000161421929",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

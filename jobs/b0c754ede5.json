@@ -1,0 +1,52 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "Qualys",
+ "dedupe_key": "qualyssoftwareengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "b0c754ede5",
+ "location": "Pune Division, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: ci/cd, java, python, security (+12)"
+ ],
+ "role_type": "new_grad",
+ "score": 70,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "java",
+  "php",
+  "c++",
+  "ci/cd",
+  "network security",
+  "unity"
+ ],
+ "tier": "mass",
+ "title": "Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://in.linkedin.com/jobs/view/software-engineer-at-qualys-4489096944",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

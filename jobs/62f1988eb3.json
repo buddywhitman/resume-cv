@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/hardware",
+ "company": "Cloudflare",
+ "dedupe_key": "cloudflarehardwaresystemsengineerhardwaretoolsfirmware",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "history": [],
+ "id": "62f1988eb3",
+ "location": "Hybrid",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python"
+ ],
+ "tier": "skip",
+ "title": "Hardware Systems Engineer, Hardware Tools / Firmware",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:25:00Z",
+ "url": "https://boards.greenhouse.io/cloudflare/jobs/8306486?gh_jid=8306486",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

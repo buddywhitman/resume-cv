@@ -1,0 +1,51 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "Pramaana Labs",
+ "dedupe_key": "pramaanalabsforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "b3fe0c8b93",
+ "location": "Palo Alto",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python, typescript (+6)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "typescript",
+  "llm",
+  "formal verification"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://jobs.ashbyhq.com/pramaana-labs/07e93dce-ec07-4ce8-b4b1-e166f3b9c2bc",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

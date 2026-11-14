@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/core_eng/chemical",
+ "company": "Sigma Design",
+ "dedupe_key": "sigmadesignprocessengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "c6fffdc86a",
+ "location": "Gresham, OR",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "junior",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql",
+  "databricks",
+  "powerbi",
+  "lean manufacturing",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Process Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://sigmadesign.applytojob.com/apply/IYKZRVfJje/Process-Engineer",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

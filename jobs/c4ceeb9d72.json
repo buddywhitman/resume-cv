@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "DEKA Research & Development",
+ "dedupe_key": "dekaresearchdevelopmentsoftwaresystemtester",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:43Z",
+ "history": [],
+ "id": "c4ceeb9d72",
+ "location": "Mancheser, NH",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile (+3)"
+ ],
+ "role_type": "junior",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Software System Tester",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:43Z",
+ "url": "https://deka.applytojob.com/apply/snPJi9bIXn/Software-System-Tester",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

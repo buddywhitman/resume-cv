@@ -1,0 +1,33 @@
+{
+ "ats": "greenhouse",
+ "category_path": "business/sales/ae",
+ "company": "Together AI",
+ "dedupe_key": "togetheraistrategicaccountexecutiveinferenceindia",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:24Z",
+ "history": [],
+ "id": "922497fcb2",
+ "location": "India ",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "reinforcement learning",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Strategic Account Executive Inference India",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:24Z",
+ "url": "https://job-boards.greenhouse.io/togetherai/jobs/5281341007",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

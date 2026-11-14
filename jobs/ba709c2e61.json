@@ -1,0 +1,36 @@
+{
+ "ats": "smartrecruiters",
+ "company": "SIXT",
+ "dedupe_key": "sixtmanagementtraineenewyork",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "ba709c2e61",
+ "location": "New York, NY, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "agile / scrum",
+  "performance management",
+  "conflict resolution",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Management Trainee (New York)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://jobs.smartrecruiters.com/SIXT/744000161354053",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

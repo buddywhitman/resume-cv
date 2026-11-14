@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "AECOM",
+ "dedupe_key": "aecomcustomersupportmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "280c2bb329",
+ "location": "Rocky Hill, CT",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "zendesk",
+  "case management",
+  "customer service",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Customer Support Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://aecom.jobs/rocky-hill-ct/customer-support-manager/4B1AFB88C76D4BE1B5A3D5273A926A82/job",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

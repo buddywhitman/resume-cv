@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Keller Williams/CA Realty Training",
+ "dedupe_key": "kellerwilliamscarealtytrainingbecomeakellerwilliamsrealestateagententrylevelandexperienced",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:30Z",
+ "history": [],
+ "id": "dfbdda90dc",
+ "location": "Los Feliz, CA",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Become a Keller Williams Real Estate Agent – Entry-Level and Experienced",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:30Z",
+ "url": "https://kellerwilliams.applytojob.com/apply/Gu6Hg8b07A/Become-A-Keller-Williams-Real-Estate-Agent-EntryLevel-And-Experienced",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

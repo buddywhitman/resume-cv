@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "people",
+ "company": "Kiabi",
+ "dedupe_key": "kiabicddconseillerdeventehfmagasinkiabivalence",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "c86239feae",
+ "location": "Valence, FRANCE, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm"
+ ],
+ "tier": "skip",
+ "title": "CDD - CONSEILLER DE VENTE (H/F) - Magasin KIABI - VALENCE",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://jobs.smartrecruiters.com/KIABI/744000161635449",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

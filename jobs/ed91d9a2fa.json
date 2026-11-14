@@ -1,0 +1,33 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/software/solutions",
+ "company": "Axon",
+ "dedupe_key": "axonsoftwareengineeringmanagerforwarddeployedengineering",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "ed91d9a2fa",
+ "location": "Sterling, Virginia, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "incident response",
+  "learning & development"
+ ],
+ "tier": "skip",
+ "title": "Software Engineering Manager, Forward Deployed Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://job-boards.greenhouse.io/axon/jobs/7804565003",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

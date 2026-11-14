@@ -1,0 +1,50 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "T Mobile",
+ "dedupe_key": "tmobiletadsengineersoftwarefullstack",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:14Z",
+ "history": [],
+ "id": "f7b77f824e",
+ "location": "Philadelphia, Pennsylvania; New York, New York",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: react, typescript (+6)"
+ ],
+ "role_type": "junior",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "typescript",
+  "react"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "T-Ads Engineer, Software Full Stack",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:14Z",
+ "url": "https://tmobile.wd1.myworkdayjobs.com/en-US/External/job/Philadelphia-Pennsylvania/Software-Engineer--Full-Stack_REQ349848-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

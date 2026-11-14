@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "Paypal",
+ "dedupe_key": "paypalstaffmachinelearningengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:30Z",
+ "history": [],
+ "id": "daedae185a",
+ "location": "San Jose, California, United States of America",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pandas",
+  "numpy",
+  "scikit-learn",
+  "feature engineering"
+ ],
+ "tier": "skip",
+ "title": "Staff Machine Learning Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://paypal.wd1.myworkdayjobs.com/en-US/jobs/job/San-Jose-California-United-States-of-America/Staff-Machine-Learning-Engineer_R0139065",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 1
+}

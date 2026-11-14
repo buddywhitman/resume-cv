@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/physician/radiology",
+ "company": "The Ohio State University",
+ "dedupe_key": "theohiostateuniversityresearchfinancialoperationsspecialistradiology",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "64d5371e49",
+ "location": "Outpatient Care/Ambulatory",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting"
+ ],
+ "tier": "skip",
+ "title": "Research Financial Operations Specialist - Radiology",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://osu.wd1.myworkdayjobs.com/en-US/OSUCareers/job/Outpatient-CareAmbulatory/Research-Financial-Operations-Specialist---Radiology_R160394",
+ "visa_likelihood": 0.35,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

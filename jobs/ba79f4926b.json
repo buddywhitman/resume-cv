@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "hospitality/hotel_ops",
+ "company": "Courtyard by Marriott",
+ "dedupe_key": "courtyardbymarriottassistantfrontdeskmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "ba79f4926b",
+ "location": "Chennai, Tamil Nadu, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "audit",
+  "loss prevention",
+  "customer service",
+  "front desk & guest services"
+ ],
+ "tier": "skip",
+ "title": "Assistant Front Desk Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/assistant-front-desk-manager-at-courtyard-by-marriott-4490753594",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

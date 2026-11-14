@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "LifeWorx",
+ "dedupe_key": "lifeworx2027internshipprogram",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "4a13546f79",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "crm",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "2027 Internship Program",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://lifeworx.applytojob.com/apply/9tH62yEP0D/2027-Internship-Program",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

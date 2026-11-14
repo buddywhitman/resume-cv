@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "finance/fin_ops",
+ "company": "Truist",
+ "dedupe_key": "truistrelationshipbankergainesvillearea",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "a444b69a0b",
+ "location": "Gainesville, FL",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Relationship Banker - Gainesville Area",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers/job/Gainesville-FL/Relationship-Banker---Citrus-Ocala-Area_R0120011",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

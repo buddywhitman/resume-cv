@@ -1,0 +1,36 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "hospitality/hotel_ops",
+ "company": "Relais & Châteaux",
+ "dedupe_key": "relaischteauxguestservicerepresentativereservationsagentthewickaninnishinn",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "4496169463",
+ "location": "Tofino, BC, Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "advanced excel",
+  "front desk & guest services"
+ ],
+ "tier": "skip",
+ "title": "Guest Service Representative/Reservations Agent - The Wickaninnish Inn",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://jobs.smartrecruiters.com/RelaisChateaux/744000161595514",
+ "visa_likelihood": 0.385,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "Andercore",
+ "dedupe_key": "andercoreforwarddeployedintern",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "bf2f3bd41c",
+ "location": "Berlin",
+ "location_scope": "de",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: javascript, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 79,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "php",
+  "seo",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Intern",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://www.arbeitnow.com/jobs/companies/andercore/forward-deployed-intern-berlin-410084",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

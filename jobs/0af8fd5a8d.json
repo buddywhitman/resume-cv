@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "The Ohio State University",
+ "dedupe_key": "theohiostateuniversityresearchanimalcaretechnician",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "0af8fd5a8d",
+ "location": "Wooster Campus",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: compliance (+3)"
+ ],
+ "role_type": "junior",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "regulatory compliance",
+  "inventory management"
+ ],
+ "tier": "skip",
+ "title": "Research Animal Care Technician",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://osu.wd1.myworkdayjobs.com/en-US/OSUCareers/job/Wooster-Campus/Research-Animal-Care-Technician_R161789-1",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

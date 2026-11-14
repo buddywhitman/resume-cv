@@ -1,0 +1,54 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "Scale",
+ "dedupe_key": "scaleappliedaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:24Z",
+ "history": [],
+ "id": "a7c1a69677",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, computer vision, java, python, typescript (+15)",
+  "deep target: Scale AI (+15)"
+ ],
+ "role_type": "mid",
+ "score": 73,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "typescript",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "c++",
+  "computer vision"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Applied AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:28:26Z",
+ "url": "https://scale.com/careers/4751059005",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

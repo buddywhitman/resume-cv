@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare",
+ "company": "Memorial Sloan Kettering",
+ "dedupe_key": "memorialsloanketteringapphospiceandpalliativecarefellowship20272028informationsessions",
+ "employment_type": "fellowship",
+ "first_seen": "2026-11-14T22:25:33Z",
+ "history": [],
+ "id": "50787aaa39",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "clinical research",
+  "talent acquisition",
+  "first aid / cpr certification"
+ ],
+ "tier": "skip",
+ "title": "APP Hospice and Palliative Care Fellowship – 2027–2028 Information Sessions",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:33Z",
+ "url": "https://msk.wd108.myworkdayjobs.com/en-US/MSKCC_Careers_Primary/job/New-York-NY/APP-Hospice-and-Palliative-Care-Fellowship---2027-2028-Information-Sessions_103875",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

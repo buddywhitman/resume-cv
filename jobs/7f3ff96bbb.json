@@ -1,0 +1,37 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "Servicenow",
+ "dedupe_key": "servicenowstaffmachinelearningengineervoiceaiengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "7f3ff96bbb",
+ "location": "Kirkland, Washington, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "go",
+  "kubernetes",
+  "llm",
+  "servicenow",
+  "prompt engineering"
+ ],
+ "tier": "skip",
+ "title": "Staff Machine Learning Engineer_Voice AI Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://jobs.smartrecruiters.com/ServiceNow/744000159969974",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing/social",
+ "company": "Jar",
+ "dedupe_key": "jarinfluencermarketingintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "03282cddb5",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "influencer marketing",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Influencer Marketing Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://changejar.applytojob.com/apply/hWwn72p2u4/Influencer-Marketing-Intern",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

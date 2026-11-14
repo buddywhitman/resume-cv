@@ -1,0 +1,29 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "GE Aerospace India",
+ "dedupe_key": "geaerospaceindiasubsectionmanagerembeddedsoftware",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "7706569427",
+ "location": "Grand Rapids, Michigan, United States of America",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Sub Section Manager - Embedded Software",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://geaerospace.wd5.myworkdayjobs.com/GE_ExternalSite/job/Grand-Rapids/Sub-Section-Manager---Embedded-Software_R5043225-1/apply",
+ "visa_likelihood": 0.03,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

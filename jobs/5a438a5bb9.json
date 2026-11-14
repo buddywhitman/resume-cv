@@ -1,0 +1,38 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml/applied_science",
+ "company": "ASOS",
+ "dedupe_key": "asosappliedscientistmachinelearning",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:30Z",
+ "history": [],
+ "id": "5a438a5bb9",
+ "location": "London, England, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: mlops, python, pytorch, tensorflow (+12)"
+ ],
+ "role_type": "mid",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "tensorflow",
+  "statistics",
+  "mlops"
+ ],
+ "tier": "skip",
+ "title": "Applied Scientist (Machine Learning)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:30Z",
+ "url": "https://jobs.smartrecruiters.com/ASOS/744000161122527",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "Paypal",
+ "dedupe_key": "paypalmachinelearningengineerphdinternsummer2027",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:32Z",
+ "history": [],
+ "id": "c84c58301c",
+ "location": "San Jose, California, United States of America",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "tensorflow",
+  "scikit-learn",
+  "statistics"
+ ],
+ "tier": "skip",
+ "title": "Machine Learning Engineer PhD Intern - Summer 2027",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:32Z",
+ "url": "https://paypal.wd1.myworkdayjobs.com/en-US/jobs/job/San-Jose-California-United-States-of-America/Machine-Learning-Engineer-PhD-Intern---Summer-2027_R0138579",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

@@ -1,0 +1,54 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Citi",
+ "dedupe_key": "citijavapythonfullstackdeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 6+ years (- Min 6+ years of experience with at least 2-3 yrs exp in Python & Java.); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:16Z",
+ "history": [],
+ "id": "a9830faada",
+ "location": "Pune Maharashtra India",
+ "location_scope": "india",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile, java, python, react (+12)"
+ ],
+ "role_type": "junior",
+ "score": 82,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "react",
+  "aws",
+  "sql",
+  "openshift",
+  "agile / scrum",
+  "jira",
+  "spring"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Java Python full stack developer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:42Z",
+ "url": "https://citi.wd5.myworkdayjobs.com/en-US/2/job/Pune-Maharashtra-India/Java-Python-full-stack-developer_26999005",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

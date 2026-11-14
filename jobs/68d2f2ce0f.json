@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "AMD",
+ "dedupe_key": "amdfellowfirmwareengineering",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:58Z",
+ "history": [],
+ "id": "68d2f2ce0f",
+ "jd_failures": 1,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: rtos (+3)",
+  "deep target: AMD (+15)"
+ ],
+ "role_type": "mid",
+ "score": 89,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "rtos"
+ ],
+ "tier": "deep",
+ "title": "Fellow Firmware Engineering",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:26:12Z",
+ "url": "https://careers.amd.com/careers-home/jobs/96386",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

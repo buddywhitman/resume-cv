@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "company": "GE Vernova",
+ "dedupe_key": "gevernovaservicespecialistpsa",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "b7c32825fa",
+ "location": "Noida, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "power systems",
+  "industrial design",
+  "agile / scrum",
+  "underwriting",
+  "change management",
+  "clinical research",
+  "regulatory affairs",
+  "front desk & guest services"
+ ],
+ "tier": "skip",
+ "title": "Service Specialist - PSA",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/service-specialist-psa-at-ge-vernova-4489816007",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

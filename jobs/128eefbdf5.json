@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "legal/compliance",
+ "company": "Ey",
+ "dedupe_key": "eyanalysttaxnationaltaxgcrglobalcompliancereportingpune",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "128eefbdf5",
+ "location": "Pune, MH, IN, 411006",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile, stakeholder (+6)"
+ ],
+ "role_type": "junior",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "agile / scrum",
+  "stakeholder management",
+  "google analytics",
+  "privacy law",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Analyst - TAX - National - TAX - GCR - Global Compliance & Reporting - Pune",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://careers.ey.com/ey/job/Pune-Analyst-TAX-National-TAX-GCR-Global-Compliance-&-Reporting-Pune-MH-411006/1447904533",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Evolveo",
+ "dedupe_key": "evolveofullstackdeveloperinternship",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:14Z",
+ "history": [],
+ "id": "917bc7d615",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 85,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Full Stack Developer Internship",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:14Z",
+ "url": "https://unstop.com/internships/full-stack-developer-internship-evolveo-1802356",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

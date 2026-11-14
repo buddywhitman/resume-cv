@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "category_path": "people/recruiting",
+ "company": "Glean",
+ "dedupe_key": "gleanforwarddeployedrecruiter",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:40Z",
+ "history": [],
+ "id": "93738f58e8",
+ "location": "Mountain View, CA",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "servicenow",
+  "zendesk",
+  "arbitration",
+  "privacy law",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "title": "Forward Deployed Recruiter",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:40Z",
+ "url": "https://job-boards.greenhouse.io/gleanwork/jobs/4751170005",
+ "visa_likelihood": 0.1,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

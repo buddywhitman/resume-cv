@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "design/motion_video",
+ "company": "Markay Technologies Pvt Ltd",
+ "dedupe_key": "markaytechnologiespvtltdvideographercameraoperatorfulltime",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:01Z",
+ "history": [],
+ "id": "54269e33e0",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "photography",
+  "videography",
+  "video editing",
+  "premiere pro",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Videographer / Camera Operator – Full-Time",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:01Z",
+ "url": "https://in.linkedin.com/jobs/view/videographer-camera-operator-%E2%80%93-full-time-at-markay-technologies-pvt-ltd-4488902389",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

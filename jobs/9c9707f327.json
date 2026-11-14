@@ -1,0 +1,49 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/core_eng",
+ "company": "Qualcomm India (QNN/ADAS)",
+ "dedupe_key": "qualcommindiaqnnadasfy27internradiointerfacedesignengineerintern5g6gsystems6monthsitaly",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: remote listed for 'italy      italy  nuremberg  bavaria  ge': needs the description"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "9c9707f327",
+ "location": "Italy - Remote, Italy, Nuremberg, Bavaria, Germany",
+ "location_scope": "it",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for italy      italy  nuremberg  b: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: javascript (+3)",
+  "deep target: Qualcomm (+15)"
+ ],
+ "role_type": "internship",
+ "score": 63,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "learning & development"
+ ],
+ "tier": "deep",
+ "title": "FY27 Intern - Radio Interface Design Engineer Intern – 5G/6G Systems - 6 months, Italy",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://qualcomm.eightfold.ai/careers/job/446722069611",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

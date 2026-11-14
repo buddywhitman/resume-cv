@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "company": "State of Michigan",
+ "dedupe_key": "stateofmichiganenvironmentalmanager15groundwaterandgeologicalservicessectionmanager",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "e5d3fdf9d6",
+ "location": "Michigan, United States",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "hubspot",
+  "statistics",
+  "accessibility design",
+  "product analytics",
+  "accounting",
+  "strategic planning",
+  "google ads",
+  "email marketing",
+  "google analytics",
+  "privacy law",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Environmental Manager 15 - Groundwater and Geological Services Section Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://www.governmentjobs.com/careers/michigan/jobs/5539474/environmental-manager-15-groundwater-and-geological-services-section-manager",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

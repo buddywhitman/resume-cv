@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "product/program",
+ "company": "Ey",
+ "dedupe_key": "eyprojectmanagersatgovsattcfinfrastructureadvisorykolkata",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "3e95b93fd8",
+ "location": "Kolkata, IN, 700016",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "agile / scrum",
+  "corporate finance",
+  "google analytics",
+  "privacy law",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Project Manager - SaT - GOV - SaT - TCF - Infrastructure Advisory - Kolkata",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://careers.ey.com/ey/job/Kolkata-Project-Manager-SaT-GOV-SaT-TCF-Infrastructure-Advisory-Kolkata-700016/1457081033",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

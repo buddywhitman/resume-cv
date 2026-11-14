@@ -1,0 +1,52 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/hardware/embedded",
+ "company": "AJAX",
+ "dedupe_key": "ajaxembeddedhardwareengineerautomation",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:56Z",
+ "history": [],
+ "id": "18eeacf592",
+ "location": "Kyiv",
+ "location_scope": "ua",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: altium, python, raspberry pi (+9)"
+ ],
+ "role_type": "mid",
+ "score": 56,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "altium",
+  "raspberry pi"
+ ],
+ "tier": "mass",
+ "title": "Embedded/Hardware Engineer (Automation)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:56Z",
+ "url": "https://jobs.lever.co/ajax/65c6674e-48be-42ae-b194-34022f20e920",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

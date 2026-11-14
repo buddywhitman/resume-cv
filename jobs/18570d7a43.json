@@ -1,0 +1,32 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales/ae",
+ "company": "Clera",
+ "dedupe_key": "cleraaccountexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "18570d7a43",
+ "location": "Salt Lake City (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Account Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://jobs.ashbyhq.com/Clera/bdcb4d48-4b24-4ade-834f-78bfedd4ec2b",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

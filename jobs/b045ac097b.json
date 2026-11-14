@@ -1,0 +1,56 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "HR Yaar",
+ "dedupe_key": "hryaarembeddedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "b045ac097b",
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: arduino, embedded, embedded c, fpga, javascript, node.js, python, raspberry pi,  (+15)"
+ ],
+ "role_type": "junior",
+ "score": 79,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "fpga",
+  "react",
+  "node.js",
+  "embedded c",
+  "arduino",
+  "raspberry pi",
+  "plc / scada",
+  "signal processing"
+ ],
+ "tier": "mass",
+ "title": "Embedded Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:27:24Z",
+ "url": "https://in.linkedin.com/jobs/view/embedded-engineer-at-hr-yaar-4488660239",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

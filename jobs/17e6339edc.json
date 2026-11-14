@@ -1,0 +1,59 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/platform",
+ "company": "Manulife",
+ "dedupe_key": "manulifeplatformengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "17e6339edc",
+ "location": "Makati City",
+ "location_scope": "ph",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, ci/cd, incident response, javascript, jenkins, kubernetes, node.js, prome (+15)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "azure",
+  "kubernetes",
+  "newrelic",
+  "prometheus",
+  "node.js",
+  "ci/cd",
+  "jenkins",
+  "incident response",
+  "reliability engineering",
+  "root cause analysis"
+ ],
+ "tier": "mass",
+ "title": "Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://manulife.wd3.myworkdayjobs.com/en-US/mfcjh_jobs/job/Makati-City/Platform-Engineer_JR26051269",
+ "visa_likelihood": 0.15,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

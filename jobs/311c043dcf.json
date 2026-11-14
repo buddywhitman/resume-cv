@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonseniorsoftwareengineerembeddedonsite",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "311c043dcf",
+ "location": "US-TX-MCKINNEY-513WC ~ 2501 W University Dr ~ WING C BLDG",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "cuda",
+  "java",
+  "c++",
+  "perl",
+  "perl / tcl scripting",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Senior Software Engineer – Embedded (Onsite)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-TX-MCKINNEY-513WC--2501-W-University-Dr--WING-C-BLDG/Senior-Software-Engineer---Embedded--Onsite-_01873632",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

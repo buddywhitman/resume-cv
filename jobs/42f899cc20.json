@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/postdoc",
+ "company": "Cmu",
+ "dedupe_key": "cmupostdoctoralresearchassociatecollegeofengineeringdepartmentofmechanicalengineering",
+ "employment_type": "postdoc",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "42f899cc20",
+ "location": "Pittsburgh, PA",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "molecular biology"
+ ],
+ "tier": "skip",
+ "title": "Postdoctoral Research Associate - College of Engineering - Department of Mechanical Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://cmu.wd115.myworkdayjobs.com/en-US/CMU/job/Pittsburgh-PA/Postdoctoral-Research-Associate---College-of-Engineering---Department-of-Mechanical-Engineering_2024844",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

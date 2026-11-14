@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/data",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonenterprisedataanalyticsplatformadministratorpalantir",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "336acffa5e",
+ "location": "US-AZ-REMOTE; US-VA-REMOTE; US-CA-REMOTE; US-MA-REMOTE",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for us az    us va    us ca    us : open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "fivetran",
+  "data warehousing",
+  "audit"
+ ],
+ "tier": "skip",
+ "title": "Enterprise Data & Analytics Platform Administrator (Palantir)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-AZ-REMOTE/Enterprise-Data---Analytics-Platform-Administrator--Palantir-_01889110",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

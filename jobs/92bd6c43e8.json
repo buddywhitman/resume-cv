@@ -1,0 +1,31 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales",
+ "company": "Alan",
+ "dedupe_key": "alansalesgraduateprogram",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "92bd6c43e8",
+ "location": "Paris, France; Bordeaux, France (Remote)",
+ "location_scope": "fr",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "cold outreach"
+ ],
+ "tier": "skip",
+ "title": "Sales Graduate Program 🇫🇷",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://jobs.ashbyhq.com/alan/8e133035-c6ce-435d-b37a-a8cb3e4895e8",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

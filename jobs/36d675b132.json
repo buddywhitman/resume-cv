@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml",
+ "company": "Clera",
+ "dedupe_key": "cleramlintern",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "36d675b132",
+ "location": "remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: python, pytorch, scikit-learn, tensorflow (+12)"
+ ],
+ "role_type": "internship",
+ "score": 63,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "tensorflow",
+  "scikit-learn",
+  "statistics"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "ML Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://jobs.ashbyhq.com/Clera/1c3eb725-b3e0-414b-9a88-5fb6d6d785c7",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,43 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/postdoc",
+ "company": "Cmu",
+ "dedupe_key": "cmuresearchassociatecollegeofengineeringelectricalandcomputerengineering",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "000968a4c6",
+ "location": "Pittsburgh, PA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Associate - College of Engineering - Electrical and Computer Engineering",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://cmu.wd115.myworkdayjobs.com/en-US/CMU/job/Pittsburgh-PA/Research-Associate---College-of-Engineering---Electrical-and-Computer-Engineering_2025351",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,65 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "P&G - Procter & Gamble",
+ "coverage": 1.0,
+ "dedupe_key": "pgproctergamblemodelingsimulationmachinelearningengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:30:45Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b2f206bc74",
+ "jd_match": 0.778,
+ "location": "HYDERABAD OFFICE APAC PSC GDOP",
+ "location_scope": "india",
+ "packet": "applications/b2f206bc74",
+ "posted_at": "2026-11-08",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: java, python, scala, tensorflow (+12)"
+ ],
+ "role_type": "mid",
+ "score": 63,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "java",
+  "tensorflow",
+  "scala",
+  "r_lang",
+  "c++",
+  "statistics",
+  "due diligence",
+  "r",
+  "social media strategy"
+ ],
+ "tier": "mass",
+ "title": "Modeling & Simulation Machine Learning Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:30:45Z",
+ "url": "https://pg.wd5.myworkdayjobs.com/en-US/1000/job/HYDERABAD-OFFICE-APAC-PSC-GDOP/Modeling---Simulation-Machine-Learning-Engineer_R000161635",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

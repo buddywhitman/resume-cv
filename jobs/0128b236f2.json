@@ -1,0 +1,49 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "True Vet Solutions",
+ "dedupe_key": "truevetsolutionsplatformsoftwareengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "0128b236f2",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 65,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "meta ads",
+  "advocacy",
+  "customer service",
+  "ms office"
+ ],
+ "tier": "mass",
+ "title": "Platform/Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://truevetsolutions.applytojob.com/apply/rl80SiVQbn/PlatformSoftware-Engineer",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

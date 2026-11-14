@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales/retail_sales",
+ "company": "Tapestry",
+ "dedupe_key": "tapestrytemporarysalesassociate",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:36Z",
+ "history": [],
+ "id": "32e7fa0641",
+ "location": "Schaumburg, Illinois, USA (Woodfield - Coach)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "point of sale systems",
+  "social media strategy",
+  "retail merchandising"
+ ],
+ "tier": "skip",
+ "title": "Temporary Sales Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:36Z",
+ "url": "https://tapestry.wd108.myworkdayjobs.com/en-US/Tapestry_Careers/job/Schaumburg-Illinois-USA-Woodfield---Coach/Temporary-Sales-Associate_JR22411",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

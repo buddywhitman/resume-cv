@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "design/product_design/ux_design",
+ "company": "Icubes Org",
+ "dedupe_key": "icubesorguiuxdesigner",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:11Z",
+ "history": [],
+ "id": "41cd827aed",
+ "location": "Udaipur",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: figma, prototyping (+6)"
+ ],
+ "role_type": "junior",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "figma",
+  "adobe xd",
+  "photoshop",
+  "illustrator",
+  "prototyping",
+  "user research"
+ ],
+ "tier": "skip",
+ "title": "UI / UX Designer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:11Z",
+ "url": "https://www.naukri.com/job-listings-ui-ux-designer-icubes-org-udaipur-2-to-7-years-131126503113",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

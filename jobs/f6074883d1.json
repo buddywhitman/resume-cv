@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "operations/admin",
+ "company": "The University of Texas at Austin",
+ "dedupe_key": "theuniversityoftexasataustintemporaryfrontdeskreceptionistbilingualenglishspanishschoolofnursingutemps",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:36Z",
+ "history": [],
+ "id": "f6074883d1",
+ "location": "UT MAIN CAMPUS",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "statistics",
+  "customer service",
+  "front desk & guest services"
+ ],
+ "tier": "skip",
+ "title": "Temporary Front Desk Receptionist - (Bilingual English/Spanish) - School of Nursing - (UTEMPS)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:36Z",
+ "url": "https://utaustin.wd1.myworkdayjobs.com/en-US/utstaff/job/UT-MAIN-CAMPUS/Temporary-Front-Desk-Receptionist-----Bilingual-English-Spanish----School-of-Nursing----UTEMPS-_R_00049980",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

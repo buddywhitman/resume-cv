@@ -1,0 +1,54 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingengineeraiandgeometrycad",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "b5cdad6e91",
+ "location": "Karlsruhe",
+ "location_scope": "de",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority founding_engineer, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python, pytorch, typescript (+9)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 71,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "javascript",
+  "typescript",
+  "revit",
+  "bim"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Founding Engineer, AI and Geometry / CAD",
+ "track": "founding-eng",
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/7656092c-5748-45e2-b91b-e1d48e205454",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

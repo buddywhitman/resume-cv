@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "people/recruiting",
+ "company": "AECOM",
+ "dedupe_key": "aecomseniorstrategictalentacquisitionspecialist",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "3a76698678",
+ "location": "Sydney, AUS",
+ "location_scope": "au",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "stakeholder management",
+  "talent acquisition",
+  "learning & development",
+  "employer branding",
+  "workforce planning"
+ ],
+ "tier": "skip",
+ "title": "Senior Strategic Talent Acquisition Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://aecom.jobs/sydney/senior-strategic-talent-acquisition-specialist/B1CBA1C7CF8946F7BE1A83B663B27E06/job",
+ "visa_likelihood": 0.7,
+ "work_mode": "hybrid",
+ "yoe_min": 8
+}

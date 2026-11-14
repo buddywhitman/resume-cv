@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "category_path": "business/sales/sales_ops",
+ "company": "Figure",
+ "dedupe_key": "figuresalesoperationsanalyst",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "fbd37282b7",
+ "location": "Remote; San Francisco, CA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "dart",
+  "jira",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Sales Operations Analyst",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://job-boards.greenhouse.io/figure/jobs/8937035002",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

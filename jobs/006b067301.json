@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Humana",
+ "dedupe_key": "humanamanagerfullstackengineering",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "history": [],
+ "id": "006b067301",
+ "location": "Chicago, IL; Louisville, KY; Charlotte, NC; Arlington, VA; Tampa, FL; Fort Lauderdale, FL; Frisco, TX; Atlanta, GA; New York, NY; Nashville, TN; Boston, MA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "azure",
+  "dynamics365",
+  "ci/cd"
+ ],
+ "tier": "skip",
+ "title": "Manager, Full Stack Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:12Z",
+ "url": "https://humana.wd5.myworkdayjobs.com/en-US/Humana_External_Career_Site/job/Chicago-IL/Manager--Full-Stack-Engineering_R-437051",
+ "visa_likelihood": 0.1,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

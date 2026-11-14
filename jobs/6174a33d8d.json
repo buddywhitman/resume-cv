@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "category_path": "legal/counsel",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherlegalcounselglobalexpansionemployment",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:07Z",
+ "history": [],
+ "id": "6174a33d8d",
+ "location": "Germany",
+ "location_scope": "de",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "stakeholder management",
+  "legal research",
+  "corporate law",
+  "employment law",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Legal Counsel, Global Expansion & Employment",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://jobs.lever.co/jobgether/0bb0a9a1-ac0f-4c5d-8d36-968365a51c1c",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

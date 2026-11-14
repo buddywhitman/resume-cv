@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "finance/accounting",
+ "company": "ARMStrong Insurance Services",
+ "dedupe_key": "armstronginsuranceservicesphysicalpremiumauditor",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:20Z",
+ "history": [],
+ "id": "5c1ebf7cf5",
+ "location": "Columbus, GA",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Physical Premium Auditor",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:20Z",
+ "url": "https://armsrm.applytojob.com/apply/qAnQfql7vE/Physical-Premium-Auditor",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

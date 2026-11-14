@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Infineon Technologies India",
+ "dedupe_key": "infineontechnologiesindiainternshipindustrialengineering",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "cedf208b8f",
+ "location": "Bangkok",
+ "location_scope": "th",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "internship",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "Internship - Industrial Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://infineon.eightfold.ai/careers/job/563808972334402",
+ "visa_likelihood": 0.083,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

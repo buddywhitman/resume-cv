@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "finance/ib",
+ "company": "Jll",
+ "dedupe_key": "jllanalystmultihousingcapitalmarketsresearch",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "c3f75d2889",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Analyst, Multi-housing Capital Markets Research",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://jll.wd1.myworkdayjobs.com/en-US/jllcareers/job/New-York-NY/Analyst--Multi-housing-Capital-Markets-Research_REQ547796",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

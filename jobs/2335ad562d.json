@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "Globe Life AO",
+ "dedupe_key": "globelifeaoremotecustomerexperienceassistantentrylevelgrowwithus",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "2335ad562d",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "__ ✓Remote Customer Experience Assistant | Entry Level | Grow With Us",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://aoglobelifebrittmarieyarian.applytojob.com/apply/O5OklQd01K/----------------Remote-Customer-Experience-Assistant-Entry-Level-Grow-With-Us",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

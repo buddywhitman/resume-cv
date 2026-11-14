@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer",
+ "company": "Working Nomads",
+ "dedupe_key": "workingnomadsremotemissionsuccessmanagernavyaccounts",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "f8078bd5d1",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "agile / scrum",
+  "kanban",
+  "seo",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Remote Mission Success Manager -- Navy Accounts",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://www.working-nomads.com/jobs/ethos-mission-success-manager-navy-accounts-remote-2026-11-13",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

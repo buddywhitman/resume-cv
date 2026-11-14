@@ -1,0 +1,58 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Caterpillar",
+ "coverage": 1.0,
+ "dedupe_key": "caterpillarembeddedsoftwaretestengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:31:15Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "89c59c998e",
+ "jd_match": 0.8,
+ "location": "Mossville, Illinois",
+ "location_scope": "us",
+ "packet": "applications/89c59c998e",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 55,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "power systems"
+ ],
+ "tier": "mass",
+ "title": "Embedded Software Test Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:31:15Z",
+ "url": "https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Mossville-Illinois/Embedded-Software-Test-Engineer_R0000404179",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

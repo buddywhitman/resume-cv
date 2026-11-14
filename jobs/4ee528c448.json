@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "finance/fin_ops",
+ "company": "U.S. Bank",
+ "dedupe_key": "usbankcustodyoperationsspecialistsettlements12monthfixedtermcontract",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "4ee528c448",
+ "location": "Dublin, IRL",
+ "location_scope": "ie",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: swift (+3)"
+ ],
+ "role_type": "mid",
+ "score": 30,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "swift",
+  "derivatives",
+  "customer service",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Custody Operations Specialist - Settlements 12 Month Fixed Term Contract",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://usbank.jobs/dublin/custody-operations-specialist-settlements-12-month-fixed-term-contract/29802DD3F08E436A89B3F0E0832757B8/job",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

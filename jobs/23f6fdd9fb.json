@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales/ae",
+ "company": "Block",
+ "dedupe_key": "blocksmbaccountexecutivecanada",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:20Z",
+ "history": [],
+ "id": "23f6fdd9fb",
+ "location": "Toronto, Ontario, Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "crm",
+  "b2b sales",
+  "quota attainment",
+  "point of sale"
+ ],
+ "tier": "skip",
+ "title": "SMB Account Executive - Canada",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:20Z",
+ "url": "http://block.xyz/careers/jobs/5428321008?gh_jid=5428321008",
+ "visa_likelihood": 0.385,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

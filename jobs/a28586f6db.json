@@ -1,0 +1,54 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Pfizer",
+ "dedupe_key": "pfizerinformaticsandaiengineerbiotherapeutics",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:23Z",
+ "history": [],
+ "id": "a28586f6db",
+ "location": "United States - Massachusetts - Cambridge",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: ci/cd, python (+6)"
+ ],
+ "role_type": "junior",
+ "score": 58,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm",
+  "sql",
+  "rag",
+  "statistics",
+  "ci/cd",
+  "drug discovery",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Informatics and AI Engineer, Biotherapeutics",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:23Z",
+ "url": "https://pfizer.wd1.myworkdayjobs.com/en-US/PfizerCareers/job/United-States---Massachusetts---Cambridge/Informatics-and-AI-Engineer--Biotherapeutics_4966440-1",
+ "visa_likelihood": 0.8,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

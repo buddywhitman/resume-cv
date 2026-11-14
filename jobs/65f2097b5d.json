@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales",
+ "company": "Allstate",
+ "dedupe_key": "allstatedirectsalesagentspecialist1488",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "65f2097b5d",
+ "location": "Clermont 1488 Ngr",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "underwriting",
+  "lead generation",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Direct Sales Agent Specialist (1488)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://allstate.wd5.myworkdayjobs.com/en-US/Allstate_Careers/job/Clermont-1488-Ngr/Direct-Sales-Agent-Specialist--1488-_R36914",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

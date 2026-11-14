@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "The Ohio State University",
+ "dedupe_key": "theohiostateuniversityresearchtechnican",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "b7d9034a49",
+ "location": "Columbus Campus",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "molecular biology"
+ ],
+ "tier": "skip",
+ "title": "Research Technican",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://osu.wd1.myworkdayjobs.com/en-US/OSUCareers/job/Columbus-Campus/Research-Technican_R162411",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

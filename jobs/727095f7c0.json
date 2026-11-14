@@ -1,0 +1,35 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering",
+ "company": "WNS Global Services",
+ "dedupe_key": "wnsglobalservicesassistantmanagerracloudplatformengineering",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "727095f7c0",
+ "location": "Bengaluru, KA, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "azure",
+  "snowflake",
+  "databricks",
+  "terraform"
+ ],
+ "tier": "skip",
+ "title": "Assistant Manager- R&A | Cloud Platform Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://jobs.smartrecruiters.com/WNSGlobalServices144/744000160160729",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

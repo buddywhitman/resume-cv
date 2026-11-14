@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/software/platform",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherdataplatformengineer",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "08132145fd",
+ "location": "Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "kubernetes",
+  "sql",
+  "dbt",
+  "airflow",
+  "spark",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Data & Platform Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:08Z",
+ "url": "https://jobs.lever.co/jobgether/e6130332-e6d5-44fb-a000-5a63d234c2b9",
+ "visa_likelihood": 0.7,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

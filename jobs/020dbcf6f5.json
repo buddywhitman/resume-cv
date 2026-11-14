@@ -1,0 +1,28 @@
+{
+ "ats": "generic",
+ "company": "WSP",
+ "dedupe_key": "wspseniorprofessionalcontractmanagement",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "020dbcf6f5",
+ "location": "United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Senior Professional, Contract Management",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/95216",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 5
+}

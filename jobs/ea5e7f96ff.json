@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "product/program",
+ "company": "AECOM",
+ "dedupe_key": "aecomprogrammanagerdoenationallaboratorycapitalbuildingprograms",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "ea5e7f96ff",
+ "location": "Philadelphia, PA",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management"
+ ],
+ "tier": "skip",
+ "title": "Program Manager – DOE National Laboratory Capital Building Programs",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://aecom.jobs/philadelphia-pa/program-manager-doe-national-laboratory-capital-building-programs/A4F5AD47D20B4E63AD105602C0C6AE65/job",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

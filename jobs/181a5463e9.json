@@ -1,0 +1,43 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml",
+ "company": "TELUS Digital",
+ "dedupe_key": "telusdigitalroboticistembodiedaimachinelearningcomputervision",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "181a5463e9",
+ "location": "Remote, US",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: agile, computer vision, docker, postgres, python, pytorch (+15)"
+ ],
+ "role_type": "mid",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "docker",
+  "sql",
+  "postgres",
+  "computer vision",
+  "statistics",
+  "agile / scrum",
+  "customer service",
+  "blueprint reading"
+ ],
+ "tier": "skip",
+ "title": "Roboticist (Embodied AI, Machine Learning, Computer Vision)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://jobs.ashbyhq.com/telus-digital/214a8247-406b-4b30-a9ae-532fe755c30a",
+ "visa_likelihood": 0.55,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

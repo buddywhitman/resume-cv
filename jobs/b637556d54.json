@@ -1,0 +1,32 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "Takeda",
+ "dedupe_key": "takedaresearchseniorscientistglobalsamplemanagement",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "b637556d54",
+ "location": "Boston, MA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "drug discovery",
+  "inventory management"
+ ],
+ "tier": "skip",
+ "title": "Research Senior Scientist, Global Sample Management",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://takeda.wd502.myworkdayjobs.com/en-US/External/job/Boston-MA/Research-Senior-Scientist--Global-Sample-Management_R0193879-1",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

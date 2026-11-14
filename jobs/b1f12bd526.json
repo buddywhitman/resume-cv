@@ -1,0 +1,52 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/solutions",
+ "company": "Accenture",
+ "dedupe_key": "accentureforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:40Z",
+ "history": [],
+ "id": "b1f12bd526",
+ "location": "",
+ "location_scope": "uk",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: anthropic, terraform (+6)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "llm",
+  "terraform",
+  "salesforce",
+  "anthropic_api",
+  "vertexai"
+ ],
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:40Z",
+ "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/London/Forward-Deployed-Engineer_R00344602",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

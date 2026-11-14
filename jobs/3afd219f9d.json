@@ -1,0 +1,34 @@
+{
+ "ats": "lever",
+ "category_path": "business/sales",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherbusinessdevelopmentmanagerquickcommerce",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "history": [],
+ "id": "3afd219f9d",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "client management",
+  "privacy law",
+  "crm",
+  "cold outreach"
+ ],
+ "tier": "skip",
+ "title": "Business Development Manager- Quick Commerce",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:13Z",
+ "url": "https://jobs.lever.co/jobgether/cb23dbdb-9606-4595-9cd6-53ed1e7372c4",
+ "visa_likelihood": 0.028,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "design/graphic",
+ "company": "Ey",
+ "dedupe_key": "eyseniorgraphicdesigner",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:36Z",
+ "history": [],
+ "id": "3547ca5027",
+ "location": "Dublin 2, IE",
+ "location_scope": "ie",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "after effects",
+  "typography",
+  "google analytics",
+  "privacy law",
+  "photography",
+  "videography",
+  "customer service",
+  "ms office",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Senior Graphic Designer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:36Z",
+ "url": "https://careers.ey.com/ey/job/Dublin-2-Senior-Graphic-Designer/1447929633",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 4
+}

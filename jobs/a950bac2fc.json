@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Simon Roofing",
+ "dedupe_key": "simonroofingregionalsalesrepresentative",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "a950bac2fc",
+ "location": "Baton Rouge, LA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "roofing",
+  "cold outreach",
+  "b2b sales",
+  "customer service",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Regional Sales Representative",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://simonroofing.applytojob.com/apply/dlykacrgdG/Regional-Sales-Representative",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

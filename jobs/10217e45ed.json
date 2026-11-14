@@ -1,0 +1,36 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering",
+ "company": "Renesas Electronics India",
+ "dedupe_key": "renesaselectronicsindiadigitalverificationengineerintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "10217e45ed",
+ "location": "Kallithea, Athens, , Greece",
+ "location_scope": "gr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, systemverilog (+6)"
+ ],
+ "role_type": "internship",
+ "score": 42,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "systemverilog",
+  "uvm",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Digital Verification Engineer Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000161487990",
+ "visa_likelihood": 0.22,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

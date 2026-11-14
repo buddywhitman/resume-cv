@@ -1,0 +1,33 @@
+{
+ "ats": "ashby",
+ "category_path": "product/pm",
+ "company": "Clera",
+ "dedupe_key": "cleraseniorproductmanagersmbplatform",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:37Z",
+ "history": [],
+ "id": "ce59fa2623",
+ "location": "New York (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "seo"
+ ],
+ "tier": "skip",
+ "title": "Senior Product Manager, SMB Platform",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:37Z",
+ "url": "https://jobs.ashbyhq.com/Clera/09be342c-2507-499b-aa7f-7411023b4388",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 5
+}

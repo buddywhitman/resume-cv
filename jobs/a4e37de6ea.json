@@ -1,0 +1,39 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "Sika AG",
+ "dedupe_key": "sikaagaiengineer",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:25:19Z",
+ "history": [],
+ "id": "a4e37de6ea",
+ "location": "Zürich, ZH, Switzerland",
+ "location_scope": "ch",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, ci/cd (+6)"
+ ],
+ "role_type": "mid",
+ "score": 49,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "azure",
+  "llm",
+  "databricks",
+  "mlflow",
+  "rag",
+  "ci/cd"
+ ],
+ "tier": "skip",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:19Z",
+ "url": "https://jobs.smartrecruiters.com/SikaAG/744000161483085",
+ "visa_likelihood": 0.8,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

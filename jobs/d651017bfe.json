@@ -1,0 +1,58 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "BlackRock",
+ "dedupe_key": "blackrockfullstacksoftwareengineerassociatepreqinengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "history": [],
+ "id": "d651017bfe",
+ "location": "London, Greater London",
+ "location_scope": "uk",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: ci/cd, graphql, java, microservices, mongodb, python, react, snowflake, typescri (+15)"
+ ],
+ "role_type": "junior",
+ "score": 77,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "typescript",
+  "react",
+  "aws",
+  "sql",
+  "nosql",
+  "snowflake",
+  "mongodb",
+  "graphql",
+  "ci/cd",
+  "microservices",
+  "carpentry"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Full Stack Software Engineer, Associate – Preqin Engineering",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:27:37Z",
+ "url": "https://blackrock.wd1.myworkdayjobs.com/en-US/blackrock_professional/job/London-Greater-London/Full-Stack-Software-Engineer--Associate---Preqin-Engineering_R267176",
+ "visa_likelihood": 0.165,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

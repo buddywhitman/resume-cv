@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Unio Labs",
+ "dedupe_key": "uniolabsiotfieldapplicationengineerinternshipinnoidagreaternoidagurgaondelhihybrid",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:50Z",
+ "history": [],
+ "id": "e6a0a716f2",
+ "location": "Noida, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: arduino (+3)"
+ ],
+ "role_type": "internship",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "arduino",
+  "b2b sales",
+  "electrical wiring & installation"
+ ],
+ "tier": "skip",
+ "title": "IoT Field Application Engineer Internship in Noida, Greater Noida, Gurgaon, Delhi (Hybrid)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:50Z",
+ "url": "https://in.linkedin.com/jobs/view/iot-field-application-engineer-internship-in-noida-greater-noida-gurgaon-delhi-hybrid-at-unio-labs-4490053743",
+ "visa_likelihood": 0.028,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

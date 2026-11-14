@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Elire",
+ "dedupe_key": "eliresummer2027aifullstackdeveloperconsultingintern",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: internship starting 2027-05: from 2027-05 you take permanent roles, not internships",
+   "no: asks for 20+ years (Elire is a trusted Oracle consulting partner with over 20 years of experience delivering E); the limit for this tier is 2"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "5b2078182f",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: azure, ci/cd, docker, kubernetes, security (+15)"
+ ],
+ "role_type": "internship",
+ "score": 92,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "docker",
+  "llm",
+  "ci/cd",
+  "network security",
+  "treasury management"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Summer 2027 AI Full Stack Developer Consulting Intern",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:07Z",
+ "url": "https://jobs.jobvite.com/elire/job/oM5LAfwW",
+ "visa_likelihood": 0.303,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

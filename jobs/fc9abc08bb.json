@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software",
+ "company": "Home Depot",
+ "dedupe_key": "homedepotsrsoftwareengineeragenticaimongodbremote",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:27Z",
+ "history": [],
+ "id": "fc9abc08bb",
+ "location": "GEORGIA - VIRTUAL - GA01",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "typescript",
+  "nosql",
+  "mongodb",
+  "ci/cd",
+  "root cause analysis",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Sr. Software Engineer - Agentic AI & MongoDB (Remote)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:27Z",
+ "url": "https://homedepot.wd5.myworkdayjobs.com/en-US/CareerDepot/job/GEORGIA---VIRTUAL---GA01/Sr-Software-Engineer---Agentic-AI---MongoDB--Remote-_Req199019-1",
+ "visa_likelihood": 0.03,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

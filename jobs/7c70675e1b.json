@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "company": "B K Kothari & Associates LLP",
+ "dedupe_key": "bkkothariassociatesllparticletrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:23:59Z",
+ "history": [],
+ "id": "7c70675e1b",
+ "location": "Pune, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Article Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/article-trainee-at-b-k-kothari-associates-llp-4489346227",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

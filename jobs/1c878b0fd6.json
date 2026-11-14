@@ -1,0 +1,49 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Ntu",
+ "dedupe_key": "nturesearchfellowopticalmicroscopycoherencetomography",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:48Z",
+ "history": [],
+ "id": "1c878b0fd6",
+ "location": "NTU Main Campus, Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority mid, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: matlab, python (+6)"
+ ],
+ "role_type": "mid",
+ "score": 66,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "matlab",
+  "c++"
+ ],
+ "tier": "mass",
+ "title": "Research Fellow (Optical Microscopy / Coherence Tomography)",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:48Z",
+ "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Optical-Microscopy---Coherence-Tomography-_R00026383",
+ "visa_likelihood": 1.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

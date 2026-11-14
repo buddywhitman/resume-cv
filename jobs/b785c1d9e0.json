@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/physician/psych",
+ "company": "Project 180",
+ "dedupe_key": "project180casemanagerinterim",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:34Z",
+ "history": [],
+ "id": "b785c1d9e0",
+ "location": "Los Angeles, CA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "case management",
+  "advocacy"
+ ],
+ "tier": "skip",
+ "title": "Case Manager (Interim)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:34Z",
+ "url": "https://project180.applytojob.com/apply/C6eklqZsnr/Case-Manager-Interim",
+ "visa_likelihood": 0.055,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

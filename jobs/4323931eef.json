@@ -1,0 +1,53 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/fullstack",
+ "company": "OpenAI",
+ "dedupe_key": "openaifullstacksoftwareengineerchatgptfinances",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: master's degree required"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "4323931eef",
+ "location": "San Francisco (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for san francisco: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: kotlin, node.js, python, react, swift, typescript (+15)",
+  "deep target: OpenAI (+15)"
+ ],
+ "role_type": "mid",
+ "score": 92,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "go",
+  "swift",
+  "kotlin",
+  "javascript",
+  "typescript",
+  "react",
+  "node.js"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Full Stack Software Engineer, ChatGPT Finances",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:08Z",
+ "url": "https://jobs.ashbyhq.com/openai/26cfb873-f30a-4a13-b7b6-52833ea48ec9",
+ "visa_likelihood": 0.55,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

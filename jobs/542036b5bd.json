@@ -1,0 +1,29 @@
+{
+ "ats": "workday",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonsolesourceproposalmanagerremote",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "542036b5bd",
+ "location": "US-TX-REMOTE",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Sole Source Proposal Manager - Remote",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-TX-REMOTE/Sole-Source-Proposal-Manager---Remote_01885554",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,44 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/fullstack",
+ "company": "QAD",
+ "dedupe_key": "qadsoftwarefullstackengineerextensionplatform",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:13Z",
+ "history": [],
+ "id": "4600b5ecec",
+ "location": "Pune, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "mid",
+ "score": 69,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Software / Full Stack Engineer - Extension Platform",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:13Z",
+ "url": "https://jobs.smartrecruiters.com/QADInc/744000160141899-software-full-stack-engineer-extension-platform-?oga=true",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

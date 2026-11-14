@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software",
+ "company": "Hewlett Packard Enterprise",
+ "dedupe_key": "hewlettpackardenterpriseprincipalsoftwareengineerinference",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:25Z",
+ "history": [],
+ "id": "4fee90b679",
+ "location": "Spring, Texas, United States of America; Durham, North Carolina, United States of America; Ft. Collins, Colorado, United States of America",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "lead_exec",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "cuda",
+  "kubernetes",
+  "llm",
+  "vllm"
+ ],
+ "tier": "skip",
+ "title": "Principal Software Engineer, Inference",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:25Z",
+ "url": "https://hpe.wd5.myworkdayjobs.com/en-US/wfmathpe/job/Spring-Texas-United-States-of-America/Principal-Software-Engineer--Inference_1211357-1",
+ "visa_likelihood": 0.55,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

@@ -1,0 +1,57 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "True Vet Solutions",
+ "coverage": 1.0,
+ "dedupe_key": "truevetsolutionsfullstackapplicationsoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for 2+ years (2+ years of experience administering Coda, Notion, SharePoint, or similar collaboration/wo)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:33Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "a8d7cd3ccf",
+ "jd_match": null,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/a8d7cd3ccf",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 77,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "meta ads",
+  "advocacy",
+  "customer service",
+  "ms office"
+ ],
+ "tier": "mass",
+ "title": "Full Stack Application/Software Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:29:33Z",
+ "url": "https://truevetsolutions.applytojob.com/apply/xXfmez8MJ5/Full-Stack-ApplicationSoftware-Engineer",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

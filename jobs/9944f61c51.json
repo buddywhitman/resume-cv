@@ -1,0 +1,37 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "hospitality/hotel_ops",
+ "company": "Aspen Skiing Company",
+ "dedupe_key": "aspenskiingcompanyguestserviceagentlimelightsnowmasswinter",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "9944f61c51",
+ "location": "Snowmass Village, CO, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "talent acquisition",
+  "customer service",
+  "food & beverage service",
+  "front desk & guest services"
+ ],
+ "tier": "skip",
+ "title": "Guest Service Agent - Limelight Snowmass - Winter",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://jobs.smartrecruiters.com/AspenSkiingCompany/744000161565018",
+ "visa_likelihood": 0.055,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

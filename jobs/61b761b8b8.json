@@ -1,0 +1,54 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Micron",
+ "dedupe_key": "micronaiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:22Z",
+ "history": [],
+ "id": "61b761b8b8",
+ "location": "Taichung - AATT, Taiwan",
+ "location_scope": "tw",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: ci/cd, incident response, java, python, typescript (+15)"
+ ],
+ "role_type": "junior",
+ "score": 67,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "typescript",
+  "nosql",
+  "ci/cd",
+  "incident response"
+ ],
+ "tier": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:22Z",
+ "url": "https://micron.wd1.myworkdayjobs.com/en-US/External/job/Taichung---AATT-Taiwan/AI-Engineer_JR116990",
+ "visa_likelihood": 0.413,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

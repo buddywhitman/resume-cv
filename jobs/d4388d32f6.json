@@ -1,0 +1,46 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Memorial Sloan Kettering",
+ "dedupe_key": "memorialsloanketteringclinicalresearchassociate",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "d4388d32f6",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 60,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "clinical research"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Clinical Research Associate",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://msk.wd108.myworkdayjobs.com/en-US/MSKCC_Careers_Primary/job/New-York-NY/Clinical-Research-Associate_101500",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

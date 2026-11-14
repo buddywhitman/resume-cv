@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "Avel eCare",
+ "dedupe_key": "avelecarelicensedpracticalnurseremotespecialtyclinicparttime",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "59d399cb7f",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "telemedicine"
+ ],
+ "tier": "skip",
+ "title": "Licensed Practical Nurse (Remote) - Specialty Clinic, Part Time",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://avel-e-care.primepay-recruit.com/job/1075514/licensed-practical-nurse-remote-specialty-clinic-part-time",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

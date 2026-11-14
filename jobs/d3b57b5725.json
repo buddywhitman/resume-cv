@@ -1,0 +1,53 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonembeddedsecuritysoftwareengineerionsite",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:55Z",
+ "history": [],
+ "id": "d3b57b5725",
+ "location": "US-CA-GOLETA-H01 ~ 6380 Hollister Ave ~ BLDG H01",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, ci/cd, python, rtos (+12)"
+ ],
+ "role_type": "junior",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "perl",
+  "ci/cd",
+  "rtos",
+  "perl / tcl scripting",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Embedded Security Software Engineer I (Onsite)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:55Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-CA-GOLETA-H01--6380-Hollister-Ave--BLDG-H01/Embedded-Security-Software-Engineer-I--Onsite-_01888154",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

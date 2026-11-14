@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "University of British Columbia",
+ "dedupe_key": "universityofbritishcolumbiaresearchimpactfacilitatorwineresearchclimateresilientagriculture",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "39bd954c43",
+ "location": "UBC Okanagan Campus - Kelowna, BC, Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "conflict resolution",
+  "grant writing",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Research Impact Facilitator, Wine Research & Climate Resilient Agriculture",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://ubc.wd10.myworkdayjobs.com/en-US/ubcstaffjobs/job/UBC-Okanagan-Campus---Kelowna-BC-Canada/Research-Impact-Facilitator--Wine-Research---Climate-Resilient-Agriculture_JR26667-1",
+ "visa_likelihood": 0.385,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

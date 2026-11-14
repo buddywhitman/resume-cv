@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "finance/accounting",
+ "company": "Syneos Health",
+ "dedupe_key": "syneoshealthaccountspayablecoordinatori",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "d9efec480d",
+ "location": "Gurgaon, Haryana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile, compliance (+6)"
+ ],
+ "role_type": "new_grad",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "agile / scrum",
+  "accounting",
+  "audit",
+  "regulatory compliance",
+  "customer service",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Accounts Payable Coordinator I",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/accounts-payable-coordinator-i-at-syneos-health-4490554308",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

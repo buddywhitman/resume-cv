@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/pharma",
+ "company": "Working Nomads",
+ "dedupe_key": "workingnomadsremotepharmacynetworkcontractingmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "6f2d878d77",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "kanban",
+  "stakeholder management",
+  "audit",
+  "process improvement",
+  "seo",
+  "contract negotiation",
+  "b2b sales",
+  "customer service",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Remote Pharmacy Network Contracting Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://www.working-nomads.com/jobs/smithrx-pharmacy-network-contracting-manager-remote-2026-11-13",
+ "visa_likelihood": 0.193,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

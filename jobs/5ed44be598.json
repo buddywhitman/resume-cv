@@ -1,0 +1,51 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Ares Management",
+ "coverage": 1.0,
+ "dedupe_key": "aresmanagementanalystfullstackdevelopercredittechnology",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:30:26Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "5ed44be598",
+ "jd_match": 0.929,
+ "location": "Mumbai, India",
+ "location_scope": "india",
+ "packet": "applications/5ed44be598",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "mid",
+ "score": 69,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Analyst - Full Stack Developer - Credit Technology",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:30:26Z",
+ "url": "https://aresmgmt.wd1.myworkdayjobs.com/en-US/external/job/Mumbai-India/Analyst--Full-Stack-Developer--Credit-Technology-_R8709",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

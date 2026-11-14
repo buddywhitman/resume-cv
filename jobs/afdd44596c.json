@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "operations/supply_chain/procurement",
+ "company": "Airbus",
+ "dedupe_key": "airbusagentdegestiondelapprovisionnementcommandessupplymanagementofficerordering",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "afdd44596c",
+ "location": "Montreal Area",
+ "location_scope": "ca",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Agent de gestion de l'approvisionnement (Commandes) /Supply Management Officer (Ordering)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://ag.wd3.myworkdayjobs.com/en-US/Airbus/job/Montreal-Area/Agent-de-gestion-de-l-approvisionnement--Commandes---Supply-Management-Officer--Ordering-_JR10455782",
+ "visa_likelihood": 0.8,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

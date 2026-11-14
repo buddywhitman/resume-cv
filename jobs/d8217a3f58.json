@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/pharma",
+ "company": "Medipharma Konnect",
+ "dedupe_key": "medipharmakonnectmedicalrepresentative",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "d8217a3f58",
+ "location": "Mysuru, Chennai, Tinunelveli",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Medical Representative",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://www.naukri.com/job-listings-medical-representative-medipharma-konnect-mysuru-chennai-tinunelveli-0-to-2-years-121126917025",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

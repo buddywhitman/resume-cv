@@ -101,6 +101,12 @@
   "source": "posting text: \"backed by khosla ventures and mayfield with $150m\"",
   "stage": "Series A or later (states $150M raised)"
  },
+ "Elire": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"established in 2005\"",
+  "stage": "Established"
+ },
  "Elise": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -124,6 +130,12 @@
   "kind": "startup",
   "source": "posting text: \"valued at over $5.6 billion\"",
   "stage": "Late stage"
+ },
+ "GE HealthCare": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"50,000 employees\"",
+  "stage": "Established"
  },
  "Gimlet Labs": {
   "checked": "2026-11-14",
@@ -275,6 +287,12 @@
   "source": "posting text: \"public company\"",
   "stage": "Public"
  },
+ "Puma": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"22,000 employees\"",
+  "stage": "Established"
+ },
  "Pure Storage": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -335,11 +353,35 @@
   "source": "https://smallest.ai/blog/series-a-funding-13m-next-generation-voice-ai",
   "stage": "Series A"
  },
+ "StarTree": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"artree recently announced our series b funding with investment from ggv capital, sapphire\"",
+  "stage": "Series B"
+ },
  "Supabase": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"b raised (including our $500m series f) - 540,000+ community members we move fast, build i\"",
   "stage": "Series F"
+ },
+ "TestCo Labs": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"infrastructure.\"",
+  "stage": "Series B"
+ },
+ "The Cigna Group": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"nyse: ci\"",
+  "stage": "Public"
+ },
+ "True Vet Solutions": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"$350m+ in lifetime benefits secured\"",
+  "stage": "Raised $350M"
  },
  "Whitecircle": {
   "checked": "2026-11-14",

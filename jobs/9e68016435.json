@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Magnet HR Tech Digital",
+ "dedupe_key": "magnethrtechdigitalgraduatesalesofficertraineenbfc",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "9e68016435",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "lead generation"
+ ],
+ "tier": "skip",
+ "title": "Graduate Sales Officer Trainee-NBFC",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/graduate-sales-officer-trainee-nbfc-at-magnet-hr-tech-digital-4489207108",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

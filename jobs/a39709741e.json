@@ -1,0 +1,62 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/infra/devops",
+ "company": "StarTree",
+ "coverage": 1.0,
+ "dedupe_key": "startreesoftwareengineersre",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:30Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "a39709741e",
+ "jd_match": 0.882,
+ "location": "India",
+ "location_scope": "india",
+ "packet": "applications/a39709741e",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure, ci/cd, docker, incident response, kubernetes, linux, python (+15)"
+ ],
+ "role_type": "junior",
+ "score": 79,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "docker",
+  "ci/cd",
+  "linux administration",
+  "incident response"
+ ],
+ "tier": "mass",
+ "title": "Software Engineer SRE",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:29:30Z",
+ "url": "https://job-boards.greenhouse.io/startree/jobs/6147925004",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,52 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/systems",
+ "company": "GE Vernova",
+ "dedupe_key": "gevernovaassociatetestsystemsengineercontrols",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "7dbf68fcbf",
+ "location": "Greater Hyderabad Area",
+ "location_scope": "india",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: java (+3)"
+ ],
+ "role_type": "junior",
+ "score": 61,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "aws",
+  "sap",
+  "c++",
+  "process improvement",
+  "technical troubleshooting"
+ ],
+ "tier": "mass",
+ "title": "Associate Test Systems Engineer – Controls",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/associate-test-systems-engineer-%E2%80%93-controls-at-ge-vernova-4489805309",
+ "visa_likelihood": 0.8,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

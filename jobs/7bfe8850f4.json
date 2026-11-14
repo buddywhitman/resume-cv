@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales",
+ "company": "Allstate",
+ "dedupe_key": "allstatedirectagentsalesspecialistsouthdakota1535",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "7bfe8850f4",
+ "location": "Walmart store 1535",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "underwriting",
+  "lead generation"
+ ],
+ "tier": "skip",
+ "title": "Direct Agent Sales Specialist- South Dakota (1535)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://allstate.wd5.myworkdayjobs.com/en-US/Allstate_Careers/job/Walmart-store-1535/Direct-Agent-Sales-Specialist--South-Dakota--1535-_R36466-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

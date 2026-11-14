@@ -1,0 +1,49 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "AlgoUniversity",
+ "dedupe_key": "algouniversitymemberoftechnicalstaffmtsintern",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "58dee89b1d",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: java, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 64,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "c++",
+  "physical design / place & route"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Member of Technical Staff (MTS) Intern",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://in.linkedin.com/jobs/view/member-of-technical-staff-mts-intern-at-algouniversity-4488588749",
+ "visa_likelihood": 0.193,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

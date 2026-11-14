@@ -1,0 +1,63 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "SAP IT Business Systeme",
+ "dedupe_key": "sapitbusinesssysteme247cloudoperationsaiengineermaternityreplacement",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:24Z",
+ "history": [],
+ "id": "f6e48f717a",
+ "location": "Sofia, , Bulgaria",
+ "location_scope": "bg",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, grafana, incident response, kubernetes, mysql, python (+15)"
+ ],
+ "role_type": "mid",
+ "score": 58,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "llm",
+  "sql",
+  "mysql",
+  "grafana",
+  "dynatrace",
+  "servicenow",
+  "incident response",
+  "process improvement",
+  "technical troubleshooting"
+ ],
+ "tier": "mass",
+ "title": "24/7 Cloud Operations & AI Engineer (maternity replacement)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:24Z",
+ "url": "https://jobs.smartrecruiters.com/SAPITBusinessSysteme/744000160589494",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

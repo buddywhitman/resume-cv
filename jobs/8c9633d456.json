@@ -1,0 +1,31 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "operations/manufacturing/maintenance",
+ "company": "Veolia Environnement SA",
+ "dedupe_key": "veoliaenvironnementsaagentqualifidemaintenanceindustriellefh",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:27Z",
+ "history": [],
+ "id": "8c9633d456",
+ "location": "Vannes, Bretagne, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Agent Qualifié de Maintenance Industrielle F/H",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:27Z",
+ "url": "https://jobs.smartrecruiters.com/VeoliaEnvironnementSA/744000161479789",
+ "visa_likelihood": 0.275,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "design",
+ "company": "AECOM",
+ "dedupe_key": "aecomcreativedesignspecialist12monthmaternitycover",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "1b3b7b41e4",
+ "location": "Warszawa, POL",
+ "location_scope": "pl",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "photoshop",
+  "illustrator",
+  "after effects",
+  "photography",
+  "animation",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Creative/Design Specialist (12-Month Maternity Cover)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://aecom.jobs/warszawa/creativedesign-specialist-12-month-maternity-cover/F2709304A9D842BB9052DD4A9FE2E629/job",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

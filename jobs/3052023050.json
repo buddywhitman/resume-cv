@@ -1,0 +1,32 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "Truist",
+ "dedupe_key": "truistfraudspecialistii",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "3052023050",
+ "location": "Charlotte, NC",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Fraud Specialist II",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers/job/Charlotte-NC/Fraud-Specialist-II_R0121213",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 3
+}

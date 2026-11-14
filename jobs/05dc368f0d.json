@@ -1,0 +1,32 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales",
+ "company": "Alan",
+ "dedupe_key": "alanfoundingsales",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:23Z",
+ "history": [],
+ "id": "05dc368f0d",
+ "location": "Riyadh, Saudi Arabia (Remote)",
+ "location_scope": "sa",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "pipeline management",
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Founding Sales 🇸🇦",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:23Z",
+ "url": "https://jobs.ashbyhq.com/alan/e22f13d4-48ea-44bc-99aa-6514e6a75f3c",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 5
+}

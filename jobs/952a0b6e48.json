@@ -1,0 +1,46 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Bosch India (RBEI)",
+ "dedupe_key": "boschindiarbeiejhfresherembeddedsystemtestengineerhil",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "952a0b6e48",
+ "location": "Tân Bình, Thành phố Hồ Chí Minh, Vietnam",
+ "location_scope": "vn",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: matlab (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "matlab"
+ ],
+ "tier": "mass",
+ "title": "[EJH] Fresher - Embedded System Test Engineer (HIL)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161432219",
+ "visa_likelihood": 0.083,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

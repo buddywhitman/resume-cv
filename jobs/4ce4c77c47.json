@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Kimcc Services",
+ "dedupe_key": "kimccservicesfullcyclesalesexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:01Z",
+ "history": [],
+ "id": "4ce4c77c47",
+ "location": "Bengaluru(Sector 7 HSR Layout)",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "hubspot",
+  "account management",
+  "crm",
+  "cold outreach",
+  "pipeline management",
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Full cycle Sales Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:01Z",
+ "url": "https://www.naukri.com/job-listings-full-cycle-sales-executive-kimcc-services-bengaluru-0-to-2-years-131126029284",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

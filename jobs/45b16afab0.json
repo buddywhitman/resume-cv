@@ -1,0 +1,34 @@
+{
+ "ats": "ashby",
+ "category_path": "design/product_design",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingproductdesignerengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "45b16afab0",
+ "location": "New York (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "asks for 4+ years"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "typescript",
+  "react",
+  "interaction design"
+ ],
+ "tier": "skip",
+ "title": "Founding Product Designer/Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/e1b9f43c-3364-48ff-92ac-157336801528",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 4
+}

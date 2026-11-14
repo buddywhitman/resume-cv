@@ -1,0 +1,35 @@
+{
+ "ats": "ashby",
+ "category_path": "design",
+ "company": "Notion",
+ "dedupe_key": "notionproductdesigninternsummer2027",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "716556b8a6",
+ "location": "New York, New York (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for new york  new york: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: figma, javascript (+6)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "figma"
+ ],
+ "tier": "skip",
+ "title": "Product Design Intern (Summer 2027)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://jobs.ashbyhq.com/notion/ea6f01b1-dda2-4b0f-b351-d3e7c5e9c9e9",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

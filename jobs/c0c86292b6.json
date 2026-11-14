@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "category_path": "business/bd_strategy",
+ "company": "Ramp",
+ "dedupe_key": "rampriskstrategyintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "c0c86292b6",
+ "location": "New York, NY (HQ) (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for new york  ny  hq: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "internship",
+ "score": 48,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql",
+  "risk management",
+  "customer onboarding"
+ ],
+ "tier": "skip",
+ "title": "Risk Strategy Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://jobs.ashbyhq.com/ramp/b87e898f-8d8b-447d-b3d5-9073ccf7d109",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,51 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/systems",
+ "company": "Renesas Electronics India",
+ "dedupe_key": "renesaselectronicsindiaradiofirmwareengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "history": [],
+ "id": "3a5579626e",
+ "location": "Kallithea, , Greece",
+ "location_scope": "gr",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, assembly, matlab, python (+12)"
+ ],
+ "role_type": "mid",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "matlab",
+  "agile / scrum",
+  "assembly"
+ ],
+ "tier": "mass",
+ "title": "Radio Firmware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:59Z",
+ "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000160591552",
+ "visa_likelihood": 0.65,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

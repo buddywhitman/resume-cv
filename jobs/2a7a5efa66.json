@@ -1,0 +1,56 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/platform",
+ "company": "Servicenow",
+ "dedupe_key": "servicenowdistinguishedplatformengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "2a7a5efa66",
+ "location": "Santa Clara, CALIFORNIA, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, react, typescript (+9)"
+ ],
+ "role_type": "mid",
+ "score": 56,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "typescript",
+  "react",
+  "llm",
+  "servicenow",
+  "prds / specs",
+  "audit",
+  "case management"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Distinguished Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://jobs.smartrecruiters.com/ServiceNow/744000160270929",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

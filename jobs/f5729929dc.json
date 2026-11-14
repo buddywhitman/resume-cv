@@ -1,0 +1,42 @@
+{
+ "ats": "generic",
+ "category_path": "finance/markets",
+ "company": "Blocktech",
+ "dedupe_key": "blocktechaiquantitativeresearcherinternship27",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:43Z",
+ "history": [],
+ "id": "f5729929dc",
+ "location": "Amsterdam",
+ "location_scope": "nl",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: javascript, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "databricks",
+  "php",
+  "derivatives",
+  "seo",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "AI Quantitative Researcher | Internship | '27",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:43Z",
+ "url": "https://www.arbeitnow.nl/jobs/companies/blocktech/ai-quantitative-researcher-internship-27-amsterdam-178821",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

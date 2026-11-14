@@ -1,0 +1,42 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Magdalen Medical Practice",
+ "dedupe_key": "magdalenmedicalpracticeclinicalresearchnurse",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:46Z",
+ "history": [],
+ "id": "5ff5dc7e46",
+ "location": "Norwich, NR3 4LF, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "csharp",
+  "audit",
+  "google analytics",
+  "clinical research",
+  "good clinical practice",
+  "nursing care",
+  "learning & development",
+  "patient care"
+ ],
+ "tier": "skip",
+ "title": "Clinical Research Nurse",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:46Z",
+ "url": "https://beta.jobs.nhs.uk/candidate/jobadvert/A3840-26-0007",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

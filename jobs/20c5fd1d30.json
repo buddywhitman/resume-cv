@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml",
+ "company": "Meshy",
+ "dedupe_key": "meshycommunityintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "20c5fd1d30",
+ "location": "Bay Area Office (Remote)",
+ "location_scope": "remote",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for bay area: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "3d printing",
+  "user research",
+  "content writing"
+ ],
+ "tier": "skip",
+ "title": "Community Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://jobs.ashbyhq.com/meshy/f533cc7d-902d-4dd9-8337-4f0eb0c78786",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

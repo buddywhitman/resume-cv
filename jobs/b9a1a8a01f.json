@@ -1,0 +1,43 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Aumovio",
+ "dedupe_key": "aumoviopraktikumembeddedsoftwareentwicklung",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:55Z",
+ "history": [],
+ "id": "b9a1a8a01f",
+ "location": "Ingolstadt, Germany",
+ "location_scope": "de",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "internship",
+ "score": 64,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Praktikum - embedded Software-Entwicklung",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:55Z",
+ "url": "https://jobs.smartrecruiters.com/Aumovio/744000160167744-praktikum-embedded-software-entwicklung-?oga=true",
+ "visa_likelihood": 0.413,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

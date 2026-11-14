@@ -1,0 +1,50 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/robotics",
+ "company": "MEI",
+ "dedupe_key": "meiresearchinternrobotics",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:49Z",
+ "history": [],
+ "id": "76e4983cff",
+ "location": "Chennai, Tamil Nadu, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: pcb design, prototyping, python (+9)"
+ ],
+ "role_type": "internship",
+ "score": 77,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "pcb design",
+  "prototyping",
+  "anesthesiology"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Intern - Robotics",
+ "track": "research",
+ "updated_at": "2026-11-14T22:23:49Z",
+ "url": "https://in.linkedin.com/jobs/view/research-intern-robotics-at-mei-4489342560",
+ "visa_likelihood": 0.193,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificexperiencedclinicalresearchassociatecraiisrcrauscentralmultipletherapeuticareasavailable",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "57f260d4af",
+ "location": "Chicago, Illinois, USA; Remote, Indiana, USA; Remote, Michigan, USA; Remote, Ohio, USA; Remote, Wisconsin, USA; Remote, Minnesota, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "root cause analysis",
+  "audit",
+  "process improvement",
+  "regulatory compliance",
+  "clinical research",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Experienced Clinical Research Associate (CRA II/Sr CRA) - US Central - Multiple Therapeutic Areas Available",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Chicago-Illinois-USA/Experienced-Clinical-Research-Associate--CRA-II-Sr-CRA----US-Central---Multiple-Therapeutic-Areas-Available_R-01365777",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "operations/admin",
+ "company": "CLEAR GLOBAL SOLUTIONS, LLC",
+ "dedupe_key": "clearglobalsolutionsllcsecretaryiiilakewood",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "f0614608c6",
+ "location": "Lakewood, CO",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Secretary III - Lakewood",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://clear-global-solutions-llc.gnahiring.com/job/1075861/secretary-iii-lakewood",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

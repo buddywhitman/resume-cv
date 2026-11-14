@@ -1,0 +1,54 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "Kong",
+ "dedupe_key": "kongforwarddeployedengineeraigatewayemea",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:40Z",
+ "history": [],
+ "id": "46cf736faa",
+ "location": "England, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: kubernetes, python, typescript (+9)"
+ ],
+ "role_type": "mid",
+ "score": 65,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "go",
+  "typescript",
+  "kubernetes",
+  "llm"
+ ],
+ "tier": "mass",
+ "title": "Forward Deployed Engineer AI Gateway EMEA",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:40Z",
+ "url": "https://jobs.ashbyhq.com/kong/3e5ef5b8-686d-4915-b436-26bcd2140951",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

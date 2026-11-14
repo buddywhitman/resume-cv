@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/health_admin",
+ "company": "Neolytix",
+ "dedupe_key": "neolytixpatientcallagentpriorauthorization",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:30Z",
+ "history": [],
+ "id": "36d66c6ab2",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 42,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "electronic health records"
+ ],
+ "tier": "skip",
+ "title": "Patient Call Agent - Prior Authorization",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:30Z",
+ "url": "https://neolytix.applytojob.com/apply/GIAGYoNlUQ/Patient-Call-Agent-Prior-Authorization",
+ "visa_likelihood": 0.45,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

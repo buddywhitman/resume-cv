@@ -1,0 +1,30 @@
+{
+ "ats": "workday",
+ "company": "Citi",
+ "dedupe_key": "citicashandtradeprocanalyst2c10mumbai",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "1c61c7d3f5",
+ "location": "Mumbai Maharashtra India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Cash and Trade Proc Analyst2 - C10 - MUMBAI",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://citi.wd5.myworkdayjobs.com/en-US/2/job/Mumbai-Maharashtra-India/Cash-and-Trade-Proc-Analyst2---C10---MUMBAI_261007810",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "category_path": "data_ai/data",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherdataannotatorappliedaiengineer",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "a85108fcee",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm",
+  "langchain",
+  "anthropic_api",
+  "rag",
+  "prompt engineering",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Data Annotator - Applied AI Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://jobs.lever.co/jobgether/8afd16f7-dce0-49c4-afd2-da0dab4bd738",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

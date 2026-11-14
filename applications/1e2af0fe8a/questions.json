@@ -1,0 +1,113 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What country are you located in?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Are you open to relocation to Kuwait?\n",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What is your core technical stack?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Are you currently bound by any agreements with a current or former employer that may restrict your ability to work for Scale AI or perform the duties of the position for which you are applying? \nThis includes, but is not limited to, non-compete agreements, non-solicitation agreements, confidentiality or non-disclosure agreements, or any other contractual obligations that could limit your employment activities.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If yes, please provide further explanation below.",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you legally authorized to work in the country where the job is located?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you now or in the future require company sponsorship to retain or extend your work authorization in the country where the job is located?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What is your current or most recent job title?\n",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Who is your current or most recent employer?\n",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

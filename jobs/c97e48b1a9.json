@@ -1,0 +1,54 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml/applied_science",
+ "company": "Upstart",
+ "dedupe_key": "upstartappliedscientist",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: remote listed for 'united states': needs the description",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "c97e48b1a9",
+ "location": "United States | Remote",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: python, pytorch, scikit-learn, tensorflow (+12)"
+ ],
+ "role_type": "new_grad",
+ "score": 57,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "sql",
+  "tensorflow",
+  "scikit-learn",
+  "statistics",
+  "feature engineering"
+ ],
+ "tier": "mass",
+ "title": "Applied Scientist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://careers.upstart.com/jobs?gh_jid=8360595",
+ "visa_likelihood": 0.303,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

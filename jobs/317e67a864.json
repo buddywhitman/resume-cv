@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "TRG TECH RESEARCH GROUP Limited",
+ "dedupe_key": "trgtechresearchgrouplimitedsolutionsengineerintelligencepublicsector",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:46Z",
+ "history": [],
+ "id": "317e67a864",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "osint",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Solutions Engineer (Intelligence, Public Sector)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:46Z",
+ "url": "https://trgintelligencerdsrl.applytojob.com/apply/AB2A678ZXw/Solutions-Engineer-Intelligence-Public-Sector",
+ "visa_likelihood": 0.45,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

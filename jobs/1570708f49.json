@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "PayPal",
+ "dedupe_key": "paypalsoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 25+ years (PayPal has been revolutionizing commerce globally for more than 25 years. Creating innovat); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "1570708f49",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: java, javascript, kafka, react (+12)"
+ ],
+ "role_type": "junior",
+ "score": 77,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "react",
+  "kafka",
+  "servicenow",
+  "nextjs",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:27:42Z",
+ "url": "https://in.linkedin.com/jobs/view/software-engineer-at-paypal-4490752501",
+ "visa_likelihood": 0.165,
+ "work_mode": "hybrid",
+ "yoe_min": 1
+}

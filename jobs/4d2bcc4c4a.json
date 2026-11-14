@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml",
+ "company": "Neura Robotics",
+ "dedupe_key": "neuraroboticsgroupleadaiengineeringmensch",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "4d2bcc4c4a",
+ "location": "Europe | Spain | Saragossa",
+ "location_scope": "multiple",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "aws",
+  "gcp",
+  "azure",
+  "c++",
+  "mlops",
+  "ci/cd"
+ ],
+ "tier": "skip",
+ "title": "Group Lead AI Engineering (Mensch)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://jobs.ashbyhq.com/neura-robotics-gmbh/de26661e-bb74-4173-8b6f-42eecfeaa80d",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

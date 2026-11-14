@@ -1,0 +1,41 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Virtual Technologies Group",
+ "dedupe_key": "virtualtechnologiesgroupitdatacenterbusinessdevelopmentexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "1c3b705976",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: azure (+3)"
+ ],
+ "role_type": "junior",
+ "score": 54,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "gcp",
+  "azure",
+  "vmware",
+  "salesforce",
+  "crm",
+  "lead generation",
+  "b2b sales",
+  "quota attainment"
+ ],
+ "tier": "skip",
+ "title": "IT (Data Center) Business Development Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://virtualtechnologygroupllc.applytojob.com/apply/5zkMKT0Lpa/IT-Data-Center-Business-Development-Executive",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

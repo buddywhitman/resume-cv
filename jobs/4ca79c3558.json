@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/platform",
+ "company": "P&G - Procter & Gamble",
+ "dedupe_key": "pgproctergambledataplatformengineerrd",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:10Z",
+ "history": [],
+ "id": "4ca79c3558",
+ "location": "SINGAPORE TC-BIOPOLIS",
+ "location_scope": "sg",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql"
+ ],
+ "tier": "skip",
+ "title": "Data Platform Engineer, R&D",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:10Z",
+ "url": "https://pg.wd5.myworkdayjobs.com/en-US/1000/job/SINGAPORE-TC-BIOPOLIS/Data-Platform-Engineer--R-D_R000159381",
+ "visa_likelihood": 1.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

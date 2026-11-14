@@ -1,0 +1,43 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/software/fullstack",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherdesenvolvedorfullstackplenojavaeangular",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "history": [],
+ "id": "7f125d6d7d",
+ "location": "Brazil",
+ "location_scope": "br",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "typescript",
+  "angular",
+  "kubernetes",
+  "docker",
+  "sql",
+  "kafka",
+  "openshift",
+  "ci/cd",
+  "microservices",
+  "agile / scrum",
+  "privacy law",
+  "spring"
+ ],
+ "tier": "skip",
+ "title": "Desenvolvedor Full Stack Pleno | Java e Angular",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:12Z",
+ "url": "https://jobs.lever.co/jobgether/b40efd89-8c7f-4f42-a585-ccd9b6c0189b",
+ "visa_likelihood": 0.15,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

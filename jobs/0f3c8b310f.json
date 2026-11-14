@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "people",
+ "company": "Banseog Technology",
+ "dedupe_key": "banseogtechnologyhumanresourceexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "0f3c8b310f",
+ "location": "Greater Noida(Ecotech 1 Extension)",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "employee relations",
+  "performance management",
+  "advanced excel",
+  "housekeeping operations"
+ ],
+ "tier": "skip",
+ "title": "Human Resource Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://www.naukri.com/job-listings-human-resource-executive-banseog-technology-greater-noida-3-to-5-years-131126013666",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 3
+}

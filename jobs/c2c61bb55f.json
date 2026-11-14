@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales",
+ "company": "Viatris",
+ "dedupe_key": "viatrissalesrepresentativepainsaintlouisemo",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:04Z",
+ "history": [],
+ "id": "c2c61bb55f",
+ "location": "United States Remote Office; Missouri, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Sales Representative, Pain - Saint Louis E, MO",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:04Z",
+ "url": "https://viatris.wd5.myworkdayjobs.com/en-US/External/job/United-States-Remote-Office/Sales-Representative--Pain---Saint-Louis-E--MO_R5675854",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,51 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/systems",
+ "company": "Boeing",
+ "dedupe_key": "boeingentrylevelmissionssystemssoftwareengineerembedded",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "a79160a43e",
+ "location": "USA - Berkeley, MO",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, ci/cd, java, python, rust (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 71,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "rust",
+  "java",
+  "c++",
+  "ci/cd",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Entry-Level Missions Systems Software Engineer - Embedded",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://boeing.wd1.myworkdayjobs.com/en-US/EXTERNAL_CAREERS/job/USA---Berkeley-MO/Entry-Level-Missions-Systems-Software-Engineer---Embedded_JR2026529463-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

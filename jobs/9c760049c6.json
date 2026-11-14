@@ -1,0 +1,42 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/silicon",
+ "company": "Amazon",
+ "dedupe_key": "amazonphysicaldesignengineerstatictiminganalysisannapurnalabscloudscalemachinelearning",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:30Z",
+ "history": [],
+ "id": "9c760049c6",
+ "location": "Cupertino, California, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "junior",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "perl",
+  "dft",
+  "static timing analysis",
+  "physical design / place & route",
+  "memory systems",
+  "perl / tcl scripting",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Physical Design Engineer - Static Timing Analysis, Annapurna Labs, Cloud Scale Machine Learning",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:30Z",
+ "url": "https://www.amazon.jobs/en/jobs/10600642/physical-design-engineer-static-timing-analysis-annapurna-labs-cloud-scale-machine-learning",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

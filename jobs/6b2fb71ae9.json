@@ -1,0 +1,39 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonseniorsoftwareengineerhighenergylaserhelembeddedsoftware",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "6b2fb71ae9",
+ "location": "US-TX-MCKINNEY-513WD ~ 2501 W University Dr ~ WING D BLDG",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "cuda",
+  "java",
+  "c++",
+  "perl",
+  "rtos",
+  "perl / tcl scripting",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Senior Software Engineer – High Energy Laser (HEL) Embedded Software",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:50Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-TX-MCKINNEY-513WD--2501-W-University-Dr--WING-D-BLDG/Senior-Software-Engineer---High-Energy-Laser--HEL--Embedded-Software_01889183",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

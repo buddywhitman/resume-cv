@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/allied_health",
+ "company": "Working Nomads",
+ "dedupe_key": "workingnomadsmensvirtualpelvichealthphysicaltherapistremotelicensedinmaryland",
+ "employment_type": "freelance",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "41aa7fe835",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "kanban",
+  "seo",
+  "quota attainment",
+  "electronic health records"
+ ],
+ "tier": "skip",
+ "title": "Men's Virtual Pelvic Health Physical Therapist - Remote, Licensed in Maryland",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://www.working-nomads.com/jobs/kins-men-s-virtual-pelvic-health-physical-therapist-licensed-in-maryland-remote-2026-11-13",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

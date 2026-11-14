@@ -1,0 +1,49 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Bosch India (RBEI)",
+ "dedupe_key": "boschindiarbeiepc2fresherembeddedsoftwareengineers",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:56Z",
+ "history": [],
+ "id": "c7f9de9d02",
+ "location": "Ho Chi Minh, , Vietnam",
+ "location_scope": "vn",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "c++",
+  "perl",
+  "perl / tcl scripting"
+ ],
+ "tier": "mass",
+ "title": "[EPC] 2 Fresher Embedded Software Engineers",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:56Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160160004",
+ "visa_likelihood": 0.083,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

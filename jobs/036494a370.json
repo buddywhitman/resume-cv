@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "Agincare",
+ "dedupe_key": "agincarebanksupportworkerchildrensresidentialhome",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:41Z",
+ "history": [],
+ "id": "036494a370",
+ "location": "Wimborne, BH21 1TY, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "asks for 40+ years"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "google analytics"
+ ],
+ "tier": "skip",
+ "title": "Bank Support Worker - Children's Residential Home",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:41Z",
+ "url": "https://beta.jobs.nhs.uk/candidate/jobadvert/L0014-26-2220",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 40
+}

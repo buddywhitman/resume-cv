@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Chain Reaction Co.",
+ "dedupe_key": "chainreactioncomanagementtraineeprogrammesalesandmarketing",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "d7901a78fa",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "audit",
+  "fixed income",
+  "change management",
+  "account management",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Management Trainee Programme - Sales and Marketing",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/management-trainee-programme-sales-and-marketing-at-chain-reaction-co-4489529640",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

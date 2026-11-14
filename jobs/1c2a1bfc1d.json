@@ -1,0 +1,32 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma",
+ "company": "CVS Health",
+ "dedupe_key": "cvshealthpharmacymanagerstore06495",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "1c2a1bfc1d",
+ "location": "IN - Auburn",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "patient care"
+ ],
+ "tier": "skip",
+ "title": "Pharmacy Manager, Store 06495",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://cvshealth.wd1.myworkdayjobs.com/en-US/CVS_Health_Careers/job/IN---Auburn/Pharmacy-Manager--Store-06495_R1102498",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

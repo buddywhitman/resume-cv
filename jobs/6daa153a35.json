@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Motorola Solutions",
+ "dedupe_key": "motorolasolutionsembeddedtechnicalsupport",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "6daa153a35",
+ "location": "Cork, Ireland",
+ "location_scope": "ie",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "cloud security",
+  "stakeholder management",
+  "audit"
+ ],
+ "tier": "skip",
+ "title": "Embedded Technical Support",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:50Z",
+ "url": "https://motorolasolutions.wd5.myworkdayjobs.com/en-US/careers/job/Cork-Ireland/Embedded-Technical-Support_R70737",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

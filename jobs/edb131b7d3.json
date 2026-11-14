@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "Meta",
+ "dedupe_key": "metaaiengineerspecialistvr",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:19Z",
+ "history": [],
+ "id": "edb131b7d3",
+ "location": "Redmond, WA, Burlingame, CA, New York, NY, Seattle, WA",
+ "location_scope": "us",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "AI Engineer, Specialist - VR",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:19Z",
+ "url": "https://www.metacareers.com/profile/job_details/3272667389591898",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

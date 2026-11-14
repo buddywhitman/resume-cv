@@ -1,0 +1,56 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/platform",
+ "company": "Clera",
+ "dedupe_key": "cleraplatformengineerbiotech",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "692e6289c9",
+ "location": "San Francisco",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: ci/cd, kubernetes, python, terraform (+12)"
+ ],
+ "role_type": "mid",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "kubernetes",
+  "sql",
+  "terraform",
+  "ci/cd",
+  "privacy law",
+  "bioinformatics"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Platform Engineer, Biotech",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:08Z",
+ "url": "https://jobs.ashbyhq.com/Clera/f9a19ac1-59ba-43ed-8da4-7c0c17c67650",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml",
+ "company": "OpenAI",
+ "dedupe_key": "openaipartnerappliedaiengineeroracleandcloudisv",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "ef22195713",
+ "location": "San Francisco",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm",
+  "snowflake",
+  "databricks",
+  "openai_api",
+  "prototyping",
+  "cross-functional leadership"
+ ],
+ "tier": "skip",
+ "title": "Partner Applied AI Engineer, Oracle and Cloud ISV",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://jobs.ashbyhq.com/openai/edfaa3d2-3434-4e51-af74-3945d63ad871",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

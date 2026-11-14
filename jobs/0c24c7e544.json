@@ -1,0 +1,39 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/systems",
+ "company": "GE HealthCare",
+ "dedupe_key": "gehealthcarefirmwareengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:00Z",
+ "history": [],
+ "id": "0c24c7e544",
+ "location": "Waukesha",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, rtos (+6)"
+ ],
+ "role_type": "mid",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "c++",
+  "rtos",
+  "jtag / boundary scan",
+  "agile / scrum",
+  "patient care"
+ ],
+ "tier": "skip",
+ "title": "Firmware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:25:00Z",
+ "url": "https://gehc.wd5.myworkdayjobs.com/en-US/gehc_externalsite/job/Waukesha/Firmware-Engineer_R4049027-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

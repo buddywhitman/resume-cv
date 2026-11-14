@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing/social",
+ "company": "EU Careers (EPSO)",
+ "dedupe_key": "eucareersepsoadministrativeagenttotheunit",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "6d4383121d",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Administrative Agent - to the unit",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://eu-careers.europa.eu/jobs/administrative-agent-21_en",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

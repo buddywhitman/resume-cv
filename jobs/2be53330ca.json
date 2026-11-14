@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "design",
+ "company": "Pinterest",
+ "dedupe_key": "pinterestproductdesigninternusa",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "2be53330ca",
+ "location": "San Francisco, CA, US; Remote, US",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for san francisco  ca  us     us: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "prds / specs",
+  "learning & development"
+ ],
+ "tier": "skip",
+ "title": "Product Design Intern (USA)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://www.pinterestcareers.com/jobs?gh_jid=8350814",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

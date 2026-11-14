@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/physician/general_med",
+ "company": "Proactive MD",
+ "dedupe_key": "proactivemdcontractphysicianassistant",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "7446736520",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "site safety",
+  "patient care",
+  "electronic health records"
+ ],
+ "tier": "skip",
+ "title": "Contract Physician Assistant",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://proactivemd.applytojob.com/apply/vPoKMkvcCF/Contract-Physician-Assistant",
+ "visa_likelihood": 0.055,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

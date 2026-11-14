@@ -1,0 +1,79 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Puma",
+ "coverage": 1.0,
+ "dedupe_key": "pumasoftwareengineerifullstack",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (- 2-4 years of experience building modern web applications and full-stack software solutio)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:06Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "67d7754673",
+ "jd_match": 0.786,
+ "location": "Local Office Pune (Global Function)",
+ "location_scope": "india",
+ "packet": "applications/67d7754673",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile, application security, azure, ci/cd, docker, elasticsearch, java, langchai (+15)"
+ ],
+ "role_type": "junior",
+ "score": 85,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "typescript",
+  "react",
+  "aws",
+  "gcp",
+  "azure",
+  "docker",
+  "llm",
+  "sql",
+  "nosql",
+  "postgres",
+  "mysql",
+  "mongodb",
+  "elasticsearch",
+  "langchain",
+  "rag",
+  "ci/cd",
+  "microservices",
+  "application security",
+  "design systems",
+  "agile / scrum",
+  "spring",
+  "retail merchandising"
+ ],
+ "tier": "mass",
+ "title": "Software Engineer I (Full Stack)",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:29:06Z",
+ "url": "https://puma.wd502.myworkdayjobs.com/en-US/jobs_at_puma/job/Local-Office-Pune-Global-Function/Software-Engineer-I--Full-Stack-_R44422",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

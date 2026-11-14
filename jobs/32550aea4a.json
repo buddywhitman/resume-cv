@@ -1,0 +1,53 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Sibylline Ltd",
+ "dedupe_key": "sibyllineltdembeddedglobalintelligenceandthreatmonitoringanalyst",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "32550aea4a",
+ "location": "Austin, TX, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 56,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "tableau",
+  "splunk",
+  "risk management",
+  "due diligence",
+  "talent acquisition",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Embedded Global Intelligence and Threat Monitoring Analyst",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://jobs.smartrecruiters.com/SibyllineLtd/744000160899883",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

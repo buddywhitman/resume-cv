@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Suncity Endeavours Chemicals",
+ "dedupe_key": "suncityendeavourschemicalssalesexecutivefresher",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "fb334e5f4d",
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Sales Executive (Fresher)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/sales-executive-fresher-at-suncity-endeavours-chemicals-4455865351",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing",
+ "company": "Block",
+ "dedupe_key": "blockchargdecomptepme",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:20Z",
+ "history": [],
+ "id": "d6d2590e5a",
+ "location": "Toronto, Ontario, Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "crm",
+  "quota attainment"
+ ],
+ "tier": "skip",
+ "title": "Chargé de Compte PME",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:20Z",
+ "url": "http://block.xyz/careers/jobs/5428323008?gh_jid=5428323008",
+ "visa_likelihood": 0.385,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

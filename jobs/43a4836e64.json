@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/physician",
+ "company": "The Hans Foundation (THF)",
+ "dedupe_key": "thehansfoundationthfmedicalofficer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "43a4836e64",
+ "location": "Golaghat",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Medical Officer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://www.naukri.com/job-listings-medical-officer-the-hans-foundation-golaghat-0-to-3-years-121126505126",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

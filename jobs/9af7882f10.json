@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/core_eng/civil",
+ "company": "AECOM",
+ "dedupe_key": "aecomprojectsurveyorpreandpostcontract",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "9af7882f10",
+ "location": "Dubai, ARE",
+ "location_scope": "ae",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "asks for 8+ years"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "surveying"
+ ],
+ "tier": "skip",
+ "title": "Project Surveyor (Pre and Post-Contract)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://aecom.jobs/dubai/project-surveyor-pre-and-post-contract/8BD8D1341FC04185ADE3BC5F7A15828F/job",
+ "visa_likelihood": 0.85,
+ "work_mode": "unspecified",
+ "yoe_min": 8
+}

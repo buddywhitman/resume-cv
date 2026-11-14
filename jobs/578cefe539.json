@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "company": "Jll",
+ "dedupe_key": "jlltransportexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "578cefe539",
+ "location": "Bengaluru, KA",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Transport Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://jll.wd1.myworkdayjobs.com/en-US/jllcareers/job/Bengaluru-KA/Transport-Executive_REQ546956",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

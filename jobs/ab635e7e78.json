@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "design/graphic",
+ "company": "Haber",
+ "dedupe_key": "habergraphicdesigner",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "ab635e7e78",
+ "location": "Pune",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: figma (+3)"
+ ],
+ "role_type": "junior",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "figma",
+  "photoshop",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "Graphic Designer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://www.naukri.com/job-listings-graphic-designer-haber-pune-1-to-3-years-121126502852",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales/sdr",
+ "company": "Behind the Design",
+ "dedupe_key": "behindthedesigninsidesalesmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "cd84c8bd6a",
+ "location": "Dallas, TX",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "hubspot",
+  "crm",
+  "cold outreach",
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Inside Sales Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://behindthedesign.applytojob.com/apply/MfdwxkZ2WF/Inside-Sales-Manager",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

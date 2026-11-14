@@ -1,0 +1,33 @@
+{
+ "ats": "lever",
+ "category_path": "business/marketing",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherfoundinggrowthmarketer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "b1dd86b1c3",
+ "location": "US",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "seo",
+  "privacy law",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Founding Growth Marketer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.lever.co/jobgether/24b35b77-ca95-487a-bbdc-a2979fe0dc35",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,55 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Scale",
+ "dedupe_key": "scalefullstacksoftwareengineerforwarddeployedgps",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:38Z",
+ "history": [],
+ "id": "3692da3200",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: computer vision, docker, node.js, python, react, typescript (+15)",
+  "deep target: Scale AI (+15)"
+ ],
+ "role_type": "mid",
+ "score": 86,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "typescript",
+  "react",
+  "docker",
+  "llm",
+  "nosql",
+  "nextjs",
+  "computer vision",
+  "node.js"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Full-Stack Software Engineer, (Forward Deployed), GPS",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:26:17Z",
+ "url": "https://scale.com/careers/4751645005",
+ "visa_likelihood": 0.35,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

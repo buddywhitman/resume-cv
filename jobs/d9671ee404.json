@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "business/customer",
+ "company": "Pfizer",
+ "dedupe_key": "pfizervaccineshealthandsciencespecialistfortwaynein",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "d9671ee404",
+ "location": "United States - Indiana - Fort Wayne",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "account management",
+  "talent acquisition",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Vaccines Health and Science Specialist - Fort Wayne, IN",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://pfizer.wd1.myworkdayjobs.com/en-US/PfizerCareers/job/United-States---Indiana---Fort-Wayne/Vaccines-Health-and-Science-Specialist---Fort-Wayne--IN_4967916",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

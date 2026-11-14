@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "design/motion_video",
+ "company": "Inter Smart",
+ "dedupe_key": "intersmartmotiongraphicsvideoeditor",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "889890eac1",
+ "location": "Kochi, Kerala, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: ruby (+3)"
+ ],
+ "role_type": "junior",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "redshift",
+  "ruby",
+  "typography",
+  "influencer marketing",
+  "animation",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Motion Graphics & Video Editor",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://in.linkedin.com/jobs/view/motion-graphics-video-editor-at-inter-smart-4489895094",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "category_path": "design/motion_video",
+ "company": "Umay Benaras",
+ "dedupe_key": "umaybenarascinematographereditor",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:09Z",
+ "history": [],
+ "id": "b49314cb2a",
+ "location": "Kolkata, West Bengal, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "special education",
+  "photography",
+  "videography",
+  "video editing",
+  "animation",
+  "cinematography",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Cinematographer & Editor",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:09Z",
+ "url": "https://in.linkedin.com/jobs/view/cinematographer-editor-at-umay-benaras-4489332784",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

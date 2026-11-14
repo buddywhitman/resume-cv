@@ -1,0 +1,30 @@
+{
+ "ats": "smartrecruiters",
+ "company": "Nagarro",
+ "dedupe_key": "nagarrodualesstudiumwirtschaftsinformatikmfd",
+ "employment_type": "apprenticeship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "c9340998a9",
+ "location": "Remote, , Germany",
+ "location_scope": "de",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for germany: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "internship",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Duales Studium Wirtschaftsinformatik (m/f/d)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://jobs.smartrecruiters.com/Nagarro1/744000161450258",
+ "visa_likelihood": 0.413,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

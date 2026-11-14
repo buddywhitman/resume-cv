@@ -1,0 +1,52 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/core_eng",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingdesignengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "unknown: remote listed for 'palo alto': needs the description",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "ffbec3cf34",
+ "location": "Palo Alto (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority founding_engineer, yoe_min 2 (+25)",
+  "location: remote, listed for palo alto: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: dart, kotlin, swift, typescript (+12)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 83,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "swift",
+  "kotlin",
+  "typescript",
+  "dart",
+  "interaction design"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Founding Design Engineer",
+ "track": "founding-eng",
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/f1f92c51-0b8f-4a46-96d9-da2d4b4066a3",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

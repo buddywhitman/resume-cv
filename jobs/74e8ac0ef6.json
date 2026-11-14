@@ -1,0 +1,51 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Amazon",
+ "dedupe_key": "amazonembeddedsoftwareengineergraviton",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:53Z",
+ "history": [],
+ "id": "74e8ac0ef6",
+ "location": "Tel Aviv-Yafo, Tel Aviv, ISR",
+ "location_scope": "il",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: rtos (+3)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "aws",
+  "c++",
+  "rtos",
+  "blueprint reading"
+ ],
+ "tier": "mass",
+ "title": "Embedded Software Engineer, Graviton",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://www.amazon.jobs/en/jobs/10599728/embedded-software-engineer-graviton",
+ "visa_likelihood": 0.358,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

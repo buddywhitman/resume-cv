@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "operations/manufacturing",
+ "company": "GPC",
+ "dedupe_key": "gpcagentlogistiquehf",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:28Z",
+ "history": [],
+ "id": "0c8b2620ad",
+ "location": "LE MANS",
+ "location_scope": "fr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "AGENT LOGISTIQUE H/F",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:28Z",
+ "url": "https://genpt.wd1.myworkdayjobs.com/en-US/careers/job/LE-MANS/AGENT-DE-PRODUCTION-H-F_R26_0000037987",
+ "visa_likelihood": 0.5,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

@@ -1,0 +1,46 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "HP",
+ "dedupe_key": "hplinuxandroidembeddedfirmwaredeveloper",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:55Z",
+ "history": [],
+ "id": "3d1b6bab93",
+ "location": "Taipei, Taipei City, Taiwan Region",
+ "location_scope": "tw",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: embedded, embedded c (+6)"
+ ],
+ "role_type": "new_grad",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "c++",
+  "embedded c"
+ ],
+ "tier": "mass",
+ "title": "Linux/Android Embedded Firmware Developer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:55Z",
+ "url": "https://hp.wd5.myworkdayjobs.com/en-US/externalcareersite/job/Taipei-Taipei-City-Taiwan-Region/Linux-Android-Embedded-Firmware-Developer_3170368-1",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

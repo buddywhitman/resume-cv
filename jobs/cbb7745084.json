@@ -1,0 +1,57 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/security/secarch",
+ "company": "cyberunity AG",
+ "dedupe_key": "cyberunityagjuniornetworkitsecurityengineera",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "cbb7745084",
+ "location": "Frauenfeld",
+ "location_scope": "ch",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: application security, azure, javascript, python, security (+15)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "azure",
+  "databricks",
+  "php",
+  "application security",
+  "seo",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "mass",
+ "title": "Junior Network & IT Security Engineer (a)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://www.arbeitnow.ch/jobs/companies/cyberunity-ag/junior-network-it-security-engineer-a-frauenfeld-460887",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

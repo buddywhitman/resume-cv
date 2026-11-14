@@ -1,0 +1,28 @@
+{
+ "ats": "generic",
+ "category_path": "public/defence",
+ "company": "Management Analysis Technologies (MAT), Inc",
+ "dedupe_key": "managementanalysistechnologiesmatincarmyrotcmilitaryscienceinstructoruniversityofnewhaven",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "8f397236bf",
+ "location": "West Haven, CT",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 5+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Army ROTC Military Science Instructor - University of New Haven",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://managementanalysistechnologiesincmat.applytojob.com/apply/aNhLivUzmO/Army-ROTC-Military-Science-Instructor-University-Of-New-Haven",
+ "visa_likelihood": 0.0,
+ "work_mode": "on_site",
+ "yoe_min": 5
+}

@@ -1,0 +1,59 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "GDIT",
+ "dedupe_key": "gditfullstacksoftwareengineerhybridteleworktssciwpoly",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: citizenship, residency or clearance requirement",
+   "no: asks for 5+ years (● Experience: 5+ years of related experience (all experience levels are encouraged to appl); the limit for this tier is 2"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "3a46b853ce",
+ "location": "USA MD Annapolis Junction; Any Location / Remote",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, listed for usa md annapolis junction  any: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: angular, docker, java, javascript, jira, microservices, node.js, postgres (+15)"
+ ],
+ "role_type": "junior",
+ "score": 86,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "angular",
+  "aws",
+  "docker",
+  "sql",
+  "postgres",
+  "ansible",
+  "node.js",
+  "microservices",
+  "jira",
+  "confluence",
+  "spring"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Full Stack Software Engineer (Hybrid Telework) TS/SCI /w poly",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:18Z",
+ "url": "https://gdit.wd5.myworkdayjobs.com/en-US/external_career_site/job/USA-MD-Annapolis-Junction/Full-Stack-Software-Engineer--Hybrid-Telework--TS-SCI--w-poly_RQ231914",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

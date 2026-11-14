@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "people",
+ "company": "Fam Job Consultancy Private Limited",
+ "dedupe_key": "famjobconsultancyprivatelimitedhrinternship",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:49Z",
+ "history": [],
+ "id": "a5c542b063",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "HR Internship",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:50Z",
+ "url": "https://unstop.com/internships/hr-internship-fam-job-consultancy-private-limited-1810780",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

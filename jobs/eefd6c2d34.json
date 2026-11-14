@@ -1,0 +1,39 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "business/customer/support",
+ "company": "Expeditors",
+ "dedupe_key": "expeditorsdistributionagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "eefd6c2d34",
+ "location": "Miami, FL, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "advanced excel",
+  "ms office",
+  "inventory management",
+  "data entry",
+  "retail merchandising"
+ ],
+ "tier": "skip",
+ "title": "Distribution Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://jobs.smartrecruiters.com/Expeditors/744000161542539",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

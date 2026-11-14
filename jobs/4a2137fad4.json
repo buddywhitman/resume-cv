@@ -1,0 +1,57 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/data",
+ "company": "Wavestone",
+ "dedupe_key": "wavestoneconsultantedataetaiengineerjeunediplmehfnantes",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:19Z",
+ "history": [],
+ "id": "4a2137fad4",
+ "location": "Nantes, Pays de la Loire, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: airflow, azure, ci/cd, kafka, mlops, python (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 67,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "airflow",
+  "kafka",
+  "rag",
+  "mlops",
+  "ci/cd"
+ ],
+ "tier": "mass",
+ "title": "Consultant·e Data et AI Engineer – Jeune diplômé·e (H/F) - Nantes",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:19Z",
+ "url": "https://jobs.smartrecruiters.com/Wavestone1/744000161332369",
+ "visa_likelihood": 0.413,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

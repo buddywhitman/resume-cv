@@ -1,0 +1,56 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/platform",
+ "company": "Clera",
+ "dedupe_key": "cleraplatformengineerkubernetes",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "a46bf49d12",
+ "location": "San Francisco",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: azure, kubernetes, prometheus, terraform (+12)"
+ ],
+ "role_type": "junior",
+ "score": 76,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "terraform",
+  "argocd",
+  "grafana",
+  "prometheus"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Platform Engineer, Kubernetes",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:08Z",
+ "url": "https://jobs.ashbyhq.com/Clera/dd57a8f6-ca07-43cc-8191-5ebc413d810e",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

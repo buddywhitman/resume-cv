@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "Landlord",
+ "dedupe_key": "landlordaiengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "703a6dfa4d",
+ "location": "Beaverton, OR",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://news.ycombinator.com/item?id=50461075",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

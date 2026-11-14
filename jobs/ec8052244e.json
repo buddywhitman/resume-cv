@@ -1,0 +1,41 @@
+{
+ "ats": "generic",
+ "category_path": "design/motion_video",
+ "company": "King of Cards India Pvt Ltd",
+ "dedupe_key": "kingofcardsindiapvtltdvideographervideoeditor",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:09Z",
+ "history": [],
+ "id": "ec8052244e",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "after effects",
+  "photography",
+  "videography",
+  "video editing",
+  "premiere pro",
+  "davinci resolve",
+  "animation",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "videographer & videoeditor",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:09Z",
+ "url": "https://in.linkedin.com/jobs/view/videographer-videoeditor-at-king-of-cards-india-pvt-ltd-4489071829",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

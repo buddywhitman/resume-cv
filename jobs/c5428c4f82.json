@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "operations/supply_chain",
+ "company": "Coty",
+ "dedupe_key": "cotysupplychainplanninginterndrp",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "c5428c4f82",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "process improvement",
+  "advanced excel",
+  "inventory management"
+ ],
+ "tier": "skip",
+ "title": "Supply Chain Planning Intern - DRP",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://careers.coty.com/job/Barcelona-Supply-Chain-Planning-Intern-DRP-B-08018/1456096633",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

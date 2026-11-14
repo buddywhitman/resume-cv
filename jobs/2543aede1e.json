@@ -1,0 +1,31 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "Notion",
+ "dedupe_key": "notionforwarddeployedarchitect",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "2543aede1e",
+ "location": "Dublin, Ireland",
+ "location_scope": "ie",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "change management"
+ ],
+ "tier": "skip",
+ "title": "Forward Deployed Architect",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://jobs.ashbyhq.com/notion/31c2d810-ddb3-40f6-b883-c1c7f999ac69",
+ "visa_likelihood": 0.85,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

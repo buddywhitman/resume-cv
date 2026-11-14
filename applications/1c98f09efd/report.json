@@ -1,0 +1,191 @@
+{
+ "title": "Junior Software Engineer 1",
+ "company": "Crowe",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.989,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "JavaScript",
+   "SQL",
+   "Java",
+   "Node.js",
+   "PostgreSQL",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "Git",
+   "React",
+   "Agile",
+   "REST",
+   "Kubernetes",
+   "monitoring",
+   "accessibility",
+   "testing",
+   "documentation",
+   "debugging",
+   "Security"
+  ],
+  "on_page": [
+   "Python",
+   "JavaScript",
+   "SQL",
+   "Java",
+   "Node.js",
+   "PostgreSQL",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "Git",
+   "React",
+   "Agile",
+   "REST",
+   "Kubernetes",
+   "monitoring",
+   "accessibility",
+   "testing",
+   "documentation",
+   "debugging",
+   "Security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Azure",
+   "Angular",
+   "HTML",
+   "CSS"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.833
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "unit tests",
+   "junior",
+   "job",
+   "delivery",
+   "python",
+   "agile",
+   "react",
+   "sql",
+   "postgresql",
+   "github",
+   "docker"
+  ],
+  "in_kb_not_on_page": [
+   "code reviews",
+   "global",
+   "sprint planning",
+   "typescript",
+   "microsoft",
+   "api",
+   "trust",
+   "operations",
+   "generative",
+   "json"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "user stories",
+   "tasks defects",
+   "object-oriented programming",
+   "logging and monitoring",
+   "automation components"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

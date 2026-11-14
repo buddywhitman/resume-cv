@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Absolute Storage Management",
+ "dedupe_key": "absolutestoragemanagementbilingualsalescentersalesagentenglishspanish",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "e13a058060",
+ "location": "Remote - Cordova, TN",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "​Bilingual Sales Center Sales Agent (English/Spanish)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://absolutemgmt.alphastaff-hiring.com/job/1075958/-bilingual-sales-center-sales-agent-english-spanish",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

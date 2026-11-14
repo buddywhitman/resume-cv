@@ -1,0 +1,39 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "Miratech",
+ "dedupe_key": "miratechsenioraiengineerpython",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:23Z",
+ "history": [],
+ "id": "71ad59a786",
+ "location": "Calgary, , Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "langchain",
+  "rag",
+  "agile / scrum",
+  "stakeholder management"
+ ],
+ "tier": "skip",
+ "title": "Senior AI Engineer (Python)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:23Z",
+ "url": "https://jobs.smartrecruiters.com/Miratech1/744000160911045",
+ "visa_likelihood": 1.0,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

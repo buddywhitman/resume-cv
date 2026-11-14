@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/comms",
+ "company": "Coty",
+ "dedupe_key": "cotyglobalcommunicationsintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "6a01816435",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "photography",
+  "video editing",
+  "content writing"
+ ],
+ "tier": "skip",
+ "title": "Global Communications Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://careers.coty.com/job/Amsterdam-Global-Communications-Intern-NH-1082VA/1457218333",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

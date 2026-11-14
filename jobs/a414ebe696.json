@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/pharma",
+ "company": "St Philomenas College of Nursing",
+ "dedupe_key": "stphilomenascollegeofnursingpharmacist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "a414ebe696",
+ "location": "Bengaluru North, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "clinical research",
+  "pharmacovigilance",
+  "regulatory affairs"
+ ],
+ "tier": "skip",
+ "title": "Pharmacist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/pharmacist-at-st-philomenas-college-of-nursing-4490399541",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

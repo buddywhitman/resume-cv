@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "Proactive MD",
+ "dedupe_key": "proactivemdcontractfamilynursepractitioner",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "5c9c924498",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "site safety",
+  "first aid / cpr certification",
+  "electronic health records"
+ ],
+ "tier": "skip",
+ "title": "Contract Family Nurse Practitioner",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://proactivemd.applytojob.com/apply/X40IQnuThu/Contract-Family-Nurse-Practitioner",
+ "visa_likelihood": 0.1,
+ "work_mode": "on_site",
+ "yoe_min": 3
+}

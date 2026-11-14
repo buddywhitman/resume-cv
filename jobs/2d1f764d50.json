@@ -1,0 +1,40 @@
+{
+ "ats": "workday",
+ "category_path": "finance/am",
+ "company": "Bank of America",
+ "dedupe_key": "bankofamericaregisteredwealthmanagementclientassociate",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "2d1f764d50",
+ "location": "Florham Park; Summit",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "client management",
+  "account management",
+  "advocacy",
+  "crm",
+  "pipeline management",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Registered Wealth Management Client Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://ghr.wd1.myworkdayjobs.com/en-US/lateral-us/job/Florham-Park/Registered-Wealth-Management-Client-Associate_26042389",
+ "visa_likelihood": 0.017,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

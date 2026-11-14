@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "engineering",
+ "company": "Northrop",
+ "dedupe_key": "northropobsolescenceengineerdms",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "ca9907bdc8",
+ "location": "United States-Illinois-Rolling Meadows",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Obsolescence Engineer (DMS)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://ngc.wd1.myworkdayjobs.com/en-US/Northrop_Grumman_External_Site/job/United-States-Illinois-Rolling-Meadows/Obsolescence-Engineer--DMS-_R10260393",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

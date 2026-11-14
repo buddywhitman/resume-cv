@@ -1,0 +1,33 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales/ae",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingaccountexecutive",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "fd7990caa9",
+ "location": "Orlando (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "go-to-market strategy",
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Founding Account Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/d09c7af0-133a-4abb-a9aa-54c3aed98226",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 6
+}

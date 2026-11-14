@@ -1,0 +1,42 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/infra/devops",
+ "company": "Sia",
+ "dedupe_key": "siafinalyearinternshipdevopsplatformengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "d65bf62735",
+ "location": "Paris, France",
+ "location_scope": "fr",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "internship",
+ "score": 64,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Final year internship - DevOps / Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://jobs.smartrecruiters.com/Sia/744000159443899-final-year-internship-devops-platform-engineer?oga=true",
+ "visa_likelihood": 0.275,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

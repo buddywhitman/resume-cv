@@ -1,0 +1,43 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Bosch",
+ "dedupe_key": "boschworkingstudentembeddedadassoftware",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "2986382f12",
+ "location": "Cluj-Napoca, Romania",
+ "location_scope": "ro",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 55,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Working Student Embedded ADAS Software",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:50Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161438539-working-student-embedded-adas-software?oga=true",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

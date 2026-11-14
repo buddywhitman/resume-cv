@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "design/writing",
+ "company": "ArcheSys Inc",
+ "dedupe_key": "archesysinccaptureproposalwriter",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "be026098dd",
+ "location": "Remote - Baltimore, MD",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, listed for baltimore  md: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "powerbi",
+  "learning & development",
+  "crm",
+  "customer service",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Capture Proposal Writer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://archesys.rippling-ats.com/job/1055863/capture-proposal-writer",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

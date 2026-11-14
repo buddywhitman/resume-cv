@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/infra",
+ "company": "AECOM",
+ "dedupe_key": "aecomutilitycoordinator",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "13b323d30c",
+ "location": "Atlanta, GA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: stakeholder (+3)"
+ ],
+ "role_type": "junior",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "conflict resolution",
+  "stakeholder engagement",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Utility Coordinator",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://aecom.jobs/atlanta-ga/utility-coordinator/884CA9E1F43B43BA94B3E4A93A22C3F5/job",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

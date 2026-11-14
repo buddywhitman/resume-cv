@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing",
+ "company": "ISRO Indian Space Research Organization",
+ "dedupe_key": "isroindianspaceresearchorganizationgraduateapprenticeproductionengg",
+ "employment_type": "apprenticeship",
+ "first_seen": "2026-11-14T22:23:53Z",
+ "history": [],
+ "id": "aa4f90334e",
+ "location": "Ahmedabad, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Graduate Apprentice (Production Engg.)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:53Z",
+ "url": "https://unstop.com/internships/graduate-apprentice-production-engg-isro-indian-space-research-organization-1807691",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

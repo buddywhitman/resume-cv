@@ -1,0 +1,52 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/postdoc",
+ "company": "Hewlett Packard Enterprise",
+ "dedupe_key": "hewlettpackardenterprisemachinelearningpostdoctoralresearchscientist",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "postdoc",
+ "first_seen": "2026-11-14T22:24:35Z",
+ "history": [],
+ "id": "06ab054658",
+ "location": "Milpitas, California, United States of America",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: prototyping, python, pytorch, reinforcement learning (+12)"
+ ],
+ "role_type": "mid",
+ "score": 63,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "llm",
+  "reinforcement learning",
+  "prototyping",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Machine Learning Post Doctoral Research Scientist",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:35Z",
+ "url": "https://hpe.wd5.myworkdayjobs.com/en-US/jobsathpe/job/Milpitas-California-United-States-of-America/Machine-Learning-Post-Doctoral-Research-Scientist_1215883",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

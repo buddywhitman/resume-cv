@@ -1,0 +1,42 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Capital One",
+ "dedupe_key": "capitalonesrmanageraiengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:23Z",
+ "history": [],
+ "id": "801ed7a3be",
+ "location": "New York, NY; San Francisco,  CA; McLean, VA; Cambridge, MA; San Jose, CA",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "cuda",
+  "java",
+  "go",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "huggingface",
+  "c++",
+  "mlops"
+ ],
+ "tier": "skip",
+ "title": "Sr. Manager, AI Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:23Z",
+ "url": "https://capitalone.wd12.myworkdayjobs.com/en-US/capital_one/job/New-York-NY/Sr-Manager--AI-Engineer_R1005522-1",
+ "visa_likelihood": 0.55,
+ "work_mode": "hybrid",
+ "yoe_min": 1
+}

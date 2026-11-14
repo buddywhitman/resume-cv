@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing",
+ "company": "Randstad India",
+ "dedupe_key": "randstadindiadirectorgrowth",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:34Z",
+ "history": [],
+ "id": "c31dc60ab8",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "lead_exec",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "stakeholder management",
+  "accounting",
+  "talent acquisition",
+  "employer branding"
+ ],
+ "tier": "skip",
+ "title": "director - growth",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:34Z",
+ "url": "https://www.randstad.in/jobs/director-growth_mumbai_b9e087e1-d428-47ff-90a9-8a4bbc9c0363",
+ "visa_likelihood": 0.35,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

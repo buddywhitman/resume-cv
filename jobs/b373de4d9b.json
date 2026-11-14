@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/software/platform",
+ "company": "Exadel",
+ "dedupe_key": "exadelmiddleaiplatformengineerpythongocloud",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "b373de4d9b",
+ "location": "Rio de Janeiro or São Paulo, Brazil",
+ "location_scope": "br",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: ci/cd, python (+6)"
+ ],
+ "role_type": "mid",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "go",
+  "ci/cd"
+ ],
+ "tier": "skip",
+ "title": "Middle AI Platform Engineer (Python, Go, Cloud)",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://job-boards.greenhouse.io/externaljobboards/jobs/6250402004",
+ "visa_likelihood": 0.2,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

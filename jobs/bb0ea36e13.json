@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "finance",
+ "company": "Ey",
+ "dedupe_key": "eyassociatesatchssattcffinancialdiligencemumbai",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "bb0ea36e13",
+ "location": "Mumbai, MH, IN, 400028",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "google analytics",
+  "privacy law",
+  "advanced excel",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Associate - SaT - CHS - SaT - TCF - Financial Diligence - Mumbai",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://careers.ey.com/ey/job/Mumbai-Associate-SaT-CHS-SaT-TCF-Financial-Diligence-Mumbai-MH-400028/1447861933",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,58 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Infobip",
+ "dedupe_key": "infobipaiengineeringinternsplit",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:22Z",
+ "history": [],
+ "id": "edde28c24c",
+ "location": "Split (Croatia)",
+ "location_scope": "hr",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, anthropic, docker, fastapi, jenkins, kubernetes, python, pytorch, scikit- (+15)"
+ ],
+ "role_type": "internship",
+ "score": 67,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "kubernetes",
+  "docker",
+  "llm",
+  "tensorflow",
+  "huggingface",
+  "anthropic_api",
+  "scikit-learn",
+  "rag",
+  "fastapi",
+  "jenkins",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineering Intern - Split",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:22Z",
+ "url": "https://infobip.wd3.myworkdayjobs.com/en-US/infobipcareers/job/Split-Croatia/AI-Engineering-Intern---Split_JR105223",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

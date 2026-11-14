@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing/maintenance",
+ "company": "Millan Enterprises, LLC",
+ "dedupe_key": "millanenterprisesllcmaintenancetechnicianoklahomacity",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "ec27a1eb5d",
+ "location": "Oklahoma City, OK",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "plumbing",
+  "carpentry",
+  "hvac installation & repair"
+ ],
+ "tier": "skip",
+ "title": "Maintenance Technician - Oklahoma City",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://millanenterprisesllc.applytojob.com/apply/2SrpmM5ozn/Maintenance-Technician-Oklahoma-City",
+ "visa_likelihood": 0.055,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

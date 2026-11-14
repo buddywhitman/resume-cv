@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing/social",
+ "company": "Yard Truck Specialists",
+ "dedupe_key": "yardtruckspecialistssocialmediamarketingintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "a78bf9fc3a",
+ "location": "Bensalem, PA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "ms office",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Social Media Marketing Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://yardtruckspecialists.applytojob.com/apply/dZ6CbxUFXk/Social-Media-Marketing-Intern",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

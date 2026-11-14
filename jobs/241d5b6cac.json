@@ -1,0 +1,56 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Aptiv",
+ "coverage": 1.0,
+ "dedupe_key": "aptivembeddedswengineeralgorithmdeveloperadasworktime6pmto3am",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:30:50Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "241d5b6cac",
+ "jd_match": 1.0,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/241d5b6cac",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "c++"
+ ],
+ "tier": "mass",
+ "title": "Embedded SW Engineer- Algorithm Developer ADAS – Work Time - 6 PM to 3 AM",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:30:50Z",
+ "url": "https://aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS/job/Bangalore-India/Embedded-SW-Engineer--Algorithm-Developer-ADAS---Work-Time---6-PM-to-3-AM_J000706562",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/software/fullstack",
+ "company": "Newsela",
+ "dedupe_key": "newselacontractorfullstackengineermarketing",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:15Z",
+ "history": [],
+ "id": "d89c6392ce",
+ "location": "Remote - Argentina; Brazil; Colombia; Costa Rica; Mexico",
+ "location_scope": "multiple",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "salesforce",
+  "product analytics",
+  "google analytics",
+  "privacy law",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Contractor: Full Stack Engineer, Marketing",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:15Z",
+ "url": "https://job-boards.greenhouse.io/newsela/jobs/8359053",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

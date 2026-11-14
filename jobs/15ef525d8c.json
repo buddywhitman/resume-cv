@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "people/hr_ops",
+ "company": "ABB",
+ "dedupe_key": "abbhroperationsinterndutchspeaker",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "15ef525d8c",
+ "location": "Krakow, Malopolskie, Poland; Elblag, Warmian-Masurian, Poland; Poznan, Greater Poland, Poland; Aleksandrow Lodzki, Lodz, Poland; Klodzko, Lower Silesian, Poland; Warszawa, Masovian, Poland; Warsaw, Poland; Rzeszow, Subcarpathian, Poland; Remote, Poland; Katowice, Silesian, Poland; Bialystok, Podlachian, Poland; Wroclaw, Lower Silesian, Poland; Krakow, Lesser Poland, Poland; Siemianowice Slaskie, Silesian, Poland; Bielsko-Biala, Silesian, Poland; Gdansk, Pomeranian, Poland; Przasnysz, Masovian, P",
+ "location_scope": "pl",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for krakow  malopolskie  poland  e: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: stakeholder (+3)"
+ ],
+ "role_type": "internship",
+ "score": 48,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "stakeholder management",
+  "learning & development",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "HR Operations Intern (Dutch Speaker)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://abb.wd3.myworkdayjobs.com/en-US/external_career_page/job/Krakow-Malopolskie-Poland/HR-Operations-Intern--Dutch-Speaker-_JR00048512",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

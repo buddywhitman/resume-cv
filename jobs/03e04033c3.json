@@ -1,0 +1,56 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "Amazon",
+ "dedupe_key": "amazonforwarddeployedengineerawsforwarddeployedengineering",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:38Z",
+ "history": [],
+ "id": "03e04033c3",
+ "location": "Boston, Massachusetts, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, ci/cd, prompt engineering, python, react, typescript (+15)"
+ ],
+ "role_type": "junior",
+ "score": 80,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "typescript",
+  "react",
+  "aws",
+  "llm",
+  "rag",
+  "prompt engineering",
+  "ci/cd",
+  "agile / scrum",
+  "customer service"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer, AWS Forward Deployed Engineering",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:38Z",
+ "url": "https://www.amazon.jobs/en/jobs/10598801/forward-deployed-engineer-aws-forward-deployed-engineering",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

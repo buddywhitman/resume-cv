@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare",
+ "company": "Scout Clinical",
+ "dedupe_key": "scoutclinicalbilingualpatientliaisonenglishkoreanjapaneseskorea",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "c501882812",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Bi-Lingual Patient Liaison (English, Korean, Japanese) - S. Korea",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://meetingprotocol.applytojob.com/apply/ODElwVmMV1/BiLingual-Patient-Liaison-English-Korean-Japanese-S-Korea",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

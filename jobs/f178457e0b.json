@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Kodiak Robotics",
+ "dedupe_key": "kodiakroboticsembeddedsoftwaremanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "f178457e0b",
+ "location": "",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "c++",
+  "embedded c",
+  "rtos",
+  "audit"
+ ],
+ "tier": "skip",
+ "title": "Embedded Software Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://job-boards.greenhouse.io/kodiak/jobs/4484877009",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

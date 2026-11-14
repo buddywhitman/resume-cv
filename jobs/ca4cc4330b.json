@@ -1,0 +1,28 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/allied_health",
+ "company": "AvaMed Workforce",
+ "dedupe_key": "avamedworkforceregistereddentalassistantrdamonfri600am200pmcorrectionalfacilitysanquentinca",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "ca4cc4330b",
+ "location": "San Quentin, CA",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 5+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Registered Dental Assistant (RDA) - Mon-Fri 6:00 AM-2:00 PM - Correctional Facility - San Quentin, CA",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://avamed.applytojob.com/apply/NCx8i7PrN0/Registered-Dental-Assistant-RDA-MonFri-600-AM200-PM-Correctional-Facility-San-Quentin-CA",
+ "visa_likelihood": 0.0,
+ "work_mode": "on_site",
+ "yoe_min": 5
+}

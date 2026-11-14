@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "hospitality/hotel_ops",
+ "company": "Hampton Inn Viera",
+ "dedupe_key": "hamptoninnvierahotelfrontdeskagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:25Z",
+ "history": [],
+ "id": "345187d228",
+ "location": "Viera, FL",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "front desk & guest services",
+  "housekeeping operations"
+ ],
+ "tier": "skip",
+ "title": "Hotel Front Desk Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:25Z",
+ "url": "https://hamptoninnviera.applytojob.com/apply/7O9PNNiAJb/Hotel-Front-Desk-Agent",
+ "visa_likelihood": 0.1,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

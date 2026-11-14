@@ -1,0 +1,52 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Philips",
+ "dedupe_key": "philipsaiengineerphysicalaiforsurgicalroboticscambridgema",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:19Z",
+ "history": [],
+ "id": "5c8010fbdc",
+ "location": "Cambridge (US), Massachusetts, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: ci/cd, python, reinforcement learning (+9)"
+ ],
+ "role_type": "junior",
+ "score": 69,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "reinforcement learning",
+  "ci/cd",
+  "intellectual property"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer – Physical AI for Surgical Robotics (Cambridge, MA)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:19Z",
+ "url": "https://philips.wd3.myworkdayjobs.com/en-US/jobs-and-careers/job/Cambridge-US-Massachusetts-United-States/AI-Engineer---Medical-Imaging---Surgical-Robotics--Cambridge--MA-_594332",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

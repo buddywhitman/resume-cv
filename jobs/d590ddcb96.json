@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonecadlibrarian",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "d590ddcb96",
+ "location": "US-CA-REMOTE",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for us ca: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: pcb design (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 48,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "pcb design"
+ ],
+ "tier": "skip",
+ "title": "ECAD Librarian",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-CA-REMOTE/ECAD-Librarian_01888776",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

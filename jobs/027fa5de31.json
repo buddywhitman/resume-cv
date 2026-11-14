@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "finance/insurance",
+ "company": "Allstate",
+ "dedupe_key": "allstateautoclaimsadjustertrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:04Z",
+ "history": [],
+ "id": "027fa5de31",
+ "location": "US - Remote",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "conflict resolution",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Auto Claims Adjuster Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:04Z",
+ "url": "https://allstate.wd5.myworkdayjobs.com/en-US/Allstate_Careers/job/US---Remote/Auto-Claims-Adjuster-Trainee_R37019",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

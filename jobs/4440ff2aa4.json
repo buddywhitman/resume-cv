@@ -1,0 +1,39 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "Trend Micro",
+ "dedupe_key": "trendmicrovulnerabilityresearcherglobalalllevels",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "4440ff2aa4",
+ "location": "US Off-Site; Canada Off-Site",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: assembly, java, python (+9)"
+ ],
+ "role_type": "mid",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "c++",
+  "reverse engineering",
+  "design systems",
+  "assembly"
+ ],
+ "tier": "skip",
+ "title": "Vulnerability Researcher - Global (All Levels)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://trendmicro.wd3.myworkdayjobs.com/en-US/External/job/US-Off-Site/Vulnerability-Researcher---Global--All-Levels-_R0010372-1",
+ "visa_likelihood": 0.8,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

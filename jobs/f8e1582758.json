@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "Etsy",
+ "dedupe_key": "etsymachinelearningengineeric31adsrecommendations",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:30Z",
+ "history": [],
+ "id": "f8e1582758",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Machine Learning Engineer IC3.1. Ads Recommendations",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:24:30Z",
+ "url": "https://careers.etsy.com/jobs/machine-learning-engineer-ic3-1-ads-recommendations-brooklyn-new-york-united-states",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

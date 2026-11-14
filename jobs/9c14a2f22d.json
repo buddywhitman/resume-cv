@@ -1,0 +1,50 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Stripe",
+ "dedupe_key": "stripesoftwareengineerfullstack",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "9c14a2f22d",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: docker, graphql, kubernetes (+9)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "kubernetes",
+  "docker",
+  "graphql"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer, Full Stack",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:11Z",
+ "url": "https://stripe.com/jobs/search?gh_jid=8384287",
+ "visa_likelihood": 0.1,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

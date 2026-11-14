@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "nVent",
+ "dedupe_key": "nventgraduatetraineeengineersalesshroff",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "3f3e75b7b9",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "fixed income",
+  "b2b sales",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Graduate Trainee Engineer – Sales (Shroff)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://in.linkedin.com/jobs/view/graduate-trainee-engineer-%E2%80%93-sales-shroff-at-nvent-4485324702",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

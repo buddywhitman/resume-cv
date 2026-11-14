@@ -1,0 +1,49 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificclinicalresearchassociatei",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "70a964f972",
+ "location": "Vietnam, Vietnam",
+ "location_scope": "vn",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 60,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "gcp",
+  "clinical research",
+  "good clinical practice"
+ ],
+ "tier": "mass",
+ "title": "Clinical Research Associate I",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Vietnam-Vietnam/Clinical-Research-Associate-I_R-01371202-1",
+ "visa_likelihood": 0.11,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,40 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "Renesas Electronics India",
+ "dedupe_key": "renesaselectronicsindiaroboticaiintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "8b9dd8387e",
+ "location": "Beijing, , China",
+ "location_scope": "cn",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, computer vision, python, pytorch, reinforcement learning, tensorflow (+15)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "tensorflow",
+  "c++",
+  "computer vision",
+  "reinforcement learning",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Robotic AI Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000160529969",
+ "visa_likelihood": 0.275,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

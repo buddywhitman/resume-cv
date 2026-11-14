@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "category_path": "people/recruiting",
+ "company": "Anduril",
+ "dedupe_key": "anduriltechnicalrecruiterwarehousingcontract",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:37Z",
+ "history": [],
+ "id": "0adff6e41e",
+ "location": "Costa Mesa, California, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "computer vision",
+  "process improvement",
+  "due diligence",
+  "intellectual property",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "title": "Technical Recruiter, Warehousing (Contract)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:37Z",
+ "url": "https://boards.greenhouse.io/andurilindustries/jobs/5295460007?gh_jid=5295460007",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 6
+}

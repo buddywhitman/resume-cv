@@ -1,0 +1,51 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/backend",
+ "company": "PhonePe",
+ "coverage": 1.0,
+ "dedupe_key": "phonepesoftwareengineerbackend12years",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:59Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b163d99d17",
+ "jd_match": 0.667,
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "packet": "applications/b163d99d17",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "junior",
+ "score": 73,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Software Engineer - Backend - 1-2 years",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:29:59Z",
+ "url": "https://jobs.smartrecruiters.com/PHONEPELIMITED/1000000000006099-software-engineer-backend-1-2-years-?oga=true",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

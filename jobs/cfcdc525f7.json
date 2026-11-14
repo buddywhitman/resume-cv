@@ -1,0 +1,30 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "cfcdc525f7",
+ "location": "New York (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Founding Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/78843897-e7a2-43c1-8092-9b9ee01a7e61",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 3
+}

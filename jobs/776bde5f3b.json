@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "AvaMed Workforce",
+ "dedupe_key": "avamedworkforcelicensedvocationalnurselvnorlicensedpsychiatrictechnicianlpteveningssunthucorrectionalfacilitysusanvilleca",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "776bde5f3b",
+ "location": "Susanville, CA",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 5+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "nursing care",
+  "first aid / cpr certification",
+  "medication administration"
+ ],
+ "tier": "skip",
+ "title": "Licensed Vocational Nurse (LVN) or Licensed Psychiatric Technician (LPT) - Evenings Sun-Thu - Correctional Facility - Susanville, CA",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://avamed.applytojob.com/apply/yEdlhroHbW/Licensed-Vocational-Nurse-LVN-Or-Licensed-Psychiatric-Technician-LPT-Evenings-SunThu-Correctional-Facility-Susanville-CA",
+ "visa_likelihood": 0.0,
+ "work_mode": "on_site",
+ "yoe_min": 5
+}

@@ -1,0 +1,56 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Intel India (AI SoC / Compiler)",
+ "dedupe_key": "intelindiaaisoccompilergraduatetalentfirmwaredevelopment",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "history": [],
+ "id": "c43ce51659",
+ "location": "Malaysia, Penang",
+ "location_scope": "my",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: arduino, computer vision, python, pytorch, raspberry pi, rtos, tensorflow (+15)",
+  "deep target: Intel (+15)"
+ ],
+ "role_type": "junior",
+ "score": 86,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "llm",
+  "tensorflow",
+  "c++",
+  "rag",
+  "computer vision",
+  "rtos",
+  "arduino",
+  "raspberry pi"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Graduate Talent (Firmware Development)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:26:20Z",
+ "url": "https://intel.wd1.myworkdayjobs.com/en-US/External/job/Malaysia-Penang/Graduate-Talent--Firmware-Development-_JR0288969",
+ "visa_likelihood": 0.165,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "business/customer/support",
+ "company": "Expeditors",
+ "dedupe_key": "expeditorsagentdetransitmaritimeexporthfdcdi",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "8ecf174b0a",
+ "location": "Genas, Auvergne-Rhône-Alpes, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Agent de Transit Maritime Export (H/F/D) / CDI",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://jobs.smartrecruiters.com/Expeditors/744000161505838",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

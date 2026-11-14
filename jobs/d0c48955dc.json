@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Baxter",
+ "dedupe_key": "baxterprincipalembeddedsoftwareengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "d0c48955dc",
+ "location": "Raleigh, North Carolina",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "lead_exec",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "jenkins",
+  "rtos"
+ ],
+ "tier": "skip",
+ "title": "Principal Embedded Software Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://baxter.wd1.myworkdayjobs.com/en-US/Baxter/job/Raleigh-North-Carolina/Principal-Embedded-Software-Engineer_JR-213345-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

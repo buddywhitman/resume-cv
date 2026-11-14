@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering",
+ "company": "Skydio",
+ "dedupe_key": "skydiosystemsengineeringinternsummer2027",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "no: internship starting 2027-05: from 2027-05 you take permanent roles, not internships",
+   "stretch: remote listed for 'san mateo  california  united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "2127be63cd",
+ "location": "San Mateo, California, United States (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for san mateo  california  united : open through the contractor route unless the description closes it (+14)",
+  "stack overlap: prototyping, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 71,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "motor control",
+  "prototyping"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Systems Engineering Intern - Summer 2027",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:28:43Z",
+ "url": "https://jobs.ashbyhq.com/skydio/33f1f123-8cec-4e6a-b125-e8831603a62a",
+ "visa_likelihood": 0.303,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

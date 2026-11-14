@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "finance/accounting",
+ "company": "Entrepreneur Cooperative",
+ "dedupe_key": "entrepreneurcooperativeaccountantparttime",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:20Z",
+ "history": [],
+ "id": "03abcfee96",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "advanced excel",
+  "accounting software",
+  "bookkeeping"
+ ],
+ "tier": "skip",
+ "title": "Accountant - Part Time",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:20Z",
+ "url": "https://operatorequity.applytojob.com/apply/Kc3THB3bhq/Accountant-Part-Time",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

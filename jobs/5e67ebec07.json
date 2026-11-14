@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing/social",
+ "company": "Coty",
+ "dedupe_key": "cotyinternshipdigitalcommunicationinfluence",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "5e67ebec07",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "influencer marketing",
+  "social media strategy",
+  "content writing",
+  "retail merchandising"
+ ],
+ "tier": "skip",
+ "title": "Internship / DIGITAL COMMUNICATION & INFLUENCE",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://careers.coty.com/job/Paris-Internship-DIGITAL-COMMUNICATION-&-INFLUENCE-J-75002/1455716333",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,62 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/fullstack",
+ "company": "AiPrise",
+ "coverage": 1.0,
+ "dedupe_key": "aiprisesoftwareengineerifullstackfrontendfocusedbangaloreindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:28:49Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "7a6ab73255",
+ "jd_match": 0.889,
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/7a6ab73255",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: ci/cd, docker, node.js, python, react, typescript (+15)"
+ ],
+ "role_type": "junior",
+ "score": 92,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "typescript",
+  "react",
+  "aws",
+  "docker",
+  "node.js",
+  "ci/cd",
+  "case management"
+ ],
+ "tier": "mass",
+ "title": "Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:28:49Z",
+ "url": "https://jobs.ashbyhq.com/aiprise/41af4efa-a550-484e-afde-a9f5f3807eca",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

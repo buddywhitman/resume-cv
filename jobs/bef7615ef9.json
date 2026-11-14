@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "company": "AIL",
+ "dedupe_key": "ailvirtualagententrylevel",
+ "employment_type": "freelance",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "bef7615ef9",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "cold outreach",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Virtual Agent Entry Level",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://aoglobelifesholaadebayo.applytojob.com/apply/rYFDkz0byF/Virtual-Agent-Entry-Level",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

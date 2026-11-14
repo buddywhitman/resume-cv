@@ -1,0 +1,32 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "business/sales",
+ "company": "SIXT",
+ "dedupe_key": "sixtrentalsalesagentdenverintairport",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:28Z",
+ "history": [],
+ "id": "11e0ea48f1",
+ "location": "Denver, , United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Rental Sales Agent (Denver Int Airport)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:28Z",
+ "url": "https://jobs.smartrecruiters.com/SIXT/744000161549889",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

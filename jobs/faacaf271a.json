@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing",
+ "company": "Randstad India",
+ "dedupe_key": "randstadindiacatalogueexecutive",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "faacaf271a",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "seo",
+  "talent acquisition",
+  "employer branding",
+  "advanced excel",
+  "data entry"
+ ],
+ "tier": "skip",
+ "title": "catalogue executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://www.randstad.in/jobs/catalogue-executive_hyderabad_43d72d43-e64e-49c0-b6a1-fc2922929faf",
+ "visa_likelihood": 0.193,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

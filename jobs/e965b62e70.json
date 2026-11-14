@@ -1,0 +1,42 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Cisco",
+ "dedupe_key": "ciscomachinelearningengineeringtechnicalleader",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:35Z",
+ "history": [],
+ "id": "e965b62e70",
+ "location": "Hyderabad, Telangāna, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "mid",
+ "score": 59,
+ "source": "employed",
+ "status": "overflow",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Machine Learning Engineering Technical Leader",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:43Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers/job/Hyderabad-India/Machine-Learning-Engineering-Technical-Leader_2027055-1/apply",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

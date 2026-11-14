@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonembeddedsoftwareengineerii",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "bd38e55349",
+ "location": "US-RI-MIDDLETOWN-201 ~ 127 John Clarke Rd ~ BBN MIDDLETOWN, Ste 3",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "c++",
+  "rtos",
+  "signal processing"
+ ],
+ "tier": "skip",
+ "title": "Embedded Software Engineer II",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-RI-MIDDLETOWN-201--127-John-Clarke-Rd--BBN-MIDDLETOWN-Ste-3/Embedded-Software-Engineer-II_01888763",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

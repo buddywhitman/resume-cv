@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research",
+ "company": "Max Planck",
+ "dedupe_key": "maxplanckpostdoctoralresearcherpositionfmdshorttermmindsetsandcrimetestingandvalidatingthetheory",
+ "employment_type": "postdoc",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "04b56dca4f",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Postdoctoral Researcher Position (f/m/d) | Short-Term Mindsets and Crime: Testing and Validating the Theory",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://www.mpg.de/27088031/postdoctoral-researcher-position-short-term-mindsets-and-crime",
+ "visa_likelihood": 0.65,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,31 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "hospitality/fnb",
+ "company": "Relais & Châteaux",
+ "dedupe_key": "relaischteauxagentderservationloghf",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:30Z",
+ "history": [],
+ "id": "2e7a00ad14",
+ "location": "Flayosc, Provence-Alpes-Côte d'Azur, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Agent de Réservation - logé H/F",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:30Z",
+ "url": "https://jobs.smartrecruiters.com/RelaisChateaux/744000161297219",
+ "visa_likelihood": 0.5,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

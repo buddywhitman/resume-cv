@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/allied_health",
+ "company": "Viswa Saravana Agro products",
+ "dedupe_key": "viswasaravanaagroproductslabtechnician",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:12Z",
+ "history": [],
+ "id": "058e4a189d",
+ "location": "Hyderabad",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "junior",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Lab Technician",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:12Z",
+ "url": "https://www.naukri.com/job-listings-lab-technician-viswa-saravana-agro-products-hyderabad-0-to-4-years-141126012520",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

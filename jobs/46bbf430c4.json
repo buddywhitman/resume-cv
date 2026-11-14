@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "Yc Jobs",
+ "dedupe_key": "ycjobsforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "46bbf430c4",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript, node.js, postgres, react (+12)"
+ ],
+ "role_type": "mid",
+ "score": 68,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "javascript",
+  "react",
+  "sql",
+  "postgres",
+  "node.js"
+ ],
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://www.ycombinator.com/companies/seal-2/jobs/FrYzntx-forward-deployed-engineer",
+ "visa_likelihood": 0.65,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificdocumentreviewspecialistiiclientembeddedfsp",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:55Z",
+ "history": [],
+ "id": "d978346d8d",
+ "location": "Remote, United Kingdom; Remote, Serbia",
+ "location_scope": "multiple",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "clinical research",
+  "medical writing",
+  "learning & development"
+ ],
+ "tier": "skip",
+ "title": "Document Review Specialist II – Client Embedded (FSP)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:55Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Remote-United-Kingdom/Document-Review-Specialist-II---Client-Embedded--FSP-_R-01374815",
+ "visa_likelihood": 0.4,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

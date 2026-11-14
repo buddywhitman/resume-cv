@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "ZigZag Careers",
+ "dedupe_key": "zigzagcareerscustomerserviceagentnightshiftremote",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:30Z",
+ "history": [],
+ "id": "27945e32fc",
+ "location": "United States",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "php",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Customer Service Agent | Night Shift | Remote",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:30Z",
+ "url": "https://zigzag.applytojob.com/apply/xujM05y1DJ/Customer-Service-Agent-Night-Shift-Remote",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

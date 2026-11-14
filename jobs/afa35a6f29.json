@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "finance/accounting",
+ "company": "WNS Global Services",
+ "dedupe_key": "wnsglobalservicesgeneralledgerseniorassociatecmafresherscainternwithexperienceundercacanapplyusshiftfna",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:50Z",
+ "history": [],
+ "id": "afa35a6f29",
+ "location": "Gurgaon, HR, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting"
+ ],
+ "tier": "skip",
+ "title": "General Ledger - Senior Associate - CMA Fresher's - CA Intern with Experience Under CA Can apply - US Shift - FNA",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:50Z",
+ "url": "https://jobs.smartrecruiters.com/WNSGlobalServices144/744000161631538",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

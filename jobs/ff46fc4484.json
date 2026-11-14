@@ -1,0 +1,67 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/platform",
+ "company": "Devoteam",
+ "dedupe_key": "devoteamplatformengineerkuberneteshf",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "ff46fc4484",
+ "location": "Nantes, Pays de la Loire, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, ci/cd, docker, kubernetes, prometheus, python, terraform (+15)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "go",
+  "aws",
+  "kubernetes",
+  "docker",
+  "llm",
+  "terraform",
+  "ansible",
+  "openshift",
+  "argocd",
+  "grafana",
+  "prometheus",
+  "dynatrace",
+  "opentelemetry",
+  "servicenow",
+  "ci/cd",
+  "agile / scrum",
+  "talent acquisition"
+ ],
+ "tier": "mass",
+ "title": "Platform Engineer Kubernetes - H/F",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://jobs.smartrecruiters.com/Devoteam/744000160821002",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

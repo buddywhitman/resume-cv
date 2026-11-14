@@ -1,0 +1,46 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Hitachi",
+ "dedupe_key": "hitachiaidrivenfullstackinternjavacnodejs",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:16Z",
+ "history": [],
+ "id": "6bd08700a1",
+ "location": "Da Nang, Vietnam",
+ "location_scope": "vn",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, javascript (+6)"
+ ],
+ "role_type": "internship",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "javascript"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI-Driven Full Stack Intern - Java/C#/NodeJS",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:16Z",
+ "url": "https://hitachi.wd1.myworkdayjobs.com/en-US/hitachi/job/Da-Nang--Nng-Vietnam/AI-Driven-Full-Stack-Intern_R0148657",
+ "visa_likelihood": 0.083,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

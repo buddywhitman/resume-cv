@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Stellaraa EduTech",
+ "dedupe_key": "stellaraaedutechsalesinternship",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:50Z",
+ "history": [],
+ "id": "5ac5a22d0c",
+ "location": "Salem, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Sales Internship",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:50Z",
+ "url": "https://unstop.com/internships/sales-internship-stellaraa-edutech-1810353",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

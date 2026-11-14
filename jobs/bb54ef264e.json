@@ -1,0 +1,65 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/backend",
+ "company": "Ditto Insurance",
+ "coverage": 1.0,
+ "dedupe_key": "dittoinsurancebackenddeveloperpythonanddjango",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (2-8 years of experience in backend development.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:19Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "bb54ef264e",
+ "jd_match": 0.867,
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "packet": "applications/bb54ef264e",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: django, java, javascript, postgres, python, redis, ruby (+15)"
+ ],
+ "role_type": "junior",
+ "score": 80,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "aws",
+  "sql",
+  "postgres",
+  "redis",
+  "ruby",
+  "php",
+  "django"
+ ],
+ "tier": "mass",
+ "title": "Backend Developer (Python and Django)",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:29:19Z",
+ "url": "https://in.linkedin.com/jobs/view/backend-developer-python-and-django-at-ditto-insurance-4489891446",
+ "visa_likelihood": 0.193,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

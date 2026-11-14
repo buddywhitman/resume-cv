@@ -1,0 +1,41 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Gesture",
+ "dedupe_key": "gestureaifullstackengineerintern",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:16Z",
+ "history": [],
+ "id": "0cd55a4eed",
+ "jd_failures": 1,
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "internship",
+ "score": 85,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "AI Full Stack Engineer Intern",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:36Z",
+ "url": "https://jobs.gusto.com/postings/gesture-us-inc-ai-full-stack-engineer-intern-e6b31003-155a-48dd-a442-a664809ff969",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

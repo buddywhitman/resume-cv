@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Salesforce",
+ "dedupe_key": "salesforceailabsrotationalfellowshipemergingtalent",
+ "employment_type": "fellowship",
+ "first_seen": "2026-11-14T22:25:33Z",
+ "history": [],
+ "id": "84905854a1",
+ "location": "California - San Francisco; Washington - Seattle; New York - New York",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: mlops, python (+6)"
+ ],
+ "role_type": "junior",
+ "score": 42,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql",
+  "salesforce",
+  "mlops",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "AI Labs Rotational Fellowship, Emerging Talent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:33Z",
+ "url": "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site/job/California---San-Francisco/AI-Labs-Rotational-Fellowship--Emerging-Talent_JR367643-1",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

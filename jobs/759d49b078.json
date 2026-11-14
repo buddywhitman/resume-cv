@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "Limhomedin Healthcare",
+ "dedupe_key": "limhomedinhealthcarestaffnurse",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "history": [],
+ "id": "759d49b078",
+ "location": "Asansol(Ushagram)",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Staff Nurse",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:13Z",
+ "url": "https://www.naukri.com/job-listings-staff-nurse-limhomedin-healthcare-asansol-1-to-4-years-141126012723",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

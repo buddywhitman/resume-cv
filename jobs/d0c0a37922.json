@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data",
+ "company": "AECOM",
+ "dedupe_key": "aecommechanicalbimspecialistdatacentersremoteus",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "d0c0a37922",
+ "location": "Arlington, VA",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "revit",
+  "bim",
+  "plumbing"
+ ],
+ "tier": "skip",
+ "title": "Mechanical BIM Specialist, Data Centers - Remote (U.S.)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://aecom.jobs/arlington-va/mechanical-bim-specialist-data-centers-remote-us/C87231737FE0453DA9A7AB99129E6FCA/job",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml/cv",
+ "company": "S18LabX",
+ "dedupe_key": "s18labxaicomputervisioninternpuneorremote",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "74cfe0123c",
+ "location": "Pune Division, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: computer vision, python, pytorch (+9)"
+ ],
+ "role_type": "internship",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "computer vision",
+  "bioinformatics",
+  "special education"
+ ],
+ "tier": "skip",
+ "title": "AI / Computer Vision Intern · Pune or remote",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://in.linkedin.com/jobs/view/ai-computer-vision-intern-%C2%B7-pune-or-remote-at-s18labx-4489418618",
+ "visa_likelihood": 0.193,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

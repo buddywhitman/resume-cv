@@ -1,0 +1,62 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "GE HealthCare",
+ "coverage": 1.0,
+ "dedupe_key": "gehealthcareembeddedsoftwareengineermfd",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:55Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:30:08Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b04d86c2fe",
+ "jd_match": 0.833,
+ "location": "Munster",
+ "location_scope": "de",
+ "packet": "applications/b04d86c2fe",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, azure, ci/cd, embedded, embedded c, rtos (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 71,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "azure",
+  "ci/cd",
+  "embedded c",
+  "rtos",
+  "plc / scada",
+  "motor control",
+  "agile / scrum",
+  "patient care"
+ ],
+ "tier": "mass",
+ "title": "Embedded Software Engineer (m/f/d)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:30:08Z",
+ "url": "https://gehc.wd5.myworkdayjobs.com/en-US/gehc_externalsite/job/Munster/Embedded-Software-Engineer--m-f-d-_R4048326-1",
+ "visa_likelihood": 0.8,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

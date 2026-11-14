@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales/retail_sales",
+ "company": "Hunyhuny",
+ "dedupe_key": "hunyhunyretailsalesexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:11Z",
+ "history": [],
+ "id": "1b443e29af",
+ "location": "Agra(Nagla Padi)",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Retail Sales Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:11Z",
+ "url": "https://www.naukri.com/job-listings-retail-sales-executive-hunyhuny-agra-1-to-6-years-141126011358",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

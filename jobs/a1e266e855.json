@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "business/customer/support",
+ "company": "C.H. Robinson",
+ "dedupe_key": "chrobinsonlclexportgatewayagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:28Z",
+ "history": [],
+ "id": "a1e266e855",
+ "location": "Hamburg Germany",
+ "location_scope": "de",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "LCL Export Gateway Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:28Z",
+ "url": "https://chrobinson.wd5.myworkdayjobs.com/en-US/CHRobinson/job/Hamburg-Germany/LCL-Export-Gateway-Agent_R50122",
+ "visa_likelihood": 0.413,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

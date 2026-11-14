@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "engineering",
+ "company": "Genpact",
+ "dedupe_key": "genpacttechnicalassociateapplicationsupport5a",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "f8300e566b",
+ "location": "1401-G-India: 14-45, Uppal L&R, STPI, Hyderabad",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile (+3)"
+ ],
+ "role_type": "junior",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "sql",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Technical Associate - Application Support 5A",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://genpact.wd108.myworkdayjobs.com/en-US/External_Careers/job/1401-G-India-14-45-Uppal-LR-STPI-Hyderabad/Technical-Associate---Application-Support-5A_JR10031390",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

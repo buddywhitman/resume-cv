@@ -1,0 +1,48 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Airbus",
+ "dedupe_key": "airbusinternshipdfmembeddedsoftwareengineeringforweaponsystems",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "efd2aef3b5",
+ "location": "Donauwörth",
+ "location_scope": "de",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, python (+6)"
+ ],
+ "role_type": "internship",
+ "score": 62,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Internship (d/f/m) Embedded Software Engineering for Weapon Systems",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:50Z",
+ "url": "https://ag.wd3.myworkdayjobs.com/en-US/Airbus/job/Donauwrth/Internship--d-f-m--Embedded-Software-Engineering-for-Weapon-Systems_JR10442671-2",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,43 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "MRI Software",
+ "dedupe_key": "mrisoftwareassociatefullstacksoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (- Entry Level or up to 2 years of relevant working experience.)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "29b6b94203",
+ "location": "Singapore",
+ "location_scope": "sg",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 70,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Associate Full Stack Software Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:28:44Z",
+ "url": "https://mrisoftware.wd501.myworkdayjobs.com/en-US/external_careersite/job/Singapore-Office/Associate-Full-Stack-Software-Engineer_R-109831",
+ "visa_likelihood": 0.468,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

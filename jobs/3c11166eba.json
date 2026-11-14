@@ -1,0 +1,42 @@
+{
+ "ats": "generic",
+ "category_path": "business/bd_strategy",
+ "company": "Upvest",
+ "dedupe_key": "upveststrategyinternfmd",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "3c11166eba",
+ "location": "Berlin",
+ "location_scope": "de",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: javascript, python, stakeholder (+9)"
+ ],
+ "role_type": "internship",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "php",
+  "stakeholder management",
+  "seo",
+  "learning & development",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Strategy Intern (f/m/d)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://www.arbeitnow.com/jobs/companies/upvest/strategy-intern-berlin-294496",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

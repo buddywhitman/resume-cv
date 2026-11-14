@@ -1,0 +1,39 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/platform",
+ "company": "Boeing",
+ "dedupe_key": "boeingplatformengineerexperiencedorsenior",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:25:10Z",
+ "history": [],
+ "id": "efd04eadf1",
+ "location": "USA - Berkeley, MO",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "docker",
+  "sql",
+  "postgres",
+  "dynamodb",
+  "terraform",
+  "ansible"
+ ],
+ "tier": "skip",
+ "title": "Platform Engineer (Experienced or Senior)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:10Z",
+ "url": "https://boeing.wd1.myworkdayjobs.com/en-US/EXTERNAL_CAREERS/job/USA---Berkeley-MO/Platform-Engineer--Experienced-or-Senior-_JR2026524924-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

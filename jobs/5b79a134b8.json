@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer",
+ "company": "OMICRON electronics",
+ "dedupe_key": "omicronelectronicscustomersalessupportnewdelhitraineefmx",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "5b79a134b8",
+ "location": "Dwarka, Delhi, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "talent acquisition",
+  "employee relations",
+  "crm",
+  "b2b sales",
+  "customer service",
+  "ms office",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Customer & Sales Support New Delhi - Trainee (f/m/x)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/customer-sales-support-new-delhi-trainee-f-m-x-at-omicron-electronics-4490585704",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

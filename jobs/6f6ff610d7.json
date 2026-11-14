@@ -1,0 +1,57 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Hitachi",
+ "dedupe_key": "hitachifullstacksoftwareengineerproductsecurityplatforms",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (- 5+ years of professional software development experience.); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "6f6ff610d7",
+ "location": "Pune, Maharashtra, India; Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: microservices, mysql, node.js, postgres, python, react, typescript (+15)"
+ ],
+ "role_type": "junior",
+ "score": 85,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "go",
+  "javascript",
+  "typescript",
+  "react",
+  "aws",
+  "llm",
+  "sql",
+  "postgres",
+  "mysql",
+  "node.js",
+  "microservices"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Full Stack Software Engineer – Product Security Platforms",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:41Z",
+ "url": "https://hitachi.wd1.myworkdayjobs.com/en-US/Hitachi/job/Pune-Maharashtra-India/Full-Stack-Software-Engineer---Product-Security-Platforms_R0150473",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

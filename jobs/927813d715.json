@@ -1,0 +1,55 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/silicon",
+ "company": "Blue Origin",
+ "dedupe_key": "blueoriginfpgadesignerterawaverfandopticalsystemsfirmware",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:25:00Z",
+ "history": [],
+ "id": "927813d715",
+ "location": "Greater Seattle Area",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: fpga, python, verilog (+9)"
+ ],
+ "role_type": "mid",
+ "score": 56,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "fpga",
+  "systemverilog",
+  "verilog",
+  "vhdl",
+  "uvm",
+  "signal processing",
+  "rtl design",
+  "formal verification"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "FPGA Designer - TeraWave RF and Optical Systems Firmware",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:25:00Z",
+ "url": "https://blueorigin.wd5.myworkdayjobs.com/en-US/Blueorigin/job/Greater-Seattle-Area/FPGA-Designer---TeraWave-RF-and-Optical-Systems-Firmware_R75312",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

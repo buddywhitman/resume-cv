@@ -1,0 +1,52 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Sibylline Ltd",
+ "dedupe_key": "sibyllineltdembeddedsecurityoperator",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:55Z",
+ "history": [],
+ "id": "0a4dcb7106",
+ "location": "Los Angeles, CA, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: jira (+3)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "jira",
+  "audit",
+  "due diligence",
+  "talent acquisition",
+  "customer service",
+  "ms office"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Embedded Security Operator",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:55Z",
+ "url": "https://jobs.smartrecruiters.com/SibyllineLtd/744000160695405",
+ "visa_likelihood": 0.055,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "operations/manufacturing/quality",
+ "company": "Siemens Healthineers",
+ "dedupe_key": "siemenshealthineerscalibrationengineercoop",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "1f694a5f1b",
+ "location": "YOW B",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "privacy law",
+  "customer service",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Calibration Engineer Co-op",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://onehealthineers.wd3.myworkdayjobs.com/en-US/shsjb/job/YOW-B/Calibration-Engineer-Co-op_R-31892",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

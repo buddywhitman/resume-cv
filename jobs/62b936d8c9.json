@@ -1,0 +1,60 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "Scotiabank",
+ "dedupe_key": "scotiabankaiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:24Z",
+ "history": [],
+ "id": "62b936d8c9",
+ "location": "Dallas, TX, US, 75219",
+ "location_scope": "us",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: application security, azure, ci/cd, docker, kubernetes, mlops, python, security, (+15)"
+ ],
+ "role_type": "mid",
+ "score": 58,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "azure",
+  "kubernetes",
+  "docker",
+  "llm",
+  "sql",
+  "databricks",
+  "spark",
+  "terraform",
+  "mlflow",
+  "mlops",
+  "ci/cd",
+  "application security",
+  "audit"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:24Z",
+ "url": "https://jobs.scotiabank.com/job/Dallas-AI-Engineer-TX-75219/607822517",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

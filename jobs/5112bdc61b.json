@@ -1,0 +1,61 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/fullstack",
+ "company": "Bosch India (RBEI)",
+ "dedupe_key": "boschindiarbeifullstackdeveloperfmdiv",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:16Z",
+ "history": [],
+ "id": "5112bdc61b",
+ "location": "Aveiro, , Portugal",
+ "location_scope": "pt",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: angular, api design, azure, ci/cd, docker, java, kafka, kubernetes, microservice (+15)"
+ ],
+ "role_type": "mid",
+ "score": 68,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "typescript",
+  "angular",
+  "aws",
+  "azure",
+  "kubernetes",
+  "docker",
+  "sql",
+  "kafka",
+  "rest api design",
+  "ci/cd",
+  "microservices",
+  "fleet maintenance",
+  "spring"
+ ],
+ "tier": "mass",
+ "title": "Full Stack Developer (f/m/div.)",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:16Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160260769",
+ "visa_likelihood": 0.3,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

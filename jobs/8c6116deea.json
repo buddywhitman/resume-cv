@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "finance/treasury",
+ "company": "Labcorp",
+ "dedupe_key": "labcorpinterntreasury",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "8c6116deea",
+ "location": "Sofia Bulgaria",
+ "location_scope": "bg",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "process improvement",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Intern - Treasury - Стажантска програма",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://labcorp.wd1.myworkdayjobs.com/en-US/External/job/Sofia-Bulgaria/Intern---Treasury_2639142",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

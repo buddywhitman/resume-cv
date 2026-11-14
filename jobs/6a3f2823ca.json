@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/software/fullstack",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherfullstackengineermarketing",
+ "employment_type": "freelance",
+ "first_seen": "2026-11-14T22:25:14Z",
+ "history": [],
+ "id": "6a3f2823ca",
+ "location": "Brazil",
+ "location_scope": "br",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "salesforce",
+  "product analytics",
+  "google analytics",
+  "privacy law",
+  "crm",
+  "lead generation"
+ ],
+ "tier": "skip",
+ "title": "Full Stack Engineer, Marketing",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:14Z",
+ "url": "https://jobs.lever.co/jobgether/7fb0fe59-d4a7-41b1-b6fa-6a55bd2d753f",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

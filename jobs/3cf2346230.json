@@ -1,0 +1,32 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "Ixigo",
+ "dedupe_key": "ixigofoundingengineervoiceai",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:21Z",
+ "history": [],
+ "id": "3cf2346230",
+ "location": "Delhi, , India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "prds / specs"
+ ],
+ "tier": "skip",
+ "title": "Founding Engineer - Voice AI",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:21Z",
+ "url": "https://jobs.smartrecruiters.com/ixigo/744000161252449",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 3
+}

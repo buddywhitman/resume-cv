@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Thomson Reuters",
+ "dedupe_key": "thomsonreuterslegalaiengineerstrategicaccountsmidlaw",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:19Z",
+ "history": [],
+ "id": "022d28763e",
+ "location": "United States of America, Eagan, Minnesota; United States of America, New York, New York; United States of America, Ann Arbor, Michigan; United States of America, Los Angeles, California; United States of America, Frisco, Texas; United States of America, Chicago, Illinois; United States of America, Washington, District of Columbia",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 46,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "accounting",
+  "legal research",
+  "due diligence",
+  "legal tech / e-discovery"
+ ],
+ "tier": "skip",
+ "title": "Legal AI Engineer, Strategic Accounts - Mid Law",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:19Z",
+ "url": "https://thomsonreuters.wd5.myworkdayjobs.com/en-US/External_Career_Site/job/United-States-of-America-Eagan-Minnesota/Legal-AI-Engineer--Strategic-Accounts---Mid-Law_JREQ205322",
+ "visa_likelihood": 0.55,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

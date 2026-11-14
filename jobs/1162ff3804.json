@@ -1,0 +1,43 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "Trend Micro",
+ "dedupe_key": "trendmicromalwareresearcherthreatresearch",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "1162ff3804",
+ "location": "Canada Off-Site",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript, python, ruby (+9)"
+ ],
+ "role_type": "mid",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "vmware",
+  "ruby",
+  "c++",
+  "perl",
+  "reverse engineering",
+  "mitre att&ck framework",
+  "perl / tcl scripting"
+ ],
+ "tier": "skip",
+ "title": "Malware Researcher - Threat Research",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://trendmicro.wd3.myworkdayjobs.com/en-US/External/job/Canada-Off-Site/Malware-Researcher---Threat-Research_R0010410",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

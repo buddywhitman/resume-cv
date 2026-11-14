@@ -1,0 +1,35 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingforwarddeployedengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "29057e2763",
+ "location": "New York (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "sql",
+  "dbt",
+  "statistics",
+  "customer onboarding"
+ ],
+ "tier": "skip",
+ "title": "Founding Forward Deployed Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/77bc1000-c7d9-4ebc-9047-f458e0d532ca",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 3
+}

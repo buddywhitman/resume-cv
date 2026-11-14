@@ -1,0 +1,37 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "finance/accounting",
+ "company": "Arista Networks",
+ "dedupe_key": "aristanetworksinternalauditorintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "5e6a0c42d3",
+ "location": "Bengaluru, KA, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "audit",
+  "advanced excel",
+  "bookkeeping"
+ ],
+ "tier": "skip",
+ "title": "Internal Auditor Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://jobs.smartrecruiters.com/AristaNetworks/744000161218939",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

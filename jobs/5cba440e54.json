@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "WoRisGo",
+ "dedupe_key": "worisgoaiandmachinelearninginternship",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:35Z",
+ "history": [],
+ "id": "5cba440e54",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "AI and Machine Learning Internship",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:35Z",
+ "url": "https://unstop.com/internships/ai-and-machine-learning-intern-worisgo-1794927",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

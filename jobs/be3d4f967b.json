@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "finance/accounting",
+ "company": "Labcorp",
+ "dedupe_key": "labcorpaccountsreceivablespecialistmroremote",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "be3d4f967b",
+ "location": "Burlington NC; Remote_United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Accounts Receivable Specialist-MRO Remote",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://labcorp.wd1.myworkdayjobs.com/en-US/External/job/Burlington-NC/Accounts-Receivable-Specialist-MRO--Remote_2636216",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

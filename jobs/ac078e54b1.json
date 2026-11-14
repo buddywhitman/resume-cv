@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Bharat Electronic Limited",
+ "dedupe_key": "bharatelectroniclimitedtraineeengineerimechanical",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "ac078e54b1",
+ "location": "Kotdwara, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Trainee Engineer-I (Mechanical)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://unstop.com/jobs/trainee-engineer-i-mechanical-bharat-electronic-limited-1807678",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

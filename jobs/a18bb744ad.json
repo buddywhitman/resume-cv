@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing/quality",
+ "company": "ASR INTERNATIONAL",
+ "dedupe_key": "asrinternationalqualityassuranceengineeringspecialist",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "a18bb744ad",
+ "location": "Pasadena, TX",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "six sigma",
+  "root cause analysis",
+  "risk management",
+  "audit",
+  "process improvement",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Quality Assurance Engineering Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:41Z",
+ "url": "https://asrinternationalcorp.applytojob.com/apply/6U1xaymlUF/Quality-Assurance-Engineering-Specialist",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 3
+}

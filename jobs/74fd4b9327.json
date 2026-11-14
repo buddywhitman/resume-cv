@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "operations/supply_chain",
+ "company": "Samsara",
+ "dedupe_key": "samsaraordermanagementspecialist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "74fd4b9327",
+ "location": "Mexico; Remote - Mexico",
+ "location_scope": "mx",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, listed for mexico      mexico: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "crm",
+  "food & beverage service"
+ ],
+ "tier": "skip",
+ "title": "Order Management Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://www.samsara.com/company/careers/roles/8366056?gh_jid=8366056",
+ "visa_likelihood": 0.083,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

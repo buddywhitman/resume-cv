@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Noventiq India",
+ "dedupe_key": "noventiqindiacloudtraineeengineer",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "945d8bddb9",
+ "location": "Noida, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure, ci/cd, security (+9)"
+ ],
+ "role_type": "new_grad",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "azure",
+  "sql",
+  "ci/cd",
+  "network security",
+  "plc / scada",
+  "learning & development",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Cloud Trainee Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/cloud-trainee-engineer-at-noventiq-india-4489263923",
+ "visa_likelihood": 0.028,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

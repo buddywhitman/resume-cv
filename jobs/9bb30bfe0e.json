@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "Elucid",
+ "dedupe_key": "elucidmachinelearningphdinternspring2027",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "9bb30bfe0e",
+ "location": "Boston, MA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "aws",
+  "llm",
+  "huggingface",
+  "sagemaker"
+ ],
+ "tier": "skip",
+ "title": "Machine Learning PhD Intern: Spring 2027",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://elucid.applytojob.com/apply/A4aXsoyfPV/Machine-Learning-PhD-Intern-Spring-2027",
+ "visa_likelihood": 0.0,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

@@ -1,0 +1,66 @@
+{
+ "ats": "generic",
+ "category_path": "people/dei",
+ "company": "Infineon Technologies",
+ "coverage": 1.0,
+ "dedupe_key": "infineontechnologiesspecialist",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: graduate-intake role: a mid-2027 start is the normal case",
+   "ok: asks for 0 year(s) or fewer",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": false,
+  "verdict": "ok"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:31:06Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "a05ebcc9b2",
+ "jd_match": 0.6,
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "packet": "applications/a05ebcc9b2",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: javascript, python, vue (+9)"
+ ],
+ "role_type": "new_grad",
+ "score": 60,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "go",
+  "javascript",
+  "vue",
+  "power systems",
+  "market research",
+  "learning & development",
+  "lead generation",
+  "customer service"
+ ],
+ "tier": "mass",
+ "title": "Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:31:06Z",
+ "url": "https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

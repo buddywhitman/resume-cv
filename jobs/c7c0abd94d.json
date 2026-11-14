@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "company": "The Times group Bennett, Coleman & Co. Ltd Optimal Media Solutions (OMS)",
+ "dedupe_key": "thetimesgroupbennettcolemancoltdoptimalmediasolutionsomsentrepreneuroutreachtrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "c7c0abd94d",
+ "location": "Mumbai",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "lead generation"
+ ],
+ "tier": "skip",
+ "title": "Entrepreneur Outreach Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://www.naukri.com/job-listings-entrepreneur-outreach-trainee-the-times-group-bennett-coleman-co-ltd-optimal-media-solutions-oms-mumbai-0-to-1-years-131126020749",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

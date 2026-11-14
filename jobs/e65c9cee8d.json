@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/research",
+ "company": "NielsenIQ",
+ "dedupe_key": "nielseniqseniorresearchexecutives",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:43Z",
+ "history": [],
+ "id": "e65c9cee8d",
+ "location": "Mumbai, MH, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "statistics",
+  "market research",
+  "client management",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Senior Research Executives",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:43Z",
+ "url": "https://jobs.smartrecruiters.com/NielsenIQ/744000161635889",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

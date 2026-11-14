@@ -1,0 +1,59 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Hewlett Packard Enterprise",
+ "coverage": 1.0,
+ "dedupe_key": "hewlettpackardenterprisefirmwaredeveloperccsecurity",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (- Typically, 2+ years’ experience.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:42Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "37c8890711",
+ "jd_match": 1.0,
+ "location": "Bengaluru, Karnātaka, India",
+ "location_scope": "india",
+ "packet": "applications/37c8890711",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: agile (+3)"
+ ],
+ "role_type": "junior",
+ "score": 74,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "c++",
+  "cryptography",
+  "agile / scrum",
+  "social media strategy"
+ ],
+ "tier": "mass",
+ "title": "Firmware Developer (C/C++ - Security)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:29:42Z",
+ "url": "https://hpe.wd5.myworkdayjobs.com/en-US/jobsathpe/job/Bengaluru-Karntaka-India/Firmware-Developer--C-C-----Security-_1217550-3",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

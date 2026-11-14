@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "category_path": "business/customer/support",
+ "company": "Jobgether",
+ "dedupe_key": "jobgethertechnicalsupportspecialist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "6ec83756e8",
+ "location": "US",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "process improvement",
+  "technical troubleshooting",
+  "privacy law",
+  "case management"
+ ],
+ "tier": "skip",
+ "title": "Technical Support Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://jobs.lever.co/jobgether/7c2a1c12-6082-4456-a741-a49aa1e01196",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,32 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales/sdr",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingsalesdevelopmentrepresentative",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "010bf8dce8",
+ "location": "Salt Lake City (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Founding Sales Development Representative",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/d3bcef48-a886-4004-b657-fb9303e06ca7",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

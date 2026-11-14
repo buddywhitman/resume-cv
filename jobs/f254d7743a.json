@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/core_eng",
+ "company": "Safran Engineering Services",
+ "dedupe_key": "safranengineeringserviceswalkininterviewforfreshersdesignengineerwiringharness",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "f254d7743a",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "electrical wiring & installation"
+ ],
+ "tier": "skip",
+ "title": "Walk-in Interview For Freshers | Design Engineer - Wiring harness",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://www.naukri.com/job-listings-walk-in-interview-for-freshers-design-engineer-wiring-harness-safran-engineering-services-bengaluru-0-to-1-years-121126031721",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

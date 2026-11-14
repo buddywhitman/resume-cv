@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "education/edtech",
+ "company": "Blueprint Schools Network",
+ "dedupe_key": "blueprintschoolsnetworkmathtutorsmallgroupinstructionamericorpspaidfellowship",
+ "employment_type": "fellowship",
+ "first_seen": "2026-11-14T22:25:33Z",
+ "history": [],
+ "id": "f0afa43dcc",
+ "location": "Phoenix, AZ",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "tutoring",
+  "blueprint reading",
+  "lesson planning"
+ ],
+ "tier": "skip",
+ "title": "Math Tutor - Small Group Instruction - AmeriCorps Paid Fellowship",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:33Z",
+ "url": "https://blueprintschoolsnetwo.applytojob.com/apply/m7PKclRoVk/Math-Tutor-Small-Group-Instruction-AmeriCorps-Paid-Fellowship",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 18
+}

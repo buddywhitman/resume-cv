@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "finance",
+ "company": "DBS",
+ "dedupe_key": "dbsassociateclusterheadcurrentaccontconsumerbankinggroup",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "history": [],
+ "id": "7d2371368e",
+ "location": "Bye-Pass Road, Madurai",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "junior",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Associate, Cluster Head - Current Accont, Consumer Banking Group",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:13Z",
+ "url": "https://dbs.wd3.myworkdayjobs.com/en-US/Dbs_Careers/job/Bye-Pass-Road-Madurai/Associate--Cluster-Head---Current-Accont--Consumer-Banking-Group_WD90667",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Strand Life Sciences",
+ "dedupe_key": "strandlifesciencesareasalesmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "ecd5afce47",
+ "location": "Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Area Sales Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://www.naukri.com/job-listings-area-sales-manager-strand-life-sciences-hyderabad-0-to-7-years-111126007757",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

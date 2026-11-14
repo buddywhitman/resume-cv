@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "legal/counsel/ip",
+ "company": "Chadha & Chadha",
+ "dedupe_key": "chadhachadhatrademarkattorney",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "ea198052e9",
+ "location": "Gurugram, Haryana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "due diligence",
+  "corporate law",
+  "intellectual property"
+ ],
+ "tier": "skip",
+ "title": "Trademark Attorney",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/trademark-attorney-at-chadha-chadha-4489563814",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

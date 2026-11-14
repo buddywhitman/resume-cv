@@ -1,0 +1,31 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/research",
+ "company": "NielsenIQ",
+ "dedupe_key": "nielseniqresearchexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "275fa8fa53",
+ "location": "Bucharest, B, Romania",
+ "location_scope": "ro",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Research Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://jobs.smartrecruiters.com/NielsenIQ/744000161477259",
+ "visa_likelihood": 0.5,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

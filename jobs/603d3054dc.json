@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "HSBC",
+ "dedupe_key": "hsbccaindustrialtrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "603d3054dc",
+ "location": "Gurugram, Haryana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "accounting",
+  "audit",
+  "advanced excel",
+  "financial modelling"
+ ],
+ "tier": "skip",
+ "title": "CA Industrial Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://in.linkedin.com/jobs/view/ca-industrial-trainee-at-hsbc-4490330699",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

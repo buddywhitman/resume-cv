@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Visa",
+ "dedupe_key": "visastaffresearchscientist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "665de08060",
+ "location": "SG - Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "cryptography"
+ ],
+ "tier": "skip",
+ "title": "Staff Research Scientist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://visa.wd5.myworkdayjobs.com/en-US/Visa/job/SG---Singapore/Staff-Research-Scientist_REF089829W",
+ "visa_likelihood": 1.0,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "operations",
+ "company": "Takeda",
+ "dedupe_key": "takedamanagertraineeoperationstravelprogramrelocationrequired",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:09Z",
+ "history": [],
+ "id": "2792398cc4",
+ "location": "Massachusetts - Virtual",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "regulatory compliance",
+  "gmp",
+  "employee relations",
+  "performance management",
+  "customer service",
+  "first aid / cpr certification"
+ ],
+ "tier": "skip",
+ "title": "Manager Trainee - Operations (Travel Program; Relocation Required)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:09Z",
+ "url": "https://takeda.wd502.myworkdayjobs.com/en-US/External/job/Massachusetts---Virtual/Manager-Trainee---Operations--Travel-Program--Relocation-Required-_R0193431-1",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

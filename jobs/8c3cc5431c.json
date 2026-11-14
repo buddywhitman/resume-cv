@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research",
+ "company": "Customs and Border Protection",
+ "dedupe_key": "customsandborderprotectionsupervisoryintelligenceresearchspecialist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:43Z",
+ "history": [],
+ "id": "8c3cc5431c",
+ "location": "Laredo, Texas",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Supervisory Intelligence Research Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:43Z",
+ "url": "https://www.usajobs.gov:443/job/890770000",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

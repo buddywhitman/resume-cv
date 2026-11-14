@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "education/higher_ed",
+ "company": "Glendinning Academy",
+ "dedupe_key": "glendinningacademyteachingassistant1816",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:41Z",
+ "history": [],
+ "id": "3f8b321085",
+ "location": "Newton Abbot, South West, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad, sponsorship stated (+13)"
+ ],
+ "role_type": "junior",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Teaching Assistant - 1816",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:41Z",
+ "url": "https://teaching-vacancies.service.gov.uk/jobs/teaching-assistant-1816",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

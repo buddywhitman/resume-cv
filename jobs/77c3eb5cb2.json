@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "finance/markets",
+ "company": "JPMorgan Chase",
+ "dedupe_key": "jpmorganchasequantitativetradingresearchdigitalassociate",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "77c3eb5cb2",
+ "location": "New York, NY, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Quantitative Trading & Research - Digital - Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210809025",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

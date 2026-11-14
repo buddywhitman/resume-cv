@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Ontario Northland",
+ "dedupe_key": "ontarionorthlandsparecustomerservicesalesagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:27Z",
+ "history": [],
+ "id": "c8363ff86d",
+ "location": "Timmins/Porcupine, ON, Canada",
+ "location_scope": "ca",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Spare Customer Service Sales Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:27Z",
+ "url": "https://ontarionorthland.applytojob.com/apply/wbeMvhhCC0/Spare-Customer-Service-Sales-Agent",
+ "visa_likelihood": 0.7,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

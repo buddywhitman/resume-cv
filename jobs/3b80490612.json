@@ -1,0 +1,34 @@
+{
+ "ats": "lever",
+ "category_path": "product/program",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherprojectmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "3b80490612",
+ "location": "Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "jira",
+  "privacy law",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Project Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://jobs.lever.co/jobgether/7ea6986e-37bf-46a9-b26c-05e8dd8d2487",
+ "visa_likelihood": 0.385,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

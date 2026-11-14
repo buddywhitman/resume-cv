@@ -1,0 +1,47 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "Amazon",
+ "dedupe_key": "amazonsoftwaredevelopmentengineerembeddedflightcomputersoftware",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "c6cc356f24",
+ "location": "Redmond, Washington, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 56,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "c++"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Development Engineer - Embedded, Flight Computer Software",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:50Z",
+ "url": "https://www.amazon.jobs/en/jobs/10603660/software-development-engineer-embedded-flight-computer-software",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

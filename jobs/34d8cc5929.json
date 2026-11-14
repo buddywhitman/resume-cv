@@ -1,0 +1,42 @@
+{
+ "ats": "generic",
+ "category_path": "design/graphic",
+ "company": "Team Pumpkin",
+ "dedupe_key": "teampumpkinmotiongraphicdesigner",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "34d8cc5929",
+ "location": "Noida, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "photoshop",
+  "illustrator",
+  "after effects",
+  "video editing",
+  "premiere pro",
+  "animation",
+  "color grading",
+  "social media strategy",
+  "content writing"
+ ],
+ "tier": "skip",
+ "title": "Motion Graphic Designer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/motion-graphic-designer-at-team-pumpkin-4489846723",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

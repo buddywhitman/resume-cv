@@ -1,0 +1,60 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "BuildQ",
+ "coverage": 1.0,
+ "dedupe_key": "buildqfoundingengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'pt to et overlap preferred' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:23Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:24Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "d641adbf70",
+ "jd_match": 1.0,
+ "location": "REMOTE (PT to ET overlap preferred)",
+ "location_scope": "pt",
+ "packet": "applications/d641adbf70",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority founding_engineer, yoe_min 2 (+25)",
+  "location: remote, listed for pt to et overlap preferred: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: postgres, python, react (+9)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 80,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "react",
+  "aws",
+  "sql",
+  "postgres"
+ ],
+ "tier": "mass",
+ "title": "Founding Engineer",
+ "track": "founding-eng",
+ "updated_at": "2026-11-14T22:29:24Z",
+ "url": "https://news.ycombinator.com/item?id=50396245",
+ "visa_likelihood": 0.7,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "company": "Globe Life AO",
+ "dedupe_key": "globelifeaoworkfromhomeassociateentrylevelnoexperienceneeded",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "481bfedb20",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "data entry"
+ ],
+ "tier": "skip",
+ "title": "_Work-From-Home Associate | Entry Level | No Experience Needed",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://aoglobelifebrittmarieyarian.applytojob.com/apply/4RRxtp0QPB/WorkFromHome-Associate-Entry-Level-No-Experience-Needed",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Rantec Power Systems Inc.",
+ "dedupe_key": "rantecpowersystemsincsoftwareengineerembeddedsystems",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "11c04768f8",
+ "location": "Los Osos, CA",
+ "location_scope": "us",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: altium, root cause analysis (+6)"
+ ],
+ "role_type": "new_grad",
+ "score": 62,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "root cause analysis",
+  "circuit design",
+  "altium",
+  "power systems",
+  "site safety",
+  "electrical wiring & installation",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer - Embedded Systems",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://rantecpowersystemsinc.applytojob.com/apply/JPFXD1hAcH/Software-Engineer-Embedded-Systems",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

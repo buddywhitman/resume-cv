@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "finance/accounting",
+ "company": "512Financial",
+ "dedupe_key": "512financialcontroller",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "a966f93ac4",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "audit",
+  "financial reporting",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "title": "Controller",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://512financial.applytojob.com/apply/EpWrxsSNgR/Controller",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

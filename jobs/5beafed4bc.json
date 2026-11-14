@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "SwethaReddy Innovations Pvt Ltd",
+ "dedupe_key": "swethareddyinnovationspvtltdelectronicsinternshipemgsignalacquisitionsensingfirmware",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:50Z",
+ "history": [],
+ "id": "5beafed4bc",
+ "location": "Visakhapatnam, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 72,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Electronics Internship: EMG Signal Acquisition & Sensing Firmware",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:23:50Z",
+ "url": "https://unstop.com/internships/electronics-internship-emg-signal-acquisition-sensing-firmware-swethareddy-innovations-pvt-ltd-1810718",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

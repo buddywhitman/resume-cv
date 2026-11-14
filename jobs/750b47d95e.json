@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing",
+ "company": "Def-Logix, Inc.",
+ "dedupe_key": "deflogixincmarketingsalesinternparttime",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "750b47d95e",
+ "location": "Remote - San Antonio, TX",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "seo",
+  "video editing",
+  "premiere pro",
+  "davinci resolve",
+  "cold outreach",
+  "social media strategy",
+  "content writing"
+ ],
+ "tier": "skip",
+ "title": "Marketing & Sales Intern (Part-Time)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://def-logix-inc.prismhr-hire.com/job/1073961/marketing-sales-intern-part-time",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

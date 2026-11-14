@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/it_support",
+ "company": "Kuka",
+ "dedupe_key": "kukaitservicedeskagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "1931e898f9",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "IT Service Desk Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://jobs.kuka.com/job/IT-Service-Desk-Agent/1376937555",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

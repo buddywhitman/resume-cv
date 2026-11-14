@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "business/consulting",
+ "company": "Ricondo & Associates, Inc.",
+ "dedupe_key": "ricondoassociatesincaviationconsultant",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "b7c29cf901",
+ "location": "Atlanta, GA",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "autocad",
+  "revit",
+  "strategic planning",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Aviation Consultant",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://ricondoassociatesinc.applytojob.com/apply/rfLWi9p82c/Aviation-Consultant",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

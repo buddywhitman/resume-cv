@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "trades",
+ "company": "Martek Global Services Inc.",
+ "dedupe_key": "martekglobalservicesincsitepreparationinstallationtechnicianremoterolewith100traveltoprojectsites",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:20Z",
+ "history": [],
+ "id": "250d83cca3",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "technical troubleshooting",
+  "electrical wiring & installation",
+  "blueprint reading",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Site Preparation & Installation Technician - Remote role with 100% travel to project sites",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:20Z",
+ "url": "https://martekglobal.applytojob.com/apply/JyCf8jPlEl/Site-Preparation-Installation-Technician-Remote-Role-With-100-Travel-To-Project-Sites",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

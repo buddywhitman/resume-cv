@@ -1,0 +1,35 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "people/dei",
+ "company": "APF ENTREPRISES",
+ "dedupe_key": "apfentreprisesagentlogistiquepolyvalenthfavecrqthboeth",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:30Z",
+ "history": [],
+ "id": "d80be366b3",
+ "location": "Villeneuve-lès-Maguelone, Occitanie, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "warehouse management systems",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Agent logistique polyvalent H/F avec RQTH/BOETH",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:30Z",
+ "url": "https://jobs.smartrecruiters.com/APF-Entreprises/744000161465129",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

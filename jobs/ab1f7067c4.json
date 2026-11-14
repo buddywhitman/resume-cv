@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing/social",
+ "company": "Working Nomads",
+ "dedupe_key": "workingnomadsremotetiktokshopaffiliatemanagerbilingualspanishenglish",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "ab1f7067c4",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "kanban",
+  "seo",
+  "advanced excel",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Remote TikTok Shop Affiliate Manager - Bilingual (Spanish/English)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://www.working-nomads.com/jobs/dollar-shave-club-tiktok-shop-affiliate-manager-bilingual-spanish-english-remote-2026-11-13",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

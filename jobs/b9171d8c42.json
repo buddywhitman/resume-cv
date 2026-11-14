@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Meta",
+ "dedupe_key": "metaairesearchscientistfairsecurityprivacyandreliability",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:46Z",
+ "history": [],
+ "id": "b9171d8c42",
+ "location": "Menlo Park, CA, Seattle, WA, New York, NY, San Francisco, CA",
+ "location_scope": "us",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Research Scientist, FAIR Security, Privacy, and Reliability",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:46Z",
+ "url": "https://www.metacareers.com/profile/job_details/1482970387066899",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

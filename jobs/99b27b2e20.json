@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/platform",
+ "company": "Boston Consulting Group (BCG)",
+ "dedupe_key": "bostonconsultinggroupbcgglobalitplatformengineermanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "99b27b2e20",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management"
+ ],
+ "tier": "skip",
+ "title": "Global IT Platform Engineer Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:08Z",
+ "url": "https://careers.bcg.com/global/en/job/59148/Global-IT-Platform-Engineer-Manager",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

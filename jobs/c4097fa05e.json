@@ -1,0 +1,31 @@
+{
+ "ats": "greenhouse",
+ "category_path": "data_ai/ai_ml",
+ "company": "Artefact",
+ "dedupe_key": "artefactcdimanageraiengineerparis",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:25:23Z",
+ "history": [],
+ "id": "c4097fa05e",
+ "location": "9th arrondissement of Paris, 75009, Paris, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm"
+ ],
+ "tier": "skip",
+ "title": "CDI - Manager AI Engineer - Paris",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:23Z",
+ "url": "https://job-boards.greenhouse.io/artefactlinkedin/jobs/8936366002",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

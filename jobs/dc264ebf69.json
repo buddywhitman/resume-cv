@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research/postdoc",
+ "company": "User Research International",
+ "dedupe_key": "userresearchinternationalresearchassistantcontract",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "dc264ebf69",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "user research",
+  "market research"
+ ],
+ "tier": "skip",
+ "title": "Research Assistant (Contract)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://userresearchinternationalllc.applytojob.com/apply/HCTrQBid6W/Research-Assistant-Contract",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

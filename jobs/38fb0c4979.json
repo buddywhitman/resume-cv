@@ -1,0 +1,55 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/platform",
+ "company": "Julius Baer",
+ "dedupe_key": "juliusbaerplatformengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "38fb0c4979",
+ "location": "Zurich",
+ "location_scope": "ch",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, azure, ci/cd, java, javascript, kubernetes, terraform (+15)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "azure",
+  "kubernetes",
+  "terraform",
+  "ansible",
+  "ci/cd",
+  "agile / scrum"
+ ],
+ "tier": "mass",
+ "title": "Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:08Z",
+ "url": "https://juliusbaer.wd3.myworkdayjobs.com/en-US/External/job/Zurich/Platform-Engineer_r-20212-1",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

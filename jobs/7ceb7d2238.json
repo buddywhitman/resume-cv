@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "education/school_teaching",
+ "company": "Tregony Community Primary School",
+ "dedupe_key": "tregonycommunityprimaryschooltemporaryearlyyearsfoundationstageteachermaternitycover",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "7ceb7d2238",
+ "location": "Truro, South West, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad, sponsorship stated (+13)"
+ ],
+ "role_type": "mid",
+ "score": 43,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Temporary Early Years Foundation Stage Teacher (maternity cover)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://teaching-vacancies.service.gov.uk/jobs/temporary-early-years-foundation-stage-teacher-maternity-cover",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

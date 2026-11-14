@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "Atidan Technologies",
+ "dedupe_key": "atidantechnologiessoftwaretrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "fe4c3c6510",
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: java (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "accounting"
+ ],
+ "tier": "skip",
+ "title": "Software Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/software-trainee-at-atidan-technologies-4490705067",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

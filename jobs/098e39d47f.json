@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/core_eng/civil",
+ "company": "Ntu",
+ "dedupe_key": "ntuparttimelecturerinmscprogrammecivilengineeringcv6424statisticalandmachinelearningincivilengineeringcee",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "098e39d47f",
+ "location": "NTU Main Campus, Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Part-Time Lecturer in MSc Programme – Civil Engineering, CV6424-Statistical and Machine Learning in Civil Engineering (CEE)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Part-Time-Lecturer-in-MSc-Programme---Civil-Engineering--CV6424-Statistical-and-Machine-Learning-in-Civil-Engineering--CEE-_R00026333",
+ "visa_likelihood": 0.468,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

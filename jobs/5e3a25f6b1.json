@@ -1,0 +1,47 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Motorola Solutions",
+ "dedupe_key": "motorolasolutionsembeddedsoftwareengineerclinux",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:52Z",
+ "history": [],
+ "id": "5e3a25f6b1",
+ "location": "Ho Chi Minh, Vietnam",
+ "location_scope": "vn",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 56,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "c++"
+ ],
+ "tier": "mass",
+ "title": "Embedded Software Engineer (C++/Linux)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:52Z",
+ "url": "https://motorolasolutions.wd5.myworkdayjobs.com/en-US/careers/job/Ho-Chi-Minh-Vietnam/Embedded-Software-Engineer--C---Linux-_R62460",
+ "visa_likelihood": 0.8,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

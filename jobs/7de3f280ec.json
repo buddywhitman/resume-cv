@@ -1,0 +1,50 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "OpenAI",
+ "dedupe_key": "openaiforwarddeployedengineerfdefinancialservicesnyc",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (- Bring 5+ years of software engineering, ML engineering, or technical deployment experien); the limit for this tier is 3"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:38Z",
+ "history": [],
+ "id": "7de3f280ec",
+ "location": "New York City (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for new york city: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: javascript, python (+6)",
+  "deep target: OpenAI (+15)"
+ ],
+ "role_type": "mid",
+ "score": 86,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "grc",
+  "audit",
+  "underwriting"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Forward Deployed Engineer (FDE), Financial Services- NYC",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:26:19Z",
+ "url": "https://jobs.ashbyhq.com/openai/c90cfa58-7513-4998-a1ce-f6168dd8fc95",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

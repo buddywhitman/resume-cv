@@ -1,0 +1,52 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Amazon",
+ "dedupe_key": "amazonsoftwaredevelopmentengineerplatformengineeringemergingtechnology",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "cbc3bdfaf0",
+ "location": "Seattle, Washington, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, python, ruby (+9)"
+ ],
+ "role_type": "junior",
+ "score": 65,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "aws",
+  "ruby",
+  "c++",
+  "perl",
+  "perl / tcl scripting"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Development Engineer, Platform Engineering & Emerging Technology",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://www.amazon.jobs/en/jobs/10602358/software-development-engineer-platform-engineering-emerging-technology",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

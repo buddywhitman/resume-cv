@@ -1,0 +1,45 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Apple",
+ "dedupe_key": "appleinternfullstackengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "history": [],
+ "id": "ecafaf2c03",
+ "location": "Prague, Czechia",
+ "location_scope": "cz",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "internship",
+ "score": 65,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Intern - Full Stack Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:12Z",
+ "url": "https://jobs.apple.com/en-us/details/200688776-2611",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

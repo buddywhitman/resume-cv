@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "people",
+ "company": "Infineon Technologies India",
+ "dedupe_key": "infineontechnologiesindiahrtdintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "230350a8a5",
+ "location": "Shanghai, 上海",
+ "location_scope": "cn",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "internship",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "HR TD Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://infineon.eightfold.ai/careers/job/563808972328725",
+ "visa_likelihood": 0.138,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

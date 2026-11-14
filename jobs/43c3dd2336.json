@@ -1,0 +1,59 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Caterpillar",
+ "dedupe_key": "caterpillarembeddedsoftwareengineeringspecialistagenticide",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "43c3dd2336",
+ "location": "Mossville, Illinois",
+ "location_scope": "us",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: anthropic, ci/cd, langchain, matlab, prompt engineering, python, typescript (+15)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "typescript",
+  "llm",
+  "langchain",
+  "anthropic_api",
+  "matlab",
+  "c++",
+  "rag",
+  "prompt engineering",
+  "ci/cd",
+  "technical troubleshooting"
+ ],
+ "tier": "mass",
+ "title": "Embedded Software Engineering Specialist - Agentic IDE",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Mossville-Illinois/Embedded-Software-Engineering-Specialist---Agentic-IDE_R0000404578",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

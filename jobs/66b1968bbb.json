@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Vervemedia",
+ "dedupe_key": "vervemediabusinessdevelopmentexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:11Z",
+ "history": [],
+ "id": "66b1968bbb",
+ "location": "Mumbai",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "junior",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Business Development Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:11Z",
+ "url": "https://www.naukri.com/job-listings-business-development-executive-verve-media-mumbai-1-to-3-years-131126928657",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

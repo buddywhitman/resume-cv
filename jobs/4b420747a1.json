@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Pfizer",
+ "dedupe_key": "pfizerseniormachinelearningresearchscientist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "4b420747a1",
+ "location": "United States - Washington – Bothell; United States - California - San Diego; United States - Massachusetts - Cambridge; United States - Connecticut - Groton; United States - New York - Pearl River; United States - New York - New York City",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "statistics",
+  "drug discovery",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "title": "Senior Machine Learning Research Scientist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://pfizer.wd1.myworkdayjobs.com/en-US/PfizerCareers/job/United-States---Washington--Bothell/Senior-Machine-Learning-Research-Scientist_4967518-1",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

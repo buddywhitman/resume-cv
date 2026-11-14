@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Natural Retreats",
+ "dedupe_key": "naturalretreatsrevenuemanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "df4869f939",
+ "location": "Charlottesville, VA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "statistics",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Revenue Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://naturalretreats.applytojob.com/apply/gfC7zrbtt7/Revenue-Manager",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,57 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "IRIUM Portugal",
+ "dedupe_key": "iriumportugalaiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "ec424f2f67",
+ "location": "Lisbon, Portugal",
+ "location_scope": "pt",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, langchain, prompt engineering, python, snowflake (+15)"
+ ],
+ "role_type": "mid",
+ "score": 58,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "azure",
+  "llm",
+  "sql",
+  "snowflake",
+  "langchain",
+  "rag",
+  "prompt engineering",
+  "sem"
+ ],
+ "tier": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://iriumportugal.applytojob.com/apply/BqkMEySO9x/AI-Engineer",
+ "visa_likelihood": 0.85,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

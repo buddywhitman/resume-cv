@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "AMD",
+ "dedupe_key": "amdcpusalesspecialistcssemeaembedded",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "1a5a765a07",
+ "location": "London, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "CPU Sales Specialist (CSS), EMEA Embedded",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://careers.amd.com/careers-home/jobs/93036",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

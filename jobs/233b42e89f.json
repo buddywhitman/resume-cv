@@ -1,0 +1,52 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/fullstack",
+ "company": "Sopra Steria",
+ "dedupe_key": "soprasteriafullstackdeveloper",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "233b42e89f",
+ "location": "Groningen, GR, Netherlands",
+ "location_scope": "nl",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: angular, java, react (+9)"
+ ],
+ "role_type": "mid",
+ "score": 62,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "react",
+  "angular"
+ ],
+ "tier": "mass",
+ "title": "Full Stack Developer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:11Z",
+ "url": "https://jobs.smartrecruiters.com/SopraSteria1/744000161303854",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

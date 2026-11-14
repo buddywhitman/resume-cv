@@ -1,0 +1,61 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/software/fullstack",
+ "company": "Spacex",
+ "dedupe_key": "spacexfullstacksoftwareengineerinternalplatforms",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:15Z",
+ "history": [],
+ "id": "cd3739fdc8",
+ "location": "Starbase, TX",
+ "location_scope": "us",
+ "posted_at": "2026-11-08",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: angular, docker, java, javascript, kafka, kubernetes, postgres, python, react, s (+15)"
+ ],
+ "role_type": "junior",
+ "score": 77,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "go",
+  "javascript",
+  "react",
+  "angular",
+  "kubernetes",
+  "docker",
+  "sql",
+  "kafka",
+  "postgres",
+  "terraform",
+  "ansible",
+  "scala"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Full Stack Software Engineer, Internal Platforms",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:15Z",
+ "url": "https://boards.greenhouse.io/spacex/jobs/8934566002?gh_jid=8934566002",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 1
+}

@@ -1,0 +1,50 @@
+{
+ "ats": "ashby",
+ "category_path": "data_ai/ai_ml/applied_science",
+ "company": "OpenAI",
+ "dedupe_key": "openaiappliedscientistproductpolicyresearchmeasurement",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: remote listed for 'san francisco': needs the description"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:43Z",
+ "history": [],
+ "id": "94d75744f0",
+ "location": "San Francisco (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for san francisco: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: python (+3)",
+  "deep target: OpenAI (+15)"
+ ],
+ "role_type": "mid",
+ "score": 54,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "llm",
+  "sql",
+  "r"
+ ],
+ "tier": "deep",
+ "title": "Applied Scientist, Product Policy Research & Measurement",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:43Z",
+ "url": "https://jobs.ashbyhq.com/openai/73875295-889e-4373-b20f-654e85c66ba4",
+ "visa_likelihood": 0.55,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

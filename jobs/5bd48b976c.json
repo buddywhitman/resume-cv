@@ -1,0 +1,47 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research/postdoc",
+ "company": "Cleveland Research Company",
+ "dedupe_key": "clevelandresearchcompanymarketresearchassociateentrylevel",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "5bd48b976c",
+ "location": "Cleveland, OH",
+ "location_scope": "us",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 60,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "market research"
+ ],
+ "tier": "mass",
+ "title": "Market Research Associate- Entry Level",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://clevelandresearch.applytojob.com/apply/N4VpywHQSs/Market-Research-Associate-Entry-Level",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

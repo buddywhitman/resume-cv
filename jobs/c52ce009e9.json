@@ -1,0 +1,50 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Foji",
+ "dedupe_key": "fojifullstackengineertypescriptreactnode",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: remote listed for 'atlanta     or    us  utah  central or e': needs the description",
+   "unknown: no funding stage or round on file",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "history": [],
+ "id": "c52ce009e9",
+ "location": "Atlanta (hybrid) or REMOTE (US: Utah, Central or Eastern time)",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for atlanta     or    us  utah  ce: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: react, typescript (+6)"
+ ],
+ "role_type": "mid",
+ "score": 68,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "typescript",
+  "react"
+ ],
+ "tier": "mass",
+ "title": "Full Stack Engineer (TypeScript/React/Node)",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:12Z",
+ "url": "https://news.ycombinator.com/item?id=50460895",
+ "visa_likelihood": 0.1,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

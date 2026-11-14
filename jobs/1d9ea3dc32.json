@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data",
+ "company": "Amgen",
+ "dedupe_key": "amgenassociatedataanalytics",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "1d9ea3dc32",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: agile, python (+6)"
+ ],
+ "role_type": "junior",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql",
+  "databricks",
+  "tableau",
+  "powerbi",
+  "agile / scrum",
+  "market research",
+  "strategic planning",
+  "r",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Associate Data Analytics",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/associate-data-analytics-at-amgen-4490750517",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/allied_health",
+ "company": "Medico Hub",
+ "dedupe_key": "medicohubfresherexperiencefemleoptometrist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "a2ec3c32c2",
+ "location": "Mumbai Metropolitan Region",
+ "location_scope": "india",
+ "posted_at": "2026-11-08",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "legal research",
+  "retail merchandising"
+ ],
+ "tier": "skip",
+ "title": "Fresher / Experience fem le Optometrist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/fresher-experience-fem-le-optometrist-at-medico-hub-4489558021",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

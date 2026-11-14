@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "business/comms",
+ "company": "Airbnb",
+ "dedupe_key": "airbnbcommunicationsinternfrance",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "d92c9ad738",
+ "location": "Paris, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Communications Intern, France",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://careers.airbnb.com/positions/8376005?gh_jid=8376005",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

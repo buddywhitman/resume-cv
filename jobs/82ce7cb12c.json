@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare",
+ "company": "PractoPulse Healthcare Services Private Limited",
+ "dedupe_key": "practopulsehealthcareservicesprivatelimitedexecutivehimmedicalcoderbillerfresherwithcodingcertification",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:01Z",
+ "history": [],
+ "id": "82ce7cb12c",
+ "location": "Hyderabad(Ameerpet)",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "medical coding"
+ ],
+ "tier": "skip",
+ "title": "Executive - HIM(Medical Coder&Biller)Fresher with Coding Certification",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:01Z",
+ "url": "https://www.naukri.com/job-listings-executive-him-medical-coder-biller-fresher-with-coding-certification-practopulse-healthcare-services-private-limited-hyderabad-0-to-2-years-131126032462",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

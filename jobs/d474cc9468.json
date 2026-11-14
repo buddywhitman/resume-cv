@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "company": "AIL",
+ "dedupe_key": "ailentrylevelremotebenefitsadvisorcomprehensivetraining",
+ "employment_type": "freelance",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "d474cc9468",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "cold outreach",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Entry Level Remote Benefits Advisor – Comprehensive Training",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://aoglobelifesholaadebayo.applytojob.com/apply/eQ8UlaCQU5/Entry-Level-Remote-Benefits-Advisor-Comprehensive-Training",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

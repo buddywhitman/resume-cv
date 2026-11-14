@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "finance/corpfin",
+ "company": "HP",
+ "dedupe_key": "hpfinancialanalyst",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:23:59Z",
+ "history": [],
+ "id": "e23f3c77e0",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "audit",
+  "corporate finance",
+  "derivatives",
+  "process improvement",
+  "financial modelling"
+ ],
+ "tier": "skip",
+ "title": "Financial Analyst",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:59Z",
+ "url": "https://in.linkedin.com/jobs/view/financial-analyst-at-hp-4490766067",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,51 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/software",
+ "company": "Palantir",
+ "dedupe_key": "palantirsoftwareengineerinternshipdataconnectors",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "dca91bbe77",
+ "location": "New York, NY",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, kafka, kubernetes, python (+12)"
+ ],
+ "role_type": "internship",
+ "score": 62,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "kubernetes",
+  "kafka",
+  "flink"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer, Internship - Data Connectors",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://jobs.lever.co/palantir/45e4617d-d658-4b30-8dc9-378ca84a027a",
+ "visa_likelihood": 0.303,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

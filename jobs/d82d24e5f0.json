@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/systems",
+ "company": "Cadence",
+ "dedupe_key": "cadencefirmwareengineerii",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:00Z",
+ "history": [],
+ "id": "d82d24e5f0",
+ "location": "NOIDA",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "circuit design",
+  "signal processing",
+  "intellectual property"
+ ],
+ "tier": "skip",
+ "title": "Firmware Engineer II",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:00Z",
+ "url": "https://cadence.wd1.myworkdayjobs.com/en-US/External_Careers/job/NOIDA/Firmware-Engineer-II_R57094",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "design/motion_video",
+ "company": "Grow India Tech",
+ "dedupe_key": "growindiatechvideoeditor",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "59277715c5",
+ "location": "Pune(Pimple Saudagar)",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "video editing",
+  "premiere pro",
+  "davinci resolve",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Video Editor",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://www.naukri.com/job-listings-video-editor-grow-india-tech-pune-0-to-3-years-131126018356",
+ "visa_likelihood": 0.028,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

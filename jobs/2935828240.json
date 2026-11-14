@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "The Ohio State University",
+ "dedupe_key": "theohiostateuniversityclinicalresearchassistanths",
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "2935828240",
+ "location": "College of Medicine/Office of Health Sciences",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "clinical research",
+  "emergency medicine"
+ ],
+ "tier": "skip",
+ "title": "Clinical Research Assistant (HS)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://osu.wd1.myworkdayjobs.com/en-US/OSUCareers/job/College-of-MedicineOffice-of-Health-Sciences/Clinical-Research-Assistant--HS-_R162255-1",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Pinterest",
+ "dedupe_key": "pinterestsalesanalyticsintern2027usa",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "64630c0fdd",
+ "location": "San Francisco, CA, US; Remote, US",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "sql",
+  "tableau",
+  "powerbi",
+  "looker",
+  "statistics",
+  "go-to-market strategy",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Sales Analytics Intern 2027 (USA)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://www.pinterestcareers.com/jobs?gh_jid=8214783",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

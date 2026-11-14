@@ -1,0 +1,35 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/research",
+ "company": "Bosch India (RBEI)",
+ "dedupe_key": "boschindiarbeijuniormanagersprogramtraineestartyourleadershipjourneyincorporateresearch",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:46Z",
+ "history": [],
+ "id": "1abf34acf9",
+ "location": "Gerlingen, BW, Germany",
+ "location_scope": "de",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "matlab",
+  "c++",
+  "mlops"
+ ],
+ "tier": "skip",
+ "title": "Junior Managers Program (Trainee) - Start your Leadership Journey in Corporate Research",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:46Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161506334",
+ "visa_likelihood": 0.0,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

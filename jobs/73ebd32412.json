@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "NoBroker",
+ "dedupe_key": "nobrokerginsidesalesexecutivebpovoiceprocessmultilingual",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "73ebd32412",
+ "location": "Bangalore Rural, Bengaluru(Sarjapur  Road +5)",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "crm",
+  "b2b sales",
+  "carpentry"
+ ],
+ "tier": "skip",
+ "title": "g'Inside Sales Executive -BPO Voice Process ( Multilingual )",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://www.naukri.com/job-listings-g-inside-sales-executive-bpo-voice-process-multilingual-nobroker-bangalore-rural-bengaluru-0-to-3-years-141126015988",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

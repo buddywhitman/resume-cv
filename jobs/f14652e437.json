@@ -1,0 +1,35 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/data/data_sci",
+ "company": "Experian",
+ "dedupe_key": "experiandatascientistgenaiaiengineering4monthsecondment",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:24Z",
+ "history": [],
+ "id": "f14652e437",
+ "location": "London, , United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 46,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm"
+ ],
+ "tier": "skip",
+ "title": "Data Scientist – GenAI & AI Engineering-4 month secondment",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:24Z",
+ "url": "https://jobs.smartrecruiters.com/Experian/744000160591425",
+ "visa_likelihood": 0.5,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

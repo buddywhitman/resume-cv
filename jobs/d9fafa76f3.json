@@ -1,0 +1,39 @@
+{
+ "ats": "workday",
+ "category_path": "operations/facilities",
+ "company": "CIBC",
+ "dedupe_key": "cibc2027summerinterncommercialrealestate",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "d9fafa76f3",
+ "location": "Chicago, IL",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "market research",
+  "process improvement",
+  "learning & development",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "2027 Summer Intern - Commercial Real Estate",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://cibc.wd3.myworkdayjobs.com/en-US/search/job/Chicago-IL/XMLNAME-2027-Summer-Intern---Commercial-Real-Estate_2620117-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

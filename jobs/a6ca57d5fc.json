@@ -1,0 +1,35 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "operations/supply_chain/warehouse",
+ "company": "Expeditors",
+ "dedupe_key": "expeditorsgroundnetworkwarehouseagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "a6ca57d5fc",
+ "location": "Lockbourne, OH, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "forklift operation"
+ ],
+ "tier": "skip",
+ "title": "Ground Network Warehouse Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://jobs.smartrecruiters.com/Expeditors/744000161573649",
+ "visa_likelihood": 0.1,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

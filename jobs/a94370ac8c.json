@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing/social",
+ "company": "Harjot Singh Panesar",
+ "dedupe_key": "harjotsinghpanesarsocialmediamarketingmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "a94370ac8c",
+ "location": "Mohali district, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "swift",
+  "seo",
+  "copywriting",
+  "email marketing",
+  "google analytics",
+  "account management",
+  "video editing",
+  "animation",
+  "social media strategy",
+  "content writing"
+ ],
+ "tier": "skip",
+ "title": "Social Media Marketing Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://in.linkedin.com/jobs/view/social-media-marketing-manager-at-harjot-singh-panesar-4489850949",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

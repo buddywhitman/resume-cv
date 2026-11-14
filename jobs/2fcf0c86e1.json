@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "finance",
+ "company": "U.S. Bank",
+ "dedupe_key": "usbankinterimservicingsettlementanalyst",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:37Z",
+ "history": [],
+ "id": "2fcf0c86e1",
+ "location": "Fargo, ND",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "asks for 8+ years"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Interim Servicing Settlement Analyst",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:37Z",
+ "url": "https://usbank.jobs/fargo-nd/interim-servicing-settlement-analyst/46FD42CEB0434606B677C0C6CFB9EB78/job",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 8
+}

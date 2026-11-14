@@ -1,0 +1,33 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/core_eng/mechanical",
+ "company": "Applied Intuition",
+ "dedupe_key": "appliedintuitionfoundingfleetreliabilityengineermiddleeast",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "fa00496de8",
+ "location": "KSA - RYD G",
+ "location_scope": "sa",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "asks for 5+ years"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "root cause analysis",
+  "jira",
+  "confluence"
+ ],
+ "tier": "skip",
+ "title": "Founding Fleet Reliability Engineer - Middle East",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/applied/a85c0c7a-c5df-401c-ac24-a7900ed10f8b",
+ "visa_likelihood": 0.5,
+ "work_mode": "remote",
+ "yoe_min": 5
+}

@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma",
+ "company": "CVS Health",
+ "dedupe_key": "cvshealthdistrictsupportpharmacistparttime",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "149b040354",
+ "location": "IN - Noblesville",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "patient care"
+ ],
+ "tier": "skip",
+ "title": "District Support Pharmacist, Part-time",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://cvshealth.wd1.myworkdayjobs.com/en-US/CVS_Health_Careers/job/IN---Noblesville/District-Support-Pharmacist--Part-time_R1104223",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

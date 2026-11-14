@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/nursing",
+ "company": "Sharp",
+ "dedupe_key": "sharpnurseresidencyprogramnewgradrnspring2027startsharptricitymedicalcenter",
+ "employment_type": "fellowship",
+ "first_seen": "2026-11-14T22:25:33Z",
+ "history": [],
+ "id": "c0eff95d66",
+ "location": "STCMC Tri-City Medical Center Main Campus - 4002 Vista Way",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "first aid / cpr certification"
+ ],
+ "tier": "skip",
+ "title": "Nurse Residency Program | New Grad RN | Spring 2027 Start | Sharp Tri-City Medical Center",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:33Z",
+ "url": "https://sharp.wd1.myworkdayjobs.com/en-US/External/job/STCMC-Tri-City-MedicalCenter-Main-Campus---4002-Vista-Way/Nurse-Residency-Program---New-Grad-RN---Spring-2027-Start---Sharp-Tri-City-Medical-Center_JR211851-1",
+ "visa_likelihood": 0.165,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

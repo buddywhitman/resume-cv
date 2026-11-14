@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "BINARY WORKS",
+ "dedupe_key": "binaryworkssoftwareintern",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "acc2ae32c3",
+ "location": "Greater Chennai Area",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: java, javascript, node.js, python, security (+15)"
+ ],
+ "role_type": "internship",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "aws",
+  "nextjs",
+  "c++",
+  "node.js",
+  "network security"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://in.linkedin.com/jobs/view/software-intern-at-binary-works-4489547767",
+ "visa_likelihood": 0.193,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

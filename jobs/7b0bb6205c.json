@@ -1,0 +1,31 @@
+{
+ "ats": "lever",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherinterviewcoordinationnoshowspecialist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:09Z",
+ "history": [],
+ "id": "7b0bb6205c",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "stakeholder management",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Interview Coordination & No-Show Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:09Z",
+ "url": "https://jobs.lever.co/jobgether/75bb0349-a580-4c94-a154-a5a169cee6f0",
+ "visa_likelihood": 0.028,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

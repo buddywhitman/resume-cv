@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "product/program",
+ "company": "AECOM",
+ "dedupe_key": "aecomprogrammanagerdoenationallaboratorycapitalbuildingprograms",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "fe53c4adce",
+ "location": "Bloomfield, NJ",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management"
+ ],
+ "tier": "skip",
+ "title": "Program Manager – DOE National Laboratory Capital Building Programs",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://aecom.jobs/bloomfield-nj/program-manager-doe-national-laboratory-capital-building-programs/23D69CC9268644DA9A2BB8817F08F842/job",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

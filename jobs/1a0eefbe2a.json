@@ -1,0 +1,32 @@
+{
+ "ats": "workday",
+ "category_path": "finance/fin_ops",
+ "company": "Truist",
+ "dedupe_key": "truistrelationshipbankerseniorrelationshipbankerstjohns",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:36Z",
+ "history": [],
+ "id": "1a0eefbe2a",
+ "location": "St. Augustine, FL",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Relationship Banker/Senior Relationship Banker - St. John's",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:36Z",
+ "url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers/job/St-Augustine-FL/Relationship-Banker-Senior-Relationship-Banker---St-John-s_R0121816",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

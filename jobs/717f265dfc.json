@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Brightpath Technology & Services",
+ "dedupe_key": "brightpathtechnologyservicesbusinessdevelopmentexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "717f265dfc",
+ "location": "Bengaluru(HSR Layout)",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Business Development Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://www.naukri.com/job-listings-business-development-executive-brightpath-technology-services-bengaluru-0-to-2-years-131126029291",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

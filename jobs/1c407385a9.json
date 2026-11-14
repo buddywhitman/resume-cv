@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "WSP",
+ "dedupe_key": "wspassociateengineermechanical",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "history": [],
+ "id": "1c407385a9",
+ "location": "Noida, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "junior",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Associate Engineer - Mechanical",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:13Z",
+ "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/99215",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

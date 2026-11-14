@@ -1,0 +1,35 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "operations/supply_chain/freight",
+ "company": "Expeditors",
+ "dedupe_key": "expeditorsagentcustomsbrokeragebilling",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:28Z",
+ "history": [],
+ "id": "c9ac006118",
+ "location": "Bangplee, Samut Prakarn, Thailand",
+ "location_scope": "th",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Agent - Customs Brokerage (Billing)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:28Z",
+ "url": "https://jobs.smartrecruiters.com/Expeditors/744000161490030",
+ "visa_likelihood": 0.15,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

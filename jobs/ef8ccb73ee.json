@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Sayantrik Engineer India Pvt. Ltd.",
+ "dedupe_key": "sayantrikengineerindiapvtltdprojectengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "ef8ccb73ee",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Project Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/project-engineer-at-sayantrik-engineer-india-pvt-ltd-4489885951",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

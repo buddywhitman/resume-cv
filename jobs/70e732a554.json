@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "design/writing",
+ "company": "LeapSwitch Networks",
+ "dedupe_key": "leapswitchnetworkscontentwriter",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "70e732a554",
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "seo",
+  "copywriting"
+ ],
+ "tier": "skip",
+ "title": "Content Writer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/content-writer-at-leapswitch-networks-4488512922",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

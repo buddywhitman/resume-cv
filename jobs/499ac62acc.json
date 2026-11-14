@@ -1,0 +1,32 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "people/recruiting",
+ "company": "Bosch India (RBEI)",
+ "dedupe_key": "boschindiarbeipeopletalentinterninternationalrecruitmentmay2027",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:57Z",
+ "history": [],
+ "id": "499ac62acc",
+ "location": "Barcelona, CT, Spain",
+ "location_scope": "es",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "title": "People & Talent Intern (International Recruitment) – May 2027",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:57Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160852229",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

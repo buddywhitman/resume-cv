@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "people",
+ "company": "AECOM",
+ "dedupe_key": "aecomspecialistiihrservicesknowledgemanagementfixedterm",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "2b7e7cf164",
+ "location": "Taguig City, PHL",
+ "location_scope": "ph",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "servicenow",
+  "process improvement",
+  "client management",
+  "performance management",
+  "customer service",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Specialist II, HR Services, Knowledge Management (Fixed-Term)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://aecom.jobs/taguig-city/specialist-ii-hr-services-knowledge-management-fixed-term/C3D249EDE37E4D35930741E54996413C/job",
+ "visa_likelihood": 0.15,
+ "work_mode": "hybrid",
+ "yoe_min": 4
+}

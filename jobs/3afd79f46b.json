@@ -1,0 +1,56 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Micron",
+ "dedupe_key": "micronaienabledfullstackengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:12Z",
+ "history": [],
+ "id": "3afd79f46b",
+ "location": "Taoyuan - Fab 11, Taiwan",
+ "location_scope": "tw",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: angular, ci/cd, kubernetes, prompt engineering (+12)"
+ ],
+ "role_type": "mid",
+ "score": 65,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "angular",
+  "kubernetes",
+  "llm",
+  "sql",
+  "nosql",
+  "csharp",
+  "rag",
+  "prompt engineering",
+  "ci/cd"
+ ],
+ "tier": "mass",
+ "title": "AI Enabled Full Stack Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:12Z",
+ "url": "https://micron.wd1.myworkdayjobs.com/en-US/External/job/Taoyuan---Fab-11-Taiwan/AI-Enabled-Full-Stack-Engineer_JR116654-1",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "Infineon Technologies India",
+ "dedupe_key": "infineontechnologiesindiainternshipaidigitalizationsoftwaredevelopment",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "15fd94ed7d",
+ "location": "Melaka",
+ "location_scope": "my",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "internship",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "Internship - AI, Digitalization & Software Development",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://infineon.eightfold.ai/careers/job/563808972369189",
+ "visa_likelihood": 0.193,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

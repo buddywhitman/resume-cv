@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "DARCARS Automotive Group",
+ "dedupe_key": "darcarsautomotivegrouprentalagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:27Z",
+ "history": [],
+ "id": "203521a96c",
+ "location": "Silver Spring, MD",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Rental Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:27Z",
+ "url": "https://jobsatdarcars.applytojob.com/apply/LHMlRYSR4K/Rental-Agent",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

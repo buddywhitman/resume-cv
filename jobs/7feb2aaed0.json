@@ -1,0 +1,62 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/fullstack",
+ "company": "Talan",
+ "dedupe_key": "talandveloppeurfullstackjavaspringangularconfirmfhniort",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "7feb2aaed0",
+ "location": "Niort, Nouvelle-Aquitaine, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: angular, docker, java, jenkins, kubernetes, python, react, typescript, vue (+15)"
+ ],
+ "role_type": "mid",
+ "score": 68,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "typescript",
+  "react",
+  "vue",
+  "angular",
+  "kubernetes",
+  "docker",
+  "sql",
+  "ansible",
+  "jenkins",
+  "spring"
+ ],
+ "tier": "mass",
+ "title": "Développeur Full Stack Java Spring, Angular confirmé (F/H) - Niort",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:11Z",
+ "url": "https://jobs.smartrecruiters.com/Talan/744000161343457",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

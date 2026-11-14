@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/postdoc",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificresearchassociateiipatientcenteredresearchevidera",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "4f0da9fb3e",
+ "location": "Remote, Mexico",
+ "location_scope": "mx",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "clinical research",
+  "epidemiology",
+  "advanced excel",
+  "data entry"
+ ],
+ "tier": "skip",
+ "title": "Research Associate II, Patient Centered Research - Evidera",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Remote-Mexico/Research-Associate-II--Patient-Centered-Research---Evidera_R-01375966",
+ "visa_likelihood": 0.15,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

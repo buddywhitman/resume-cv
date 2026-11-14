@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "trades/driving",
+ "company": "Santander",
+ "dedupe_key": "santandercoordinadoracomercialagentessantanderrentasvitalicias",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:27Z",
+ "history": [],
+ "id": "f40245294d",
+ "location": "103_BANDERA 140",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Coordinador/a Comercial Agentes - Santander Rentas Vitalicias",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:27Z",
+ "url": "https://santander.wd3.myworkdayjobs.com/en-US/SantanderCareers/job/103_BANDERA-140/Coordinador-a-Comercial-Agentes---Santander-Rentas-Vitalicias_Req1634866",
+ "visa_likelihood": 0.3,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

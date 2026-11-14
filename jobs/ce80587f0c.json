@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "trades",
+ "company": "AvaMed Workforce",
+ "dedupe_key": "avamedworkforcelicensedpsychiatrictechnicianlpteveningssunthucorrectionalfacilityioneca",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "ce80587f0c",
+ "location": "Ione, CA",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 5+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "nursing care",
+  "first aid / cpr certification",
+  "medication administration"
+ ],
+ "tier": "skip",
+ "title": "Licensed Psychiatric Technician (LPT) - Evenings Sun-Thu - Correctional Facility - Ione, CA",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://avamed.applytojob.com/apply/5yLc0P7pRx/Licensed-Psychiatric-Technician-LPT-Evenings-SunThu-Correctional-Facility-Ione-CA",
+ "visa_likelihood": 0.0,
+ "work_mode": "on_site",
+ "yoe_min": 5
+}

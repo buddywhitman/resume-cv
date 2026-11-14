@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales/sales_ops",
+ "company": "Furnished Finder",
+ "dedupe_key": "furnishedfinderseniorrevenueoperationsmanager",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "ba7f11a742",
+ "location": "Austin, TX",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "sql",
+  "snowflake",
+  "tableau",
+  "powerbi",
+  "looker",
+  "hubspot",
+  "crm",
+  "quota attainment"
+ ],
+ "tier": "skip",
+ "title": "Senior Revenue Operations Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://furnishedfinder.applytojob.com/apply/EU92HLQDro/Senior-Revenue-Operations-Manager",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "hybrid",
+ "yoe_min": 6
+}

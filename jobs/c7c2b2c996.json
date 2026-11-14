@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "media/journalism",
+ "company": "Collider",
+ "dedupe_key": "colliderpolygonjuniornewseditorwednesdaysunday",
+ "employment_type": "freelance",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "c7c2b2c996",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "seo"
+ ],
+ "tier": "skip",
+ "title": "Polygon Junior News Editor (Wednesday—Sunday)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://collider.applytojob.com/apply/bcLpM3xIvQ/Polygon-Junior-News-Editor-WednesdaySunday",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

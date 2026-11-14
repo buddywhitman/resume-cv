@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Amazon",
+ "dedupe_key": "amazonsoftwareengineeriiembeddednetworkingamazonleo",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "7f40df117c",
+ "location": "Sunnyvale, California, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "c++",
+  "perl",
+  "network security",
+  "perl / tcl scripting",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Software Engineer II - Embedded Networking, Amazon Leo",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:51Z",
+ "url": "https://www.amazon.jobs/en/jobs/10599139/software-engineer-ii-embedded-networking-amazon-leo",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,55 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Accenture",
+ "dedupe_key": "accentureaiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "7d9df1b114",
+ "location": "Copenhagen",
+ "location_scope": "dk",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, mlops, python, pytorch, tensorflow (+15)"
+ ],
+ "role_type": "mid",
+ "score": 58,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "java",
+  "llm",
+  "sql",
+  "tensorflow",
+  "c++",
+  "mlops"
+ ],
+ "tier": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/Copenhagen/AI-Engineer_R00371909",
+ "visa_likelihood": 0.9,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

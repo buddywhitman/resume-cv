@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Micron",
+ "dedupe_key": "micronoffensivesecurityaiengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:24Z",
+ "history": [],
+ "id": "cd192277d7",
+ "location": "Boise, ID - Main Site",
+ "location_scope": "us",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python, testing (+6)"
+ ],
+ "role_type": "mid",
+ "score": 49,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "go",
+  "penetration testing"
+ ],
+ "tier": "skip",
+ "title": "Offensive Security AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:24Z",
+ "url": "https://micron.wd1.myworkdayjobs.com/en-US/External/job/Boise-ID---Main-Site/Offensive-Security-AI-Engineer_JR116959",
+ "visa_likelihood": 0.8,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

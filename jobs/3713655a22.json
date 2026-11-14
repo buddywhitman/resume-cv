@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/systems",
+ "company": "Micron",
+ "dedupe_key": "micronfirmwareengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:58Z",
+ "history": [],
+ "id": "3713655a22",
+ "location": "Arzano (NA), Italy",
+ "location_scope": "it",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: fpga, python (+6)"
+ ],
+ "role_type": "mid",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "fpga",
+  "memory systems"
+ ],
+ "tier": "skip",
+ "title": "Firmware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:58Z",
+ "url": "https://micron.wd1.myworkdayjobs.com/en-US/External/job/Arzano-NA-Italy/Firmware-Engineer_JR117012",
+ "visa_likelihood": 0.7,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

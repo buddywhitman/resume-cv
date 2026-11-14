@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing/ehs",
+ "company": "Jacobs",
+ "dedupe_key": "jacobsjraquaticbiologist",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:39Z",
+ "history": [],
+ "id": "8810819d06",
+ "location": "Prince George, BC",
+ "location_scope": "ca",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Jr Aquatic Biologist",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:39Z",
+ "url": "https://jacobs.jobs/prince-george-bc/jr-aquatic-biologist/CAB4EF47502B4B089410AB03ECC6C4CE/job",
+ "visa_likelihood": 0.385,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

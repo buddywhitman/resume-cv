@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/software/fullstack",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherprincipalfullstackengineeragenticsystemsenablement",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "e0352b6c5c",
+ "location": "Brazil",
+ "location_scope": "br",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "lead_exec",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "typescript",
+  "react",
+  "llm",
+  "agile / scrum",
+  "privacy law",
+  "spring"
+ ],
+ "tier": "skip",
+ "title": "Principal Full Stack Engineer (Agentic Systems & Enablement)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:11Z",
+ "url": "https://jobs.lever.co/jobgether/7881fd2d-5b3a-416d-8595-bf41a871d1dd",
+ "visa_likelihood": 0.2,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Medtronic",
+ "dedupe_key": "medtronicseniorembeddedsoftwareengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:51Z",
+ "history": [],
+ "id": "9fec7d30be",
+ "location": "Galway, County Galway, Ireland",
+ "location_scope": "ie",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "ci/cd",
+  "embedded c",
+  "rtos",
+  "prototyping"
+ ],
+ "tier": "skip",
+ "title": "Senior Embedded Software Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:52Z",
+ "url": "https://medtronic.wd1.myworkdayjobs.com/en-US/redeploymentmedtroniccareers/job/Galway-County-Galway-Ireland/Senior-Embedded-Software-Engineer_R81239",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Choate Agency",
+ "dedupe_key": "choateagencyparttimeremotesalesagentuncappedcommissionssetyourownhoursusresidencyrequired",
+ "employment_type": "fellowship",
+ "first_seen": "2026-11-14T22:25:33Z",
+ "history": [],
+ "id": "9e50db6e96",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Part-Time Remote Sales Agent | Uncapped Commissions | Set Your Own Hours | US Residency Required",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:33Z",
+ "url": "https://choateagency.applytojob.com/apply/1KeDN9Rdtz/PartTime-Remote-Sales-Agent-Uncapped-Commissions-Set-Your-Own-Hours-US-Residency-Required",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,48 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Ntu",
+ "dedupe_key": "nturesearchfellowsignalprocessingandmachinelearning",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:30Z",
+ "history": [],
+ "id": "bc9a5aa2ee",
+ "location": "NTU Main Campus, Singapore",
+ "location_scope": "sg",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority mid, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 60,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "statistics",
+  "signal processing"
+ ],
+ "tier": "mass",
+ "title": "Research Fellow (Signal Processing and Machine Learning)",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:30Z",
+ "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Signal-Processing-and-Machine-Learning-_R00026363",
+ "visa_likelihood": 0.85,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

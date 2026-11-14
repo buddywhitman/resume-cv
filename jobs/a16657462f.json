@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing",
+ "company": "ShareChat",
+ "dedupe_key": "sharechatmarketinginternship",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "a16657462f",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Marketing Internship",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://unstop.com/internships/marketing-internship-sharechat-1805695",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

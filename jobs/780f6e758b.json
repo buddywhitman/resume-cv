@@ -1,0 +1,60 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Bosch India (RBEI)",
+ "coverage": 1.0,
+ "dedupe_key": "boschindiarbeiembeddedcdeveloperebh",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:56Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:53Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "780f6e758b",
+ "jd_match": 0.833,
+ "location": "hosur road bangalore, , India",
+ "location_scope": "india",
+ "packet": "applications/780f6e758b",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: agile, ci/cd, jenkins, python (+12)"
+ ],
+ "role_type": "mid",
+ "score": 74,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "c++",
+  "ci/cd",
+  "jenkins",
+  "agile / scrum"
+ ],
+ "tier": "mass",
+ "title": "Embedded_C++ Developer_EBH",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:29:53Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160126673",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

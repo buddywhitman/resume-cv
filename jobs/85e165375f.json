@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificfspentrylevelcra",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "85e165375f",
+ "location": "Remote, Mexico",
+ "location_scope": "mx",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for mexico: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "clinical research",
+  "good clinical practice"
+ ],
+ "tier": "skip",
+ "title": "FSP Entry Level CRA",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Remote-Mexico/FSP-Entry-Level-CRA_R-01375416",
+ "visa_likelihood": 0.11,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,28 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Meta",
+ "dedupe_key": "metaresearchscientistinternvideorecommendationsphd",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:46Z",
+ "history": [],
+ "id": "2e82e3f551",
+ "location": "Singapore",
+ "location_scope": "sg",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Research Scientist Intern, Video Recommendations (PhD)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:46Z",
+ "url": "https://www.metacareers.com/profile/job_details/29034450339514945",
+ "visa_likelihood": 0.605,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

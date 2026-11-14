@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "finance/tax",
+ "company": "Essar",
+ "dedupe_key": "essarindustrialtraineeindirecttaxation",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "95fa79b2e8",
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "taxation"
+ ],
+ "tier": "skip",
+ "title": "Industrial Trainee - Indirect Taxation",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://in.linkedin.com/jobs/view/industrial-trainee-indirect-taxation-at-essar-4488506800",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

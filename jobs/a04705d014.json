@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "hospitality/fnb",
+ "company": "Saltae Hospitality LLP",
+ "dedupe_key": "saltaehospitalityllptraineefbassociate",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:23:59Z",
+ "history": [],
+ "id": "a04705d014",
+ "location": "Mumbai, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: java (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "java",
+  "food & beverage service",
+  "housekeeping operations",
+  "culinary skills"
+ ],
+ "tier": "skip",
+ "title": "TRAINEE F & B ASSOCIATE",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:59Z",
+ "url": "https://in.linkedin.com/jobs/view/trainee-f-b-associate-at-saltae-hospitality-llp-4489337362",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

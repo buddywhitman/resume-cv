@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data",
+ "company": "Microsoft Research India",
+ "dedupe_key": "microsoftresearchindiadataaiconsultant",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:46Z",
+ "history": [],
+ "id": "171f631e31",
+ "location": "India, Karnataka, Bangalore, India, Maharashtra, Mumbai, India, Uttar Pradesh, Noida",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: azure, javascript (+6)",
+  "deep target: Microsoft Research (+15)"
+ ],
+ "role_type": "mid",
+ "score": 63,
+ "source": "employed",
+ "status": "scored",
+ "tech_stack": [
+  "javascript",
+  "azure",
+  "csharp"
+ ],
+ "tier": "deep",
+ "title": "Data & AI Consultant",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:46Z",
+ "url": "https://apply.careers.microsoft.com/careers/job/1970393557070379",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "hospitality/fnb",
+ "company": "The Fresh Factory",
+ "dedupe_key": "thefreshfactoryexecutivechef",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "cc23480028",
+ "location": "Lucknow, Uttar Pradesh, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "food & beverage service",
+  "social media strategy",
+  "inventory management",
+  "front desk & guest services",
+  "culinary skills"
+ ],
+ "tier": "skip",
+ "title": "Executive Chef",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/executive-chef-at-the-fresh-factory-4489804899",
+ "visa_likelihood": 0.165,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "AetherGrid",
+ "dedupe_key": "aethergridfoundinggtmlead",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:23Z",
+ "history": [],
+ "id": "cca360bc01",
+ "location": "REMOTE (Worldwide)",
+ "location_scope": "remote",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Founding GTM Lead",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:23Z",
+ "url": "https://news.ycombinator.com/item?id=50423766",
+ "visa_likelihood": 0.45,
+ "work_mode": "remote",
+ "yoe_min": 5
+}

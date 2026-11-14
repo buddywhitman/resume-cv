@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "Cisco",
+ "dedupe_key": "ciscocxmachinelearningengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:35Z",
+ "history": [],
+ "id": "62ed9f389a",
+ "location": "San Jose, California, United States of America",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "CX Machine Learning Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:24:35Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers/job/San-Jose-California-US/CX-Machine-Learning-Engineer_2024550/apply",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

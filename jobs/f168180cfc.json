@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "operations/bizops",
+ "company": "Globe Life AO",
+ "dedupe_key": "globelifeaoremotebusinessoperationscoordinatorentrylevelbuildyourfuture",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "f168180cfc",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "__ ✓Remote Business Operations Coordinator | Entry Level | Build Your Future",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://aoglobelifebrittmarieyarian.applytojob.com/apply/nNjnQYuBU0/-------------Remote-Business-Operations-Coordinator-Entry-Level-Build-Your-Future",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

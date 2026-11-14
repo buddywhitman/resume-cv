@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "Indira Ivf Hospital",
+ "dedupe_key": "indiraivfhospitalwalkinfloorcoordinator25yrexp",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:11Z",
+ "history": [],
+ "id": "0f11576f31",
+ "location": "Jaipur",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Walk-in || Floor Coordinator | 2-5yr Exp",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:11Z",
+ "url": "https://www.naukri.com/job-listings-floor-coordinator-2-5yr-exp-indira-ivf-hospital-jaipur-1-to-5-years-141126013942",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

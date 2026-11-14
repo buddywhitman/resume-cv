@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "finance/fin_ops",
+ "company": "Truist",
+ "dedupe_key": "truistuniversalbankersaturdayrequiredchambersburg",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "60770fdca4",
+ "location": "Chambersburg PA - 801 Norland Avenue; Waynesboro, PA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "loss prevention",
+  "cash handling",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Universal Banker (Saturday Required) - Chambersburg",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers/job/Chambersburg-PA---801-Norland-Avenue/Universal-Banker--Saturday-Required----West-CPA_R0120110",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

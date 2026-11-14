@@ -1,0 +1,55 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "Reonic",
+ "dedupe_key": "reonicforwarddeployedengineeraixgreentechmfd",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "769519de5c",
+ "location": "Augsburg",
+ "location_scope": "de",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: typescript (+3)"
+ ],
+ "role_type": "mid",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "typescript",
+  "salesforce",
+  "hubspot",
+  "accounting",
+  "crm",
+  "ms office"
+ ],
+ "tier": "mass",
+ "title": "Forward Deployed Engineer - (AI x Greentech) (m/f/d)",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://jobs.ashbyhq.com/reonic/d5f39c43-195d-442f-9fe2-b7f456a343eb",
+ "visa_likelihood": 0.75,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

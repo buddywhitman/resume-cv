@@ -1,0 +1,32 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "n8n",
+ "dedupe_key": "n8nleadforwarddeployedengineeremea",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "5725ca59ea",
+ "location": "Berlin Office (Remote)",
+ "location_scope": "remote",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "valuation"
+ ],
+ "tier": "skip",
+ "title": "Lead Forward Deployed Engineer - EMEA",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:37Z",
+ "url": "https://jobs.ashbyhq.com/n8n/fb5e4f97-a769-4b87-95f4-bdc5e4c3b031",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

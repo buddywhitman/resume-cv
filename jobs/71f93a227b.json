@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/infra/datacenter",
+ "company": "AECOM",
+ "dedupe_key": "aecomassociate",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "history": [],
+ "id": "71f93a227b",
+ "location": "Mumbai, IND",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "asks for 10+ years"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "autocad",
+  "revit",
+  "bim",
+  "stakeholder management",
+  "strategic planning"
+ ],
+ "tier": "skip",
+ "title": "Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:13Z",
+ "url": "https://aecom.jobs/mumbai/associate/9E8790E425CA4ACF982277D6523109A7/job",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 10
+}

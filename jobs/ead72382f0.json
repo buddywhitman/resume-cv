@@ -1,0 +1,58 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "Jacobs",
+ "dedupe_key": "jacobsforwarddeployedengineerpalantirfoundrycustomdevelopment",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:36Z",
+ "history": [],
+ "id": "ead72382f0",
+ "location": "Moon Township, PA",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, ci/cd, javascript, mongodb, postgres, python, react, snowflake (+15)"
+ ],
+ "role_type": "junior",
+ "score": 80,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "react",
+  "llm",
+  "sql",
+  "nosql",
+  "snowflake",
+  "databricks",
+  "postgres",
+  "mongodb",
+  "ci/cd",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer (Palantir Foundry & Custom Development)",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:24:36Z",
+ "url": "https://jacobs.jobs/moon-township-pa/forward-deployed-engineer-palantir-foundry-custom-development/D511C0FC255945C7AAC36E8093861527/job",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

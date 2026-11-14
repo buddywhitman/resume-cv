@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "hospitality/hotel_ops",
+ "company": "Motel One",
+ "dedupe_key": "motelonepmreceptionagentovernightnightauditorwithflsd",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "cdbb530424",
+ "location": "New York, NY, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "front desk & guest services"
+ ],
+ "tier": "skip",
+ "title": "PM Reception Agent / Overnight Night Auditor (with FLSD)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://jobs.smartrecruiters.com/MotelOne/744000161532275",
+ "visa_likelihood": 0.1,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

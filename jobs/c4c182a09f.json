@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/software/platform",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherdataplatformengineer",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "c4c182a09f",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "kubernetes",
+  "sql",
+  "dbt",
+  "airflow",
+  "spark",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Data & Platform Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:09Z",
+ "url": "https://jobs.lever.co/jobgether/582eddb7-58cd-4c89-b7fa-c9b269c1e9e8",
+ "visa_likelihood": 0.05,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

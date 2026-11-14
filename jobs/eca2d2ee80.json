@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "T Mobile",
+ "dedupe_key": "tmobiletadssrengineersoftwarefullstack",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:15Z",
+ "history": [],
+ "id": "eca2d2ee80",
+ "location": "Philadelphia, Pennsylvania",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "go",
+  "aws",
+  "gcp",
+  "azure",
+  "sql",
+  "microservices"
+ ],
+ "tier": "skip",
+ "title": "T-Ads Sr Engineer, Software Full Stack",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:16Z",
+ "url": "https://tmobile.wd1.myworkdayjobs.com/en-US/External/job/Philadelphia-Pennsylvania/T-Ads-Sr-Engineer---Software-Full-Stack_REQ380194-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

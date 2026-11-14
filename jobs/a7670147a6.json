@@ -1,0 +1,53 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "State Street",
+ "dedupe_key": "statestreetaiengineerintern",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:22Z",
+ "history": [],
+ "id": "a7670147a6",
+ "location": "Hangzhou, China",
+ "location_scope": "cn",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, langchain, prompt engineering, python (+12)"
+ ],
+ "role_type": "internship",
+ "score": 64,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "azure",
+  "llm",
+  "langchain",
+  "rag",
+  "prompt engineering",
+  "nlp"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer Intern",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:22Z",
+ "url": "https://statestreet.wd1.myworkdayjobs.com/en-US/global/job/Hangzhou-China/AI-Engineer-Intern_R-800856-2",
+ "visa_likelihood": 0.275,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

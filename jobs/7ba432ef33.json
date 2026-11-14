@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "engineering",
+ "company": "Ey",
+ "dedupe_key": "eycbsbmctechnologyenablementassociateuattester",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "7ba432ef33",
+ "location": "Kochi, KL, IN, 682313 +1 more…",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "junior",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "hubspot",
+  "email marketing",
+  "google analytics",
+  "marketing automation",
+  "privacy law",
+  "travel booking",
+  "crm",
+  "advanced excel",
+  "ms office",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "CBS-BMC-Technology Enablement-Associate-UAT tester",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://careers.ey.com/ey/job/Kochi-CBS-BMC-Technology-Enablement-Associate-UAT-tester-KL-682313/1457203733",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

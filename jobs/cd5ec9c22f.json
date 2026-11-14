@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "Digicert",
+ "dedupe_key": "digicertforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:38Z",
+ "history": [],
+ "id": "cd5ec9c22f",
+ "jd_failures": 1,
+ "location": "US, Remote",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: jira, python, typescript (+9)"
+ ],
+ "role_type": "mid",
+ "score": 74,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "typescript",
+  "databricks",
+  "salesforce",
+  "netsuite",
+  "jira",
+  "crm",
+  "ms office"
+ ],
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:28:04Z",
+ "url": "https://www.digicert.com/careers?gh_jid=8930996002",
+ "visa_likelihood": 0.1,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

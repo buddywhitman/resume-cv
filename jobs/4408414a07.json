@@ -1,0 +1,28 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/research/research_sci",
+ "company": "Meta",
+ "dedupe_key": "metaresearchscientistinterndiffractiveopticsphd",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "4408414a07",
+ "location": "Redmond, WA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Research Scientist Intern, Diffractive Optics (PhD)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://www.metacareers.com/profile/job_details/1158829233342350",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

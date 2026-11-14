@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/applied_science",
+ "company": "Pfizer",
+ "dedupe_key": "pfizerseniorprincipalmachinelearningscientist",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "faad898fe4",
+ "location": "United States - Washington – Bothell; United States - California - San Diego; United States - Massachusetts - Cambridge; United States - Connecticut - Groton; United States - New York - Pearl River; United States - New York - New York City",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "lead_exec",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "statistics",
+  "drug discovery",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "title": "Senior Principal Machine Learning Scientist",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://pfizer.wd1.myworkdayjobs.com/en-US/PfizerCareers/job/United-States---Washington--Bothell/Senior-Principal-Machine-Learning-Scientist_4967514-1",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

@@ -1,0 +1,42 @@
+{
+ "ats": "workday",
+ "category_path": "legal",
+ "company": "GE Aerospace India",
+ "dedupe_key": "geaerospaceindiainternlegal",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "c4fb5b1227",
+ "location": "Bengaluru, Karnātaka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Intern - Legal",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://geaerospace.wd5.myworkdayjobs.com/GE_ExternalSite/job/Bengaluru/Intern---Legal_R5043197-1/apply",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

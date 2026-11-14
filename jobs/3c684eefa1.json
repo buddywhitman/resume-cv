@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/solutions",
+ "company": "Accenture",
+ "dedupe_key": "accentureforwarddeployedengineermanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:40Z",
+ "history": [],
+ "id": "3c684eefa1",
+ "location": "",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "typescript",
+  "salesforce",
+  "servicenow",
+  "anthropic_api"
+ ],
+ "tier": "skip",
+ "title": "Forward Deployed Engineer Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:40Z",
+ "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/Chicago-Accenture-Tower-Corp/Forward-Deployed-Engineer-Manager_R00353369",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

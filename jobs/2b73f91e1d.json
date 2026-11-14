@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware",
+ "company": "Honeywell",
+ "dedupe_key": "honeywellinternbachelorshardwareeng",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "2b73f91e1d",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "internship",
+ "score": 52,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Intern Bachelors Hardware Eng",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://ibqbjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/161548",
+ "visa_likelihood": 0.028,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

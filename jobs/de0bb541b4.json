@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/solutions",
+ "company": "Motorola Solutions",
+ "dedupe_key": "motorolasolutionssoftwarepresalesenablementinternsummerinternship2027",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "de0bb541b4",
+ "location": "Illinois Remote Work, More...",
+ "location_scope": "remote",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Software Presales Enablement Intern - Summer Internship 2027",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://motorolasolutions.wd5.myworkdayjobs.com/en-US/careers/job/Illinois-Remote-Work/Software-Presales-Enablement-Intern---Summer-Internship-2027_R70228",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

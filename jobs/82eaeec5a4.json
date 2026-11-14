@@ -1,0 +1,36 @@
+{
+ "ats": "lever",
+ "category_path": "finance/accounting",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherr2rdomainleadaiagentsprojectbasedcontract36months",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:41Z",
+ "history": [],
+ "id": "82eaeec5a4",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "sql",
+  "accounting",
+  "audit",
+  "financial reporting",
+  "privacy law",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "R2R Domain Lead – AI Agents (Project-Based Contract | 3–6 Months)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:41Z",
+ "url": "https://jobs.lever.co/jobgether/0217ac30-d03d-4d03-8110-46f330a82cbc",
+ "visa_likelihood": 0.05,
+ "work_mode": "remote",
+ "yoe_min": 3
+}

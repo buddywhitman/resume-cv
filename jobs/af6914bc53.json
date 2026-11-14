@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "education/school_teaching",
+ "company": "Chiltern Wood School",
+ "dedupe_key": "chilternwoodschoolsenteachingassistantstudleygreenmaternitycontract",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:41Z",
+ "history": [],
+ "id": "af6914bc53",
+ "location": "High Wycombe, South East, United Kingdom",
+ "location_scope": "uk",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "privacy law",
+  "medication administration",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "SEN Teaching Assistant - Studley Green - maternity contract",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:41Z",
+ "url": "https://teaching-vacancies.service.gov.uk/jobs/sen-teaching-assistant-studley-green-maternity-contract",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

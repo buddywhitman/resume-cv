@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml/nlp",
+ "company": "Thales",
+ "dedupe_key": "thalesstageautoresearchappliquaudbruitagecompressionaudiohf",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:48Z",
+ "history": [],
+ "id": "e63eeb34db",
+ "location": "Palaiseau",
+ "location_scope": "fr",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 30,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "llm"
+ ],
+ "tier": "skip",
+ "title": "STAGE – Autoresearch appliqué au débruitage/compression audio (H/F)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:48Z",
+ "url": "https://thales.wd3.myworkdayjobs.com/en-US/careers/job/Palaiseau/STAGE---Autoresearch-appliqu-au-dbruitage-compression-audio---H-F---_R0343656",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

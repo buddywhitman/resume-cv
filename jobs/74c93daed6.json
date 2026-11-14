@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "business/comms",
+ "company": "Infineon Technologies India",
+ "dedupe_key": "infineontechnologiesindiainternalcommunicationstraineeforedgesystemsfmdiv",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "74c93daed6",
+ "location": "Porto (Maia)",
+ "location_scope": "pt",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "Internal Communications Trainee for Edge Systems (f/m/div)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://infineon.eightfold.ai/careers/job/563808972353211",
+ "visa_likelihood": 0.33,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

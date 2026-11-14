@@ -1,0 +1,39 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/data",
+ "company": "Delivery Hero",
+ "dedupe_key": "deliveryherodataintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "efd672b8c6",
+ "location": "Barcelona, , Spain",
+ "location_scope": "es",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: a/b testing, python, testing (+9)"
+ ],
+ "role_type": "internship",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "sql",
+  "looker",
+  "statistics",
+  "a/b testing"
+ ],
+ "tier": "skip",
+ "title": "Data Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://jobs.smartrecruiters.com/DeliveryHero/744000160871880",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

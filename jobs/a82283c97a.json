@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "business/customer",
+ "company": "Tapestry",
+ "dedupe_key": "tapestrytemporaryassociate",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:36Z",
+ "history": [],
+ "id": "a82283c97a",
+ "location": "Merrimack, New Hampshire, USA (Merrimack Premium Outlets - Kate Spade)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "point of sale systems",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Temporary Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:36Z",
+ "url": "https://tapestry.wd108.myworkdayjobs.com/en-US/Tapestry_Careers/job/Merrimack-New-Hampshire-USA-Merrimack-Premium-Outlets---Kate-Spade/Temporary-Associate_JR22398",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

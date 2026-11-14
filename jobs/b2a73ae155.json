@@ -1,0 +1,61 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/platform",
+ "company": "Aftershoot",
+ "dedupe_key": "aftershootcloudplatformengineersde1",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:09Z",
+ "history": [],
+ "id": "b2a73ae155",
+ "location": "Delhi, Delhi, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure, docker, java, javascript, kafka, microservices, mongodb, prometheus (+15)"
+ ],
+ "role_type": "junior",
+ "score": 79,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "go",
+  "javascript",
+  "aws",
+  "gcp",
+  "azure",
+  "docker",
+  "sql",
+  "nosql",
+  "kafka",
+  "mongodb",
+  "grafana",
+  "prometheus",
+  "microservices",
+  "photography"
+ ],
+ "tier": "mass",
+ "title": "Cloud Platform Engineer (SDE 1)",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:27:19Z",
+ "url": "https://in.linkedin.com/jobs/view/cloud-platform-engineer-sde-1-at-aftershoot-4488431088",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

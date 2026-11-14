@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "IQVIA",
+ "dedupe_key": "iqviaclinicalresearchassociate2sponsordedicated",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:45Z",
+ "history": [],
+ "id": "b6df6d3e70",
+ "location": "Athens, Greece",
+ "location_scope": "gr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: stakeholder (+3)"
+ ],
+ "role_type": "mid",
+ "score": 54,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "stakeholder management",
+  "clinical research"
+ ],
+ "tier": "skip",
+ "title": "Clinical Research Associate 2 Sponsor-dedicated",
+ "track": "research",
+ "updated_at": "2026-11-14T22:24:45Z",
+ "url": "https://iqvia.wd1.myworkdayjobs.com/en-US/iqvia/job/Athens-Greece/Clinical-Research-Associate-2-Sponsor-dedicated_R1579886-1",
+ "visa_likelihood": 0.45,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

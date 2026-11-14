@@ -1,0 +1,41 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/pharma/pv",
+ "company": "ClinoGenesis Research Institute",
+ "dedupe_key": "clinogenesisresearchinstituteassociatepharmacovigilancefreshers",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "60b166de81",
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "go",
+  "legal research",
+  "clinical research",
+  "pharmacovigilance",
+  "medical coding",
+  "advanced excel",
+  "ms office",
+  "data entry"
+ ],
+ "tier": "skip",
+ "title": "Associate Pharmacovigilance - Freshers",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/associate-pharmacovigilance-freshers-at-clinogenesis-research-institute-4489897310",
+ "visa_likelihood": 0.028,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

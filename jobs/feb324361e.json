@@ -1,0 +1,56 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "AMD",
+ "dedupe_key": "amdaiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "feb324361e",
+ "jd_failures": 1,
+ "location": "Taipei, Taiwan",
+ "location_scope": "tw",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: langchain, prompt engineering, python, verilog (+12)",
+  "deep target: AMD (+15)"
+ ],
+ "role_type": "junior",
+ "score": 79,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "llm",
+  "langchain",
+  "systemverilog",
+  "verilog",
+  "uvm",
+  "rag",
+  "prompt engineering",
+  "rtl design",
+  "static timing analysis",
+  "physical design / place & route"
+ ],
+ "tier": "deep",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:27:15Z",
+ "url": "https://careers.amd.com/careers-home/jobs/97280",
+ "visa_likelihood": 0.75,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

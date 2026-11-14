@@ -1,0 +1,44 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Cloud Imperium Games",
+ "dedupe_key": "cloudimperiumgamestechnicalembeddedqaspecialisti",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "67ebd8afe6",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 55,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Technical Embedded QA Specialist I",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://cloudimperiumgames.wd503.myworkdayjobs.com/en-US/broadbean_external/job/Manchester/Technical-Embedded-QA-Specialist-I_JR101621-1",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

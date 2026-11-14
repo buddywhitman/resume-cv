@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Bharat Logistics Solutions",
+ "dedupe_key": "bharatlogisticssolutionsfieldsalesexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:01Z",
+ "history": [],
+ "id": "adbdf6ab79",
+ "location": "Bengaluru(KR Puram +5)",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Field Sales Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:01Z",
+ "url": "https://www.naukri.com/job-listings-field-sales-executive-bharat-logistics-solutions-bengaluru-0-to-4-years-200226025460",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "trades",
+ "company": "WSP",
+ "dedupe_key": "wspjuniorwildlifetechniciantemporaryseasonal",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "446d247e06",
+ "location": "Edmonton, AB, Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Junior Wildlife Technician - Temporary Seasonal",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/98808",
+ "visa_likelihood": 0.385,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

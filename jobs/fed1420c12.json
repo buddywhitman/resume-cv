@@ -1,0 +1,41 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare",
+ "company": "State of Louisiana",
+ "dedupe_key": "stateoflouisianaadministrativecoordinator4",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:37Z",
+ "history": [],
+ "id": "fed1420c12",
+ "location": "Louisiana, United States",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "hubspot",
+  "csharp",
+  "statistics",
+  "accessibility design",
+  "product analytics",
+  "accounting",
+  "google ads",
+  "email marketing",
+  "google analytics",
+  "privacy law",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "ADMINISTRATIVE COORDINATOR 4",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:37Z",
+ "url": "https://www.governmentjobs.com/careers/louisiana/jobs/5547921/administrative-coordinator-4",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 3
+}

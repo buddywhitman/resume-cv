@@ -1,0 +1,55 @@
+{
+ "ats": "greenhouse",
+ "category_path": "data_ai/ai_ml/mle",
+ "company": "Glean",
+ "dedupe_key": "gleanmachinelearningengineersearchquality",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:24:35Z",
+ "history": [],
+ "id": "d80ab80845",
+ "location": "Mountain View, CA",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, python (+6)",
+  "deep target: Glean (+15)"
+ ],
+ "role_type": "junior",
+ "score": 73,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "go",
+  "llm",
+  "servicenow",
+  "c++",
+  "zendesk",
+  "arbitration",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Machine Learning Engineer, Search Quality",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:24:35Z",
+ "url": "https://job-boards.greenhouse.io/gleanwork/jobs/4006735005",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

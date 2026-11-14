@@ -1,0 +1,46 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/silicon",
+ "company": "Ultra Group",
+ "dedupe_key": "ultragroupgraduatefpgafirmwareengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "history": [],
+ "id": "78f15ccc1e",
+ "location": "Maidenhead, United Kingdom",
+ "location_scope": "uk",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: fpga (+3)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "fpga"
+ ],
+ "tier": "mass",
+ "title": "Graduate FPGA/Firmware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:59Z",
+ "url": "https://ultra.wd3.myworkdayjobs.com/en-US/ultra-careers/job/Maidenhead-GBR/Graduate-FPGA-Firmware-Engineer_REQ-12553-3",
+ "visa_likelihood": 0.413,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

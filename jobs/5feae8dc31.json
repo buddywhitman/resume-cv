@@ -1,0 +1,34 @@
+{
+ "ats": "lever",
+ "category_path": "data_ai/ai_ml",
+ "company": "Despegar",
+ "dedupe_key": "despegaragentedeviajesmonterrey16000comisiones",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "5feae8dc31",
+ "location": "Nuevo León",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "AGENTE DE VIAJES - MONTERREY $16,000 + COMISIONES",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://jobs.lever.co/despegar/79989090-2a9b-4cd3-b995-4203521116e3",
+ "visa_likelihood": 0.3,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

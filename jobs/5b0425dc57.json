@@ -1,0 +1,43 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Rbc",
+ "dedupe_key": "rbcleadfullstackdeveloper",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:14Z",
+ "history": [],
+ "id": "5b0425dc57",
+ "location": "TORONTO, Ontario, Canada",
+ "location_scope": "ca",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "react",
+  "azure",
+  "kubernetes",
+  "docker",
+  "sql",
+  "snowflake",
+  "kafka",
+  "redis",
+  "elasticsearch",
+  "dynatrace",
+  "ci/cd",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Lead Full Stack Developer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:14Z",
+ "url": "https://rbc.wd3.myworkdayjobs.com/en-US/RBCGLOBAL1/job/TORONTO-Ontario-Canada/Lead-Full-Stack-Developer_R-0000192145-1",
+ "visa_likelihood": 0.8,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

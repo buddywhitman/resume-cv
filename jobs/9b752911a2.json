@@ -1,0 +1,33 @@
+{
+ "ats": "greenhouse",
+ "category_path": "product/pm",
+ "company": "Figure",
+ "dedupe_key": "figureproductmanager",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "9b752911a2",
+ "location": "Remote; San Francisco, CA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "dart",
+  "stakeholder management"
+ ],
+ "tier": "skip",
+ "title": "Product Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://job-boards.greenhouse.io/figure/jobs/8934109002",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

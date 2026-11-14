@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "operations",
+ "company": "Wise",
+ "dedupe_key": "wisekycoperationsassociateanalystspecialisedmarkets",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "d9e251ecd0",
+ "location": "Hyderabad, , India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "due diligence"
+ ],
+ "tier": "skip",
+ "title": "KYC Operations Associate Analyst - Specialised Markets",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://jobs.smartrecruiters.com/Wise/744000161640968",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

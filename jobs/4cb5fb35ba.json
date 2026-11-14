@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/consulting",
+ "company": "Child Development Institute",
+ "dedupe_key": "childdevelopmentinstitutechildcareconsultant",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "4cb5fb35ba",
+ "location": "Toronto, ON, Canada",
+ "location_scope": "ca",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Childcare Consultant",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://childdevelopmentinstitute.applytojob.com/apply/4sRFSNSLmE/Childcare-Consultant",
+ "visa_likelihood": 0.7,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

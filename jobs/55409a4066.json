@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales/ae",
+ "company": "Home Depot",
+ "dedupe_key": "homedepotfieldsalesconsultantinteriorscoronaca",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "55409a4066",
+ "location": "CALIFORNIA - VIRTUAL - CA01",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "lead generation",
+  "b2b sales",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Field Sales Consultant, Interiors- Corona, CA",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://homedepot.wd5.myworkdayjobs.com/en-US/CareerDepot/job/CALIFORNIA---VIRTUAL---CA01/Field-Sales-Consultant--Interiors--Corona--CA_Req199137",
+ "visa_likelihood": 0.017,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonembeddedsoftwareengineeriionsite",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:50Z",
+ "history": [],
+ "id": "e3cc081d0d",
+ "location": "US-IA-CEDAR RAPIDS-137 ~ 855 35Th St NE ~ BLDG 137",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "rust",
+  "fpga",
+  "c++",
+  "cryptography",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "title": "Embedded Software Engineer II, Onsite",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:50Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-IA-CEDAR-RAPIDS-137--855-35Th-St-NE--BLDG-137/Embedded-Software-Engineer-II--Onsite_01889385",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

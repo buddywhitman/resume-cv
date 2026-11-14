@@ -1,0 +1,38 @@
+{
+ "ats": "workday",
+ "category_path": "operations",
+ "company": "Caci",
+ "dedupe_key": "cacioperationsinternaitoolintegrationandoperationaltestingsummer2027",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "ef83bd2a06",
+ "location": "Remote (Any State); O'fallon, IL, US",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for any state   o fallon  il  us: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: agile, prompt engineering (+6)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "prompt engineering",
+  "user research",
+  "agile / scrum",
+  "learning & development"
+ ],
+ "tier": "skip",
+ "title": "Operations Intern (AI Tool Integration and Operational Testing - Summer 2027",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://caci.wd1.myworkdayjobs.com/en-US/External/job/Remote-Any-State/Operations-Intern--AI-Tool-Integration-and-Operational-Testing---Summer-2027_334905-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

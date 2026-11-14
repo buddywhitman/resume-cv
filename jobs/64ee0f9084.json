@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data/data_sci",
+ "company": "Zensar Technologies",
+ "dedupe_key": "zensartechnologiesdeaaimldatasciencemachinelearning",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:31Z",
+ "history": [],
+ "id": "64ee0f9084",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: stakeholder (+3)"
+ ],
+ "role_type": "mid",
+ "score": 38,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "rag",
+  "risk management",
+  "stakeholder engagement"
+ ],
+ "tier": "skip",
+ "title": "DE&A - AIML - Data Science - Machine Learning",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:31Z",
+ "url": "https://fa-etvl-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/153629",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

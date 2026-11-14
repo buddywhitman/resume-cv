@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "company": "Infosys",
+ "dedupe_key": "infosyspythonmlgenaiengineers",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:22Z",
+ "history": [],
+ "id": "3824f570be",
+ "location": "Chennai, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "mid",
+ "score": 54,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python"
+ ],
+ "tier": "skip",
+ "title": "Python ML_GenAI Engineers",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:22Z",
+ "url": "https://unstop.com/jobs/python-ml-genai-engineers-infosys-1800603",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

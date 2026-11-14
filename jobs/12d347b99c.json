@@ -1,0 +1,49 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/systems",
+ "company": "AMD",
+ "dedupe_key": "amdcpudesignperformanceengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:04Z",
+ "history": [],
+ "id": "12d347b99c",
+ "location": "Santa Clara, California",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap:  (+0)",
+  "deep target: AMD (+15)"
+ ],
+ "role_type": "mid",
+ "score": 79,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "c++",
+  "cpu microarchitecture"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "CPU Design Performance Engineer",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T22:25:04Z",
+ "url": "https://careers.amd.com/careers-home/jobs/97349",
+ "visa_likelihood": 0.03,
+ "visa_supported": true,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

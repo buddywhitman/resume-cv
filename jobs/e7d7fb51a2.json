@@ -1,0 +1,34 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales/ae",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingenterpriseaccountexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "e7d7fb51a2",
+ "location": "remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "lead generation",
+  "pipeline management",
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Founding Enterprise Account Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/983adc6e-1ed8-457e-af7a-d8003848ed46",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 5
+}

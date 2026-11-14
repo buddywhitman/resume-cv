@@ -1,0 +1,57 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Cisco",
+ "dedupe_key": "ciscosoftwareengineerfullstackbackendifulltimeunitedstates",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:16Z",
+ "history": [],
+ "id": "f878ff8b7f",
+ "location": "Austin, Texas, US; Houston, Texas, US; Charleston, West Virginia, US; Denver, Colorado, US; Irvine, California, US; Knoxville, Tennessee, US; Nashville, Tennessee, US; Chicago, Illinois, US; Philadelphia, Pennsylvania, US; Phoenix, Arizona, US; Boise, Idaho, US; Carlsbad, California, US; San Diego, California, US; RTP, North Carolina, US; Dallas, Texas, US; Atlanta, Georgia, US; Costa Mesa, California, US; Boca Raton, Florida, US; Miami, Florida, US; Tampa, Florida, US; Plano, Texas, US; Coral G",
+ "location_scope": "us",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: graphql, java, kubernetes, microservices, python, react, typescript (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 77,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "go",
+  "javascript",
+  "typescript",
+  "react",
+  "kubernetes",
+  "sql",
+  "nosql",
+  "splunk",
+  "graphql",
+  "microservices",
+  "quota attainment"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer Full Stack / Backend I (Full Time) - United States",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:16Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Austin-Texas-US/Software-Engineer-Full-Stack---Backend-I--Full-Time----United-States_2028784",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

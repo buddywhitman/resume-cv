@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data",
+ "company": "Tidal Basin Holdco, LLC",
+ "dedupe_key": "tidalbasinholdcollccbdgcasemanager",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "f4e9118205",
+ "location": "GA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "statistics",
+  "accounting",
+  "case management",
+  "public administration",
+  "customer service",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "CBDG Case Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://tidalbasin.applytojob.com/apply/K5wRfHBnvh/CBDG-Case-Manager",
+ "visa_likelihood": 0.1,
+ "work_mode": "unspecified",
+ "yoe_min": 3
+}

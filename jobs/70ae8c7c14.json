@@ -1,0 +1,62 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "Datamatics Technologies",
+ "dedupe_key": "datamaticstechnologiesaiengineerjunior",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (5+ years in software engineering, with at least 2 years building and deploying AI/ML or Ge); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:22Z",
+ "history": [],
+ "id": "70ae8c7c14",
+ "location": "Delhi, Delhi, United Arab Emirates",
+ "location_scope": "ae",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure, ci/cd, docker, fastapi, kubernetes, langchain, mlops, openai, prompt engi (+15)"
+ ],
+ "role_type": "junior",
+ "score": 75,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "azure",
+  "kubernetes",
+  "docker",
+  "llm",
+  "huggingface",
+  "langchain",
+  "openai_api",
+  "scikit-learn",
+  "rag",
+  "prompt engineering",
+  "nlp",
+  "mlops",
+  "fastapi",
+  "ci/cd",
+  "audit"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer - Junior",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:27:58Z",
+ "url": "https://datamaticstechnologies.applytojob.com/apply/ZKvNjJ8c7o/AI-Engineer-Junior",
+ "visa_likelihood": 0.605,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

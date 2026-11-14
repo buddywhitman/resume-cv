@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "legal",
+ "company": "Dauntless Discovery",
+ "dedupe_key": "dauntlessdiscoveryattorneyremotedocumentreview",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "ac040a59a0",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "legal tech / e-discovery",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Attorney - Remote Document Review",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://dauntlessdiscovery.applytojob.com/apply/DoPEffLqcN/Attorney-Remote-Document-Review",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,61 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software",
+ "company": "h2o.ai",
+ "dedupe_key": "h2oaisoftwareengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "b33f6979d3",
+ "location": "Austin, TX",
+ "location_scope": "us",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad, sponsorship stated (+13)",
+  "stack overlap: azure, ci/cd, docker, java, jenkins, kubernetes, postgres, python, react, spark, (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "go",
+  "typescript",
+  "react",
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "docker",
+  "llm",
+  "sql",
+  "spark",
+  "postgres",
+  "ci/cd",
+  "jenkins"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://h2oai.applytojob.com/apply/8EzSCyZJDw/Software-Engineer",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

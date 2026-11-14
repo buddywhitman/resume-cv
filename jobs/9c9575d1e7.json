@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data",
+ "company": "NatWest Group",
+ "dedupe_key": "natwestgroupdataanalyticsanalystib7",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "9c9575d1e7",
+ "location": "Chennai, Tamil Nadu, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure (+3)"
+ ],
+ "role_type": "junior",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "azure",
+  "powerbi",
+  "oracle_db"
+ ],
+ "tier": "skip",
+ "title": "Data & Analytics Analyst I B7",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/data-analytics-analyst-i-b7-at-natwest-group-4490748677",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

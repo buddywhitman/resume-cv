@@ -1,0 +1,42 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Visa",
+ "dedupe_key": "visastaffswengineernetaiengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:23Z",
+ "history": [],
+ "id": "e84dc476ad",
+ "location": "US - Austin, TX",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "kubernetes",
+  "docker",
+  "llm",
+  "sql",
+  "nosql",
+  "postgres",
+  "mongodb",
+  "langchain",
+  "rag",
+  "prompt engineering",
+  "nlp",
+  "incident response"
+ ],
+ "tier": "skip",
+ "title": "Staff SW Engineer - .NET AI Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:23Z",
+ "url": "https://visa.wd5.myworkdayjobs.com/en-US/Visa/job/US---Austin-TX/Staff-SW-Engineer---NET-AI-Engineer_REF090087W",
+ "visa_likelihood": 0.55,
+ "work_mode": "hybrid",
+ "yoe_min": 0
+}

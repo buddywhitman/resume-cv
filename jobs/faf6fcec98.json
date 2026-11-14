@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "design/product_design/ux_design",
+ "company": "Samadhaan Credit Consultancy",
+ "dedupe_key": "samadhaancreditconsultancyuiuxdesigner",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "faf6fcec98",
+ "location": "Mumbai",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: figma (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "figma"
+ ],
+ "tier": "skip",
+ "title": "UI/UX Designer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://www.naukri.com/job-listings-ui-ux-designer-credit-samadhaan-mumbai-0-to-2-years-121126500803",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

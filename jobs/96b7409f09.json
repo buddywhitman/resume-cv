@@ -1,0 +1,29 @@
+{
+ "ats": "workday",
+ "category_path": "product/pm",
+ "company": "Abb",
+ "dedupe_key": "abbglobalproductmanagerphysicalaiengineeringsimulation",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:19Z",
+ "history": [],
+ "id": "96b7409f09",
+ "location": "Mölndal, Vastra Gotaland County, Sweden",
+ "location_scope": "se",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Global Product Manager – Physical AI Engineering & Simulation",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:19Z",
+ "url": "https://abb.wd3.myworkdayjobs.com/External_Career_Page/job/Molndal-Vastra-Gotalands-Lan-Sweden/Global-Product-Manager---Physical-AI-Engineering---Simulation_JR00052150/apply",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

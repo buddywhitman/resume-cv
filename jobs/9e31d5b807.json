@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing",
+ "company": "Jabil",
+ "dedupe_key": "jabilmanagementtrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "9e31d5b807",
+ "location": "Pune District, Maharashtra, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "audit",
+  "change management",
+  "account management"
+ ],
+ "tier": "skip",
+ "title": "Management Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:00Z",
+ "url": "https://in.linkedin.com/jobs/view/management-trainee-at-jabil-4489895544",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

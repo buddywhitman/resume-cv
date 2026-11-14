@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "design/product_design/ui_design",
+ "company": "Lifesight",
+ "dedupe_key": "lifesightjuniorvisualdesigner",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "aa576ad634",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: figma (+3)"
+ ],
+ "role_type": "junior",
+ "score": 54,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "figma",
+  "illustrator",
+  "typography",
+  "video editing",
+  "animation",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Junior Visual Designer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/junior-visual-designer-at-lifesight-4489857086",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Infineon Technologies India",
+ "dedupe_key": "infineontechnologiesindiainternshipsales2027winterinternship",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:55Z",
+ "history": [],
+ "id": "853d0a2dc8",
+ "location": "Seoul, Seongnam",
+ "location_scope": "kr",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "Internship - Sales (2027 Winter Internship)",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:55Z",
+ "url": "https://infineon.eightfold.ai/careers/job/563808972338395",
+ "visa_likelihood": 0.275,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

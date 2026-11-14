@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "Hexaware Technologies",
+ "dedupe_key": "hexawaretechnologiescustomerserviceinternationalvoiceforeignlanguageteammemberbps",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:13Z",
+ "history": [],
+ "id": "b592c13d0b",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Customer Service International Voice Foreign Language Team Member-BPS",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:13Z",
+ "url": "https://fa-etqo-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/676628",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

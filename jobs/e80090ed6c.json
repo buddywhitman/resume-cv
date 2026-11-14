@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing",
+ "company": "ReSource Pro",
+ "dedupe_key": "resourceprogtmmarketingstrategistmgainsuranceindustryremote",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:05Z",
+ "history": [],
+ "id": "e80090ed6c",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "go-to-market strategy",
+  "strategic planning",
+  "talent acquisition",
+  "social media strategy",
+  "content writing"
+ ],
+ "tier": "skip",
+ "title": "GTM Marketing Strategist- MGA Insurance Industry - Remote",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:05Z",
+ "url": "https://resourcepro.applytojob.com/apply/aqVmquWE0v/GTM-Marketing-Strategist-MGA-Insurance-Industry-Remote",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

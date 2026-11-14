@@ -1,0 +1,54 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Accenture",
+ "dedupe_key": "accenturejunioraiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:20Z",
+ "history": [],
+ "id": "0fa59618d7",
+ "location": "Amsterdam",
+ "location_scope": "nl",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, mlops, python, pytorch, tensorflow (+15)"
+ ],
+ "role_type": "junior",
+ "score": 67,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "java",
+  "llm",
+  "sql",
+  "tensorflow",
+  "c++",
+  "mlops"
+ ],
+ "tier": "mass",
+ "title": "Junior AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:20Z",
+ "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/Amsterdam/Junior-AI-Engineer_R00371927-1",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

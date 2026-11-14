@@ -1,0 +1,35 @@
+{
+ "ats": "ashby",
+ "category_path": "operations",
+ "company": "Clera",
+ "dedupe_key": "cleraoperationsintern",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:54Z",
+ "history": [],
+ "id": "e556093baa",
+ "location": "Salt Lake City (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for salt lake city: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Operations Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:54Z",
+ "url": "https://jobs.ashbyhq.com/Clera/f5dc2946-1e1f-4e60-9219-808cba43bc4a",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

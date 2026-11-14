@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "company": "AO Globe Life",
+ "dedupe_key": "aoglobeliferemoteclientsuccessassociateentrylevelstartyourcareer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "b8b66751c5",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "__ ✓Remote Client Success Associate | Entry Level | Start Your Career",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://americanincomelifeaokevinblomquist.applytojob.com/apply/reWkMVPHIm/----------------Remote-Client-Success-Associate-Entry-Level-Start-Your-Career",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

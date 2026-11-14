@@ -1,0 +1,62 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/fullstack",
+ "company": "Citi",
+ "dedupe_key": "citifullstackjavaandangulardeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:00Z",
+ "history": [],
+ "id": "4487e20027",
+ "location": "Chennai, Tamil Nadu, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: angular, django, java, javascript, jenkins, jira, microservices, python, ruby (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 85,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "java",
+  "javascript",
+  "angular",
+  "aws",
+  "gcp",
+  "sql",
+  "oracle_db",
+  "openshift",
+  "splunk",
+  "ruby",
+  "php",
+  "django",
+  "jenkins",
+  "microservices",
+  "jira",
+  "spring"
+ ],
+ "tier": "mass",
+ "title": "Full Stack Java and Angular Developer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:26:40Z",
+ "url": "https://in.linkedin.com/jobs/view/full-stack-java-and-angular-developer-at-citi-4489580875",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

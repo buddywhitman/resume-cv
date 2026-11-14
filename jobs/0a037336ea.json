@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "Kiran Multi Super Speciality Hospital & Research Centre",
+ "dedupe_key": "kiranmultisuperspecialityhospitalresearchcentrestaffnurse",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:14Z",
+ "history": [],
+ "id": "0a037336ea",
+ "location": "Surat, Gujarat, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "dart",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Staff Nurse",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:14Z",
+ "url": "https://in.linkedin.com/jobs/view/staff-nurse-at-kiran-multi-super-speciality-hospital-research-centre-4488955025",
+ "visa_likelihood": 0.05,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

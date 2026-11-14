@@ -1,0 +1,33 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/solutions",
+ "company": "OpenAI",
+ "dedupe_key": "openaiforwarddeployedengineeringmanagerfinancialservices",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:40Z",
+ "history": [],
+ "id": "e88e7c502b",
+ "location": "New York City (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "underwriting"
+ ],
+ "tier": "skip",
+ "title": "Forward Deployed Engineering Manager, Financial Services",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:40Z",
+ "url": "https://jobs.ashbyhq.com/openai/8e7ba2dd-d632-4a8b-b95b-e2592f77a679",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

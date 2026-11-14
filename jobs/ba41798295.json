@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "people/recruiting",
+ "company": "AECOM",
+ "dedupe_key": "aecomseniorstrategictalentacquisitionspecialist",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "ba41798295",
+ "location": "Docklands, AUS",
+ "location_scope": "au",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "stakeholder management",
+  "talent acquisition",
+  "learning & development",
+  "employer branding",
+  "workforce planning"
+ ],
+ "tier": "skip",
+ "title": "Senior Strategic Talent Acquisition Specialist",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://aecom.jobs/docklands/senior-strategic-talent-acquisition-specialist/33A408B99DDB4792A9BB63138A856B5E/job",
+ "visa_likelihood": 0.7,
+ "work_mode": "hybrid",
+ "yoe_min": 8
+}

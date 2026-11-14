@@ -1,0 +1,57 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/systems",
+ "company": "NXP Semiconductors India",
+ "coverage": 1.0,
+ "dedupe_key": "nxpsemiconductorsindiafirmwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:00Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:49Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "41a9f910b2",
+ "jd_match": 1.0,
+ "location": "Pune; Bangalore",
+ "location_scope": "india",
+ "packet": "applications/41a9f910b2",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "junior",
+ "score": 74,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "c++"
+ ],
+ "tier": "mass",
+ "title": "Firmware Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:29:49Z",
+ "url": "https://nxp.wd3.myworkdayjobs.com/en-US/careers/job/Pune/Firmware-Engineer_R-10066152",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

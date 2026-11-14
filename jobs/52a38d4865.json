@@ -1,0 +1,53 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:42Z",
+ "history": [],
+ "id": "52a38d4865",
+ "location": "Munich",
+ "location_scope": "de",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority founding_engineer, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python, typescript (+6)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 68,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "go",
+  "typescript",
+  "llm",
+  "crm"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Founding Engineer",
+ "track": "founding-eng",
+ "updated_at": "2026-11-14T22:24:42Z",
+ "url": "https://jobs.ashbyhq.com/Clera/f9396b1a-d065-4e38-b225-f9051d4b4cd4",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

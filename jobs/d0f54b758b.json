@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Meridian",
+ "dedupe_key": "meridianmanagementtrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:02Z",
+ "history": [],
+ "id": "d0f54b758b",
+ "location": "New Delhi, Delhi, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "audit",
+  "change management",
+  "account management",
+  "b2b sales",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Management Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:02Z",
+ "url": "https://in.linkedin.com/jobs/view/management-trainee-at-meridian-4489536567",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

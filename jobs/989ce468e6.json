@@ -1,0 +1,34 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "business/customer/cs",
+ "company": "Delivery Hero",
+ "dedupe_key": "deliveryheroaccountmanagersmbitalymilano",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "989ce468e6",
+ "location": "Milan, Lombardy, Italy",
+ "location_scope": "it",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "strategic planning",
+  "crm",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Account Manager SMB Italy - Milano",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://jobs.smartrecruiters.com/DeliveryHero/744000161636339",
+ "visa_likelihood": 0.248,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

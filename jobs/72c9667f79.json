@@ -1,0 +1,58 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/fullstack",
+ "company": "Sopra Steria",
+ "dedupe_key": "soprasteriastagedveloppeursefullstackenergietlcomnantes",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "history": [],
+ "id": "72c9667f79",
+ "location": "Nantes, Pays de la Loire, France",
+ "location_scope": "fr",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, angular, java, jenkins, mysql (+15)"
+ ],
+ "role_type": "mid",
+ "score": 68,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "angular",
+  "aws",
+  "sql",
+  "nosql",
+  "mysql",
+  "cassandra",
+  "jenkins",
+  "agile / scrum"
+ ],
+ "tier": "mass",
+ "title": "Stage - Développeur(se) Full Stack - Energie & Télécom - Nantes",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:11Z",
+ "url": "https://jobs.smartrecruiters.com/SopraSteria1/744000161517808",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

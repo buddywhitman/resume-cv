@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "finance",
+ "company": "Truist",
+ "dedupe_key": "truistwcdcorporateandleveragefinanceassociate1",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "b38ba40738",
+ "location": "Atlanta, GA; Houston, TX",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "valuation",
+  "accounting",
+  "audit",
+  "underwriting",
+  "due diligence",
+  "financial modelling"
+ ],
+ "tier": "skip",
+ "title": "WCD Corporate and Leverage Finance Associate 1",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers/job/Atlanta-GA/WCD-Corporate-and-Leverage-Finance-Associate-1_R0121781",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 3
+}

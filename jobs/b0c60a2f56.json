@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml/ai_safety",
+ "company": "Eth",
+ "dedupe_key": "ethpostdoctoralresearcher80inlanguagemodelinterpretabilityanddigitalhumanities",
+ "employment_type": "postdoc",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "b0c60a2f56",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "pytorch",
+  "llm",
+  "huggingface",
+  "nlp"
+ ],
+ "tier": "skip",
+ "title": "Postdoctoral Researcher (80%) in Language Model Interpretability and Digital Humanities",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://eth-gethired.ch/en/jobs/detail?id=9c35b08e-3adf-f111-9b60-9e890cc6b0ac&slug=postdoctoral-researcher-80-in-language-model-interpretability-and-digital-humanities",
+ "visa_likelihood": 0.55,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

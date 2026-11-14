@@ -1,0 +1,28 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/physician/psych",
+ "company": "AvaMed Workforce",
+ "dedupe_key": "avamedworkforcepsychologistmentalhealthtuefridayscorrectionalfacilitysusanvilleca",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "b30857426f",
+ "location": "Susanville, CA",
+ "location_scope": "us",
+ "reasons": [
+  "asks for 5+ years"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Psychologist - Mental Health Tue-Fri Days - Correctional Facility - Susanville, CA",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://avamed.applytojob.com/apply/wX69BFOjNT/Psychologist-Mental-Health-TueFri-Days-Correctional-Facility-Susanville-CA",
+ "visa_likelihood": 0.0,
+ "work_mode": "on_site",
+ "yoe_min": 5
+}

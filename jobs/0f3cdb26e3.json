@@ -1,0 +1,62 @@
+{
+ "ats": "ashby",
+ "category_path": "engineering/software/platform",
+ "company": "ClickHouse",
+ "coverage": 1.0,
+ "dedupe_key": "clickhousedataplatformengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:30:12Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "0f3cdb26e3",
+ "jd_match": 0.769,
+ "location": "The Netherlands (Remote)",
+ "location_scope": "nl",
+ "packet": "applications/0f3cdb26e3",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: remote, listed for the netherlands: open through the contractor route unless the description closes it (+14)",
+  "stack overlap: airflow, ci/cd, clickhouse, dbt, python (+15)"
+ ],
+ "role_type": "mid",
+ "score": 71,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "aws",
+  "sql",
+  "clickhouse",
+  "dbt",
+  "airflow",
+  "data warehousing",
+  "ci/cd"
+ ],
+ "tier": "mass",
+ "title": "Data Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:30:12Z",
+ "url": "https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857",
+ "visa_likelihood": 0.8,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

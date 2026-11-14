@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "category_path": "product/tpm",
+ "company": "Anthropic",
+ "dedupe_key": "anthropictechnicalprogrammanagerlifesciencesresearchgeneticmedicine",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:44Z",
+ "history": [],
+ "id": "42cd9da6b3",
+ "location": "Boston, MA; San Francisco, CA | New York City, NY | Seattle, WA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "anthropic_api",
+  "arbitration",
+  "clinical research",
+  "molecular biology",
+  "advocacy"
+ ],
+ "tier": "skip",
+ "title": "Technical Program Manager, Life Sciences Research (Genetic Medicine)",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:44Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5481980008",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

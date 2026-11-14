@@ -1,0 +1,30 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "The Acquisition Group",
+ "dedupe_key": "theacquisitiongroupsalesagentclientteluscommunications",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:26Z",
+ "history": [],
+ "id": "ec79b36a08",
+ "location": "Abbotsford, BC, Canada",
+ "location_scope": "ca",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Sales Agent | Client: TELUS Communications",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:26Z",
+ "url": "https://theacquisitiongroup.applytojob.com/apply/zWEsmOUFWn/Sales-Agent-Client-TELUS-Communications",
+ "visa_likelihood": 0.7,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

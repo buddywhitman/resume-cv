@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business/marketing",
+ "company": "Wartens",
+ "dedupe_key": "wartensperformancemarketerdigitalmarketingexecutive",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:11Z",
+ "history": [],
+ "id": "670f7ea054",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "statistics",
+  "a/b testing",
+  "meta ads",
+  "google analytics",
+  "lead generation"
+ ],
+ "tier": "skip",
+ "title": "Performance Marketer & Digital Marketing Executive",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:11Z",
+ "url": "https://www.naukri.com/job-listings-performance-marketer-digital-marketing-executive-wartens-bengaluru-0-to-3-years-121126919992",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

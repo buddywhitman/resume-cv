@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/hardware/embedded",
+ "company": "NVIDIA",
+ "dedupe_key": "nvidiamanagerfirmwaresystemengineering",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "history": [],
+ "id": "76e1f41677",
+ "location": "US, CA, Santa Clara",
+ "location_scope": "us",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Manager, Firmware System Engineering",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:59Z",
+ "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Manager--Firmware-System-Engineering_JR2028599",
+ "visa_likelihood": 0.03,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

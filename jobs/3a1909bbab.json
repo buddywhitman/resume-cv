@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "business",
+ "company": "Aflac",
+ "dedupe_key": "aflacbusinesssupportanalyst",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "3a1909bbab",
+ "location": "Windsor, CT, US, 06095",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "accounting",
+  "customer service",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Business Support Analyst",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://careers.aflac.com/job/Windsor-Business-Support-Analyst-CT-06095/1450314200",
+ "visa_likelihood": 0.055,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,32 @@
+{
+ "ats": "ashby",
+ "category_path": "operations",
+ "company": "Clera",
+ "dedupe_key": "cleraoperationsassociate",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:17Z",
+ "history": [],
+ "id": "a1847e6245",
+ "location": "Salt Lake City (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min None (+25)",
+  "location: remote, listed for salt lake city: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "junior",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Operations Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:17Z",
+ "url": "https://jobs.ashbyhq.com/Clera/d51bbf54-1f30-4d28-a5e7-98ff6c41faf1",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

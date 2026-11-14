@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "company": "CAclubindia",
+ "dedupe_key": "caclubindiaarticleshipassistant",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "6f2df44f73",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "junior",
+ "score": 59,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [],
+ "tier": "mass",
+ "title": "Articleship Assistant",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://in.linkedin.com/jobs/view/articleship-assistant-at-caclubindia-4491096451",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

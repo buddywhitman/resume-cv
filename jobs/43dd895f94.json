@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/ai_ml",
+ "company": "CAclubindia",
+ "dedupe_key": "caclubindiaarticleassistant",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "43dd895f94",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "audit",
+  "accounting software"
+ ],
+ "tier": "skip",
+ "title": "Article Assistant",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://in.linkedin.com/jobs/view/article-assistant-at-caclubindia-4491087771",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "category_path": "operations/admin",
+ "company": "Van Buren County",
+ "dedupe_key": "vanburencountytrialcourtadministrativeassistant",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "27eff0d58c",
+ "location": "Paw Paw, MI",
+ "location_scope": "us",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "strategic planning",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Trial Court Administrative Assistant",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://vanburencounty.applytojob.com/apply/e6mXzE815d/Trial-Court-Administrative-Assistant",
+ "visa_likelihood": 0.0,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "Working Nomads",
+ "dedupe_key": "workingnomadsremoteoutboundgrowthassociate",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "e306b2e689",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "asks for 3+ years"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "kanban",
+  "seo",
+  "crm",
+  "customer service",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Remote Outbound Growth Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://www.working-nomads.com/jobs/smithrx-outbound-growth-associate-remote-2026-11-13",
+ "visa_likelihood": 0.193,
+ "work_mode": "remote",
+ "yoe_min": 3
+}

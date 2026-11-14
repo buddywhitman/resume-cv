@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "operations/supply_chain",
+ "company": "Dhl",
+ "dedupe_key": "dhlptlagent",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:29Z",
+ "history": [],
+ "id": "d7cebd9d9c",
+ "location": "Silla, Valenciana, Comunidad / Valenciana, Comunitat, Spain",
+ "location_scope": "es",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "PTL Agent",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:29Z",
+ "url": "https://dpdhlgroup.avature.net/es_ES/jobs/ApplicationMethods?jobId=391869",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

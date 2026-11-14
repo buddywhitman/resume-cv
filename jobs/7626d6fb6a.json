@@ -1,0 +1,55 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering",
+ "company": "ALTEN",
+ "dedupe_key": "alteningnieuriasnioraiengineering",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd",
+   "stage"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "unknown: no funding stage or round on file",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "permanent",
+ "first_seen": "2026-11-14T22:25:24Z",
+ "history": [],
+ "id": "7626d6fb6a",
+ "location": "Rabat, Rabat-Salé-Kénitra, Morocco",
+ "location_scope": "ma",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: ci/cd, java, javascript, microservices, vue (+15)"
+ ],
+ "role_type": "junior",
+ "score": 67,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "java",
+  "javascript",
+  "vue",
+  "ci/cd",
+  "microservices",
+  "spring"
+ ],
+ "tier": "mass",
+ "title": "Ingénieur IA Sénior (AI Engineering)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:24Z",
+ "url": "https://jobs.smartrecruiters.com/ALTEN/744000160594919",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

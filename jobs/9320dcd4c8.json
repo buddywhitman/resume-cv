@@ -1,0 +1,32 @@
+{
+ "ats": "generic",
+ "category_path": "people/recruiting",
+ "company": "SEDAA",
+ "dedupe_key": "sedaajuniortechnicalrecruiter",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "9320dcd4c8",
+ "location": "Remote - San Ramon, CA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "fpga",
+  "process improvement",
+  "technical recruiting"
+ ],
+ "tier": "skip",
+ "title": "Junior Technical Recruiter",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://sedaa.hiringthing.com/job/308955/junior-technical-recruiter",
+ "visa_likelihood": 0.05,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

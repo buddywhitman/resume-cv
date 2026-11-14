@@ -1,0 +1,36 @@
+{
+ "ats": "lever",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherimplementationsuccessmanagerismonboardingtrainee",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:06Z",
+ "history": [],
+ "id": "99651c135e",
+ "location": "Brazil",
+ "location_scope": "br",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "customer onboarding",
+  "account management",
+  "zendesk",
+  "privacy law",
+  "crm",
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Implementation Success Manager - ISM (Onboarding) Trainee",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:06Z",
+ "url": "https://jobs.lever.co/jobgether/01ee6d72-0482-457a-b288-ec598bdf5d4c",
+ "visa_likelihood": 0.083,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

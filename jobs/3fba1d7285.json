@@ -1,0 +1,33 @@
+{
+ "ats": "ashby",
+ "category_path": "business/sales/channel",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingmultifamilypartnerships",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "3fba1d7285",
+ "location": "Chicago (Remote)",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "go-to-market strategy",
+  "market research",
+  "b2b sales"
+ ],
+ "tier": "skip",
+ "title": "Founding Multifamily Partnerships",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.ashbyhq.com/Clera/338fd1d1-c43c-4240-8740-d02850b536b7",
+ "visa_likelihood": 0.1,
+ "work_mode": "remote",
+ "yoe_min": 10
+}

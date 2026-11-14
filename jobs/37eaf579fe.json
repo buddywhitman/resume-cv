@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/systems",
+ "company": "WSP",
+ "dedupe_key": "wspseniorcontrolsystemsengineer",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:40Z",
+ "history": [],
+ "id": "37eaf579fe",
+ "location": "Brisbane, Queensland, Australia",
+ "location_scope": "au",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Senior Control Systems Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:40Z",
+ "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/98857",
+ "visa_likelihood": 0.7,
+ "work_mode": "unspecified",
+ "yoe_min": 5
+}

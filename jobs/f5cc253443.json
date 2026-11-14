@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/allied_health",
+ "company": "Labcorp",
+ "dedupe_key": "labcorpphlebotomistprn",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:35Z",
+ "history": [],
+ "id": "f5cc253443",
+ "location": "Midlothian VA; Henrico VA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "phlebotomy",
+  "data entry"
+ ],
+ "tier": "skip",
+ "title": "Phlebotomist PRN",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:35Z",
+ "url": "https://labcorp.wd1.myworkdayjobs.com/en-US/External/job/Midlothian-VA/Phlebotomist-PRN_2638772",
+ "visa_likelihood": 0.055,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

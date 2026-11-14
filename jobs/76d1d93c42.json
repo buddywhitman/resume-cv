@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Truvian Sciences",
+ "dedupe_key": "truviansciencesclinicaldatamanagertemp",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:34Z",
+ "history": [],
+ "id": "76d1d93c42",
+ "location": "San Diego, CA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "gcp",
+  "sql",
+  "motor control",
+  "regulatory affairs",
+  "biostatistics",
+  "health informatics",
+  "r"
+ ],
+ "tier": "skip",
+ "title": "Clinical Data Manager (Temp)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:34Z",
+ "url": "https://truvianhealth.applytojob.com/apply/ifEAVHJBGJ/Clinical-Data-Manager-Temp",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 5
+}

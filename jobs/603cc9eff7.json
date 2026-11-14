@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "Infineon Technologies India",
+ "dedupe_key": "infineontechnologiesindiaindustrialtraineechipprojects",
+ "employment_type": "trainee",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "603cc9eff7",
+ "location": "Kulim",
+ "location_scope": "my",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: javascript (+3)"
+ ],
+ "role_type": "new_grad",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "javascript",
+  "csharp",
+  "illustrator"
+ ],
+ "tier": "skip",
+ "title": "Industrial Trainee - Chip Projects",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://infineon.eightfold.ai/careers/job/563808972328721",
+ "visa_likelihood": 0.193,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

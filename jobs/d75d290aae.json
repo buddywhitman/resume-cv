@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "category_path": "people",
+ "company": "U.S. Bank",
+ "dedupe_key": "usbankhrgraduate",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "d75d290aae",
+ "location": "Dublin, IRL",
+ "location_scope": "ie",
+ "posted_at": "2026-11-07",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "change management",
+  "employee relations",
+  "customer service",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "HR Graduate",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://usbank.jobs/dublin/hr-graduate/F57AED51749542FAACCD9FC964682C82/job",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

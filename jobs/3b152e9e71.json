@@ -1,0 +1,45 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/software/solutions",
+ "company": "Seal (YC S20",
+ "dedupe_key": "sealycs20forwarddeployedengineerfoundingproductengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:38Z",
+ "history": [],
+ "id": "3b152e9e71",
+ "location": "London",
+ "location_scope": "uk",
+ "posted_at": "2026-11-09",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority founding_engineer, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 73,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer, Founding Product Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:28:30Z",
+ "url": "https://news.ycombinator.com/item?id=50424162",
+ "visa_likelihood": 0.6,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

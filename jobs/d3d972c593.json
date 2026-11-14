@@ -1,0 +1,62 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Puma",
+ "dedupe_key": "pumaaiengineerdtcplatformengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 4+ years (- 4+ years of software development experience, with a dedicated focus on building, testing); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "d3d972c593",
+ "location": "Local Office Pune (Global Function)",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap: azure, ci/cd, docker, graphql, java, kubernetes, langchain, mlops, python, rust, (+15)"
+ ],
+ "role_type": "junior",
+ "score": 75,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "rust",
+  "java",
+  "typescript",
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "docker",
+  "llm",
+  "langchain",
+  "mlflow",
+  "rag",
+  "mlops",
+  "graphql",
+  "ci/cd",
+  "memory systems"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer – DTC Platform Engineering",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:27:53Z",
+ "url": "https://puma.wd502.myworkdayjobs.com/en-US/jobs_at_puma/job/Local-Office-Pune-Global-Function/AI-Engineer---DTC-Platform-Engineering_R44420",
+ "visa_likelihood": 0.165,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

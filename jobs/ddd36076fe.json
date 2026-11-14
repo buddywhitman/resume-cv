@@ -1,0 +1,40 @@
+{
+ "ats": "generic",
+ "category_path": "operations/manufacturing/ehs",
+ "company": "Husky Technologies",
+ "dedupe_key": "huskytechnologiesfacilityapprenticehuskyindiachennai",
+ "employment_type": "apprenticeship",
+ "first_seen": "2026-11-14T22:23:49Z",
+ "history": [],
+ "id": "ddd36076fe",
+ "location": "Chennai, Tamil Nadu, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "go",
+  "plumbing",
+  "hvac installation & repair",
+  "machinery maintenance",
+  "advanced excel",
+  "inventory management",
+  "housekeeping operations"
+ ],
+ "tier": "skip",
+ "title": "Facility Apprentice-Husky(India)Chennai",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:49Z",
+ "url": "https://in.linkedin.com/jobs/view/facility-apprentice-husky-india-chennai-at-husky-technologies-4490201338",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

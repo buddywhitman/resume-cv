@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/cs",
+ "company": "Vizajobs",
+ "dedupe_key": "vizajobsrenewalmanagercommercial",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "history": [],
+ "id": "53afe147b1",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "snowflake",
+  "salesforce",
+  "account management",
+  "crm"
+ ],
+ "tier": "skip",
+ "title": "Renewal Manager, Commercial",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:19Z",
+ "url": "https://vizajobs.com/job/renewal-manager-commercial",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

@@ -1,0 +1,55 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "Sportradar",
+ "dedupe_key": "sportradarforwarddeployedaiengineermfd",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (- Around 2+ years of software engineering or applied ML experience, or equivalent project )",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:37Z",
+ "history": [],
+ "id": "fb5be43ff5",
+ "location": "Warszawa, Województwo mazowieckie, Poland",
+ "location_scope": "pl",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, python (+6)"
+ ],
+ "role_type": "junior",
+ "score": 71,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "sql",
+  "rag",
+  "talent acquisition"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed AI Engineer (m/f/d)",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T22:28:42Z",
+ "url": "https://jobs.smartrecruiters.com/Sportradar/744000160915919",
+ "visa_likelihood": 0.44,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

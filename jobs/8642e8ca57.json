@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "business/sales/channel",
+ "company": "Thomson Reuters",
+ "dedupe_key": "thomsonreuterssalesexecutivepartnershipsalliancesmlf",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:16Z",
+ "history": [],
+ "id": "8642e8ca57",
+ "location": "United States of America, Eagan, Minnesota; United States of America, Frisco, Texas; United States of America, Ann Arbor, Michigan",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "junior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "salesforce",
+  "accounting",
+  "case management",
+  "legal tech / e-discovery",
+  "crm",
+  "b2b sales",
+  "quota attainment"
+ ],
+ "tier": "skip",
+ "title": "Sales Executive, Partnerships & Alliances - MLF",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:16Z",
+ "url": "https://thomsonreuters.wd5.myworkdayjobs.com/en-US/External_Career_Site/job/United-States-of-America-Eagan-Minnesota/Sales-Executive--Partnerships---Alliances---MLF_JREQ205331",
+ "visa_likelihood": 0.017,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

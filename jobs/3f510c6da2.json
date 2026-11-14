@@ -1,0 +1,37 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/core_eng/automotive",
+ "company": "Bosch India (RBEI)",
+ "dedupe_key": "boschindiarbeiedaadasembeddedaswengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:52Z",
+ "history": [],
+ "id": "3f510c6da2",
+ "location": "Thành phố Hồ Chí Minh, Hồ Chí Minh, Vietnam",
+ "location_scope": "vn",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: java, python (+6)"
+ ],
+ "role_type": "mid",
+ "score": 53,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "c++",
+  "accounting"
+ ],
+ "tier": "skip",
+ "title": "[EDA] ADAS Embedded ASW Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:52Z",
+ "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161044879",
+ "visa_likelihood": 0.15,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

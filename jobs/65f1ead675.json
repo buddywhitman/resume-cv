@@ -1,0 +1,39 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "Miratech",
+ "dedupe_key": "miratechsenioraiengineerpython",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:22Z",
+ "history": [],
+ "id": "65f1ead675",
+ "location": "US, US, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "langchain",
+  "rag",
+  "agile / scrum",
+  "stakeholder management"
+ ],
+ "tier": "skip",
+ "title": "Senior AI Engineer (Python)",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:22Z",
+ "url": "https://jobs.smartrecruiters.com/Miratech1/744000160910999",
+ "visa_likelihood": 0.55,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

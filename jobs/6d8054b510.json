@@ -1,0 +1,57 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Thales",
+ "dedupe_key": "thalesstageingnieurdveloppeurdesolutionsnumriqueswebfullstackpourladigitalisationdesactivitsindustrielleshf",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:13Z",
+ "history": [],
+ "id": "6d8054b510",
+ "location": "Cannes",
+ "location_scope": "fr",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, angular, django, docker, kubernetes, python, react, typescript (+15)"
+ ],
+ "role_type": "mid",
+ "score": 68,
+ "source": "employed",
+ "status": "needs_check",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "typescript",
+  "react",
+  "angular",
+  "kubernetes",
+  "docker",
+  "powerbi",
+  "django",
+  "agile / scrum"
+ ],
+ "tier": "mass",
+ "title": "Stage – Ingénieur Développeur de Solutions Numériques Web Full Stack pour la digitalisation des activités industrielles – (H/F)",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:25:13Z",
+ "url": "https://thales.wd3.myworkdayjobs.com/en-US/careers/job/Cannes/Stage---Ingnieur-Dveloppeur-de-Solutions-Numriques-Web-Full-Stack-pour-la-digitalisation-des-activits-industrielles----H-F-_R0343206-1",
+ "visa_likelihood": 0.5,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

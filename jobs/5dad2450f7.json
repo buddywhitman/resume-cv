@@ -1,0 +1,31 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/core_eng/mechanical",
+ "company": "Sigma Design",
+ "dedupe_key": "sigmadesignmechanicalengineeriii",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:34Z",
+ "history": [],
+ "id": "5dad2450f7",
+ "location": "Everett, WA",
+ "location_scope": "us",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "creo",
+  "prototyping"
+ ],
+ "tier": "skip",
+ "title": "Mechanical Engineer III",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:34Z",
+ "url": "https://sigmadesign.applytojob.com/apply/GtPtUY8JzB/Mechanical-Engineer-III",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 8
+}

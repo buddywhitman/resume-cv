@@ -1,0 +1,33 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "data_ai/ai_ml",
+ "company": "SAP IT Business Systeme",
+ "dedupe_key": "sapitbusinesssystemesapixpinternagenticairesearchphdassociate",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "a0f067eb1a",
+ "location": "Palo Alto, CA, United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "nlp",
+  "reinforcement learning"
+ ],
+ "tier": "skip",
+ "title": "SAP iXp Intern - Agentic AI Research PhD Associate",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://jobs.smartrecruiters.com/SAPITBusinessSysteme/744000161291065",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

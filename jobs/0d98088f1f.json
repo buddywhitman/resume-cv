@@ -1,0 +1,42 @@
+{
+ "ats": "smartrecruiters",
+ "category_path": "engineering/software/solutions",
+ "company": "Sia",
+ "dedupe_key": "siaseniorforwarddeployedengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:38Z",
+ "history": [],
+ "id": "0d98088f1f",
+ "location": "Brussels, , Belgium",
+ "location_scope": "be",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "llm",
+  "databricks",
+  "langchain",
+  "anthropic_api",
+  "rag",
+  "mlops",
+  "ci/cd",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Senior Forward Deployed Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:38Z",
+ "url": "https://jobs.smartrecruiters.com/Sia/744000159851089",
+ "visa_likelihood": 0.7,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

@@ -1,0 +1,33 @@
+{
+ "ats": "workday",
+ "category_path": "legal/counsel/contracts",
+ "company": "GE Vernova",
+ "dedupe_key": "gevernovacontractmanager",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:36Z",
+ "history": [],
+ "id": "f6113693e5",
+ "location": "Schenectady; Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "arbitration"
+ ],
+ "tier": "skip",
+ "title": "Contract Manager",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:36Z",
+ "url": "https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Schenectady/Contract-Manager_R5058271-1",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 10
+}

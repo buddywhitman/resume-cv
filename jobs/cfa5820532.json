@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/research",
+ "company": "Truist",
+ "dedupe_key": "truistbranchleaderresearchtriangle",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "cfa5820532",
+ "location": "Durham, NC",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "risk management",
+  "accounting"
+ ],
+ "tier": "skip",
+ "title": "Branch Leader - Research Triangle",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers/job/Durham-NC/Branch-Leader---Research-Triangle_R0121735",
+ "visa_likelihood": 0.055,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Thermo Fisher Scientific",
+ "dedupe_key": "thermofisherscientificfspclinicalresearchassociateii",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:47Z",
+ "history": [],
+ "id": "dabcda087f",
+ "location": "Remote, Brazil",
+ "location_scope": "br",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "mid",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "root cause analysis",
+  "audit",
+  "process improvement",
+  "regulatory compliance",
+  "clinical research",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "FSP Clinical Research Associate II",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:47Z",
+ "url": "https://thermofisher.wd5.myworkdayjobs.com/en-US/thermofishercareers/job/Remote-Brazil/FSP-Clinical-Research-Associate-II_R-01371755",
+ "visa_likelihood": 0.15,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

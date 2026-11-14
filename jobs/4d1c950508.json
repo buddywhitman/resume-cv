@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Arm India",
+ "dedupe_key": "armindiafirmwaresecuritypentestengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:59Z",
+ "history": [],
+ "id": "4d1c950508",
+ "location": "Budapest, Hungary",
+ "location_scope": "hu",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: rust (+3)"
+ ],
+ "role_type": "mid",
+ "score": 50,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "rust",
+  "c++",
+  "cryptography",
+  "accounting",
+  "learning & development"
+ ],
+ "tier": "skip",
+ "title": "Firmware Security / PenTest Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:59Z",
+ "url": "https://careers.arm.com/job/budapest/firmware-security-pentest-engineer/33099/92836958368",
+ "visa_likelihood": 0.8,
+ "work_mode": "hybrid",
+ "yoe_min": 2
+}

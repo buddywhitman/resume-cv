@@ -1,0 +1,42 @@
+{
+ "ats": "greenhouse",
+ "category_path": "data_ai/data",
+ "company": "Figma",
+ "dedupe_key": "figmaapplieddataresearcher",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:48Z",
+ "history": [],
+ "id": "65a9762736",
+ "location": "San Francisco, CA • New York, NY • United States",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: dbt, figma, python, snowflake (+12)"
+ ],
+ "role_type": "mid",
+ "score": 39,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "llm",
+  "sql",
+  "snowflake",
+  "dbt",
+  "statistics",
+  "figma"
+ ],
+ "tier": "skip",
+ "title": "Applied Data Researcher",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:48Z",
+ "url": "https://boards.greenhouse.io/figma/jobs/6238480004?gh_jid=6238480004",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

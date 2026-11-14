@@ -1,0 +1,32 @@
+{
+ "ats": "workday",
+ "category_path": "operations/manufacturing/ehs",
+ "company": "Roche",
+ "dedupe_key": "rocheofficeexecutiveinternhungarianspeaking",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "4b73806b14",
+ "location": "Budapest",
+ "location_scope": "hu",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "internship",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "Office Executive Intern - Hungarian speaking",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://roche.wd3.myworkdayjobs.com/en-US/roche-ext/job/Budapest/Office-Executive-Intern---Hungarian-speaking_202611-128361-1",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

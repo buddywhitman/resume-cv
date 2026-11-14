@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Amazon",
+ "dedupe_key": "amazonembeddedsoftwareengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:54Z",
+ "history": [],
+ "id": "0e16968ade",
+ "location": "Haifa, Haifa, ISR",
+ "location_scope": "il",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 47,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "aws"
+ ],
+ "tier": "skip",
+ "title": "Embedded Software Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:54Z",
+ "url": "https://www.amazon.jobs/en/jobs/10600951/embedded-software-engineer",
+ "visa_likelihood": 0.3,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

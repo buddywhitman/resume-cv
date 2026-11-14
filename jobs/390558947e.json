@@ -1,0 +1,41 @@
+{
+ "ats": "lever",
+ "category_path": "engineering/infra",
+ "company": "Jobgether",
+ "dedupe_key": "jobgetherfoundinginfrastructureengineer",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:22Z",
+ "history": [],
+ "id": "390558947e",
+ "location": "US",
+ "location_scope": "us",
+ "posted_at": "2026-11-12",
+ "reasons": [
+  "excluded company (own employer or job aggregator)"
+ ],
+ "role_type": "founding_engineer",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "docker",
+  "terraform",
+  "ci/cd",
+  "identity & access management",
+  "privacy law"
+ ],
+ "tier": "skip",
+ "title": "Founding Infrastructure Engineer",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:22Z",
+ "url": "https://jobs.lever.co/jobgether/7f612467-c5a6-46d0-9e01-7bf055856e74",
+ "visa_likelihood": 1.0,
+ "visa_supported": true,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

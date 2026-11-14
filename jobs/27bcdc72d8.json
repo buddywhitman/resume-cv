@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "IQVIA",
+ "dedupe_key": "iqviaseniorclinicalresearchassociatehomebasediqviabiotechbelgium",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:48Z",
+ "history": [],
+ "id": "27bcdc72d8",
+ "location": "Zaventem, Belgium",
+ "location_scope": "be",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "senior",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "clinical research",
+  "good clinical practice",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Senior Clinical Research Associate (Home Based) - IQVIA Biotech - Belgium",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:48Z",
+ "url": "https://iqvia.wd1.myworkdayjobs.com/en-US/iqvia/job/Zaventem-Belgium/Senior-Clinical-Research-Associate--Home-Based----IQVIA-Biotech---Belgium_R1579822",
+ "visa_likelihood": 0.7,
+ "work_mode": "remote",
+ "yoe_min": 1
+}

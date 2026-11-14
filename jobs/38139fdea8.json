@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "category_path": "data_ai/data",
+ "company": "The New York Times",
+ "dedupe_key": "thenewyorktimeslocalinvestigationsfellowshipexpressionofinterest",
+ "employment_type": "fellowship",
+ "first_seen": "2026-11-14T22:25:33Z",
+ "history": [],
+ "id": "38139fdea8",
+ "location": "Remote - USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+25)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "llm",
+  "social media strategy"
+ ],
+ "tier": "skip",
+ "title": "Local Investigations Fellowship Expression of Interest",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:33Z",
+ "url": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4637331005",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

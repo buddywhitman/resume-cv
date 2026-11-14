@@ -1,0 +1,35 @@
+{
+ "ats": "workday",
+ "company": "Raytheon",
+ "dedupe_key": "raytheonprogramcostcontrolsanalyst",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "f1eb2d3bd5",
+ "location": "US-CA-REMOTE",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for us ca: open through the contractor route unless the description closes it (+14)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 45,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "financial reporting",
+  "advanced excel"
+ ],
+ "tier": "skip",
+ "title": "Program Cost Controls Analyst",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:09Z",
+ "url": "https://globalhr.wd5.myworkdayjobs.com/en-US/REC_RTX_Ext_Gateway/job/US-CA-REMOTE/Program-Cost-Controls-Analyst_01875929",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

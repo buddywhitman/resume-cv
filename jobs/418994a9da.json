@@ -1,0 +1,29 @@
+{
+ "ats": "generic",
+ "category_path": "healthcare/nursing",
+ "company": "Nephroplus",
+ "dedupe_key": "nephroplusstaffnurse",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:03Z",
+ "history": [],
+ "id": "418994a9da",
+ "location": "Vadodara",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Staff Nurse",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:03Z",
+ "url": "https://www.naukri.com/job-listings-staff-nurse-nephroplus-vadodara-0-to-5-years-131126018633",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}

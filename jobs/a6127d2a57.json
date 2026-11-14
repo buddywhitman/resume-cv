@@ -1,0 +1,31 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/nursing",
+ "company": "Iberdrola",
+ "dedupe_key": "iberdrolaagentedefaturamento",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:28Z",
+ "history": [],
+ "id": "a6127d2a57",
+ "location": "Brazil, Rio Claro",
+ "location_scope": "br",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "mid",
+ "score": 35,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "title": "Agente de Faturamento",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:28Z",
+ "url": "https://iberdrola.wd3.myworkdayjobs.com/en-US/Iberdrola/job/Brazil-Rio-Claro/Agente-de-Faturamento_R-35257",
+ "visa_likelihood": 0.15,
+ "work_mode": "on_site",
+ "yoe_min": 2
+}

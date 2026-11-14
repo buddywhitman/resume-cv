@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "category_path": "people",
+ "company": "U.S. Bank",
+ "dedupe_key": "usbankhrcoordinator",
+ "employment_type": "contract",
+ "first_seen": "2026-11-14T22:25:38Z",
+ "history": [],
+ "id": "a2a04399fb",
+ "location": "London, GBR",
+ "location_scope": "uk",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority mid, yoe_min 1 (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "mid",
+ "score": 27,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service",
+  "advanced excel",
+  "ms office"
+ ],
+ "tier": "skip",
+ "title": "HR Coordinator",
+ "track": null,
+ "updated_at": "2026-11-14T22:25:38Z",
+ "url": "https://usbank.jobs/london/hr-coordinator/B413947BC87E4CD7A416AED9FBA6F758/job",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

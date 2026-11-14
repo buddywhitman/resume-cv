@@ -1,0 +1,37 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/pharma/clinical_research",
+ "company": "Upenn",
+ "dedupe_key": "upennclinicalresearchcoordinatorb",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:43Z",
+ "history": [],
+ "id": "7af06721de",
+ "location": "Perelman Center for Adv Medicine",
+ "location_scope": "unspecified",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "gcp",
+  "underwriting",
+  "clinical research",
+  "good clinical practice"
+ ],
+ "tier": "skip",
+ "title": "Clinical Research Coordinator B",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:43Z",
+ "url": "https://upenn.wd1.myworkdayjobs.com/en-US/careers-at-penn/job/Perelman-Center-for-Adv-Medicine/Clinical-Research-Coordinator-B_JR00130111-1",
+ "visa_likelihood": 0.193,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

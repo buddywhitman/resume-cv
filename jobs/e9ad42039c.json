@@ -1,0 +1,34 @@
+{
+ "ats": "workday",
+ "category_path": "healthcare/allied_health",
+ "company": "CVS Health",
+ "dedupe_key": "cvshealthpharmacytechnician",
+ "employment_type": "part_time",
+ "first_seen": "2026-11-14T22:24:10Z",
+ "history": [],
+ "id": "e9ad42039c",
+ "location": "IN - Sellersburg",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "junior",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "Pharmacy Technician",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:10Z",
+ "url": "https://cvshealth.wd1.myworkdayjobs.com/en-US/CVS_Health_Careers/job/IN---Sellersburg/Pharmacy-Technician_R1103377",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 1
+}

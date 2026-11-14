@@ -1,0 +1,63 @@
+{
+ "ats": "generic",
+ "category_path": "engineering/hardware/embedded",
+ "company": "Working Nomads",
+ "coverage": 1.0,
+ "dedupe_key": "workingnomadsremoteembeddedsoftwareengineertoolqualification",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'remote within the united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for 2+ years (2+ years of relevant experience in Safety-Critical Software development/testing experience)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:19Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:14Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "3b558d0082",
+ "jd_match": 0.75,
+ "location": "",
+ "location_scope": "unspecified",
+ "packet": "applications/3b558d0082",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority junior, yoe_min 2 (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap: agile, javascript, python (+9)"
+ ],
+ "role_type": "junior",
+ "score": 80,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "javascript",
+  "c++",
+  "agile / scrum",
+  "kanban",
+  "jira",
+  "confluence",
+  "seo"
+ ],
+ "tier": "mass",
+ "title": "Remote Embedded Software Engineer – Tool Qualification",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:29:14Z",
+ "url": "https://www.working-nomads.com/jobs/quest-defense-systems-and-038-solutions-inc-embedded-software-engineer-tool-qualification-remote-2026-11-13",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 2
+}

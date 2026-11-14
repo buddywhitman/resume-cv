@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "category_path": "engineering/software",
+ "company": "Astranis",
+ "dedupe_key": "astranisembeddedsoftwaredevelopernetworkpayloadinternwinter2027",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:24:56Z",
+ "history": [],
+ "id": "642e2198fd",
+ "location": "San Francisco",
+ "location_scope": "us",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: python (+3)"
+ ],
+ "role_type": "internship",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "c++",
+  "signal processing"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Embedded Software Developer, Network/Payload Intern (Winter 2027)",
+ "track": "embedded",
+ "updated_at": "2026-11-14T22:24:56Z",
+ "url": "https://job-boards.greenhouse.io/astranis/jobs/4704571006",
+ "visa_likelihood": 0.0,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "data_ai/data/data_sci",
+ "company": "Scania",
+ "dedupe_key": "scaniamasterthesisinternomslipningochutvecklingavplaneringssystemfrborrfrsrjning",
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:58Z",
+ "history": [],
+ "id": "54f417e33b",
+ "location": "",
+ "location_scope": "unspecified",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "internship",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "kanban"
+ ],
+ "tier": "skip",
+ "title": "Master Thesis - Intern omslipning och utveckling av planeringssystem för borrförsörjning",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:58Z",
+ "url": "https://jobs.scania.com/job/S%C3%B6dert%C3%A4lje-Master-Thesis-Intern-omslipning-och-utveckling-av-planeringssystem-f%C3%B6r-borrf%C3%B6rs%C3%B6rjning-151-38/1455613833",
+ "visa_likelihood": 0.165,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

@@ -1,0 +1,36 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/security",
+ "company": "Northrop",
+ "dedupe_key": "northropcybersecurityanalyst19898royutah",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:09Z",
+ "history": [],
+ "id": "d8c39420ee",
+ "location": "United States-Utah-Roy",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 36,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "splunk",
+  "risk management"
+ ],
+ "tier": "skip",
+ "title": "Cybersecurity Analyst - 19898 - Roy Utah",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:09Z",
+ "url": "https://ngc.wd1.myworkdayjobs.com/en-US/Northrop_Grumman_External_Site/job/United-States-Utah-Roy/Cybersecurity-Analyst---19898---Roy-Utah_R10259723",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

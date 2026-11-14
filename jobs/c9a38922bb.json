@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "design/motion_video",
+ "company": "Maruti Techlabs",
+ "dedupe_key": "marutitechlabsfreshergraphicdesignerandvideoeditor",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:01Z",
+ "history": [],
+ "id": "c9a38922bb",
+ "location": "Ahmedabad",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 44,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "animation"
+ ],
+ "tier": "skip",
+ "title": "Fresher Graphic Designer and Video Editor",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:01Z",
+ "url": "https://www.naukri.com/job-listings-fresher-graphic-designer-and-video-editor-maruti-techlabs-ahmedabad-0-to-1-years-131126012829",
+ "visa_likelihood": 0.028,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

@@ -1,0 +1,34 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/support",
+ "company": "AO Globe Life",
+ "dedupe_key": "aoglobelifevirtualoperationssupportspecialistentryleveltrainingprovided",
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "9868750b9b",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)",
+  "stack overlap:  (+0)"
+ ],
+ "role_type": "new_grad",
+ "score": 51,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "customer service"
+ ],
+ "tier": "skip",
+ "title": "__ ✓ Virtual Operations Support Specialist | Entry Level | Training Provided",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://americanincomelifeaokevinblomquist.applytojob.com/apply/uea5nEHYJu/-------------Virtual-Operations-Support-Specialist-Entry-Level-Training-Provided",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

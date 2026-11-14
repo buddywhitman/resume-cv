@@ -1,0 +1,62 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "Accenture",
+ "dedupe_key": "accentureaiplatformengineeringconsultant",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:08Z",
+ "history": [],
+ "id": "f254019125",
+ "location": "San Francisco, 415 Mission Street, Corp; Milwaukee, 790 N Milwaukee St, Corp; Dallas, 5205 N OConnor Las Colinas, Corp; Columbus, 400 W. Nationwide Blvd, Corp; Kirkland, 416 6th Street South, Corp; Cincinnati, 4th Street, Corp; New York, One Manhattan West, Corp; Cleveland, 1400 W 10th Street, Corp; Oklahoma City, 525 NW 11th St, Corp; Austin, 323 Congress Avenue, Corp; Albany, 69 State St, Corp; Chicago, Accenture Tower, Corp; St. Pete, 140 Fountain Pkwy, Tampa Corp; Hartford, 280 Trumbull, Cor",
+ "location_scope": "us",
+ "posted_at": "2026-11-14",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority junior, yoe_min 1 (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: azure, bigquery, ci/cd, datadog, grafana, kubernetes, python, snowflake, terrafo (+15)"
+ ],
+ "role_type": "junior",
+ "score": 71,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "aws",
+  "gcp",
+  "azure",
+  "kubernetes",
+  "llm",
+  "sql",
+  "snowflake",
+  "databricks",
+  "bigquery",
+  "terraform",
+  "datadog",
+  "grafana",
+  "opentelemetry",
+  "vertexai",
+  "ci/cd",
+  "customer service"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Platform Engineering Consultant",
+ "track": "platform",
+ "updated_at": "2026-11-14T22:25:08Z",
+ "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/San-Francisco-415-Mission-Street-Corp/AI-Platform-Engineering-Consultant_R00372263",
+ "visa_likelihood": 0.017,
+ "work_mode": "unspecified",
+ "yoe_min": 1
+}

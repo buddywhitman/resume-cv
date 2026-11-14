@@ -1,0 +1,52 @@
+{
+ "ats": "workday",
+ "category_path": "data_ai/ai_ml",
+ "company": "ASML",
+ "dedupe_key": "asmlinternshipcoopaiengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:25:23Z",
+ "history": [],
+ "id": "8b111da74e",
+ "location": "San Diego, CA, USA",
+ "location_scope": "us",
+ "posted_at": "2026-11-10",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "stack overlap: agile, azure, ci/cd, java, python (+15)"
+ ],
+ "role_type": "internship",
+ "score": 67,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "python",
+  "java",
+  "azure",
+  "sql",
+  "databricks",
+  "ci/cd",
+  "agile / scrum"
+ ],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Internship- Co-Op: AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T22:25:23Z",
+ "url": "https://asml.wd3.myworkdayjobs.com/en-US/asmlext1/job/San-Diego-CA-USA/Internship--Co-Op--Data-Engineer_J-00355627",
+ "visa_likelihood": 0.303,
+ "work_mode": "unspecified",
+ "yoe_min": 0
+}

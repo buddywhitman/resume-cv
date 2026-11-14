@@ -1,0 +1,65 @@
+{
+ "ats": "workday",
+ "category_path": "engineering/software/fullstack",
+ "company": "Cisco",
+ "coverage": 1.0,
+ "dedupe_key": "ciscosoftwareengineerfullstack",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (listing)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "full_time",
+ "first_seen": "2026-11-14T22:25:11Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T22:29:10Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "be4a879e56",
+ "jd_match": 0.889,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/be4a879e56",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority mid, yoe_min 2 (+16)",
+  "location: Bengaluru on-site (+20)",
+  "stack overlap: agile, angular, docker, java, kubernetes, microservices, postgres, python (+15)"
+ ],
+ "role_type": "mid",
+ "score": 83,
+ "source": "employed",
+ "status": "tailored",
+ "tech_stack": [
+  "python",
+  "java",
+  "angular",
+  "kubernetes",
+  "docker",
+  "sql",
+  "postgres",
+  "microservices",
+  "agile / scrum",
+  "spring"
+ ],
+ "tier": "mass",
+ "title": "Software Engineer – Full Stack",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T22:29:10Z",
+ "url": "https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Full-Stack_2029300",
+ "visa_likelihood": 0.05,
+ "work_mode": "unspecified",
+ "yoe_min": 2
+}

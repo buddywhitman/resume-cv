@@ -1,0 +1,33 @@
+{
+ "ats": "generic",
+ "category_path": "business/sales",
+ "company": "The Delaney Agency llc",
+ "dedupe_key": "thedelaneyagencyllcremoteentrylevelsalesrepresentative",
+ "employment_type": "freelance",
+ "first_seen": "2026-11-14T22:24:08Z",
+ "history": [],
+ "id": "a719f2392f",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "role_type": "new_grad",
+ "score": 0,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [
+  "client management",
+  "crm",
+  "cold outreach"
+ ],
+ "tier": "skip",
+ "title": "Remote Entry Level Sales Representative",
+ "track": null,
+ "updated_at": "2026-11-14T22:24:08Z",
+ "url": "https://symmetryfinancialgroupthedelaneyagency.applytojob.com/apply/Dzcj6NY4lJ/Remote-Entry-Level-Sales-Representative",
+ "visa_likelihood": 0.0,
+ "visa_supported": false,
+ "work_mode": "remote",
+ "yoe_min": 0
+}

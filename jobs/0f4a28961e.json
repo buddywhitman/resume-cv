@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "category_path": "business/customer/cs",
+ "company": "Delhivery",
+ "dedupe_key": "delhiveryclientservicingintern",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "employment_type": "internship",
+ "first_seen": "2026-11-14T22:23:52Z",
+ "history": [],
+ "id": "0f4a28961e",
+ "location": "Kochi, Hyderabad, Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-11-13",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 59,
+ "source": "employed",
+ "status": "skipped",
+ "tech_stack": [],
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Client Servicing Intern",
+ "track": null,
+ "updated_at": "2026-11-14T22:23:52Z",
+ "url": "https://www.naukri.com/job-listings-client-servicing-intern-delhivery-kochi-hyderabad-bengaluru-0-to-2-years-131126018564",
+ "visa_likelihood": 0.028,
+ "work_mode": "on_site",
+ "yoe_min": 0
+}
