@@ -1,0 +1,63 @@
+# Maintainers near: exp-fettle voice agent (LiveKit Agents, SIP)
+From public commit history, 2026-11-14. A person's recent commit subjects are the line of work to open a message with.
+
+- **Long Chen**: 154 commits here, last 2026-11-13
+  - fix(elevenlabs): close idle text-to-dialogue sockets before the server does
+  - feat(gpt-live): add delegation recovery
+  - fix(voice): return to listening after a forced interrupt of unplayed speech
+  - fix(voice): keep the session busy while a reply is still owed
+- **Chenghao Mou · livekit.io**: 110 commits here, last 2026-11-12 · chenghao.mou@livekit.io
+  - feat(eot): add agent context, the mini model, and turn length
+  - fix: preserve manual commits during vad activity
+  - fix: snapshot manually committed user turns
+  - fix(voice): let only the STT end a turn the STT reopened
+- **Tina Nguyen · https://github.com/tinalenguyen**: 106 commits here, last 2026-11-12
+  - feat(google): add gemini-4-hydrogen to ChatModels
+  - feat(google): add gemini-4-carbon to ChatModels
+  - feat(google): add DecisionModel for Gemini's Decisions API
+  - feat(google): Gemini 3.5 Live Translate as a beta TranslationModel
+- **Théo Monnom**: 46 commits here, last 2026-09-15
+  - bithuman: resolve the SDK on Python 3.10 and 3.14 again
+  - feat(telemetry): full OTel GenAI semantic conventions + in-process PII stripping
+  - feat(simulation): stamp the run and job ids on session telemetry
+  - feat(simulation): pin text simulations to the low inference class
+- **David Zhao · livekit.io**: 30 commits here, last 2026-11-02 · dz@livekit.io
+  - update dependencies (#8325)l
+  - Detect stalled STT connections and limit recovery retries
+  - flatten fallback/stream adapter spans, name model on attempts
+  - update deps
+- **Jason Lernerman · livekit.io · https://github.com/u9g**: 23 commits here, last 2026-11-04 · jason.lernerman@livekit.io
+  - feat(voice): send session_closed to the remote session when the session closes
+  - fix(room_io): date a run's end at submission, not after a stalled capture
+  - fix(voice): suspend an AgentTask's awaiter in the run instead of unwatching it
+  - fix(elevenlabs): pad short commits so Scribe v2 keeps the session
+- **David Lange · assemblyai.com**: 16 commits here, last 2026-11-13 · dlange@assemblyai.com
+  - feat(assemblyai): add assemblyai-stt-3-7-realtime-agent streaming model
+  - feat(assemblyai): default the TTS voice to Audrey
+  - feat(assemblyai): add Streaming TTS (assemblyai-tts-1)
+  - feat(assemblyai): default to universal-3-6-pro
+- **Dhruv Kant Ladia · sarvam.ai**: 11 commits here, last 2026-10-30 · dhruvladia@sarvam.ai
+  - Sunset Sarvam TTS model bulbul:v2 and remove bulbul:v3-beta
+  - feat(sarvam): add bulbul:v4-flash TTS
+  - fix(sarvam): close the streams the STT collects
+  - fix(sarvam): drop orphan tool history when a turn declares no tools
+- **arunwpm-work · phonic.co**: 11 commits here, last 2026-11-10 · arun@phonic.co
+  - fix(phonic): reconnect after abnormal disconnects
+  - feat(phonic): add external_id option to RealtimeModel
+  - feat(phonic): add phonic_model option to select the phonic model version
+  - plugins/phonic: make allow_tool_chaining configurable per tool
+- **nightcityblade · haloailabs.com**: 9 commits here, last 2026-06-29 · jackchen@haloailabs.com
+  - fix: preserve transcription item id
+  - fix(azure): emit STT recognition usage metrics
+  - fix(xai): expose TTS websocket options
+  - fix(aws): recover Nova Sonic system instability errors
+- **ac · livekit.io**: 9 commits here, last 2026-11-02 · adrian.cowham@livekit.io
+  - feat(inference): WebSocket transport for inference.responses.LLM
+  - refactor(openai): Move the Responses engine into livekit-agents
+  - fix(deepgram): Drop the language hint the model cannot take, and add it for nova-3 multi
+  - feat(openai): send prompt cache breakpoints from the Responses LLM
+- **Cale Shapera · https://github.com/cshape**: 9 commits here, last 2026-11-04
+  - feat(fishaudio): add realtime STT
+  - feat(fishaudio): support drama-3 model
+  - feat(fishaudio): enable quality-guard on all TTS requests
+  - (expressive mode): register inference replaces presets

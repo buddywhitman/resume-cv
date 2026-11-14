@@ -1,0 +1,63 @@
+# Maintainers near: oss.01 FlowPrefill (vLLM v1 scheduler, PR #44794)
+From public commit history, 2026-11-14. A person's recent commit subjects are the line of work to open a message with.
+
+- **Nick Hill · redhat.com**: 42 commits here, last 2026-11-14 · nhill@redhat.com
+  - [Perf] Use `slots=True` on all internal dataclasses
+  - [Bugfix] Shut down the executor when EngineCore fails to start
+  - [Bugfix] Remove compiled models' bytecode hooks at in-process shutdown
+  - [Core] Simplify `prefill_schedule_interval` outside data parallelism
+- **aoshen02 · inferact.ai**: 25 commits here, last 2026-11-14 · aoshen@inferact.ai
+  - [Bugfix][AuxOutput] Size the routed-experts row cache from one source
+  - [Core][KVConnector] Keep the offloaded KV tier across pause/sleep
+  - [Sleep Mode] Level 2 discards only parameters
+  - [Bugfix][AuxOutput] Retain routed experts while a KV cache tier holds their blocks
+- **Wentao Ye · https://github.com/yewentao256**: 17 commits here, last 2026-11-02
+  - [Refactor] Remove dead code multiple places
+  - [Deprecation] Remove scheduled deprecated items
+  - [Refactor] Remove utils dead code
+  - [Perf] Support internal prefill checkpoints for Mamba prefix caching, 9%~25% TTFT improvement
+- **Yifan Qiao · inferact.ai**: 11 commits here, last 2026-11-06 · yifanqiao@inferact.ai
+  - [Bugfix][DP] Log cross-engine step statistics ordering at debug level
+  - [Bugfix][DSv4.1] Skip SWA bounded replay for KV loads that carry the window
+  - [Bugfix][Core] Exempt exactly the blocks an async KV load writes from zeroing
+  - [Feat][Model] Support encoder-side SWA-bounded replay for DeepSeek-V4.1-Flash
+- **Harry Mellor · https://github.com/hmellor**: 11 commits here, last 2026-11-13
+  - [Misc] Fix override and context manager type annotations
+  - [CI] Add check-docstring-style pre-commit hook and use single backticks in docstrings
+  - [Misc] Bump ruff to v0.17.2 and enable UP032, UP042, B007, F403 and F405
+  - [torch.compile] Replace config `compute_hash` with `compile_factors`
+- **Mark McLoughlin · redhat.com**: 9 commits here, last 2026-11-10 · markmc@redhat.com
+  - [Core][Metrics] Collect iteration details during scheduling
+  - [Core] Model console logging as CLI configuration
+  - [Core][Metrics] Remove unused `SchedulerStats.encoder_cache_usage`
+  - [Core][Metrics][BugFix] Replace num_cached_tokens/num_external_computed_tokens with PrefillStats
+- **Cyrus Leung · connect.ust.hk**: 8 commits here, last 2026-09-21 · tlleungac@connect.ust.hk
+  - [MM] Move `supports_multimodal_inputs` and cache out of registry
+  - [Refactor] Remove InputPreprocessor
+  - [UX] Improve error message for MM input too long
+  - [Misc] Reorganize inputs
+- **Tianyu Guo · mail2.sysu.edu.cn**: 8 commits here, last 2026-10-22 · guoty9@mail2.sysu.edu.cn
+  - [Bugfix][EPD] Check encoder readiness for prefix replay
+  - [Bugfix][Scheduler] Fix encoder cache deadlock with drafter look-ahead
+  - [Bugfix][EC Connector] Size transfers by measured encoder output widths
+  - [Bugfix][EPD] Skip sampling for encoder-only async steps
+- **Bugen Zhao · bugenzhao.com**: 8 commits here, last 2026-11-05 · i@bugenzhao.com
+  - [Rust Frontend] Report system_fingerprint from the engine's config hash
+  - [Rust Frontend] Export vllm:cache_config_info like Python
+  - [Rust Frontend] Report the engine's VllmConfig in /server_info
+  - [Core][Rust Frontend] Report structured-output compile failures as validation errors
+- **Itay Alroy · https://github.com/itayalroy**: 7 commits here, last 2026-09-12
+  - [Elastic EP] Reuse CUDA graphs across reconfiguration
+  - [Elastic EP] Async preparation
+  - elastic_ep: Fix issues with repeated scale up/down cycles
+  - Fix DP coordinator ZMQ port TOCTOU
+- **omerpaz95 · https://github.com/omerpaz95**: 7 commits here, last 2026-09-17
+  - [EC Connector] Add Metrics Collection
+  - [EC Connector] Added Build Connector Worker Meta for EC Connector
+  - [EC Connector] Call to EC Connector update_connector_output from scheduler
+  - [EC Connector] Add has_pending_push_work
+- **Nicolò Lucchesi · redhat.com**: 7 commits here, last 2026-10-26 · nlucches@redhat.com
+  - [Bugfix][DCP] Finalize the NIXL DCP interleave size before profiling
+  - [Mooncake] Address review nits from #56855
+  - [Core] Make parallel sampling (n>1) reqs admission atomic
+  - [Bugfix][Mooncake] Report request-level KV load failures under HMA

@@ -1,0 +1,63 @@
+# Maintainers near: oss.02 P-EAGLE and oss.03 DSpark (SGLang speculative decoding)
+From public commit history, 2026-11-14. A person's recent commit subjects are the line of work to open a message with.
+
+- **Liangsheng Yin**: 176 commits here, last 2026-11-09
+  - [Fix] dspark: Write deferred draft KV only for carried requests
+  - [Refactor] utils: Split `common.py` into topic modules and owner packages
+  - [Refactor] utils: Move domain-dependent modules out of `srt.utils`
+  - [Fix] spec: Make per-step draft `out_cache_loc` contiguous for KV writes
+- **Cheng Wan · https://github.com/ch-wan**: 93 commits here, last 2026-11-13
+  - [Refactor] mem_cache: Keep the KDA speculative ReplaySSM ring in the request sub-pool
+  - [Refactor] mem_cache: Keep the GDN speculative ReplaySSM ring in a request sub-pool of unified memory
+  - [Fix] mamba: Commit verified states into the slots the verify forward resolved
+  - [Feat] attention: Serve several window sub-pools per runner in the Triton backend
+- **Qiaolin Yu**: 28 commits here, last 2026-11-10
+  - [Feat] spec: Online acceptance estimator for DSpark confidence-scheduled verification
+  - [Perf] dspark: Build the compact verify window and stage its padded layout in one launch each
+  - [Fix] Spec: Fall back to eager when the ragged-verify tier exceeds the captured grid
+  - [Perf] spec-decoding: fuse simulated speculative acceptance tensor preparation
+- **fzyzcjy · https://github.com/fzyzcjy**: 19 commits here, last 2026-10-30
+  - [Feat] kv-canary: Pass through canary info when the KV-canary is enabled
+  - [Feat] RL: Report prompt KV weight versions in generation metadata
+  - Fix bookkeeping fields not encapsulated with real allocations in normal alloc, PD pre-alloc, DFlash and EAGLE
+  - Lightweight extract allocation logic from mem_cache/common.py to more clearly show nearly parallel variants
+- **Khoa Pham · radixark.ai**: 18 commits here, last 2026-11-06 · khoa.pham@radixark.ai
+  - [Feat] kimi-k3.1: DSPARK and DFLASH under decode context parallelism
+  - [Fix] dsv4: Build the DSpark draft block metadata without host sequence lengths
+  - [Fix] Land the decode mamba checkpoint depth on the tree page under DCP
+  - [Spec] Add `trtllm_mha` support for Gemma 4 MTP draft attention backend
+- **Lianmin Zheng**: 16 commits here, last 2026-09-26
+  - Make sliding-window caching and speculative batch padding extensible
+  - Use runtime token widths for Triton speculative verification
+  - Improve CUDA graph and speculative execution output handling
+  - Decouple speculative draft capacity from runtime state
+- **YAMY · https://github.com/YAMY1234**: 15 commits here, last 2026-11-05
+  - [Perf] [NVIDIA] speculative-decoding: Add generic CUDA runtime fast paths
+  - [Perf] [NVIDIA] speculative-decoding: Bind generic provider strategies
+  - [Refactor] environ: Rename the SGLANG_Q35MF_* runtime switches to SGLANG_OPT_* names
+  - [Perf] [NVIDIA] speculative: Move the host work between Qwen3.5 MTP decode graphs into the graphs (1/2)
+- **weireweire · nvidia.com**: 14 commits here, last 2026-11-10 · weiliangl@nvidia.com
+  - [Perf] [NVIDIA] dflash: Top up decode KV pages for the whole batch on allocation steps
+  - [Perf] [NVIDIA] dflash: Fill decode-prep length buffers in bulk
+  - [Fix] dspark: Stage each request's own SWA ring slot at batch size 1
+  - [Fix] dspark: Keep the real verify accept cost under simulated acceptance
+- **Xiaoyu Zhang**: 11 commits here, last 2026-11-13
+  - [Refactor] cleanup: Prune dead code and env vars, fix silent failures found by the code-cleanup skill
+  - [Refactor] env: Dispatch on the GPU architecture instead of env vars that restate it
+  - [Refactor] kernels/diffusion/tests: Prune new dead code and make silently skipped tests run
+  - [Refactor] kernels: Add the plugin kernel backend and split plugin contracts from their srt integration
+- **Baizhou Zhang**: 9 commits here, last 2026-10-23
+  - [Feat] glm5.3flash: Support padded CP BCG and prefix replay with PD/DFlash2
+  - [Feat] HiCache: Support fused DFLASH KV in unified hybrid SWA pools
+  - [Refactor] attention: centralize linear and draft TP group selection
+  - [Feat] cp: Enable GLM-5.3 Flash interleave BCG with batched prefill and DFlash2
+- **Tarushii Goel · thinkingmachines.ai**: 8 commits here, last 2026-06-23 · tarushii@thinkingmachines.ai
+  - Refactor / simplify `MultiLayerEagleDraftExtendCudaGraphRunner` to use rotation
+  - [sgl] reduce specdec cpu overhead
+  - [sgl] fix incorrect behavior in cuda graph draft extend
+  - [sgl] add support for weight update function in spedec
+- **cctry**: 8 commits here, last 2026-09-01
+  - [Memory] Size the CUDA graph pool from warmup measurements and fix graph-pool borrowing
+  - [Memory] Borrow CUDA graph pool storage for EAGLE sampling
+  - [PD] Preserve decode KV across retraction in HiCache
+  - Make CUDA graph disabling PD-role-aware (prefill/decode)
