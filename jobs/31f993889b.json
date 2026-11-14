@@ -1,7 +1,10 @@
 {
  "ats": "ashby",
  "company": "Harvey",
+ "contacts": 2,
+ "coverage": 1.0,
  "dedupe_key": "harveyresearchengineerscientistdataevals",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "needs": [],
@@ -15,10 +18,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:25Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:43Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "31f993889b",
+ "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/31f993889b",
  "posted_at": "2026-11-02",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -28,11 +41,11 @@
  ],
  "score": 89,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Research Engineer / Scientist, Data & Evals",
  "track": "research",
- "updated_at": "2026-11-14T05:52:30Z",
+ "updated_at": "2026-11-14T11:17:23Z",
  "url": "https://jobs.ashbyhq.com/harvey/6c87b165-99ad-484e-b34b-1cf2ab0c92d5",
  "work_mode": "remote"
 }

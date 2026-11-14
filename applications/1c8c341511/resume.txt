@@ -1,0 +1,60 @@
+                                                        Pulkit Kumar
+                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
+              Full-Stack Engineer (Backend Leaning) - Payments Engineering · billing, payments and webhooks
+                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+Backend-leaning full-stack engineer who has shipped billing end to end: six-currency-band pricing where only the payment webhook can
+change a plan, HMAC-verified Razorpay checkout, and atomic Redis Lua reservations that prevent overselling during burst drops.
+EXPERIENCE
+Chief Technology Officer                                                                                              Nov 2025 - Present
+Guaq AI                                                                                                                     Bengaluru, IN
+   Built billing in six currency bands where only the payment webhook can change a plan and the charged price follows the card's billing
+   country, closing a query-string PPP loophole.
+   Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and
+   operations, documented in 30 architecture decision records.
+   Prevented overselling during burst drops with atomic Redis Lua reservations made before the database transaction (batch all-or-
+   nothing with rollback) plus a DB re-check, with Razorpay signature-verified payments behind a four-provider adapter.
+   Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks,
+   KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B leads to the founder.
+Software Engineer                                                                                                      Jan 2026 - Jul 2026
+Fettle                                                                                                                      Hyderabad, IN
+   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
+   agent webhooks), running in Docker in CI.
+   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
+   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
+AI Engineer                                                                                                           Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                               Bengaluru, IN
+   Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
+   modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.
+   Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
+   3-replica benchmark.
+Data Engineer                                                                                                         Jul 2024 - Dec 2024
+DCPR AI                                                                                                                     Bengaluru, IN
+   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+   and per-page fault isolation.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+SKILLS
+ML / AI: latency, agents, experimentation, speech, throughput, OpenAI API, AI agents, LiveKit Agents, vLLM
+Practices: system design, Debugging, compliance, security, testing, unit testing, Agile, mentoring
+Backend & Data: Redis, webhooks, PostgreSQL, FastAPI, OAuth 2.0/2.1, web scraping, Celery, Stripe, Supabase, Django
+Infra & Cloud: Kubernetes, monitoring, Docker, Linux, CI/CD, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Languages: Python, PostgreSQL, C++, Bash, C, LaTeX, TypeScript, Verilog
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                                 Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
+  inference, under review)
+  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
+  twice)
+

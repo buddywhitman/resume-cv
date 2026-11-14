@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Harvey",
+ "coverage": 1.0,
  "dedupe_key": "harveyresearchengineerscientistreinforcementlearning",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,21 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:25Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:48Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "49c270f8ea",
+ "jd_match": 0.857,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "deep: not prepared; posting requires hands-on SFT/RL post-training of LLMs, KB has no evidence. Owner's call.",
+ "packet": "applications/49c270f8ea",
  "posted_at": "2026-11-02",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -28,11 +40,11 @@
  ],
  "score": 89,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Research Engineer / Scientist, Reinforcement Learning",
  "track": "research",
- "updated_at": "2026-11-14T05:52:31Z",
+ "updated_at": "2026-11-14T11:17:23Z",
  "url": "https://jobs.ashbyhq.com/harvey/30df72cf-ee68-4194-864e-47745ca8b6e0",
  "work_mode": "remote"
 }

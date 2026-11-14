@@ -1,7 +1,10 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "contacts": 0,
+ "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineerbackendleaningpaymentsengineering",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "needs": [],
@@ -13,10 +16,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:18Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:38Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "1c8c341511",
+ "jd_match": 0.944,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/1c8c341511",
  "posted_at": "2026-11-02",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -26,11 +39,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Full-Stack Engineer (Backend Leaning) - Payments Engineering",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:30Z",
+ "updated_at": "2026-11-14T11:17:23Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/e4e0450f-d139-4f8e-b210-2f326a680d90",
  "work_mode": "remote"
 }

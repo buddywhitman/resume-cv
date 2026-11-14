@@ -1,7 +1,10 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "contacts": 0,
+ "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineerfrontendleaningstudio",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "needs": [],
@@ -15,10 +18,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:18Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T11:14:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "9f7ae8eda3",
+ "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/9f7ae8eda3",
  "posted_at": "2026-11-03",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -28,11 +41,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Full-Stack Engineer (Frontend Leaning) - Studio",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:29Z",
+ "updated_at": "2026-11-14T11:17:23Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/e6924f60-c8cc-42b3-9d05-2442ec30e12d",
  "work_mode": "remote"
 }
