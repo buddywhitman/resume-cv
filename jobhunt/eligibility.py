@@ -106,10 +106,15 @@ def learn_stage(company, stage=None, kind=None, source=None):
     """Record a company's funding stage on the state branch so it is looked up once, ever."""
     state = os.environ.get("JOBHUNT_STATE") or os.path.join(kb.ROOT, ".jobhunt-state")
     p = os.path.join(state, "companies.json")
-    d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    try:
+        d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    except ValueError:
+        d = {}
     d[company] = {k: v for k, v in {"stage": stage, "kind": kind, "source": source, "checked": dt.date.today().isoformat()}.items() if v}
     os.makedirs(state, exist_ok=True)
-    json.dump(d, open(p, "w", encoding="utf-8"), indent=1, sort_keys=True, ensure_ascii=False)
+    with open(p + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=1, sort_keys=True, ensure_ascii=False)
+    os.replace(p + ".tmp", p)
     global _stage_cache
     _stage_cache = None
     return d[company]
@@ -117,6 +122,8 @@ def learn_stage(company, stage=None, kind=None, source=None):
 
 def stage_rank(stage):
     s = (stage or "").lower().strip()
+    if s.startswith("series a or later"):
+        return STAGES.index("series a")
     m = re.match(r"series ([a-z])\b", s)
     if m:
         return min(2 + ord(m.group(1)) - ord("a"), STAGES.index("late stage"))
@@ -127,6 +134,45 @@ def stage_rank(stage):
         return STAGES.index("public")
     if re.search(r"growth|pre-ipo|unicorn", s):
         return STAGES.index("late stage")
+    return None
+
+
+def stage_from_text(text):
+    """Funding stage the posting states about its own company ("our Series B", "raised $60M", "NASDAQ: XYZ"). → (stage, quote) or None.
+    Free signal: most startup postings carry a funding line in the company blurb."""
+    low = re.sub(r"\s+", " ", text.lower())
+    m = re.search(r"(nasdaq|nyse|\bnse|\bbse|lse|tsx)\s*:\s*[a-z.]{1,8}\b|publicly[- ]traded|(we are|we're|is|as) an? (global )?(public|fortune (50|100|500)) company|went public|since our ipo|listed on (the )?(nasdaq|nyse|nse|bse)", low)
+    if m:
+        return "Public", m.group(0)
+    m = re.search(r"(founded|established|started|incorporated|in business since|since) (in )?(18\d\d|19\d\d|200\d|201[0-2])\b", low)
+    if m:
+        return "Established", m.group(0)
+    m = re.search(r"(\d{1,3}(?:,\d{3})+|\d{4,6})\+? (employees|team members|people worldwide|professionals|associates|colleagues|staff)", low)
+    if m and int(m.group(1).replace(",", "")) >= 1000:
+        return "Established", m.group(0)
+    best = None
+    for m in re.finditer(r"(?<![a-z])series[- ]([a-k])\b", low):
+        ctx = low[max(0, m.start() - 90): m.end() + 60]
+        if re.search(r"(customers?|clients?|portfolio|companies|startups) (from|at|between|ranging)|from seed to|seed to series|pre-seed to|through series|to series [a-k] (startups|companies)|serve|helping (startups|companies)|post[- ]series|series [a-k]\+? (startups|companies|founders)", ctx):
+            continue                                   # describing its customers' stage, not its own
+        r = stage_rank("series " + m.group(1))
+        if best is None or r > best[0]:
+            best = (r, "Series " + m.group(1).upper(), ctx[60:150].strip())
+    if best:
+        return best[1], best[2]
+    m = re.search(r"valu(ed|ation)( of| at)? (over |more than |~|about )?\$\s?(\d+(?:\.\d+)?)\s?(b\b|bn|billion)|\bunicorn\b|decacorn", low)
+    if m:
+        return "Late stage", m.group(0)
+    top = None
+    for m in re.finditer(r"(raised|secured|closed|backed by|funding of|in funding|total funding)[^.]{0,60}?\$\s?(\d+(?:\.\d+)?)\s?(m\b|mm\b|million|b\b|bn|billion)|\$\s?(\d+(?:\.\d+)?)\s?(m\b|mm\b|million|b\b|bn|billion)[^.]{0,40}?(in (total )?funding|raised|round|from investors)", low):
+        amt = float(m.group(2) or m.group(4)) * (1000 if (m.group(3) or m.group(5))[0] == "b" else 1)
+        if top is None or amt > top[0]:
+            top = (amt, re.sub(r"\s+", " ", m.group(0))[:90])
+    if top and top[0] >= float((cfg().get("startup_gate") or {}).get("min_raise_musd_as_series_a", 20)):
+        return "Series A or later (states $%gM raised)" % top[0], top[1]
+    if re.search(r"\b(pre-seed|seed)[- ](stage|funded|round|funding)|raised (a |our )?(pre-)?seed", low):
+        m = re.search(r"\b(pre-seed|seed)[- ](stage|funded|round|funding)|raised (a |our )?(pre-)?seed", low)
+        return ("Pre-seed" if "pre-seed" in m.group(0) else "Seed"), m.group(0)
     return None
 
 
@@ -141,6 +187,14 @@ def company_gate(job, text):
         rec = next((v for k, v in stage_table().items() if len(k) > 4 and (c.startswith(k) or k.startswith(c)) and len(c) > 4), None)
     stage = job.get("stage") or (rec or {}).get("stage")
     kind = job.get("company_kind") or (rec or {}).get("kind")
+    if not stage and not kind and text:
+        found = stage_from_text(text)
+        if found:
+            stage = found[0]
+            if job.get("company") and os.path.isdir(os.environ.get("JOBHUNT_STATE") or os.path.join(kb.ROOT, ".jobhunt-state")):
+                learn_stage(job["company"], stage, "established" if stage in ("Public", "Established") else "startup", "posting text: \"%s\"" % found[1][:120])
+            if stage in ("Public", "Established"):
+                kind = "established"
     if kind in ("established", "public", "bigco", "research_lab", "university", "government", "gcc"):
         return "ok", "established employer (%s): the startup funding rule does not apply" % kind, None
     if (job.get("ats") or "") in ("workday", "successfactors", "taleo", "icims", "eightfold", "oracle", "phenom") and not stage:
@@ -447,6 +501,14 @@ def selftest():
     assert comp_lpa("Stipend: ₹80,000 per month", intern=True)["lpa"] == 9.6
     assert comp_lpa("Base salary $120,000 - $160,000 per year")["lpa"] > 100
     assert comp_lpa("We raised $20M Series A") is None
+    assert stage_from_text("We recently closed our Series B led by Accel.")[0] == "Series B"
+    assert stage_from_text("We work with startups from seed to Series C.") is None
+    assert stage_from_text("Backed by a16z, we have raised $45M to date.")[0].startswith("Series A or later")
+    assert stage_from_text("Acme (NASDAQ: ACME) builds chips.")[0] == "Public"
+    assert stage_from_text("We are a seed-stage company of 8.")[0] == "Seed"
+    assert stage_from_text("Trusted by Fortune 500 customers worldwide.") is None
+    assert stage_from_text("Founded in 2004, we now have 3,500 employees.")[0] == "Established"
+    assert stage_from_text("A team of 40 employees building agents.") is None
     assert years_required("Over the past 10 years we grew.\n3-5 years of experience in C++.\nBonus: 8+ years with CUDA")[0] == 3
     assert years_required("- 5+ years in IT engineering or corporate security engineering, ideally at a cloud-native company.")[0] == 5
     assert years_required("Prior professional experience of 8-10 Years creating technical documentation")[0] == 8

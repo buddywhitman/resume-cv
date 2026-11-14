@@ -11,6 +11,7 @@ overrides.yaml (optional, written by the deep-tier agent after research):
     headline: "..."            summary: "..."            track: ml-infra
     pin_bullets: [id, ...]     drop_bullets: [id, ...]   rewrite: {bullet_id: "new text"}
     pin_entries: [id, ...]     drop_entries: [id, ...]   extra_keywords: [..]
+    sections: [open_source, experience, projects, skills, education, publications]   # section order for this posting
 """
 import argparse
 import html
@@ -66,7 +67,7 @@ def bullet_usable(b, allowed):
     return all(kb.claim_status(c) in allowed + ["confirm"] or kb.claim_status(c) in allowed for c in b.get("claims", []) or [])
 
 
-def score_bullet(b, tracks_ranked, jd_skills, amap, home=None):
+def score_bullet(b, tracks_ranked, jd_skills, amap, home=None, terms=None):
     anchors = kb.config().get("lead_bullets", {}).get(home, [])
     comps = (kb.entries().get(home) or {}).get("components") or []
     btracks = {amap.get(t, t) for t in b.get("tracks", [])}
@@ -76,6 +77,8 @@ def score_bullet(b, tracks_ranked, jd_skills, amap, home=None):
     s += 1.2 * sum(1 for t in tracks_ranked[1:] if t in btracks)
     hits = [sid for sid, meta in jd_skills.items() if kb.text_has(b["text"], kb.skills()[sid]["forms"])]
     s += min(3, len(hits)) * 2.0
+    if terms:                                   # words and phrases this posting shares with the bullet (beyond the skills list)
+        s += min(4.0, sum(terms[t] for t in kb.term_hits(b["text"], terms)))
     s += GRADE.get(b.get("grade", "R"), 0.5)
     if re.search(r"\d", b["text"]):
         s += 1.0
@@ -106,7 +109,11 @@ def drop_concurrent(exp, entry_score, limit):
 
 def near_duplicate(a, b):
     ta, tb = set(re.findall(r"[a-z0-9]{4,}", a.lower())), set(re.findall(r"[a-z0-9]{4,}", b.lower()))
-    return len(ta & tb) / max(1, min(len(ta), len(tb))) > 0.6
+    if len(ta & tb) / max(1, min(len(ta), len(tb))) > 0.6:
+        return True
+    # the same result told twice: two bullets that share two or more of the same figures ("~4 s", "800 ms", "30%")
+    na, nb = (set(re.findall(r"\d[\d,.]*\s?(?:%|ms|ns|x|×|K|M|TB|GB|s\b)", t)) for t in (a, b))
+    return len({re.sub(r"\s", "", x) for x in na} & {re.sub(r"\s", "", x) for x in nb}) >= 2
 
 
 def choose(args, ov):
@@ -115,6 +122,7 @@ def choose(args, ov):
     jd = open(args.jd, encoding="utf-8").read() if args.jd else ""
     jd_all = args.title + "\n" + jd + "\n" + " ".join(ov.get("extra_keywords", []))
     jd_skills = kb.find_skills(jd_all)
+    terms, term_gaps = kb.jd_terms(jd_all)
     tracks_ranked = [ov["track"]] if ov.get("track") else ([args.track] if args.track else [])
     tracks_ranked += [t for t in kb.pick_tracks(args.title, jd) if t not in tracks_ranked]
     tracks_ranked = tracks_ranked[:3]
@@ -132,9 +140,10 @@ def choose(args, ov):
         home = b.get("employer_default") or b["entry"]
         if home not in entries or home in ov.get("drop_entries", []):
             continue
-        b["_score"], b["_hits"] = score_bullet(b, tracks_ranked, jd_skills, amap, home)
-        if b["id"] in ov.get("pin_bullets", []):
-            b["_score"] += 100
+        b["_score"], b["_hits"] = score_bullet(b, tracks_ranked, jd_skills, amap, home, terms)
+        pins = ov.get("pin_bullets", [])
+        if b["id"] in pins:                      # pinned bullets lead their entry, in the order the override lists them
+            b["_score"] += 100 + 10 * (len(pins) - pins.index(b["id"]))
         by_entry.setdefault(home, []).append(b)
     for eid, bl in by_entry.items():
         bl.sort(key=lambda x: -x["_score"])
@@ -176,7 +185,7 @@ def choose(args, ov):
     exp = drop_concurrent(exp, entry_score, cfg["max_concurrent_visible"])
     oss = ["oss"] if "oss" in pool else []
 
-    model = {"tracks": tracks_ranked, "jd_skills": jd_skills, "allowed": allowed, "sections": {}, "spare": []}
+    model = {"tracks": tracks_ranked, "jd_skills": jd_skills, "allowed": allowed, "sections": {}, "spare": [], "terms": terms, "term_gaps": term_gaps}
     for name, ids in (("experience", exp), ("projects", proj), ("research", res), ("open_source", oss)):
         items = []
         for rank, eid in enumerate(ids):
@@ -188,7 +197,8 @@ def choose(args, ov):
     exp_items = model["sections"]["experience"]
     exp_items.sort(key=lambda it: kb.date_key(kb.entry_facts(it["eid"])["dates"]), reverse=True)
     model["spare"].sort(key=lambda p: -p[1]["_score"])
-    order = [s for s in (track.get("sections") or DEFAULT_SECTIONS) if s != "summary_optional"]
+    fam_order = (cfg.get("section_order_by_family") or {}).get(kb.role_family(args.title) or "")
+    order = [s for s in (ov.get("sections") or fam_order or track.get("sections") or DEFAULT_SECTIONS) if s != "summary_optional"]
     seen, final = set(), []
     for s in order + DEFAULT_SECTIONS:
         s = "publications" if s in ("patents", "honours") else s
@@ -245,7 +255,9 @@ def coverage(model, page_text):
         (on_page if kb.text_has(page_text, sk[sid]["forms"] + [hit["form"]]) else missing).append(hit["form"])
     return {"jd_keywords_evidenced": evidenced, "on_page": on_page, "missing_with_evidence": missing,
             "jd_keywords_without_evidence": no_evidence,
-            "coverage": round(len(on_page) / len(evidenced), 3) if evidenced else 1.0}
+            "coverage": round(len(on_page) / len(evidenced), 3) if evidenced else 1.0,
+            # share of every keyword recognised in the posting that the page carries: the number an ATS keyword filter sees
+            "jd_match": round(len(on_page) / (len(evidenced) + len(no_evidence)), 3) if (evidenced or no_evidence) else None}
 
 
 CSS = """
@@ -293,7 +305,8 @@ def build_html(model, args, ov, rows):
              '<div class="contact">%s | <a href="mailto:%s">%s</a> | %s</div>' % (html.escape(prof["phone"]), prof["email"], prof["email"], links),
              '<div class="headline">%s</div>' % html.escape(headline),
              '<div class="avail">%s · %s</div>' % (html.escape(prof["location_line"]), html.escape(prof["availability"][avail_key]))]
-    summary = ov.get("summary") or ((cfg.get("summaries", {}).get(model["tracks"][0]) or track.get("summary")) if rc.get("summary") else None)
+    fam_summary = (cfg.get("summaries_by_family") or {}).get(kb.role_family(args.title) or "")
+    summary = ov.get("summary") or ((fam_summary or cfg.get("summaries", {}).get(model["tracks"][0]) or track.get("summary")) if rc.get("summary") else None)
     if summary:
         parts.append('<p class="summary">%s</p>' % esc(summary, bold))
 
@@ -458,6 +471,8 @@ def main():
         problems.append("page only %d%% full" % round(100 * m["fill"]))
     if cov["coverage"] < gate_cfg["min_keyword_coverage"]:
         problems.append("keyword coverage %.0f%% (missing: %s)" % (100 * cov["coverage"], ", ".join(cov["missing_with_evidence"])))
+    if cov["jd_match"] is not None and cov["jd_match"] < gate_cfg.get("min_jd_match", 0):
+        problems.append("only %d%% of the posting's keywords are backed by the KB (real gaps: %s)" % (round(100 * cov["jd_match"]), ", ".join(cov["jd_keywords_without_evidence"][:6])))
     if prof["name"] not in txt or prof["email"] not in txt:
         problems.append("name/email not extractable from the PDF text layer")
     for ch in gate_cfg["forbid_chars"]:
@@ -465,14 +480,19 @@ def main():
             problems.append("forbidden character %r on page" % ch)
     used = [{"id": b["id"], "entry": model["sections"][sec][i]["eid"], "grade": b.get("grade"), "status": b.get("status", "ship")}
             for sec, i, j, b in count_bullets(model)]
+    shared_on_page = sorted(kb.term_hits(page_text, model["terms"]), key=lambda t: -model["terms"][t])
+    shared_off_page = sorted(set(model["terms"]) - set(shared_on_page), key=lambda t: -model["terms"][t])
     report = {"title": args.title, "company": args.company, "tracks": model["tracks"], "pages": m["pages"], "fill": m["fill"],
-              "keywords": cov, "bullets": used, "claims_allowed": model["allowed"],
+              "keywords": cov, "bullets": used, "claims_allowed": model["allowed"], "section_order": model["order"],
+              "jd_terms": {"shared_on_page": shared_on_page[:40],
+                           "in_kb_not_on_page": shared_off_page[:25],      # the deep-tier agent can pin a bullet that carries these
+                           "repeated_in_jd_not_in_kb": model["term_gaps"]},  # the posting's own vocabulary the KB never uses: mirror it in a rewrite where true, else a real gap
               "gate": {"passed": not problems, "problems": problems}}
     with open(os.path.join(args.out, "report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1, ensure_ascii=False)
     with open(os.path.join(args.out, "answers.json"), "w", encoding="utf-8") as f:
         json.dump(answers_json(args), f, indent=1, ensure_ascii=False)
-    print(json.dumps({"track": model["tracks"][0], "pages": m["pages"], "fill": m["fill"], "coverage": cov["coverage"],
+    print(json.dumps({"track": model["tracks"][0], "pages": m["pages"], "fill": m["fill"], "coverage": cov["coverage"], "jd_match": cov["jd_match"],
                       "missing": cov["missing_with_evidence"], "no_evidence": cov["jd_keywords_without_evidence"],
                       "gate": "PASS" if not problems else "HOLD: " + "; ".join(problems)}))
     sys.exit(0 if not problems else 2)

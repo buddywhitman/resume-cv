@@ -81,3 +81,71 @@ companies:
   Snowflake:          {kind: established}
   Cloudflare:         {kind: established}
   Zoho:               {kind: established, aliases: ["Zoho Corporation"]}
+
+  # ── Added 2026-11-14 from the first catalogue sweep (same rule: only where the round or status is well known) ──
+  ClickHouse:         {kind: startup, stage: "Series C"}
+  N26:                {kind: startup, stage: "Series E"}
+  SingleStore:        {kind: startup, stage: "Series F"}
+  Addepar:            {kind: startup, stage: "Series F"}
+  Project44:          {kind: startup, stage: "Series F"}
+  HighRadius:         {kind: startup, stage: "Series C"}
+  Constructor:        {kind: startup, stage: "Series B", aliases: ["Constructor.io"]}
+  Hevo Data:          {kind: startup, stage: "Series B", aliases: ["Hevo"]}
+  Enterpret:          {kind: startup, stage: "Series A"}
+  Ema:                {kind: startup, stage: "Series A"}
+  Loft Orbital:       {kind: startup, stage: "Series C"}
+  Fi:                 {kind: startup, stage: "Series C", aliases: ["Fi Money", "epiFi"]}
+  CynLr:              {kind: startup, stage: "Series A"}
+  Stripe:             {kind: startup, stage: "Late stage"}
+  Rippling:           {kind: startup, stage: "Series F"}
+  Ramp:               {kind: startup, stage: "Series D"}
+  Notion:             {kind: startup, stage: "Series C"}
+  Vercel:             {kind: startup, stage: "Series E"}
+  Supabase:           {kind: startup, stage: "Series D"}
+  Replit:             {kind: startup, stage: "Series B"}
+  Postman:            {kind: startup, stage: "Series D"}
+  Razorpay:           {kind: startup, stage: "Series F"}
+  CRED:               {kind: startup, stage: "Series F"}
+  PhonePe:            {kind: startup, stage: "Late stage"}
+  Zepto:              {kind: startup, stage: "Late stage"}
+  BrowserStack:       {kind: startup, stage: "Series B"}
+  Chargebee:          {kind: startup, stage: "Series H"}
+  Canva:              {kind: startup, stage: "Late stage"}
+  Airtable:           {kind: startup, stage: "Series F"}
+  Figma:              {kind: established, stage: "Public"}
+  GitLab:             {kind: established, stage: "Public"}
+  Elastic:            {kind: established, stage: "Public"}
+  Paytm:              {kind: established, stage: "Public", aliases: ["One97 Communications"]}
+  AB InBev:           {kind: established, stage: "Public", aliases: ["Anheuser-Busch InBev"]}
+  Datadog:            {kind: established, stage: "Public"}
+  MongoDB:            {kind: established, stage: "Public"}
+  Confluent:          {kind: established, stage: "Public"}
+  Rubrik:             {kind: established, stage: "Public"}
+  Nutanix:            {kind: established, stage: "Public"}
+  Freshworks:         {kind: established, stage: "Public"}
+  Swiggy:             {kind: established, stage: "Public"}
+  Zomato:             {kind: established, stage: "Public", aliases: ["Eternal"]}
+  Ola Electric:       {kind: established, stage: "Public"}
+  Ather Energy:       {kind: established, stage: "Public", aliases: ["Ather"]}
+  Uber:               {kind: established, stage: "Public"}
+  Intuit:             {kind: established, stage: "Public"}
+  SAP:                {kind: established, stage: "Public", aliases: ["SAP Labs"]}
+  Cisco:              {kind: established, stage: "Public"}
+  Arista:             {kind: established, stage: "Public", aliases: ["Arista Networks"]}
+  NetApp:             {kind: established, stage: "Public"}
+  Pure Storage:       {kind: established, stage: "Public"}
+  Western Digital:    {kind: established, stage: "Public"}
+  Analog Devices:     {kind: established, stage: "Public"}
+  Renesas:            {kind: established, stage: "Public"}
+  STMicroelectronics: {kind: established, stage: "Public"}
+  Infineon:           {kind: established, stage: "Public"}
+  Tata Elxsi:         {kind: established, stage: "Public"}
+  KPIT:               {kind: established, stage: "Public", aliases: ["KPIT Technologies"]}
+  Canonical:          {kind: established}
+  Jump Trading:       {kind: established}
+  Graviton Research Capital: {kind: established, aliases: ["Graviton"]}
+  Esri:               {kind: established}
+  Toradex:            {kind: established}
+  New Era Technology: {kind: established}
+  Zerodha:            {kind: established}
+  Flipkart:           {kind: established}

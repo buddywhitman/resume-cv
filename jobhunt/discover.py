@@ -5,6 +5,7 @@
     python jobhunt/discover.py --company "LiveKit" [--company ...]
     python jobhunt/discover.py --catalogue "inference|llm|gpu" --limit 150   # companies in scraper/targets.json whose name matches
     python jobhunt/discover.py --board ashby:cursor     # an explicit board
+    python jobhunt/discover.py --sweep greenhouse,ashby,lever --offset 0 --limit 300   # the whole verified catalogue, in slices
     python jobhunt/discover.py --hn                     # latest Hacker News "Who is hiring" thread → hn_candidates.md for the scout to read
 
 Board lookup order: explicit `board:` in targets.yaml → scraper/targets.json (14K verified boards) → slug guessing
@@ -19,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,6 +69,24 @@ def list_board(ats, slug):
             j = json.loads(get("https://apply.workable.com/api/v1/widget/accounts/%s" % slug))
             return [{"title": x["title"], "url": x.get("url") or x.get("shortlink"), "location": ", ".join(filter(None, [x.get("city"), x.get("country")])),
                      "work_mode": "remote" if x.get("telecommuting") else None, "posted_at": (x.get("published_on") or "")[:10]} for x in j.get("jobs", [])]
+        if ats == "workday":                 # slug is host/tenant/site, e.g. nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite
+            host, tenant, site = slug.split("/")
+            rows, seen = [], set()
+            for q in kb.config()["targeting"].get("workday_queries", ["intern", "graduate", "software engineer"]):
+                for offset in (0, 20):
+                    body = json.dumps({"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": q}).encode()
+                    j = json.loads(get("https://%s/wday/cxs/%s/%s/jobs" % (host, tenant, site), data=body, headers={"Content-Type": "application/json"}))
+                    posts = j.get("jobPostings") or []
+                    for x in posts:
+                        if x.get("externalPath") and x["externalPath"] not in seen:
+                            seen.add(x["externalPath"])
+                            rows.append({"title": x.get("title", ""), "url": "https://%s/en-US/%s%s" % (host, site, x["externalPath"]),
+                                         "location": x.get("locationsText", ""), "posted_at": x.get("postedOn", "")})
+                    time.sleep(1.2)                  # Workday rate-limits hard
+                    if len(posts) < 20:
+                        break
+            # big employers list thousands of roles worldwide: keep India, remote and multi-location rows only
+            return [r for r in rows if INDIA.search(r["location"]) or re.search(r"remote|locations", r["location"], re.I)]
         if ats == "zoho_recruit":            # slug is the career-site host, e.g. ultraviolette.zohorecruit.in
             j = json.loads(get("https://%s/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite" % slug))
             return [{"title": " ".join(str(x.get("Posting_Title") or x.get("Job_Opening_Name") or "").split()),
@@ -94,6 +114,9 @@ def board_from_url(url):
     m = re.search(r"https?://([\w.-]+)/recruit/v2/public/Job_Openings|https?://([\w-]+\.zohorecruit\.(?:in|com|eu))", url or "")
     if m:
         return "zoho_recruit", m.group(1) or m.group(2)
+    m = re.search(r"https?://([\w.-]+\.myworkdayjobs\.com)/wday/cxs/([\w-]+)/([\w-]+)/jobs", url or "")
+    if m:
+        return "workday", "/".join(m.groups())
     for ats, rx in (("greenhouse", r"greenhouse\.io/(?:v1/boards/)?([\w-]+)"), ("ashby", r"ashbyhq\.com/(?:posting-api/job-board/)?([\w.-]+)"),
                     ("lever", r"lever\.co/(?:v0/postings/)?([\w-]+)"), ("smartrecruiters", r"smartrecruiters\.com/(?:v1/companies/)?([\w-]+)"),
                     ("workable", r"workable\.com/(?:api/v1/widget/accounts/)?([\w-]+)")):
@@ -103,20 +126,34 @@ def board_from_url(url):
     return None
 
 
+def board_of(t):
+    """Board for a catalogue entry: from its feed URL, else from the ATS id fields the catalogue carries."""
+    b = board_from_url(t.get("scrape_url") or "") or board_from_url(t.get("careers_url") or "")
+    if b:
+        return b
+    for ats, keys in (("greenhouse", ("greenhouse_id", "greenhouse_slug")), ("ashby", ("ashby_slug", "ashby_id")), ("lever", ("lever_slug",)), ("smartrecruiters", ("smartrecruiters_id",))):
+        for k in keys:
+            if t.get(k):
+                return ats, str(t[k])
+    return None
+
+
 def resolve(name, aliases=(), explicit=None, cache=None):
     cache = cache if cache is not None else {}
     key = norm(name)
     if explicit:
         return tuple(explicit.split(":", 1)) if isinstance(explicit, str) else (explicit["ats"], explicit["slug"])
-    if key in cache:
-        return tuple(cache[key]) if cache[key] else None
+    if cache.get(key):
+        return tuple(cache[key])
     names = {norm(n) for n in [name, *aliases]}
     for t in catalogue():
         if norm(t.get("name")) in names or norm(t.get("id")) in names:
-            b = board_from_url(t.get("scrape_url") or t.get("careers_url") or "")
+            b = board_of(t)
             if b:
                 cache[key] = list(b)
                 return b
+    if key in cache:                # looked up before with no board found: the catalogue was just re-checked above, skip the slow guessing
+        return None
     base = [name, *aliases]
     cands = []
     for n in base:
@@ -205,6 +242,9 @@ def main():
     ap.add_argument("--board", action="append", default=[])
     ap.add_argument("--catalogue")
     ap.add_argument("--limit", type=int, default=100)
+    ap.add_argument("--sweep", help="comma-separated ATS names: read every catalogue board on them (greenhouse,ashby,lever,workday,smartrecruiters,workable,zoho_recruit)")
+    ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--rotate", action="store_true", help="with --sweep: start where the previous run stopped (position kept on the state branch)")
     ap.add_argument("--hn", action="store_true")
     a = ap.parse_args()
     if a.hn:
@@ -220,8 +260,20 @@ def main():
     todo += [(b.split(":", 1)[1], [], b) for b in a.board]
     if a.catalogue:
         rx = re.compile(a.catalogue, re.I)
-        hits = [t for t in catalogue() if rx.search(t.get("name") or "") and board_from_url(t.get("scrape_url") or "")][: a.limit]
-        todo += [(t["name"], [], "%s:%s" % board_from_url(t["scrape_url"])) for t in hits]
+        hits = [t for t in catalogue() if rx.search(t.get("name") or "") and board_of(t)][: a.limit]
+        todo += [(t["name"], [], "%s:%s" % board_of(t)) for t in hits]
+    if a.sweep:                                  # every catalogue board on the named ATSs, in slices so a routine can cover all of them over a few runs
+        want = set(a.sweep.split(","))
+        hits = [t for t in catalogue() if (board_of(t) or ("",))[0] in want]
+        if a.rotate:                             # continue where the last run stopped; wraps around at the end of the catalogue
+            rp = os.path.join(tracker.STATE, "sweep.json")
+            pos = json.load(open(rp)) if os.path.exists(rp) else {}
+            a.offset = int(pos.get(a.sweep, 0)) % max(1, len(hits))
+            pos[a.sweep] = (a.offset + a.limit) % max(1, len(hits))
+            os.makedirs(tracker.STATE, exist_ok=True)
+            json.dump(pos, open(rp, "w"), indent=1, sort_keys=True)
+        hits = hits[a.offset: a.offset + a.limit]
+        todo += [(t["name"], [], "%s:%s" % board_of(t)) for t in hits]
     results, unresolved = [], []
     for name, aliases, explicit in todo:
         b = resolve(name, aliases, explicit, cache)

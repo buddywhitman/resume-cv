@@ -6,7 +6,7 @@ Scripts do the repetitive work with no model calls; Claude is used only where ju
 research, outreach, unusual form questions).
 
 ```
- employer boards (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Zoho Recruit)      cloud, scheduled
+ employer boards (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Zoho Recruit, Workday)   cloud, scheduled
  Employed · Hacker News · your pasted links (.jobhunt-state/inbox.md)             ─────►  jobhunt-scout
  LinkedIn · Wellfound · YC Work at a Startup · career portals (signed-in browser) ─────►  jobhunt-scout-browser (your computer)
                                    │
@@ -35,7 +35,7 @@ Every role in both tiers passes this gate before any tailoring or research. It r
 | Timing | remote from Dec 2026; in-office internship starting May 2027 or later; in-office full-time (stretch when no start date is given: "remote now, in the office from July 2027") | in-office start before your date, immediate joiners, in-office internships with no stated start → `watch` |
 | Cohort and degree | names the 2027 cohort, or names none | other graduating years only; internships for students returning to study; PhD-only; master's required |
 | Experience | up to 2 years asked (3 at deep-tier companies, as a stretch) | more than that; postings levelled Senior or above |
-| Startup funding | Series A or later on public record (`company_stage.yaml`, plus what the routines record in `.jobhunt-state/companies.json`); or the posting states base pay of 12 LPA or more (top of a range counts, monthly figures annualised, USD/EUR/GBP converted); established employers skip this rule | below Series A with no qualifying pay stated; unknown stage → `needs_check` until one web search settles it |
+| Startup funding | Series A or later on public record (`company_stage.yaml`, what the routines record in `.jobhunt-state/companies.json`, or the posting's own funding line, e.g. "our Series B", "raised $60M"); or the posting states base pay of 12 LPA or more (top of a range counts, monthly figures annualised, USD/EUR/GBP converted); established employers skip this rule | below Series A with no qualifying pay stated; unknown stage → `needs_check` until one web search settles it |
 
 Verdicts map to statuses: `ok`/`stretch` → `scored`; `watch` → `watch`; `unknown` → `needs_check`; `no` → `skipped`.
 Only `scored` roles get packets. `python jobhunt/tracker.py elig <id>` explains any verdict.
@@ -47,6 +47,7 @@ Only `scored` roles get packets. `python jobhunt/tracker.py elig <id>` explains 
 python jobhunt/tracker.py init                       # check out the state branch
 python jobhunt/discover.py --targets                 # read every target company's board (about 30 s, 37 boards)
 python jobhunt/discover.py --company "Name" | --board ashby:slug | --board zoho_recruit:host | --catalogue "regex" | --hn
+python jobhunt/discover.py --sweep greenhouse,ashby,lever --offset 0 --limit 300   # every verified catalogue board on those ATSs, in slices
 python jobhunt/tracker.py add --url U --title T --company C [--location L] [--stage "Series B"]   # one posting; checked at once
 python jobhunt/tracker.py check                      # eligibility for everything undecided
 python jobhunt/tracker.py stage "Company" --stage "Series A" --kind startup --source URL
@@ -61,17 +62,32 @@ and `answers.json`; deep-tier packets add `research.md`, `overrides.yaml`, `answ
 
 ## Routines (skills in `.claude/skills/jobhunt-*`)
 
-| Routine | Where it runs | When | What it does |
+| Routine | Where it runs | When (IST) | What it does |
 |---|---|---|---|
-| `jobhunt-scout` | cloud | twice a day | boards, Employed, HN, pasted links → score → eligibility → mass packets |
-| `jobhunt-deep` | cloud | daily | research, contacts, tuned résumé, outreach drafts for up to 4 deep-tier roles |
-| `jobhunt-inbox` | cloud (Gmail) | daily | replies → tracker, reply drafts, deadlines |
-| `jobhunt-review` | cloud | weekly | funnel, blockers, keyword gaps, eligibility-rule audit |
-| `jobhunt-scout-browser` | your computer | daily | LinkedIn, Wellfound, YC, career portals through your signed-in browser |
+| `jobhunt-scout` | cloud operator session | 07:43 and 17:43 daily | boards, Employed, HN, pasted links → score → eligibility → mass packets |
+| `jobhunt-inbox` | cloud operator session (needs Gmail search/read/draft) | 13:12 daily | replies → tracker, reply drafts, deadlines |
+| `jobhunt-review` | cloud operator session | Sunday 10:21 | funnel, blockers, keyword gaps, eligibility-rule audit |
+| `jobhunt-deep` | cloud, on demand ("prepare the top deep-tier roles") | not scheduled yet | research, contacts, tuned résumé, outreach drafts for up to 4 deep-tier roles |
+| `jobhunt-scout-browser` | your computer | daily, once you create the local task | LinkedIn, Wellfound, YC, career portals and people lookups through your signed-in browser |
 | `jobhunt-apply` | your computer | daily, after the browser scout | fills and submits forms; holds anything it cannot answer from `career-kb/answers.yaml` |
+
+The cloud schedules fire into one standing session ("Job hunt - operator"), which has this repository and the Employed tools.
+Session and task ids, what is proven and what is not, and the next steps are in `HANDOFF.md`.
 
 Nothing is sent to a person without you: emails are Gmail drafts, LinkedIn notes are prepared for you to click
 (`config.yaml → outreach`). Applications are submitted (`apply.mode: live`); set `dry_run` to stop before submit.
+
+## Tailoring (how a page is built)
+1. Track and section order come from the posting's title (`config.yaml → targeting.role_families`, `resume.section_order_by_family`).
+2. Bullets are scored by track fit, skills named in the posting, the words and phrases the posting shares with the KB (`kb.jd_terms`),
+   evidence grade and whether they carry a number. Two bullets that tell the same result are never both used.
+3. The page is fitted to exactly one page, then gated: keyword coverage, fill, name and email extractable, no banned characters.
+4. `report.json → jd_terms` tells a deep-tier agent what to pin or rewrite: `in_kb_not_on_page` and `repeated_in_jd_not_in_kb`.
+5. Deep tier adds `overrides.yaml` (headline, summary, section order, pinned bullets in order, up to four rewrites). Facts never change.
+
+## Outreach
+`outreach.md` is the playbook: who to contact by company size, the three-part message shape, limits, a proof library tied to KB bullets
+and public links, templates. `.jobhunt-state/applications/1a2b8b178b/` is a complete worked example.
 
 ## Your part
 

@@ -38,6 +38,7 @@ eligibility:
   startup_gate:
     min_stage: "Series A"                   # a publicly stated Series A or later (company_stage.yaml + state branch companies.json) …
     or_min_base_lpa: 12                     # … or the posting itself states base pay at or above this (top of a range counts)
+    min_raise_musd_as_series_a: 20          # a posting that states this much raised (USD millions) counts as Series A or later
   usd_inr: 88
   eur_inr: 96
   gbp_inr: 113
@@ -47,15 +48,17 @@ eligibility:
 targeting:
   # Role families in priority order. Each maps to a career-kb track (taxonomy/tracks.yaml).
   role_families:                            # first family whose regex matches the title sets the primary track
+    - {name: "OS / Linux kernel / low-level systems", tracks: [embedded, backend], title_regex: "linux kernel|kernel.*(linux|ubuntu|android|\\bos\\b)|(linux|ubuntu|android|\\bos\\b).*kernel|operating systems?|hypervisor|virtuali[sz]ation|\\bbsp\\b|device driver|low[- ]level (software|systems)"}
     - {name: "inference / ML systems / HPC / kernels", tracks: [ml-infra], title_regex: "inference|ml (infra|systems|platform)|ai infra|llm (serving|infra)|gpu (programming|kernel|software|systems|compute|performance)|\\bhpc\\b|performance engineer|compiler|kernel|runtime|model optimi[sz]ation|ml systems|speculative decoding|systems research"}
     - {name: "forward deployed / solutions", tracks: [forward-deployed, ai-eng], title_regex: "forward.?deployed|\\bfde\\b|solutions engineer|deployment engineer|customer engineer|deployed engineer"}
     - {name: "research (pre-doc, fellowships, research engineering)", tracks: [research, ml-eng], title_regex: "pre.?doc|research (fellow|intern|engineer|associate|software engineer|scientist)|ai resident|student researcher"}
     - {name: "founding engineer", tracks: [founding-eng, full-stack], title_regex: "founding"}
     - {name: "full-stack / product engineering", tracks: [full-stack, ai-eng], title_regex: "full.?stack|product engineer"}
-    - {name: "AI / agent engineering", tracks: [ai-eng, full-stack], title_regex: "ai engineer|agent|applied ai|genai|generative ai|llm engineer|software engineer.*(ai|llm)"}
+    - {name: "AI / agent engineering", tracks: [ai-eng, full-stack], title_regex: "ai engineer|agent(ic)? (ai )?(engineer|developer|builder|platform|infrastructure|systems)|(ai|llm|voice) agents?|agents? (engineer|engineering|team)|applied ai|genai|generative ai|llm engineer|software engineer.*(ai|llm)"}
     - {name: "embedded / firmware / silicon software", tracks: [embedded, vlsi-fpga], title_regex: "firmware|embedded|\\bbsp\\b|device driver|silicon|\\brtl\\b|fpga|systems? engineering|electronics|hardware (engineer|design|intern)|\\bbms\\b|battery management|vehicle (software|systems|integration|controls)|avionics|robotics|mechatronics|control systems?|autosar|motor control|\\bpcb\\b|\\basic\\b|\\bvlsi\\b|design verification|\\bsoc\\b"}
     - {name: "platform / infrastructure", tracks: [platform, backend], title_regex: "platform engineer|infrastructure engineer|\\bsre\\b|devops|reliability"}
     - {name: "systems / backend / distributed", tracks: [backend, platform], title_regex: "backend|distributed systems|systems engineer|member of technical staff|software engineer|software developer|\\bsde\\b"}
+  workday_queries: ["intern", "graduate", "new college grad", "software engineer", "research", "firmware"]   # searches run on each Workday board
   seniority:
     accept_role_types: [internship, new_grad, junior, founding_engineer]
     max_yoe_required: 2                     # postings asking for more are skipped unless the company is deep-tier
@@ -74,7 +77,7 @@ targeting:
       india_fulltime_lpa: 12
       india_intern_per_month_inr: 60000
       remote_usd_per_year: 40000
-  exclude_companies: ["Fettle", "Teachafy", "DCPR", "Guaq"]   # own employers
+  exclude_companies: ["Fettle", "Teachafy", "DCPR", "Guaq", "Jobgether", "Crossover", "Mercor", "micro1"]   # own employers; aggregators and talent marketplaces posting for unnamed companies
   exclude_title_regex: "senior|\\bsr\\b|staff|principal|\\blead\\b|manager|director|\\bvp\\b|head of|sales|recruit|marketing|account executive|customer success|support engineer|technical support|solutions architect|partner|\\bii+\\b|\\b[3-9]\\+? years|mandarin|japanese|korean|german speaking|french speaking|phd|postdoc"
   per_company_open_cap: {deep: 3, mass: 2}  # best-scoring roles per company; the rest wait as `overflow`
 
@@ -104,6 +107,10 @@ summaries:
   embedded: "Embedded engineer and Electronics Head of a solar race-car team: STM32H7/FreeRTOS ECU with 40+ CAN sensor drivers, custom BMS, 4 km sub-GHz telemetry; 2 patents from this work, IEEE VTC 2026 first author, 8 competition awards."
   ml-eng: "ML engineer with research depth: 2 peer-reviewed publications and an AISTATS 2027 submission, compositional image retrieval at P@5 0.817, a trilingual production voice agent, and open-source contributions to vLLM and SGLang."
 
+# A summary keyed by role family wins over the track's summary (same rule: every number is in career-kb/claims).
+summaries_by_family:
+  "OS / Linux kernel / low-level systems": "Low-level systems engineer: wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99 measured with perf counters, STM32H7/FreeRTOS firmware with 40+ CAN sensor drivers for a solar race car, and a single-cycle RV32I core in Verilog."
+
 # First bullets of each entry, in order of preference. The first usable one always leads its entry.
 lead_bullets:
   exp-guaq: [exp-guaq.01, exp-guaq.35, exp-guaq.33, exp-guaq.07]
@@ -122,6 +129,10 @@ resume:
   max_projects: 2
   bullets_per_entry: {lead: 4, support: 2, minor: 1}
   summary: true                             # 2-line positioning block under the header (first-5-seconds read)
+  section_order_by_family:                  # what a screener sees first, by role family (config targeting.role_families names)
+    "inference / ML systems / HPC / kernels": [open_source, experience, projects, skills, education, publications]
+    "OS / Linux kernel / low-level systems": [projects, experience, open_source, skills, education, publications]
+    "research (pre-doc, fellowships, research engineering)": [education, publications, research, open_source, experience, skills]
   bold_metrics: true
   skills_rows: 5
   # Claim posture: which KB statuses may be used with nobody reviewing the page before it is sent.
@@ -133,6 +144,7 @@ gate:                                       # a packet that fails any of these i
   pages: 1
   min_keyword_coverage: 0.85                # share of the JD's keywords you have evidence for that appear on the page
   min_fill: 0.86                            # page must look full
+  min_jd_match: 0.5                         # share of all keywords recognised in the posting that the page carries; below this the role is a poor fit, not a wording problem
   forbid_chars: ["—"]
 
 # ───────────── Applying ─────────────

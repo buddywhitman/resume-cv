@@ -70,17 +70,83 @@ def init():
     print("state checked out at", STATE)
 
 
+SHARED_DICTS = ("companies.json", "boards.json", "sweep.json")          # key → value files that several routines append to
+STATUS_RANK = ["skipped", "closed", "new", "needs_check", "watch", "overflow", "scored", "held", "tailored", "dry_run_ok", "applied",
+               "acknowledged", "ghosted", "rejected", "assessment", "interview", "offer"]
+
+
+def _g(*args):
+    return subprocess.run(["git", *args], cwd=STATE, capture_output=True, text=True)
+
+
+def _show_json(ref, rel):
+    r = _g("show", "%s:%s" % (ref, rel))
+    try:
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except ValueError:
+        return None
+
+
+def _merge_remote():
+    """Bring in what other routines pushed. Never leaves the worktree mid-merge: shared dictionaries are unioned,
+    a role edited on both sides keeps the copy that is further along (applied beats tailored), anything else keeps ours."""
+    base = _g("merge-base", "HEAD", "FETCH_HEAD").stdout.strip()
+    ours_head = _g("rev-parse", "HEAD").stdout.strip()
+    changed = lambda ref: set(_g("diff", "--name-only", base, ref).stdout.split()) if base else set()
+    both = changed("HEAD") & changed("FETCH_HEAD")
+    r = _g("merge", "--no-edit", "-q", "-X", "ours", "FETCH_HEAD")
+    if r.returncode != 0:                      # delete/modify and similar: keep our side of each conflicted path
+        for rel in _g("diff", "--name-only", "--diff-filter=U").stdout.split():
+            if _g("checkout", "--ours", "--", rel).returncode != 0:
+                _g("rm", "-q", "--cached", rel)
+        _g("add", "-A")
+        _g("commit", "-q", "--no-edit")
+    for rel in SHARED_DICTS:
+        ours, theirs = _show_json(ours_head, rel) or {}, _show_json("FETCH_HEAD", rel) or {}
+        merged = dict(theirs)
+        merged.update({k: v for k, v in ours.items() if v is not None or k not in theirs})
+        if merged:
+            json.dump(merged, open(os.path.join(STATE, rel), "w", encoding="utf-8"), indent=1, sort_keys=True, ensure_ascii=False)
+    rank = lambda j: (STATUS_RANK.index(j.get("status")) if j.get("status") in STATUS_RANK else 0, j.get("updated_at") or "")
+    for rel in both:
+        if rel.startswith("jobs/") and rel.endswith(".json"):
+            ours, theirs = _show_json(ours_head, rel), _show_json("FETCH_HEAD", rel)
+            if ours and theirs:
+                json.dump(max(ours, theirs, key=rank), open(os.path.join(STATE, rel), "w", encoding="utf-8"), indent=1, ensure_ascii=False, sort_keys=True)
+    for fn in os.listdir(JOBS) if os.path.isdir(JOBS) else []:     # a line-level merge must never leave a broken record behind
+        try:
+            json.load(open(os.path.join(JOBS, fn), encoding="utf-8"))
+        except ValueError:
+            _g("checkout", ours_head, "--", "jobs/" + fn)
+    _g("add", "-A")
+    if _g("status", "--porcelain").stdout.strip():
+        _g("commit", "-q", "-m", "merge state from another routine")
+
+
 def sync(message):
-    sh(["git", "add", "-A"], cwd=STATE)
-    if sh(["git", "status", "--porcelain"], cwd=STATE).stdout.strip():
-        sh(["git", "commit", "-q", "-m", message], cwd=STATE)
+    _g("rebase", "--abort")                    # leftovers from a run that died mid-sync
+    _g("merge", "--abort")
+    if not os.path.exists(os.path.join(STATE, ".gitattributes")):
+        open(os.path.join(STATE, ".gitattributes"), "w").write("*.md merge=union\n")
+    _g("add", "-A")
+    if _g("status", "--porcelain").stdout.strip():
+        r = _g("commit", "-q", "-m", message)
+        if r.returncode != 0:
+            raise SystemExit("commit failed: " + (r.stderr or r.stdout)[-400:])
+    err = ""
     for attempt in range(4):
-        sh(["git", "pull", "-q", "--rebase", "origin", "jobhunt-state"], cwd=STATE, check=False)
-        r = sh(["git", "push", "-q", "origin", "HEAD:jobhunt-state"], cwd=STATE, check=False)
+        if _g("fetch", "-q", "origin", "jobhunt-state").returncode == 0 and _g("rev-list", "--count", "HEAD..FETCH_HEAD").stdout.strip() not in ("", "0"):
+            _merge_remote()
+        r = _g("push", "-q", "origin", "HEAD:jobhunt-state")
+        err = r.stderr
         if r.returncode == 0:
-            print("state synced")
-            return
-    raise SystemExit("push failed: " + r.stderr[-400:])
+            _g("fetch", "-q", "origin", "jobhunt-state")
+            if _g("rev-parse", "HEAD").stdout == _g("rev-parse", "FETCH_HEAD").stdout:
+                print("state synced at", _g("rev-parse", "--short", "HEAD").stdout.strip())
+                return
+        import time
+        time.sleep(2 * (attempt + 1))
+    raise SystemExit("state NOT synced (push failed): " + err[-400:])
 
 
 def canon(url):
@@ -105,8 +171,10 @@ def load(jid):
 def save(job):
     job["updated_at"] = NOW()
     os.makedirs(JOBS, exist_ok=True)
-    with open(path(job["id"]), "w", encoding="utf-8") as f:
+    tmp = path(job["id"]) + ".tmp"              # write-then-rename: another routine reading the queue never sees half a file
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(job, f, indent=1, ensure_ascii=False, sort_keys=True)
+    os.replace(tmp, path(job["id"]))
 
 
 def all_jobs():
@@ -115,8 +183,11 @@ def all_jobs():
     out = []
     for fn in os.listdir(JOBS):
         if fn.endswith(".json"):
-            with open(os.path.join(JOBS, fn), encoding="utf-8") as f:
-                out.append(json.load(f))
+            try:
+                with open(os.path.join(JOBS, fn), encoding="utf-8") as f:
+                    out.append(json.load(f))
+            except (ValueError, OSError):
+                continue                         # being written by another process right now; it will be there on the next pass
     return out
 
 
@@ -144,9 +215,9 @@ def score(job):
     reasons, total = [], 0
     target = match_target(job.get("company"))
     if any(x.lower() in (job.get("company") or "").lower() for x in T["exclude_companies"]):
-        return 0, "skip", ["own employer"], None
-    junior_marker = re.search(r"junior|new grad|\\bintern|early career|university|graduate|pre-?doc|fellow|resident", tl)
-    hard = re.search(r"sales|recruit|marketing|account executive|customer success|support engineer|technical support|architect|\\bit (systems|support|engineer|admin)|technical (writer|documentation)|documentation|partner|strategist|mandarin|japanese|korean|spanish|speaking|manager|director|head of|\\bvp\\b|phd|postdoc|federal|public sector|clearance|data scientist, capacity", tl)
+        return 0, "skip", ["excluded company (own employer or job aggregator)"], None
+    junior_marker = re.search(r"junior|new grad|\bintern|early career|university|graduate|pre-?doc|fellow|resident", tl)
+    hard = re.search(r"sales|recruit|marketing|account executive|customer success|support engineer|technical support|architect|\bit (systems|support|engineer|admin)|technical (writer|documentation)|documentation|customer experience|onboarding|\bexpert\b|annotat|tutor|\btrainer|evaluation\)|partner|strategist|mandarin|japanese|korean|spanish|speaking|manager|director|head of|\bvp\b|phd|postdoc|federal|public sector|clearance|data scientist, capacity", tl)
     if hard or (re.search(T["exclude_title_regex"], tl) and not junior_marker):
         return 0, "skip", ["title outside target seniority/function"], None
 
@@ -243,9 +314,15 @@ def apply_caps():
 def rescore():
     n = 0
     for j in all_jobs():
-        if j.get("status") not in ("scored", "skipped", "overflow", "new", "needs_check", "watch"):
+        if j.get("status") not in ("scored", "skipped", "overflow", "new", "needs_check", "watch", "tailored", "held"):
             continue
         sc, tier, reasons, track = score(j)
+        if j.get("status") in ("tailored", "held"):          # packet already built: only a rule that now excludes the role changes it
+            if tier == "skip":
+                j.update(score=sc, tier=tier, reasons=reasons, status="skipped", hold_reason="no longer matches targeting: " + "; ".join(reasons[:1]))
+                save(j)
+                n += 1
+            continue
         st = "skipped" if tier == "skip" else "scored"
         if (sc, tier, st) != (j.get("score"), j.get("tier"), j.get("status") if j.get("status") != "overflow" else "scored"):
             n += 1
@@ -420,7 +497,7 @@ def packet(jid, overrides=None, reviewed=False, force=False):
         res = {"gate": "HOLD: tailor crashed: " + r.stderr[-300:]}
     ok = r.returncode == 0
     set_fields(jid, ["status=%s" % ("tailored" if ok else "held"), "gate=%s" % json.dumps(res.get("gate")),
-                     "coverage=%s" % json.dumps(res.get("coverage")), "packet=applications/%s" % jid,
+                     "coverage=%s" % json.dumps(res.get("coverage")), "jd_match=%s" % json.dumps(res.get("jd_match")), "packet=applications/%s" % jid,
                      "hold_reason=%s" % json.dumps("" if ok else res.get("gate"))])
     print(jid, job.get("company"), "|", job["title"], "→", res.get("gate"))
     return ok

@@ -1,0 +1,100 @@
+# Job-hunt machine: handoff
+
+For the next agent or person picking this up. `README.md` in this folder is the operator manual (how it works, commands);
+this file is the working state: what is running, what is proven, what is not, and what to do next. Update it when any of that changes.
+
+Last updated: 2026-11-14.
+
+## 1. What the owner asked for (their words, condensed)
+- A job-finding machine that runs with little manual work: scheduled scouting, cheap tailoring for mass applications, deep
+  company/team/person research with heavily personalised outreach for the best targets, applications through the signed-in browser,
+  Gmail monitoring. Highest possible interview callback rate.
+- Targets: Series A+ AI startups (remote abroad; Bengaluru in-office), in systems, inference, HPC, kernels, forward-deployed and
+  full-stack AI roles; Indian research labs and GCCs (MSR, Google DeepMind pre-doc fellowships, IBM Research, NVIDIA, Qualcomm, AMD);
+  embedded/EV roles also fit (the owner flagged Ultraviolette as "spot on" for the embedded track).
+- Do not rely only on Employed: read employer boards directly and use the signed-in browser for the rest.
+- **Eligibility is strict** (2026-11-12): Indian citizen, no other work authorisation; graduating B.Tech July 2027; remote only from
+  Dec 2026; in-office from May 2027 (internship) and July 2027 (permanent); startups only with a publicly stated Series A or later, or
+  12 LPA+ base pay stated in the posting; a little stretch is fine. The check must be cheap and apply to both tiers.
+- Latest steer (2026-11-14): focus on tailoring, scouting and outreach quality; keep handoff docs current.
+- Standing rules from earlier work: the knowledge base stays in this private repository only; private org repositories are never named
+  or linked in anything outward-facing; the owner's email is not sent to unrelated services; claims posture is flexible
+  (`ship`, `ship-labelled`, `stretch` unattended; `risky` only when a person reviews the page).
+
+## 2. Where everything lives
+| Thing | Where |
+|---|---|
+| Code, config, skills | `jobhunt/`, `.claude/skills/jobhunt-*` on branch `ccr-bbdaea4d-ppxkry` → draft PR #263 into `main` |
+| Career facts | `career-kb/` (ledger, bullets, answers). The only source for anything written about the candidate |
+| State: roles, packets, learned funding stages, board cache, inbox | branch `jobhunt-state`, checked out at `.jobhunt-state/` by `tracker.py init`; written only through `tracker.py sync` |
+| Worked deep-tier example | `.jobhunt-state/applications/1a2b8b178b/` (Cerebras): `research.md`, `overrides.yaml`, `outreach.md`, `resume.pdf`, `report.json` |
+| Operator session (cloud) | "Job hunt - operator (scout, inbox, weekly review)", id `session_01HrSrR4w19v4x7kUJBZ5URU`, Sonnet 5.5, has the repository and the Employed tools |
+| Scheduled tasks (all fire into the operator session, IST) | scout 07:43 and 17:43 daily (`trig_01R32yktGfr8ERio8skzWrFR`); inbox 13:12 daily (`trig_017pwu9ufdvHTRKLvUu4WRSA`); weekly review Sunday 10:21 (`trig_01PyBqa1f5nN922Ty6p8v3dw`) |
+
+Until PR #263 merges, routines check out the PR branch (their setup step does this). After the merge they use `main` with no change needed.
+
+## 3. Proven, with how it was checked
+- **Eligibility gate** (`eligibility.py`): `--selftest` passes (verdict cases plus parser assertions). Run over the live queue and audited by hand twice;
+  bugs found and fixed: optional-qualifier detection, form-style experience fields ("Required Experience / 3-6Y"), US in-office roles passing on
+  sponsorship boilerplate, "Fortune 500 customers" read as "public company".
+- **Discovery**: Greenhouse, Ashby, Lever, Zoho Recruit read live. `--targets` reads 37 boards in about 30 s. Descriptions arrive with the board read,
+  so roles are checked at ingest for free. Funding stage is read from the posting's own text when it states one, and saved.
+- **Tailoring**: one-page PDF in about 7 s, no model calls. Bullets are ranked by track, skills, and the words and phrases the posting shares with
+  the KB (`kb.jd_terms`). Section order follows the role family. The Cerebras page was inspected as an image.
+- **State sync**: `tracker.py sync` survives two routines writing at once (union for shared dictionaries, the further-along copy of a role wins).
+  This was a real failure on 2026-11-14 (a stuck rebase reported as success) and is fixed.
+- **Operator session**: ran the scout end to end on 2026-11-12 and pushed state. Cost of that run: about $0.75.
+
+- **Catalogue sweep** (`discover.py --sweep greenhouse,ashby,lever --rotate`): the first full sweep on 2026-11-14 produced the mass tier
+  (about 80 eligible mass roles; 35 packets built in two batches at roughly 5 s each, all passing the gate).
+- **Keyword match**: `report.json → keywords.jd_match` is the share of every keyword recognised in a posting that the page carries.
+  Over the first 18 mass packets it rose from 0.66 to 0.82 once `vocab.yaml → _evidence` let true-but-differently-worded skills count
+  ("testing" ↔ "2,690 tests"). What remains unmatched are tools the KB never used. Packets under `gate.min_jd_match` (0.5) are held.
+- **Funding stage without searching**: the posting's own text ("our Series B", "raised $60M", "NASDAQ: X", "founded in 2004", "3,500 employees")
+  settles most companies; `company_stage.yaml` covers well-known ones; only 4 companies of the first sweep needed a web search.
+
+## 3a. Queue on 2026-11-14
+42 packets ready (`tracker.py list --status tailored`): 35 mass, 7 deep. 23 more eligible and waiting, 79 held back by the per-company cap
+(`overflow`), 10 on `watch` (timing), 6 waiting on a funding stage. Time-critical: Google Student Researcher 2027 (`2adc290756`, closes 4 Dec 2026);
+fixed-date programmes are tracked in `calendar.md`.
+
+## 4. Not proven or not working yet
+| Item | State | What to do |
+|---|---|---|
+| Workday boards (`discover.py`, ATS `workday`) | Written, **never read successfully**: every Workday tenant returned HTTP 521 on 2026-11-14 (their side) | Run `python jobhunt/discover.py --company NVIDIA --company Adobe --company Micron` on another day; fix whatever the first real response breaks |
+| Qualcomm, Microsoft (Eightfold), AMD (iCIMS), Google, IBM, Intel, Arm boards | No reader | Either add readers (the scraper has `eightfold_api` and `icims_api` implementations to copy from) or leave to the browser scout and Employed |
+| Gmail | The connector exposes only `delete_draft` in cloud sessions | Owner enables search, read and create-draft for the Gmail connector. Until then the inbox task replies with one line and stops |
+| Local routines (`jobhunt-scout-browser`, `jobhunt-apply`) | Skills written, **never run**: they need the owner's computer and signed-in browser | Owner creates a local scheduled task in the Claude desktop app (see README "Your part"); first run should use `apply.mode: dry_run` |
+| Deep routine schedule | Not scheduled. One worked example exists | Create a second session for it (stronger model is worth it for research and outreach) and a daily task, or run it on demand: "prepare the top deep-tier roles" |
+| Scheduled tasks created as fresh sessions | Do not work from here: the new session gets no repository and no connectors | Keep firing into the operator session, or have the owner create routines in the claude.ai UI with the repository and connectors attached |
+| `company_stage.yaml` | Seed list written from memory; unknowns are left out on purpose | The scout records sourced stages in `.jobhunt-state/companies.json`, which overrides the seed |
+| Employed | Returned HTTP 530 on 2026-11-12, fine on 2026-11-14 | Nothing; the scout skips it on error |
+| Postings with no real description (CynLr, HighRadius pages) | Packets are built from the title alone, so the page is generic for its track | Acceptable for "general application" postings; `jd_match` is `null` for these, which the weekly review can count |
+| First catalogue sweep crashed part-way | Cause fixed (a job file read while another command was writing it; writes are now atomic and reads tolerant) | The rotating sweep in the scout covers the rest over its next runs |
+| Named contacts at large companies | Web search rarely identifies team members | `people_todo` lines in `research.md`, filled by the browser routine from LinkedIn |
+
+## 5. How to pick up
+1. `python jobhunt/tracker.py init && python jobhunt/tracker.py stats` to see the queue. `list --status scored --tier deep` are the roles worth deep work.
+2. For a deep role, follow `.claude/skills/jobhunt-deep/SKILL.md` and `jobhunt/outreach.md`; copy the shape of the Cerebras example.
+3. After changing rules in `eligibility.py` or `config.yaml → eligibility`: `python jobhunt/eligibility.py --selftest`, then
+   `python jobhunt/tracker.py rescore && python jobhunt/tracker.py check --recheck`, then read ten verdicts by eye before trusting them.
+4. After changing `tailor.py`: rebuild one packet (`tracker.py packet <id>`), render it (`pdftoppm -r 100 -png resume.pdf out`) and look at the page.
+5. Always finish with `python jobhunt/tracker.py sync -m "…"`. Code changes go on a branch and a PR; state never does.
+
+## 6. Next steps, in order of expected effect on callbacks
+1. Get named team contacts for the top 10 deep roles (browser routine people lookups), then send outreach before applying.
+2. Run the browser scout once on the owner's computer to cover LinkedIn, Wellfound, YC and the GCC career portals; MSR Research Fellow,
+   Google pre-doctoral and IBM Research calls open on fixed dates and are the owner's stated priority.
+3. Verify Workday and add Eightfold/iCIMS readers so NVIDIA, Qualcomm and AMD India roles arrive without the browser.
+4. Merge the three open-source PRs' status into outreach once any is reviewed (`career-kb/dossiers/open-source.md` lists next actions);
+   a merged vLLM PR is the single strongest change to the reply rate for inference roles.
+5. After two weeks of applications, use the weekly review's numbers to tune: section order by family, which proof leads, the experience limit.
+
+## 7. Decisions made and why
+- **Eligibility in code, not in prompts**: deterministic, free, auditable; routines are told never to override a `no` or `watch`.
+- **In-office full-time roles in India with no start date are `stretch`, not `no`**: the owner said in-office from July counts; the résumé header and every message state the dates.
+- **In-office internships with no start date are `watch`**: they usually start within weeks (the Ultraviolette case).
+- **US in-office is excluded even when the posting sponsors**: with no US degree there is no OPT, so it depends on the H-1B lottery. Change `eligibility.abroad_onsite.exclude` to allow it.
+- **Top of a stated pay range counts toward the 12 LPA floor**, and a posting that states $20M+ raised counts as Series A or later (`startup_gate.min_raise_musd_as_series_a`).
+- **One operator session instead of fresh sessions per run**: fresh sessions created by a scheduled task had no repository or connectors.
+- **Outreach is drafted, never sent** (`config.yaml → outreach`); applications are submitted by the local routine (`apply.mode: live`).

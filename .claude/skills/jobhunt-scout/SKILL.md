@@ -24,7 +24,9 @@ Only `scored` roles get packets. Never override a `no` or `watch` verdict; if a 
    A manually pasted role is always worth a look: if its fit score put it in `skip` but `tracker.py elig <id>` says ok or stretch, run
    `tracker.py set <id> tier=mass status=scored note="manual: user asked"`. If eligibility says `no` or `watch`, leave it and report the reason. Move handled lines under `## Done`.
 3. **Employer boards (free, no limits).** `python jobhunt/discover.py --targets`.
-   On Mondays also run `python jobhunt/discover.py --catalogue "ai|ml|inference|gpu|robot|data|cloud|labs|compute" --limit 400` to sweep the wider verified catalogue.
+   Then one slice of the wider verified catalogue (about 600 Greenhouse, Ashby and Lever boards; `--rotate` continues where the last run stopped):
+   `python jobhunt/discover.py --sweep greenhouse,ashby,lever --limit 200 --rotate`. This is where most mass-tier roles come from.
+   On Mondays also `python jobhunt/discover.py --sweep workday,zoho_recruit --limit 120` (chip makers and Indian employers; slow, about 10 minutes).
    Greenhouse, Ashby and Lever boards return descriptions in the same request, so those roles arrive already checked for eligibility.
    Zoho Recruit career sites work too: `--board zoho_recruit:<host>` (host like `ultraviolette.zohorecruit.in`).
    The summary's `no_public_board` list is for the browser scout; ignore it here.
@@ -36,7 +38,10 @@ Only `scored` roles get packets. Never override a `no` or `watch` verdict; if a 
    Write the returned `jobs` arrays, unedited, to one JSON list in `/tmp/employed_rows.json` and run
    `python jobhunt/tracker.py ingest /tmp/employed_rows.json --source employed`.
    If the Employed tools are missing, skip this step and say so in the report.
-5. **Hacker News** (first run after the 1st of a month): `python jobhunt/discover.py --hn`, read `.jobhunt-state/hn_candidates.md`, and `tracker.py add` only posts that name a role you can apply to (use the company's careers URL or the HN item URL).
+5. **Fixed-date programmes.** Read `jobhunt/calendar.md`. Any programme with a deadline inside 21 days leads the report, with days left and whether its
+   packet exists. On the 1st and 15th of a month, fetch each official page once and, if dates or status changed, edit the table on a branch and open a draft PR.
+   A programme that has opened and is not yet in the queue: add it as the file's last paragraph says.
+   **Hacker News** (first run after the 1st of a month): `python jobhunt/discover.py --hn`, read `.jobhunt-state/hn_candidates.md`, and `tracker.py add` only posts that name a role you can apply to (use the company's careers URL or the HN item URL).
 6. **New companies** (at most 2 web searches per run): search for AI infrastructure, inference, agent or voice startups that raised a Series A or later in the last 60 days and are hiring engineers remotely or in Bengaluru. Append candidates to `.jobhunt-state/proposed_targets.md` (name, stage and source link, careers URL, why it fits). Record the stage you found (`tracker.py stage …`), then run `discover.py --company "<name>"` for each so their open roles get queued as mass tier. Do not edit `jobhunt/targets.yaml`; the user promotes targets.
 7. **Eligibility check (no model cost).** `python jobhunt/tracker.py check`. It reads each new role's description and applies the rules.
    Its summary lists `needs_stage`: companies whose funding stage is not on file. For each (at most 8 per run), do **one** web search

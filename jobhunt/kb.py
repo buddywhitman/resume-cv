@@ -155,7 +155,7 @@ def find_skills(text):
         if n:
             sid = "v:" + term.lower()
             if sid not in skills():
-                ev = bool(rx.search(_bullet_corpus()))
+                ev = _evidenced(term, rx)
                 skills()[sid] = {"forms": [term], "level": "proficient" if ev else "unverified", "evidence": ["bullets"] if ev else [], "category": cat}
             found[sid] = {"form": rx.search(text).group(0), "count": n}
     return found
@@ -170,7 +170,22 @@ def _base_skills():
 def _vocab_patterns():
     with open(os.path.join(HERE, "vocab.yaml"), encoding="utf-8") as f:
         v = yaml.safe_load(f)
-    return [(cat, str(t), _form_regex(str(t))) for cat, terms in v.items() for t in terms if len(str(t)) > 1]
+    return [(cat, str(t), _form_regex(str(t))) for cat, terms in v.items() if not cat.startswith("_") for t in terms if len(str(t)) > 1]
+
+
+@functools.lru_cache(maxsize=None)
+def _vocab_evidence():
+    with open(os.path.join(HERE, "vocab.yaml"), encoding="utf-8") as f:
+        ev = (yaml.safe_load(f) or {}).get("_evidence") or {}
+    return {k.lower(): [str(x) for x in v] for k, v in ev.items()}
+
+
+def _evidenced(term, rx):
+    corpus = _bullet_corpus()
+    if rx.search(corpus):
+        return True
+    low = corpus.lower()
+    return any(a.lower() in low for a in _vocab_evidence().get(term.lower(), []))
 
 
 @functools.lru_cache(maxsize=None)
@@ -223,3 +238,76 @@ def role_family(title):
         if re.search(fam["title_regex"], (title or "").lower()):
             return fam["name"]
     return None
+
+
+# ───────────── JD ↔ KB term overlap (cheap TF-IDF-style signal, no vocabulary needed) ─────────────
+STOP = set("""a an the and or but if then else for to of in on at by with from as is are was were be been being this that these those it its
+our your their his her we you they i he she who whom which what when where why how not no nor so than too very can will would should could may
+might must shall do does did done have has had having about above after again against all also am any because before below between both
+during each few further here into more most other out over own same some such through under until up down off only once per via etc
+across within without while well new using use used work works working worked team teams role roles ability able strong strongly experience
+experienced years year including include includes plus make makes made build builds building built help helps join looking seeking candidate
+candidates company customers customer product products great good best high highly world world's people opportunity opportunities
+responsibilities requirements qualifications preferred required benefits equal employer apply application including understanding knowledge
+skills skill excellent proven track record day days one two three four five get got like want need needs ideal ideally etc. e.g i.e
+ensure drive driving develop develops developing developed development design designs designing designed deliver delivering support
+supporting across multiple various related relevant familiarity familiar comfortable comfort exposure background degree bachelor
+bachelors masters master phd engineering engineer engineers science computer software systems system""".split())
+BOILER = set("""usa veteran marital status gender disability race religion accommodation accommodations employer opportunity applicants
+privacy cookies cookie google alphabet inc llc ltd equal affirmative criminal orientation identity pregnancy national origin citizenship age
+recruitment agencies agency resumes fees salary range bonus equity benefits location locations apply share email""".split())
+_TOK = re.compile(r"[a-z][a-z0-9+#]*(?:[./-][a-z0-9+#]+)*")
+
+
+def _tokens(text):
+    return _TOK.findall(text.lower().replace("’", "'"))
+
+
+@functools.lru_cache(maxsize=None)
+def _bullet_index():
+    ok = set(config()["resume"]["claims_allowed_reviewed"])
+    docs = [set(_tokens(b["text"])) for b in bullets() if b.get("status", "ship") in ok]
+    df = {}
+    for d in docs:
+        for t in d:
+            df[t] = df.get(t, 0) + 1
+    corpus = " " + " ".join(" ".join(_tokens(b["text"])) for b in bullets() if b.get("status", "ship") in ok) + " "
+    return df, len(docs), corpus
+
+
+def jd_terms(jd):
+    """Distinctive words and phrases the posting shares with the KB's bullets, and repeated JD phrases the KB lacks.
+    → ({term: weight}, [gap phrases]). Used to rank bullets and to tell the deep-tier agent what to mirror."""
+    df, n, corpus = _bullet_index()
+    toks = _tokens(jd)
+    counts, grams = {}, {}
+    for t in toks:
+        counts[t] = counts.get(t, 0) + 1
+    for k in (2, 3):
+        for i in range(len(toks) - k + 1):
+            g = toks[i:i + k]
+            if g[0] in STOP or g[-1] in STOP or any(len(x) < 2 for x in g) or all(x in STOP for x in g):
+                continue
+            key = " ".join(g)
+            grams[key] = grams.get(key, 0) + 1
+    shared, gaps = {}, []
+    for g, c in grams.items():
+        if " " + g + " " in corpus:
+            shared[g] = 1.5 + (0.5 if c >= 2 else 0)
+        elif c >= 2 and len(g) > 9 and not (set(g.split()) & BOILER) and all(len(x) > 2 for x in g.split()):
+            gaps.append((c, g))
+    # Single words count only when the posting writes them as a name (capital or digit inside a sentence: "Triton", "CUDA", "RV32I"),
+    # which keeps ordinary English ("faster", "order", "data") from steering bullet choice.
+    named = {m.group(0).lower() for m in re.finditer(r"(?<=[a-z,;(/] )[A-Za-z0-9+#.-]*[A-Z0-9][A-Za-z0-9+#.-]*", jd)}
+    for t, c in counts.items():
+        if t in STOP or len(t) < 3 or t not in df or t not in named:
+            continue
+        if df[t] / max(1, n) <= 0.08:
+            shared.setdefault(t, 1.0 + (0.5 if c >= 2 else 0))
+    gaps = [g for c, g in sorted(gaps, reverse=True) if not any(g in o and g != o for _, o in gaps)][:15]
+    return shared, gaps
+
+
+def term_hits(text, terms):
+    norm = " " + " ".join(_tokens(text)) + " "
+    return [t for t in terms if " " + t + " " in norm]
