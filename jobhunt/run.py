@@ -110,6 +110,11 @@ def scout(packets, do_sync):
     out["mass_packets"] = {"attempted": len(todo), "passed": passed, "held_or_rejected": held}
     out["queue"] = status()
     out["seconds"] = round(time.time() - t0)
+    try:
+        import queue_page as q
+        out["queue_page"] = q.build()["ready"]
+    except Exception as e:
+        out["queue_page"] = "failed: %s" % str(e)[:80]
     if do_sync:
         try:
             tracker.sync("scout (script): %d packets, %d checked" % (passed, chk["checked"]))
@@ -119,15 +124,72 @@ def scout(packets, do_sync):
     return out
 
 
+def paste(file):
+    """Tailor pasted job descriptions without the model reading them twice. FILE holds one or more blocks separated by a line of
+    three or more dashes. First line of a block: `Title @ Company` (optionally ` | Location`). Optional second line: the posting URL.
+    The rest is the description. Each block becomes a job and a packet; the owner pasted it, so eligibility is recorded but does not block."""
+    import hashlib
+    import re
+    out = []
+    for block in re.split(r"(?m)^\s*-{3,}\s*$", open(file, encoding="utf-8").read()):
+        lines = [l for l in block.strip().splitlines()]
+        if len(lines) < 2:
+            continue
+        head, rest = lines[0].lstrip("# ").strip(), lines[1:]
+        url = None
+        if rest and rest[0].strip().startswith("http"):
+            url, rest = rest[0].strip(), rest[1:]
+        text = "\n".join(rest).strip()
+        m = re.match(r"(.+?)\s+@\s+([^|]+?)(?:\s*\|\s*(.+))?$", head)
+        title, company, loc = (m.group(1), m.group(2), m.group(3) or "") if m else (head, "Unknown", "")
+        url = url or "https://pasted.local/" + hashlib.sha1((head + text[:200]).encode()).hexdigest()[:12]
+        jid, _ = tracker.add({"url": url, "title": title.strip(), "company": company.strip(), "location": loc.strip(), "_jd": text}, "pasted")
+        d = os.path.join(tracker.APPS, jid)
+        os.makedirs(d, exist_ok=True)
+        with open(tracker.jd_path(jid), "w", encoding="utf-8") as f:
+            f.write("# %s\n%s · %s\n%s\n\n%s\n" % (title, company, loc, url, text))
+        if not os.path.exists(os.path.join(d, "questions.json")):
+            json.dump([], open(os.path.join(d, "questions.json"), "w"))
+        ok = tracker.packet(jid, force=True)
+        j = tracker.load(jid)
+        out.append({"id": jid, "role": "%s @ %s" % (title, company), "packet": bool(ok), "status": j.get("status"), "tier": j.get("tier"),
+                    "eligibility": (j.get("elig") or {}).get("verdict"), "jd_match": j.get("jd_match"), "hold": j.get("hold_reason") or ""})
+    import queue_page as q
+    q.build()
+    return out
+
+
+def load_key():
+    """The Employed key lives outside the repository: the GUAQ_API_KEY variable, or ~/.config/jobhunt/env (KEY=value lines)."""
+    p = os.path.expanduser("~/.config/jobhunt/env")
+    if not os.environ.get("GUAQ_API_KEY") and os.path.exists(p):
+        for line in open(p):
+            k, _, v = line.strip().partition("=")
+            if k and v:
+                os.environ.setdefault(k, v)
+
+
 if __name__ == "__main__":
+    load_key()
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scout", "status"])
+    ap.add_argument("cmd", choices=["scout", "status", "paste", "queue"])
+    ap.add_argument("file", nargs="?")
     ap.add_argument("--packets", type=int, default=25)
     ap.add_argument("--no-sync", action="store_true")
     a = ap.parse_args()
     if a.cmd == "status":
         tracker.init()
         print(json.dumps(status(), ensure_ascii=False))
+    elif a.cmd == "paste":
+        tracker.init()
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            res = paste(a.file)
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+    elif a.cmd == "queue":
+        import queue_page as q
+        print(json.dumps(q.build()))
     else:
         import contextlib
         import io

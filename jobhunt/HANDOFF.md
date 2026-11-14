@@ -5,6 +5,35 @@ this file is the working state: what is running, what is proven, what is not, an
 
 Last updated: 2026-11-14 (second round: contractor route, funding inference, open-web discovery, token-cheap scout).
 
+## START HERE (written 2026-11-14 for the next session; the previous long session is closed)
+
+**How the owner uses it.** One page: `QUEUE.md` on the `jobhunt-state` branch (also `queue.html`, published as the "Apply Queue" artifact).
+It lists every role with a tailored résumé, sorted, with links to the posting, the résumé PDF, the form answers and any outreach.
+`python jobhunt/run.py queue` rebuilds it; `run.py scout` rebuilds it on every run. The owner could not find anything before this page existed,
+so keep it current and always give the link after a run.
+
+**Done in the last session (2026-11-14, third round)**
+- Employed feed works: `employed.py` had the wrong client class name and had never run with a key. First pull: 1,340 new rows, about 200 eligible.
+  The key is read from `GUAQ_API_KEY` or `~/.config/jobhunt/env` (never commit it). The owner pasted a key in chat; it is not stored in the repository.
+- `run.py paste FILE`: tailors pasted job descriptions in one command (no model reading). `run.py queue`: the queue page.
+- KB from the LinkedIn export: second Springer paper title (`apb_paper`), certifications (`linkedin_certifications`), two honours parked as `risky` until the owner gives event and year.
+- `scripts/make_career_vault.sh`: moves `career-kb/`, `jobhunt/`, the job-hunt skills, `legacy/`, `personal/` and the state branch into a new private repository. Code already
+  falls back to `vendor/guaq_client.py` and `vendor/targets.json` there.
+
+**Next, in priority order**
+1. **Vault split.** The session could not create a repository (GitHub integration refused). Owner creates an empty private `career-vault`; then run the script,
+   start all future job-hunt sessions on that repository alone (small context, and the owner's computer can be attached: this session had too many repositories attached for that),
+   repoint the three scheduled tasks to a new operator session there, and remove the moved paths from `resume-cv` with `--remove-here` in a PR.
+2. **Funding checks.** About 170 roles sit in `needs_check`, nearly all waiting on a funding stage. One web search per company, then `tracker.py stage`. Highest-yield cheap work.
+3. **Deep prep + people.** Only 4 roles have outreach. Fill `github:` and `email_domain` in `targets.yaml`, run `people.py company`, and do deep prep for the top 10 deep-tier roles
+   (well-funded startups first: the owner wants outreach that creates openings, not only replies to postings).
+4. **KB from the owner's drive.** Asked for and NOT done: `D:/active/research`, `D:/archive/work`, `D:/active/finance`, `D:/active/ai`, `D:/active/career`, `D:/active/business/guaq`
+   (each folder has an `index.md`; "ssot recall/graph" is the owner's own index). Needs a session with the owner's computer attached; only possible from the single-repository vault session.
+5. **Local apply.** `jobhunt-apply` and `jobhunt-scout-browser` have never run. First run on the owner's computer with `apply.mode: dry_run`.
+6. **Dead links report.** Résumé PDFs carry working link annotations (checked with pypdf). GitHub's and the Claude app's PDF previews do not make links clickable, which is the likely cause;
+   the queue page links the raw PDF so it opens in the browser's own viewer. Confirm with the owner.
+7. Rebuild older packets (`tracker.py rescore && check --recheck`, then `packet <id>`) so they pick up visible URLs, the second paper and the Linux evidence.
+
 ## 0. Rules changed on 2026-11-14 (read first; supersedes older text below)
 - **Remote contractor route**: remote roles abroad need no visa; the owner engages through their Indian private limited (or the employer's EOR).
   Only residency, citizenship/clearance, "no contractors" and "does not hire outside region" close a remote role. A posting demanding local

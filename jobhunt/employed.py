@@ -22,7 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kb  # noqa: E402
 import tracker  # noqa: E402
 
-sys.path.insert(0, os.path.join(kb.ROOT, "scraper"))
+for _d in ("scraper", "vendor"):                      # resume-cv layout, or the standalone vault layout
+    sys.path.insert(0, os.path.join(kb.ROOT, _d))
 CURSOR = os.path.join(tracker.STATE, "employed_cursor.json")
 _client = None
 _ok = None
@@ -31,7 +32,7 @@ _ok = None
 def client():
     global _client
     if _client is None:
-        from guaq_client import GuaqClient          # the product's own stdlib client (scraper/guaq_client.py)
+        from guaq_client import Guaq as GuaqClient          # the product's own stdlib client (scraper/guaq_client.py)
         _client = GuaqClient(timeout=60)
     return _client
 

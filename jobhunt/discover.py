@@ -92,6 +92,8 @@ def catalogue():
     global _catalogue
     if _catalogue is None:
         p = os.path.join(kb.ROOT, "scraper", "targets.json")
+        if not os.path.exists(p):
+            p = os.path.join(kb.ROOT, "vendor", "targets.json")
         _catalogue = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else []
     return _catalogue
 

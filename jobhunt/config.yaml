@@ -18,7 +18,7 @@ profile:
     dates: "Aug 2023 - Jul 2027 (expected)"
   credentials:                              # compact lines for the Publications / Patents / Honours block
     - "IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing"
-    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and Biofeedback (Springer Nature), accepted"
+    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress"
     - "AISTATS 2027 submission, first author (causal inference, under review)"
     - "3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design twice)"
   availability:                             # (you, 2026-11-14) the dates the eligibility gate enforces are under `eligibility`
