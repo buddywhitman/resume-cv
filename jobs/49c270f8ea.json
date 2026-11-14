@@ -22,6 +22,11 @@
    "at": "2026-11-14T11:14:48Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-14T11:17:38Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
  "hold_reason": "",
@@ -40,11 +45,11 @@
  ],
  "score": 89,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "held",
  "tier": "deep",
  "title": "Research Engineer / Scientist, Reinforcement Learning",
  "track": "research",
- "updated_at": "2026-11-14T11:17:23Z",
+ "updated_at": "2026-11-14T11:17:38Z",
  "url": "https://jobs.ashbyhq.com/harvey/30df72cf-ee68-4194-864e-47745ca8b6e0",
  "work_mode": "remote"
 }
