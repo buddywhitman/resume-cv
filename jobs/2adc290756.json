@@ -7,10 +7,11 @@
  "dedupe_key": "googlestudentresearcher2027",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "ok: India-based: no work authorisation issue",
-   "ok: remote: available from 2026-12",
+   "ok: remote internship before 2027-05",
    "ok: established employer (established): the startup funding rule does not apply"
   ],
   "remote": true,
@@ -42,7 +43,7 @@
  "tier": "deep",
  "title": "Student Researcher, 2027",
  "track": "research",
- "updated_at": "2026-11-14T05:44:18Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher",
  "work_mode": "remote"
 }

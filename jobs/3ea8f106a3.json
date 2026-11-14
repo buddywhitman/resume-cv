@@ -4,12 +4,15 @@
  "dedupe_key": "langchaindeployedengineersingaporeapac",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'singapore', and the description is open to hires outside it"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:27Z",
@@ -30,7 +33,7 @@
  "tier": "deep",
  "title": "Deployed Engineer (Singapore) - APAC",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:52:30Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/langchain/c02afa2f-5544-411d-a4e2-8bdc199b0c53",
  "work_mode": "remote"
 }

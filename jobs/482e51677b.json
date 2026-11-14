@@ -4,10 +4,11 @@
  "dedupe_key": "mistralairesearchengineerforge",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Research Engineer, Forge",
  "track": "research",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/1808c0af-7352-4d0b-9e35-d3d6704e4759",
  "work_mode": "hybrid"
 }

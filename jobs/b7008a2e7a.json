@@ -4,9 +4,10 @@
  "dedupe_key": "sarvamaidevopsengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 3+ years (• 3+ years in DevOps, SRE, or platform / infrastructure engineering, with hands-on ownersh)"
   ],
   "remote": false,
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "DevOps Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf",
  "work_mode": null
 }

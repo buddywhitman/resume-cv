@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Notion",
+ "dedupe_key": "notionforwarddeployedengineerindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 3+ years (- 3 to 6 years of hands-on experience in backend engineering, data engineering, integratio); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-14T17:06:17Z",
+ "history": [],
+ "id": "686e84d137",
+ "location": "Hyderabad, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 72,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer, India",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T17:06:17Z",
+ "url": "https://jobs.ashbyhq.com/notion/79c18580-c927-456c-9d5f-72efbc6c43cb",
+ "work_mode": null
+}

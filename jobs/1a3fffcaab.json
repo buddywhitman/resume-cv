@@ -5,9 +5,10 @@
  "dedupe_key": "hevodatasolutionsengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (This role is a strong fit for data engineers with 2 to 4 years of experience who want to t)"
   ],
   "remote": false,
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Solutions Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:50:18Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.lever.co/hevodata/ee02ca24-94ec-415b-ab36-7dec4d62099b",
  "work_mode": null
 }

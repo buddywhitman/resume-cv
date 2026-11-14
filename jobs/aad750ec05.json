@@ -5,9 +5,10 @@
  "dedupe_key": "hevodatasdei",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -39,7 +40,7 @@
  "tier": "mass",
  "title": "SDE I",
  "track": "backend",
- "updated_at": "2026-11-14T05:53:39Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a",
  "work_mode": null
 }

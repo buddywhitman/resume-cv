@@ -5,9 +5,10 @@
  "dedupe_key": "clickhousefullstacksoftwareengineerpostgres",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Full Stack Software Engineer - Postgres",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:40Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/clickhouse/8d7ef0a5-5a0a-4598-b39d-c4c0ac011547",
  "work_mode": "hybrid"
 }

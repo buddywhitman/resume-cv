@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "company": "Pinterest",
+ "dedupe_key": "pinterestsoftwareengineerintern2027usa",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'san francisco  ca  us     us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:09:40Z",
+ "history": [
+  {
+   "at": "2026-11-14T17:10:52Z",
+   "from": "scored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "could not read the job description (page text too short)",
+ "id": "5602d57045",
+ "location": "San Francisco, CA, US; Remote, US",
+ "location_scope": "remote",
+ "posted_at": "2026-10-01",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for san francisco  ca  us     us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "internship",
+ "score": 67,
+ "source": "board:greenhouse",
+ "status": "held",
+ "tier": "mass",
+ "title": "Software Engineer Intern 2027 (USA)",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:10:52Z",
+ "url": "https://www.pinterestcareers.com/jobs?gh_jid=7838577",
+ "work_mode": "remote"
+}

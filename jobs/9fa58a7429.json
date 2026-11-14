@@ -4,9 +4,10 @@
  "dedupe_key": "qualcommautomotiveaudiosystemsengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -32,7 +33,7 @@
  "tier": "deep",
  "title": "Automotive Audio Systems Engineer",
  "track": "backend",
- "updated_at": "2026-11-14T11:12:16Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://unstop.com/jobs/automotive-audio-systems-engineer-qualcomm-1805104",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

@@ -5,6 +5,7 @@
  "dedupe_key": "harveyresearchengineerinfrastructure",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -42,7 +43,7 @@
  "tier": "deep",
  "title": "Research Engineer, Infrastructure",
  "track": "research",
- "updated_at": "2026-11-14T05:44:18Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/harvey/9b63e15d-2d43-4c4a-94be-75908e942ea7",
  "work_mode": "remote"
 }

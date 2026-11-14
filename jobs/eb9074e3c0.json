@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Nebius",
+ "coverage": 1.0,
+ "dedupe_key": "nebiusforwarddeployedengineerphysicalaiinfrastructure",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'europe' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:08:57Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:10:42Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "eb9074e3c0",
+ "jd_match": 0.759,
+ "location": "Remote - Europe",
+ "location_scope": "remote",
+ "packet": "applications/eb9074e3c0",
+ "posted_at": "2026-09-17",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for europe: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer, Physical AI Infrastructure",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T17:10:42Z",
+ "url": "https://careers.nebius.com?gh_jid=4976988101",
+ "work_mode": "remote"
+}

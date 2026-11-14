@@ -5,12 +5,15 @@
  "dedupe_key": "constructorbackendengineerexperiments",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote; the description prefers certain regions but leaves the door open"
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:40:55Z",
@@ -40,7 +43,7 @@
  "tier": "mass",
  "title": "BackEnd Engineer: Experiments",
  "track": "backend",
- "updated_at": "2026-11-14T05:53:13Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a",
  "work_mode": "remote"
 }

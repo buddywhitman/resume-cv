@@ -1,0 +1,31 @@
+# Boards read directly because Employed does not cover them
+Each line is a candidate for scraper/targets.json.
+- Meltplan · `greenhouse:meltplan` · not in the catalogue
+- Relyance · `greenhouse:relyance` · not in the catalogue
+- Forwardnetworks · `greenhouse:forwardnetworks` · not in the catalogue
+- Jazzx Ai · `greenhouse:jazzx-ai` · not in the catalogue
+- Freshprints · `greenhouse:freshprints` · not in the catalogue
+- Mydbsync · `workable:mydbsync` · not in the catalogue
+- Tennr · `ashby:tennr` · not in the catalogue
+- Whitecircle · `ashby:whitecircle` · not in the catalogue
+- Nanonets · `ashby:nanonets` · not in the catalogue
+- Dehazelabs · `ashby:DehazeLabs` · not in the catalogue
+- Smarsh · `lever:smarsh` · not in the catalogue
+- Litellm · `ashby:litellm` · not in the catalogue
+- Fireworks AI · `ashby:fireworks` · not in the catalogue
+- Baseten · `ashby:baseten` · not in the catalogue
+- SambaNova · `greenhouse:sambanovasystems` · not in the catalogue
+- Lightning AI · `greenhouse:lightningai` · not in the catalogue
+- RunPod · `ashby:runpod` · not in the catalogue
+- Lambda · `ashby:lambda` · not in the catalogue
+- Cohere · `ashby:cohere` · not in the catalogue
+- TrueFoundry · `greenhouse:truefoundry` · not in the catalogue
+- Deepgram · `ashby:deepgram` · not in the catalogue
+- ElevenLabs · `ashby:elevenlabs` · not in the catalogue
+- Cartesia · `ashby:cartesia` · not in the catalogue
+- Smallest AI · `ashby:smallest` · not in the catalogue
+- Cognition · `ashby:cognition` · not in the catalogue
+- Sierra · `ashby:sierra` · not in the catalogue
+- Decagon · `ashby:decagon` · not in the catalogue
+- Adobe Research · `workday:adobe.wd5.myworkdayjobs.com/adobe/external_experienced` · not in the catalogue
+- NVIDIA · `workday:nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite` · not in the catalogue

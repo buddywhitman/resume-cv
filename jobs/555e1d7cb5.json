@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Brm.Ai",
+ "dedupe_key": "brmaientrylevelsoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-14T17:06:20Z",
+ "history": [],
+ "id": "555e1d7cb5",
+ "location": "San Francisco Office",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 58,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Entry Level Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:06:20Z",
+ "url": "https://jobs.ashbyhq.com/brm.ai/05cad7f7-2194-480d-8e70-7338cfd2a189",
+ "work_mode": null
+}

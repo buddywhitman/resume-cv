@@ -5,9 +5,10 @@
  "dedupe_key": "elasticagenticaiengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -39,7 +40,7 @@
  "tier": "mass",
  "title": "Agentic AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T05:51:22Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.elastic.co/jobs?gh_jid=8247206&gh_jid=8247206",
  "work_mode": null
 }

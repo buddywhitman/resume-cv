@@ -5,12 +5,15 @@
  "dedupe_key": "sourcegraphsoftwareengineerplatformic3",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote; the description prefers certain regions but leaves the door open"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 130.2 LPA ($148,000 usd), at or above the 12 LPA floor"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:43:26Z",
  "gate": "PASS",
@@ -39,7 +42,7 @@
  "tier": "mass",
  "title": "Software Engineer - Platform [IC3]",
  "track": "backend",
- "updated_at": "2026-11-14T05:50:45Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/sourcegraph91/jobs/6103628004",
  "work_mode": "remote"
 }

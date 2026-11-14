@@ -4,10 +4,11 @@
  "dedupe_key": "redhataimlcustomerengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
@@ -43,7 +44,7 @@
  "tier_before_gate": "mass",
  "title": "AI/ML Customer Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T11:12:27Z",
+ "updated_at": "2026-11-14T16:58:57Z",
  "url": "https://redhat.wd5.myworkdayjobs.com/en-US/Jobs/job/Singapore/AI-ML-Engineer_R-057973",
  "visa_likelihood": 0.85,
  "work_mode": "remote",

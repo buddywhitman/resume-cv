@@ -4,11 +4,12 @@
  "dedupe_key": "wrshealthaiengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [
    "stage"
   ],
   "reasons": [
-   "unknown: funding stage not on file and the posting states no pay of 12 LPA or more"
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": true,
   "verdict": "unknown"
@@ -42,7 +43,7 @@
  "tier": "mass",
  "title": "AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T12:18:10Z",
+ "updated_at": "2026-11-14T17:10:07Z",
  "url": "https://wrshealth.applytojob.com/apply/lUvjfH08xV/AI-Engineer",
  "visa_likelihood": 0.385,
  "work_mode": "remote",

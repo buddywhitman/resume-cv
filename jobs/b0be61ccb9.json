@@ -1,0 +1,46 @@
+{
+ "ats": "ashby",
+ "company": "Quora",
+ "coverage": 1.0,
+ "dedupe_key": "quoramachinelearningengineernewgradquoraremote",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'multiple locations' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:06:41Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:10:47Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b0be61ccb9",
+ "jd_match": 0.8,
+ "location": "Remote - Multiple Locations",
+ "location_scope": "remote",
+ "packet": "applications/b0be61ccb9",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for multiple locations: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "new_grad",
+ "score": 69,
+ "source": "web",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Machine Learning Engineer, New Grad - Quora (Remote)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T17:10:47Z",
+ "url": "https://jobs.ashbyhq.com/quora/40659fe7-545e-4b08-b6d7-2567b18b9ed3",
+ "work_mode": "remote"
+}

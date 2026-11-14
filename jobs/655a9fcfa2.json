@@ -1,0 +1,42 @@
+{
+ "ats": "generic",
+ "company": "Rubrik",
+ "dedupe_key": "rubriksoftwareengineeriam",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:09:59Z",
+ "history": [
+  {
+   "at": "2026-11-14T17:12:11Z",
+   "from": "scored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "could not read the job description (page text too short)",
+ "id": "655a9fcfa2",
+ "location": "Pune",
+ "location_scope": "india",
+ "posted_at": "2026-08-31",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:greenhouse",
+ "status": "held",
+ "tier": "mass",
+ "title": "Software Engineer - IAM",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:12:11Z",
+ "url": "https://www.rubrik.com/company/careers/departments/job.7956918?gh_jid=7956918",
+ "work_mode": null
+}

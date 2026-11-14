@@ -4,9 +4,10 @@
  "dedupe_key": "supabasesoftwareengineerturso",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote with no country restriction in the listing",
+   "ok: remote and open to contractors or hires outside its home region",
    "ok: remote: available from 2026-12",
    "ok: startup at Series F (publicly stated)"
   ],
@@ -31,7 +32,7 @@
  "tier": "mass",
  "title": "Software Engineer - Turso",
  "track": "backend",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/supabase/7c5eb3fc-1087-4c1c-b3a2-a19fe01dd259",
  "work_mode": "remote"
 }

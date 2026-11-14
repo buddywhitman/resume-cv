@@ -4,9 +4,9 @@
  "dedupe_key": "qualcommmultiplerolesinmachinelearningdeeplearningneurips2026",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "no: remote but restricted to 'san diego  amsterdam  austin  santa clar' with nothing saying it hires in India",
    "no: asks for 4+ years (• Master's degree in Computer Engineering, Computer Science, Electrical Engineering, or re); the limit for this tier is 3"
   ],
   "remote": true,
@@ -34,7 +34,7 @@
  "tier_before_gate": "deep",
  "title": "Multiple roles in Machine Learning & Deep Learning NeurIPS 2026",
  "track": null,
- "updated_at": "2026-11-14T11:12:55Z",
+ "updated_at": "2026-11-14T16:58:59Z",
  "url": "https://qualcomm.eightfold.ai/careers/job/446722098332",
  "visa_likelihood": 0.3,
  "work_mode": "remote",

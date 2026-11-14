@@ -1,0 +1,24 @@
+{
+ "ats": "generic",
+ "company": "Metric Tree Labs",
+ "dedupe_key": "metrictreelabsfullstackaiengineerllmagents",
+ "first_seen": "2026-11-14T17:03:03Z",
+ "history": [],
+ "id": "a2df01acaf",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Full Stack AI Engineer (LLM Agents)",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T17:03:03Z",
+ "url": "https://jobs.weekday.works/full-stack-ai-engineer-llm-agents-at-metric-tree-labs-wkdy07bwgb",
+ "work_mode": null
+}

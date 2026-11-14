@@ -5,12 +5,15 @@
  "dedupe_key": "crestacustomerengineerapac",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'australia', and the description is open to hires outside it"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series A or later (states $270M raised) (publicly stated)"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:40:59Z",
  "gate": "PASS",
@@ -39,7 +42,7 @@
  "tier": "mass",
  "title": "Customer Engineer, APAC",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:53:03Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/cresta/jobs/5389409008",
  "work_mode": "remote"
 }

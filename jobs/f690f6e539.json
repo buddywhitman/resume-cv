@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Railway",
+ "dedupe_key": "railwayinfrastructureengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T17:09:50Z",
+ "history": [],
+ "id": "f690f6e539",
+ "location": "Global",
+ "location_scope": "abroad",
+ "posted_at": "2024-06-03",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Infrastructure Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T17:10:16Z",
+ "url": "https://jobs.ashbyhq.com/Railway/b8072f95-043f-404d-a313-f0bdf8dd3c81",
+ "work_mode": "hybrid"
+}

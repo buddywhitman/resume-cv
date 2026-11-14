@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "Reddit",
+ "coverage": 1.0,
+ "dedupe_key": "redditsoftwareengineeradsignals",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 167.9 LPA ($190,800 — $267,100 usd), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T17:09:52Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:12:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b141a5c13b",
+ "jd_match": 1.0,
+ "location": "Remote - United States",
+ "location_scope": "remote",
+ "packet": "applications/b141a5c13b",
+ "posted_at": "2026-10-24",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Ad Signals",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:12:07Z",
+ "url": "https://job-boards.greenhouse.io/reddit/jobs/8319655",
+ "work_mode": "remote"
+}

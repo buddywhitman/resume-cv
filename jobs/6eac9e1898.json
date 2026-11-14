@@ -5,9 +5,10 @@
  "dedupe_key": "purestoragemtsperformanceengineering",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -39,7 +40,7 @@
  "tier": "mass",
  "title": "MTS - Performance Engineering",
  "track": "ml-infra",
- "updated_at": "2026-11-14T05:50:57Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/purestorage/jobs/8242551",
  "work_mode": null
 }

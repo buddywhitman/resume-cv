@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Perplexity",
+ "dedupe_key": "perplexitymemberoftechnicalstaffaiinfrastructureengineer",
+ "first_seen": "2026-11-14T17:06:16Z",
+ "history": [],
+ "id": "734bca1283",
+ "location": "London",
+ "location_scope": "abroad",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Member of Technical Staff (AI Infrastructure Engineer)",
+ "track": null,
+ "updated_at": "2026-11-14T17:06:16Z",
+ "url": "https://jobs.ashbyhq.com/perplexity/60deb376-51b5-46c6-9e17-55377a5ef34e/application",
+ "work_mode": null
+}

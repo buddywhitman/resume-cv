@@ -4,9 +4,10 @@
  "dedupe_key": "elevenlabsfullstackengineeradsengine",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote with no country restriction in the listing",
+   "ok: remote and open to contractors or hires outside its home region",
    "ok: remote: available from 2026-12",
    "ok: startup at Series C (publicly stated)"
   ],
@@ -32,7 +33,7 @@
  "tier": "deep",
  "title": "Full-Stack Engineer - Ads Engine",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/3abf96ca-2937-4290-9d23-5208aece08b2",
  "work_mode": "remote"
 }

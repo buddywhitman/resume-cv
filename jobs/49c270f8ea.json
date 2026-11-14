@@ -5,6 +5,7 @@
  "dedupe_key": "harveyresearchengineerscientistreinforcementlearning",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -49,7 +50,7 @@
  "tier": "deep",
  "title": "Research Engineer / Scientist, Reinforcement Learning",
  "track": "research",
- "updated_at": "2026-11-14T11:17:38Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/harvey/30df72cf-ee68-4194-864e-47745ca8b6e0",
  "work_mode": "remote"
 }

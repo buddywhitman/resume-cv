@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "dedupe_key": "sarvamaimlengineertraininginfrafoundationalmodels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 3+ years (- 3+ years of experience building ML training infrastructure or large-scale distributed sy)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:06:13Z",
+ "history": [],
+ "id": "96863f35a3",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 65,
+ "source": "web",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "ML Engineer (Training Infra), Foundational Models",
+ "track": null,
+ "updated_at": "2026-11-14T17:06:22Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/e9fb1269-fc4b-4879-aa35-0b75a8c83611",
+ "work_mode": null
+}

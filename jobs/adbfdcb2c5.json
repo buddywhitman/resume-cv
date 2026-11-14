@@ -4,9 +4,10 @@
  "dedupe_key": "ultraviolettepowerelectronicsengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 3+ years (Required Experience: 3-6Y)"
   ],
   "remote": false,
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Power Electronics Engineer",
  "track": "embedded",
- "updated_at": "2026-11-14T05:52:31Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000008222003/Power-Electronics-Engineer",
  "work_mode": null
 }

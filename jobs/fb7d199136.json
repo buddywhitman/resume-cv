@@ -4,10 +4,11 @@
  "dedupe_key": "openaisoftwareengineerprivacyengineeringlawfulaccess",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Software Engineer, Privacy Engineering (Lawful Access) ",
  "track": "backend",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/openai/a0ccedf1-2bb7-4f10-8be8-db50f9ae02c3",
  "work_mode": "hybrid"
 }

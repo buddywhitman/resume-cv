@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "company": "Gushwork",
+ "dedupe_key": "gushworkforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-14T17:02:33Z",
+ "history": [],
+ "id": "b30cd96acd",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T17:10:07Z",
+ "url": "https://jobs.lever.co/gushwork/bf544796-090e-47fd-b05d-79b0b5339f92",
+ "work_mode": null
+}

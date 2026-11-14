@@ -4,12 +4,15 @@
  "dedupe_key": "canonicalpcplatformskernelengineerubuntulinux",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'based   beijing  china    based   taipei', and the description is open to hires outside it"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:40:42Z",
  "history": [],
@@ -28,7 +31,7 @@
  "tier": "mass",
  "title": "PC Platforms Kernel Engineer - Ubuntu Linux",
  "track": "embedded",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/5396437",
  "work_mode": null
 }

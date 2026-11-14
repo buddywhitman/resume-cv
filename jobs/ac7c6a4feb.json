@@ -1,0 +1,49 @@
+{
+ "ats": "greenhouse",
+ "company": "Mercury",
+ "coverage": 1.0,
+ "dedupe_key": "mercurysoftwareengineermercurycommand",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: asks for 1 year(s) or fewer",
+   "ok: posting states pay of about 107.7 LPA ($122,400 — $176,000 usd), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T17:08:49Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:11:55Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "ac7c6a4feb",
+ "jd_match": 0.833,
+ "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+ "location_scope": "remote",
+ "packet": "applications/ac7c6a4feb",
+ "posted_at": "2026-10-23",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for san francisco  ca  new york  n: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer - Mercury Command",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:11:55Z",
+ "url": "https://job-boards.greenhouse.io/mercury/jobs/6233238004",
+ "work_mode": "remote"
+}

@@ -5,9 +5,10 @@
  "dedupe_key": "cerebrasfullstackmachinelearningengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "deep",
  "title": "Full Stack Machine Learning Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:44:18Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e",
  "work_mode": "hybrid"
 }

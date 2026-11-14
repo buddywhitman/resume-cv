@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "dedupe_key": "elevenlabsfullstackengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T17:07:18Z",
+ "history": [],
+ "id": "fa0c216768",
+ "location": "United Kingdom",
+ "location_scope": "abroad",
+ "posted_at": "2024-09-06",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Full-Stack Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-14T17:07:38Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/6a530871-b6c6-4783-ac6b-69cc3b084192",
+ "work_mode": "hybrid"
+}

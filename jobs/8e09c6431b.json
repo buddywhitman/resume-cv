@@ -4,6 +4,7 @@
  "dedupe_key": "elevenlabsfullstackengineerelevenapi",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -32,7 +33,7 @@
  "tier": "deep",
  "title": "Full-Stack Engineer - ElevenAPI",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/108c99e6-ba2b-44a0-b830-7d535e14a152",
  "work_mode": "remote"
 }

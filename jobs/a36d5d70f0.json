@@ -5,6 +5,7 @@
  "dedupe_key": "abinbevaiengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -41,7 +42,7 @@
  "tier": "mass",
  "title": "AI Engineer ",
  "track": "ai-eng",
- "updated_at": "2026-11-14T05:51:12Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/abinbev/jobs/8868234002",
  "work_mode": "remote"
 }

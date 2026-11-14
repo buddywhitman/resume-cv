@@ -5,12 +5,15 @@
  "dedupe_key": "elevenlabsfullstackengineerbackendleaningplatformengineering",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote; the description prefers certain regions but leaves the door open"
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series C (publicly stated)"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:18Z",
@@ -40,7 +43,7 @@
  "tier": "deep",
  "title": "Full-Stack Engineer (Backend Leaning) - Platform Engineering",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:44:18Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/ce3d5a59-fb8c-482b-bc3f-60e44576c5e0",
  "work_mode": "remote"
 }

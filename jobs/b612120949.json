@@ -4,6 +4,7 @@
  "dedupe_key": "elevenlabsfullstackengineerproductions",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -32,7 +33,7 @@
  "tier": "deep",
  "title": "Full-Stack Engineer - Productions",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/10e6475e-67ef-4621-8718-7b087c354651",
  "work_mode": "remote"
 }

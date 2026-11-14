@@ -4,10 +4,11 @@
  "dedupe_key": "mistralairoboticsoperationsspecialist",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Robotics Operations Specialist",
  "track": "embedded",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/38cd24e4-204f-4e61-826a-7d4884a73703",
  "work_mode": "hybrid"
 }

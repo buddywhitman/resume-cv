@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Nebius",
+ "coverage": 1.0,
+ "dedupe_key": "nebiusmlinfrastructureengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'amsterdam  netherlands      europe      ' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:08:57Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:10:31Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "bd74b679ee",
+ "jd_match": 0.84,
+ "location": "Amsterdam, Netherlands; Remote - Europe; Remote - United States",
+ "location_scope": "remote",
+ "packet": "applications/bd74b679ee",
+ "posted_at": "2026-05-12",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for amsterdam  netherlands      eu: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "ML Infrastructure Engineer",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T17:10:31Z",
+ "url": "https://careers.nebius.com?gh_jid=4864833101",
+ "work_mode": "remote"
+}

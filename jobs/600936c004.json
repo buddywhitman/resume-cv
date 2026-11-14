@@ -5,6 +5,7 @@
  "dedupe_key": "constructorfullstackengineerprospectdatasolutions",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -42,7 +43,7 @@
  "tier": "mass",
  "title": "FullStack Engineer - Prospect Data Solutions",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:50:09Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f",
  "work_mode": "remote"
 }

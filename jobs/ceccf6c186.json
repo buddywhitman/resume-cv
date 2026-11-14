@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Deepgram",
+ "dedupe_key": "deepgramresearchengineerposttraining",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T17:07:18Z",
+ "history": [],
+ "id": "ceccf6c186",
+ "location": "USA - Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-10-19",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)",
+  "deep target: Deepgram (+15)"
+ ],
+ "score": 83,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Research Engineer, Post-Training",
+ "track": "research",
+ "updated_at": "2026-11-14T17:07:18Z",
+ "url": "https://jobs.ashbyhq.com/Deepgram/dcea53a5-5650-406d-a154-fad077c4b81b",
+ "work_mode": "remote"
+}

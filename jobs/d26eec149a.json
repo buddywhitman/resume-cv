@@ -4,9 +4,10 @@
  "dedupe_key": "canonicalsitereliabilityengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote with no country restriction in the listing",
+   "ok: remote and open to contractors or hires outside its home region",
    "ok: remote: available from 2026-12",
    "ok: established employer (established): the startup funding rule does not apply"
   ],
@@ -30,7 +31,7 @@
  "tier": "mass",
  "title": "Site Reliability Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/4468036",
  "work_mode": "remote"
 }

@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Applied Intuition",
+ "dedupe_key": "appliedintuitionseniorsoftwareengineermlinfrastructure",
+ "first_seen": "2026-11-14T17:06:13Z",
+ "history": [],
+ "id": "c16e769bd9",
+ "location": "Sunnyvale",
+ "location_scope": "abroad",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Senior Software Engineer - ML Infrastructure",
+ "track": null,
+ "updated_at": "2026-11-14T17:06:13Z",
+ "url": "https://jobs.ashbyhq.com/applied/f80548fb-fe08-43a2-90e7-110f8873b09e",
+ "work_mode": null
+}

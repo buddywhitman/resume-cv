@@ -5,9 +5,10 @@
  "dedupe_key": "cynlrsolutionsengineering",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Solutions Engineering",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:51:16Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/cynlr/691a208a-1c8d-43df-b29f-af86d8a1bce8",
  "work_mode": null
 }

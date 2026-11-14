@@ -5,9 +5,10 @@
  "dedupe_key": "deepintentsitereliabilityengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (- 2+ years of experience in a Site Reliability Engineer role or similar.)"
   ],
   "remote": false,
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Site Reliability Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T11:14:19Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/deepintent/jobs/6204899004",
  "work_mode": null
 }

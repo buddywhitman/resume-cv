@@ -5,9 +5,10 @@
  "dedupe_key": "appliedintuitionfirmwareengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Firmware Engineer",
  "track": "embedded",
- "updated_at": "2026-11-14T05:52:36Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/applied/4cee3e2f-3fec-42fd-a700-d570798d815a",
  "work_mode": null
 }

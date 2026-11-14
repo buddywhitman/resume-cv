@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -15,12 +15,14 @@
    "CUDA",
    "profiling",
    "LLM",
+   "agentic",
    "inference",
    "GPU",
    "throughput",
    "latency",
    "kernel",
    "CPU",
+   "open source",
    "debugging"
   ],
   "on_page": [
@@ -29,23 +31,24 @@
    "CUDA",
    "profiling",
    "LLM",
+   "agentic",
    "inference",
    "GPU",
    "throughput",
    "latency",
    "kernel",
    "CPU",
+   "open source",
    "debugging"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
-   "agentic",
    "OpenAI",
    "GPUs",
-   "HPC",
-   "open source"
+   "HPC"
   ],
-  "coverage": 1.0
+  "coverage": 1.0,
+  "jd_match": 0.824
  },
  "bullets": [
   {
@@ -154,7 +157,6 @@
   "repeated_in_jd_not_in_kb": [
    "performance modeling",
    "model inference speed",
-   "ml systems performance",
    "kernel optimization"
   ]
  },

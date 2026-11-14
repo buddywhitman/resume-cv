@@ -4,10 +4,11 @@
  "dedupe_key": "openaiappliedaiengineertokyo",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Applied AI Engineer - Tokyo",
  "track": "ai-eng",
- "updated_at": "2026-11-14T05:52:27Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/openai/4762783e-61e1-4d36-af1d-8dee3c5f70e2",
  "work_mode": "hybrid"
 }

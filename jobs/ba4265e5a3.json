@@ -5,10 +5,11 @@
  "dedupe_key": "loftorbitalonboardsoftwareengineerdeploymentruntimeenvironments",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Onboard Software Engineer - Deployment & Runtime Environments",
  "track": "ml-infra",
- "updated_at": "2026-11-14T05:53:09Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.lever.co/loftorbital/ffebe65c-8691-4e8f-99b0-7a865c6b5764",
  "work_mode": null
 }

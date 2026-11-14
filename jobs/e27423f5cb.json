@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicresearchengineerscientistpretraining",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'san francisco  ca   seattle  wa   new yo' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:07:29Z",
+ "history": [],
+ "id": "e27423f5cb",
+ "location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
+ "location_scope": "remote",
+ "posted_at": "2026-11-01",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for san francisco  ca   seattle  w: open through the contractor route unless the description closes it (+14)",
+  "deep target: Anthropic (+15)"
+ ],
+ "score": 83,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Research Engineer / Scientist, Pre-training",
+ "track": "research",
+ "updated_at": "2026-11-14T17:07:29Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5468947008",
+ "work_mode": "remote"
+}

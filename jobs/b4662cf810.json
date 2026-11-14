@@ -4,12 +4,15 @@
  "dedupe_key": "tailscalesoftwareengineerstrategicprojects",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'united states', and the description is open to hires outside it"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 143.4 LPA ($163,000 — $226,000 usd), at or above the 12 LPA floor"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:43:44Z",
  "history": [],
@@ -29,7 +32,7 @@
  "tier": "deep",
  "title": "Software Engineer, Strategic Projects",
  "track": "backend",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/tailscale/jobs/4721714005",
  "work_mode": "remote"
 }

@@ -5,9 +5,10 @@
  "dedupe_key": "googlecloudaiengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
@@ -43,7 +44,7 @@
  "tier": "mass",
  "title": "Cloud AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T11:14:16Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://unstop.com/jobs/cloud-ai-engineer-google-1805714",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",

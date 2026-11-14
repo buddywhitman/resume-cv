@@ -4,9 +4,10 @@
  "dedupe_key": "anyscalesoftwareengineerplatforminfrastructurefoundations",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 3+ years (- 3+ years of experience writing high-quality production code)"
   ],
   "remote": false,
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Software Engineer, Platform Infrastructure (Foundations)",
  "track": "backend",
- "updated_at": "2026-11-14T05:52:31Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/anyscale/316cf655-f3f1-40c2-823f-34f1fce54fdc",
  "work_mode": null
 }

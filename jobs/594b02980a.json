@@ -5,6 +5,7 @@
  "dedupe_key": "cleraproductengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -42,7 +43,7 @@
  "tier": "mass",
  "title": "Product Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:50:54Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/Clera/b18c581a-ed4e-4544-af94-6dddfe49b6bf",
  "work_mode": "remote"
 }

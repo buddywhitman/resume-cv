@@ -4,10 +4,11 @@
  "dedupe_key": "openaiappliedaiengineergovernmentinternational",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Applied AI Engineer, Government, International",
  "track": "ai-eng",
- "updated_at": "2026-11-14T05:52:31Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/openai/6c01266f-6ddb-42d1-a529-84736ae8587a",
  "work_mode": "hybrid"
 }

@@ -59,6 +59,12 @@
   "source": "https://dealroom.co/news/128936-cerebras-raises-5-55b-in-biggest-us-ipo-of-2026/",
   "stage": "Public"
  },
+ "Chalk": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"recently raised a $50 million series a, led by felicis. learn more at chalk.ai http://chal\"",
+  "stage": "Series A"
+ },
  "Clay": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -137,6 +143,18 @@
   "source": "posting text: \"7000+ employees\"",
   "stage": "Established"
  },
+ "Imc": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"since 1989\"",
+  "stage": "Established"
+ },
+ "Insitro": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised over $700 million\"",
+  "stage": "Raised $700M"
+ },
  "Lightmatter": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -166,6 +184,12 @@
   "kind": "startup",
   "source": "posting text: \"raised $52 million\"",
   "stage": "Series A or later (states $52M raised)"
+ },
+ "Mimic": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"raised $77m\"",
+  "stage": "Raised $77M"
  },
  "Monumental": {
   "checked": "2026-11-14",
@@ -197,6 +221,18 @@
   "source": "posting text: \"nasdaq: ntsk\"",
   "stage": "Public"
  },
+ "New Grad": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"recently raised a $50 million series a, led by felicis. learn more at chalk.ai http://chal\"",
+  "stage": "Series A"
+ },
+ "Nintendo": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"since 1983\"",
+  "stage": "Established"
+ },
  "Nuro": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -214,6 +250,18 @@
   "kind": "established",
   "source": "posting text: \"nyse: pd\"",
   "stage": "Public"
+ },
+ "Payoneer": {
+  "checked": "2026-11-14",
+  "kind": "established",
+  "source": "posting text: \"founded in 2005\"",
+  "stage": "Established"
+ },
+ "Pear Vc": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"seed funded\"",
+  "stage": "Seed"
  },
  "Plume": {
   "checked": "2026-11-14",
@@ -293,6 +341,12 @@
   "source": "posting text: \"b raised (including our $500m series f) - 540,000+ community members we move fast, build i\"",
   "stage": "Series F"
  },
+ "Whitecircle": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \". - we’ve recently raised our series a funding round, taking our total funding to $70m. ou\"",
+  "stage": "Series A"
+ },
  "Wing Assistant": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -304,5 +358,11 @@
   "kind": "established",
   "source": "posting text: \"nyse: wit\"",
   "stage": "Public"
+ },
+ "n8n": {
+  "checked": "2026-11-14",
+  "kind": "startup",
+  "source": "posting text: \"investment - bringing us to a $5.2bn\"",
+  "stage": "Raised $5200M"
  }
 }

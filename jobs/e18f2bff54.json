@@ -5,6 +5,7 @@
  "dedupe_key": "sscgenerativeaideveloperengineeranalyst",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "ok: India-based: no work authorisation issue",
@@ -53,7 +54,7 @@
  "tier": "mass",
  "title": "Generative AI Developer / Engineer/Analyst",
  "track": "ai-eng",
- "updated_at": "2026-11-14T11:13:58Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242",
  "visa_likelihood": 0.248,
  "work_mode": "remote",

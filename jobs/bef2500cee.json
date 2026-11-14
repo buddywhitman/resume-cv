@@ -5,9 +5,10 @@
  "dedupe_key": "esriproductengineergeospatialdatascience",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (2 to 6 years of industry experience in a software development or QA environment, preferabl)"
   ],
   "remote": false,
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Product Engineer - Geospatial Data Science",
  "track": "full-stack",
- "updated_at": "2026-11-14T05:52:49Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://www.esri.com/careers/5181330007?gh_jid=5181330007",
  "work_mode": null
 }

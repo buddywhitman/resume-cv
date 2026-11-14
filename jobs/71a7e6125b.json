@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Mercury",
+ "dedupe_key": "mercuryopencallforfoundersfoundingteamsproductmanagementandengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'san francisco  ca  new york  ny  portlan' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-14T17:08:49Z",
+ "history": [],
+ "id": "71a7e6125b",
+ "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+ "location_scope": "remote",
+ "posted_at": "2026-07-01",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for san francisco  ca  new york  n: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Open Call for Founders / Founding Teams - Product Management and Engineering",
+ "track": "founding-eng",
+ "updated_at": "2026-11-14T17:10:07Z",
+ "url": "https://job-boards.greenhouse.io/mercury/jobs/6107075004",
+ "work_mode": "remote"
+}

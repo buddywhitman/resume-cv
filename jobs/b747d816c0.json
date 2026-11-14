@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "Hugging Face",
+ "dedupe_key": "huggingfaceopensourcemachinelearningengineeremearemote",
+ "elig": {
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-14T17:07:15Z",
+ "history": [],
+ "id": "b747d816c0",
+ "jd_failures": 1,
+ "location": "Paris, France",
+ "location_scope": "abroad",
+ "posted_at": "2026-05-29",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Hugging Face (+15)"
+ ],
+ "score": 66,
+ "source": "board:workable",
+ "status": "needs_check",
+ "tier": "deep",
+ "title": "Open-Source Machine Learning Engineer - EMEA Remote",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T17:10:12Z",
+ "url": "https://apply.workable.com/j/81B46579FE",
+ "work_mode": "hybrid"
+}

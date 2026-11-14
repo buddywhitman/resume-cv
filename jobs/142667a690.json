@@ -5,9 +5,10 @@
  "dedupe_key": "project44softwareengineer2",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (- 2+ years professional experience building large scale and real time or near real time cl)"
   ],
   "remote": false,
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Software Engineer 2",
  "track": "backend",
- "updated_at": "2026-11-14T05:51:07Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/project44/jobs/7771208",
  "work_mode": null
 }

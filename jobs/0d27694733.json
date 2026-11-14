@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Level Ai",
+ "dedupe_key": "levelaiseniormachinelearningengineerbangalorenoidalocation",
+ "first_seen": "2026-11-14T17:06:13Z",
+ "history": [],
+ "id": "0d27694733",
+ "location": "India, Remote",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Senior Machine Learning Engineer (Bangalore/Noida Location)",
+ "track": null,
+ "updated_at": "2026-11-14T17:06:13Z",
+ "url": "https://jobs.ashbyhq.com/level-ai/88ae7a53-dc09-43a4-94d8-4a9f792e5926",
+ "work_mode": "remote"
+}

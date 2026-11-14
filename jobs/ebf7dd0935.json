@@ -4,9 +4,10 @@
  "dedupe_key": "sarvamaiagentengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 3+ years (We are hiring across levels, from 3+ years of experience. What matters more than years is )"
   ],
   "remote": false,
@@ -31,7 +32,7 @@
  "tier": "deep",
  "title": "Agent Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/sarvam/36f89b00-2010-4d23-aae3-17a2f53d9eaa",
  "work_mode": null
 }

@@ -5,9 +5,10 @@
  "dedupe_key": "emasolutionsengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (- 2–5 years of relevant work experience in a customer-facing technical role, such as Solut)"
   ],
   "remote": false,
@@ -41,7 +42,7 @@
  "tier": "mass",
  "title": "Solutions Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:50:24Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ema/5224df3c-9bef-406d-8b0c-381f2055c6c4",
  "work_mode": "hybrid"
 }

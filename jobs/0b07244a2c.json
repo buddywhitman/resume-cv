@@ -4,10 +4,11 @@
  "dedupe_key": "astrazenecaforwarddeployedengineerchinardit",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
@@ -42,7 +43,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer, China R&D IT",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T11:12:29Z",
+ "updated_at": "2026-11-14T16:58:59Z",
  "url": "https://astrazeneca.wd3.myworkdayjobs.com/en-US/Careers/job/Shanghai-JingAn-Office/Forward-Deployed-Engineer--China-R-D-IT_R-264253",
  "visa_likelihood": 0.5,
  "work_mode": "unspecified",

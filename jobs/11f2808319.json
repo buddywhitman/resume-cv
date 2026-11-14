@@ -4,6 +4,7 @@
  "dedupe_key": "nturesearchfellowaiineducation",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
@@ -37,7 +38,7 @@
  "tier_before_gate": "mass",
  "title": "Research Fellow (AI in Education)",
  "track": "research",
- "updated_at": "2026-11-14T11:12:41Z",
+ "updated_at": "2026-11-14T16:58:58Z",
  "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--AI-in-Education-_R00026361",
  "visa_likelihood": 0.605,
  "work_mode": "unspecified",

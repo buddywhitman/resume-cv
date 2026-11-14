@@ -4,9 +4,10 @@
  "dedupe_key": "supabasesoftwareengineerspark",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote with no country restriction in the listing",
+   "ok: remote and open to contractors or hires outside its home region",
    "ok: remote: available from 2026-12",
    "ok: startup at Series F (publicly stated)"
   ],
@@ -31,7 +32,7 @@
  "tier": "mass",
  "title": "Software Engineer - Spark",
  "track": "backend",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/supabase/b75ba81e-54cc-4393-a575-bc41776b0113",
  "work_mode": "remote"
 }

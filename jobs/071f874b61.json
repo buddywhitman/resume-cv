@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Render",
+ "coverage": 1.0,
+ "dedupe_key": "rendercloudbaremetalinfrastructureengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T17:09:53Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:11:12Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "071f874b61",
+ "jd_match": 0.929,
+ "location": "Remote: United States",
+ "location_scope": "remote",
+ "packet": "applications/071f874b61",
+ "posted_at": "2026-11-04",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Cloud - Bare Metal Infrastructure Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-14T17:11:12Z",
+ "url": "https://jobs.ashbyhq.com/render/a22230e6-803d-4e2e-82f8-ff5f500cdc3d",
+ "work_mode": "remote"
+}

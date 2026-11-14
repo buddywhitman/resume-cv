@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Mercury",
+ "coverage": 1.0,
+ "dedupe_key": "mercurysoftwareengineerinfrastructure",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for 2+ years (- You have demonstrated ability in technical writing, with at least 2 years of experience )"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:08:49Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:11:59Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "d077a38a83",
+ "jd_match": 0.882,
+ "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+ "location_scope": "remote",
+ "packet": "applications/d077a38a83",
+ "posted_at": "2026-08-21",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for san francisco  ca  new york  n: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer - Infrastructure",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:11:59Z",
+ "url": "https://job-boards.greenhouse.io/mercury/jobs/6150432004",
+ "work_mode": "remote"
+}

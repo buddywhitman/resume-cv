@@ -4,11 +4,12 @@
  "dedupe_key": "clerafoundingengineeragents",
  "elig": {
   "checked_with_jd": false,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
-   "no: startup at Seed, below Series A, and the posting states no pay of 12 LPA or more",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -37,7 +38,7 @@
  "tier_before_gate": "mass",
  "title": "Founding Engineer, Agents",
  "track": "founding-eng",
- "updated_at": "2026-11-14T11:11:12Z",
+ "updated_at": "2026-11-14T16:58:57Z",
  "url": "https://jobs.ashbyhq.com/Clera/cf90b775-5a8d-4eb1-b56c-1508cc781c1f",
  "visa_likelihood": 1.0,
  "work_mode": "unspecified",

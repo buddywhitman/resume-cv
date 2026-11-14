@@ -5,12 +5,15 @@
  "dedupe_key": "emaforwarddeployedbuilder",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'united kingdom', and the description is open to hires outside it"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series A (publicly stated)"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:41:15Z",
@@ -40,7 +43,7 @@
  "tier": "mass",
  "title": "Forward Deployed Builder",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:53:06Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ema/b6114740-f6a9-4d98-8d2c-6c6017ba9417",
  "work_mode": "remote"
 }

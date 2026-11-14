@@ -4,10 +4,11 @@
  "dedupe_key": "openaiappliedaiengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -27,11 +28,11 @@
  ],
  "score": 66,
  "source": "board:ashby",
- "status": "scored",
+ "status": "overflow",
  "tier": "deep",
  "title": "Applied AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T05:52:28Z",
+ "updated_at": "2026-11-14T17:07:38Z",
  "url": "https://jobs.ashbyhq.com/openai/83730f3e-3a96-476e-afb0-15f1f045ab03",
  "work_mode": "hybrid"
 }

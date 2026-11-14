@@ -4,6 +4,7 @@
  "dedupe_key": "gitlabpeoplesystemsengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "ok: India-based: no work authorisation issue",
@@ -30,7 +31,7 @@
  "tier": "mass",
  "title": "People Systems Engineer",
  "track": "backend",
- "updated_at": "2026-11-14T05:52:32Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8861748002",
  "work_mode": "remote"
 }

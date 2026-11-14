@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicanthropicfellowsprogrammlsystemsreinforcementlearning",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'london  uk  ontario  can       united st' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:07:28Z",
+ "history": [],
+ "id": "7f91182089",
+ "location": "London, UK; Ontario, CAN; Remote-Friendly, United States; San Francisco, CA",
+ "location_scope": "remote",
+ "posted_at": "2026-04-09",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for london  uk  ontario  can      : open through the contractor route unless the description closes it (+14)",
+  "deep target: Anthropic (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 97,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Anthropic Fellows Program, ML Systems & Reinforcement Learning",
+ "track": "ml-infra",
+ "updated_at": "2026-11-14T17:07:28Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5183051008",
+ "work_mode": "remote"
+}

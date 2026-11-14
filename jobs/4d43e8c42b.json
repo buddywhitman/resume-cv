@@ -4,6 +4,7 @@
  "dedupe_key": "advantagehqaiengineer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "no: asks for 4+ years (Do you have at least 4 years of professional software engineering experience, including at); the limit for this tier is 2"
@@ -40,7 +41,7 @@
  "tier_before_gate": "mass",
  "title": "AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T11:11:42Z",
+ "updated_at": "2026-11-14T16:58:59Z",
  "url": "https://bmdigital.applytojob.com/apply/0IXydRorlr/AI-Engineer",
  "visa_likelihood": 0.385,
  "work_mode": "remote",

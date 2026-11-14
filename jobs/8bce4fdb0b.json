@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "company": "Pinterest",
+ "dedupe_key": "pinterestsolutionsengineerintern2027usa",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'san francisco  ca  us     us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-14T17:09:40Z",
+ "history": [
+  {
+   "at": "2026-11-14T17:10:20Z",
+   "from": "scored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "could not read the job description (page text too short)",
+ "id": "8bce4fdb0b",
+ "location": "San Francisco, CA, US; Remote, US",
+ "location_scope": "remote",
+ "posted_at": "2026-10-08",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for san francisco  ca  us     us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "internship",
+ "score": 82,
+ "source": "board:greenhouse",
+ "status": "held",
+ "tier": "mass",
+ "title": "Solutions Engineer Intern 2027 (USA)",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-14T17:10:20Z",
+ "url": "https://www.pinterestcareers.com/jobs?gh_jid=8214788",
+ "work_mode": "remote"
+}

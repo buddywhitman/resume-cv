@@ -4,10 +4,11 @@
  "dedupe_key": "bosch2027bgswembeddedapplicationsoftwaredeveloperintegratoraswcobegm1sgm",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: asks for 5+ years (Job Description: Senior Software Engineer - Brake Application SoftwareRole Overview:We are); the limit for this tier is 2",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -31,7 +32,7 @@
  "tier_before_gate": "mass",
  "title": "2027_BGSW_Embedded_Application_Software_Developer_Integrator_ASW_COB_EGM1_SGM",
  "track": "embedded",
- "updated_at": "2026-11-14T12:17:51Z",
+ "updated_at": "2026-11-14T16:58:59Z",
  "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161026409-2027-bgsw-embedded-application-software-developer-integrator-asw-cob-egm1-sgm?oga=true",
  "work_mode": "unspecified",
  "yoe_min": 2

@@ -5,9 +5,10 @@
  "dedupe_key": "cynlrsoftwareengineeringroles",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Software Engineering Roles",
  "track": "backend",
- "updated_at": "2026-11-14T05:51:02Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/cynlr/770171cb-9407-4903-b87a-99f39b620710",
  "work_mode": null
 }

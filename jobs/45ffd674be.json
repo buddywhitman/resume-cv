@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "PostHog",
+ "coverage": 1.0,
+ "dedupe_key": "posthogsitereliabilityengineeruspacifictime",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-14T17:09:47Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:11:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "45ffd674be",
+ "jd_match": 0.789,
+ "location": "Remote (US)",
+ "location_scope": "remote",
+ "packet": "applications/45ffd674be",
+ "posted_at": "2026-08-06",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Site Reliability Engineer (US - Pacific time)",
+ "track": "platform",
+ "updated_at": "2026-11-14T17:11:07Z",
+ "url": "https://jobs.ashbyhq.com/PostHog/1464036f-94d5-4dbd-aef8-fe99246a26d4",
+ "work_mode": "remote"
+}

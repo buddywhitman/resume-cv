@@ -1,0 +1,150 @@
+{
+ "title": "ML Research Engineer",
+ "company": "Whitecircle",
+ "tracks": [
+  "research",
+  "ml-eng",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 1,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "SQL",
+   "Sentry",
+   "LLMs",
+   "embeddings",
+   "evaluation",
+   "Anthropic",
+   "GPU",
+   "latency",
+   "data pipelines",
+   "observability",
+   "monitoring"
+  ],
+  "on_page": [
+   "Python",
+   "SQL",
+   "Sentry",
+   "LLMs",
+   "embeddings",
+   "evaluation",
+   "Anthropic",
+   "GPU",
+   "latency",
+   "data pipelines",
+   "observability",
+   "monitoring"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "NLP",
+   "OpenAI",
+   "Datadog"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.8
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.03",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "education",
+  "publications",
+  "research",
+  "open_source",
+  "experience",
+  "skills",
+  "projects"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "research",
+   "anthropic",
+   "python",
+   "head"
+  ],
+  "in_kb_not_on_page": [
+   "ceo",
+   "series"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "model training"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

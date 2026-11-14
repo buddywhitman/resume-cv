@@ -5,10 +5,11 @@
  "dedupe_key": "n26itsolutionsengineergooglecloud",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "IT Solutions Engineer - Google Cloud",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T05:53:23Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://n26.com/en-eu/careers/positions/8138757?gh_jid=8138757",
  "work_mode": null
 }

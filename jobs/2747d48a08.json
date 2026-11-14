@@ -5,10 +5,11 @@
  "dedupe_key": "sarvamaiperformanceengineerinference",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: asks for 5+ years (- 5+ years in ML systems, with 2+ years on inference serving at production scale. Your rec); the limit for this tier is 3",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -42,7 +43,7 @@
  "tier_before_gate": "deep",
  "title": "Performance Engineer, Inference",
  "track": "ml-infra",
- "updated_at": "2026-11-14T05:52:31Z",
+ "updated_at": "2026-11-14T16:58:59Z",
  "url": "https://jobs.ashbyhq.com/sarvam/7d2faba2-21a1-4a8a-aff5-f708a6959195",
  "work_mode": null
 }

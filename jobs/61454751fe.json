@@ -4,6 +4,7 @@
  "dedupe_key": "nturesearchfellowpowerelectronicsandwirelesspowertransfer",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship"
@@ -32,7 +33,7 @@
  "tier_before_gate": "mass",
  "title": "Research Fellow (Power Electronics and Wireless Power Transfer)",
  "track": "research",
- "updated_at": "2026-11-14T11:12:28Z",
+ "updated_at": "2026-11-14T16:58:59Z",
  "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Power-Electronics-and-Wireless-Power-Transfer-_R00026349",
  "visa_likelihood": 0.605,
  "work_mode": "unspecified",

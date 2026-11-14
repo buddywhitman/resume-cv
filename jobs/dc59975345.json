@@ -5,9 +5,10 @@
  "dedupe_key": "supabaseperformanceengineerbenchmarking",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote with no country restriction in the listing",
+   "ok: remote and open to contractors or hires outside its home region",
    "ok: remote: available from 2026-12",
    "ok: startup at Series F (publicly stated)"
   ],
@@ -42,7 +43,7 @@
  "tier": "mass",
  "title": "Performance Engineer - Benchmarking",
  "track": "ml-infra",
- "updated_at": "2026-11-14T05:50:41Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/supabase/11beb619-0c25-4b11-9818-3f18e278c65b",
  "work_mode": "remote"
 }

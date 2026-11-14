@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Bjakcareer",
+ "dedupe_key": "bjakcareerappliedaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-14T17:06:15Z",
+ "history": [],
+ "id": "c5059401e5",
+ "location": "India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 59,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Applied AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-14T17:10:16Z",
+ "url": "https://jobs.ashbyhq.com/bjakcareer/416c3505-bc04-4b6e-8c60-fae0ea8b947e",
+ "work_mode": null
+}

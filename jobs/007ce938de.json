@@ -5,9 +5,10 @@
  "dedupe_key": "siaagenticaibuilder",
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-07 and remote before that",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (- 2 to 6 years of software or AI engineering experience.)"
   ],
   "remote": false,
@@ -51,7 +52,7 @@
  "tier": "mass",
  "title": "Agentic AI Builder",
  "track": "ai-eng",
- "updated_at": "2026-11-14T11:14:11Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.smartrecruiters.com/Sia/744000161263709",
  "visa_likelihood": 0.055,
  "work_mode": "unspecified",

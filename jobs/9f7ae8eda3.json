@@ -7,6 +7,7 @@
  "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
    "ok: remote with no country restriction in the listing",
@@ -45,7 +46,7 @@
  "tier": "deep",
  "title": "Full-Stack Engineer (Frontend Leaning) - Studio",
  "track": "full-stack",
- "updated_at": "2026-11-14T11:17:23Z",
+ "updated_at": "2026-11-14T16:59:01Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/e6924f60-c8cc-42b3-9d05-2442ec30e12d",
  "work_mode": "remote"
 }

@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Meltplan",
+ "dedupe_key": "meltplanairesearchscientistcomputervision",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-14T17:04:49Z",
+ "history": [],
+ "id": "f67e6df22c",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-05-13",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 74,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "AI Research Scientist -Computer Vision",
+ "track": "research",
+ "updated_at": "2026-11-14T17:10:07Z",
+ "url": "https://job-boards.greenhouse.io/meltplan/jobs/4245005009",
+ "work_mode": null
+}

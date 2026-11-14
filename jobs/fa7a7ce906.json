@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "Reddit",
+ "coverage": 1.0,
+ "dedupe_key": "redditfrontendsoftwareengineerconsumerengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 144.5 LPA ($164,200 — $229,900 usd), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-14T17:09:52Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-14T17:11:47Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "fa7a7ce906",
+ "jd_match": 0.909,
+ "location": "Remote - United States",
+ "location_scope": "remote",
+ "packet": "applications/fa7a7ce906",
+ "posted_at": "2026-09-17",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Front End Software Engineer, Consumer Engineering",
+ "track": "backend",
+ "updated_at": "2026-11-14T17:11:47Z",
+ "url": "https://job-boards.greenhouse.io/reddit/jobs/8147559",
+ "work_mode": "remote"
+}
