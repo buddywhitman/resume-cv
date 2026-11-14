@@ -1,0 +1,8 @@
+# Deep-tier override for Cerebras · ML Systems Performance Engineer (Bengaluru). Facts and numbers are from career-kb only.
+headline: "ML Systems Performance Engineer · LLM inference performance, kernels and performance modelling"
+summary: "Inference performance engineer: modelled MoE serving and disaggregated prefill/decode in Microsoft's Vidur simulator, cut vLLM P99 TTFT 21% (991 → 779 ms) with sub-chunk prefill preemption, wrote a fused Triton speculative-decoding kernel for SGLang (1.6-3.2x), and built a C++20 matching engine at 27 ns p99."
+track: ml-infra
+pin_entries: [oss, proj-hft, proj-risc-v]
+pin_bullets: [oss.04, oss.01, oss.02, oss.03, oss.05, proj-hft.01, proj-hft.02, proj-risc-v.01]
+drop_entries: [proj-market-os]
+extra_keywords: ["performance modeling", "simulator", "computer architecture", "kernel optimization", "CUDA", "HPC", "profiling", "C++", "Python", "throughput", "latency"]

@@ -12,15 +12,39 @@
   "jd_keywords_evidenced": [
    "Python",
    "C++",
-   "profiling"
+   "CUDA",
+   "profiling",
+   "LLM",
+   "inference",
+   "GPU",
+   "throughput",
+   "latency",
+   "kernel",
+   "CPU",
+   "debugging"
   ],
   "on_page": [
    "Python",
    "C++",
-   "profiling"
+   "CUDA",
+   "profiling",
+   "LLM",
+   "inference",
+   "GPU",
+   "throughput",
+   "latency",
+   "kernel",
+   "CPU",
+   "debugging"
   ],
   "missing_with_evidence": [],
-  "jd_keywords_without_evidence": [],
+  "jd_keywords_without_evidence": [
+   "agentic",
+   "OpenAI",
+   "GPUs",
+   "HPC",
+   "open source"
+  ],
   "coverage": 1.0
  },
  "bullets": [
@@ -31,19 +55,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
+   "id": "exp-guaq.17",
    "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.20",
-   "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.13",
+   "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
@@ -79,9 +97,15 @@
    "status": "ship"
   },
   {
-   "id": "proj-market-os.01",
-   "entry": "proj-market-os",
+   "id": "proj-hft.02",
+   "entry": "proj-hft",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-risc-v.01",
+   "entry": "proj-risc-v",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -106,7 +130,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "gate": {
   "passed": true,
