@@ -96,6 +96,12 @@ def fetch(url):
                        text="\n\n".join("%s\n%s" % (v.get("title", ""), strip(v.get("text"))) for v in secs.values() if isinstance(v, dict)))
     except Exception as e:  # fall through to the browser
         out["api_error"] = str(e)[:200]
+        if ats in ("greenhouse", "lever", "ashby", "smartrecruiters") and re.search(r"\b(404|410)\b", str(e)):
+            out["closed"] = True                 # the ATS says this posting no longer exists: its page would only show the board
+            return out
+    if ats == "ashby" and not out["text"] and "api_error" not in out:
+        out["closed"] = True                     # board readable, posting id gone
+        return out
     if len(out["text"]) < 300:
         js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
               "await p.goto(process.argv[1],{waitUntil:'domcontentloaded',timeout:45000});await p.waitForTimeout(3500);"

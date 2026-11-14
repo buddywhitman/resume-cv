@@ -16,7 +16,8 @@ const path = require('path');
   const pxPerMm = 96 / 25.4;
   const contentPx = await page.evaluate(() => document.getElementById('page').getBoundingClientRect().height);
   const fill = contentPx / (parseFloat(pageHmm) * pxPerMm);
-  await page.pdf({ path: pdfPath, format, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true });
+  // tagged: writes the structure tree (headings, lists, links, reading order) that screen readers and some résumé parsers use
+  await page.pdf({ path: pdfPath, format, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true, tagged: true });
   await browser.close();
   const pages = Math.max(1, Math.ceil(fill - 0.0005));
   console.log(JSON.stringify({ pages, fill: Math.round(fill * 1000) / 1000 }));

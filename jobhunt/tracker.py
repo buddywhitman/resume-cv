@@ -216,7 +216,7 @@ def score(job):
     target = match_target(job.get("company"))
     if any(x.lower() in (job.get("company") or "").lower() for x in T["exclude_companies"]):
         return 0, "skip", ["excluded company (own employer or job aggregator)"], None
-    junior_marker = re.search(r"junior|new grad|\bintern|early career|university|graduate|pre-?doc|fellow|resident", tl)
+    junior_marker = re.search(r"junior|new grad|\bncg\b|new college grad|fresher|\bintern|early career|university|graduate|trainee|pre-?doc|fellow|resident|\bsde[- ]?(1|i)\b|engineer (1|i)\b|associate (software|engineer|member)|entry[- ]level", tl)
     hard = re.search(r"sales|recruit|marketing|account executive|customer success|support engineer|technical support|architect|\bit (systems|support|engineer|admin)|technical (writer|documentation)|documentation|customer experience|onboarding|\bexpert\b|annotat|tutor|\btrainer|evaluation\)|partner|strategist|mandarin|japanese|korean|spanish|speaking|manager|director|head of|\bvp\b|phd|postdoc|federal|public sector|clearance|data scientist, capacity", tl)
     if hard or (re.search(T["exclude_title_regex"], tl) and not junior_marker):
         return 0, "skip", ["title outside target seniority/function"], None
@@ -250,7 +250,7 @@ def score(job):
     if text_remote and (india or not rest or re.search(r"\b(apac|asia|global|worldwide|anywhere|international)\b", rest)):
         pts, why = 20, "remote, open to India"
     elif text_remote:
-        pts, why = 9, "remote but region-locked (%s): eligibility checked against the JD" % rest[:30]
+        pts, why = 14, "remote, listed for %s: open through the contractor route unless the description closes it" % rest[:30]
     elif india:
         blr = any(c.lower() in loc.lower() for c in T["location"]["india_onsite_cities"])
         pts, why = (20, "Bengaluru on-site") if blr else (13, "India on-site, not Bengaluru")
@@ -374,7 +374,7 @@ ELIG_STATUS = {"ok": "scored", "stretch": "scored", "watch": "watch", "unknown":
 def gate(job, text=None):
     """Run the eligibility rules and set status from the verdict. `text` is the description when we already have it."""
     e = eligibility.check(job, text)
-    job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"))
+    job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"), contractor_route=e["facts"].get("contractor_route"))
     job["status"] = ELIG_STATUS[e["verdict"]]
     if e["verdict"] == "no":
         job["tier_before_gate"], job["tier"] = job.get("tier"), "skip"
@@ -442,6 +442,98 @@ def check_pending(limit=200, recheck=False):
     return out
 
 
+AGGREGATORS = re.compile(r"linkedin\.com/(?!jobs/view)|indeed\.|glassdoor\.|naukri\.com/(?!job-listings)|ziprecruiter\.|simplyhired\.|jooble\.|talent\.com|foundit\.|shine\.com|resumegeni|zerogtalent|refresh\.cv|dreamworkhq|hotfix\.jobs|zapply\.jobs|builtin\.com|remoterocketship|himalayas\.app|jobgether|remote\.co/|weworkremotely|levels\.fyi|unstop\.com|prosple\.com|extern\.com", re.I)
+
+
+ATS_LINK = re.compile(r"https?://(?:jobs\.ashbyhq\.com/[\w.-]+/[0-9a-f-]{36}|(?:job-boards|boards)(?:\.eu)?\.greenhouse\.io/[\w-]+/jobs/\d+|jobs\.lever\.co/[\w-]+/[0-9a-f-]{36}"
+                      r"|apply\.workable\.com/[\w-]+/j/[A-Z0-9]+|[\w-]+\.wd\d+\.myworkdayjobs\.com/[^\s\"'<>]+/job/[^\s\"'<>]+|jobs\.smartrecruiters\.com/[\w-]+/\d+[\w-]*|[\w-]+\.zohorecruit\.(?:in|com)/jobs/Careers/\d+[^\s\"'<>]*)")
+
+
+def employer_link(url):
+    """The employer's own posting linked from an aggregator or investor job-board page, if the page carries one."""
+    try:
+        html_text = fetch_jd.get(url)
+    except Exception:
+        return None
+    m = ATS_LINK.search(html_text.replace("\\/", "/").replace("\\u002F", "/"))
+    return m.group(0).rstrip(".,)") if m else None
+
+
+def intake(urls, source="web"):
+    """Queue postings from bare URLs (what a web search returns). Each posting is read once: title, company and location
+    come from the page, then scoring and the eligibility rules decide. A board URL (no single posting) is read as a board."""
+    import discover
+    out = {"added": [], "not_eligible": [], "duplicates": 0, "closed": 0, "unreadable": [], "aggregator_skipped": [], "boards": []}
+    seen, boards_done = set(), set()
+    for raw in urls:
+        u = (raw or "").strip().strip("<>()[],.\"'")
+        if not u.startswith("http") or u in seen:
+            continue
+        seen.add(u)
+        if AGGREGATORS.search(u) or not (fetch_jd.detect(u)[0] != "generic" or discover.board_from_url(u)):
+            real = employer_link(u)                           # an aggregator or VC job board: follow it to the employer's own posting
+            if real and real not in seen:
+                seen.add(real)
+                u = real
+            elif AGGREGATORS.search(u):
+                out["aggregator_skipped"].append(u[:90])      # no employer link on the page; aggregators go stale, so do not queue the copy
+                continue
+        if os.path.exists(path(job_id(u))):
+            out["duplicates"] += 1
+            continue
+        kind, key = fetch_jd.detect(u)
+        board = discover.board_from_url(u)
+        def read_board(why):
+            if board[1] in boards_done:
+                return
+            boards_done.add(board[1])
+            name = next((t.get("name") for t in discover.catalogue() if discover.board_of(t) == board), None) or board[1].replace("-", " ").title()
+            r = discover.read_company(name, board[0], board[1], "board:%s" % board[0])
+            out["boards"].append(dict({k: r.get(k) for k in ("company", "board", "open_roles", "new", "error") if r.get(k) is not None}, why=why,
+                                      queued=[q[4][:50] for q in (r.get("queued") or [])][:6]))
+
+        if kind == "generic" and board or (board and kind in ("greenhouse", "lever", "ashby") and key is None):
+            read_board("board link")
+            continue
+        try:
+            jd = fetch_jd.fetch(u)
+        except Exception as e:
+            out["unreadable"].append([u[:90], str(e)[:60]])
+            continue
+        if jd.get("closed"):                               # search indexes lag: the posting is gone, but the company is a live lead
+            out["closed"] += 1
+            if board:
+                read_board("posting closed; read the company's current roles")
+            continue
+        title = re.sub(r"\s+", " ", (jd.get("title") or "")).strip()
+        if len(jd.get("text") or "") < 300 or not title:
+            out["unreadable"].append([u[:90], "no description found"])
+            continue
+        if kind == "generic" and (re.search(r"\b(closed|expired|no longer (available|accepting)|similar (roles|jobs)|page not found|404)\b", title, re.I) or not kb.role_family(title)):
+            out["unreadable"].append([u[:90], "not a single open posting (page title: %s)" % title[:50]])
+            continue
+        company = jd.get("company") or ""
+        b = discover.board_from_url(u)
+        if b:                                             # ATS slugs ("cerebras", "mistral.ai") → the catalogue's display name where known
+            slug_name = re.sub(r"[-_.]+", " ", re.sub(r"\.(ai|io|com|co|dev)$", lambda m: " " + m.group(1).upper() if m.group(1) == "ai" else "", b[1])).strip()
+            company = next((t.get("name") for t in discover.catalogue() if discover.board_of(t) == b), None) \
+                or (company if company and company != company.lower() else None) or (slug_name.title() if slug_name == slug_name.lower() else slug_name)
+        elif not company or company == company.lower():
+            m = re.search(r"(?:\bat|@|\|)\s*([A-Z][\w&. ]{1,40})\s*$", title)
+            company = (m.group(1).strip() if m else (company or urllib.parse.urlparse(u).netloc.split(".")[-2])).replace("-", " ").title()
+            title = re.sub(r"\s*(?:\bat|@|\|)\s*[A-Z][\w&. ]{1,40}\s*$", "", title).strip() or title
+        row = discover.infer({"title": title[:140], "url": u, "location": jd.get("location") or "", "_jd": jd["text"]}, company)
+        jid, isnew = add(row, source)
+        if not isnew:
+            out["duplicates"] += 1
+            continue
+        j = load(jid)
+        rec = [jid, j.get("tier"), j.get("score"), (j.get("elig") or {}).get("verdict"), company, title[:70], (j.get("location") or "")[:30]]
+        (out["added"] if j["status"] in ("scored", "needs_check", "watch") else out["not_eligible"]).append(rec + ([] if j["status"] == "scored" else [((j.get("elig") or {}).get("reasons") or j.get("reasons") or [""])[0][:110]]))
+    apply_caps()
+    return out
+
+
 def set_fields(jid, pairs):
     job = load(jid)
     for p in pairs:
@@ -477,11 +569,13 @@ def packet(jid, overrides=None, reviewed=False, force=False):
             save(job)
             print(jid, job.get("company"), "|", job["title"], "→ %s:" % e["verdict"].upper(), "; ".join(e["reasons"][:2]))
             return False
-        job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"))
+        job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"), contractor_route=e["facts"].get("contractor_route"))
         save(job)
     scope = (job.get("location_scope") or "").lower()
     geo = "india" if scope == "india" else (scope if scope in ("us", "uk", "ca") else "remote")
     mode = "remote" if (job.get("work_mode") == "remote" or scope == "remote" or (job.get("elig") or {}).get("remote")) else "onsite"
+    if (job.get("elig") or {}).get("contractor_route"):
+        mode = "contractor"
     cmd = [sys.executable, os.path.join(kb.HERE, "tailor.py"), "--title", job["title"], "--company", job.get("company") or "",
            "--jd", os.path.join(out, "jd.md"), "--out", out, "--geo", geo, "--work-mode", mode]
     ov = overrides or (os.path.join(out, "overrides.yaml") if os.path.exists(os.path.join(out, "overrides.yaml")) else None)
@@ -514,6 +608,8 @@ def main():
         p.add_argument("--" + a, required=True)
     for a in ("location", "source", "role_type", "work_mode", "location_scope", "stage", "company_kind"):
         p.add_argument("--" + a)
+    p = sub.add_parser("intake", help="queue postings from bare URLs (a file with one URL per line, or URLs as arguments)")
+    p.add_argument("items", nargs="+"); p.add_argument("--source", default="web")
     p = sub.add_parser("list"); p.add_argument("--status"); p.add_argument("--tier"); p.add_argument("--limit", type=int, default=50)
     p = sub.add_parser("show"); p.add_argument("id")
     p = sub.add_parser("set"); p.add_argument("id"); p.add_argument("pairs", nargs="+")
@@ -526,6 +622,7 @@ def main():
     p.add_argument("--limit", type=int, default=200); p.add_argument("--recheck", action="store_true")
     p = sub.add_parser("stage", help="record a company's funding stage (looked up once, kept on the state branch)")
     p.add_argument("company"); p.add_argument("--stage"); p.add_argument("--kind", choices=["startup", "established"]); p.add_argument("--source")
+    p.add_argument("--raised", type=float, help="total funding on public record, USD millions"); p.add_argument("--india", action="store_true", help="Indian company (lower funding threshold)")
     p = sub.add_parser("elig", help="explain the eligibility verdict for one role"); p.add_argument("id")
     a = ap.parse_args()
 
@@ -536,6 +633,15 @@ def main():
     if a.cmd == "rescore":
         print(json.dumps({"rescored": rescore(), "capped": apply_caps(), "pruned": prune()}))
         return
+    if a.cmd == "intake":
+        urls = []
+        for it in a.items:
+            if os.path.exists(it):
+                urls += re.findall(r"https?://[^\s<>\"')\]]+", open(it, encoding="utf-8").read())
+            else:
+                urls.append(it)
+        print(json.dumps(intake(urls, a.source), ensure_ascii=False))
+        return
     if a.cmd == "check":
         res = check_pending(a.limit, a.recheck)
         res["capped"] = apply_caps()
@@ -543,7 +649,7 @@ def main():
         print(json.dumps(res, ensure_ascii=False))
         return
     if a.cmd == "stage":
-        rec = eligibility.learn_stage(a.company, a.stage, a.kind, a.source)
+        rec = eligibility.learn_stage(a.company, a.stage, a.kind, a.source, a.raised, a.india or None)
         n = 0
         for j in all_jobs():
             if j.get("status") == "needs_check" and "stage" in ((j.get("elig") or {}).get("needs") or []) and eligibility._norm(j.get("company")) == eligibility._norm(a.company):

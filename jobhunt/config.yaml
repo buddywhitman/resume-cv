@@ -14,31 +14,38 @@ profile:
   location_line: "Bengaluru, India (IST, UTC+5:30)"
   education:
     school: "Manipal Institute of Technology (MAHE), Manipal"
-    degree: "B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)"
+    degree: "B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)"
     dates: "Aug 2023 - Jul 2027 (expected)"
   credentials:                              # compact lines for the Publications / Patents / Honours block
     - "IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing"
-    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal inference, under review)"
+    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and Biofeedback (Springer Nature), accepted"
+    - "AISTATS 2027 submission, first author (causal inference, under review)"
     - "3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design twice)"
-  availability:                             # (you, 2026-11-12) the dates the eligibility gate enforces are under `eligibility`
+  availability:                             # (you, 2026-11-14) the dates the eligibility gate enforces are under `eligibility`
     remote: "Available immediately for remote roles (4+ h overlap with EU / US-East)."
-    onsite_india: "Remote immediately; in-office in Bengaluru from May 2027 (full-time from July 2027)."
-    onsite_abroad: "Remote immediately; able to relocate from July 2027 (requires visa sponsorship)."
+    remote_contractor: "Available immediately, remote from India as a contractor through my own company (no visa or sponsorship needed)."
+    onsite_india: "Remote immediately; in-office in Bengaluru from May 2027."
+    onsite_abroad: "Remote immediately; able to relocate from May 2027 (requires visa sponsorship)."
 
 # ───────────── Who may apply where (eligibility.py; applied to every role in both tiers before any tailoring) ─────────────
 eligibility:
   citizenship: India
-  work_authorisation: [India]               # nowhere else: abroad on-site needs stated sponsorship, remote must be open to India
+  work_authorisation: [India]               # nowhere else. In-office abroad needs stated sponsorship.
+  remote_contractor: true                   # remote roles abroad are open: engaged as a contractor through your Indian private limited
+                                            # (or the employer's EOR), so no visa or sponsorship is involved. Only a residency rule,
+                                            # citizenship/clearance, or "no contractors" closes a remote role. A posting that asks for local
+                                            # work authorisation is outreach-first (deep tier only): its form would auto-reject.
   graduation: "2027-07"                     # B.Tech; cohort-restricted postings must include 2027
-  remote_from: "2026-12"                    # remote only until the in-office dates below
-  onsite_intern_from: "2027-05"             # in-office or hybrid internships must start on or after this
-  onsite_fulltime_from: "2027-07"           # in-office or hybrid full-time roles (no longer a student)
+  remote_from: "2026-12"
+  onsite_fulltime_from: "2027-05"           # in-office or hybrid, permanent roles only (new grad, entry level, founding, contract)
+  internships_until: "2027-04"              # internships: remote only, and only ones that run before May 2027
   abroad_onsite:                            # in-office outside India: only where the posting states visa sponsorship or relocation …
     exclude: [us]                           # … and never the US (H-1B lottery; no US degree, so no OPT). Empty list to allow it.
-  startup_gate:
-    min_stage: "Series A"                   # a publicly stated Series A or later (company_stage.yaml + state branch companies.json) …
-    or_min_base_lpa: 12                     # … or the posting itself states base pay at or above this (top of a range counts)
-    min_raise_musd_as_series_a: 20          # a posting that states this much raised (USD millions) counts as Series A or later
+  startup_gate:                             # a startup passes on ANY of these three
+    min_stage: "Series A"                   # 1. a publicly stated Series A or later
+    or_min_base_lpa: 12                     # 2. the posting states base pay at or above this (top of a range counts)
+    min_raise_musd: {india: 3, other: 5}    # 3. a verified funding total at or above this (USD millions; rupee crore converted):
+                                            #    pay at the floor is then inferred, no pay line needed
   usd_inr: 88
   eur_inr: 96
   gbp_inr: 113
@@ -54,11 +61,10 @@ targeting:
     - {name: "research (pre-doc, fellowships, research engineering)", tracks: [research, ml-eng], title_regex: "pre.?doc|research (fellow|intern|engineer|associate|software engineer|scientist)|ai resident|student researcher"}
     - {name: "founding engineer", tracks: [founding-eng, full-stack], title_regex: "founding"}
     - {name: "full-stack / product engineering", tracks: [full-stack, ai-eng], title_regex: "full.?stack|product engineer"}
-    - {name: "AI / agent engineering", tracks: [ai-eng, full-stack], title_regex: "ai engineer|agent(ic)? (ai )?(engineer|developer|builder|platform|infrastructure|systems)|(ai|llm|voice) agents?|agents? (engineer|engineering|team)|applied ai|genai|generative ai|llm engineer|software engineer.*(ai|llm)"}
+    - {name: "AI / agent engineering", tracks: [ai-eng, full-stack], title_regex: "ai engineer|machine learning engineer|\\bml engineer|\\bmle\\b|deep learning|computer vision engineer|nlp engineer|speech engineer|agent(ic)? (ai )?(engineer|developer|builder|platform|infrastructure|systems)|(ai|llm|voice) agents?|agents? (engineer|engineering|team)|applied ai|genai|generative ai|llm engineer|software engineer.*(ai|llm)"}
     - {name: "embedded / firmware / silicon software", tracks: [embedded, vlsi-fpga], title_regex: "firmware|embedded|\\bbsp\\b|device driver|silicon|\\brtl\\b|fpga|systems? engineering|electronics|hardware (engineer|design|intern)|\\bbms\\b|battery management|vehicle (software|systems|integration|controls)|avionics|robotics|mechatronics|control systems?|autosar|motor control|\\bpcb\\b|\\basic\\b|\\bvlsi\\b|design verification|\\bsoc\\b"}
     - {name: "platform / infrastructure", tracks: [platform, backend], title_regex: "platform engineer|infrastructure engineer|\\bsre\\b|devops|reliability"}
     - {name: "systems / backend / distributed", tracks: [backend, platform], title_regex: "backend|distributed systems|systems engineer|member of technical staff|software engineer|software developer|\\bsde\\b"}
-  workday_queries: ["intern", "graduate", "new college grad", "software engineer", "research", "firmware"]   # searches run on each Workday board
   seniority:
     accept_role_types: [internship, new_grad, junior, founding_engineer]
     max_yoe_required: 2                     # postings asking for more are skipped unless the company is deep-tier
@@ -87,9 +93,9 @@ tiers:
     when: "company is in targets.yaml, OR fit score >= 85 at a Series A+ AI company"
     max_new_per_day: 4
   mass:                                     # script-tailored résumé + standard answers; no model-written prose
-    when: "fit score >= 62"
+    when: "fit score >= 55"
     max_new_per_day: 25
-  skip_below: 62
+  skip_below: 55                            # low on purpose: the eligibility gate and the keyword-match gate (gate.min_jd_match) do the real filtering
 
 # ───────────── Résumé assembly (tailor.py) ─────────────
 # The 2-line block under the header: what a screener reads in the first five seconds. One per track;
@@ -109,7 +115,18 @@ summaries:
 
 # A summary keyed by role family wins over the track's summary (same rule: every number is in career-kb/claims).
 summaries_by_family:
-  "OS / Linux kernel / low-level systems": "Low-level systems engineer: wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99 measured with perf counters, STM32H7/FreeRTOS firmware with 40+ CAN sensor drivers for a solar race car, and a single-cycle RV32I core in Verilog."
+  "OS / Linux kernel / low-level systems": "Linux and low-level systems engineer: run a production SaaS on a self-hosted bare-metal Linux server (Docker, cron-driven ops, self-hosted CI runner), wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99, and STM32H7/FreeRTOS firmware with 40+ CAN sensor drivers."
+  "platform / infrastructure": "Platform engineer who runs his own production: a 616K-posting job index on a self-hosted bare-metal Linux server (Docker Compose, cron-driven ops, self-hosted CI runner, 1,957 tests in 25 s), a distributed OCR pipeline scaled 2.61x on 3 replicas, and a LiveKit/SIP voice stack on a 4 GB host."
+
+# Default overrides per role family (same keys as a packet's overrides.yaml; a packet's own overrides win).
+family_overrides:
+  "OS / Linux kernel / low-level systems":
+    pin_entries: [proj-homelab, proj-hft]
+    pin_bullets: [exp-guaq.41, exp-guaq.42, exp-guaq.43, proj-homelab.01, proj-homelab.03, proj-hft.02, proj-hft.01, exp-solarmobil.13]
+    sections: [experience, projects, open_source, skills, education, publications]
+  "platform / infrastructure":
+    pin_entries: [proj-homelab]
+    pin_bullets: [exp-guaq.41, exp-guaq.42, exp-guaq.43, exp-guaq.13]
 
 # First bullets of each entry, in order of preference. The first usable one always leads its entry.
 lead_bullets:
@@ -131,7 +148,6 @@ resume:
   summary: true                             # 2-line positioning block under the header (first-5-seconds read)
   section_order_by_family:                  # what a screener sees first, by role family (config targeting.role_families names)
     "inference / ML systems / HPC / kernels": [open_source, experience, projects, skills, education, publications]
-    "OS / Linux kernel / low-level systems": [projects, experience, open_source, skills, education, publications]
     "research (pre-doc, fellowships, research engineering)": [education, publications, research, open_source, experience, skills]
   bold_metrics: true
   skills_rows: 5

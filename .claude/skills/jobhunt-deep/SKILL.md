@@ -26,6 +26,11 @@ experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watc
    - 3 specific things in the candidate's KB that map to their current work, each with the KB bullet id;
    - pay: the posting's range, else levels.fyi / public data, labelled as estimate;
    - red flags (layoffs, role open > 90 days, reposts).
+3a. **People from public work (do this before any web search for names).** `python jobhunt/people.py company "<Company>"` lists who commits to the repositories
+   the company's engineers work on (add `github: [owner/repo:path]` and `email_domain:` for it in `jobhunt/targets.yaml` first if missing; find the repositories from the
+   company's GitHub organisation, its engineering blog and the posting). `python jobhunt/people.py repo owner/repo --path <dir> --domain <company domain>` narrows to a team's code.
+   Each person comes with their recent commit subjects: that is the line of work to open the message with. Then read their blog posts, talks or papers (one search each, at most 3 people).
+   `python jobhunt/people.py proof` lists maintainers near the candidate's own contributions (vLLM scheduler, SGLang speculative decoding, Vidur, LiveKit agents).
 3. **People.** Read `jobhunt/outreach.md` section 1 and pick up to 3 contacts for this company's size (it overrides `contact_strategy` in `targets.yaml` where they differ).
    For each: who they are, their role, and the exact public work to reference (a paper, PR, talk, post) with its link.
    Prefer someone on the exact team; an engineer who merged or reviewed work near the candidate's own PRs (vLLM, SGLang, Vidur, LiveKit);

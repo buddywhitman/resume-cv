@@ -5,7 +5,11 @@
     python jobhunt/discover.py --company "LiveKit" [--company ...]
     python jobhunt/discover.py --catalogue "inference|llm|gpu" --limit 150   # companies in scraper/targets.json whose name matches
     python jobhunt/discover.py --board ashby:cursor     # an explicit board
-    python jobhunt/discover.py --sweep greenhouse,ashby,lever --offset 0 --limit 300   # the whole verified catalogue, in slices
+    python jobhunt/discover.py --sweep greenhouse,ashby,lever --limit 200 --rotate   # fallback only: the catalogue, when Employed's API is unavailable
+
+Employed first: when its API is available (jobhunt/employed.py), a company whose board is in Employed's catalogue is read from
+Employed, not re-read here. The readers below are for boards Employed does not carry, carries with no roles, or when its API
+is down; every such board is noted in .jobhunt-state/employed_gaps.md so it can be added to the catalogue.
     python jobhunt/discover.py --hn                     # latest Hacker News "Who is hiring" thread → hn_candidates.md for the scout to read
 
 Board lookup order: explicit `board:` in targets.yaml → scraper/targets.json (14K verified boards) → slug guessing
@@ -69,24 +73,6 @@ def list_board(ats, slug):
             j = json.loads(get("https://apply.workable.com/api/v1/widget/accounts/%s" % slug))
             return [{"title": x["title"], "url": x.get("url") or x.get("shortlink"), "location": ", ".join(filter(None, [x.get("city"), x.get("country")])),
                      "work_mode": "remote" if x.get("telecommuting") else None, "posted_at": (x.get("published_on") or "")[:10]} for x in j.get("jobs", [])]
-        if ats == "workday":                 # slug is host/tenant/site, e.g. nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite
-            host, tenant, site = slug.split("/")
-            rows, seen = [], set()
-            for q in kb.config()["targeting"].get("workday_queries", ["intern", "graduate", "software engineer"]):
-                for offset in (0, 20):
-                    body = json.dumps({"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": q}).encode()
-                    j = json.loads(get("https://%s/wday/cxs/%s/%s/jobs" % (host, tenant, site), data=body, headers={"Content-Type": "application/json"}))
-                    posts = j.get("jobPostings") or []
-                    for x in posts:
-                        if x.get("externalPath") and x["externalPath"] not in seen:
-                            seen.add(x["externalPath"])
-                            rows.append({"title": x.get("title", ""), "url": "https://%s/en-US/%s%s" % (host, site, x["externalPath"]),
-                                         "location": x.get("locationsText", ""), "posted_at": x.get("postedOn", "")})
-                    time.sleep(1.2)                  # Workday rate-limits hard
-                    if len(posts) < 20:
-                        break
-            # big employers list thousands of roles worldwide: keep India, remote and multi-location rows only
-            return [r for r in rows if INDIA.search(r["location"]) or re.search(r"remote|locations", r["location"], re.I)]
         if ats == "zoho_recruit":            # slug is the career-site host, e.g. ultraviolette.zohorecruit.in
             j = json.loads(get("https://%s/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite" % slug))
             return [{"title": " ".join(str(x.get("Posting_Title") or x.get("Job_Opening_Name") or "").split()),
@@ -114,9 +100,6 @@ def board_from_url(url):
     m = re.search(r"https?://([\w.-]+)/recruit/v2/public/Job_Openings|https?://([\w-]+\.zohorecruit\.(?:in|com|eu))", url or "")
     if m:
         return "zoho_recruit", m.group(1) or m.group(2)
-    m = re.search(r"https?://([\w.-]+\.myworkdayjobs\.com)/wday/cxs/([\w-]+)/([\w-]+)/jobs", url or "")
-    if m:
-        return "workday", "/".join(m.groups())
     for ats, rx in (("greenhouse", r"greenhouse\.io/(?:v1/boards/)?([\w-]+)"), ("ashby", r"ashbyhq\.com/(?:posting-api/job-board/)?([\w.-]+)"),
                     ("lever", r"lever\.co/(?:v0/postings/)?([\w-]+)"), ("smartrecruiters", r"smartrecruiters\.com/(?:v1/companies/)?([\w-]+)"),
                     ("workable", r"workable\.com/(?:api/v1/widget/accounts/)?([\w-]+)")):
@@ -177,7 +160,7 @@ def infer(row, company):
         row["_jd"] = strip(row.pop("_raw"))
     if re.search(r"\bintern(ship)?\b|working student|co-?op", t) or re.search(r"intern", str(row.get("employment_type") or ""), re.I):
         row["role_type"] = "internship"
-    elif re.search(r"new grad|university grad|early career|graduate|entry.level|\bjunior\b|associate (software|engineer)|fellow|pre-?doc|resident", t):
+    elif re.search(r"new grad|\bncg\b|new college grad|fresher|university grad|early career|graduate|trainee|entry.level|\bjunior\b|associate (software|engineer|member)|\bsde[- ]?(1|i)\b|engineer (1|i)\b|fellow|pre-?doc|resident", t):
         row["role_type"] = "new_grad"
     says_remote = bool(re.search(r"\bremote\b|anywhere|worldwide", loc, re.I))
     if says_remote or (row.get("work_mode") == "remote" and not loc.strip()):
@@ -192,9 +175,40 @@ def infer(row, company):
 def wanted(title):
     T = kb.config()["targeting"]
     tl = title.lower()
-    if re.search(T["exclude_title_regex"], tl) and not re.search(r"junior|new grad|\bintern|early career|university|graduate|pre-?doc|fellow|resident", tl):
+    if re.search(T["exclude_title_regex"], tl) and not re.search(r"junior|new grad|\bncg\b|fresher|\bintern|early career|university|graduate|trainee|pre-?doc|fellow|resident", tl):
         return False
     return kb.role_family(title) is not None
+
+
+def in_employed_catalogue(board):
+    return any(board_of(t) == tuple(board) for t in catalogue())
+
+
+def note_gap(company, board, why):
+    """Boards Employed does not carry (or carries with no roles): read directly here, and listed for adding to its catalogue."""
+    p = os.path.join(tracker.STATE, "employed_gaps.md")
+    line = "- %s · `%s:%s` · %s" % (company, board[0], board[1], why)
+    old = open(p, encoding="utf-8").read() if os.path.exists(p) else "# Boards read directly because Employed does not cover them\nEach line is a candidate for scraper/targets.json.\n\n"
+    if "`%s:%s`" % (board[0], board[1]) not in old:
+        os.makedirs(tracker.STATE, exist_ok=True)
+        open(p, "w", encoding="utf-8").write(old.rstrip("\n") + "\n" + line + "\n")
+
+
+def read_company(company, ats, slug, source):
+    """One employer's open roles, from Employed when it covers the board, from the board itself only when it does not."""
+    import employed
+    board = (ats, slug)
+    if employed.available() and in_employed_catalogue(board):
+        rows = employed.company_rows(company)
+        if rows:
+            new = [tracker.add(dict(r), "employed") for r in rows if wanted(r.get("title") or "")]
+            fresh = [tracker.load(j) for j, isnew in new if isnew and j and os.path.exists(tracker.path(j))]
+            return {"company": company, "board": "employed", "open_roles": len(rows), "new": len(fresh),
+                    "queued": [(j["id"], j["tier"], j["score"], (j.get("elig") or {}).get("verdict"), j["title"], j.get("location")) for j in fresh if j["status"] == "scored"]}
+        note_gap(company, board, "in the catalogue but Employed returned no roles on %s" % __import__("datetime").date.today().isoformat())
+    elif not in_employed_catalogue(board):
+        note_gap(company, board, "not in the catalogue")
+    return scan(company, ats, slug, source)
 
 
 def scan(company, ats, slug, source):
@@ -242,7 +256,7 @@ def main():
     ap.add_argument("--board", action="append", default=[])
     ap.add_argument("--catalogue")
     ap.add_argument("--limit", type=int, default=100)
-    ap.add_argument("--sweep", help="comma-separated ATS names: read every catalogue board on them (greenhouse,ashby,lever,workday,smartrecruiters,workable,zoho_recruit)")
+    ap.add_argument("--sweep", help="comma-separated ATS names: read every catalogue board on them (greenhouse,ashby,lever,smartrecruiters,workable,zoho_recruit). Fallback for when Employed's API is unavailable")
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--rotate", action="store_true", help="with --sweep: start where the previous run stopped (position kept on the state branch)")
     ap.add_argument("--hn", action="store_true")
@@ -280,7 +294,7 @@ def main():
         if not b:
             unresolved.append(name)
             continue
-        results.append(scan(name, b[0], b[1], "board:%s" % b[0]))
+        results.append(read_company(name, b[0], b[1], "board:%s" % b[0]))
     os.makedirs(tracker.STATE, exist_ok=True)
     json.dump(cache, open(CACHE, "w"), indent=1, sort_keys=True)
     tracker.apply_caps()

@@ -50,6 +50,16 @@ REGION_LOCK = re.compile(r"(candidates?|applicants?|you|employees?|hires?|team m
                          r"|(u\.?s\.?a?|united states|canada|uk|eu|europe)[- ]based (candidates?|applicants?|only|remote)"
                          r"|open to (candidates|applicants) (based |located |residing )?in (the )?(u\.?s\.?a?\b|united states|canada|uk\b|united kingdom|europe|eu\b|emea|north america)"
                          r"|(eligible|authori[sz]ed) to work in (the )?(u\.?s\.?a?\b|united states|canada|uk\b|united kingdom|eu\b|european union)", re.I)
+# Remote roles: only these close the door. Sponsorship wording does not (nobody needs a visa to work from India).
+REMOTE_HARD = [
+    (r"must (be located|reside|be based|live|be resident|be physically (located|present)) in (the )?(u\.?s|united states|canada|uk|united kingdom|europe|eu\b|emea|north america|latin america|latam|australia|germany|france)", "must live in a region you are not in"),
+    (r"(candidates?|applicants?|you|employees?) (must|should|need to|will need to|are required to) (be |currently )?(based|located|resid\w+|live) (in|within) (the )?(u\.?s\.?a?\b|united states|canada|uk\b|united kingdom|europe|eu\b|emea|north america|americas|latam|australia)", "must live in a region you are not in"),
+    (r"(only|exclusively) (open to|considering|hiring|accepting) (candidates|applicants|people|residents) (based |located |residing )?in (the )?(u\.?s|united states|canada|uk|united kingdom|europe|eu\b|emea|north america|latam)", "open only to residents of another region"),
+    (r"\bu\.?s\.? (citizen|person)s?\b|security clearance|\bitar\b|green card holders? only|citizens? or permanent residents? only|permanent resident(s|cy)? (is )?required", "citizenship, residency or clearance requirement"),
+    (r"(no|not (accepting|considering|open to)|unable to (hire|engage)|do not (hire|engage|work with)) (independent )?(contractors|c2c|corp[- ]to[- ]corp|third[- ]part(y|ies)|agencies)|w-?2 only|\bno c2c\b", "does not take contractors"),
+    (r"(not|cannot|can ?not|unable to) (hire|employ|consider) (candidates|applicants|anyone|people) (located |based |residing )?(outside|out of) (of )?(the )?(u\.?s|united states|canada|uk|europe|eu\b|emea)", "does not hire outside its home region"),
+]
+CONTRACTOR_OK = re.compile(r"\b(contractor|contract (role|position|basis|engagement)|independent contractor|freelanc\w+|b2b (contract|basis|invoice)|consultant basis|1099|corp[- ]to[- ]corp|c2c)\b|employer of record|\beor\b|\bdeel\b|remote\.com|oyster ?hr|\brippling global\b|international (contractors?|hires?|candidates?)|(hire|hiring|work) (from )?(anywhere|globally|worldwide|internationally)|global(ly)? (remote|distributed)|any (country|location|time ?zone)|contract[- ]to[- ]hire", re.I)
 SPONSOR_OK = re.compile(r"(visa|immigration|work permit|relocation) (sponsorship|support|assistance|package)s? ?(is |are |will be )?(available|provided|offered|possible|included)|we (do |will |can |are (happy|able) to )?sponsor|sponsors? (work )?(visas?|permits?)|(offer|provide)s? (visa|immigration) (sponsorship|support)|visa sponsorship: ?yes|relocation (assistance|support|package|bonus)", re.I)
 INDIA_OK = re.compile(r"\bindia\b|bengaluru|bangalore|\bapac\b|anywhere in the world|work from anywhere|any ?where on earth|globally distributed|fully distributed|hire (globally|anywhere|worldwide|internationally)|across the globe|any (country|time ?zone)|employer of record|\beor\b|via deel|remote\.com|oyster ?hr|international contractor|contractors? (anywhere|worldwide|globally)", re.I)
 SENIOR_JD = [
@@ -102,7 +112,7 @@ def stage_table():
     return _stage_cache
 
 
-def learn_stage(company, stage=None, kind=None, source=None):
+def learn_stage(company, stage=None, kind=None, source=None, raised_musd=None, india=None):
     """Record a company's funding stage on the state branch so it is looked up once, ever."""
     state = os.environ.get("JOBHUNT_STATE") or os.path.join(kb.ROOT, ".jobhunt-state")
     p = os.path.join(state, "companies.json")
@@ -110,7 +120,7 @@ def learn_stage(company, stage=None, kind=None, source=None):
         d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     except ValueError:
         d = {}
-    d[company] = {k: v for k, v in {"stage": stage, "kind": kind, "source": source, "checked": dt.date.today().isoformat()}.items() if v}
+    d[company] = {k: v for k, v in {"stage": stage, "kind": kind, "source": source, "raised_musd": raised_musd, "india": india, "checked": dt.date.today().isoformat()}.items() if v}
     os.makedirs(state, exist_ok=True)
     with open(p + ".tmp", "w", encoding="utf-8") as f:
         json.dump(d, f, indent=1, sort_keys=True, ensure_ascii=False)
@@ -124,6 +134,8 @@ def stage_rank(stage):
     s = (stage or "").lower().strip()
     if s.startswith("series a or later"):
         return STAGES.index("series a")
+    if s.startswith("raised $"):
+        return None                              # an amount, not a series: judged against the funding threshold
     m = re.match(r"series ([a-z])\b", s)
     if m:
         return min(2 + ord(m.group(1)) - ord("a"), STAGES.index("late stage"))
@@ -135,6 +147,27 @@ def stage_rank(stage):
     if re.search(r"growth|pre-ipo|unicorn", s):
         return STAGES.index("late stage")
     return None
+
+
+def raised_musd(low):
+    """Largest funding amount a text states, in USD millions (rupee crore converted). → (amount, quote) or None."""
+    fx = float(cfg().get("usd_inr", 88))
+    top = None
+    usd = r"\$\s?(\d+(?:\.\d+)?)\s?(k\b|m\b|mm\b|mn\b|million|b\b|bn|billion)"
+    inr = r"(?:₹|rs\.?|inr)\s?(\d+(?:\.\d+)?)\s?(cr\b|crores?)"
+    ctx = r"(raised|raises|raise of|secured|secures|closed|closes|bagged|backed by|funding|round|investment|led by|from investors)"
+    for m in re.finditer(ctx + r"[^.]{0,70}?" + usd + "|" + usd + r"[^.]{0,50}?" + ctx, low):
+        num, unit = (m.group(2), m.group(3)) if m.group(2) else (m.group(4), m.group(5))
+        mult = 0.001 if unit[0] == "k" else (1000 if unit[0] == "b" else 1)
+        v = float(num) * mult
+        if top is None or v > top[0]:
+            top = (round(v, 2), re.sub(r"\s+", " ", m.group(0))[:90])
+    for m in re.finditer(ctx + r"[^.]{0,70}?" + inr + "|" + inr + r"[^.]{0,50}?" + ctx, low):
+        num = m.group(2) or m.group(4)
+        v = float(num) * 10 / fx                      # 1 crore = 10 million rupees
+        if top is None or v > top[0]:
+            top = (round(v, 2), re.sub(r"\s+", " ", m.group(0))[:90])
+    return top
 
 
 def stage_from_text(text):
@@ -163,13 +196,9 @@ def stage_from_text(text):
     m = re.search(r"valu(ed|ation)( of| at)? (over |more than |~|about )?\$\s?(\d+(?:\.\d+)?)\s?(b\b|bn|billion)|\bunicorn\b|decacorn", low)
     if m:
         return "Late stage", m.group(0)
-    top = None
-    for m in re.finditer(r"(raised|secured|closed|backed by|funding of|in funding|total funding)[^.]{0,60}?\$\s?(\d+(?:\.\d+)?)\s?(m\b|mm\b|million|b\b|bn|billion)|\$\s?(\d+(?:\.\d+)?)\s?(m\b|mm\b|million|b\b|bn|billion)[^.]{0,40}?(in (total )?funding|raised|round|from investors)", low):
-        amt = float(m.group(2) or m.group(4)) * (1000 if (m.group(3) or m.group(5))[0] == "b" else 1)
-        if top is None or amt > top[0]:
-            top = (amt, re.sub(r"\s+", " ", m.group(0))[:90])
-    if top and top[0] >= float((cfg().get("startup_gate") or {}).get("min_raise_musd_as_series_a", 20)):
-        return "Series A or later (states $%gM raised)" % top[0], top[1]
+    amt = raised_musd(low)
+    if amt:
+        return "Raised $%gM" % amt[0], amt[1]
     if re.search(r"\b(pre-seed|seed)[- ](stage|funded|round|funding)|raised (a |our )?(pre-)?seed", low):
         m = re.search(r"\b(pre-seed|seed)[- ](stage|funded|round|funding)|raised (a |our )?(pre-)?seed", low)
         return ("Pre-seed" if "pre-seed" in m.group(0) else "Seed"), m.group(0)
@@ -202,15 +231,26 @@ def company_gate(job, text):
     r = stage_rank(stage)
     if r is not None and r >= need:
         return "ok", "startup at %s (publicly stated)" % stage, None
+    # A verified round of decent size implies the pay floor even when the posting states no pay and no series letter.
+    thr = E.get("min_raise_musd") or {}
+    india_co = (job.get("location_scope") == "india") or bool(INDIA.search(job.get("location") or "")) or bool((rec or {}).get("india"))
+    need_m = float(thr.get("india", 3) if india_co else thr.get("other", 5))
+    raised = job.get("raised_musd") or (rec or {}).get("raised_musd")
+    if not raised:
+        m = re.search(r"raised \$(\d+(?:\.\d+)?)m", (stage or "").lower())
+        raised = float(m.group(1)) if m else None
+    if not raised and text:
+        got = raised_musd(re.sub(r"\s+", " ", text.lower()))
+        raised = got[0] if got else None
+    if raised and float(raised) >= need_m:
+        return "ok", "funding of about $%gM on record (threshold $%gM for %s companies): pay at or above the floor is inferred" % (float(raised), need_m, "Indian" if india_co else "other"), None
     pay = comp_lpa(text or "", intern=job.get("role_type") == "internship") if text else None
     if pay and pay["lpa"] >= floor:
         return "ok", "posting states pay of about %.1f LPA (%s), at or above the %g LPA floor" % (pay["lpa"], pay["raw"], floor), None
-    if r is not None:
-        why = "startup at %s, below Series A" % stage
+    if r is not None or raised:
+        why = "startup at %s%s, below Series A and below the $%gM funding threshold" % (stage or "an early stage", (" ($%gM raised)" % float(raised)) if raised else "", need_m)
         return "no", why + (", and stated pay (%.1f LPA) is under %g LPA" % (pay["lpa"], floor) if pay else ", and the posting states no pay of %g LPA or more" % floor), None
-    if text is None:
-        return "unknown", "funding stage not on file", "stage"
-    return "unknown", "funding stage not on file and the posting states no pay of %g LPA or more" % floor, "stage"
+    return "unknown", "no funding stage or round on file" + ("" if text is None else " and the posting states neither funding nor pay of %g LPA or more" % floor), "stage"
 
 
 # ───────────── pay ─────────────
@@ -334,8 +374,7 @@ def cohort_years(text):
 def check(job, text=None):
     E = cfg()
     grad = ym(E.get("graduation", "2027-07"))
-    intern_from = ym(E.get("onsite_intern_from", "2027-05"))
-    ft_from = ym(E.get("onsite_fulltime_from", "2027-07"))
+    ft_from = ym(E.get("onsite_fulltime_from", "2027-05"))
     reasons, needs, verdicts, facts = [], [], [], {}
     low = (text or "").lower()
 
@@ -359,34 +398,42 @@ def check(job, text=None):
     remote = says_remote
     facts.update(india=india, remote=remote, internship=intern)
 
-    # 1. Work authorisation: Indian citizen, no other right to work.
+    # 1. Work authorisation: Indian citizen, no other right to work. Remote roles do not need any: a company abroad can
+    #    engage an India-based contractor (through the candidate's own private limited, or its employer of record) with no visa.
     if india:
         add("ok", "India-based: no work authorisation issue")
     else:
-        hit = next((why for rx, why in AUTH_BLOCKERS if text and re.search(rx, low)), None)
         rest = re.sub(r"remote|friendly|office|hybrid|travel.required|[^a-z ]", " ", loc.lower()).strip()
         open_loc = (not rest) or bool(OPEN_REMOTE.search(rest))
         if remote:
-            if hit:
-                add("no", hit)
-            elif open_loc:
-                lock = REGION_LOCK.search(low) if text else None
-                if lock and not INDIA_OK.search(low):
-                    add("no", "listed as remote, but the description limits it: '%s'" % re.sub(r"\s+", " ", lock.group(0))[:70])
-                elif text and re.search(r"(exceptional|strong) candidates? (elsewhere|in other|outside)|preferr?(ed|ence)[^.\n]{0,40}(time ?zones?|located|based)", low):
-                    add("stretch", "remote; the description prefers certain regions but leaves the door open")
+            hard = next((why for rx, why in REMOTE_HARD if text and re.search(rx, low)), None)
+            auth = next((why for rx, why in AUTH_BLOCKERS[:1] if text and re.search(rx, low)), None)
+            lock = REGION_LOCK.search(low) if text else None
+            friendly = bool(text and (INDIA_OK.search(low) or CONTRACTOR_OK.search(low))) or bool(CONTRACTOR_OK.search(job.get("title") or ""))
+            facts["contractor_route"] = False
+            if hard:
+                add("no", hard)
+            elif friendly:
+                add("ok", "remote and open to contractors or hires outside its home region")
+            elif auth:                           # asks for local work authorisation: forms will auto-reject, so only worth it with outreach first
+                facts["contractor_route"] = True
+                if job.get("tier") == "deep":
+                    add("stretch", "remote, but %s: outreach first, proposing a contractor engagement through your Indian company (no visa involved)" % auth)
                 else:
-                    add("ok", "remote with no country restriction in the listing")
-            elif text is None:
-                add("unknown", "remote but listed for '%s': needs the description to see whether it hires in India" % rest[:40], "jd")
-            elif INDIA_OK.search(low):
-                add("stretch", "remote listed for '%s', and the description is open to hires outside it" % rest[:40])
+                    add("no", "remote, but %s (worth it only with outreach first; not a mass application)" % auth)
+            elif open_loc and not lock:
+                add("ok", "remote with no country restriction in the listing")
+            elif text is None and not open_loc:
+                add("unknown", "remote listed for '%s': needs the description" % rest[:40], "jd")
             else:
-                add("no", "remote but restricted to '%s' with nothing saying it hires in India" % rest[:40])
+                facts["contractor_route"] = True
+                where = rest[:40] if not open_loc else re.sub(r"\s+", " ", lock.group(0))[:60]
+                add("stretch", "remote listed for '%s' with no residency or authorisation requirement: apply as a contractor through your Indian company" % where)
         else:
             listing_visa = job.get("visa_supported") is True
             barred = [c.lower() for c in (E.get("abroad_onsite") or {}).get("exclude", ["us"])]
             us_only = bool(US_LOC.search(loc)) and not NON_US_LOC.search(loc)
+            hit = next((why for rx, why in AUTH_BLOCKERS if text and re.search(rx, low)), None)
             if hit:
                 add("no", hit)
             elif us_only and "us" in barred:
@@ -398,28 +445,33 @@ def check(job, text=None):
             else:
                 add("no", "on-site abroad with no stated visa sponsorship")
 
-    # 2. Timing: remote now; in the office from May 2027 as an intern, from July 2027 full-time.
+    # 2. Timing. Remote from Dec 2026. In-office full-time from May 2027 (a graduate by then). Internships: remote only,
+    #    and only ones that run before May 2027; from May the candidate takes permanent, new-grad, contract or founding roles.
     start = start_signal(text) if text else None
     facts["start"] = start
-    if not remote:
-        frm = intern_from if intern else ft_from
-        label = "%d-%02d" % frm
+    intern_until = ym(E.get("internships_until", "2027-04"))
+    label = "%d-%02d" % ft_from
+    if intern:
+        if not remote:
+            add("no", "in-office internship: internships are remote only (in-office from %s is for permanent roles)" % label)
+        elif isinstance(start, tuple) and start > intern_until:
+            add("no", "internship starting %d-%02d: from %s you take permanent roles, not internships" % (start + (label,)))
+        elif text and re.search(r"summer (20)?27|summer internship", low) and not (isinstance(start, tuple) and start <= intern_until):
+            add("no", "summer 2027 internship: you graduate in July 2027 and take permanent roles from %s" % label)
+        else:
+            add("ok", "remote internship before %s" % label)
+    elif not remote:
         if isinstance(start, tuple):
-            if start >= frm:
+            if start >= ft_from:
                 add("ok", "in-office start %d-%02d is on or after your in-office date (%s)" % (start + (label,)))
             else:
                 add("watch", "in-office from %d-%02d; you are in-office from %s (remote until then)" % (start + (label,)))
         elif start == "immediate":
             add("watch", "in-office and wants an immediate start; you are in-office from %s" % label)
-        elif intern:
-            if text is None:
-                add("unknown", "in-office internship: needs the description for the start date", "jd")
-            else:
-                add("watch", "in-office internship with no start date stated; these usually start within weeks and you are in-office from %s" % label)
         else:
             new_grad = job.get("role_type") == "new_grad" or bool(re.search(r"new grad|university grad|campus|graduate (engineer|trainee|program)|early career|fresher|pre-?doc|fellow|resident", (job.get("title") or "").lower()))
             if new_grad:
-                add("ok", "graduate-intake role: a July 2027 start is the normal case")
+                add("ok", "graduate-intake role: a mid-2027 start is the normal case")
             else:
                 add("stretch", "in-office role with no start date stated; you can be in the office from %s and remote before that" % label)
     else:
@@ -433,8 +485,6 @@ def check(job, text=None):
             add("no", "targets the %s graduating cohort; you graduate in %d" % ("/".join(map(str, sorted(yrs))), grad[0]))
         elif yrs:
             add("ok", "names the %d graduating cohort" % grad[0])
-        if intern and isinstance(start, tuple) and start >= (grad[0], grad[1] - 2) and RETURNING.search(low):
-            add("no", "internship for students returning to study afterwards; you graduate in %d-%02d" % grad)
         for rx, why in DEGREE_BLOCK:
             if re.search(rx, low):
                 add("no", why)
@@ -474,19 +524,34 @@ def check(job, text=None):
 
 
 def selftest():
+    import tempfile
+    global _stage_cache
+    os.environ["JOBHUNT_STATE"] = tempfile.mkdtemp(prefix="jobhunt-selftest-")     # never write test companies into real state
+    _stage_cache = None
     base = {"company": "NVIDIA", "title": "Software Engineer", "location": "Bengaluru, India", "role_type": "new_grad"}
     cases = [
         ("india new grad at an established employer", dict(base), "Join our 2027 new grad class.", "ok"),
-        ("on-site internship, no date", dict(base, company="Ultraviolette", title="System Engineering Intern", role_type="internship"), "Bengaluru | on-site. Pre-final/final-year students.", "watch"),
-        ("on-site internship from January", dict(base, title="Firmware Intern", role_type="internship"), "Internship starting January 2027 in our Bengaluru office.", "watch"),
-        ("summer internship for returning students", dict(base, title="SWE Intern", role_type="internship"), "Summer 2027 internship. You must be returning to school after the internship.", "no"),
-        ("remote US only", dict(base, location="Remote - US", work_mode="remote"), "You must be authorized to work in the United States without sponsorship.", "no"),
+        ("in-office internship", dict(base, company="Ultraviolette", title="System Engineering Intern", role_type="internship"), "Bengaluru | on-site. Pre-final/final-year students.", "no"),
+        ("remote internship now", dict(base, title="ML Intern", role_type="internship", location="Remote, India", work_mode="remote"), "Six-month remote internship starting January 2027.", "ok"),
+        ("summer 2027 internship", dict(base, title="SWE Intern", role_type="internship", location="Remote", work_mode="remote"), "Summer 2027 internship, fully remote.", "no"),
+        ("in-office full-time, immediate", dict(base, role_type=None), "We need an immediate joiner in our Bengaluru office.", "watch"),
+        ("in-office full-time, no date", dict(base, role_type=None), "Work from our Bengaluru office.", "stretch"),
+        ("remote US, authorisation required (mass)", dict(base, location="Remote - US", work_mode="remote"), "You must be authorized to work in the United States.", "no"),
+        ("remote US, authorisation required (deep)", dict(base, location="Remote - US", work_mode="remote", tier="deep"), "You must be authorized to work in the United States.", "stretch"),
+        ("remote US, label only", dict(base, location="Remote - US", work_mode="remote", role_type=None), "Build inference systems with a distributed team.", "stretch"),
+        ("remote US, must reside", dict(base, location="Remote - US", work_mode="remote"), "Candidates must be based in the United States.", "no"),
+        ("remote US, contractors welcome", dict(base, location="Remote - US", work_mode="remote", role_type=None), "This is a contract role; we engage contractors through Deel.", "ok"),
+        ("remote, no sponsorship wording", dict(base, location="Remote", work_mode="remote", role_type=None), "We are unable to sponsor visas for this role.", "ok"),
         ("remote worldwide", dict(base, location="Remote", work_mode="remote"), "We hire anywhere in the world.", "ok"),
         ("5+ years in ML systems", dict(base, role_type=None), "Requirements\n5+ years in ML systems.\nLevel: Senior", "no"),
         ("2+ years is a stretch", dict(base, role_type=None, location="Remote", work_mode="remote"), "You have 2+ years of experience building backend systems.", "stretch"),
         ("unknown startup, no pay", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "Build agents with us.", "unknown"),
         ("unknown startup, 15 LPA", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "CTC: 12-15 LPA plus ESOPs.", "ok"),
         ("unknown startup, 6 LPA", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "Salary: INR 6,00,000 per annum.", "unknown"),
+        ("Indian startup, Rs 40 crore raised", dict(base, company="Tiny Unknown Labs"), "We raised Rs 40 crore led by Peak XV. 2027 new grad class.", "ok"),
+        ("Indian startup, $1M raised", dict(base, company="Tiny Unknown Labs"), "We raised $1M in pre-seed funding. 2027 new grad class.", "no"),
+        ("foreign startup, $4M raised", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "We raised $4M from investors.", "no"),
+        ("foreign startup, $8M raised", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "We raised $8M from investors.", "ok"),
         ("2026 batch only", dict(base), "Eligibility: 2025 and 2026 batch graduates.", "no"),
         ("abroad on-site, sponsors", dict(base, location="London, UK", role_type=None), "Visa sponsorship is available for this role.", "stretch"),
         ("abroad on-site, silent", dict(base, location="Berlin", role_type=None), "Come build with us in Berlin.", "no"),
@@ -494,6 +559,10 @@ def selftest():
     ]
     bad = 0
     for name, job, text, want in cases:
+        cj = os.path.join(os.environ["JOBHUNT_STATE"], "companies.json")
+        if os.path.exists(cj):
+            os.remove(cj)
+        _stage_cache = None
         got = check(job, text)
         ok = got["verdict"] == want
         bad += not ok
@@ -503,7 +572,8 @@ def selftest():
     assert comp_lpa("We raised $20M Series A") is None
     assert stage_from_text("We recently closed our Series B led by Accel.")[0] == "Series B"
     assert stage_from_text("We work with startups from seed to Series C.") is None
-    assert stage_from_text("Backed by a16z, we have raised $45M to date.")[0].startswith("Series A or later")
+    assert stage_from_text("Backed by a16z, we have raised $45M to date.")[0] == "Raised $45M"
+    assert abs(raised_musd("we raised rs 40 crore led by peak xv")[0] - 4.55) < 0.1
     assert stage_from_text("Acme (NASDAQ: ACME) builds chips.")[0] == "Public"
     assert stage_from_text("We are a seed-stage company of 8.")[0] == "Seed"
     assert stage_from_text("Trusted by Fortune 500 customers worldwide.") is None
@@ -516,6 +586,7 @@ def selftest():
     assert years_required("Required Experience\n0\nState")[0] == 0
     assert years_required("OpenAI announced a multi-year partnership") == (None, None)
     assert check({"company": "Harvey", "title": "Engineer", "location": "Remote", "work_mode": "remote"}, "Candidates must be based in the United States.")["verdict"] == "no"
+    assert check({"company": "Harvey", "title": "Engineer", "location": "Remote - US", "work_mode": "remote"}, "Join us.")["facts"]["contractor_route"] is True
     print("selftest:", "all passed" if not bad else "%d failed" % bad)
     return bad
 

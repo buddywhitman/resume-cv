@@ -264,7 +264,9 @@ CSS = """
 @page { size: %(page)s; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { font-family: Carlito, Calibri, 'Helvetica Neue', Arial, sans-serif; font-size: %(pt)spt; line-height: 1.19; color: #111; }
+/* no ligatures: a parser that does not expand the "ffi" glyph reads "Officer" as "O?cer" and misses the keyword */
+body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; font-kerning: normal;
+       font-family: Carlito, Calibri, 'Helvetica Neue', Arial, sans-serif; font-size: %(pt)spt; line-height: 1.19; color: #111; }
 #page { width: %(w)smm; padding: %(mv)smm %(mh)smm; }
 h1 { font-size: 21pt; margin: 0; text-align: center; letter-spacing: .3px; font-weight: 700; }
 .contact, .headline, .avail { text-align: center; margin: 1px 0; }
@@ -292,7 +294,9 @@ def build_html(model, args, ov, rows):
     mh, mv = 11.5, 9.5
     bold = rc.get("bold_metrics", True)
     css = CSS % {"page": page, "pt": rc["font_pt"], "w": w, "mh": mh, "mv": mv}
-    links = " | ".join('<a href="%s">%s</a>' % (html.escape(u), html.escape(k)) for k, u in prof["links"].items())
+    # Links are printed as the address itself: a parser that ignores PDF link annotations still reads the URL, and a person can see where it goes.
+    show = [k for k in prof["links"] if k != "ORCID" or model["tracks"][0] in RESEARCHY]
+    links = " | ".join('<a href="%s">%s</a>' % (html.escape(prof["links"][k]), html.escape(re.sub(r"^https?://(www\.)?", "", prof["links"][k]).rstrip("/"))) for k in show)
     track = model["track_obj"]
     pref = {"ml_ai": 3, "systems_low_level": 3, "infra": 2, "backend_data": 2, "embedded_hw": 2, "controls_dsp": 2}
     top_sk = [v["form"] for k, v in sorted(model["jd_skills"].items(), key=lambda kv: -(kv[1]["count"] + 2 * pref.get(kb.skills()[kv[0]]["category"], 0)))
@@ -300,7 +304,7 @@ def build_html(model, args, ov, rows):
     clean_title = re.sub(r"\s*[\(\[][^)\]]*[\)\]]\s*$", "", args.title).strip()
     top_sk = [f for f in top_sk if model["jd_skills"].get(next((k for k, v in model["jd_skills"].items() if v["form"] == f), ""), {}).get("count", 0) >= 2]
     headline = ov.get("headline") or " · ".join([clean_title] + top_sk)
-    avail_key = "remote" if args.work_mode == "remote" else ("onsite_india" if args.geo == "india" else "onsite_abroad")
+    avail_key = "remote_contractor" if args.work_mode == "contractor" else ("remote" if args.work_mode == "remote" else ("onsite_india" if args.geo == "india" else "onsite_abroad"))
     parts = ['<div id="page">', "<h1>%s</h1>" % html.escape(prof["name"]),
              '<div class="contact">%s | <a href="mailto:%s">%s</a> | %s</div>' % (html.escape(prof["phone"]), prof["email"], prof["email"], links),
              '<div class="headline">%s</div>' % html.escape(headline),
@@ -426,11 +430,10 @@ def answers_json(args):
     prof = kb.config()["profile"]
     wa = a.get("work_authorization") or {}
     country = {"india": "india", "us": "united_states", "uk": "united_kingdom", "ca": "canada", "sg": "singapore", "au": "australia"}.get(args.geo)
-    mode = "remote" if args.work_mode == "remote" else ("onsite_india" if args.geo == "india" else "onsite_abroad")
-    intern = bool(re.search(r"\bintern", args.title.lower()))
-    kb_mode = "remote" if mode == "remote" else ("onsite_abroad" if mode == "onsite_abroad" else ("onsite_internship" if intern else "onsite_fulltime"))
+    mode = "remote_contractor" if args.work_mode == "contractor" else ("remote" if args.work_mode == "remote" else ("onsite_india" if args.geo == "india" else "onsite_abroad"))
+    kb_mode = {"remote": "remote", "remote_contractor": "remote_contractor", "onsite_abroad": "onsite_abroad"}.get(mode, "onsite_fulltime")
     return {"identity": a.get("identity"), "education": a.get("education"),
-            "work_authorization": wa.get(country) if country else {"note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"},
+            "work_authorization": wa.get("remote_contractor") if mode == "remote_contractor" else wa.get(country) if country else {"note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"},
             "availability": (a.get("availability") or {}).get(kb_mode), "availability_line": prof["availability"][mode],
             "form_mapping": (a.get("availability") or {}).get("form_mapping"),
             "relocation": a.get("relocation"), "compensation": a.get("compensation"), "how_did_you_hear": a.get("how_did_you_hear"),
@@ -445,14 +448,14 @@ def main():
     ap.add_argument("--jd")
     ap.add_argument("--out", required=True)
     ap.add_argument("--geo", default="india")
-    ap.add_argument("--work-mode", default="remote", choices=["remote", "onsite", "hybrid"])
+    ap.add_argument("--work-mode", default="remote", choices=["remote", "onsite", "hybrid", "contractor"])
     ap.add_argument("--track")
     ap.add_argument("--overrides")
     ap.add_argument("--reviewed", action="store_true", help="a person will read this page before it is sent")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     ov = yaml.safe_load(open(args.overrides, encoding="utf-8")) if args.overrides else {}
-    ov = ov or {}
+    ov = dict((kb.config().get("family_overrides") or {}).get(kb.role_family(args.title) or "") or {}, **(ov or {}))
 
     model = choose(args, ov)
     m = fit(model, args, ov)
@@ -475,6 +478,17 @@ def main():
         problems.append("only %d%% of the posting's keywords are backed by the KB (real gaps: %s)" % (round(100 * cov["jd_match"]), ", ".join(cov["jd_keywords_without_evidence"][:6])))
     if prof["name"] not in txt or prof["email"] not in txt:
         problems.append("name/email not extractable from the PDF text layer")
+    try:                                         # second, stricter reader: what a plain ATS text extractor gets (no ligature repair)
+        import pypdf
+        raw = "\n".join(pg.extract_text() for pg in pypdf.PdfReader(pdf).pages)
+        bad = sorted(set(re.findall(r"[\ufb00-\ufb06\ufffd]", raw)))
+        if bad:
+            problems.append("text layer has %d ligature or unmapped glyphs (%s): keywords containing them will not match" % (len(bad), " ".join(bad)))
+        for must in (prof["name"], prof["email"], "linkedin.com", "github.com"):
+            if must not in raw:
+                problems.append("'%s' not readable by a plain PDF text extractor" % must)
+    except ImportError:
+        pass
     for ch in gate_cfg["forbid_chars"]:
         if ch in txt:
             problems.append("forbidden character %r on page" % ch)
