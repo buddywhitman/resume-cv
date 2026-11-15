@@ -1,0 +1,9 @@
+# Deep-tier override for Harvey · Research Engineer, Infrastructure. Facts and numbers from career-kb only.
+headline: "Research Engineer, Infrastructure · distributed inference, serving and reliable pipelines"
+summary: "ML infrastructure engineer: cut vLLM P99 TTFT 21% (991 → 779 ms) with sub-chunk prefill preemption, modelled disaggregated prefill/decode and MoE serving in Microsoft's Vidur, and ran a crash-resumable distributed pipeline to 50TB+ with exactly-once delivery."
+track: ml-infra
+sections: [open_source, experience, projects, skills, education, publications]
+pin_entries: [oss, exp-guaq, exp-dcpr, proj-homelab]
+pin_bullets: [oss.01, oss.04, oss.02, exp-dcpr.01, exp-dcpr.05, exp-teachafy.07, exp-guaq.41, exp-guaq.43, exp-guaq.17, proj-homelab.01, proj-homelab.02]
+drop_entries: [proj-market-os, exp-solarmobil]
+extra_keywords: ["distributed systems", "inference", "PyTorch", "GPU", "observability", "reliability", "Python", "evals"]

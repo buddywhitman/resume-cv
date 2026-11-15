@@ -19,7 +19,7 @@
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
 | [Celonis](celonis.md) |  | 1 | 0 |
-| [Cerebras](cerebras.md) | Public | 2 | 1 |
+| [Cerebras](cerebras.md) | Public | 2 | 2 |
 | [CERN](cern.md) | Public | 1 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
 | [Citi](citi.md) | Public | 1 | 0 |
@@ -40,7 +40,7 @@
 | [Dremio](dremio.md) | Series E | 1 | 0 |
 | [Dropbox](dropbox.md) | Public | 1 | 0 |
 | [Elastic](elastic.md) |  | 1 | 0 |
-| [ElevenLabs](elevenlabs.md) |  | 3 | 2 |
+| [ElevenLabs](elevenlabs.md) |  | 3 | 3 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 2 | 0 |
@@ -51,7 +51,7 @@
 | [Google](google.md) |  | 2 | 1 |
 | [Graviton Research Capital](graviton-research-capital.md) |  | 2 | 0 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
-| [Harvey](harvey.md) |  | 3 | 1 |
+| [Harvey](harvey.md) |  | 3 | 2 |
 | [Hevo Data](hevo-data.md) |  | 2 | 0 |
 | [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) |  | 1 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
@@ -66,6 +66,7 @@
 | [Nebius](nebius.md) | Public | 2 | 0 |
 | [New Era Technology](new-era-technology.md) |  | 1 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
+| [OpenAI](openai.md) |  | 1 | 1 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [PhonePe](phonepe.md) |  | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
@@ -78,7 +79,6 @@
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
-| [SambaNova](sambanova.md) |  | 1 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sia](sia.md) | Established | 1 | 0 |
