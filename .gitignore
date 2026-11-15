@@ -24,7 +24,8 @@ ai-resume-analyzer/
 n8n-automation/
 n8n-job-automation-system/
 docs/telegram_bot_setup.md
-.agents/
+.agents/*
+!.agents/handoff/
 .git/
 .openhands/
 .pytest_cache/
