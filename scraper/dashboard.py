@@ -526,8 +526,9 @@ def intel_api(conn, name: str, params: dict, ent: dict):
         return 200, {"endpoints": {f"GET /v1/intel/{k}": v for k, v in INTEL_API_DOCS.items()},
                      "history_days": cap or "full panel",
                      "entity_keys": "T:<ticker>, P:<parent>, S:<GICS sector>, I:<industry> (append "
-                                    "|sourced to drop inferred classifications), C:<company>, or an "
-                                    "employer name",
+                                    "|sourced to drop inferred classifications), M:<market-cap band "
+                                    "mega|large|mid|small|micro|nano>, E:<employee band, e.g. "
+                                    "10,001+>, C:<company>, or an employer name",
                      "method": "Chained same-store indices over the daily panel; boards we added "
                                "or repaired are excluded from the chain and from movers."}
     if name not in INTEL_API_DOCS:
@@ -550,13 +551,14 @@ def intel_api(conn, name: str, params: dict, ent: dict):
 INTEL_API_DOCS = {
     "tickers": "Every ticker we map, with open roles and same-store change. days",
     "entity": "Resolve one key to its employers. key=T:NVDA, S:Financials, I:Semiconductors",
-    "sectors": "Every sector (level=sector) or industry (level=industry) with open roles, "
+    "sectors": "Every group at level=sector|industry|cap_band|employee_band with open roles, "
                "same-store change and sourced/inferred counts. days, level",
     "series": "Daily same-store index for an entity, a dimension or the market. entity, days, "
               "dim=total|country|city|function|seniority|skill, key",
     "compare": "Up to eight entities on one axis, with their function mix. entity=T:NVDA,T:AMD, "
                "days, dim, key",
-    "movers": "Largest same-store changes. kind, group=company|ticker|sector|industry|market, days, key, "
+    "movers": "Largest same-store changes. kind, group=company|ticker|sector|industry|cap_band|"
+              "employee_band|market, days, key, "
               "min_base, limit, entity, include_coverage",
     "geography": "Where an entity or the market hires. entity, days, level=country|city",
     "visa": "Stated visa sponsorship share (stated only, never inferred). group, country, "

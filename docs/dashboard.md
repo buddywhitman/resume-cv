@@ -580,6 +580,18 @@ the ratio of today's to that day's index in the current chain. Rows written befo
 were rewritten by a `--backfill` run. The per-row `chg_7d_pct`/`chg_28d_pct` were always
 internally consistent; prefer them to differencing the index.
 
+**Firm size (#78).** `company_entities.market_cap_usd/cap_band/employees/employee_band/
+founded_year/size_as_of`, filled by `entities.refresh` from `data/issuer_size.json` (built by
+`scripts/audits/ticker_registry/build_size.py`: Yahoo Finance quote for market cap converted to
+USD and full-time employees, Wikidata P571 inception matched on exchange + ticker for founding
+year; 707 of 710 symbols on 2026-11-15, re-run monthly). Bands: cap mega >= 200B, large
+10-200B, mid 2-10B, small 300M-2B, micro 50-300M, nano < 50M USD; employees 1-10 .. 10,001+.
+Listed issuers only: there is no licensed source for private funding stage or valuation yet
+(Crunchbase/PitchBook/Dealroom), so private employers carry NULL rather than a guess. Keys
+`M:<cap band>` / `E:<employee band>`; `sectors(level=cap_band|employee_band)` and `movers`
+`group=cap_band|employee_band`; the Sectors tab and Movers expose both; `tickers()` and the
+`company_daily` / `entity_map` datasets carry the columns.
+
 **Sectors and industries (#78).** `company_entities.sector/industry/sector_source`, written by
 `entities.refresh` (daily). Order: sourced (`data/issuer_sectors.json`, built by
 `scripts/audits/ticker_registry/build_sectors.py` from index constituent pages: GICS for S&P
@@ -604,8 +616,8 @@ A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the
 the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
 API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`
 clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Clients:
-`Guaq.intel()`, `guaq intel <name>`, and the stdio MCP tool `hiring_intel` (held back from the
-hosted connector until the marketplace listings, which state a tool count, are resubmitted).
+`Guaq.intel()`, `guaq intel <name>`, and the MCP tool `hiring_intel` (stdio and, since plugin
+1.3.0 on 2026-11-16, the hosted connector: 19 tools).
 
 **Hiring before earnings (#78 item 3).** `market_export.earnings_study()` behind
 `/api/intel/earnings` (1 h cache, read-only connection to `marketos`) and the Compare tab card

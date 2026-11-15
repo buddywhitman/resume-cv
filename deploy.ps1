@@ -97,6 +97,7 @@ $Files = @(
     "data/world_cities.json",
     "data/listed_issuers.json",
     "data/issuer_sectors.json",
+    "data/issuer_size.json",
     "public_api.py",
     "guaq_client.py",
     "guaq_cli.py",
