@@ -1,0 +1,24 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Theomnihire Zohorecruit In",
+ "dedupe_key": "theomnihirezohorecruitinjobsatcareers",
+ "first_seen": "2026-11-15T14:21:23Z",
+ "history": [],
+ "id": "835507f681",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 35,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Jobs at Careers",
+ "track": null,
+ "updated_at": "2026-11-15T14:21:23Z",
+ "url": "https://theomnihire.zohorecruit.in/jobs/careers",
+ "work_mode": null
+}

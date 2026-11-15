@@ -33,3 +33,7 @@ Each line is a candidate for scraper/targets.json.
 - Alex Staff Agency Careers · `workable:alex-staff-agency-careers` · not in the catalogue
 - Ookla · `workable:ookla` · not in the catalogue
 - Pavago · `workable:pavago` · not in the catalogue
+- Remotepeople · `greenhouse:remotepeople` · not in the catalogue
+- Avomind · `workable:avomind` · not in the catalogue
+- Ciq · `greenhouse:ciq` · not in the catalogue
+- Phizenix · `greenhouse:phizenix` · not in the catalogue

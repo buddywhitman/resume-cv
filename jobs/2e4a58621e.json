@@ -2,26 +2,34 @@
  "ats": "greenhouse",
  "category_path": "engineering/software",
  "company": "Greenhouse",
+ "coverage": 1.0,
  "dedupe_key": "greenhousesoftwareengineer",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": false,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: asks for 2+ years (- 2+ years of experience writing and maintaining production-level code in a professional e)"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:19Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:22:42Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "2e4a58621e",
+ "jd_match": 0.909,
  "location": "Argentina",
  "location_scope": "ar",
+ "packet": "applications/2e4a58621e",
  "posted_at": "2026-11-13",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -32,7 +40,7 @@
  "role_type": "junior",
  "score": 73,
  "source": "employed",
- "status": "needs_check",
+ "status": "tailored",
  "tech_stack": [
   "javascript",
   "react",
@@ -45,7 +53,7 @@
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-15T14:19:22Z",
+ "updated_at": "2026-11-15T14:22:42Z",
  "url": "https://job-boards.greenhouse.io/greenhouse/jobs/8357016?gh_jid=8357016",
  "visa_likelihood": 1.0,
  "visa_supported": true,

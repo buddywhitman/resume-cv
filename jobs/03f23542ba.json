@@ -2,28 +2,36 @@
  "ats": "generic",
  "category_path": "data_ai/ai_ml/mle",
  "company": "CERN",
+ "coverage": 1.0,
  "dedupe_key": "cernmachinelearningengineer",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "contract",
  "first_seen": "2026-11-14T22:24:30Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:22:59Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "03f23542ba",
+ "jd_match": 0.778,
  "location": "Geneva, Switzerland",
  "location_scope": "ch",
+ "packet": "applications/03f23542ba",
  "posted_at": "2026-11-13",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -34,7 +42,7 @@
  "role_type": "mid",
  "score": 55,
  "source": "employed",
- "status": "needs_check",
+ "status": "tailored",
  "tech_stack": [
   "python",
   "pytorch",
@@ -44,7 +52,7 @@
  "tier": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-15T14:19:22Z",
+ "updated_at": "2026-11-15T14:22:59Z",
  "url": "https://news.ycombinator.com/item?id=50480454",
  "visa_likelihood": 0.8,
  "work_mode": "unspecified",

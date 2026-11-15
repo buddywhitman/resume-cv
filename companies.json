@@ -90,6 +90,12 @@
   "source": "posting text: \"since 1992\"",
   "stage": "Established"
  },
+ "CERN": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "https://uia.org/s/or/en/1100039860",
+  "stage": "Public"
+ },
  "CHAOS Industries": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -119,6 +125,12 @@
   "kind": "established",
   "source": "posting text: \"started in 1995\"",
   "stage": "Established"
+ },
+ "Citi": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "https://stocklight.com/stocks/us/nyse-c/citigroup/annual-reports",
+  "stage": "Public"
  },
  "Clay": {
   "checked": "2026-11-14",
@@ -187,6 +199,12 @@
   "source": "https://www.dremio.com/newsroom/dremio-raises-160m-series-e-for-its-data-lake-platform/",
   "stage": "Series E"
  },
+ "Dropbox": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "https://stockanalysis.com/stocks/dbx",
+  "stage": "Public"
+ },
  "E.ON": {
   "checked": "2026-11-15",
   "kind": "startup",
@@ -247,11 +265,24 @@
   "source": "posting text: \"50,000 employees\"",
   "stage": "Established"
  },
+ "GE Vernova": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "https://gevernova.com/news/press-releases/ge-vernova-completes-spin-off-begins-trading-new-york-stock-exchange",
+  "stage": "Public"
+ },
  "Gimlet Labs": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "https://pulse2.com/gimlet-labs-raises-300-million-series-b-led-by-andreessen-horowitz-at-3-billion-valuation/",
   "stage": "Series B"
+ },
+ "Greenhouse": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "raised_musd": 500.0,
+  "source": "https://www.businesswire.com/news/home/20210114005773/en/TPG-Growth-and-The-Rise-Fund-Make-Major-Investment-in-Greenhouse-Software",
+  "stage": "Late stage"
  },
  "Harness": {
   "checked": "2026-11-14",

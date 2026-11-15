@@ -1,0 +1,22 @@
+{
+ "ats": "lever",
+ "company": "Distru",
+ "dedupe_key": "distrustaffaiproductengineerremote",
+ "first_seen": "2026-11-15T14:22:04Z",
+ "history": [],
+ "id": "3184fd3fea",
+ "location": "Remote, Worldwide",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Staff AI Product Engineer | REMOTE",
+ "track": null,
+ "updated_at": "2026-11-15T14:22:04Z",
+ "url": "https://jobs.lever.co/distru/42737937-162f-4933-a80a-a7eee9f44cb1",
+ "work_mode": "remote"
+}
