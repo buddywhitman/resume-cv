@@ -2,6 +2,7 @@
  "ats": "generic",
  "category_path": "data_ai/ai_ml/applied_science",
  "company": "Upstart",
+ "coverage": 1.0,
  "dedupe_key": "upstartappliedscientist",
  "elig": {
   "checked_with_jd": true,
@@ -18,10 +19,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:08Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:20:05Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "c97e48b1a9",
+ "jd_match": 0.833,
  "location": "United States | Remote",
  "location_scope": "us",
+ "packet": "applications/c97e48b1a9",
  "posted_at": "2026-11-11",
  "reasons": [
   "role family: none (+6)",
@@ -32,7 +43,7 @@
  "role_type": "new_grad",
  "score": 57,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [
   "python",
   "pytorch",
@@ -45,7 +56,7 @@
  "tier": "mass",
  "title": "Applied Scientist",
  "track": null,
- "updated_at": "2026-11-15T02:24:59Z",
+ "updated_at": "2026-11-15T14:20:05Z",
  "url": "https://careers.upstart.com/jobs?gh_jid=8360595",
  "visa_likelihood": 0.303,
  "work_mode": "remote",

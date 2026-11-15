@@ -1,0 +1,162 @@
+{
+ "title": "Software Engineer- SDET 1",
+ "company": "Black Duck Software",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "TypeScript",
+   "Java",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "Git",
+   "Agile",
+   "application security",
+   "testing",
+   "open source",
+   "security"
+  ],
+  "on_page": [
+   "TypeScript",
+   "Java",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "Git",
+   "Agile",
+   "application security",
+   "testing",
+   "open source",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Azure",
+   "Jenkins"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.846
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "analysis",
+   "agile"
+  ],
+  "in_kb_not_on_page": [
+   "test",
+   "quality",
+   "confluence",
+   "planning",
+   "jira"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "black duck",
+   "test automation",
+   "quality and security",
+   "applicable law"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "DeepIntent",
+ "coverage": 1.0,
  "dedupe_key": "deepintentsoftwareengineerintest",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:19:18Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:20:10Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "feec7cf307",
+ "jd_match": 0.741,
  "location": "Pune, India ",
  "location_scope": "india",
+ "packet": "applications/feec7cf307",
  "posted_at": "2026-11-05",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -25,11 +36,11 @@
  ],
  "score": 57,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Software Engineer In Test",
  "track": "backend",
- "updated_at": "2026-11-15T02:19:18Z",
+ "updated_at": "2026-11-15T14:20:10Z",
  "url": "https://job-boards.greenhouse.io/deepintent/jobs/6241859004",
  "work_mode": null
 }

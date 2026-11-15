@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Black Duck Software",
+ "coverage": 1.0,
  "dedupe_key": "blackducksoftwaresoftwareengineersdet1",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:16:16Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:19:34Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "a689ede2a1",
+ "jd_match": 0.846,
  "location": "Bangalore",
  "location_scope": "india",
+ "packet": "applications/a689ede2a1",
  "posted_at": "2026-06-15",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -25,11 +36,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Software Engineer- SDET 1",
  "track": "backend",
- "updated_at": "2026-11-15T02:29:21Z",
+ "updated_at": "2026-11-15T14:19:34Z",
  "url": "https://job-boards.greenhouse.io/blackduck/jobs/4965228008",
  "work_mode": null
 }

@@ -1,6 +1,7 @@
 {
  "ats": "lever",
  "company": "Veeva Systems",
+ "coverage": 1.0,
  "dedupe_key": "veevasystemsplatformengineercommercialservicestools",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "Full-Time",
  "first_seen": "2026-11-15T02:15:45Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:20:35Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "72a4852202",
+ "jd_match": 0.957,
  "location": "Massachusetts - Boston",
  "location_scope": "abroad",
+ "packet": "applications/72a4852202",
  "reasons": [
   "role family: platform / infrastructure (+26)",
   "seniority None, yoe_min None (+16)",
@@ -25,11 +36,11 @@
  ],
  "score": 55,
  "source": "board:lever",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Platform Engineer - Commercial Services Tools",
  "track": "platform",
- "updated_at": "2026-11-15T02:15:45Z",
+ "updated_at": "2026-11-15T14:20:35Z",
  "url": "https://jobs.lever.co/veeva/47279623-8cbf-42f9-8f41-461c25af2edf",
  "work_mode": "hybrid"
 }

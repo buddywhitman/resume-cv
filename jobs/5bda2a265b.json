@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Axon",
+ "coverage": 1.0,
  "dedupe_key": "axonfielddeploymentengineernortherneurope",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:18:24Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:19:29Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "5bda2a265b",
+ "jd_match": 1.0,
  "location": "Belgium-Remote",
  "location_scope": "remote",
+ "packet": "applications/5bda2a265b",
  "posted_at": "2026-11-04",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -25,11 +36,11 @@
  ],
  "score": 73,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Field Deployment Engineer, Northern Europe",
  "track": "forward-deployed",
- "updated_at": "2026-11-15T02:29:21Z",
+ "updated_at": "2026-11-15T14:19:29Z",
  "url": "https://job-boards.greenhouse.io/axon/jobs/8189009003",
  "work_mode": "remote"
 }

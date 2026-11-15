@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "SingleStore",
+ "coverage": 1.0,
  "dedupe_key": "singlestoresoftwareengineer",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:14:37Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:20:19Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "63c90121ca",
+ "jd_match": 0.625,
  "location": "India",
  "location_scope": "india",
+ "packet": "applications/63c90121ca",
  "posted_at": "2026-09-17",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -25,11 +36,11 @@
  ],
  "score": 57,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-15T02:14:37Z",
+ "updated_at": "2026-11-15T14:20:19Z",
  "url": "https://job-boards.greenhouse.io/singlestore/jobs/8212128",
  "work_mode": null
 }

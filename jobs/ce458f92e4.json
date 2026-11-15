@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Warp",
+ "coverage": 1.0,
  "dedupe_key": "warpsoftwareengineer",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:15:54Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T14:19:58Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "ce458f92e4",
+ "jd_match": 0.824,
  "location": "Remote within US and Canada",
  "location_scope": "remote",
+ "packet": "applications/ce458f92e4",
  "posted_at": "2022-02-01",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -25,11 +36,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-15T02:15:54Z",
+ "updated_at": "2026-11-15T14:19:58Z",
  "url": "https://job-boards.greenhouse.io/warp/jobs/4324888004",
  "work_mode": "remote"
 }
