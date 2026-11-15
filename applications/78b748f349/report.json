@@ -21,7 +21,8 @@
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
-  "coverage": 1.0
+  "coverage": 1.0,
+  "jd_match": 1.0
  },
  "bullets": [
   {
@@ -37,7 +38,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.34",
+   "id": "exp-guaq.15",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -73,12 +74,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.01",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.01",
    "entry": "exp-dcpr",
    "grade": "V",
@@ -103,7 +98,7 @@
    "status": "ship"
   },
   {
-   "id": "oss.02",
+   "id": "oss.04",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -114,6 +109,39 @@
   "ship-labelled",
   "stretch"
  ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "first",
+   "disaggregated",
+   "inference",
+   "live"
+  ],
+  "in_kb_not_on_page": [
+   "policy",
+   "power",
+   "demo",
+   "law"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "first disaggregated inference",
+   "disaggregated inference demo",
+   "valuation the first",
+   "tepco systems partner",
+   "sector sambanova completes",
+   "sambanova completes first",
+   "power sector sambanova",
+   "live sambanova tepco",
+   "completes first close"
+  ]
+ },
  "gate": {
   "passed": true,
   "problems": []

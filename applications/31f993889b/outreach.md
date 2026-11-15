@@ -1,4 +1,5 @@
 # Harvey · Research Engineer / Scientist, Data & Evals · outreach
+Update 2026-11-15: Spencer Poff is now the contact for the Infrastructure role (`600fecf6c1`); do not send him the note below as well.
 Send order: contact 1 (Niko Grupen) → contact 2 (Spencer Poff) the next day → alumni note once a name arrives. Apply the day after the first note unless a referral is offered.
 Nothing here is sent automatically. No Gmail draft was created: this session has no Gmail draft tool. No email address is on file for either contact; use LinkedIn or an address they publish themselves.
 Proof used: proj-market-os.01 (label-shuffle null test), exp-guaq.17 (2,010-query benchmark), res-or-dml.02 (4,900-run factorial).

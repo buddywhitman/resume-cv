@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Anthropic",
+ "coverage": 1.0,
  "dedupe_key": "anthropicanthropicfellowsprogrammlsystemsreinforcementlearning",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,26 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:07:28Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T21:29:06Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-15T21:29:52Z",
+   "from": "tailored",
+   "to": "skipped"
+  }
+ ],
+ "hold_reason": "",
  "id": "7f91182089",
+ "jd_match": 0.786,
  "location": "London, UK; Ontario, CAN; Remote-Friendly, United States; San Francisco, CA",
  "location_scope": "remote",
+ "note": "not eligible: Fellows must hold work authorisation in the US, UK or Canada and be located there; no visa sponsorship (posting, Logistics Requirements). eligibility.py rated it stretch: parser gap",
+ "packet": "applications/7f91182089",
  "posted_at": "2026-04-09",
  "reasons": [
   "role family: inference / ML systems / HPC / kernels (+35)",
@@ -27,11 +44,11 @@
  "role_type": "new_grad",
  "score": 97,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "skipped",
  "tier": "deep",
  "title": "Anthropic Fellows Program, ML Systems & Reinforcement Learning",
  "track": "ml-infra",
- "updated_at": "2026-11-14T17:07:28Z",
+ "updated_at": "2026-11-15T21:29:52Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5183051008",
  "work_mode": "remote"
 }

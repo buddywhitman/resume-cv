@@ -1,0 +1,166 @@
+{
+ "title": "Anthropic Fellows Program, ML Systems & Reinforcement Learning",
+ "company": "Anthropic",
+ "tracks": [
+  "ml-infra",
+  "ai-eng",
+  "forward-deployed"
+ ],
+ "pages": 1,
+ "fill": 0.974,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "AI agents",
+   "CAN",
+   "agents",
+   "Anthropic",
+   "Claude",
+   "distributed systems",
+   "CPU",
+   "open source",
+   "debugging",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "AI agents",
+   "CAN",
+   "agents",
+   "Anthropic",
+   "Claude",
+   "distributed systems",
+   "CPU",
+   "open source",
+   "debugging",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "large language models",
+   "fine-tuning",
+   "Reinforcement Learning"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.786
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.19",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "anthropic",
+   "sponsorship",
+   "cpu",
+   "python",
+   "claude",
+   "multimodal"
+  ],
+  "in_kb_not_on_page": [
+   "laws",
+   "human",
+   "hiring",
+   "employers",
+   "scaling"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "meet every single",
+   "every single qualification",
+   "anthropic fellows program",
+   "sponsor visas",
+   "san francisco",
+   "visa sponsorship",
+   "usd gbp cad",
+   "unique candidate criteria",
+   "underrepresented groups",
+   "training fine-tuning",
+   "training data",
+   "syndrome and doubting",
+   "social and ethical",
+   "selection mentor matching",
+   "safety and security"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

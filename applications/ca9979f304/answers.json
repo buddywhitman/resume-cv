@@ -23,45 +23,37 @@
   "is_cs_related": "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
  },
  "work_authorization": {
-  "india": {
-   "authorized": true,
-   "sponsorship_needed": false
-  },
-  "united_states": {
-   "authorized": false,
-   "sponsorship_needed": true,
-   "note": "No F-1/OPT; would need H-1B or similar. Open to remote/contract via an employer of record."
-  },
-  "united_kingdom": {
-   "authorized": false,
-   "sponsorship_needed": true,
-   "note": "Skilled Worker visa"
-  },
-  "eu": {
-   "authorized": false,
-   "sponsorship_needed": true,
-   "note": "EU Blue Card / national highly-skilled routes"
-  },
-  "singapore": {
-   "authorized": false,
-   "sponsorship_needed": true,
-   "note": "Employment Pass"
-  },
-  "uae": {
-   "authorized": false,
-   "sponsorship_needed": true,
-   "note": "employer-sponsored residence visa (standard)"
-  },
-  "canada": {
-   "authorized": false,
-   "sponsorship_needed": true
-  },
-  "australia": {
-   "authorized": false,
-   "sponsorship_needed": true
-  },
-  "rule": "Riskier to answer 'no sponsorship needed' to get past a filter. It surfaces at offer stage and voids the offer."
+  "note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"
+ },
+ "availability": {
+  "what": [
+   "remote full-time / new-grad / entry-level / founding engineer, India or abroad",
+   "remote internship that ends before May 2027"
+  ],
+  "from": "2026-12",
+  "line": "Available immediately for remote roles."
  },
  "availability_line": "Available immediately for remote roles (4+ h overlap with EU / US-East).",
+ "form_mapping": {
+  "earliest start date (remote)": "Immediately",
+  "earliest start date (on-site / relocation)": "May 2027",
+  "expected graduation": "July 2027",
+  "currently a student": "Yes, final year (until July 2027)",
+  "willing to relocate": "Yes (Bengaluru preferred; abroad needs sponsorship)",
+  "open to contract / B2B engagement": "Yes, through my Indian private limited company (invoicing in USD or EUR)",
+  "notice period": "None"
+ },
+ "relocation": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+ "compensation": {
+  "rule": "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type.",
+  "india_new_grad_sde_range": "CONFIRM from market-strategy.md before quoting"
+ },
+ "how_did_you_hear": "Company careers page",
+ "eeo_optional": {
+  "gender": "Decline to state",
+  "veteran": "Not a veteran",
+  "disability": "Decline to state",
+  "ethnicity": "Asian"
+ },
  "source_of_truth": "career-kb/answers.yaml (never guess a legal or demographic answer; hold the application instead)"
 }

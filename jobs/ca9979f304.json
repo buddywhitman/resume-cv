@@ -1,8 +1,10 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "contacts": 0,
  "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineerbackendleaningplatformengineering",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": false,
@@ -27,6 +29,7 @@
  ],
  "hold_reason": "",
  "id": "ca9979f304",
+ "jd_match": 0.929,
  "location": "Remote",
  "location_scope": "remote",
  "packet": "applications/ca9979f304",
@@ -43,7 +46,7 @@
  "tier": "deep",
  "title": "Full-Stack Engineer (Backend Leaning) - Platform Engineering",
  "track": "full-stack",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-15T21:32:09Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/ce3d5a59-fb8c-482b-bc3f-60e44576c5e0",
  "work_mode": "remote"
 }

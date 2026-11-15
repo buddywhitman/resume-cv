@@ -1,8 +1,10 @@
 {
  "ats": "ashby",
  "company": "Harvey",
+ "contacts": 2,
  "coverage": 1.0,
  "dedupe_key": "harveyresearchengineerinfrastructure",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": false,
@@ -27,6 +29,7 @@
  ],
  "hold_reason": "",
  "id": "600fecf6c1",
+ "jd_match": 0.929,
  "location": "Remote",
  "location_scope": "remote",
  "packet": "applications/600fecf6c1",
@@ -43,7 +46,7 @@
  "tier": "deep",
  "title": "Research Engineer, Infrastructure",
  "track": "research",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-15T21:31:20Z",
  "url": "https://jobs.ashbyhq.com/harvey/9b63e15d-2d43-4c4a-94be-75908e942ea7",
  "work_mode": "remote"
 }
