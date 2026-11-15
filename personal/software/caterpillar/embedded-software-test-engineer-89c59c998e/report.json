@@ -1,0 +1,145 @@
+{
+ "title": "Embedded Software Test Engineer",
+ "company": "Caterpillar",
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.979,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Embedded",
+   "Testing",
+   "integration testing",
+   "compliance"
+  ],
+  "on_page": [
+   "Embedded",
+   "Testing",
+   "integration testing",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Attention"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.8
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.15",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.02",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "embedded",
+   "test",
+   "energy"
+  ],
+  "in_kb_not_on_page": [
+   "power",
+   "dates",
+   "volunteer",
+   "account"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "embedded software test",
+   "techniques and tools",
+   "technical competence",
+   "power and energy",
+   "position visa sponsorship",
+   "long term technology",
+   "alternative solutions",
+   "advanced power technologies"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

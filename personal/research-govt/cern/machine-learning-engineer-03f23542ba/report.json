@@ -1,0 +1,144 @@
+{
+ "title": "Machine Learning Engineer",
+ "company": "CERN",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PyTorch",
+   "scikit-learn",
+   "Git",
+   "benchmarking",
+   "distributed systems",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "PyTorch",
+   "scikit-learn",
+   "Git",
+   "benchmarking",
+   "distributed systems",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "TensorFlow",
+   "JAX"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.778
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "python",
+   "pytorch"
+  ],
+  "in_kb_not_on_page": [
+   "member"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "switzerland hybrid full-time",
+   "learning engineer geneva",
+   "geneva switzerland hybrid",
+   "cern machine learning"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

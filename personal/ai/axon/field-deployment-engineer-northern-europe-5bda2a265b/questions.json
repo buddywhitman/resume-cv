@@ -1,0 +1,134 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you legally authorized to work in Belgium for any Belgium employer now and in the future?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you now or in the future require sponsorship for employment in Belgium?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Can you provide verification of both your identity and authorization to work in Belgium, to the extent required by law?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Are you at least 18 years of age?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Based on the below information, would you meet the requirements for a deemed export license in order to access EAR - controlled technology?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Do you have any contractual obligations, agreements, relationships, or commitments to another person or entity that would impact, impede or interfere with your ability to join Axon?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No",
+   "Maybe / Would like to discuss"
+  ]
+ },
+ {
+  "label": "ACKNOWLEDGMENT OF RECEIPT AND REVIEW\n\nI acknowledge that I received a copy of Axon’s Prohibited Possessor Questionnaire (“Questionnaire”) and that I read it, understood it, and answered the questions truthfully and accurately. I understand that Axon has the maximum discretion permitted by law to interpret, administer, change, modify, or delete this Questionnaire at any time with or without notice. I understand that neither this Questionnaire nor any other communication by a recruiter, hiring manager, supervisor, manager, Axon’s People Operations, or any other Axon employee, whether oral or written, is intended in any way to create a contract of employment. I understand that Axon will keep this information secure and confidential and will not use any such information for any unlawful purpose or in any unlawful way. Finally, I again represent that all the information provided herein is truthful and accurate.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Acknowledge"
+  ]
+ },
+ {
+  "label": "What city do you currently reside in?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you speak fluent Dutch and English?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]

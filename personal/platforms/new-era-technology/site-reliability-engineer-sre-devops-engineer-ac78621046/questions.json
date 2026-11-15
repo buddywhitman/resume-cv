@@ -1,0 +1,68 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "What is your Current CTC?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What is your Expected CTC?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What is your Notice Period?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What is your Current Location?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you willing to work from client Location?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

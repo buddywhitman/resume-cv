@@ -1,0 +1,196 @@
+{
+ "title": "Forward Deployed Engineer, Physical AI Infrastructure",
+ "company": "Nebius",
+ "tracks": [
+  "ml-infra",
+  "forward-deployed",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.991,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "CUDA",
+   "vLLM",
+   "SGLang",
+   "TensorRT",
+   "transformers",
+   "tool calling",
+   "CI/CD",
+   "Linux",
+   "LLM",
+   "LLMs",
+   "agents",
+   "evaluation",
+   "inference",
+   "model serving",
+   "GPU",
+   "caching",
+   "Kubernetes",
+   "monitoring",
+   "Slurm",
+   "networking",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "CUDA",
+   "vLLM",
+   "SGLang",
+   "TensorRT",
+   "transformers",
+   "tool calling",
+   "CI/CD",
+   "Linux",
+   "LLM",
+   "LLMs",
+   "agents",
+   "evaluation",
+   "inference",
+   "model serving",
+   "GPU",
+   "caching",
+   "Kubernetes",
+   "monitoring",
+   "Slurm",
+   "networking",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform",
+   "TGI",
+   "reinforcement learning",
+   "GPUs",
+   "Spark",
+   "Serverless",
+   "memory management"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.759
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "vllm sglang",
+   "deployed",
+   "gpu",
+   "vllm",
+   "sglang",
+   "python",
+   "kubernetes",
+   "linux",
+   "slurm",
+   "cuda"
+  ],
+  "in_kb_not_on_page": [
+   "policy",
+   "nvidia",
+   "factory",
+   "lab",
+   "early"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "forward deployed",
+   "deployed engineer physical",
+   "types pdf doc",
+   "txt rtf maximum",
+   "trends across regions",
+   "token factory",
+   "simulation synthetic data",
+   "serverless and token",
+   "rtf maximum size",
+   "remote europe",
+   "recent trends",
+   "prices and recent",
+   "policy opens",
+   "pdf doc docx",
+   "nebius nebius"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "title": "Campus ML Research Engineer (Full-Time)",
+ "company": "Jump Trading",
+ "tracks": [
+  "research",
+  "ml-eng",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 1,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "Pytorch",
+   "CUDA",
+   "Triton",
+   "inference",
+   "GPU",
+   "throughput",
+   "latency",
+   "low latency"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "Pytorch",
+   "CUDA",
+   "Triton",
+   "inference",
+   "GPU",
+   "throughput",
+   "latency",
+   "low latency"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Tensorflow",
+   "JAX",
+   "ROCm",
+   "HPC"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.714
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.01",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "education",
+  "publications",
+  "research",
+  "open_source",
+  "experience",
+  "skills",
+  "projects"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "python",
+   "cuda",
+   "gpu",
+   "pytorch",
+   "triton",
+   "english"
+  ],
+  "in_kb_not_on_page": [
+   "protection",
+   "policy",
+   "vision"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "research engineer full-time",
+   "training pipelines",
+   "technology trading signals",
+   "research programs",
+   "open position",
+   "large scale",
+   "jump trading group",
+   "full-time campus",
+   "ai/ml technology trading"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Job hunt / career work:** start at `.agents/handoff/README.md` (state, handoff chain, where every packet lives).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 It's an index, not the full context - each `## Architecture` entry below is a one-line summary with a link to the doc that has the real detail (measurements, gotchas, ADR pointers). Read the linked doc before touching that area; don't rely on the one-liner alone.
 

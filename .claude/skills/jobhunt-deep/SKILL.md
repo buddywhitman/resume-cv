@@ -64,6 +64,7 @@ experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watc
 7. **Mark ready.** `python jobhunt/tracker.py set <id> status=tailored deep_ready=true contacts=<n>`.
 
 ## Finish
+After syncing: `python jobhunt/vault_export.py --push` (mirrors packets to `personal/`, dossiers to `career-kb/companies/`, refreshes `.agents/handoff/STATE.md`), then add a log entry in `.agents/handoff/log/`.
 `python jobhunt/tracker.py sync -m "deep: <companies>"`, then report per role in 3 lines: why it fits, who to contact first and the hook, anything the user must decide.
 
 ## Rules

@@ -1,0 +1,153 @@
+{
+ "title": "Site Reliability Engineer",
+ "company": "Voleon",
+ "tracks": [
+  "platform",
+  "backend",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.987,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "SQL",
+   "Postgres",
+   "gRPC",
+   "Prometheus",
+   "Linux",
+   "Git",
+   "data pipelines",
+   "Kubernetes",
+   "embedded",
+   "documentation",
+   "debugging"
+  ],
+  "on_page": [
+   "Python",
+   "SQL",
+   "Postgres",
+   "gRPC",
+   "Prometheus",
+   "Linux",
+   "Git",
+   "data pipelines",
+   "Kubernetes",
+   "embedded",
+   "documentation",
+   "debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Golang",
+   "Attention",
+   "microservices",
+   "Airflow",
+   "Jenkins",
+   "SRE",
+   "on-call"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.632
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.42",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "site",
+   "production",
+   "operations",
+   "python",
+   "linux",
+   "postgres",
+   "kubernetes"
+  ],
+  "in_kb_not_on_page": [
+   "grafana"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "site reliability",
+   "voleon group",
+   "real-world problems",
+   "production operations",
+   "data pipelines"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -1,5 +1,7 @@
 # CLAUDE.md (career vault)
 
+**Job hunt / career work:** start at `.agents/handoff/README.md` (state, handoff chain, where every packet lives).
+
 Private repository: the owner's career knowledge base and job-hunt machine. Nothing here is public; never copy it to a public repository.
 
 Read in this order, and stop as soon as you have what the task needs (the files are layered to keep context small):

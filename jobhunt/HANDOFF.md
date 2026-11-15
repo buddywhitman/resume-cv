@@ -5,6 +5,8 @@ this file is the working state: what is running, what is proven, what is not, an
 
 Last updated: 2026-11-14 (second round: contractor route, funding inference, open-web discovery, token-cheap scout).
 
+**Newer than this file:** the live state and the session-by-session chain are in `.agents/handoff/` (`STATE.md`, `log/`). Read those first.
+
 ## START HERE (written 2026-11-14 for the next session; the previous long session is closed)
 
 **How the owner uses it.** One page: `QUEUE.md` on the `jobhunt-state` branch (also `queue.html`, published as the "Apply Queue" artifact).

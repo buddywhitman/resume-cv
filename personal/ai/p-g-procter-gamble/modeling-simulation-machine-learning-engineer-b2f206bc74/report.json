@@ -1,0 +1,169 @@
+{
+ "title": "Modeling & Simulation Machine Learning Engineer",
+ "company": "P&G - Procter & Gamble",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "Java",
+   "Linux",
+   "mentoring",
+   "GPU",
+   "CPU"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "Java",
+   "Linux",
+   "mentoring",
+   "GPU",
+   "CPU"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Scala",
+   "TensorFlow"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.778
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.28",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "machine",
+   "analysis",
+   "python",
+   "production",
+   "integrated",
+   "control",
+   "gpu",
+   "management"
+  ],
+  "in_kb_not_on_page": [
+   "end to end",
+   "research",
+   "digital",
+   "github",
+   "level",
+   "copilot",
+   "head",
+   "parallel",
+   "location"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "manufacturing processes",
+   "virtual qualification",
+   "twins for virtual",
+   "trusted brands",
+   "surrogate models",
+   "simulation machine learning",
+   "r000161635 job",
+   "processes and data",
+   "practical experience and/or",
+   "physical data",
+   "office apac psc",
+   "modeling simulation machine",
+   "job description",
+   "hyderabad office apac",
+   "first principles"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

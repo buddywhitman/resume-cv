@@ -1,0 +1,59 @@
+{
+ "identity": {
+  "legal_name": "Pulkit Kumar",
+  "email": "pulkit.talks@gmail.com",
+  "university_email": "pulkit.kumar@learner.manipal.edu",
+  "phone": "+91 90030 37804",
+  "location": "Bengaluru, Karnataka, India (studying in Manipal)",
+  "links": {
+   "linkedin": "https://linkedin.com/in/buddywhitman",
+   "portfolio": "https://buddywhitman.vercel.app",
+   "product": "https://jobs.guaqai.me",
+   "orcid": "https://orcid.org/0000-0003-4078-1780",
+   "github": "https://github.com/buddywhitman"
+  }
+ },
+ "education": {
+  "degree": "Bachelor of Technology (B.Tech), Electrical and Electronics Engineering",
+  "school": "Manipal Institute of Technology, Manipal Academy of Higher Education (MAHE)",
+  "start": "Aug 2023",
+  "graduation": "Jul 2027 (expected)",
+  "minor": "Minor in Data Science, MAHE × Johns Hopkins Bloomberg School of Public Health",
+  "cgpa": "rarely on the résumé (your rule). If a form makes it mandatory, answer 6.95",
+  "is_cs_related": "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
+ },
+ "work_authorization": {
+  "note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"
+ },
+ "availability": {
+  "what": [
+   "remote full-time / new-grad / entry-level / founding engineer, India or abroad",
+   "remote internship that ends before May 2027"
+  ],
+  "from": "2026-12",
+  "line": "Available immediately for remote roles."
+ },
+ "availability_line": "Available immediately for remote roles (4+ h overlap with EU / US-East).",
+ "form_mapping": {
+  "earliest start date (remote)": "Immediately",
+  "earliest start date (on-site / relocation)": "May 2027",
+  "expected graduation": "July 2027",
+  "currently a student": "Yes, final year (until July 2027)",
+  "willing to relocate": "Yes (Bengaluru preferred; abroad needs sponsorship)",
+  "open to contract / B2B engagement": "Yes, through my Indian private limited company (invoicing in USD or EUR)",
+  "notice period": "None"
+ },
+ "relocation": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+ "compensation": {
+  "rule": "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type.",
+  "india_new_grad_sde_range": "CONFIRM from market-strategy.md before quoting"
+ },
+ "how_did_you_hear": "Company careers page",
+ "eeo_optional": {
+  "gender": "Decline to state",
+  "veteran": "Not a veteran",
+  "disability": "Decline to state",
+  "ethnicity": "Asian"
+ },
+ "source_of_truth": "career-kb/answers.yaml (never guess a legal or demographic answer; hold the application instead)"
+}

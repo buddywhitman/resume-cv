@@ -1,0 +1,176 @@
+{
+ "title": "Full-Stack Engineer (Backend Leaning) - Payments Engineering",
+ "company": "ElevenLabs",
+ "tracks": [
+  "backend",
+  "full-stack",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PostgreSQL",
+   "experimentation",
+   "PostgreSQL",
+   "Redis",
+   "webhooks",
+   "system design",
+   "agents",
+   "speech",
+   "throughput",
+   "latency",
+   "Kubernetes",
+   "monitoring",
+   "testing",
+   "Debugging",
+   "security",
+   "compliance"
+  ],
+  "on_page": [
+   "Python",
+   "PostgreSQL",
+   "experimentation",
+   "PostgreSQL",
+   "Redis",
+   "webhooks",
+   "system design",
+   "agents",
+   "speech",
+   "throughput",
+   "latency",
+   "Kubernetes",
+   "monitoring",
+   "testing",
+   "Debugging",
+   "security",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "attention"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.944
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.12",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.24",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.20",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.07",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "webhooks redis",
+   "payments",
+   "growth",
+   "github",
+   "redis",
+   "postgresql"
+  ],
+  "in_kb_not_on_page": [
+   "finance",
+   "sales"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "usage tracking",
+   "job titles",
+   "full-stack engineer backend",
+   "backend leaning payments",
+   "annual discretionary stipend"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

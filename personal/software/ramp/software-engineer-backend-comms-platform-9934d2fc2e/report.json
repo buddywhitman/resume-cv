@@ -1,0 +1,156 @@
+{
+ "title": "Software Engineer, Backend, Comms Platform",
+ "company": "Ramp",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "system design",
+   "distributed systems",
+   "Twilio",
+   "observability",
+   "monitoring",
+   "embedded"
+  ],
+  "on_page": [
+   "system design",
+   "distributed systems",
+   "Twilio",
+   "observability",
+   "monitoring",
+   "embedded"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "idempotency"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.857
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.12",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.05",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "backend",
+   "platform",
+   "whatsapp",
+   "twilio"
+  ],
+  "in_kb_not_on_page": [
+   "end to end",
+   "health",
+   "microsoft",
+   "code reviews",
+   "plan"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "weeks bonding",
+   "weeks birthing bonding",
+   "technical direction",
+   "parental leave",
+   "slack microsoft",
+   "reduced pay",
+   "pay with additional",
+   "message volume",
+   "medical dental",
+   "communications platform",
+   "communication preferences",
+   "backend comms platform",
+   "additional time available"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

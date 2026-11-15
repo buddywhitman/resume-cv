@@ -1,0 +1,205 @@
+{
+ "title": "Software Engineer I (Full Stack)",
+ "company": "Puma",
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "backend"
+ ],
+ "pages": 1,
+ "fill": 0.986,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "TypeScript",
+   "PostgreSQL",
+   "Java",
+   "RAG",
+   "tool calling",
+   "LangGraph",
+   "PostgreSQL",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "React",
+   "Agile",
+   "application security",
+   "LLMs",
+   "agentic",
+   "REST",
+   "performance optimization",
+   "testing",
+   "debugging",
+   "security"
+  ],
+  "on_page": [
+   "TypeScript",
+   "PostgreSQL",
+   "Java",
+   "RAG",
+   "tool calling",
+   "LangGraph",
+   "PostgreSQL",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "React",
+   "Agile",
+   "application security",
+   "LLMs",
+   "agentic",
+   "REST",
+   "performance optimization",
+   "testing",
+   "debugging",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "OpenAI",
+   "microservices",
+   "MySQL",
+   "MongoDB",
+   "Elasticsearch",
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.786
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "stack",
+   "data",
+   "react",
+   "typescript",
+   "agile",
+   "api",
+   "google",
+   "postgresql",
+   "aws"
+  ],
+  "in_kb_not_on_page": [
+   "react typescript",
+   "spring boot",
+   "code review",
+   "boot",
+   "spring",
+   "intelligence",
+   "generative"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "modern web applications",
+   "backend services",
+   "full stack",
+   "services that power",
+   "modern frontend",
+   "managers designers",
+   "maintain modern web",
+   "java spring boot",
+   "frontend applications",
+   "conversational commerce",
+   "ci/cd pipelines",
+   "applications with rest"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -1,0 +1,61 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                                               | orcid.org/0000-0003-4078-1780
+                            Student Researcher, 2027 · LLM inference systems and causal inference
+                  Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+Undergraduate researcher in LLM inference and causal inference: vLLM scheduler change cutting P99 TTFT 21% (991 → 779 ms), a fused
+Triton speculative-drafting kernel for SGLang (1.6-3.2x), and a first-author AISTATS 2027 submission validated within 2% over 4,900 runs.
+Minor in Data Science (MAHE × Johns Hopkins).
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
+  twice)
+RESEARCH
+Undergraduate Researcher, causal inference
+  First-authored an AISTATS 2027 submission on causal inference under latent Markov confounding: identified "phantom causal
+  resolution" (state error inflates λ_min) and derived exact bias laws plus a posterior-adjusted, Neyman-orthogonal regime-aware DML
+  estimator.
+  Validated the closed-form law against a 4,900-run factorial experiment (within 2%) and a real-data-calibrated semi-synthetic
+  benchmark across four Indian megacities' air-quality networks.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+  Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
+  scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+EXPERIENCE
+Chief Technology Officer                                                                                           Nov 2025 - Present
+Guaq AI                                                                                                                  Bengaluru, IN
+   Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight
+   ablations, a backbone comparison and latency profiling.
+Electronics Head                                                                                                  Sep 2023 - Aug 2026
+Team SolarMobil, MIT Manipal                                                                                               Manipal, IN
+   Published as "Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing" (IEEE VTC
+   2026, accepted).
+Software Engineer                                                                                                   Jan 2026 - Jul 2026
+Fettle                                                                                                                   Hyderabad, IN
+   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+Data Engineer                                                                                                      Jul 2024 - Dec 2024
+DCPR AI                                                                                                                  Bengaluru, IN
+   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+PROJECTS
+Market OS (quant research platform)
+ Built a walk-forward alpha research stack (PLS supervised-latent features, HMM regimes, XGBoost, purged and embargoed splits,
+ Monte Carlo expectancy) and invalidated my own 1.59-Sharpe result with a label-shuffle null test (67% retained under random
+ labels), then made "beats its own null" a hard gate.
+SKILLS
+ML / AI: Gemini, LLM, causal inference, inference, speculative decoding, Computer Vision, LLM inference, RAG
+Languages: Python, C++, Go, Java, JavaScript, RTL, Bash, C, LaTeX, SQL
+Systems: CPU, performance engineering, TCP/IP, lock-free data structures
+Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery, BigQuery, Django
+Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+

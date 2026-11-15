@@ -1,0 +1,152 @@
+{
+ "title": "Data Platform Engineer",
+ "company": "ClickHouse",
+ "tracks": [
+  "platform",
+  "backend",
+  "data-eng"
+ ],
+ "pages": 1,
+ "fill": 0.988,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "SQL",
+   "ETL",
+   "GitHub Actions",
+   "AWS",
+   "technical leadership",
+   "throughput",
+   "latency",
+   "data pipelines",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "SQL",
+   "ETL",
+   "GitHub Actions",
+   "AWS",
+   "technical leadership",
+   "throughput",
+   "latency",
+   "data pipelines",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "ClickHouse",
+   "Airflow",
+   "dbt"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.769
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.42",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.21",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "github actions",
+   "data",
+   "platform",
+   "aws",
+   "github",
+   "sql"
+  ],
+  "in_kb_not_on_page": [
+   "code reviews",
+   "end-to-end latency",
+   "senior"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "dwh platform",
+   "data quality",
+   "data platform",
+   "data models",
+   "data marts"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

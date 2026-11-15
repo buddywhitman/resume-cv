@@ -186,3 +186,9 @@ outreach:
 inbox:
   labels: {root: "jobhunt", interview: "jobhunt/interview", action: "jobhunt/action-needed", rejection: "jobhunt/rejected"}
   notify_on: [interview_invite, assessment, recruiter_reply, offer]
+
+# ───────────── Vault export (jobhunt/vault_export.py) ─────────────
+vault:
+  # Branch that receives personal/<category>/<company>/<role>-<id>/ packets, career-kb/companies/ and .agents/handoff/.
+  # The job-hunt PR branch until PR #263 merges; afterwards point it at a fresh branch with its own PR (never main).
+  branch: ccr-bbdaea4d-ppxkry
