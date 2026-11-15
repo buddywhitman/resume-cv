@@ -1,0 +1,69 @@
+> Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Supersedes [metrics-ledger-2026-10-16.md](metrics-ledger-2026-10-16.md) for the B2B assets.
+
+# Metrics ledger, 2026-11-15
+
+Generated 2026-11-15 16:31 UTC by `scraper/scripts/audits/metrics_ledger.py` (read-only, aggregates only, run on the edge node), plus two read-only reads of `datasets.read_catalog`, `company_entities` and `intel.skill_trends` the same day. Every B2B asset in `docs/gtm/` quotes this file. Regenerate before sending anything.
+
+## Data `[LEDGER]`
+| Metric | Value | Note |
+|---|---|---|
+| Live postings | 676,980 | `is_active` rows |
+| Employers with a live posting | 21,857 | distinct company strings, not entities |
+| Careers boards with a live posting | 13,725 | distinct `target_id` |
+| Boards in the catalogue | 14,599 | `target_health` rows; 12,489 had status ok at run time |
+| Location scopes with live postings | 175 | |
+| Live postings seen in the last 24 h | 590,700 | freshness |
+| All postings ever stored | 1,763,622 | includes closed rows |
+
+Largest sources by live postings: Workday 227,111 (417 boards), SmartRecruiters 117,319 (320), JazzHR 83,727 (6,738), Greenhouse 36,077 (369), SuccessFactors 20,865 (87), HiringThing 20,033 (4,128).
+`[STATUS: SmartRecruiters data-sharing agreement requested, response pending. SmartRecruiters rows are excluded from any "institutional coverage" claim; Workday customer-hosted sites await a counsel opinion.]`
+
+## Panel and tickers `[LEDGER]`
+| Metric | Value |
+|---|---|
+| Panel snapshot days | 63 (2026-09-06 to 2026-11-15) |
+| Distinct tickers mapped | 698 (53.5% of live postings by count) |
+| Entity rows | 38,304 |
+| Point-in-time export (`marketos.features`, `employed_hiring`) | 16,691 rows, 318 symbols, 62 days, latest asof 2026-11-14 |
+
+## Sectors and industries `[LEDGER]`
+`company_entities` on 2026-11-15: 5,354 employers carry a sector (867 sourced from GICS, ICB or NSE labels; 4,487 inferred by conservative rules and labelled `inferred:*`), 32,950 carry none. 13 distinct sectors, 169 industries. Sourced and inferred are never mixed: append `|sourced` to an entity key to drop inferred rows.
+
+## Bulk datasets (`/v1/datasets`) `[LEDGER]`
+Catalog read 2026-11-15; partitions are one per panel day.
+| Dataset | Rows | Size |
+|---|---|---|
+| company_breakdown | 25,321,930 | 105.1 MB |
+| company_daily | 1,675,191 | 43.2 MB |
+| entity_map | 2,382,225 | 58.4 MB |
+| market_breakdown | 2,812,985 | 36.9 MB |
+| ticker_features | 16,691 | 0.9 MB |
+| earnings_events | 9 (one snapshot) | under 0.1 MB |
+Total about 244.5 MB. `[STATUS: Cloudflare R2 mirror is not enabled (owner action). Files are served from the edge node by presigned-redirect-capable API; no S3 bucket exists yet.]`
+
+## Skills and vendors (read 2026-11-15, window 2026-10-16 to 2026-11-15) `[LEDGER]`
+Share of mentions within the `data_platform` vendor category (same-store, base after the last tagging break):
+| Vendor | Share then | Share now | Change (points) |
+|---|---|---|---|
+| Databricks | 40.2% | 39.3% | -0.9 |
+| Snowflake | 32.6% | 33.2% | +0.6 |
+| BigQuery | 12.5% | 12.4% | -0.1 |
+| Redshift | 6.3% | 5.7% | -0.6 |
+| ClickHouse | 3.2% | 4.2% | +1.0 |
+| Synapse | 3.5% | 3.6% | +0.0 |
+Category mentions 11,666 then, 12,598 now. The earlier quote (Databricks 39.4%, Snowflake 33.2%, BigQuery 12.3%) was the 2026-10-14 to 2026-11-12 window; both are short windows, so say "share of mentions in the last 30 days", never "market share".
+Emerging in the same window (largest share-of-mentions gains, small bases): good clinical practice, HVAC design, churn reduction, Solidity, technical recruiting, operating model design, Snowpark, static timing analysis, ClickHouse. Declining: LinkedIn Ads, scriptwriting, Fusion 360, terraform_cdk, sheet metal design, New Relic. These are 30-day moves on a panel with weeks of history. Do not call any of them a trend line.
+
+## Organisations
+One active organisation on prod (tier team). Count of B2B logos, pilots and letters of intent: `[FOUNDER]`. No B2B revenue is recorded in this ledger.
+
+## B2C context (not a B2B claim)
+471 registered users (2 internal), 51 signups in the last 7 days, 251 in 30; plan tiers free 457, pro 9, ultimate 5. Revenue and MRR come from Dodo Payments only; see [accelerators/00-claims-reconciliation.md](accelerators/00-claims-reconciliation.md).
+
+## Entitlements by org tier (code: `scraper/organizations.py` `TIERS`)
+| Tier | Seats | API calls/day | Intel history | Bulk export | Parquet datasets |
+|---|---|---|---|---|---|
+| trial | 2 | 500 | 30 days | no | no (403 with upgrade hint) |
+| team | 5 | 20,000 | unlimited | yes | yes |
+| enterprise | 25 | unlimited | unlimited | yes | yes |
+Prices for these tiers: `[FOUNDER: not in the repo; B2B checkout is not built, seats are provisioned by hand]`.
