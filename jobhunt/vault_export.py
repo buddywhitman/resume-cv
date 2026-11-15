@@ -124,13 +124,15 @@ def export():
     live = sorted([j for j in jobs if j.get("status") in LIVE], key=rank)
     changed, by_company, chosen = 0, {}, {}
     for j in sorted(jobs, key=rank):
-        if j.get("status") not in LIVE and j.get("status") != "closed":
-            continue
         src = os.path.join(STATE, j.get("packet") or f"applications/{j['id']}")
-        cdir = chosen.setdefault(j["company"].lower(), company_dir(j, known))
+        cdir = chosen.get(j["company"].lower()) or company_dir(j, known)
         dest = os.path.join(PERSONAL, cdir, f"{slug(j['title'])}-{j['id']}")
-        if j.get("status") == "closed" and not os.path.isdir(dest):
+        if j.get("status") not in LIVE:
+            # Not live: keep an existing folder (history) but refresh its README so it says why; never create one.
+            if os.path.isdir(dest):
+                changed += write_if_changed(os.path.join(dest, "README.md"), role_readme(j))
             continue
+        chosen.setdefault(j["company"].lower(), cdir)
         if os.path.isdir(src):
             for name in sorted(os.listdir(src)):
                 if name in COPY or COPY_GLOB.match(name):
