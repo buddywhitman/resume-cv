@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Twilio",
+ "coverage": 1.0,
+ "dedupe_key": "twiliomachinelearningengineer2",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:15:38Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:46Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "4f81a9562f",
+ "jd_match": 0.917,
+ "location": "Remote - US",
+ "location_scope": "remote",
+ "packet": "applications/4f81a9562f",
+ "posted_at": "2026-10-28",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 60,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Machine Learning Engineer 2",
+ "track": "ai-eng",
+ "updated_at": "2026-11-15T02:27:46Z",
+ "url": "https://job-boards.greenhouse.io/twilio/jobs/8240487",
+ "work_mode": "remote"
+}

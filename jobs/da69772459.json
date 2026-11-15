@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Descript",
+ "coverage": 1.0,
+ "dedupe_key": "descriptappliedresearchscientistairesearch",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'san francisco  ca or    us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:19:19Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:26:51Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "da69772459",
+ "jd_match": 0.727,
+ "location": "San Francisco, CA or Remote, US",
+ "location_scope": "remote",
+ "packet": "applications/da69772459",
+ "posted_at": "2026-08-24",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for san francisco  ca or    us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 68,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Applied Research Scientist, AI Research",
+ "track": "research",
+ "updated_at": "2026-11-15T02:26:51Z",
+ "url": "https://boards.greenhouse.io/descript/jobs/7967440003?gh_jid=7967440003",
+ "work_mode": "remote"
+}

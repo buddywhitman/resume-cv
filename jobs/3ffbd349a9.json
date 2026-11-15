@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Stripe",
+ "coverage": 1.0,
+ "dedupe_key": "stripebackendengineerdeveloperenduserexperienceplatform",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for 2+ years (2–12+ years of industry software engineering experience (does not include internships or c)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:15:09Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:28:14Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "3ffbd349a9",
+ "jd_match": 0.9,
+ "location": "Toronto Canada, San Francisco, Remote in US, Remote in Canada",
+ "location_scope": "remote",
+ "packet": "applications/3ffbd349a9",
+ "posted_at": "2025-11-06",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for toronto canada  san francisco : open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Backend Engineer, Developer & End-user Experience Platform",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:28:14Z",
+ "url": "https://stripe.com/jobs/search?gh_jid=7292520",
+ "work_mode": "remote"
+}

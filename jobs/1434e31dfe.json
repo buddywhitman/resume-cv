@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "company": "Trivago",
+ "dedupe_key": "trivagositereliabilityengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-15T02:15:36Z",
+ "history": [],
+ "id": "1434e31dfe",
+ "location": "Düsseldorf",
+ "location_scope": "abroad",
+ "posted_at": "2026-09-17",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Site Reliability Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-15T02:26:02Z",
+ "url": "https://careers.trivago.com/apply/8794953002.?gh_jid=8794953002",
+ "work_mode": null
+}

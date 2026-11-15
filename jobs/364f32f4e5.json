@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabcloudplatformengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'canada     united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:19:51Z",
+ "history": [],
+ "id": "364f32f4e5",
+ "location": "Remote, Canada; Remote, United States",
+ "location_scope": "remote",
+ "posted_at": "2026-10-14",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for canada     united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Cloud Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8889193002",
+ "work_mode": "remote"
+}

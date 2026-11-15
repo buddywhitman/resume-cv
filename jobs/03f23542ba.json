@@ -4,15 +4,14 @@
  "company": "CERN",
  "dedupe_key": "cernmachinelearningengineer",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
   "needs": [
-   "jd",
    "stage"
   ],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
@@ -45,7 +44,7 @@
  "tier": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:24:30Z",
+ "updated_at": "2026-11-15T02:25:41Z",
  "url": "https://news.ycombinator.com/item?id=50480454",
  "visa_likelihood": 0.8,
  "work_mode": "unspecified",

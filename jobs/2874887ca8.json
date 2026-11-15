@@ -4,16 +4,14 @@
  "company": "NVIDIA",
  "dedupe_key": "nvidiagotomarketstrategyintern",
  "elig": {
-  "checked_with_jd": false,
-  "contractor_route": false,
-  "needs": [
-   "jd"
-  ],
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
   "reasons": [
-   "unknown: remote listed for 'france  courbevoie  france': needs the description"
+   "stretch: remote listed for 'france  courbevoie  france' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:23:55Z",
@@ -32,7 +30,7 @@
  "role_type": "internship",
  "score": 60,
  "source": "employed",
- "status": "needs_check",
+ "status": "scored",
  "tech_stack": [
   "go-to-market strategy",
   "market research",
@@ -41,7 +39,7 @@
  "tier": "deep",
  "title": "Go-to-Market Strategy Intern",
  "track": null,
- "updated_at": "2026-11-14T22:23:55Z",
+ "updated_at": "2026-11-15T02:22:59Z",
  "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/France-Courbevoie/Go-to-Market-Strategy-Intern_JR2029657",
  "visa_likelihood": 0.165,
  "work_mode": "remote",

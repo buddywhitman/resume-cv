@@ -5,20 +5,19 @@
  "dedupe_key": "philomenashospitalpharmacist",
  "elig": {
   "checked_with_jd": false,
-  "contractor_route": null,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file"
+   "unknown: could not read the description (page text too short)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:01Z",
  "history": [],
  "id": "1ce7eb708a",
+ "jd_failures": 1,
  "location": "Bengaluru",
  "location_scope": "india",
  "posted_at": "2026-11-13",
@@ -35,7 +34,7 @@
  "tier": "mass",
  "title": "Pharmacist",
  "track": null,
- "updated_at": "2026-11-14T22:24:01Z",
+ "updated_at": "2026-11-15T02:23:25Z",
  "url": "https://www.naukri.com/job-listings-pharmacist-st-philomenas-hospital-bengaluru-0-to-1-years-131126503157",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

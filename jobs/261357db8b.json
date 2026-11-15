@@ -15,7 +15,7 @@
  "first_seen": "2026-11-14T17:04:37Z",
  "history": [],
  "id": "261357db8b",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Mexico",
  "location_scope": "abroad",
  "posted_at": "2026-07-13",
@@ -26,11 +26,11 @@
  ],
  "score": 64,
  "source": "board:workable",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Forward Deployment Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T17:10:16Z",
+ "updated_at": "2026-11-15T02:22:04Z",
  "url": "https://apply.workable.com/j/9DA2519626",
  "work_mode": "hybrid"
 }

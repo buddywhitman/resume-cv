@@ -4,18 +4,15 @@
  "company": "Skydio",
  "dedupe_key": "skydiohardwareinloophilsoftwareengineerinternwinter2027",
  "elig": {
-  "checked_with_jd": false,
-  "contractor_route": false,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
   "reasons": [
-   "unknown: remote listed for 'san mateo  california  united states': needs the description",
-   "unknown: no funding stage or round on file"
+   "no: internship starting 2027-12: from 2027-05 you take permanent roles, not internships",
+   "stretch: remote listed for 'san mateo  california  united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:23:57Z",
@@ -33,15 +30,16 @@
  "role_type": "internship",
  "score": 65,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "docker"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Hardware In Loop (HIL) Software Engineer Intern - Winter 2027",
  "track": "backend",
- "updated_at": "2026-11-14T22:23:57Z",
+ "updated_at": "2026-11-15T02:21:58Z",
  "url": "https://jobs.ashbyhq.com/skydio/add7fd86-78e6-483e-98cd-cdfc1029fded",
  "visa_likelihood": 0.303,
  "work_mode": "remote",

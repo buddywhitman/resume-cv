@@ -4,13 +4,13 @@
  "company": "QAD, Inc.",
  "dedupe_key": "qadincsoftwarefullstackengineerextensionplatform",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
   "needs": [
    "stage"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
@@ -37,7 +37,7 @@
  "tier": "mass",
  "title": "Software / Full Stack Engineer (Extension Platform)",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:25:15Z",
+ "updated_at": "2026-11-15T02:20:50Z",
  "url": "https://jobs.smartrecruiters.com/QADInc/744000160141899",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

@@ -5,20 +5,19 @@
  "dedupe_key": "samadhaancreditconsultancycontentwriter",
  "elig": {
   "checked_with_jd": false,
-  "contractor_route": null,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file"
+   "unknown: could not read the description (page text too short)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:00Z",
  "history": [],
  "id": "aa783f8c3a",
+ "jd_failures": 1,
  "location": "Bengaluru",
  "location_scope": "india",
  "posted_at": "2026-11-12",
@@ -35,7 +34,7 @@
  "tier": "mass",
  "title": "Content Writer",
  "track": null,
- "updated_at": "2026-11-14T22:24:00Z",
+ "updated_at": "2026-11-15T02:24:33Z",
  "url": "https://www.naukri.com/job-listings-content-writer-credit-samadhaan-bengaluru-0-to-2-years-121126500753",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

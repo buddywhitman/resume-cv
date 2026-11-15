@@ -4,13 +4,13 @@
  "company": "Mercedes-Benz Group",
  "dedupe_key": "mercedesbenzgroupaiengineerainativeengineering",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
   "needs": [
    "stage"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
@@ -37,7 +37,7 @@
  "tier": "mass",
  "title": "AI Engineer- AI Native Engineering",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:25:22Z",
+ "updated_at": "2026-11-15T02:21:32Z",
  "url": "https://tas-daimler.taleo.net/careersection/ex/jobdetail.ftl?job=MER0004AAR",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",

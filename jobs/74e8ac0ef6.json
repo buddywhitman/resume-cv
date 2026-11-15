@@ -4,18 +4,16 @@
  "company": "Amazon",
  "dedupe_key": "amazonembeddedsoftwareengineergraviton",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "no: on-site abroad with no stated visa sponsorship",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for 2+ years (- 2+ years of embedded firmware development experience)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:53Z",
@@ -33,17 +31,18 @@
  "role_type": "junior",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "aws",
   "c++",
   "rtos",
   "blueprint reading"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Embedded Software Engineer, Graviton",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:54Z",
+ "updated_at": "2026-11-15T02:24:09Z",
  "url": "https://www.amazon.jobs/en/jobs/10599728/embedded-software-engineer-graviton",
  "visa_likelihood": 0.358,
  "work_mode": "unspecified",

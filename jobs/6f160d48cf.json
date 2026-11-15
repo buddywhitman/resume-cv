@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Dremio",
+ "dedupe_key": "dremiosoftwareengineerqueryexecution",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'portugal' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-15T02:19:26Z",
+ "history": [],
+ "id": "6f160d48cf",
+ "location": "Portugal - Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-10-05",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for portugal: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer - Query Execution",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:24:50Z",
+ "url": "https://www.dremio.com/careers/job-postings?gh_jid=8005826003",
+ "work_mode": "remote"
+}

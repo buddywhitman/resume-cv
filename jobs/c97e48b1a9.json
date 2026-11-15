@@ -4,18 +4,17 @@
  "company": "Upstart",
  "dedupe_key": "upstartappliedscientist",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": false,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: remote listed for 'united states': needs the description",
-   "unknown: no funding stage or round on file"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: asks for 0 year(s) or fewer",
+   "ok: posting states pay of about 124.5 LPA ($141,500—$196,000 usd), at or above the 12 LPA floor"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "ok"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:08Z",
@@ -33,7 +32,7 @@
  "role_type": "new_grad",
  "score": 57,
  "source": "employed",
- "status": "needs_check",
+ "status": "scored",
  "tech_stack": [
   "python",
   "pytorch",
@@ -46,7 +45,7 @@
  "tier": "mass",
  "title": "Applied Scientist",
  "track": null,
- "updated_at": "2026-11-14T22:24:08Z",
+ "updated_at": "2026-11-15T02:24:59Z",
  "url": "https://careers.upstart.com/jobs?gh_jid=8360595",
  "visa_likelihood": 0.303,
  "work_mode": "remote",

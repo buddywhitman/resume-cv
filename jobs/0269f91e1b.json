@@ -4,18 +4,16 @@
  "company": "Airbus",
  "dedupe_key": "airbusprocessperformanceengineer",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "no: states it does not sponsor visas",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:04Z",
@@ -33,14 +31,15 @@
  "role_type": "mid",
  "score": 56,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "ms office"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Process Performance Engineer",
  "track": "ml-infra",
- "updated_at": "2026-11-14T22:25:04Z",
+ "updated_at": "2026-11-15T02:25:13Z",
  "url": "https://ag.wd3.myworkdayjobs.com/en-US/Airbus/job/Mobile-Area-AL/Process-Performance-Engineer_JR10452533-1",
  "visa_likelihood": 0.0,
  "visa_supported": false,

@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "Smartsheet",
+ "dedupe_key": "smartsheetsoftwareengineerremoteeligibleinbulgaria",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-15T02:14:40Z",
+ "history": [],
+ "id": "d55dcd81aa",
+ "location": "-REMOTE, BULGARIA-",
+ "location_scope": "remote",
+ "posted_at": "2024-11-01",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for bulgaria: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer  (Remote Eligible in Bulgaria)",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:24:50Z",
+ "url": "https://job-boards.greenhouse.io/smartsheet/jobs/6366648",
+ "work_mode": "remote"
+}

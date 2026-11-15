@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "DeepIntent",
+ "dedupe_key": "deepintentsoftwareengineerdata",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:19:18Z",
+ "history": [],
+ "id": "2e2b938ec1",
+ "location": "Pune, India ",
+ "location_scope": "india",
+ "posted_at": "2026-05-15",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": " Software Engineer - Data",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://job-boards.greenhouse.io/deepintent/jobs/5987259004",
+ "work_mode": null
+}

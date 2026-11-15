@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Classdojo",
+ "coverage": 1.0,
+ "dedupe_key": "classdojoengineeringleaderplatformengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for 2+ years (- 2+ years managing managers, with direct reports who were themselves people managers.)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:16:48Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:26:40Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "b98131f7af",
+ "jd_match": 1.0,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/b98131f7af",
+ "posted_at": "2026-06-29",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Engineering Leader, Platform Engineering",
+ "track": "platform",
+ "updated_at": "2026-11-15T02:26:40Z",
+ "url": "https://jobs.ashbyhq.com/ClassDojo/9fd92594-833a-4b70-9c65-897b9042ed0c",
+ "work_mode": "remote"
+}

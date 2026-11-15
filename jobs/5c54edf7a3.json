@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "NIH-NCBI",
+ "dedupe_key": "nihncbijuniormidfullstacksoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'nih bethesda' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-15T02:18:29Z",
+ "history": [],
+ "id": "5c54edf7a3",
+ "location": "NIH-Bethesda",
+ "location_scope": "abroad",
+ "posted_at": "2026-04-27",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Junior/Mid Full Stack Software Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-15T02:20:41Z",
+ "url": "https://job-boards.greenhouse.io/blackcanyonconsulting/jobs/7715282003",
+ "work_mode": null
+}

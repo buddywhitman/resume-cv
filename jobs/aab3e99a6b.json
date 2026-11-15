@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Constructor",
+ "dedupe_key": "constructorproductdesigneraiagenttools",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'emea' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:18:58Z",
+ "history": [],
+ "id": "aab3e99a6b",
+ "location": "Remote - EMEA",
+ "location_scope": "remote",
+ "posted_at": "2026-06-02",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for emea: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 60,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Product Designer: AI Agent Tools",
+ "track": "ai-eng",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://jobs.ashbyhq.com/constructor/4faaf6fd-272f-41ed-85e9-960b7d610a0b",
+ "work_mode": "remote"
+}

@@ -4,16 +4,14 @@
  "company": "Bosch India (RBEI)",
  "dedupe_key": "boschindiarbeiepc2fresherembeddedsoftwareengineers",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+   "no: on-site abroad with no stated visa sponsorship"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:56Z",
@@ -31,17 +29,18 @@
  "role_type": "new_grad",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "c++",
   "perl",
   "perl / tcl scripting"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "[EPC] 2 Fresher Embedded Software Engineers",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:56Z",
+ "updated_at": "2026-11-15T02:23:51Z",
  "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160160004",
  "visa_likelihood": 0.083,
  "work_mode": "unspecified",

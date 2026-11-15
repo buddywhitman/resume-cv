@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Demandbase",
+ "dedupe_key": "demandbasedevopsengineerairuntimeservices",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:16:39Z",
+ "history": [],
+ "id": "36bb8f9a18",
+ "location": "Hyderabad",
+ "location_scope": "india",
+ "posted_at": "2026-07-24",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 72,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "DevOps Engineer - AI Runtime Services",
+ "track": "ml-infra",
+ "updated_at": "2026-11-15T02:20:35Z",
+ "url": "https://jobs.ashbyhq.com/demandbase/0cdcc3bc-843f-41d8-a6cc-fcc97f96c5ad",
+ "work_mode": "hybrid"
+}

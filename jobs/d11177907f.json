@@ -4,20 +4,17 @@
  "company": "Sopra Steria",
  "dedupe_key": "soprasteriaaiplatformengineermwd",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file",
+   "no: on-site abroad with no stated visa sponsorship",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for 2+ years (listing)",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:08Z",
@@ -35,7 +32,7 @@
  "role_type": "mid",
  "score": 62,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "aws",
@@ -52,10 +49,11 @@
   "vllm",
   "jenkins"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "AI Platform Engineer (m/w/d)",
  "track": "platform",
- "updated_at": "2026-11-14T22:25:08Z",
+ "updated_at": "2026-11-15T02:22:28Z",
  "url": "https://jobs.smartrecruiters.com/SopraSteria1/744000161271944",
  "visa_likelihood": 0.75,
  "work_mode": "on_site",

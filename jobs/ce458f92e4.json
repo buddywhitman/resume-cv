@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Warp",
+ "dedupe_key": "warpsoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'within us and canada' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:15:54Z",
+ "history": [],
+ "id": "ce458f92e4",
+ "location": "Remote within US and Canada",
+ "location_scope": "remote",
+ "posted_at": "2022-02-01",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for within us and canada: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "mass",
+ "title": "Software Engineer",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:15:54Z",
+ "url": "https://job-boards.greenhouse.io/warp/jobs/4324888004",
+ "work_mode": "remote"
+}

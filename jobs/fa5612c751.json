@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabthreatresearchengineersecurityfactorythreatresearch",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'israel     poland     united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:19:52Z",
+ "history": [],
+ "id": "fa5612c751",
+ "location": "Remote, Israel; Remote, Poland; Remote, United Kingdom",
+ "location_scope": "remote",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for israel     poland     united k: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 68,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Threat Research Engineer, Security Factory: Threat Research",
+ "track": "research",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8891698002",
+ "work_mode": "remote"
+}

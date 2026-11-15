@@ -4,16 +4,14 @@
  "company": "Bosch",
  "dedupe_key": "boschejhfresherembeddedsystemtestengineerhil",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+   "no: on-site abroad with no stated visa sponsorship"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:50Z",
@@ -29,12 +27,13 @@
  "role_type": "new_grad",
  "score": 64,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "EJH Fresher - Embedded System Test Engineer - HIL",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:50Z",
+ "updated_at": "2026-11-15T02:22:05Z",
  "url": "https://jobs.smartrecruiters.com/BoschGroup/744000161432219--ejh-fresher-embedded-system-test-engineer-hil-?oga=true",
  "visa_likelihood": 0.083,
  "work_mode": "unspecified",

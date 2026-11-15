@@ -1,0 +1,39 @@
+# Foji | Full Stack Engineer (TypeScript/React/Node) | Atlanta (hybrid) or REMOTE ... | Hacker News
+Foji · Atlanta (hybrid) or REMOTE (US: Utah, Central or Eastern time)
+https://news.ycombinator.com/item?id=50460895
+
+Hacker Newsnew | past | comments | ask | show | jobs | submit	login
+
+
+
+	
+	
+mitchellhirsche 3 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
+
+
+Foji | Full Stack Engineer (TypeScript/React/Node) | Atlanta (hybrid) or REMOTE (US: Utah, Central or Eastern time) | Full-time | $110K–$140K + equity | https://foji.io
+
+We automate the revenue cycle for dental practices: insurance eligibility and benefits, claim tracking, payment posting, and bank reconciliation. That means Playwright automation against insurance portals, AI agents that read benefits and remittance data, and deep integrations with practice software (Open Dental, Dentrix). We're profitable, growing fast, and small, so you'd own features end to end and work directly with me (CEO).
+
+Looking for 3–5 years building production web apps.
+
+Apply: https://wellfound.com/company/fojisoft/jobs
+
+
+
+	
+ help
+
+
+
+
+
+
+
+
+
+
+Guidelines | FAQ | Lists | API | Security | Legal | Apply to YC | Contact
+
+
+Search:

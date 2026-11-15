@@ -4,18 +4,15 @@
  "company": "Kinaxis",
  "dedupe_key": "kinaxiscloudengineer1sitereliabilityengineeringearlycareerjuniorlevel",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file"
+   "no: on-site abroad with no stated visa sponsorship",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:24:04Z",
@@ -32,16 +29,17 @@
  "role_type": "new_grad",
  "score": 56,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "reliability engineering",
   "privacy law",
   "inventory management"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Cloud Engineer 1 - Site Reliability Engineering - Early Career - Junior level",
  "track": "platform",
- "updated_at": "2026-11-14T22:24:05Z",
+ "updated_at": "2026-11-15T02:25:12Z",
  "url": "https://careers-kinaxis.icims.com/jobs/35470/cloud-engineer-1%2c-site-reliability-engineering-%28early-career%2c-junior-level%29/job",
  "visa_likelihood": 0.385,
  "work_mode": "remote",

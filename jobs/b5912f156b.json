@@ -4,17 +4,15 @@
  "company": "Marsh & McLennan",
  "dedupe_key": "marshmclennanoliverwymandataanalyticsretailsolutionsresearchfellowshipnewcastleupontyne",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "no: on-site abroad with no stated visa sponsorship",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "fellowship",
  "first_seen": "2026-11-14T22:25:33Z",
@@ -32,7 +30,7 @@
  "role_type": "mid",
  "score": 63,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "llm",
@@ -41,10 +39,11 @@
   "risk management",
   "r"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Oliver Wyman - Data & Analytics Retail Solutions Research Fellowship - Newcastle upon Tyne",
  "track": "research",
- "updated_at": "2026-11-14T22:25:33Z",
+ "updated_at": "2026-11-15T02:22:16Z",
  "url": "https://mmc.wd1.myworkdayjobs.com/en-US/MMC/job/Newcastle---Bank/Oliver-Wyman---Data---Analytics-Retail-Solutions-Research-Fellowship---Newcastle-upon-Tyne_R_372486-1",
  "visa_likelihood": 0.65,
  "work_mode": "hybrid",

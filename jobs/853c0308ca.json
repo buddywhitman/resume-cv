@@ -1,0 +1,40 @@
+{
+ "ats": "ashby",
+ "company": "The Exploration Company",
+ "dedupe_key": "theexplorationcompanyavionicsequipmenttechnicalowner",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:15:27Z",
+ "history": [],
+ "id": "853c0308ca",
+ "location": "Munich, Germany",
+ "location_scope": "abroad",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Avionics Equipment Technical Owner ",
+ "track": "embedded",
+ "updated_at": "2026-11-15T02:25:29Z",
+ "url": "https://jobs.ashbyhq.com/the-exploration-company/c7e01c23-6224-4c2a-b7af-414004af5e51",
+ "work_mode": null
+}

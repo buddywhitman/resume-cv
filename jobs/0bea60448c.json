@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "CloudSEK",
+ "coverage": 1.0,
+ "dedupe_key": "cloudseksde3frontend",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:16:17Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:33Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "0bea60448c",
+ "jd_match": 0.952,
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "packet": "applications/0bea60448c",
+ "posted_at": "2026-08-10",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "SDE - 3 - Frontend",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:27:33Z",
+ "url": "https://job-boards.greenhouse.io/cloudsek/jobs/6139513004",
+ "work_mode": null
+}

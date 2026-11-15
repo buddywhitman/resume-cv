@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "TribalScale",
+ "dedupe_key": "tribalscaleforwarddeployedengineerfortlauderdalemiami",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-15T02:15:35Z",
+ "history": [],
+ "id": "0657b1b791",
+ "location": "Remote USA",
+ "location_scope": "remote",
+ "posted_at": "2026-10-14",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)",
+  "deep target: Scale AI (+15)"
+ ],
+ "score": 88,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "deep",
+ "title": "Forward Deployed Engineer (Fort Lauderdale/Miami)",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-15T02:20:22Z",
+ "url": "https://job-boards.greenhouse.io/tribalscale/jobs/4722069006",
+ "work_mode": "remote"
+}

@@ -3,17 +3,16 @@
  "company": "WSP",
  "dedupe_key": "wspassociatewater",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "no: asks for 12+ years (Typically 12 - 15+ years of relevant experience in water/wet‑utilities design, preferably ); the limit for this tier is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:13Z",
@@ -30,12 +29,13 @@
  "role_type": "junior",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Associate - Water",
  "track": null,
- "updated_at": "2026-11-14T22:24:13Z",
+ "updated_at": "2026-11-15T02:23:57Z",
  "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/98862",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

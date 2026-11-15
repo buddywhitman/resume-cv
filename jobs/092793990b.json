@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabbackendengineerpythonaiengineeringagentfoundations",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-15T02:19:51Z",
+ "history": [],
+ "id": "092793990b",
+ "location": "Remote, Canada; Remote, Poland; Remote, United Kingdom",
+ "location_scope": "remote",
+ "posted_at": "2026-08-19",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for canada     poland     united k: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 60,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+ "track": "ai-eng",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8704363002",
+ "work_mode": "remote"
+}

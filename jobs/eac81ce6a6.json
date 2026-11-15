@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Graviton Research Capital",
+ "dedupe_key": "gravitonresearchcapitalsoftwareengineerpython",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:19:56Z",
+ "history": [],
+ "id": "eac81ce6a6",
+ "location": "Gurugram, Haryana, India",
+ "location_scope": "india",
+ "posted_at": "2025-09-01",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "mass",
+ "title": "Software Engineer- Python",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:19:56Z",
+ "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8147013002",
+ "work_mode": null
+}

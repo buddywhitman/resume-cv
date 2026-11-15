@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Constructor",
+ "dedupe_key": "constructorsoftwareengineercore",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:18:58Z",
+ "history": [],
+ "id": "da4ec4fe00",
+ "location": "Remote - EMEA",
+ "location_scope": "remote",
+ "posted_at": "2026-06-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for emea: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer: Core",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://jobs.ashbyhq.com/constructor/8f6f9407-bd8a-4966-bf41-cd41321eca52",
+ "work_mode": "remote"
+}

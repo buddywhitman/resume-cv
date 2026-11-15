@@ -1,0 +1,158 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Most Recent Employer",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Most Recent Job Title",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you legally authorized to work in the country you are applying to?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you now or in the future require immigration sponsorship for employment visa status?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What makes you a good fit for the role?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "How would you rate your SQL skills on a scale from 1–5 (5 = highest)? What have you used SQL for?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How would you rate your Python skills on a scale from 1–5 (5 = highest)? What have you used Python for?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What commercial responsibilities have you held in previous roles (POVs/POCs, RFP's, revenue growth, customer expansion etc.)?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you speak German (C2/native level)?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Salary Expectation",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred Start Date",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you currently based in the Munich metropolitan area, or would you be open to relocating there?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How did you hear about this job?",
+  "required": false,
+  "type": "multi_value_single_select",
+  "options": [
+   "Careers Site",
+   "Social Media",
+   "AI Search",
+   "Google",
+   "Built In",
+   "Reddit",
+   "Glassdoor",
+   "Comparably",
+   "Kununu",
+   "RepVue",
+   "Event/ Conference",
+   "Word of Mouth",
+   "Referral"
+  ]
+ },
+ {
+  "label": "I confirm, that I have read the Celonis Privacy Notice for the handling of my personal data in the application process.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I confirm"
+  ]
+ },
+ {
+  "label": "I confirm the information provided in this application, including but not limited to my resume and the above information, is true and correct. I understand that false statements or material omissions of any kind during the hiring process may result in the rescinding of any offer of employment or dismissal once employed.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I confirm"
+  ]
+ }
+]

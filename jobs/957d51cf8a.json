@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Skydio",
+ "coverage": 1.0,
+ "dedupe_key": "skydiosolutionsengineercommercial",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:14:38Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:26:26Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "957d51cf8a",
+ "jd_match": 1.0,
+ "location": "US Remote",
+ "location_scope": "remote",
+ "packet": "applications/957d51cf8a",
+ "posted_at": "2026-10-02",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Solutions Engineer - Commercial",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-15T02:26:26Z",
+ "url": "https://jobs.ashbyhq.com/skydio/58f2986c-863f-4afb-8d6e-037fbf777394",
+ "work_mode": "remote"
+}

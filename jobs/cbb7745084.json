@@ -4,13 +4,13 @@
  "company": "cyberunity AG",
  "dedupe_key": "cyberunityagjuniornetworkitsecurityengineera",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
   "needs": [
    "stage"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
@@ -48,7 +48,7 @@
  "tier": "mass",
  "title": "Junior Network & IT Security Engineer (a)",
  "track": null,
- "updated_at": "2026-11-14T22:25:39Z",
+ "updated_at": "2026-11-15T02:23:30Z",
  "url": "https://www.arbeitnow.ch/jobs/companies/cyberunity-ag/junior-network-it-security-engineer-a-frauenfeld-460887",
  "visa_likelihood": 1.0,
  "visa_supported": true,

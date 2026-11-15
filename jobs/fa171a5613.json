@@ -1,0 +1,39 @@
+{
+ "ats": "lever",
+ "company": "Veeva Systems",
+ "dedupe_key": "veevasystemssoftwareengineertestautomation",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for 2+ years (- 2+ years of experience in software test automation)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-11-15T02:15:45Z",
+ "history": [],
+ "id": "fa171a5613",
+ "location": "India - Hyderabad",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer - Test Automation",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:24:59Z",
+ "url": "https://jobs.lever.co/veeva/361ccc4a-7175-43d8-8e1c-bd442f77b9fe",
+ "work_mode": null
+}

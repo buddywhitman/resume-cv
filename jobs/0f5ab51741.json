@@ -4,13 +4,13 @@
  "company": "Careernet",
  "dedupe_key": "careernetvoiceprocessexecutivefreshersto5yrsnightshift",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
   "needs": [
    "stage"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file"
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
   "verdict": "unknown"
@@ -35,7 +35,7 @@
  "tier": "mass",
  "title": "Voice Process Executive-Freshers To 5 yrs (Night Shift)",
  "track": null,
- "updated_at": "2026-11-14T22:24:00Z",
+ "updated_at": "2026-11-15T02:23:03Z",
  "url": "https://www.naukri.com/job-listings-voice-process-executive-freshers-to-5-yrs-night-shift-careernet-chennai-bengaluru-0-to-5-years-141126010090",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

@@ -2,26 +2,34 @@
  "ats": "generic",
  "category_path": "engineering/software",
  "company": "True Vet Solutions",
+ "coverage": 1.0,
  "dedupe_key": "truevetsolutionsplatformsoftwareengineer",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": false,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for 2+ years (2+ years of experience administering Coda, Notion, SharePoint, or similar collaboration/wo)"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:19Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:19Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "0128b236f2",
+ "jd_match": null,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/0128b236f2",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
   "seniority junior, yoe_min 2 (+25)",
@@ -31,7 +39,7 @@
  "role_type": "junior",
  "score": 65,
  "source": "employed",
- "status": "needs_check",
+ "status": "tailored",
  "tech_stack": [
   "meta ads",
   "advocacy",
@@ -41,7 +49,7 @@
  "tier": "mass",
  "title": "Platform/Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-14T22:24:19Z",
+ "updated_at": "2026-11-15T02:27:19Z",
  "url": "https://truevetsolutions.applytojob.com/apply/rl80SiVQbn/PlatformSoftware-Engineer",
  "visa_likelihood": 0.248,
  "work_mode": "remote",

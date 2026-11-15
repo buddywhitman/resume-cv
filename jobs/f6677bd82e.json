@@ -4,16 +4,16 @@
  "company": "Scania",
  "dedupe_key": "scaniayoungpotentialtraineeprogramengineerthefutureoftransport",
  "elig": {
-  "checked_with_jd": false,
-  "contractor_route": false,
-  "needs": [
-   "stage"
-  ],
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file"
+   "no: on-site abroad with no stated visa sponsorship",
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
-  "remote": true,
-  "verdict": "unknown"
+  "remote": false,
+  "verdict": "no"
  },
  "employment_type": "trainee",
  "first_seen": "2026-11-14T22:24:09Z",
@@ -29,12 +29,13 @@
  "role_type": "new_grad",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Young Potential Trainee Program - Engineer The Future Of Transport",
  "track": null,
- "updated_at": "2026-11-14T22:24:09Z",
+ "updated_at": "2026-11-15T02:24:17Z",
  "url": "https://jobs.scania.com/job/S%C3%B6dert%C3%A4lje-Young-Potential-Trainee-Program-Engineer-The-Future-Of-Transport-151-38/1456111433",
  "visa_likelihood": 0.165,
  "work_mode": "remote",

@@ -4,18 +4,16 @@
  "company": "ZEISS",
  "dedupe_key": "zeissfullstacksoftwareengineer",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "no: on-site abroad with no stated visa sponsorship",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:15Z",
@@ -33,7 +31,7 @@
  "role_type": "mid",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "nosql",
   "mongodb",
@@ -41,10 +39,11 @@
   "identity & access management",
   "agile / scrum"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Full Stack Software Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:25:15Z",
+ "updated_at": "2026-11-15T02:23:21Z",
  "url": "https://zeissgroup.wd3.myworkdayjobs.com/en-US/external/job/Budapest---ZDS/Full-Stack-Software-Engineer_JR_1054614",
  "visa_likelihood": 0.5,
  "work_mode": "hybrid",

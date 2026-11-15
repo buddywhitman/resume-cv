@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Coinbase",
+ "dedupe_key": "coinbasesoftwareengineercryptodatafoundations",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for 2+ years (- 2+ years of software engineering experience building and operating distributed or data s)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:18:56Z",
+ "history": [],
+ "id": "1e33c17d0b",
+ "location": "Remote - USA",
+ "location_scope": "remote",
+ "posted_at": "2026-10-20",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer - Crypto Data Foundations",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://www.coinbase.com/careers/positions/8304038?gh_jid=8304038",
+ "work_mode": "remote"
+}

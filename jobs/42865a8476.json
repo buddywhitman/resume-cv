@@ -5,24 +5,19 @@
  "dedupe_key": "fidussystemsembeddedsoftwaredesigneraiknowledgeanddata",
  "elig": {
   "checked_with_jd": false,
-  "contractor_route": null,
   "needs": [
-   "jd",
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "unknown: could not read the description (page text too short)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:50Z",
  "history": [],
  "id": "42865a8476",
+ "jd_failures": 1,
  "location": "Kitchener, Canada +1",
  "location_scope": "ca",
  "reasons": [
@@ -38,7 +33,7 @@
  "tier": "mass",
  "title": "Embedded Software Designer - AI Knowledge and Data",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:50Z",
+ "updated_at": "2026-11-15T02:26:07Z",
  "url": "https://apply.workable.com/fidus/j/B945E3C44D",
  "visa_likelihood": 0.7,
  "work_mode": "unspecified",

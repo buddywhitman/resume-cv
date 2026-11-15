@@ -4,16 +4,16 @@
  "company": "Rabobank",
  "dedupe_key": "rabobankjuniordevopsengineerazureplatformengineeringitearlycareerprogram",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+   "no: on-site abroad with no stated visa sponsorship",
+   "watch: in-office from 2027-01; you are in-office from 2027-05 (remote until then)",
+   "stretch: asks for 2+ years (- You have no more than 2 years of professional work experience after completing your stud)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:25:09Z",
@@ -31,14 +31,15 @@
  "role_type": "new_grad",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "azure"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Junior DevOps Engineer | Azure Platform Engineering |IT Early career program",
  "track": "platform",
- "updated_at": "2026-11-14T22:25:09Z",
+ "updated_at": "2026-11-15T02:24:09Z",
  "url": "https://rabobank.wd3.myworkdayjobs.com/en-US/jobs/job/Utrecht-Croeselaan-18/Junior-DevOps-Engineer---Azure-Platform-Engineering--IT-Early-career-program_JR_00147909",
  "visa_likelihood": 0.413,
  "work_mode": "hybrid",

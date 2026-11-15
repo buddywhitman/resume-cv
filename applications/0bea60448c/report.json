@@ -1,0 +1,196 @@
+{
+ "title": "SDE - 3 - Frontend",
+ "company": "CloudSEK",
+ "tracks": [
+  "backend",
+  "platform",
+  "full-stack"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "TypeScript",
+   "vector databases",
+   "agentic workflows",
+   "MCP servers",
+   "CI/CD",
+   "profiling",
+   "React",
+   "mentoring",
+   "LLM",
+   "agentic",
+   "MCP",
+   "REST",
+   "caching",
+   "API design",
+   "observability",
+   "Monitoring",
+   "accessibility",
+   "testing",
+   "documentation",
+   "security"
+  ],
+  "on_page": [
+   "TypeScript",
+   "vector databases",
+   "agentic workflows",
+   "MCP servers",
+   "CI/CD",
+   "profiling",
+   "React",
+   "mentoring",
+   "LLM",
+   "agentic",
+   "MCP",
+   "REST",
+   "caching",
+   "API design",
+   "observability",
+   "Monitoring",
+   "accessibility",
+   "testing",
+   "documentation",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "GraphQL"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.952
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "security",
+   "monitoring",
+   "api",
+   "mobile",
+   "web",
+   "mcp",
+   "react",
+   "next.js",
+   "typescript",
+   "llm",
+   "turborepo"
+  ],
+  "in_kb_not_on_page": [
+   "code reviews",
+   "intelligence",
+   "unit tests",
+   "nvidia",
+   "suite",
+   "series",
+   "services",
+   "strategy",
+   "growth",
+   "machine"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "sde frontend",
+   "performance optimisation",
+   "funding led",
+   "features and modules",
+   "component libraries",
+   "cloudsek xvigil",
+   "attack surface monitoring"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

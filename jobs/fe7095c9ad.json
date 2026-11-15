@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Slice",
+ "dedupe_key": "slicesoftwaredeveloperdevexstatefulsystems",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'uk or north macedonia' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-15T02:14:39Z",
+ "history": [],
+ "id": "fe7095c9ad",
+ "location": "Remote - UK or North Macedonia",
+ "location_scope": "remote",
+ "posted_at": "2026-10-23",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for uk or north macedonia: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Developer, DevEx (Stateful Systems)",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:24:51Z",
+ "url": "https://slice.careers/careers-listing?gh_jid=8300434",
+ "work_mode": "remote"
+}

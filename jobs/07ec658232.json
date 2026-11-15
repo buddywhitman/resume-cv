@@ -1,0 +1,50 @@
+{
+ "ats": "greenhouse",
+ "company": "Smartsheet",
+ "coverage": 1.0,
+ "dedupe_key": "smartsheetsoftwareengineeriremoteeligible",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: asks for 1 year(s) or fewer",
+   "ok: posting states pay of about 94.6 LPA ($107,500 — $147,500 usd), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-15T02:14:40Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:06Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "07ec658232",
+ "jd_match": 0.933,
+ "location": " -REMOTE, USA-",
+ "location_scope": "remote",
+ "packet": "applications/07ec658232",
+ "posted_at": "2026-11-02",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "new_grad",
+ "score": 67,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer I (Remote Eligible) ",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:27:06Z",
+ "url": "https://job-boards.greenhouse.io/smartsheet/jobs/8347710",
+ "work_mode": "remote"
+}

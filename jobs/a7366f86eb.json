@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Stripe",
+ "dedupe_key": "stripesoftwareengineermetronomeinfrastructure",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'toronto  vancouver  canada' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for 2+ years (- 2+ years of experience in backend software development)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:15:12Z",
+ "history": [],
+ "id": "a7366f86eb",
+ "location": "Toronto, Vancouver, Canada-Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-09-30",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for toronto  vancouver  canada: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Metronome Infrastructure",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:16:51Z",
+ "url": "https://stripe.com/jobs/search?gh_jid=8231439",
+ "work_mode": "remote"
+}

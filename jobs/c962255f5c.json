@@ -4,19 +4,15 @@
  "company": "Escape Technologies",
  "dedupe_key": "escapetechnologiesjuniorfullstackengineeraisecurity",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file",
+   "no: on-site abroad with no stated visa sponsorship",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:13Z",
@@ -32,12 +28,13 @@
  "role_type": "junior",
  "score": 70,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Junior Full Stack Engineer - AI & Security",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:25:13Z",
+ "updated_at": "2026-11-15T02:20:46Z",
  "url": "https://jobs.ashbyhq.com/Escape/8a939b02-1fd2-4c57-9564-4f691d9fbbce",
  "visa_likelihood": 0.275,
  "work_mode": "unspecified",

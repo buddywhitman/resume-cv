@@ -5,22 +5,19 @@
  "dedupe_key": "asterdmhealthcareradiographer",
  "elig": {
   "checked_with_jd": false,
-  "contractor_route": null,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "unknown: could not read the description (page text too short)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:12Z",
  "history": [],
  "id": "4e5dcb3c3e",
+ "jd_failures": 1,
  "location": "Bengaluru",
  "location_scope": "india",
  "posted_at": "2026-11-14",
@@ -37,7 +34,7 @@
  "tier": "mass",
  "title": "Radiographer",
  "track": null,
- "updated_at": "2026-11-14T22:24:12Z",
+ "updated_at": "2026-11-15T02:23:45Z",
  "url": "https://www.naukri.com/job-listings-radiographer-aster-dm-healthcare-bengaluru-2-to-4-years-141126011066",
  "visa_likelihood": 0.028,
  "work_mode": "on_site",

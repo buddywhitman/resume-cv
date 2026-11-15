@@ -4,14 +4,15 @@
  "company": "Microsoft Research India",
  "dedupe_key": "microsoftresearchindiadataaiconsultant",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
   "needs": [],
   "reasons": [
+   "no: asks for 10+ years (Need to have a deep technical background with 10+ years of technology-related experience, ); the limit for this tier is 3",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:46Z",
@@ -30,16 +31,17 @@
  "role_type": "mid",
  "score": 63,
  "source": "employed",
- "status": "scored",
+ "status": "skipped",
  "tech_stack": [
   "javascript",
   "azure",
   "csharp"
  ],
- "tier": "deep",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "Data & AI Consultant",
  "track": null,
- "updated_at": "2026-11-14T22:24:46Z",
+ "updated_at": "2026-11-15T02:22:16Z",
  "url": "https://apply.careers.microsoft.com/careers/job/1970393557070379",
  "visa_likelihood": 0.0,
  "visa_supported": false,

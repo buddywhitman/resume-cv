@@ -4,18 +4,16 @@
  "company": "Caterpillar",
  "dedupe_key": "caterpillarembeddedsoftwareengineeringspecialistagenticide",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:54Z",
@@ -33,7 +31,7 @@
  "role_type": "mid",
  "score": 62,
  "source": "employed",
- "status": "needs_check",
+ "status": "overflow",
  "tech_stack": [
   "python",
   "typescript",
@@ -50,7 +48,7 @@
  "tier": "mass",
  "title": "Embedded Software Engineering Specialist - Agentic IDE",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:54Z",
+ "updated_at": "2026-11-15T02:26:08Z",
  "url": "https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Mossville-Illinois/Embedded-Software-Engineering-Specialist---Agentic-IDE_R0000404578",
  "visa_likelihood": 0.0,
  "visa_supported": false,

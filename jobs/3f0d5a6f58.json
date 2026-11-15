@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "company": "Waabi",
+ "dedupe_key": "waabisystemsengineerbehaviorverification",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full-time",
+ "first_seen": "2026-11-15T02:15:53Z",
+ "history": [],
+ "id": "3f0d5a6f58",
+ "location": "Remote US",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:lever",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Systems Engineer - Behavior Verification",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:16:51Z",
+ "url": "https://jobs.lever.co/waabi/5964c6a7-8232-4ee5-b20d-3309ccd67d6f",
+ "work_mode": "remote"
+}

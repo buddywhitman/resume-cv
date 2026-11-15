@@ -4,19 +4,16 @@
  "company": "Foji",
  "dedupe_key": "fojifullstackengineertypescriptreactnode",
  "elig": {
-  "checked_with_jd": false,
-  "contractor_route": false,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
   "reasons": [
-   "unknown: remote listed for 'atlanta     or    us  utah  central or e': needs the description",
-   "unknown: no funding stage or round on file",
-   "stretch: asks for 2+ years (listing)"
+   "no: asks for 3+ years (Looking for 3–5 years building production web apps.); the limit for this tier is 2",
+   "stretch: remote listed for 'atlanta     or    us  utah  central or e' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:12Z",
@@ -34,15 +31,16 @@
  "role_type": "mid",
  "score": 68,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "typescript",
   "react"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Full Stack Engineer (TypeScript/React/Node)",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:25:12Z",
+ "updated_at": "2026-11-15T02:21:15Z",
  "url": "https://news.ycombinator.com/item?id=50460895",
  "visa_likelihood": 0.1,
  "work_mode": "hybrid",

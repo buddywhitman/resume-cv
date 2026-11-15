@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Constructor",
+ "dedupe_key": "constructorbackendengineerretailmedia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'emea' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:18:58Z",
+ "history": [],
+ "id": "db6691adef",
+ "location": "Remote - EMEA",
+ "location_scope": "remote",
+ "posted_at": "2026-05-26",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for emea: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Backend Engineer: Retail Media",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://jobs.ashbyhq.com/constructor/6088b9a0-1714-4ba3-9860-4622b0647d4f",
+ "work_mode": "remote"
+}

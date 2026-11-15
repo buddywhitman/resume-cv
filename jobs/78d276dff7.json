@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "dedupe_key": "cleraresearchengineerqcautomation",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:18:50Z",
+ "history": [],
+ "id": "78d276dff7",
+ "location": "Singapore",
+ "location_scope": "abroad",
+ "posted_at": "2026-11-11",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 59,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Research Engineer, QC Automation",
+ "track": "research",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://jobs.ashbyhq.com/Clera/0890b84c-3391-457c-b762-4d42e558acc9",
+ "work_mode": null
+}

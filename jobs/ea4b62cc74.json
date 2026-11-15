@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabbackendengineergitlaborbit",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'canada     united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:19:51Z",
+ "history": [],
+ "id": "ea4b62cc74",
+ "location": "Remote, Canada; Remote, United States",
+ "location_scope": "remote",
+ "posted_at": "2026-10-23",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for canada     united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Backend Engineer, GitLab Orbit",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:20:17Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8771512002",
+ "work_mode": "remote"
+}

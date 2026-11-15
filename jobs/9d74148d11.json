@@ -1,0 +1,47 @@
+{
+ "ats": "generic",
+ "company": "Stripe",
+ "coverage": 1.0,
+ "dedupe_key": "stripebackendengineercoretechnology",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us    chicago  seattle  san francisco' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for 2+ years (2–12+ years of professional hands-on software development experience, able to write well-f)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:15:09Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:56Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "9d74148d11",
+ "jd_match": 0.875,
+ "location": "US-Remote, Chicago, Seattle, San Francisco",
+ "location_scope": "remote",
+ "packet": "applications/9d74148d11",
+ "posted_at": "2024-06-14",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us    chicago  seattle  san fr: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Backend Engineer, Core Technology",
+ "track": "backend",
+ "updated_at": "2026-11-15T02:27:56Z",
+ "url": "https://stripe.com/jobs/search?gh_jid=6042172",
+ "work_mode": "remote"
+}

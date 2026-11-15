@@ -17,6 +17,12 @@
   "source": "posting text: \"t ai agents. the company is a series a company backed by tier-1 vc firms. chipagents is de\"",
   "stage": "Series A"
  },
+ "Amplify": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"since 2000\"",
+  "stage": "Established"
+ },
  "Apex.AI": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -47,11 +53,29 @@
   "source": "posting text: \"nyse: btgo\"",
   "stage": "Public"
  },
+ "Blend": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"nyse: blnd\"",
+  "stage": "Public"
+ },
+ "Bridgewater": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"since 1992\"",
+  "stage": "Established"
+ },
  "CHAOS Industries": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"raised $1b\"",
   "stage": "Series A or later (states $1000M raised)"
+ },
+ "Careem": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"since 2012\"",
+  "stage": "Established"
  },
  "Cerebras": {
   "checked": "2026-11-12",
@@ -65,6 +89,12 @@
   "source": "posting text: \"recently raised a $50 million series a, led by felicis. learn more at chalk.ai http://chal\"",
   "stage": "Series A"
  },
+ "Chicago Trading": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"started in 1995\"",
+  "stage": "Established"
+ },
  "Clay": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -76,6 +106,24 @@
   "kind": "startup",
   "source": "posting text: \"seed-stage\"",
   "stage": "Seed"
+ },
+ "Cleveland Research Company": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"publicly traded\"",
+  "stage": "Public"
+ },
+ "Cloud Imperium Games": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"founded in 2012\"",
+  "stage": "Established"
+ },
+ "CloudSEK": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"product. - 2018 : secured pre-series a funding. - 2019 : expanded operations to india, sou\"",
+  "stage": "Series A"
  },
  "Cresta": {
   "checked": "2026-11-14",
@@ -95,11 +143,23 @@
   "source": "https://deepintent.com/news/deepintent-vitruvian-partners-strategic-investment",
   "stage": "Late stage"
  },
+ "Descript": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"a large surface: whether at a series b to d company or on an internal platform team. descr\"",
+  "stage": "Series B"
+ },
  "DevRev": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"backed by khosla ventures and mayfield with $150m\"",
   "stage": "Series A or later (states $150M raised)"
+ },
+ "E.ON": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"closed a $10.75m\"",
+  "stage": "Raised $10.75M"
  },
  "Elire": {
   "checked": "2026-11-14",
@@ -125,10 +185,28 @@
   "source": "posting text: \"unicorn\"",
   "stage": "Late stage"
  },
+ "Escape Technologies": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"mpany. we just closed an $18m series a in march 2026 led by balderton capital (with uncorr\"",
+  "stage": "Series A"
+ },
+ "Exadel": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"2,000+ team members\"",
+  "stage": "Established"
+ },
  "Fivetran": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"valued at over $5.6 billion\"",
+  "stage": "Late stage"
+ },
+ "Flexport": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"valuation of $8 billion\"",
   "stage": "Late stage"
  },
  "GE HealthCare": {
@@ -167,6 +245,18 @@
   "source": "posting text: \"raised over $700 million\"",
   "stage": "Raised $700M"
  },
+ "Intapp": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"1,600 employees\"",
+  "stage": "Established"
+ },
+ "Kodiak Robotics": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"nasdaq: kdk\"",
+  "stage": "Public"
+ },
  "Lightmatter": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -177,6 +267,12 @@
   "checked": "2026-11-14",
   "kind": "established",
   "source": "posting text: \"public company\"",
+  "stage": "Public"
+ },
+ "Marsh & McLennan": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"nyse: mrsh\"",
   "stage": "Public"
  },
  "Mercor": {
@@ -365,6 +461,12 @@
   "source": "posting text: \"b raised (including our $500m series f) - 540,000+ community members we move fast, build i\"",
   "stage": "Series F"
  },
+ "Synthesia": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"zations. following our recent series e funding round, where we raised $200 million, our va\"",
+  "stage": "Series E"
+ },
  "TestCo Labs": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -377,11 +479,41 @@
   "source": "posting text: \"nyse: ci\"",
   "stage": "Public"
  },
+ "Thermo Fisher Scientific": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"100,000+ colleagues\"",
+  "stage": "Established"
+ },
+ "Tower Research Capital India": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"founded in 1998\"",
+  "stage": "Established"
+ },
  "True Vet Solutions": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"$350m+ in lifetime benefits secured\"",
   "stage": "Raised $350M"
+ },
+ "Warp": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"ust 2023, we announced a $50m series b funding round ($73m total raised), led by sequoia c\"",
+  "stage": "Series B"
+ },
+ "Wayflyer": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "posting text: \"$6bn to thousands of businesses worldwide, backed by\"",
+  "stage": "Raised $6000M"
+ },
+ "WeRide.ai": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"nasdaq: wrd\"",
+  "stage": "Public"
  },
  "Whitecircle": {
   "checked": "2026-11-14",
@@ -399,6 +531,18 @@
   "checked": "2026-11-14",
   "kind": "established",
   "source": "posting text: \"nyse: wit\"",
+  "stage": "Public"
+ },
+ "Zeta": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"1700+ employees\"",
+  "stage": "Established"
+ },
+ "Zscaler": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "posting text: \"nasdaq: zs\"",
   "stage": "Public"
  },
  "n8n": {

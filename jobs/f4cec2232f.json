@@ -4,20 +4,16 @@
  "company": "Arm India",
  "dedupe_key": "armindiadevopsengineermachinelearning",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file",
+   "no: requires existing work authorisation in a country you hold none for",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:35Z",
@@ -35,7 +31,7 @@
  "role_type": "mid",
  "score": 59,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "kubernetes",
@@ -44,10 +40,11 @@
   "accounting",
   "learning & development"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "DevOps Engineer - Machine Learning",
  "track": "platform",
- "updated_at": "2026-11-14T22:24:35Z",
+ "updated_at": "2026-11-15T02:24:03Z",
  "url": "https://careers.arm.com/job/galway/devops-engineer-machine-learning/33099/102645897712",
  "visa_likelihood": 0.0,
  "visa_supported": false,

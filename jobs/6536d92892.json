@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Tenstorrent",
+ "dedupe_key": "tenstorrentinfrastructureoperationsengineersre",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'austin  texas  united states  santa clar' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-15T02:15:26Z",
+ "history": [],
+ "id": "6536d92892",
+ "location": "Austin, Texas, United States; Santa Clara, California, United States; Vancouver, British Columbia, Canada",
+ "location_scope": "abroad",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "mass",
+ "title": "Infrastructure Operations Engineer / SRE",
+ "track": "platform",
+ "updated_at": "2026-11-15T02:15:26Z",
+ "url": "https://job-boards.greenhouse.io/tenstorrent/jobs/5283701007",
+ "work_mode": null
+}

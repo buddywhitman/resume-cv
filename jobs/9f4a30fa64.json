@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Voleon",
+ "coverage": 1.0,
+ "dedupe_key": "voleonsitereliabilityengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for 2+ years (- 2 years of relevant industry experience)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-15T02:15:51Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:24Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "9f4a30fa64",
+ "jd_match": 0.632,
+ "location": "Remote, United States",
+ "location_scope": "remote",
+ "packet": "applications/9f4a30fa64",
+ "posted_at": "2026-04-17",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Site Reliability Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-15T02:27:24Z",
+ "url": "https://jobs.ashbyhq.com/voleon/2528194e-34a3-49c1-b477-59ab978efb82",
+ "work_mode": "remote"
+}

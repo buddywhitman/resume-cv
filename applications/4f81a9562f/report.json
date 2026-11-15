@@ -1,0 +1,164 @@
+{
+ "title": "Machine Learning Engineer 2",
+ "company": "Twilio",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.989,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Go",
+   "structured logging",
+   "LLM",
+   "embeddings",
+   "agents",
+   "evaluation",
+   "distributed systems",
+   "Twilio",
+   "observability",
+   "debugging"
+  ],
+  "on_page": [
+   "Python",
+   "Go",
+   "structured logging",
+   "LLM",
+   "embeddings",
+   "agents",
+   "evaluation",
+   "distributed systems",
+   "Twilio",
+   "observability",
+   "debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Kafka"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.917
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.12",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.05",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "job postings",
+   "machine",
+   "twilio",
+   "llm"
+  ],
+  "in_kb_not_on_page": [
+   "state",
+   "intelligence",
+   "employers"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "machine learning",
+   "washington state",
+   "washington d.c",
+   "san francisco",
+   "please note",
+   "maryland massachusetts minnesota",
+   "illinois maryland massachusetts",
+   "hiring process",
+   "hawaii illinois maryland",
+   "fair chance",
+   "diverse experiences",
+   "data into structured",
+   "colorado hawaii illinois"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

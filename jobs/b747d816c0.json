@@ -15,7 +15,7 @@
  "first_seen": "2026-11-14T17:07:15Z",
  "history": [],
  "id": "b747d816c0",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Paris, France",
  "location_scope": "abroad",
  "posted_at": "2026-05-29",
@@ -27,11 +27,11 @@
  ],
  "score": 66,
  "source": "board:workable",
- "status": "needs_check",
+ "status": "closed",
  "tier": "deep",
  "title": "Open-Source Machine Learning Engineer - EMEA Remote",
  "track": "ai-eng",
- "updated_at": "2026-11-14T17:10:12Z",
+ "updated_at": "2026-11-15T02:21:26Z",
  "url": "https://apply.workable.com/j/81B46579FE",
  "work_mode": "hybrid"
 }

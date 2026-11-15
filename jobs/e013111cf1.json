@@ -4,18 +4,16 @@
  "company": "Sia",
  "dedupe_key": "siaappliedaiengineer",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "no: on-site abroad with no stated visa sponsorship",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:19Z",
@@ -33,7 +31,7 @@
  "role_type": "mid",
  "score": 58,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "react",
@@ -48,10 +46,11 @@
   "mlops",
   "privacy law"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Applied AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:25:19Z",
+ "updated_at": "2026-11-15T02:24:45Z",
  "url": "https://jobs.smartrecruiters.com/Sia/744000161494629",
  "visa_likelihood": 0.75,
  "work_mode": "unspecified",

@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "Future plc",
+ "coverage": 1.0,
+ "dedupe_key": "futureplcappliedaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 220.0 LPA ($ 215,000– $ 250,000/ year + equity), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-15T02:16:50Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-15T02:27:16Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "3acf4a5b20",
+ "jd_match": 0.857,
+ "location": "Remote ",
+ "location_scope": "remote",
+ "packet": "applications/3acf4a5b20",
+ "posted_at": "2026-10-20",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 66,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Applied AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-15T02:27:16Z",
+ "url": "https://job-boards.greenhouse.io/future/jobs/4745515005",
+ "work_mode": "remote"
+}
