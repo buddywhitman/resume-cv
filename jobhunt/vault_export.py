@@ -136,7 +136,7 @@ def export():
                 if name in COPY or COPY_GLOB.match(name):
                     os.makedirs(dest, exist_ok=True)
                     if not same(os.path.join(src, name), os.path.join(dest, name)):
-                        shutil.copy2(os.path.join(src, name), os.path.join(dest, name))
+                        shutil.copy(os.path.join(src, name), os.path.join(dest, name))
                         changed += 1
         if os.path.isdir(dest):
             changed += write_if_changed(os.path.join(dest, "README.md"), role_readme(j))
@@ -222,12 +222,12 @@ def push(message):
             src, dst = os.path.join(ROOT, p), os.path.join(wt, p)
             if p == "personal":
                 for sub in ("INDEX.md",):
-                    shutil.copy2(os.path.join(src, sub), os.path.join(dst, sub))
+                    shutil.copy(os.path.join(src, sub), os.path.join(dst, sub))
                 for cat in os.listdir(src):
                     if os.path.isdir(os.path.join(src, cat)):
-                        shutil.copytree(os.path.join(src, cat), os.path.join(dst, cat), dirs_exist_ok=True)
+                        shutil.copytree(os.path.join(src, cat), os.path.join(dst, cat), dirs_exist_ok=True, copy_function=shutil.copy)
             elif os.path.isdir(src):
-                shutil.copytree(src, dst, dirs_exist_ok=True)
+                shutil.copytree(src, dst, dirs_exist_ok=True, copy_function=shutil.copy)
         w = lambda *a, **k: subprocess.run(["git", "-C", wt, *a], check=k.get("check", True), capture_output=True, text=True)
         w("add", *paths)
         if not w("status", "--porcelain").stdout.strip():
