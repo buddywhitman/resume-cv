@@ -2,9 +2,11 @@
  "ats": "generic",
  "company": "Google",
  "company_kind": "established",
+ "contacts": 3,
  "coverage": 1.0,
  "deadline": "2026-12-04",
  "dedupe_key": "googlestudentresearcher2027",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
@@ -28,8 +30,9 @@
  ],
  "hold_reason": "",
  "id": "2adc290756",
+ "jd_match": 1.0,
  "location": "India (remote eligible)",
- "note": "Fixed-date call: one application covers Google Research, DeepMind and Cloud. Deadline per third-party summaries; confirm on the posting.",
+ "note": "deep: hosts Netrapalli, Shanmugam, Jain; apply first, then email",
  "packet": "applications/2adc290756",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+35)",
@@ -43,7 +46,7 @@
  "tier": "deep",
  "title": "Student Researcher, 2027",
  "track": "research",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-15T16:31:16Z",
  "url": "https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher",
  "work_mode": "remote"
 }

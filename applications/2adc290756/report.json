@@ -7,7 +7,7 @@
   "quant-research"
  ],
  "pages": 1,
- "fill": 0.986,
+ "fill": 1,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -16,8 +16,13 @@
    "RTL",
    "Java",
    "Go",
+   "speculative decoding",
+   "LLM inference",
    "Gemini",
+   "causal inference",
    "Computer Vision",
+   "LLM",
+   "inference",
    "CPU"
   ],
   "on_page": [
@@ -27,42 +32,24 @@
    "RTL",
    "Java",
    "Go",
+   "speculative decoding",
+   "LLM inference",
    "Gemini",
+   "causal inference",
    "Computer Vision",
+   "LLM",
+   "inference",
    "CPU"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
-  "coverage": 1.0
+  "coverage": 1.0,
+  "jd_match": 1.0
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.17",
    "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.16",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.13",
-   "entry": "exp-solarmobil",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.12",
-   "entry": "exp-solarmobil",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.06",
-   "entry": "exp-solarmobil",
    "grade": "R",
    "status": "ship"
   },
@@ -91,7 +78,13 @@
    "status": "ship"
   },
   {
-   "id": "res-or-dml.03",
+   "id": "res-or-dml.01",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.02",
    "entry": "res-or-dml",
    "grade": "V",
    "status": "ship"
@@ -101,75 +94,91 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
   }
  ],
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
-  "education",
   "publications",
   "research",
   "open_source",
+  "education",
   "experience",
-  "skills",
-  "projects"
+  "projects",
+  "skills"
  ],
  "jd_terms": {
   "shared_on_page": [
+   "causal inference",
+   "speculative decoding",
    "student",
-   "search",
    "data",
    "research",
+   "python",
    "management",
    "performance",
    "test",
    "government",
    "education",
    "gemini",
-   "strategy",
    "vision",
-   "python"
+   "llm"
   ],
   "in_kb_not_on_page": [
    "staff",
-   "infrastructure",
-   "google",
    "operations",
-   "policy",
-   "english",
    "academic",
+   "machine",
+   "infrastructure",
+   "search",
+   "english",
+   "google",
+   "policy",
+   "human",
    "deployed",
    "intelligence",
    "connected",
    "public",
    "site",
-   "sales",
-   "generative",
    "acquisition",
-   "analytics",
-   "human",
-   "machine",
-   "manufacturing"
+   "strategy",
+   "manufacturing",
+   "generative",
+   "sales",
+   "analytics"
   ],
   "repeated_in_jd_not_in_kb": [
    "student researcher",
-   "sunnyvale ca usa",
-   "alphabet inc",
-   "view ca usa",
    "remote eligible",
-   "mountain view ca",
-   "google cloud",
-   "ca usa senior",
-   "ca usa san",
-   "york ny usa",
-   "whether we re",
-   "veteran status marital",
+   "mountain view",
    "utilize the latest",
-   "users we serve",
-   "usa san francisco"
+   "sustainability optimizing algorithms",
+   "solutions for real-world",
+   "society and improve",
+   "skilled software developers",
+   "shaping the future",
+   "serve creating",
+   "scientific advancement",
+   "san francisco",
+   "rights workplace discrimination",
+   "research scientists whether",
+   "research projects"
   ]
  },
  "gate": {
