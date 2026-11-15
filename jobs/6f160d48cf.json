@@ -5,15 +5,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": true,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: remote listed for 'portugal' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:19:26Z",
  "history": [],
@@ -28,11 +25,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "scored",
  "tier": "mass",
  "title": "Software Engineer - Query Execution",
  "track": "backend",
- "updated_at": "2026-11-15T02:24:50Z",
+ "updated_at": "2026-11-15T02:29:20Z",
  "url": "https://www.dremio.com/careers/job-postings?gh_jid=8005826003",
  "work_mode": "remote"
 }

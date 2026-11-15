@@ -6,15 +6,13 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:09Z",
@@ -32,7 +30,7 @@
  "role_type": "junior",
  "score": 79,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "java",
   "go",
@@ -50,10 +48,11 @@
   "microservices",
   "photography"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Cloud Platform Engineer (SDE 1)",
  "track": "platform",
- "updated_at": "2026-11-15T02:20:30Z",
+ "updated_at": "2026-11-15T02:29:21Z",
  "url": "https://in.linkedin.com/jobs/view/cloud-platform-engineer-sde-1-at-aftershoot-4488431088",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

@@ -6,15 +6,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:12Z",
@@ -31,12 +28,12 @@
  "role_type": "junior",
  "score": 85,
  "source": "employed",
- "status": "needs_check",
+ "status": "overflow",
  "tech_stack": [],
  "tier": "mass",
  "title": "Software Engineer I, Full Stack (Frontend Focused)",
  "track": "full-stack",
- "updated_at": "2026-11-15T02:20:22Z",
+ "updated_at": "2026-11-15T02:30:15Z",
  "url": "https://unstop.com/jobs/software-engineer-i-full-stack-frontend-focused-aiprise-1807656",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

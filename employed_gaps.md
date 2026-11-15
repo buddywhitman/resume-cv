@@ -29,3 +29,7 @@ Each line is a candidate for scraper/targets.json.
 - Decagon · `ashby:decagon` · not in the catalogue
 - Adobe Research · `workday:adobe.wd5.myworkdayjobs.com/adobe/external_experienced` · not in the catalogue
 - NVIDIA · `workday:nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite` · not in the catalogue
+- Cloudlinux 1 · `workable:cloudlinux-1` · not in the catalogue
+- Alex Staff Agency Careers · `workable:alex-staff-agency-careers` · not in the catalogue
+- Ookla · `workable:ookla` · not in the catalogue
+- Pavago · `workable:pavago` · not in the catalogue

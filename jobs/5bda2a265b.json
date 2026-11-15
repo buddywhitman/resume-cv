@@ -5,15 +5,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": true,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: remote listed for 'belgium' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:18:24Z",
  "history": [],
@@ -28,11 +25,11 @@
  ],
  "score": 73,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "scored",
  "tier": "mass",
  "title": "Field Deployment Engineer, Northern Europe",
  "track": "forward-deployed",
- "updated_at": "2026-11-15T02:20:35Z",
+ "updated_at": "2026-11-15T02:29:21Z",
  "url": "https://job-boards.greenhouse.io/axon/jobs/8189009003",
  "work_mode": "remote"
 }

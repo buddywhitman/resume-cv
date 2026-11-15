@@ -1,9 +1,22 @@
 {
+ "Aftershoot": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "source": "https://www.cbinsights.com/company/aftershoot/financials",
+  "stage": "Seed"
+ },
  "Agoda": {
   "checked": "2026-11-14",
   "kind": "established",
   "source": "posting text: \"nasdaq: bkng\"",
   "stage": "Public"
+ },
+ "AiPrise": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "raised_musd": 12.5,
+  "source": "https://www.biometricupdate.com/202510/aiprise-secures-12-5m-series-a-funding-for-its-kyc-and-kyb-streamlining-mission",
+  "stage": "Series A"
  },
  "AlphaGrep Securities": {
   "checked": "2026-11-14",
@@ -47,11 +60,23 @@
   "source": "posting text: \"raised over $1.2 billion\"",
   "stage": "Series A or later (states $1200M raised)"
  },
+ "Axon": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "https://stockanalysis.com/stocks/axon/company/",
+  "stage": "Public"
+ },
  "Bitgo": {
   "checked": "2026-11-14",
   "kind": "established",
   "source": "posting text: \"nyse: btgo\"",
   "stage": "Public"
+ },
+ "Black Duck Software": {
+  "checked": "2026-11-15",
+  "kind": "established",
+  "source": "https://clearlake.com/news/clearlake-and-francisco-partners-complete-acquisition-of-black-duck-software-formerly-known-as-synopsys-software-integrity-group/",
+  "stage": "Acquired"
  },
  "Blend": {
   "checked": "2026-11-15",
@@ -154,6 +179,13 @@
   "kind": "startup",
   "source": "posting text: \"backed by khosla ventures and mayfield with $150m\"",
   "stage": "Series A or later (states $150M raised)"
+ },
+ "Dremio": {
+  "checked": "2026-11-15",
+  "kind": "startup",
+  "raised_musd": 160.0,
+  "source": "https://www.dremio.com/newsroom/dremio-raises-160m-series-e-for-its-data-lake-platform/",
+  "stage": "Series E"
  },
  "E.ON": {
   "checked": "2026-11-15",
