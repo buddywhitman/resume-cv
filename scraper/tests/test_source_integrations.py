@@ -343,7 +343,7 @@ class TestTransientConnectionResilience(unittest.TestCase):
     def test_client_is_built_with_connect_retries(self):
         import inspect
         src = inspect.getsource(S.main)
-        self.assertIn("AsyncHTTPTransport", src,
+        self.assertIn("PoliteTransport", src,  # subclass of AsyncHTTPTransport (crawl_policy)
                       "the shared httpx client must retry connect-level failures")
         self.assertIn("retries=", src)
 
@@ -939,7 +939,7 @@ class TestPlaywrightScrapersRetryOnceOnRateLimit(unittest.TestCase):
         self.assertIn("resp.status in (403, 429)", src)
         self.assertIn("await asyncio.sleep(wait)", src)
         # A second call to page.goto after the sleep, not a loop - bounded to one retry.
-        self.assertEqual(src.count("await page.goto("), 2)
+        self.assertEqual(src.count("await crawl_policy.goto(page, "), 2)
 
     def test_all_three_scrapers_use_the_shared_backoff_helper(self):
         for name in ("_scrape_apple", "_scrape_google", "_scrape_meta"):

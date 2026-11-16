@@ -14,6 +14,7 @@ titles on the employer's page; `out.json` records the page the jobs were found o
 target scrapes that page and not the homepage. Pages that answer with a bot challenge are
 reported `blocked` and left alone.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import asyncio
 import json
 import re
@@ -27,8 +28,7 @@ sys.path.insert(0, str(SCRAPER))
 from scraper import (_ATS_HOST_RE, is_probably_a_job_title, is_valid_job_url,  # noqa: E402
                      looks_like_a_job_url)
 
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/124.0.0.0 Safari/537.36")
+UA = (BOT_UA)
 MIN_JOBS = 2
 CAREERS_LINK_RE = re.compile(
     r"\b(careers?|jobs?|job openings?|current openings|openings|vacanc(y|ies)|join us|"

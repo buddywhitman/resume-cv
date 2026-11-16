@@ -16,6 +16,7 @@ Usage (from scraper/):
     python score_resume_corpus.py
     python score_resume_corpus.py --base http://127.0.0.1:8050 --limit 10
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import argparse
 import base64
 import json
@@ -27,8 +28,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/140.0 Safari/537.36")
+UA = (BOT_UA)
 
 # Core onboarding fields a resume should be able to yield. Not every doc can yield every
 # field (a resume with no "Present" job has no stage signal from experience alone) - this

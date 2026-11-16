@@ -20,6 +20,7 @@ Usage (network required; Babel is needed for currency data only at build time):
 `countries.json` is Dodo's GET /checkout/supported_countries response (a list of ISO codes).
 The output is committed. dodo_payments.py reads it and never calls these services at runtime.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import argparse
 import datetime
 import json
@@ -71,7 +72,7 @@ DODO_REJECTED_LOCALIZED = set("AG AO AR BB BG CO CV DM DZ GD GH GI JM KE KG KH K
 # Not in the World Bank's country list, and a high-income economy in every other source.
 INCOME_OVERRIDES = {"TW": "HIC"}
 
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+UA = BOT_UA
 
 
 def _get(url):

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EmployedBot</title>
+</head>
+<body>
+<h1>EmployedBot</h1>
+<p>EmployedBot is the crawler that reads public job postings for Employed by Guaq AI (jobs.guaqai.me), operated by Guaq AI Private Limited.</p>
+
+<h2>How it identifies itself</h2>
+<p>Every request carries this User-Agent: EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me). It does not pretend to be a browser, and it does not use proxies, rotating IP addresses, CAPTCHA solvers or headless-detection evasion.</p>
+
+<h2>What it respects</h2>
+<ul>
+<li>robots.txt: it fetches each host's robots.txt (cached for 24 hours) and skips any path that is disallowed for EmployedBot or for all robots.</li>
+<li>Crawl-delay: it spaces requests to a host at least that far apart.</li>
+<li>Written permission: where a vendor has told us in writing that we may read its job data despite a blanket robots rule, we record that and read it. It is the only exception.</li>
+<li>Rate limits: it backs off on 429 and 403 responses and spreads requests across many employers.</li>
+</ul>
+
+<h2>What it reads</h2>
+<p>Job titles, locations, apply links and posting metadata published by employers on their own careers or applicant-tracking pages. It does not log in anywhere.</p>
+
+<h2>Block it or tell us</h2>
+<p>To block EmployedBot, add "User-agent: EmployedBot" and "Disallow: /" to your robots.txt; it will stop on the next refresh (within 24 hours). To ask us to remove your postings or to report a problem, write to support@guaqai.me and we will act within 2 working days.</p>
+</body>
+</html>

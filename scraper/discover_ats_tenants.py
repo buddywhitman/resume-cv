@@ -45,6 +45,7 @@ a time and its boards 429 on bursts, so a full pass is days of paced requests. R
 slices - `--pages` bounds the slice, and a rerun starts from the newest postings again,
 which is where new employers appear.
 """
+from crawl_policy import BOT_UA
 import argparse
 import concurrent.futures as cf
 import gzip
@@ -63,8 +64,7 @@ from html import unescape
 from pathlib import Path
 
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+UA = (BOT_UA)
 
 # A vendor belongs here only once its directory has been fetched and its tenant-extraction
 # regex verified against the real bytes. An unverified entry would reintroduce ADR 015 at

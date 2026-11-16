@@ -22,6 +22,7 @@ guessing - unlike the bulk generators that invented `targets.json` in the first 
     python discover_targets.py --dedupe     # report targets that scrape the same board
     python discover_targets.py --dedupe --apply   # remove them (writes an undo file)
 """
+from crawl_policy import BOT_UA
 import argparse
 import concurrent.futures as cf
 import json
@@ -41,7 +42,7 @@ from repair_targets import board_key
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+UA = BOT_UA
 
 # slug -> (scrape_url template, verify url template, json key that must be a non-empty list)
 ATS = {

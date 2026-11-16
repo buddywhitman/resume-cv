@@ -31,7 +31,14 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
     """Everything account_deletion.delete_data would have removed, as data instead of a delete."""
     data = {table: _rows(cur, table, "user_id", user_id) for table in account_deletion.BY_USER_ID}
     data.update({table: _rows(cur, table, "clerk_id", clerk_id) for table in account_deletion.BY_CLERK_ID})
-    cur.execute("SELECT email, name, resume_text, plan_tier, created_at FROM users WHERE id = %s;",
+    cur.execute("SELECT id FROM support_tickets WHERE clerk_id = %s;", (clerk_id,))
+    ticket_ids = [r[0] for r in cur.fetchall()]
+    data["support_tickets"] = _rows(cur, "support_tickets", "clerk_id", clerk_id)
+    data["support_ticket_replies"] = [
+        r for tid in ticket_ids for r in _rows(cur, "support_ticket_replies", "ticket_id", tid)]
+    for table in account_deletion.REPORTS:
+        data[table] = _rows(cur, table, "reporter_clerk_id", clerk_id)
+    cur.execute("SELECT email, name, resume_text, plan_tier, created_at, consent_version, consent_at FROM users WHERE id = %s;",
                 (user_id,))
     cols = [d.name for d in cur.description]
     row = cur.fetchone()

@@ -307,3 +307,7 @@
 - `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,
   with `clean_reddit_for_hire.py` filtering out "candidate pitch" / self-promo posts via regex.
 
+
+## Crawl conduct (robots.txt, User-Agent, no stealth)
+
+All ingestion requests go through `scraper/crawl_policy.py`: the `EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)` User-Agent (`BOT_UA`, never a browser string), a per-host robots.txt check with 24h cache and logged skips, and Crawl-delay spacing. It hooks the shared httpx client, `crawl_policy.goto` replaces `page.goto`, and urllib POSTs call `check_sync`. Vendors with written permission are listed in `ROBOTS_ALLOWLIST` (SmartRecruiters). New scrapers must use the shared client or call these helpers; `tests/test_crawl_policy.py` fails on a Chrome-style UA or on `page.goto` in `scraper.py`. playwright-stealth is kept on the Playwright flows by founder decision and is disclosed in the DDQ; do not claim "no bot-detection evasion". Detail and open items: `docs/compliance/remediation-status-2026-11-16.md`.

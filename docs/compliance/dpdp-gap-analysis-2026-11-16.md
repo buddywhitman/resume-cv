@@ -1,5 +1,7 @@
 > Part of the compliance pack, index: [README](README.md). Compares the code and the published policy (`scraper/legal/privacy-policy.html`, last updated 13 October 2026) with the DPDP Act 2023 and a GDPR-lite checklist. This is a factual comparison, not legal advice. Every legal conclusion is marked [COUNSEL TO CONFIRM]. Rule references follow the Digital Personal Data Protection Rules 2025 as the repository describes them (`docs/gtm/india-fundraising-and-structure.md`); section numbers are not asserted here.
 
+> **Update 2026-11-16:** code fixes for this document's findings are on the remediation branch; see [remediation-status-2026-11-16.md](remediation-status-2026-11-16.md) for what is closed. The text below is the audit as written, before the fixes.
+
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
 | 1 | Notice at or before collection, plain language, itemised data and purpose | **PARTIAL** | Policy sections 2 and 3 list data and purposes. Missing: IP/device/fingerprint logs, Axiom, Telegram, mention of scraped third-party contacts; no itemised-purpose-per-item; English only. |

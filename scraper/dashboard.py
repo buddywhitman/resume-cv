@@ -1095,6 +1095,9 @@ def init_db_schema():
 
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS resume_text TEXT;
+                -- When the person accepted the privacy notice, and which version (DPDP consent record).
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_version TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN DEFAULT FALSE;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
@@ -9293,7 +9296,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # The Clerk user goes last, after the local tombstone commits. If Clerk refuses, the
             # local account is already gone and the user is told so support can finish it.
             clerk_deleted = account_deletion.delete_clerk_user(clerk_id)
-            self.send_json({"success": True, "clerk_deleted": clerk_deleted}, 200)
+            posthog_erased = account_deletion.erase_posthog_person(clerk_id)
+            self.send_json({"success": True, "clerk_deleted": clerk_deleted,
+                            "posthog_erased": posthog_erased}, 200)
             return
         if path == "/api/user/notification-prefs":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
@@ -9659,6 +9664,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),
                                                 self.headers.get("User-Agent", ""))
+                        if onboarding_completed:  # completing onboarding is the notice-and-accept step
+                            cur.execute("UPDATE users SET consent_version = %s, consent_at = NOW() "
+                                        "WHERE id = %s AND consent_at IS NULL;",
+                                        (PRIVACY_NOTICE_VERSION, user_id))
                         conn.commit()
                     db_pool.putconn(conn)
                 if signup_notice:
@@ -11664,12 +11673,11 @@ _LEGAL_LANG_JS = """
 
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
-_GTM_HEAD = "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-N7Z3FWL4');</script>\n<!-- End Google Tag Manager -->"
-# Microsoft Clarity (project yx1ahvib3e): session insights and the AI-visibility report.
-# Appended to the GTM head block so every public page that carries GTM carries it too;
-# dashboard_template.html has its own copy for the app shell.
-_GTM_HEAD += "\n<!-- Microsoft Clarity -->\n" + "<script type=\"text/javascript\">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, \"clarity\", \"script\", \"yx1ahvib3e\");</script>"
-_GTM_BODY = '<!-- Google Tag Manager (noscript) -->\n<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N7Z3FWL4"\nheight="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n<!-- End Google Tag Manager (noscript) -->'
+# Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
+PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
+_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;background:#111;color:#fff;border:2px solid #fff;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:#bef264">Details</a></span><button type="button" data-c="denied" style="padding:6px 12px;font:inherit;cursor:pointer">Decline</button><button type="button" data-c="granted" style="padding:6px 12px;font:inherit;cursor:pointer;background:#bef264;border:0">Accept</button>\';\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();if(c===\'granted\')load()};\ndocument.body.appendChild(b)}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
+# No <noscript> GTM iframe: it would load Google without consent.
+_GTM_BODY = ""
 
 _LEGAL_THEME_HEAD = (
     '<script>(function(){try{var t=localStorage.getItem("guaq.theme");'
@@ -11882,7 +11890,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
@@ -11959,6 +11967,7 @@ entry-level, and how many show pay.
 - [Cookie Policy]({PUBLIC_BASE_URL}/cookie-policy)
 - [Disclaimer]({PUBLIC_BASE_URL}/disclaimer)
 - [Accessibility Statement]({PUBLIC_BASE_URL}/accessibility-statement)
+- [EmployedBot (our crawler)]({PUBLIC_BASE_URL}/bot)
 
 ## Optional
 - [Sitemap]({PUBLIC_BASE_URL}/sitemap.xml)
