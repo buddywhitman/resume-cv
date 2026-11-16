@@ -11,6 +11,7 @@ Reads the live sitemap, so run it against production after a deploy:
 Stdlib only. Exit code 1 when any page has a finding, so it can gate a release.
 """
 from __future__ import annotations
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 
 import argparse
 import concurrent.futures as cf
@@ -21,7 +22,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-UA = "Mozilla/5.0 (compatible; EmployedSEOAudit/1.0; +https://jobs.guaqai.me)"
+UA = BOT_UA
 TITLE_MIN, TITLE_MAX = 10, 60
 DESC_MIN, DESC_MAX = 25, 160
 

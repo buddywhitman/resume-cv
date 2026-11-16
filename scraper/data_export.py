@@ -38,7 +38,7 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
         r for tid in ticket_ids for r in _rows(cur, "support_ticket_replies", "ticket_id", tid)]
     for table in account_deletion.REPORTS:
         data[table] = _rows(cur, table, "reporter_clerk_id", clerk_id)
-    cur.execute("SELECT email, name, resume_text, plan_tier, created_at FROM users WHERE id = %s;",
+    cur.execute("SELECT email, name, resume_text, plan_tier, created_at, consent_version, consent_at FROM users WHERE id = %s;",
                 (user_id,))
     cols = [d.name for d in cur.description]
     row = cur.fetchone()

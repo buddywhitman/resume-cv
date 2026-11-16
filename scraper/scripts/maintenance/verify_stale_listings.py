@@ -19,6 +19,7 @@ active row shares its URL, so a live twin keeps the URL served.
     python scripts/maintenance/verify_stale_listings.py --apply         # write
     python scripts/maintenance/verify_stale_listings.py --apply --limit 5000
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import argparse
 import json
 import os
@@ -40,7 +41,7 @@ GONE_PATTERNS = re.compile(
     r"|this job (is )?no longer|we('re| are) sorry.{0,40}(job|position).{0,40}(not available|no longer)",
     re.IGNORECASE,
 )
-UA = "Mozilla/5.0 (compatible; EmployedLinkCheck/1.0; +https://jobs.guaqai.me)"
+UA = BOT_UA
 CTX = ssl.create_default_context()
 
 

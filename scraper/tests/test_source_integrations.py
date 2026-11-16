@@ -343,7 +343,7 @@ class TestTransientConnectionResilience(unittest.TestCase):
     def test_client_is_built_with_connect_retries(self):
         import inspect
         src = inspect.getsource(S.main)
-        self.assertIn("AsyncHTTPTransport", src,
+        self.assertIn("PoliteTransport", src,  # subclass of AsyncHTTPTransport (crawl_policy)
                       "the shared httpx client must retry connect-level failures")
         self.assertIn("retries=", src)
 

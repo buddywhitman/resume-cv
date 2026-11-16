@@ -33,6 +33,8 @@ BOT_UA = f"{BOT_NAME}/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)"
 ROBOTS_ALLOWLIST = {"api.smartrecruiters.com"} | {
     h.strip().lower() for h in os.getenv("ROBOTS_ALLOWLIST_HOSTS", "").split(",") if h.strip()}
 
+# Max in-flight requests to one host from this process (12 targets can share a vendor host).
+HOST_CONCURRENCY = int(os.getenv("HOST_CONCURRENCY", "4"))
 ROBOTS_TTL = 24 * 3600
 MAX_CRAWL_DELAY = 60.0
 _TIMEOUT = 8
@@ -40,6 +42,7 @@ _TIMEOUT = 8
 _cache: dict[str, tuple[float, RobotFileParser | None]] = {}
 _lock = threading.Lock()
 _next_slot: dict[str, float] = {}
+_host_sems: dict[str, asyncio.Semaphore] = {}
 
 
 class RobotsDisallowed(httpx.HTTPError):
@@ -141,3 +144,17 @@ async def goto(page, url: str, **kw):
     """`page.goto` behind the robots check."""
     await check(url)
     return await page.goto(url, **kw)
+
+
+class PoliteTransport(httpx.AsyncHTTPTransport):
+    """AsyncHTTPTransport that caps concurrent requests per host at HOST_CONCURRENCY.
+
+    ponytail: the slot is held until response headers arrive, not until the body is read,
+    so a slow body can briefly exceed the cap. Fine for JSON APIs; wrap the stream if not.
+    """
+
+    async def handle_async_request(self, request):
+        host = request.url.host
+        sem = _host_sems.setdefault(host, asyncio.Semaphore(HOST_CONCURRENCY))
+        async with sem:
+            return await super().handle_async_request(request)

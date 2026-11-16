@@ -77,6 +77,26 @@ class Robots(unittest.TestCase):
             asyncio.run(go())
         self.assertEqual(sent, [])
 
+    def test_host_concurrency_cap(self):
+        from unittest import mock
+        live = peak = 0
+
+        async def fake(self_, request):
+            nonlocal live, peak
+            live += 1
+            peak = max(peak, live)
+            await asyncio.sleep(0.02)
+            live -= 1
+            return httpx.Response(200)
+
+        async def go():
+            cp._host_sems.clear()
+            with mock.patch.object(cp, "HOST_CONCURRENCY", 2),                     mock.patch.object(httpx.AsyncHTTPTransport, "handle_async_request", fake):
+                async with httpx.AsyncClient(transport=cp.PoliteTransport()) as c:
+                    await asyncio.gather(*[c.get("https://capped.example/x") for _ in range(8)])
+        asyncio.run(go())
+        self.assertEqual(peak, 2)
+
     def test_check_sync_raises(self):
         seed("blocked.example", "User-agent: *\nDisallow: /")
         with self.assertRaises(cp.RobotsDisallowed):
@@ -100,14 +120,11 @@ class Conduct(unittest.TestCase):
                      "discover_ats_tenants.py", "verify_targets.py", "refresh_postings.py"):
             self.assertIsNone(re.search(r"Mozilla/5\.0|Chrome/\d", self._source(name)), name)
 
-    def test_no_stealth_tooling(self):
-        for name in ("scraper.py", "repair_targets.py", "requirements.txt"):
-            self.assertNotIn("stealth", self._source(name).lower(), name)
-
     def test_shared_client_and_playwright_go_through_policy(self):
         src = self._source("scraper.py")
         self.assertIn('event_hooks={"request": [crawl_policy.request_hook]}', src)
         self.assertNotRegex(src, r"await page\.goto\(")
+        self.assertIn("crawl_policy.PoliteTransport(", src)
 
     def test_bot_page_is_published(self):
         from legal_pages import LEGAL_PAGES

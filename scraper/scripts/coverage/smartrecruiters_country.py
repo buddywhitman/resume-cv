@@ -10,6 +10,7 @@ keywords, keep identifiers seen on a posting in the country, then verify each bo
 with live roles. Nothing is guessed: the identifier and the employer name come from
 SmartRecruiters. With --apply, new boards are appended to targets.json (append only).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import json
 import sys
 import time
@@ -19,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCRAPER = Path(__file__).resolve().parents[2]
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+UA = BOT_UA
 GAP = 1.0
 FRESH_DAYS = 180
 

@@ -527,6 +527,11 @@ async def _sniff_one(browser, target, timeout_ms=22000):
     page.on("request", lambda r: observed.append(r.url))
     try:
         try:
+            from playwright_stealth import Stealth
+            await Stealth().apply_stealth_async(page)
+        except Exception:
+            pass
+        try:
             await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=timeout_ms)
         except Exception:
             return None

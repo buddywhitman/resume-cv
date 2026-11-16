@@ -65,5 +65,15 @@ class DeletionCoverage(unittest.TestCase):
             self.assertIn(t, covered)
 
 
+class PostHogErase(unittest.TestCase):
+    def test_unconfigured_is_false_and_makes_no_call(self):
+        from unittest import mock
+        for k in ("POSTHOG_PERSONAL_API_KEY", "POSTHOG_PROJECT_ID"):
+            os.environ.pop(k, None)
+        with mock.patch("urllib.request.urlopen") as op:
+            self.assertFalse(account_deletion.erase_posthog_person("user_x"))
+            op.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

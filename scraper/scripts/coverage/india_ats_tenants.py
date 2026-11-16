@@ -14,6 +14,7 @@ Both vendors answer an unknown tenant distinctly, so a hit is evidence, not a gu
 Slugs come from the employer's full name or id (5+ characters), never a short generic word.
 Paced at about one request a second per vendor.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import json
 import re
 import sys
@@ -22,8 +23,7 @@ from pathlib import Path
 
 import httpx
 
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/124.0 Safari/537.36", "Accept": "application/json"}
+UA = {"User-Agent": BOT_UA, "Accept": "application/json"}
 GAP = 1.0
 # Legal and filler words only. Never sector words: without "hospitals", Apollo Hospitals and
 # Apollo Tyres are both "apollo".

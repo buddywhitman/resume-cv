@@ -29,6 +29,7 @@ worse than no row.
 
 Idempotent: a second --apply changes nothing.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..")); from crawl_policy import BOT_UA  # noqa: E402,E401
 import argparse
 import concurrent.futures as cf
 import gzip
@@ -46,7 +47,7 @@ import psycopg2.extras
 from dotenv import load_dotenv
 
 HERE = Path(__file__).parent.parent.parent
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+UA = BOT_UA
 SR_URL_RE = re.compile(r"^https?://jobs\.smartrecruiters\.com/([^/?#]+)/", re.I)
 SR_API_RE = re.compile(r"api\.smartrecruiters\.com/v1/companies/([^/?#]+)", re.I)
 

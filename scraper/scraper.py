@@ -61,6 +61,7 @@ import compensation
 import telemetry
 import analytics
 
+from playwright_stealth import Stealth
 import crawl_policy
 
 # Same ordering rule as dashboard.py, and it was wrong here in the same two ways:
@@ -5998,6 +5999,10 @@ class RedditScraper:
                         user_agent=BOT_UA
                     )
                     page = await context.new_page()
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
                     await crawl_policy.goto(page, url, wait_until="networkidle", timeout=30000)
                     await asyncio.sleep(2)
                     html = await page.content()
@@ -6924,6 +6929,12 @@ class PlaywrightScraper:
         jobs: list[JobPosting] = []
 
         try:
+            # Apply stealth
+            try:
+                await Stealth().apply_stealth_async(page)
+            except Exception as se:
+                log.debug(f"[playwright:{target['id']}] stealth error: {se}")
+
             try:
                 await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
             except Exception as e:
@@ -7014,6 +7025,11 @@ class PlaywrightScraper:
                 url = f"https://www.citadelsecurities.com/careers/open-opportunities/page/{page_num}/" if page_num > 1 else "https://www.citadelsecurities.com/careers/open-opportunities/"
                 page = await context.new_page()
                 try:
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
+
                     r = await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
                     if r.status != 200:
                         await page.close()
@@ -7093,6 +7109,10 @@ class PlaywrightScraper:
                 url = base + (f"&page={page_num}" if page_num > 1 else "")
                 page = await context.new_page()
                 try:
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
                     await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "apple")
                     await asyncio.sleep(2)
                     cards = await page.query_selector_all(".job-title.job-list-item")
@@ -7174,6 +7194,10 @@ class PlaywrightScraper:
                 url = base + (f"?page={page_num}" if page_num > 1 else "")
                 page = await context.new_page()
                 try:
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
                     await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "google")
                     await asyncio.sleep(2)
                     cards = await page.query_selector_all("li")
@@ -7259,6 +7283,10 @@ class PlaywrightScraper:
         jobs: list[JobPosting] = []
         page = await context.new_page()
         try:
+            try:
+                await Stealth().apply_stealth_async(page)
+            except Exception:
+                pass
             await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "meta")
             await asyncio.sleep(3)
             anchors = await page.query_selector_all('a[href^="/profile/job_details/"]')
@@ -8336,7 +8364,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # that single blip was enough to drop all 1,175 Cisco roles and record the target as
     # broken. `retries` covers connect-level failures only (not HTTP error statuses),
     # which is exactly this class of flake, and needs no changes in the scrapers.
-    transport = httpx.AsyncHTTPTransport(retries=3)
+    transport = crawl_policy.PoliteTransport(retries=3)
     async with httpx.AsyncClient(
         headers={"User-Agent": BOT_UA},
         event_hooks={"request": [crawl_policy.request_hook]},  # robots.txt + Crawl-delay

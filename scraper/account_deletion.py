@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 log = logging.getLogger("job_scraper.account_deletion")
@@ -104,4 +105,34 @@ def delete_clerk_user(clerk_id: str, secret_key: str | None = None) -> bool:
         return False
     except Exception as e:
         log.warning("Clerk user delete failed for %s: %s", clerk_id, e)
+        return False
+
+
+def erase_posthog_person(clerk_id: str) -> bool:
+    """Delete the PostHog person (and their events) for this Clerk id. Best effort.
+
+    Needs POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID (a personal key with person:write,
+    not the project ingest key). False when unconfigured or when PostHog refuses; the caller
+    logs it. Axiom, Resend and Dodo have no per-person delete we can call: Axiom ages out by
+    dataset retention, Resend logs by Resend's retention, Dodo records are kept for the books.
+    """
+    key = os.getenv("POSTHOG_PERSONAL_API_KEY", "")
+    project = os.getenv("POSTHOG_PROJECT_ID", "")
+    if not key or not project or not clerk_id:
+        return False
+    host = os.getenv("POSTHOG_APP_HOST", "https://us.posthog.com").rstrip("/")
+    headers = {"Authorization": f"Bearer {key}"}
+    try:
+        q = urllib.parse.urlencode({"distinct_id": clerk_id})
+        req = urllib.request.Request(f"{host}/api/projects/{project}/persons/?{q}", headers=headers)
+        with urllib.request.urlopen(req, timeout=10) as r:
+            results = json.loads(r.read().decode("utf-8")).get("results", [])
+        for person in results:
+            d = urllib.request.Request(
+                f"{host}/api/projects/{project}/persons/{person['id']}/?delete_events=true",
+                method="DELETE", headers=headers)
+            urllib.request.urlopen(d, timeout=10).close()
+        return True
+    except Exception as e:
+        log.warning("PostHog person delete failed for %s: %s", clerk_id, e)
         return False
