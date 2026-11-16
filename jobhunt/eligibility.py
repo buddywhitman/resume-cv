@@ -325,16 +325,17 @@ def years_required(text):
             section_optional = False
         if FIELD.search(st):                       # form-style field: the value sits on the next line ("3-6Y", "2 - 4 years", "0")
             nxt = next((x.strip() for x in lines[i + 1: i + 3] if x.strip()), "")
-            m = re.match(r"^(\d{1,2})\s*(?:\+|(?:-|–|to)\s*\d{1,2})?\s*(y|yrs?|years?)?\b\W*$", nxt, re.I)
+            m = re.match(r"^(\d{1,2})\s*(?:\+|(?:-|–|to)\s*(\d{1,2}))?\s*(y|yrs?|years?)?\b\W*$", nxt, re.I)
             if m:
-                found.append((int(m.group(1)), False, "%s: %s" % (st, nxt)))
+                found.append((max(int(m.group(1)), int(m.group(2) or 0)), False, "%s: %s" % (st, nxt)))
             continue
         for m in YEARS.finditer(line):
             before = line[: m.start()]
             if NOT_EXP.search(before[-30:]) or not (EXP_AFTER.search(m.group(3) or "") or EXP_LINE.search(line)):
                 continue
             opt = section_optional or bool(OPTIONAL.search(before))
-            found.append((int(m.group(1)), opt, st[:90]))
+            top = max(int(m.group(1)), int(m.group(2) or 0))      # "2-5 years" asks for up to 5: judge the range by its top number
+            found.append((top, opt, st[:90]))
     req = [f for f in found if not f[1]]
     if not req:
         return None, None
@@ -494,17 +495,19 @@ def check(job, text=None):
 
     # 4. Experience.
     S = kb.config()["targeting"]["seniority"]
-    limit = S["stretch_yoe_for_deep_targets"] if job.get("tier") == "deep" else S["max_yoe_required"]
+    limit = min(S["max_yoe_required"], S["stretch_yoe_for_deep_targets"])   # one limit for every tier: asking for more than 2 years (top of a range) is a no
     yoe, line = years_required(text) if text else (None, None)
     listing_yoe = job.get("yoe_min")
-    if yoe is None and str(listing_yoe or "").isdigit():
-        yoe, line = int(listing_yoe), "listing"
+    # The posting's own words decide. The listing's yoe_min (Employed's estimate, often a default of 2) is used only when there is
+    # no readable posting text (none, or a careers-page shell), never to overrule a posting that states no years.
+    if yoe is None and str(listing_yoe or "").isdigit() and len(text or "") < 800:
+        yoe, line = int(listing_yoe), "listing estimate"
     facts["years_required"] = yoe
     if yoe is not None:
         if yoe > limit:
-            add("no", "asks for %d+ years (%s); the limit for this tier is %d" % (yoe, line, limit))
-        elif yoe >= max(2, limit):
-            add("stretch", "asks for %d+ years (%s)" % (yoe, line))
+            add("no", "asks for %d+ years (%s); the limit is %d" % (yoe, line, limit))
+        elif yoe >= limit:
+            add("stretch", "asks for up to %d years (%s)" % (yoe, line))
         else:
             add("ok", "asks for %d year(s) or fewer" % yoe)
     if text:
@@ -546,7 +549,14 @@ def selftest():
         ("remote, no sponsorship wording", dict(base, location="Remote", work_mode="remote", role_type=None), "We are unable to sponsor visas for this role.", "ok"),
         ("remote worldwide", dict(base, location="Remote", work_mode="remote"), "We hire anywhere in the world.", "ok"),
         ("5+ years in ML systems", dict(base, role_type=None), "Requirements\n5+ years in ML systems.\nLevel: Senior", "no"),
-        ("2+ years is a stretch", dict(base, role_type=None, location="Remote", work_mode="remote"), "You have 2+ years of experience building backend systems.", "stretch"),
+        ("2+ years passes as a stretch", dict(base, role_type=None, location="Remote", work_mode="remote"), "You have 2+ years of experience building backend systems.", "stretch"),
+        ("2-5 years is a no (Sarvam)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n\u2022 2\u20135 years in DevOps, SRE, infrastructure or backend engineering", "no"),
+        ("at least 2 years passes (Anyscale wording)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "We'd love to hear from you if have:\n - At least 2 year of relevant work experience", "stretch"),
+        ("3+ years is a no", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n- 3+ years in DevOps, SRE, or platform engineering", "no"),
+        ("1-2 years passes", dict(base, role_type=None, location="Remote", work_mode="remote"), "1-2 years of experience with Python.", "stretch"),
+        ("0-2 years passes", dict(base, role_type=None, location="Remote", work_mode="remote"), "0-2 years of experience in software engineering.", "stretch"),
+        ("1 year is fine", dict(base, role_type=None, location="Remote", work_mode="remote"), "1+ years of experience with Python.", "ok"),
+        ("0-1 years is fine", dict(base, role_type=None, location="Remote", work_mode="remote"), "0-1 years of experience in software engineering.", "ok"),
         ("unknown startup, no pay", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "Build agents with us.", "unknown"),
         ("unknown startup, 15 LPA", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "CTC: 12-15 LPA plus ESOPs.", "ok"),
         ("unknown startup, 6 LPA", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "Salary: INR 6,00,000 per annum.", "unknown"),
@@ -581,10 +591,12 @@ def selftest():
     assert stage_from_text("Trusted by Fortune 500 customers worldwide.") is None
     assert stage_from_text("Founded in 2004, we now have 3,500 employees.")[0] == "Established"
     assert stage_from_text("A team of 40 employees building agents.") is None
-    assert years_required("Over the past 10 years we grew.\n3-5 years of experience in C++.\nBonus: 8+ years with CUDA")[0] == 3
+    assert years_required("Over the past 10 years we grew.\n3-5 years of experience in C++.\nBonus: 8+ years with CUDA")[0] == 5   # a range counts by its top number
+    assert years_required("\u2022 2\u20135 years in DevOps, SRE, infrastructure or backend engineering")[0] == 5
+    assert years_required("1-2 years of experience with Python")[0] == 2 and years_required("0-1 years of experience")[0] == 1
     assert years_required("- 5+ years in IT engineering or corporate security engineering, ideally at a cloud-native company.")[0] == 5
-    assert years_required("Prior professional experience of 8-10 Years creating technical documentation")[0] == 8
-    assert years_required("Job Type\nFull time\nRequired Experience\n3-6Y\nState")[0] == 3
+    assert years_required("Prior professional experience of 8-10 Years creating technical documentation")[0] == 10
+    assert years_required("Job Type\nFull time\nRequired Experience\n3-6Y\nState")[0] == 6
     assert years_required("Required Experience\n0\nState")[0] == 0
     assert years_required("OpenAI announced a multi-year partnership") == (None, None)
     assert check({"company": "Harvey", "title": "Engineer", "location": "Remote", "work_mode": "remote"}, "Candidates must be based in the United States.")["verdict"] == "no"

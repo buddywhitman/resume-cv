@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Software Engineer - Query Execution](../../personal/software/dremio/software-engineer-query-execution-6f160d48cf/README.md) · tailored · mass
+- [Software Engineer - Query Execution](../../personal/software/dremio/software-engineer-query-execution/README.md) · tailored · mass

@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Software Engineer SRE](../../personal/platforms/startree/software-engineer-sre-a39709741e/README.md) · tailored · mass
+- [Software Engineer SRE](../../personal/platforms/startree/software-engineer-sre/README.md) · tailored · mass

@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Software Engineer- SDET 1](../../personal/software/black-duck-software/software-engineer-sdet-1-a689ede2a1/README.md) · tailored · mass
+- [Software Engineer- SDET 1](../../personal/software/black-duck-software/software-engineer-sdet-1/README.md) · tailored · mass

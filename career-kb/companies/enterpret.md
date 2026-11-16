@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Applied AI Research Engineer](../../personal/research-govt/enterpret/applied-ai-research-engineer-08a66cf147/README.md) · tailored · mass
+- [Applied AI Research Engineer](../../personal/research-govt/enterpret/applied-ai-research-engineer/README.md) · tailored · mass

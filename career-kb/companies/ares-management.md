@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Analyst - Full Stack Developer - Credit Technology](../../personal/software/ares-management/analyst-full-stack-developer-credit-technology-5ed44be598/README.md) · tailored · mass
+- [Analyst - Full Stack Developer - Credit Technology](../../personal/software/ares-management/analyst-full-stack-developer-credit-technology/README.md) · tailored · mass

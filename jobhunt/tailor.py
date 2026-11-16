@@ -89,6 +89,20 @@ def score_bullet(b, tracks_ranked, jd_skills, amap, home=None, terms=None):
     return s, hits
 
 
+DANGLING = re.compile(r"^(?:\W*)(?:(?:\w+ed|\w+t) (?:it|them|this)\b|(?:benchmarked|validated|published|packaged|shipped|deployed|implemented) (?:on|as|in|with|it)\b)|\b(?:the same (?:server|system|pipeline|service|work)|from this work)\b", re.I)
+
+
+def context_warnings(model):
+    """Selected bullets that still open with a dangling reference (no subject on the page): fix with `standalone` in bullets.yaml or an override rewrite."""
+    bad = []
+    for sec in model["sections"].values():
+        for it in sec:
+            for b in it["bullets"]:
+                if DANGLING.search(b["text"]):
+                    bad.append(b["id"])
+    return bad
+
+
 def months(dates):
     end, start = kb.date_key(dates)
     conv = lambda v: (v // 100) * 12 + (v % 100) if v and v != 999999 else (2100 * 12 if v == 999999 else 0)
@@ -137,6 +151,8 @@ def choose(args, ov):
         b = dict(b)
         if b["id"] in ov.get("rewrite", {}):
             b["text"] = ov["rewrite"][b["id"]]
+        elif b.get("standalone"):
+            b["text"] = b["standalone"]          # follow-on bullets read right on their own ("it", "the same server", "Published as" are fixed here)
         home = b.get("employer_default") or b["entry"]
         if home not in entries or home in ov.get("drop_entries", []):
             continue
@@ -489,6 +505,8 @@ def main():
                 problems.append("'%s' not readable by a plain PDF text extractor" % must)
     except ImportError:
         pass
+    if context_warnings(model):
+        print("WARNING: bullets that read badly without their lead bullet (add `standalone` or a rewrite): " + ", ".join(context_warnings(model)), file=sys.stderr)
     for ch in gate_cfg["forbid_chars"]:
         if ch in txt:
             problems.append("forbidden character %r on page" % ch)
@@ -497,7 +515,7 @@ def main():
     shared_on_page = sorted(kb.term_hits(page_text, model["terms"]), key=lambda t: -model["terms"][t])
     shared_off_page = sorted(set(model["terms"]) - set(shared_on_page), key=lambda t: -model["terms"][t])
     report = {"title": args.title, "company": args.company, "tracks": model["tracks"], "pages": m["pages"], "fill": m["fill"],
-              "keywords": cov, "bullets": used, "claims_allowed": model["allowed"], "section_order": model["order"],
+              "keywords": cov, "bullets": used, "claims_allowed": model["allowed"], "section_order": model["order"], "context_warnings": context_warnings(model),
               "jd_terms": {"shared_on_page": shared_on_page[:40],
                            "in_kb_not_on_page": shared_off_page[:25],      # the deep-tier agent can pin a bullet that carries these
                            "repeated_in_jd_not_in_kb": model["term_gaps"]},  # the posting's own vocabulary the KB never uses: mirror it in a rewrite where true, else a real gap

@@ -41,7 +41,8 @@ signal, not a rule:
 4. Keep one title, one date range and one number per claim across every version and LinkedIn:
    inconsistency is the thing that most often sinks a process, more than any single stretch.
 5. Projections: say "estimated" or "projected" and be able to state the assumption in one sentence.
-6. Defaults you chose: CGPA omitted; phone +91 90030 37804; describe private-org systems rather than
+6. Defaults you chose: CGPA omitted; phone: the résumé header prints +91 90030 37804, and every application form gets +919003037804 (E.164, no
+   spaces; "9003037804" where a separate +91 country-code picker exists); describe private-org systems rather than
    naming their repos (protects employer IP; name them if the employer allows).
 7. AI assistance: claim the design, the debugging and the measurement; say "AI-assisted" if asked.
 

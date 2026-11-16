@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Specialist](../../personal/hardware/infineon/specialist-a05ebcc9b2/README.md) · tailored · mass
+- [Specialist](../../personal/hardware/infineon/specialist/README.md) · tailored · mass

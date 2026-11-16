@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [AI Engineer](../../personal/ai/infosys/ai-engineer-6d2e4a22e3/README.md) · tailored · mass
+- [AI Engineer](../../personal/ai/infosys/ai-engineer/README.md) · tailored · mass

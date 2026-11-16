@@ -5,6 +5,7 @@
 | [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
+| [Apple](apple.md) |  | 1 | 0 |
 | [Applied Intuition](applied-intuition.md) | Late stage | 1 | 0 |
 | [Aptiv](aptiv.md) |  | 1 | 0 |
 | [Ares Management](ares-management.md) |  | 1 | 0 |
@@ -20,16 +21,16 @@
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
 | [Celonis](celonis.md) |  | 1 | 0 |
-| [Cerebras](cerebras.md) | Public | 2 | 2 |
+| [Cerebras](cerebras.md) | Public | 1 | 1 |
 | [CERN](cern.md) | Public | 1 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
 | [Citi](citi.md) | Public | 1 | 0 |
 | [Classdojo](classdojo.md) |  | 1 | 0 |
 | [Clera](clera.md) | Seed | 2 | 0 |
-| [ClickHouse](clickhouse.md) |  | 2 | 0 |
+| [ClickHouse](clickhouse.md) |  | 1 | 0 |
 | [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [CloudSEK](cloudsek.md) | Series A | 1 | 0 |
-| [Coinbase](coinbase.md) |  | 2 | 0 |
+| [Coinbase](coinbase.md) |  | 1 | 0 |
 | [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [Crowe](crowe.md) |  | 1 | 0 |
@@ -37,14 +38,12 @@
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
-| [Ditto Insurance](ditto-insurance.md) |  | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
 | [Dropbox](dropbox.md) | Public | 1 | 0 |
 | [Elastic](elastic.md) |  | 1 | 0 |
 | [ElevenLabs](elevenlabs.md) |  | 3 | 3 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
-| [Esri](esri.md) |  | 2 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
@@ -54,7 +53,7 @@
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [Gushwork](gushwork.md) | Seed | 1 | 0 |
 | [Harvey](harvey.md) |  | 3 | 2 |
-| [Hevo Data](hevo-data.md) |  | 2 | 0 |
+| [Hevo Data](hevo-data.md) |  | 1 | 0 |
 | [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
@@ -72,22 +71,18 @@
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
 | [OpenAI](openai.md) |  | 1 | 1 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
-| [PhonePe](phonepe.md) |  | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
-| [Puma](puma.md) | Established | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 2 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 1 | 0 |
 | [Ramp](ramp.md) |  | 1 | 0 |
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
-| [Rubrik](rubrik.md) | Public | 2 | 0 |
+| [Rubrik](rubrik.md) | Public | 1 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
-| [Sarvam AI](sarvam-ai.md) |  | 2 | 2 |
 | [Sentry](sentry.md) |  | 1 | 0 |
-| [Sia](sia.md) | Established | 1 | 0 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Sitemate](sitemate.md) |  | 1 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |
@@ -97,7 +92,6 @@
 | [SS&C](ss-c.md) |  | 1 | 0 |
 | [StarTree](startree.md) | Series B | 1 | 0 |
 | [Stripe](stripe.md) |  | 2 | 0 |
-| [SUNAMY.AI](sunamy-ai.md) |  | 1 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
@@ -112,5 +106,4 @@
 | [Warp](warp.md) | Series B | 1 | 0 |
 | [Whitecircle](whitecircle.md) | Series A | 2 | 0 |
 | [Wikimedia Foundation](wikimedia-foundation.md) |  | 1 | 0 |
-| [Wipro](wipro.md) | Public | 1 | 0 |
 | [Working Nomads](working-nomads.md) |  | 1 | 0 |

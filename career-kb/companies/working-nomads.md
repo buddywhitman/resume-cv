@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Remote Embedded Software Engineer – Tool Qualification](../../personal/platforms/working-nomads/remote-embedded-software-engineer-tool-qualifica-3b558d0082/README.md) · tailored · mass
+- [Remote Embedded Software Engineer – Tool Qualification](../../personal/platforms/working-nomads/remote-embedded-software-engineer-tool-qualifica/README.md) · tailored · mass

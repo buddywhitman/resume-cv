@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Field Deployment Engineer, Northern Europe](../../personal/ai/axon/field-deployment-engineer-northern-europe-5bda2a265b/README.md) · tailored · mass
+- [Field Deployment Engineer, Northern Europe](../../personal/ai/axon/field-deployment-engineer-northern-europe/README.md) · tailored · mass

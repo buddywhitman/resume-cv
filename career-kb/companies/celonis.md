@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Software Engineer - Infrastructure](../../personal/software/celonis/software-engineer-infrastructure-8cafd12742/README.md) · tailored · mass
+- [Software Engineer - Infrastructure](../../personal/software/celonis/software-engineer-infrastructure/README.md) · tailored · mass

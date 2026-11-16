@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Site Reliability Engineer (US - Pacific time)](../../personal/platforms/posthog/site-reliability-engineer-us-pacific-time-45ffd674be/README.md) · tailored · mass
+- [Site Reliability Engineer (US - Pacific time)](../../personal/platforms/posthog/site-reliability-engineer-us-pacific-time/README.md) · tailored · mass

@@ -8,10 +8,26 @@ Any agent, cloud or local, can resume the owner's job hunt from files alone. Rea
 4. **`personal/INDEX.md`**: every live application packet, deadline first, with links to its folder.
 5. **`career-kb/companies/INDEX.md`**: one dossier per company (funding stage, roles worked, links to research and outreach).
 
+## Owner's standing rules (the canonical list; everything said in chat that must outlive a session is here)
+**Eligibility** (enforced in code: `jobhunt/eligibility.py`, `jobhunt/config.yaml → eligibility`; never override a `no` or `watch`):
+- Indian citizen, no other work authorisation. Graduates B.Tech July 2027. Remote from Dec 2026. In-office from May 2027, permanent roles only; no internships from May 2027; US in-office excluded.
+- Remote abroad is fine as a contractor through the owner's Indian company (no visa). A posting that makes local work authorisation or residency a condition ("must be located in EMEA", "work authorisation in the US, UK or Canada") is a `no`.
+- **Experience: reject any posting that asks for 3 or more years. A range is judged by its top number: "2-5 years", "1-3 years", "3+" are out; "0-1", "0-2", "1-2" and a plain "2 years" pass** (owner, 2026-11-16).
+  The posting's own words decide; Employed's `yoe_min` is only an estimate and only counts when there is no readable posting text.
+- Startups need a publicly stated Series A+ (or raise >= $3M India / $5M elsewhere, or stated pay >= 12 LPA).
+**Résumé and answers** (`career-kb/`, `jobhunt/tailor.py`, `jobhunt/forms.py`):
+- Every fact comes from `career-kb/` (ledger, bullets, answers). Never use a metric graded `U`. `risky` claims only on a page a person reviews.
+- A bullet must make sense on its own: follow-on bullets carry a `standalone` wording in `bullets.yaml`; `report.json → context_warnings` must be empty; read `resume.txt` as a screener would.
+- **Phone: forms get `+919003037804` (no spaces; `9003037804` where a +91 picker exists). The résumé header prints `+91 90030 37804`.** Email `pulkit.talks@gmail.com`.
+- Each packet has `form-answers.json`: every question the form asks, answered from `career-kb/answers.yaml` (`ready`), to be read first (`review`), or to be drafted (`hold`). Recurring questions get a canonical answer in `answers.yaml → short_answers` and a rule in `forms.py`.
+  Example: "describe any experience working in operating system kernels or other low level hardware environments" → `short_answers.os_kernel_low_level` (honest that Linux-kernel contributions are not yet done).
+**Deep prep is automatic** (owner approved everything on 2026-11-15): research, people, résumé override, form answers, outreach, one-page notes for every eligible deep-tier role, deadline first. Never done by an agent: submit, send, accept, create accounts. Gmail: drafts only.
+**Housekeeping**: write results to files, sync state, export the vault, add a log entry, then stop. Keep chat context small.
+
 ## Where things live
 | What | Where |
 |---|---|
-| Packets to act on (résumé PDF, form answers, research, outreach, one-page notes) | `personal/<category>/<company>/<role-slug>-<id>/` (mirrored from the state branch) |
+| Packets to act on | `personal/<category>/<company>/<role-title>/` (mirrored from the state branch). File names say what they are: `Pulkit_Kumar_Resume_<Company>_<Role>.pdf` (upload this), `form-answers.json`, `company-and-team-research.md`, `outreach-messages-and-send-order.md`, `one-page-note-*.md`. The tracker id is in each folder's `README.md`. |
 | Company dossiers | `career-kb/companies/<company>.md` |
 | Facts about the owner (the only source for anything written about them) | `career-kb/` (`claims/ledger.yaml`, `bullets.yaml`, `answers.yaml`, `dossiers/`) |
 | Working state (jobs, packets, funding stages, queue page) | branch `jobhunt-state`, checked out at `.jobhunt-state/` by `python jobhunt/tracker.py init` |

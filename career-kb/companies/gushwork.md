@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Forward Deployed Engineer](../../personal/ai/gushwork/forward-deployed-engineer-b30cd96acd/README.md) · tailored · mass
+- [Forward Deployed Engineer](../../personal/ai/gushwork/forward-deployed-engineer/README.md) · tailored · mass

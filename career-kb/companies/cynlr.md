@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Solutions Engineering](../../personal/ai/cynlr/solutions-engineering-f6a35ba00c/README.md) · tailored · mass
-- [Software Engineering Roles](../../personal/ai/cynlr/software-engineering-roles-3e4021e71b/README.md) · tailored · mass
+- [Solutions Engineering](../../personal/ai/cynlr/solutions-engineering/README.md) · tailored · mass
+- [Software Engineering Roles](../../personal/ai/cynlr/software-engineering-roles/README.md) · tailored · mass

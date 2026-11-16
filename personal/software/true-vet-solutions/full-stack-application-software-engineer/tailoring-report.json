@@ -1,0 +1,132 @@
+{
+ "title": "Full Stack Application/Software Engineer",
+ "company": "True Vet Solutions",
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "backend"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [],
+  "on_page": [],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": null
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.36",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.09",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "full",
+   "stack",
+   "core",
+   "job",
+   "google"
+  ],
+  "in_kb_not_on_page": [
+   "time",
+   "meta",
+   "jazzhr",
+   "microsoft",
+   "page"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "true vet solutions",
+   "full stack application/software",
+   "someone who served",
+   "every benefit"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

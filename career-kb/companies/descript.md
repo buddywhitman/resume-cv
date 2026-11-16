@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Applied Research Scientist, AI Research](../../personal/research-govt/descript/applied-research-scientist-ai-research-da69772459/README.md) · tailored · mass
+- [Applied Research Scientist, AI Research](../../personal/research-govt/descript/applied-research-scientist-ai-research/README.md) · tailored · mass

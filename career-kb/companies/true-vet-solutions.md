@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Full Stack Application/Software Engineer](../../personal/software/true-vet-solutions/full-stack-application-software-engineer-a8d7cd3ccf/README.md) · tailored · mass
-- [Platform/Software Engineer](../../personal/software/true-vet-solutions/platform-software-engineer-0128b236f2/README.md) · tailored · mass
+- [Full Stack Application/Software Engineer](../../personal/software/true-vet-solutions/full-stack-application-software-engineer/README.md) · tailored · mass
+- [Platform/Software Engineer](../../personal/software/true-vet-solutions/platform-software-engineer/README.md) · tailored · mass

@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Machine Learning Engineer](../../personal/research-govt/cern/machine-learning-engineer-03f23542ba/README.md) · tailored · mass
+- [Machine Learning Engineer](../../personal/research-govt/cern/machine-learning-engineer/README.md) · tailored · mass

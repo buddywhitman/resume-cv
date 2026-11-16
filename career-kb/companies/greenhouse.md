@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Software Engineer](../../personal/software/greenhouse/software-engineer-2e4a58621e/README.md) · tailored · mass
+- [Software Engineer](../../personal/software/greenhouse/software-engineer/README.md) · tailored · mass

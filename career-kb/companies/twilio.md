@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Machine Learning Engineer 2](../../personal/software/twilio/machine-learning-engineer-2-4f81a9562f/README.md) · tailored · mass
+- [Machine Learning Engineer 2](../../personal/software/twilio/machine-learning-engineer-2/README.md) · tailored · mass

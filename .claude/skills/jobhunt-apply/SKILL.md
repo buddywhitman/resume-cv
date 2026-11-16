@@ -31,7 +31,7 @@ sessions (ATS accounts, LinkedIn). If no browser tool is available in this sessi
    - salary: follow `apply.salary_expectation`.
    Anything in `apply.never_guess`, or a required question you cannot answer from the KB → do not guess:
    `tracker.py set <id> status=held hold_reason="needs answer: <question text>"` and move on.
-4. Review the whole form once against answers.json (name, email, phone, links, résumé attached).
+4. Fill each field from `form-answers.json` (`ready` answers as written; `review` ones only after reading the posting; never submit with a required `hold`). Phone is `+919003037804`. Then review the whole form once against answers.json (name, email, phone, links, résumé attached).
 5. Mode:
    - `apply.mode: live` → submit. Confirm you see the confirmation page or message. A verification code sent by email: read it with the Gmail tools if available, else hold with `hold_reason="email code needed"`.
    - `dry_run` → stop before submit, save a screenshot to the packet as `filled.png`, set `status=dry_run_ok`.

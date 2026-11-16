@@ -4,7 +4,8 @@ schema_version: 1
 # ───────────── Who is applying (header + reusable one-liners; facts mirror career-kb) ─────────────
 profile:
   name: "Pulkit Kumar"
-  phone: "+91 90030 37804"
+  phone: "+91 90030 37804"                # printed in the résumé header
+  phone_e164: "+919003037804"             # what application forms want (no spaces); also in career-kb/answers.yaml identity
   email: "pulkit.talks@gmail.com"
   links:                                    # label → url, in display order
     Portfolio: "https://buddywhitman.vercel.app"
@@ -67,8 +68,8 @@ targeting:
     - {name: "systems / backend / distributed", tracks: [backend, platform], title_regex: "backend|distributed systems|systems engineer|member of technical staff|software engineer|software developer|\\bsde\\b"}
   seniority:
     accept_role_types: [internship, new_grad, junior, founding_engineer]
-    max_yoe_required: 2                     # postings asking for more are skipped unless the company is deep-tier
-    stretch_yoe_for_deep_targets: 3
+    max_yoe_required: 2                     # owner 2026-11-16: reject postings asking for 3+ years; a range is judged by its TOP number (2-5 is out; 0-1, 0-2, 1-2, a plain 2 pass)
+    stretch_yoe_for_deep_targets: 2         # no deep-tier exception: same limit as max_yoe_required
   location:
     remote_ok: true                         # anywhere, immediately
     india_onsite_cities: [Bengaluru, Bangalore]   # dates: eligibility.onsite_intern_from / onsite_fulltime_from

@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Firmware Engineer](../../personal/software/applied-intuition/firmware-engineer-9ef79c02e9/README.md) · tailored · mass
+- [Firmware Engineer](../../personal/software/applied-intuition/firmware-engineer/README.md) · tailored · mass

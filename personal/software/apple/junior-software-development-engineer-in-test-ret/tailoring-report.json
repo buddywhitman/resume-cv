@@ -1,0 +1,180 @@
+{
+ "title": "Junior Software Development Engineer in Test - Retail Engineering - IS&T",
+ "company": "Apple",
+ "tracks": [
+  "backend",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "Java",
+   "Playwright",
+   "Playwright",
+   "accessibility",
+   "testing",
+   "integration testing",
+   "debugging",
+   "root cause analysis",
+   "Compliance"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "Java",
+   "Playwright",
+   "Playwright",
+   "accessibility",
+   "testing",
+   "integration testing",
+   "debugging",
+   "root cause analysis",
+   "Compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "iOS"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.917
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.21",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.19",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "test",
+   "retail",
+   "education",
+   "government",
+   "web",
+   "api",
+   "records"
+  ],
+  "in_kb_not_on_page": [
+   "account",
+   "quality",
+   "app",
+   "healthcare",
+   "card",
+   "hours",
+   "reservations",
+   "services"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "apple store",
+   "window apple",
+   "test retail",
+   "workplace policy learn",
+   "watch vision airpods",
+   "submit resume",
+   "store mac ipad",
+   "search results",
+   "san francisco",
+   "mac ipad iphone",
+   "learn more opens",
+   "iphone watch vision",
+   "ipad iphone watch",
+   "inclusion and diversity",
+   "government shop"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

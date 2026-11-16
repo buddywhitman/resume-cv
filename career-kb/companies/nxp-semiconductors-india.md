@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Firmware Engineer](../../personal/hardware/nxp/firmware-engineer-41a9f910b2/README.md) · tailored · mass
+- [Firmware Engineer](../../personal/hardware/nxp/firmware-engineer/README.md) · tailored · mass

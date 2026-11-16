@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Customer Engineer, APAC](../../personal/ai/cresta/customer-engineer-apac-9d57f20670/README.md) · tailored · mass
+- [Customer Engineer, APAC](../../personal/ai/cresta/customer-engineer-apac/README.md) · tailored · mass

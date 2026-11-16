@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Research Scientist / Engineer – Training Infrastructure](../../personal/research-govt/luma-ai/research-scientist-engineer-training-infrastruct-ae2bc6f592/README.md) · tailored · mass
-- [Research Scientist / Engineer – Reinforcement Learning Infrastructure](../../personal/research-govt/luma-ai/research-scientist-engineer-reinforcement-learni-e1fe459c68/README.md) · tailored · mass
+- [Research Scientist / Engineer – Training Infrastructure](../../personal/research-govt/luma-ai/research-scientist-engineer-training-infrastruct/README.md) · tailored · mass
+- [Research Scientist / Engineer – Reinforcement Learning Infrastructure](../../personal/research-govt/luma-ai/research-scientist-engineer-reinforcement-learni/README.md) · tailored · mass

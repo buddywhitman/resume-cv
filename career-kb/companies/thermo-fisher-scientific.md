@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Research Associate I - Patient Centered Research, Evidera](../../personal/research-govt/thermo-fisher-scientific/research-associate-i-patient-centered-research-e-0bc92abc58/README.md) · held · mass
+- [Research Associate I - Patient Centered Research, Evidera](../../personal/research-govt/thermo-fisher-scientific/research-associate-i-patient-centered-research-e/README.md) · held · mass

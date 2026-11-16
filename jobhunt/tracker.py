@@ -230,7 +230,8 @@ def score(job):
 
     rt, yoe = job.get("role_type"), job.get("yoe_min")
     yoe = int(yoe) if str(yoe or "").isdigit() else None
-    max_yoe = T["seniority"]["stretch_yoe_for_deep_targets"] if target else T["seniority"]["max_yoe_required"]
+    max_yoe = min(T["seniority"]["stretch_yoe_for_deep_targets"], T["seniority"]["max_yoe_required"])
+    # Listing estimates (Employed's yoe_min) are only skipped when clearly senior; the eligibility check reads the posting itself.
     if yoe is not None and yoe > max_yoe:
         return 0, "skip", ["asks for %d+ years" % yoe], None
     if rt in T["seniority"]["accept_role_types"] or junior_marker:
@@ -590,6 +591,11 @@ def packet(jid, overrides=None, reviewed=False, force=False):
     except ValueError:
         res = {"gate": "HOLD: tailor crashed: " + r.stderr[-300:]}
     ok = r.returncode == 0
+    try:                                         # match the posting's own form questions to the canonical answers (writes form-answers.json)
+        import forms
+        forms.fill(out, job=job, mode=mode)
+    except Exception as ex:                      # a form-matching problem must never block the packet
+        print("form answers not written: %s" % ex, file=sys.stderr)
     set_fields(jid, ["status=%s" % ("tailored" if ok else "held"), "gate=%s" % json.dumps(res.get("gate")),
                      "coverage=%s" % json.dumps(res.get("coverage")), "jd_match=%s" % json.dumps(res.get("jd_match")), "packet=applications/%s" % jid,
                      "hold_reason=%s" % json.dumps("" if ok else res.get("gate"))])

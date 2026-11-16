@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Solutions Engineer](../../personal/software/ema/solutions-engineer-8db1ebd58a/README.md) · tailored · mass
-- [Forward Deployed Builder](../../personal/software/ema/forward-deployed-builder-a30c6694e7/README.md) · tailored · mass
+- [AI Resident UK/EMEA](../../personal/software/ema/ai-resident-uk-emea/README.md) · tailored · mass
+- [Forward Deployed Builder](../../personal/software/ema/forward-deployed-builder/README.md) · tailored · mass

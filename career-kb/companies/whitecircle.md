@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [ML Research Engineer](../../personal/research-govt/whitecircle/ml-research-engineer-ce24ee054c/README.md) · tailored · mass
-- [Research Engineer (Evals)](../../personal/research-govt/whitecircle/research-engineer-evals-6d6c7d6b0f/README.md) · tailored · mass
+- [ML Research Engineer](../../personal/research-govt/whitecircle/ml-research-engineer/README.md) · tailored · mass
+- [Research Engineer (Evals)](../../personal/research-govt/whitecircle/research-engineer-evals/README.md) · tailored · mass

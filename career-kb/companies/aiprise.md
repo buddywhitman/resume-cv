@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)](../../personal/software/aiprise/software-engineer-i-full-stack-frontend-focused-7a6ab73255/README.md) · tailored · mass
-- [Software Engineer I (Bangalore, India)](../../personal/software/aiprise/software-engineer-i-bangalore-india-a4c0da6dbb/README.md) · tailored · mass
+- [Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)](../../personal/software/aiprise/software-engineer-i-full-stack-frontend-focused/README.md) · tailored · mass
+- [Software Engineer I (Bangalore, India)](../../personal/software/aiprise/software-engineer-i-bangalore-india/README.md) · tailored · mass

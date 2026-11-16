@@ -36,6 +36,11 @@ so keep it current and always give the link after a run.
    the queue page links the raw PDF so it opens in the browser's own viewer. Confirm with the owner.
 7. Rebuild older packets (`tracker.py rescore && check --recheck`, then `packet <id>`) so they pick up visible URLs, the second paper and the Linux evidence.
 
+## 0a. Rules changed on 2026-11-16 (owner; supersedes anything below)
+- Experience gate: reject postings asking for **3+ years**; a range counts by its top number (2-5 is out; 0-1, 0-2, 1-2, a plain 2 pass). One limit for every tier (no deep-tier exception). Config: `targeting.seniority.max_yoe_required: 2`.
+- Résumé bullets must stand alone (`standalone` in `bullets.yaml`, `context_warnings` in `report.json`). Forms get `+919003037804`. `forms.py` writes `form-answers.json` per packet.
+- Full list of standing rules: `.agents/handoff/README.md`.
+
 ## 0. Rules changed on 2026-11-14 (read first; supersedes older text below)
 - **Remote contractor route**: remote roles abroad need no visa; the owner engages through their Indian private limited (or the employer's EOR).
   Only residency, citizenship/clearance, "no contractors" and "does not hire outside region" close a remote role. A posting demanding local

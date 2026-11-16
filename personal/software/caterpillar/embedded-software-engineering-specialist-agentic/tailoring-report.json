@@ -1,0 +1,181 @@
+{
+ "title": "Embedded Software Engineering Specialist - Agentic IDE",
+ "company": "Caterpillar",
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "backend"
+ ],
+ "pages": 1,
+ "fill": 0.993,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "TypeScript",
+   "RAG",
+   "agentic workflows",
+   "LangChain",
+   "CI/CD",
+   "MATLAB",
+   "mentoring",
+   "LLM",
+   "LLMs",
+   "Agentic",
+   "Anthropic",
+   "firmware",
+   "Embedded"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "TypeScript",
+   "RAG",
+   "agentic workflows",
+   "LangChain",
+   "CI/CD",
+   "MATLAB",
+   "mentoring",
+   "LLM",
+   "LLMs",
+   "Agentic",
+   "Anthropic",
+   "firmware",
+   "Embedded"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Large Language Models",
+   "fine-tuning",
+   "prompt engineering",
+   "OpenAI",
+   "operating systems",
+   "compilers",
+   "html"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.682
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.15",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "embedded",
+   "control",
+   "api",
+   "python",
+   "typescript",
+   "llm",
+   "anthropic"
+  ],
+  "in_kb_not_on_page": [
+   "vision",
+   "models",
+   "platform",
+   "volunteer",
+   "account",
+   "large",
+   "dates"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "level extensive",
+   "technical solutions",
+   "developer tools",
+   "troubleshooting approaches",
+   "tools and techniques",
+   "technical troubleshooting",
+   "technical competence",
+   "technical challenges",
+   "subject matter",
+   "specialist agentic ide",
+   "resolve technical issues",
+   "ide extensions",
+   "hardware electrical controls",
+   "embedded c++",
+   "code opencode"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

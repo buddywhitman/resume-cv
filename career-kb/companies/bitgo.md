@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [SOC Analyst](../../personal/software/bitgo/soc-analyst-4b7e161613/README.md) · tailored · mass
+- [SOC Analyst](../../personal/software/bitgo/soc-analyst/README.md) · tailored · mass

@@ -1,0 +1,136 @@
+{
+ "title": "Founding Full Stack Software Engineer, Consulting",
+ "company": "OpenAI",
+ "tracks": [
+  "founding-eng",
+  "full-stack",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.979,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "security",
+   "compliance"
+  ],
+  "on_page": [
+   "security",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "OpenAI"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.667
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.40",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.18",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.02",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "full",
+   "stack",
+   "chatgpt"
+  ],
+  "in_kb_not_on_page": [
+   "policy",
+   "end to end",
+   "employers"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "san francisco",
+   "los angeles county",
+   "job posting",
+   "job duties",
+   "https form.asana.com",
+   "founding full stack",
+   "fair chance ordinance",
+   "consultants everywhere",
+   "artificial intelligence"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

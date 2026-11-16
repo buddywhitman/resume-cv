@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Performance Engineer - Benchmarking](../../personal/ai/supabase/performance-engineer-benchmarking-dc59975345/README.md) · tailored · mass
-- [Performance Engineer - Performance Analysis & Tuning](../../personal/ai/supabase/performance-engineer-performance-analysis-tuning-e8cfa026db/README.md) · tailored · mass
+- [Performance Engineer - Benchmarking](../../personal/ai/supabase/performance-engineer-benchmarking/README.md) · tailored · mass
+- [Performance Engineer - Performance Analysis & Tuning](../../personal/ai/supabase/performance-engineer-performance-analysis-tuning/README.md) · tailored · mass

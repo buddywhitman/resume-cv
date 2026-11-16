@@ -31,6 +31,22 @@ LIVE = {"tailored", "held", "applied", "acknowledged", "assessment", "interview"
 COPY = ["resume.pdf", "resume.txt", "answers.json", "answers_custom.json", "research.md", "outreach.md",
         "overrides.yaml", "questions.json", "report.json", "jd.md"]
 COPY_GLOB = re.compile(r"^note_.*\.md$")
+COPY += ["form-answers.json"]
+# The state branch keeps the tools' own file names; the mirror under personal/ uses names a person can read at a glance.
+HUMAN = {"resume.txt": "resume-text-as-an-ats-reads-it.txt", "answers.json": "identity-and-availability-answers.json",
+         "answers_custom.json": "written-answers-drafted-for-this-role.json", "form-answers.json": "form-answers.json",
+         "research.md": "company-and-team-research.md", "outreach.md": "outreach-messages-and-send-order.md",
+         "overrides.yaml": "resume-tailoring-choices.yaml", "questions.json": "application-form-questions.json",
+         "report.json": "tailoring-report.json", "jd.md": "job-posting.md"}
+
+
+def human_name(name, j):
+    if name == "resume.pdf":                              # the file the owner uploads: say whose, for which company and role
+        return "Pulkit_Kumar_Resume_%s_%s.pdf" % (slug(j["company"], 24).replace("-", "_").title(), slug(j["title"], 36).replace("-", "_").title())
+    m = re.match(r"^note_(.*)\.md$", name)
+    if m:
+        return "one-page-note-%s.md" % m.group(1).replace("_", "-")
+    return HUMAN.get(name, name)
 # Track -> personal/<category>. An existing personal/*/<company> folder always wins (the owner's own filing).
 CATEGORY = {"ml-infra": "ai", "ai-eng": "ai", "ml-eng": "ai", "forward-deployed": "ai", "research": "research-govt",
             "quant-research": "finance", "embedded": "embedded", "vlsi-fpga": "hardware", "platform": "platforms",
@@ -108,12 +124,31 @@ def role_readme(j):
         lines.append(f"- Hold: {j['hold_reason']}")
     if e.get("reasons"):
         lines.append("- Eligibility reasons: " + "; ".join(e["reasons"]))
-    lines += ["", "Files: `resume.pdf` (submit this), `answers*.json` (form answers), `research.md` and `outreach.md` (deep tier), `note_*.md` (one-pagers offered in outreach), `jd.md` (posting as read)."]
+    lines += ["", "## What is in this folder",
+              "- `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.",
+              "- `form-answers.json`: every question the application form asks, with the answer to give (ready / review / hold).",
+              "- `written-answers-drafted-for-this-role.json`: longer answers written for this role (deep tier).",
+              "- `identity-and-availability-answers.json`: name, phone (+919003037804), links, start dates, work authorisation.",
+              "- `company-and-team-research.md`, `outreach-messages-and-send-order.md`, `one-page-note-*.md`: research, the messages to send and in what order (deep tier).",
+              "- `resume-tailoring-choices.yaml`, `tailoring-report.json`, `resume-text-as-an-ats-reads-it.txt`: how the résumé was built and how an ATS reads it.",
+              "- `job-posting.md`, `application-form-questions.json`: the posting and its form as read."]
     return "\n".join(lines) + "\n"
 
 
 def rank(j):
     return (j.get("deadline") or "9999", 0 if j.get("tier") == "deep" else 1, -(j.get("score") or 0))
+
+
+def role_dirnames(jobs):
+    """job id -> folder name: the role title as a slug; a short id is appended only when two roles of one company share a title."""
+    groups = {}
+    for j in jobs:
+        groups.setdefault((j["company"].lower(), slug(j["title"])), []).append(j["id"])
+    names = {}
+    for (co, sl), ids in groups.items():
+        for n, i in enumerate(sorted(ids)):
+            names[i] = sl if n == 0 else "%s-%s" % (sl, i[:6])
+    return names
 
 
 def export():
@@ -123,10 +158,18 @@ def export():
     known = existing_company_dirs()
     live = sorted([j for j in jobs if j.get("status") in LIVE], key=rank)
     changed, by_company, chosen = 0, {}, {}
+    dirnames = role_dirnames(jobs)
     for j in sorted(jobs, key=rank):
         src = os.path.join(STATE, j.get("packet") or f"applications/{j['id']}")
         cdir = chosen.get(j["company"].lower()) or company_dir(j, known)
-        dest = os.path.join(PERSONAL, cdir, f"{slug(j['title'])}-{j['id']}")
+        dest = os.path.join(PERSONAL, cdir, dirnames[j["id"]])
+        old = os.path.join(PERSONAL, cdir, f"{slug(j['title'])}-{j['id']}")      # earlier naming: title-slug plus the full tracker id
+        if os.path.isdir(old) and old != dest:
+            if os.path.isdir(dest):
+                shutil.rmtree(old)
+            else:
+                shutil.move(old, dest)
+            changed += 1
         if j.get("status") not in LIVE:
             # Not live: keep an existing folder (history) but refresh its README so it says why; never create one.
             if os.path.isdir(dest):
@@ -137,8 +180,13 @@ def export():
             for name in sorted(os.listdir(src)):
                 if name in COPY or COPY_GLOB.match(name):
                     os.makedirs(dest, exist_ok=True)
-                    if not same(os.path.join(src, name), os.path.join(dest, name)):
-                        shutil.copy(os.path.join(src, name), os.path.join(dest, name))
+                    hn = human_name(name, j)
+                    if hn != name and os.path.exists(os.path.join(dest, name)):
+                        os.remove(os.path.join(dest, name)); changed += 1                 # drop the old machine-style name
+                    for stale in (f for f in os.listdir(dest) if f.startswith("Pulkit_Kumar_Resume_") and f.endswith(".pdf") and f != hn and name == "resume.pdf"):
+                        os.remove(os.path.join(dest, stale)); changed += 1                # company or role was renamed
+                    if not same(os.path.join(src, name), os.path.join(dest, hn)):
+                        shutil.copy(os.path.join(src, name), os.path.join(dest, hn))
                         changed += 1
         if os.path.isdir(dest):
             changed += write_if_changed(os.path.join(dest, "README.md"), role_readme(j))

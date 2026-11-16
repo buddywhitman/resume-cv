@@ -52,7 +52,11 @@ experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watc
    Then `python jobhunt/tracker.py packet <id> --reviewed`. Read `resume.txt` once as a screener would, for five seconds: the first eight lines must show the
    role title, the 2-3 most relevant proof points with numbers, and the JD's main keywords. No result may appear twice on the page.
    Check `report.json`: coverage ≥ 0.9, one page, fill ≥ 0.95. Terms under `jd_keywords_without_evidence` are real gaps: never add them to the page.
-5. **Custom questions.** For each non-standard question in `questions.json` (why us, describe a project, etc.), write the answer
+5. **Custom questions.** `packet` already wrote `form-answers.json` (`jobhunt/forms.py`): every question the posting asks, answered from `career-kb/answers.yaml` where a canonical answer exists
+   (`ready`), flagged `review` (read against the posting: work authorisation, sponsorship, consent boxes) or `hold`. Draft an answer for every required `hold`, add it to `answers_custom.json`,
+   and if the question will recur (it is not about this company) add the answer to `answers.yaml → short_answers` and a rule to `forms.py`. Phone goes into forms as `+919003037804` (never the spaced form).
+   Context check: `report.json → context_warnings` must be empty; a bullet that only makes sense after another bullet gets a `standalone` wording in `bullets.yaml` or a `rewrite` in the override.
+   Old text of this step follows. For each non-standard question in `questions.json` (why us, describe a project, etc.), write the answer
    to `applications/<id>/answers_custom.json` as `{question: answer}`: specific to this company's work from step 2, ≤ 120 words each,
    facts from the KB. Legal, visa, demographic and salary-history questions are answered only from `career-kb/answers.yaml`; if it has no answer, write `"HOLD"`.
 6. **Outreach.** Follow `jobhunt/outreach.md` (message shape, limits, proof library, templates). Write `applications/<id>/outreach.md` with, per contact:

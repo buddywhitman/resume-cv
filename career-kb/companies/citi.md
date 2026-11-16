@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Full Stack Java and Angular Developer](../../personal/finance/citi/full-stack-java-and-angular-developer-4487e20027/README.md) · tailored · mass
+- [Full Stack Java and Angular Developer](../../personal/finance/citi/full-stack-java-and-angular-developer/README.md) · tailored · mass

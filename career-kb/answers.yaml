@@ -7,7 +7,10 @@ identity:
   legal_name: "Pulkit Kumar"
   email: "pulkit.talks@gmail.com"
   university_email: "pulkit.kumar@learner.manipal.edu"
-  phone: "+91 90030 37804"
+  phone: "+919003037804"                 # what forms want (E.164, no spaces). The résumé header prints it as "+91 90030 37804".
+  phone_display: "+91 90030 37804"
+  phone_e164: "+919003037804"
+  phone_national: "9003037804"           # for forms with a separate country-code picker (India, +91)
   location: "Bengaluru, Karnataka, India (studying in Manipal)"
   links: {linkedin: "https://linkedin.com/in/buddywhitman", portfolio: "https://buddywhitman.vercel.app", product: "https://jobs.guaqai.me", orcid: "https://orcid.org/0000-0003-4078-1780", github: "https://github.com/buddywhitman"}
 
@@ -100,6 +103,16 @@ short_answers:
     I contributed FlowPrefill to vLLM: CUDA-event sub-chunk prefill preemption with a starvation
     bound I found while benchmarking. It cut P99 time-to-first-token 21% on Qwen3-1.7B. I also
     contributed parallel speculative drafting (P-EAGLE) and a checkpoint-convention fix to SGLang.
+  os_kernel_low_level: >
+    I should be upfront that I have not yet contributed to the Linux kernel itself; my low-level work is bare-metal, RTOS,
+    FPGA and kernel-interface work. I architected our solar race car's electronics around an STM32H7 on FreeRTOS, with 40+
+    CAN-based sensor drivers, DMA-driven display output and QSPI external-memory boot, profiled with Tracealyzer. I wrote
+    Verilog CAN and I2C bus controllers and brought them up on a Zynq-7000 FPGA through synthesis and timing closure, wrote a
+    custom Cortex-A53 bootloader on a Raspberry Pi 3B+, and designed a single-cycle RV32I core. On Linux, I built an AF_XDP/eBPF
+    ingress path that steers a UDP port into user space (measured against a 1.37 microsecond recvfrom baseline) for a C++20
+    trading engine, run a production server with Docker, systemd units and cron-driven Bash watchdogs, and run a two-node
+    SLURM + OpenMPI cluster with CUDA-aware MPI. On GPUs I wrote a fused Triton kernel for SGLang (1.6-3.2x faster than the
+    PyTorch reference) and changed a CUDA kernel in JPMorgan's QOKit (4.9x faster). The Linux kernel is where I want to go next.
   why_this_role_template: >
     {company} is working on {specific product/problem from their engineering blog or JD}. I've
     built {closest entry's one_liner}, and {one specific way that experience maps to their stack}.

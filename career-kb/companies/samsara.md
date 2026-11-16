@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Firmware Engineer ](../../personal/software/samsara/firmware-engineer-47181b84e8/README.md) · tailored · mass
+- [Firmware Engineer ](../../personal/software/samsara/firmware-engineer/README.md) · tailored · mass

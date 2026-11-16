@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [DevOps Engineer](../../personal/embedded/toradex/devops-engineer-a77332c340/README.md) · tailored · mass
+- [DevOps Engineer](../../personal/embedded/toradex/devops-engineer/README.md) · tailored · mass
