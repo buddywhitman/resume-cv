@@ -36,9 +36,9 @@ def rows():
             "resume": os.path.exists(os.path.join(d, "resume.pdf")),
             "outreach": open(os.path.join(d, "outreach.md"), encoding="utf-8").read() if os.path.exists(os.path.join(d, "outreach.md")) else "",
             "research": os.path.exists(os.path.join(d, "research.md")),
-            "sent": j.get("outreach_sent") or "",
+            "sent": j.get("outreach_sent") or "", "deadline": j.get("deadline") or "", "deep": bool(j.get("deep_ready")),
         })
-    out.sort(key=lambda r: (r["status"] not in READY, bool(not r["outreach"]), r["tier"] != "deep", -r["score"]))
+    out.sort(key=lambda r: (r["status"] not in READY, r["deadline"] or "9999", bool(not r["outreach"]), r["tier"] != "deep", -r["score"]))
     return out
 
 
@@ -98,12 +98,12 @@ function draw(){const L=$('#list');L.textContent='';let n=0;
   if(f==='ready'&&done)continue;if(f==='outreach'&&!r.outreach)continue;if(f==='deep'&&r.tier!=='deep')continue;if(f==='remote'&&!/remote/i.test(r.location+r.note))continue;if(f==='done'&&!done)continue;
   if(q&&!(r.company+' '+r.title+' '+r.location+' '+r.track).toLowerCase().includes(q))continue;n++;
   const el=document.createElement('div');el.className='job'+(done?' done':'');
-  const chips=[r.tier,r.track,r.contractor?'contractor':'',r.verdict==='stretch'?'stretch':'',r.match?Math.round(r.match*100)+'% keywords':''].filter(Boolean);
+  const chips=[r.deadline?'DEADLINE '+r.deadline:'',r.deep?'deep-prepared':'',r.tier,r.track,r.contractor?'contractor':'',r.verdict==='stretch'?'stretch':'',r.match?Math.round(r.match*100)+'% keywords':''].filter(Boolean);
   el.innerHTML=`<div class="top"><span class="sc">${r.score}</span><span class="co"></span><span class="ti"></span></div>
   <div class="meta"></div><div class="act"><a class="go" target="_blank" rel="noopener">Open posting</a><a target="_blank" rel="noopener" class="cv">Résumé PDF</a><a target="_blank" rel="noopener" class="an">Form answers</a><button class="ap"></button><button class="tell">Copy "applied" note</button></div>`;
   el.querySelector('.co').textContent=r.company;el.querySelector('.ti').textContent=r.title;
   const m=el.querySelector('.meta');m.textContent=[r.location,r.posted&&('posted '+r.posted),r.note].filter(Boolean).join(' · ')+' ';
-  for(const c of chips){const s=document.createElement('span');s.className='chip'+(c==='stretch'?' w':'');s.textContent=c;m.append(s,' ')}
+  for(const c of chips){const s=document.createElement('span');s.className='chip'+((c==='stretch'||c.startsWith('DEADLINE'))?' w':'');s.textContent=c;m.append(s,' ')}
   el.querySelector('.go').href=r.url;el.querySelector('.cv').href=r.cv;el.querySelector('.an').href=r.answers;
   const ap=el.querySelector('.ap');ap.textContent=mine[r.id]?'Undo applied':'I applied';ap.onclick=()=>{if(mine[r.id])delete mine[r.id];else mine[r.id]=1;try{localStorage.setItem('applied',JSON.stringify(mine))}catch(e){}draw()};
   el.querySelector('.tell').onclick=e=>copy('applied '+r.id+' ('+r.company+', '+r.title+')',e.target);
@@ -118,7 +118,7 @@ $('#q').oninput=e=>{q=e.target.value.toLowerCase();draw()};draw();
 
 def page(rs, stats):
     data = {"rows": [{**{k: r[k] for k in ("id", "company", "title", "location", "tier", "score", "track", "match", "url", "posted", "verdict",
-                                             "note", "contractor", "outreach")},
+                                             "note", "contractor", "outreach", "deadline", "deep")},
                       "done": r["status"] in DONE, "cv": link(r["id"], "resume.pdf", True), "answers": link(r["id"], "answers.json"),
                       "research": link(r["id"], "research.md")} for r in rs if r["status"] in READY + DONE]}
     by = stats.get("by_status") or {}

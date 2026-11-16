@@ -17,3 +17,7 @@ Where: cloud operator session `session_01HrSrR4w19v4x7kUJBZ5URU` (scheduled scou
 1. Deep queue (STATE.md): Sarvam Strategic Deployment (Delhi, 3–6 yrs: weak), Ultraviolette Power Electronics, Qualcomm ASIC Validation, Deepgram post-training (training gap), OpenAI Infrastructure Security, NVIDIA …
 2. Code: residency sentences ("must be located in", "work authorization in X and be located") must yield `no` in `eligibility.py`; master's-only and cohort ("batch 2025/2026") rules for internships.
 3. Owner: Google Student Researcher (4 Dec) is still the only dated item; apply and send the first email.
+
+## Addendum: Apply Queue artifact (owner asked)
+- The artifact (`T6ZuuDN6r3wkJ54NEtyvrU`) had last been published 14 Nov; scouts rebuilt `queue.html` on the state branch but nothing republished it. Now republished (version 2) with deadline chip (Google first), "deep-prepared" chip, and outreach for all 12 deep-ready roles.
+- `queue_page.py` carries `deadline` and `deep` into the page; the scout skill gains step 7 (republish). Owner's per-role "applied" marks stay in their browser's localStorage and survive a republish of the same URL.
