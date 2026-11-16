@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaiappliedaiforwarddeployedmachinelearningengineerparis",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- You have 2+ years as a technical individual contributor (data scientist or software engi)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-16T14:20:39Z",
+ "history": [],
+ "id": "8f1b8e8dcb",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-06-25",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Applied AI, Forward Deployed Machine Learning Engineer - Paris",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-16T14:21:23Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/37108a18-4eaa-4554-af3c-39e3556191cb",
+ "work_mode": null
+}

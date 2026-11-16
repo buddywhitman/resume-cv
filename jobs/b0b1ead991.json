@@ -3,18 +3,15 @@
  "company": "Comcast",
  "dedupe_key": "comcastmachinelearningengineer2",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd",
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "unknown: no funding stage or round on file"
+   "no: on-site abroad with no stated visa sponsorship",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
@@ -31,12 +28,13 @@
  "role_type": "new_grad",
  "score": 60,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Machine Learning Engineer 2",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:42Z",
+ "updated_at": "2026-11-16T14:25:17Z",
  "url": "https://jobs.comcast.com/job/sunnyvale/machine-learning-engineer-2/45483/103216872384",
  "visa_likelihood": 0.303,
  "work_mode": "unspecified",

@@ -1,27 +1,35 @@
 {
  "ats": "smartrecruiters",
  "company": "CERN",
+ "coverage": 1.0,
  "dedupe_key": "cernmachinelearningengineertedpsaim2026223ld",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "jd"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (listing estimate)"
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T14:26:39Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "e616917d47",
+ "jd_match": 0.889,
  "location": "Geneva, GENEVA, Switzerland",
  "location_scope": "ch",
+ "packet": "applications/e616917d47",
  "posted_at": "2026-11-12",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -32,7 +40,7 @@
  "role_type": "mid",
  "score": 55,
  "source": "employed",
- "status": "needs_check",
+ "status": "tailored",
  "tech_stack": [
   "python",
   "pytorch",
@@ -43,7 +51,7 @@
  "tier_before_gate": "mass",
  "title": "Machine Learning Engineer (TE-DPS-AIM-2026-223-LD)",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:15Z",
+ "updated_at": "2026-11-16T14:26:39Z",
  "url": "https://jobs.smartrecruiters.com/CERN/744000161227765",
  "visa_likelihood": 0.8,
  "work_mode": "unspecified",

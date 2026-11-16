@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalgraduatesoftwareengineeropensourceandlinuxcanonicalubuntu",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: names the 2027 graduating cohort",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-16T14:21:39Z",
+ "history": [],
+ "id": "3442bef92d",
+ "location": "Home based - Worldwide",
+ "location_scope": "remote",
+ "posted_at": "2026-11-16",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu",
+ "track": "backend",
+ "updated_at": "2026-11-16T14:24:50Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/8379825",
+ "work_mode": "remote"
+}

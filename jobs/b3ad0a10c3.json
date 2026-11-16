@@ -4,21 +4,19 @@
  "dedupe_key": "nturesearchfellowsignalprocessingandmachinelearning",
  "elig": {
   "checked_with_jd": false,
-  "contractor_route": null,
   "needs": [
    "jd"
   ],
   "reasons": [
-   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
-   "stretch: asks for up to 2 years (listing estimate)"
+   "unknown: could not read the description (HTTP Error 429: Too Many Requests)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
  "id": "b3ad0a10c3",
+ "jd_failures": 1,
  "location": "NTU Main Campus, Singapore",
  "location_scope": "sg",
  "posted_at": "2026-11-12",
@@ -40,7 +38,7 @@
  "tier_before_gate": "mass",
  "title": "Research Fellow (Signal Processing and Machine Learning)",
  "track": "research",
- "updated_at": "2026-11-16T12:20:45Z",
+ "updated_at": "2026-11-16T14:25:23Z",
  "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Signal-Processing-and-Machine-Learning-_R00026362",
  "visa_likelihood": 0.85,
  "work_mode": "unspecified",

@@ -3,17 +3,15 @@
  "company": "Clay",
  "dedupe_key": "claymachinelearningengineer",
  "elig": {
-  "checked_with_jd": false,
-  "contractor_route": false,
-  "needs": [
-   "jd"
-  ],
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
   "reasons": [
-   "unknown: remote listed for 'san francisco': needs the description",
-   "stretch: asks for up to 2 years (listing estimate)"
+   "no: asks for 5+ years (5+ years in machine learning engineering or ML-heavy software engineering, with models and); the limit is 2",
+   "stretch: remote listed for 'san francisco' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
@@ -31,7 +29,7 @@
  "role_type": "mid",
  "score": 61,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "go",
   "llm",
@@ -39,11 +37,11 @@
   "dbt",
   "anthropic_api"
  ],
- "tier": "mass",
+ "tier": "skip",
  "tier_before_gate": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:40Z",
+ "updated_at": "2026-11-16T14:25:11Z",
  "url": "https://jobs.ashbyhq.com/claylabs/f8d2a754-8ac4-4ba8-9c36-ed56184132a7",
  "visa_likelihood": 0.55,
  "work_mode": "remote",

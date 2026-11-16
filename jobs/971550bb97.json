@@ -4,19 +4,19 @@
  "dedupe_key": "ciscomachinelearningengineer",
  "elig": {
   "checked_with_jd": false,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (listing estimate)"
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 429: Too Many Requests)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
  "id": "971550bb97",
+ "jd_failures": 1,
  "location": "Hyderabad, Telangāna, India",
  "location_scope": "india",
  "posted_at": "2026-11-12",
@@ -28,13 +28,13 @@
  "role_type": "mid",
  "score": 59,
  "source": "employed",
- "status": "overflow",
+ "status": "needs_check",
  "tech_stack": [],
  "tier": "mass",
  "tier_before_gate": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-11-16T14:25:38Z",
  "url": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers/job/Hyderabad-India/Machine-Learning-Engineer_2030936/apply",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",

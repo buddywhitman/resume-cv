@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-16 12:38 UTC. 127 ready · 0 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-16 14:26 UTC. 130 ready · 0 applied · 9 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (8)
 
@@ -21,7 +21,7 @@ Updated 2026-11-16 12:38 UTC. 127 ready · 0 applied · 8 held. Open the résum�
 |---|---|---|---|---|---|
 | 91 | Cerebras | Full Stack Machine Learning Engineer | Bengaluru, IND | [apply](https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0aba42c2a5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0aba42c2a5/answers.json) | `0aba42c2a5` |
 
-## Mass tier (118)
+## Mass tier (121)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -101,6 +101,7 @@ Updated 2026-11-16 12:38 UTC. 127 ready · 0 applied · 8 held. Open the résum�
 | 64 | Voleon | Site Reliability Engineer | Remote, United States (contractor) | [apply](https://jobs.ashbyhq.com/voleon/2528194e-34a3-49c1-b477-59ab978efb82) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9f4a30fa64/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f4a30fa64/answers.json) | `9f4a30fa64` |
 | 64 | Loft Orbital | Onboard Software Engineer - Deployment & Runtime Environments | Toulouse, Occitanie | [apply](https://jobs.lever.co/loftorbital/ffebe65c-8691-4e8f-99b0-7a865c6b5764) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ba4265e5a3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ba4265e5a3/answers.json) | `ba4265e5a3` |
 | 64 | Black Duck Software | Software Engineer- SDET 1 | Bangalore | [apply](https://job-boards.greenhouse.io/blackduck/jobs/4965228008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a689ede2a1/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a689ede2a1/answers.json) | `a689ede2a1` |
+| 64 | Commvault | Software Engineer (Python)- Product Development & Automation | Bangalore, India; Hyderbad, India | [apply](https://job-boards.greenhouse.io/commvault/jobs/5459809008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/51187dbffd/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/51187dbffd/answers.json) | `51187dbffd` |
 | 64 | N-able | Software Engineer - Java | Bengaluru, India | [apply](https://globalcareers-n-able.icims.com/jobs/21090/job) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ad06121675/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ad06121675/answers.json) | `ad06121675` |
 | 64 | Constructor | BackEnd Engineer: Experiments | Remote | [apply](https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/46bcdc7454/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/46bcdc7454/answers.json) | `46bcdc7454` |
 | 64 | N26 | IT Solutions Engineer - Google Cloud | Berlin, Vienna, Barcelona | [apply](https://n26.com/en-eu/careers/positions/8138757?gh_jid=8138757) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0239bded11/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0239bded11/answers.json) | `0239bded11` |
@@ -113,6 +114,7 @@ Updated 2026-11-16 12:38 UTC. 127 ready · 0 applied · 8 held. Open the résum�
 | 64 | Hevo Data | SDE I | Bangalore, India | [apply](https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/aad750ec05/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/aad750ec05/answers.json) | `aad750ec05` |
 | 63 | DeepIntent | Site Reliability Engineer | Pune, India  | [apply](https://job-boards.greenhouse.io/deepintent/jobs/6204899004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3aad9136fb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3aad9136fb/answers.json) | `3aad9136fb` |
 | 63 | New Era Technology | Site Reliability Engineer (SRE) / DevOps Engineer | India | [apply](https://job-boards.greenhouse.io/neweratech/jobs/8713404002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ac78621046/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ac78621046/answers.json) | `ac78621046` |
+| 63 | Esri | Software Development Engineer (Build & DevOps) | New Delhi, Delhi, India | [apply](https://www.esri.com/careers/5264798007?gh_jid=5264798007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9f5d7c7854/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f5d7c7854/answers.json) | `9f5d7c7854` |
 | 63 | P&G - Procter & Gamble | Modeling & Simulation Machine Learning Engineer | HYDERABAD OFFICE APAC PSC GDOP | [apply](https://pg.wd5.myworkdayjobs.com/en-US/1000/job/HYDERABAD-OFFICE-APAC-PSC-GDOP/Modeling---Simulation-Machine-Learning-Engineer_R000161635) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b2f206bc74/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b2f206bc74/answers.json) | `b2f206bc74` |
 | 63 | Bitgo | SOC Analyst | India | [apply](https://job-boards.greenhouse.io/bitgo/jobs/8527761002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/4b7e161613/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/4b7e161613/answers.json) | `4b7e161613` |
 | 62 | GE Vernova | Embedded Software Engineer | Stafford | [apply](https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Stafford/Embedded-Software-Engineer_R5058742-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b29e30d7df/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b29e30d7df/answers.json) | `b29e30d7df` |
@@ -139,6 +141,7 @@ Updated 2026-11-16 12:38 UTC. 127 ready · 0 applied · 8 held. Open the résum�
 | 57 | DeepIntent | Software Engineer In Test | Pune, India  | [apply](https://job-boards.greenhouse.io/deepintent/jobs/6241859004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/feec7cf307/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/feec7cf307/answers.json) | `feec7cf307` |
 | 57 | SingleStore | Software Engineer | India | [apply](https://job-boards.greenhouse.io/singlestore/jobs/8212128) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/63c90121ca/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/63c90121ca/answers.json) | `63c90121ca` |
 | 57 | SingleStore | Software Engineer / Database Engine | India  | [apply](https://job-boards.greenhouse.io/singlestore/jobs/8000966) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/09d9f1b6cf/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/09d9f1b6cf/answers.json) | `09d9f1b6cf` |
+| 55 | CERN | Machine Learning Engineer (TE-DPS-AIM-2026-223-LD) | Geneva, GENEVA, Switzerland | [apply](https://jobs.smartrecruiters.com/CERN/744000161227765) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e616917d47/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e616917d47/answers.json) | `e616917d47` |
 | 55 | N26 | Site Reliability Engineer - Data Platform | Barcelona, Berlin | [apply](https://n26.com/en-eu/careers/positions/8378357?gh_jid=8378357) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1187dbbe93/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1187dbbe93/answers.json) | `1187dbbe93` |
 | 55 | Tenstorrent | Infrastructure Operations Engineer / SRE | Austin, Texas, United States; Santa Clar (contractor) | [apply](https://job-boards.greenhouse.io/tenstorrent/jobs/5283701007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6536d92892/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6536d92892/answers.json) | `6536d92892` |
 | 55 | CERN | Machine Learning Engineer | Geneva, Switzerland | [apply](https://news.ycombinator.com/item?id=50480454) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/03f23542ba/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/03f23542ba/answers.json) | `03f23542ba` |
@@ -148,12 +151,12 @@ Updated 2026-11-16 12:38 UTC. 127 ready · 0 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1367,
- "overflow": 114,
- "needs_check": 47,
- "tailored": 127,
- "held": 8,
- "scored": 23,
+ "skipped": 1376,
+ "overflow": 129,
+ "tailored": 130,
+ "needs_check": 40,
+ "held": 9,
+ "scored": 24,
  "watch": 2,
  "closed": 20
 }

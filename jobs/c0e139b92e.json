@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaiappliedaiengineermlinfrastructureengineerdevopsemea",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (• You have 2+ years of experience in a DevOps or Site Reliability Engineering role)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-16T14:20:39Z",
+ "history": [],
+ "id": "c0e139b92e",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-07-10",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Applied AI Engineer, ML Infrastructure Engineer / Devops - EMEA",
+ "track": "ml-infra",
+ "updated_at": "2026-11-16T14:21:23Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/0b0c3fab-5c79-43e7-b66c-de7fef7d28b7",
+ "work_mode": null
+}

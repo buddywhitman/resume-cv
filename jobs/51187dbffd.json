@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Commvault",
+ "coverage": 1.0,
+ "dedupe_key": "commvaultsoftwareengineerpythonproductdevelopmentautomation",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-16T14:22:03Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T14:26:08Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "51187dbffd",
+ "jd_match": 0.846,
+ "location": "Bangalore, India; Hyderbad, India",
+ "location_scope": "india",
+ "packet": "applications/51187dbffd",
+ "posted_at": "2026-11-16",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer (Python)- Product Development & Automation",
+ "track": "backend",
+ "updated_at": "2026-11-16T14:26:08Z",
+ "url": "https://job-boards.greenhouse.io/commvault/jobs/5459809008",
+ "work_mode": null
+}

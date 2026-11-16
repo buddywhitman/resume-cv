@@ -1,0 +1,47 @@
+{
+ "ats": "generic",
+ "company": "Esri",
+ "coverage": 1.0,
+ "dedupe_key": "esrisoftwaredevelopmentengineerbuilddevops",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (2+ years of experience in build engineering, DevOps, release engineering, system administr)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-16T14:22:44Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T14:26:26Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "9f5d7c7854",
+ "jd_match": 0.778,
+ "location": "New Delhi, Delhi, India",
+ "location_scope": "india",
+ "packet": "applications/9f5d7c7854",
+ "posted_at": "2026-10-22",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Development Engineer (Build & DevOps)",
+ "track": "platform",
+ "updated_at": "2026-11-16T14:26:26Z",
+ "url": "https://www.esri.com/careers/5264798007?gh_jid=5264798007",
+ "work_mode": null
+}

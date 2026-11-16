@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "Tensordyne",
+ "dedupe_key": "tensordynehardwaredesignengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'sunnyvale  ca' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 2+ years of hardware engineering and experience with product-cycle aspects therein.)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-16T14:20:35Z",
+ "history": [],
+ "id": "9f3ad8aed5",
+ "location": "Sunnyvale, CA",
+ "location_scope": "abroad",
+ "posted_at": "2026-05-13",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Tensordyne (+15)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Hardware Design Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-16T14:20:35Z",
+ "url": "https://job-boards.greenhouse.io/tensordyne/jobs/8548933002",
+ "work_mode": null
+}
