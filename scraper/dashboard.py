@@ -42,6 +42,7 @@ import device_manager
 import organizations as orgs
 from legal_pages import LEGAL_PAGES
 import connector_pages
+import b2b_pages
 from blog_data import (
     BLOG_POSTS,
     BLOG_SLUGS,
@@ -5595,16 +5596,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
         Staff roles, or an org_admin/analyst seat - exactly what /api/user/profile treats
         as an analyst, so the workspace is never shown to someone its data calls refuse.
         """
+        return self.intel_gate(conn, clerk_id)[0]
+
+    def intel_gate(self, conn, clerk_id: str):
+        """(role, seat_entitlements, trial_ended). `seat_entitlements` is the organisation
+        tier's entitlement dict when access comes from a seat (staff get None: unlimited),
+        so the web workspace can hold a trial seat to the same 30-day history the /v1 API
+        does. `trial_ended` is True when the only route in was a trial that has expired."""
         with conn.cursor() as cur:
             role = self.platform_role(cur, clerk_id)
         conn.commit()
         if role in ("admin", "analyst"):
-            return role
+            return role, None, False
         if clerk_id not in SYNTHETIC_IDENTITIES:
             seat = org_membership(conn, clerk_id)
             if seat and seat.get("role") in ("org_admin", "analyst"):
-                return "analyst"
-        return "analyst" if ENABLE_DEV_BYPASS else None
+                if seat.get("trial_expired"):
+                    return None, None, True
+                return "analyst", seat.get("entitlements") or {}, False
+        return ("analyst" if ENABLE_DEV_BYPASS else None), None, False
 
     def platform_role(self, cur, clerk_id: str) -> str:
         """This account's role: member | analyst | admin. Resolved SERVER-side.
@@ -6422,6 +6432,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path in ("/.well-known/security.txt", "/security.txt"):
             self.send_text(security_txt(), "text/plain; charset=utf-8", max_age=86400)
+            return
+
+        # The B2B page. /b2b and the trailing-slash form redirect to the one canonical URL.
+        elif path in ("/hiring-intelligence", "/hiring-intelligence/", "/b2b", "/b2b/"):
+            if path != "/hiring-intelligence":
+                self.send_response(301)
+                self.send_header("Location", "/hiring-intelligence")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._cache_public = 600
+            self.send_html(render_b2b_page())
             return
 
         # Marketplace-facing pages: connector documentation and support. Public, like /docs.
@@ -7421,11 +7443,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": "database unavailable"}, status=503)
                     return
                 conn = db_pool.getconn()
-                role = self.intel_role(conn, clerk_id)
+                role, seat_ent, trial_ended = self.intel_gate(conn, clerk_id)
                 if role is None:
-                    self.send_json(INTEL_FORBIDDEN, status=403)
+                    if trial_ended:
+                        self.send_json({"error": "trial_ended", "message": orgs.TRIAL_ENDED_MESSAGE,
+                                        "upgrade_required": True}, status=403)
+                    else:
+                        self.send_json(INTEL_FORBIDDEN, status=403)
                     return
                 sub = path[len("/api/intel/"):].strip("/")
+                if seat_ent and seat_ent.get("intel_history_days"):
+                    # A trial seat sees what the /v1 API shows a trial: the last N days only.
+                    query = {k: list(v) for k, v in query.items()}
+                    query["days"] = [orgs.clamp_days((query.get("days") or [""])[0], seat_ent)]
                 if sub == "settings":
                     import intel as _intel
                     self.send_json({"settings": _intel.get_settings(conn, clerk_id),
@@ -10632,6 +10662,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     orgs.set_tier(conn, body.get("org_key", ""), body.get("tier", "trial"),
                                   body.get("seats"))
                     self.send_json({"organizations": orgs.list_orgs(conn)})
+                elif action == "extend-trial":
+                    ok = orgs.extend_trial(conn, body.get("org_key", ""), int(body.get("days", 14)))
+                    if not ok:
+                        self.send_json({"error": "only an active trial organisation has a trial "
+                                                 "to extend"}, 400)
+                    else:
+                        self.send_json({"organizations": orgs.list_orgs(conn)})
                 elif action in ("suspend", "reinstate"):
                     orgs.set_org_suspended(conn, body.get("org_key", ""),
                                            action == "suspend", body.get("reason", ""))
@@ -11642,12 +11679,17 @@ def render_legal_page(slug):
     return _render_site_page(slug, title_text, f"{title_text} for jobs.guaqai.me, operated by Guaq AI.", body)
 
 
-def _render_site_page(slug, title_text, description, body, jsonld=None):
+def _render_site_page(slug, title_text, description, body, jsonld=None, wide=False, extra_css=""):
     """A static page in the site's own header, footer, fonts and theme. `body` is trusted
     HTML built by the caller (legal text is escaped line by line before it gets here).
-    `jsonld`: optional list of schema.org blocks for answer engines."""
+    `jsonld`: optional list of schema.org blocks for answer engines. `wide` swaps the 720px
+    reading column for a full-width <main> (data pages) and `extra_css` adds that page's styles."""
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     ld = job_hubs.jsonld_tags(jsonld) if jsonld else ""
+    shell_open = ('<main class="b2b" id="legal-main">' if wide
+                  else '<article class="legal-doc" id="legal-main">')
+    shell_close = "</main>" if wide else "</article>"
+    page_css = f"<style>{extra_css}</style>" if extra_css else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11672,14 +11714,15 @@ def _render_site_page(slug, title_text, description, body, jsonld=None):
 {fonts}
 <style>{_SITE_CSS}</style>
 <style>{_LEGAL_CSS}</style>
+{page_css}
 </head>
 <body>
 {_GTM_BODY}
 <a class="legal-skip" href="#legal-main">Skip to content</a>
 {_SITE_HEADER}
-<article class="legal-doc" id="legal-main">
+{shell_open}
 {body}
-</article>
+{shell_close}
 {_SITE_FOOTER}
 <script>{_LEGAL_THEME_JS}</script>
 <script>{_LEGAL_LANG_JS}</script>
@@ -11745,6 +11788,13 @@ def render_watch_page(slug: str) -> str:
     return _render_site_page(slug, w["title"], w["description"], body, jsonld=jsonld)
 
 
+def render_b2b_page():
+    """/hiring-intelligence: the B2B page (b2b_pages.py), in the site shell, full width."""
+    title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
+    return _render_site_page(b2b_pages.SLUG, title, description, body, jsonld=ld,
+                             wide=True, extra_css=b2b_pages.PAGE_CSS)
+
+
 def render_connector_page(which):
     """/connectors (connector documentation) and /support, in the site shell."""
     build = connector_pages.connectors_page if which == "connectors" else connector_pages.support_page
@@ -11793,7 +11843,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/blogs/", "/jobs/", "/connectors", "/support", "/docs",
+_ROBOTS_ALLOW = ("/", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
@@ -11834,6 +11884,7 @@ LLMS_TXT = f"""# Employed by Guaq AI
 - [Connector documentation]({PUBLIC_BASE_URL}/connectors): the remote MCP server at {PUBLIC_BASE_URL}/mcp for Claude, ChatGPT and other assistants
 - [Support]({PUBLIC_BASE_URL}/support): contact and common questions
 
+{{B2B_SECTION}}
 ## Live job market, by country and field
 Server-rendered pages computed from the live index (refreshed hourly). Each lists the newest
 roles with a direct link to the employer's own application page, plus counts: open roles,
@@ -11887,7 +11938,8 @@ def llms_txt() -> str:
         last = datetime.date.fromisoformat(api_keys.FREE_TRIAL_ENDS) - datetime.timedelta(days=1)
         trial = (f"- Free API trial until {last.day} {last:%B %Y}: free accounts get "
                  f"{api_keys.FREE_TRIAL_CALLS} API / connector calls in total\n")
-    return LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
+    return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
+            .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL)))
 
 
 def llms_full_markdown() -> str:
@@ -11916,6 +11968,8 @@ def generate_sitemap_xml() -> str:
         f"  <url><loc>{PUBLIC_BASE_URL}/blogs</loc>"
         + (f"<lastmod>{_newest_post_day()}</lastmod>" if _newest_post_day() else "")
         + "<changefreq>daily</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
+        "<changefreq>weekly</changefreq><priority>0.8</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]
@@ -13196,6 +13250,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           '<span class="hint">' + esc(o.tier) + ' · seats ' + fmtSeats(o) + ' · ' +
           esc(o.billing_email || "no billing email") +
           (o.deal_ref ? ' · deal ' + esc(o.deal_ref) : '') +
+          (o.tier === 'trial' && o.trial_ends_at ? (o.trial_expired ? ' · TRIAL ENDED ' : ' · trial ends ') +
+            esc(String(o.trial_ends_at).slice(0, 10)) : '') +
           (o.is_active === false ? ' · REMOVED' : (o.suspended ? ' · SUSPENDED' : '')) +
           '</span></summary>' +
           '<div class="orgbody" data-org="' + esc(o.org_key) + '">' +
@@ -13211,6 +13267,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 }).join("") +
               '</select>' +
               '<button class="abtn tierSet">Change tier</button>' +
+              (o.tier === 'trial' ? '<button class="abtn trialExtend">Extend trial 14 days</button>' : '') +
               '<button class="abtn orgSuspend" data-suspend="' + (o.suspended ? '0' : '1') + '">' +
                 (o.suspended ? 'Reinstate org' : 'Suspend org') + '</button>' +
               '<button class="abtn orgRemove">Remove org</button>' +
@@ -13314,6 +13371,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         var body3 = t.closest(".orgbody");
         postOrg("/api/admin/orgs/tier", {
           org_key: body3.dataset.org, tier: body3.querySelector(".tierSel").value
+        }, function(){ loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("trialExtend")) {
+        postOrg("/api/admin/orgs/extend-trial", {
+          org_key: t.closest(".orgbody").dataset.org, days: 14
         }, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("openTicket")) {

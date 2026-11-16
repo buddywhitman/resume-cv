@@ -1,3 +1,5 @@
+> **Status: approved by the founder on 2026-11-16 (ladder, ranges, 30-day trial).** Tier entitlements and the 30-day trial clock are enforced in code (`scraper/organizations.py`, `scraper/api_keys.py`; tests in `scraper/tests/test_org_trial_and_tiers.py`). Billing stays manual by invoice. Public page: `/hiring-intelligence`.
+>
 > Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Evidence: [pricing-evidence.md](pricing-evidence.md) (every figure there has a URL, a read date and an evidence grade). Entitlements: [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md). **A recommendation for the founder to approve; no price here has been quoted to anyone.**
 
 # B2B pricing strategy
@@ -15,15 +17,15 @@ We have 64 days of history against buyers' 3 to 10 year norms, a pending data-ri
 ## Recommended structure (USD a year; INR at about 85 per US$, `[TO VERIFY]` the day of quote)
 | Tier | Who | Entitlements (enforced in code) | Recommended price |
 |---|---|---|---|
-| Trial | any organisation | 2 seats, 500 calls a day, 30 days of history, no datasets | free; length of trial `[FOUNDER]` (the 30-day limit is on history, not on a trial clock) |
-| Research | universities, statistical agencies, government workforce bodies, non-profit research | team entitlements: 5 seats, 20,000 calls a day, full history, datasets | US$6,000 to US$12,000 (INR 5 to 10 lakh) |
+| Trial | any organisation | 2 seats, 500 calls a day, 30 days of history, no datasets | free; the organisation works for 30 days from creation, then its seats stop (data kept); an operator can extend it (`/api/admin/orgs/extend-trial`) |
+| Research | universities, statistical agencies, government workforce bodies, non-profit research | `research` tier in code, same entitlements as team: 5 seats, 20,000 calls a day, full history, datasets | US$6,000 to US$12,000 (INR 5 to 10 lakh) |
 | Team | funds, family offices, VC, PE, banks, corporate strategy | same entitlements | US$18,000 to US$30,000 (INR 15 to 25 lakh); model base of INR 18 lakh sits at the bottom |
 | Enterprise | multi-desk firms, quants needing S3, procurement-heavy buyers | 25 seats, unlimited calls, datasets, S3 delivery when live, DDQ and security support | from US$48,000, quoted; do not publish |
 Anchors: Research sits between a state-level Lightcast seat ($13.9k) and below its bundle ($30k), because we cover less (no occupation taxonomy, short history); Team sits at the bottom of the $25k to $150k per-dataset range; Enterprise starts where one Eagle Alpha-class dataset price starts, justified by delivery and compliance work, not by data volume.
 
 ## Design-partner and pilot terms
 - **First five logos only:** 40% off list for 12 months, price for the second year locked at the Team list less 20%, in return for a named reference, a written success test agreed before start, and feedback calls. Pilot length `[FOUNDER]`; funds report needing long trials, so offer six months with a paid pilot fee of about US$3,000 credited to the annual contract.
-- **Research buyers:** a 90-day evaluation at the 30-day-history trial tier is free; the paid step is the Research tier.
+- **Research buyers:** the standard 30-day trial; an operator may extend it to 90 days on request. The paid step is the Research tier.
 - Success tests per segment are in [segment-pitches.md](segment-pitches.md).
 
 ## Rules for moving prices
@@ -39,14 +41,15 @@ Anchors: Research sits between a state-level Lightcast seat ($13.9k) and below i
 - **B2C ladder** (Pro INR 199, Ultimate INR 799 a month) is unrelated to this ladder and unchanged.
 
 ## Operational gaps before the first invoice
+- **Availability target:** the founder offers 99.95% in Enterprise agreements, but the audit measured at most about 99.2% for the last 30 days (one home-LAN node, a six-hour outage on 2026-11-05, no external probe). Quote a lower target or start an external probe first; see [../compliance/ddq-closure-2026-11-16.md](../compliance/ddq-closure-2026-11-16.md).
 - B2B checkout does not exist: organisations are provisioned by hand (`organizations.py`); invoices, tax treatment and GST registration (founder reports not registered) need counsel and an accountant `[TO VERIFY]`.
 - Sales-ready compliance: the FISD answers in [ddq-answer-bank.md](ddq-answer-bank.md) still have open items (robots, User-Agent, terms review); enterprise and bank buyers will not close without them.
 - S3 delivery is "rolling out": R2 is enabled on the account but not configured on the host as of 2026-11-16. Do not sell it as live in the Enterprise tier until a customer read-only token has been tested end to end.
 - Keys for a real team organisation on production have not been tested against `/v1/datasets`; do that before a paid pilot.
 
 ## Decisions for the founder
-1. Approve the four-tier ladder and the ranges above (or replace them).
-2. Trial length and whether trials are time-boxed in code.
-3. Number of design-partner slots and pilot length.
-4. Academic and public-sector rates: confirm the Research tier or set a separate one.
+1. ~~Approve the ladder~~ Approved 2026-11-16.
+2. ~~Trial length~~ 30 days, time-boxed in code.
+3. Number of design-partner slots and pilot length: still `[FOUNDER]` (doc proposes five and six months).
+4. Public-sector rates: the Research tier covers them unless you set another.
 5. Currency: quote in USD to funds and banks, INR to Indian buyers `[FOUNDER]`.

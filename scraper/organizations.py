@@ -22,6 +22,7 @@ THE RULES
 """
 from __future__ import annotations
 
+import datetime
 import logging
 import re
 import secrets
@@ -43,11 +44,50 @@ ROLES = ("org_admin", "analyst", "viewer")
 TIERS = {
     "trial":      {"seats": 2,  "api_calls_per_day": 500,    "bulk_export": False,
                    "intel_history_days": 30, "datasets": False},
+    # research: the same entitlements as team, sold at a lower price to universities,
+    # statistical agencies, government workforce bodies and non-profit research (see
+    # docs/gtm/pricing-strategy.md). A separate tier so the price is on the record.
+    "research":   {"seats": 5,  "api_calls_per_day": 20000,  "bulk_export": True,
+                   "intel_history_days": None, "datasets": True},
     "team":       {"seats": 5,  "api_calls_per_day": 20000,  "bulk_export": True,
                    "intel_history_days": None, "datasets": True},
     "enterprise": {"seats": 25, "api_calls_per_day": None,   "bulk_export": True,
                    "intel_history_days": None, "datasets": True},
 }
+
+# A trial organisation works for TRIAL_DAYS from creation (or until `trial_ends_at` when an
+# operator extended it by hand), then every seat and key stops with a message that says the
+# trial ended. Paid tiers have no clock: a contract, not this code, ends them.
+TRIAL_DAYS = 30
+
+
+def trial_state(tier: str, created_at, trial_ends_at=None, now=None) -> dict:
+    """{"trial": bool, "trial_ends_at": datetime|None, "trial_expired": bool} for one org."""
+    if tier != "trial":
+        return {"trial": False, "trial_ends_at": None, "trial_expired": False}
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    end = trial_ends_at
+    if end is None and created_at is not None:
+        end = created_at + datetime.timedelta(days=TRIAL_DAYS)
+    if end is not None and end.tzinfo is None:
+        end = end.replace(tzinfo=datetime.timezone.utc)
+    return {"trial": True, "trial_ends_at": end,
+            "trial_expired": bool(end is not None and now >= end)}
+
+
+TRIAL_ENDED_MESSAGE = ("Your organisation's 30-day trial has ended. Contact hello@guaqai.me "
+                       "to move to a Research or Team plan; your data and seats are kept.")
+
+
+def clamp_days(raw, ent: dict, default: int = 30) -> str:
+    """The `days` value a tier may ask for: a trial is held to `intel_history_days`."""
+    try:
+        asked = int(raw if raw not in (None, "") else default)
+    except (TypeError, ValueError):
+        asked = default
+    cap = (ent or {}).get("intel_history_days")
+    return str(min(asked, int(cap)) if cap else asked)
+
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS organizations (
@@ -89,6 +129,8 @@ ALTER TABLE organizations ADD COLUMN IF NOT EXISTS clerk_org_id TEXT UNIQUE;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended_reason TEXT;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS deal_ref TEXT;
+-- Trial clock: NULL means created_at + TRIAL_DAYS. Set by extend_trial() for an agreed extension.
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
 -- Seat-level: clerk_membership_id once accepted, clerk_invitation_id while pending.
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_membership_id TEXT;
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_invitation_id TEXT;
@@ -185,13 +227,36 @@ def list_orgs(conn) -> list[dict]:
         cur.execute("""
             SELECT o.id, o.org_key, o.name, o.tier, o.seats_limit, o.billing_email,
                    o.is_active, o.created_at, o.clerk_org_id, o.suspended, o.suspended_reason,
-                   o.deal_ref,
+                   o.deal_ref, o.trial_ends_at,
                    COUNT(m.id) FILTER (WHERE m.is_active) AS seats_used
             FROM organizations o
             LEFT JOIN organization_members m ON m.org_id = o.id
             GROUP BY o.id ORDER BY o.created_at DESC;
         """)
-        return _rows(cur)
+        rows = _rows(cur)
+    for r in rows:
+        st = trial_state(r["tier"], r["created_at"], r.get("trial_ends_at"))
+        r["trial_ends_at"] = st["trial_ends_at"]
+        r["trial_expired"] = st["trial_expired"]
+    return rows
+
+
+def extend_trial(conn, org_key: str, days: int) -> bool:
+    """Give a trial organisation `days` more from now (or from its current end, if later).
+    Only trial organisations have a clock; returns False for any other tier or key."""
+    days = max(1, min(int(days), 120))
+    with conn.cursor() as cur:
+        cur.execute("SELECT tier, created_at, trial_ends_at FROM organizations "
+                    "WHERE org_key = %s AND is_active;", (org_key,))
+        row = cur.fetchone()
+        if not row or row[0] != "trial":
+            return False
+        now = datetime.datetime.now(datetime.timezone.utc)
+        cur_end = trial_state("trial", row[1], row[2], now)["trial_ends_at"] or now
+        cur.execute("UPDATE organizations SET trial_ends_at = %s WHERE org_key = %s;",
+                    (max(cur_end, now) + datetime.timedelta(days=days), org_key))
+    conn.commit()
+    return True
 
 
 def set_tier(conn, org_key: str, tier: str, seats: Optional[int] = None) -> bool:
@@ -384,7 +449,7 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
     with conn.cursor() as cur:
         cur.execute("""
             SELECT o.org_key, o.name, o.tier, o.seats_limit, m.role, m.email, m.id AS member_id,
-                   m.clerk_id AS bound_to
+                   o.created_at AS org_created_at, o.trial_ends_at, m.clerk_id AS bound_to
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
             WHERE m.is_active AND NOT m.suspended AND o.is_active AND NOT o.suspended
@@ -402,6 +467,8 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
             conn.commit()
     if m:
         m["entitlements"] = TIERS.get(m["tier"], TIERS["trial"])
+        st = trial_state(m["tier"], m.pop("org_created_at", None), m.pop("trial_ends_at", None))
+        m["trial_ends_at"], m["trial_expired"] = st["trial_ends_at"], st["trial_expired"]
     return m
 
 

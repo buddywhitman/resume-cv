@@ -27,7 +27,7 @@ g = Guaq()
 g.intel("series", entity="S:Health Care", days=60, dim="country", key="GB")
 g.intel("geography", level="city", days=30)
 ```
-**Method note to include:** use `roles_ex_coverage` or the chained index, not raw counts, because raw counts move when our reader gains a board. **Limit:** 64 days cannot support seasonal adjustment; offer a pilot that grows with the panel. **Tier:** team for the API and Parquet; trial (30 days of history) for evaluation.
+**Method note to include:** use `roles_ex_coverage` or the chained index, not raw counts, because raw counts move when our reader gains a board. **Limit:** 64 days cannot support seasonal adjustment; offer a pilot that grows with the panel. **Tier:** Research (or Team) for the API and Parquet; the 30-day trial for evaluation.
 
 ## 2. Government workforce and economic-development agencies
 **Question:** which employers are expanding in my region, which sectors and skills are growing, where are local skills gaps, who competes for the same talent?

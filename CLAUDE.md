@@ -116,6 +116,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
   scoring (ADR 023), admin/webhook routes, B2B intel surfaces, CSS/filter-sidebar bugs
   already fixed once (don't reintroduce), the `FRESHMAX`/dead-`kinds` onboarding bugs, and
   profile-driven eligibility (every onboarding axis needs both a SQL pushdown and a scorer term).
+- **[docs/compliance/README.md](docs/compliance/README.md)** - 2026-11-16 audits: crawling conduct (robots.txt and User-Agent claims are NOT backed by the code yet), PII inventory, DPDP gap analysis, sub-processors, DDQ closure. Read before making any public statement about scraping conduct, privacy or availability.
 - **[docs/database.md](docs/database.md)** - Postgres schema rules: `db_schema.py` is the
   single source of truth for `jobs`, and every `user_preferences` column needs an explicit
   `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration, not just the `CREATE TABLE` block.

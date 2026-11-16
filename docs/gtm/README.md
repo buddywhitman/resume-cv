@@ -77,3 +77,7 @@ services client is in finance or hiring. Round sizing is in
 2. Resolve every `[FOUNDER: ...]`; remove or reword any slide whose claim is not yet true.
 3. Re-read each `[TO VERIFY: ...]` against its source and add the date.
 4. Have counsel read the compliance slides and the DDQ answers before they leave the building.
+
+- [outreach-packs/](outreach-packs/README.md): one outreach pack per lead segment (sequences, call scripts, objections, offer, tailored openers). Drafts only, nothing sent.
+- Public B2B page: `/hiring-intelligence` (`scraper/b2b_pages.py`); figures come from `FACTS` there and must match the ledger.
+- [../compliance/](../compliance/README.md): crawling-conduct audit, PII inventory, DPDP gap analysis, sub-processors, DDQ closure (2026-11-16).

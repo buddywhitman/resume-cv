@@ -16,7 +16,7 @@ Generated 2026-11-15 16:31 UTC by `scraper/scripts/audits/metrics_ledger.py` (re
 | All postings ever stored | 1,763,622 | includes closed rows |
 
 Largest sources by live postings: Workday 227,111 (417 boards), SmartRecruiters 117,319 (320), JazzHR 83,727 (6,738), Greenhouse 36,077 (369), SuccessFactors 20,865 (87), HiringThing 20,033 (4,128).
-`[STATUS: SmartRecruiters data-sharing agreement requested, response pending. SmartRecruiters rows are excluded from any "institutional coverage" claim; Workday customer-hosted sites await a counsel opinion.]`
+`[STATUS: SmartRecruiters data sharing reported approved by the founder on 2026-11-16 (written approval and scope to be filed in the data room; not independently verified). keep SmartRecruiters rows out of any "institutional coverage" claim until the written approval is filed; Workday customer-hosted sites await a counsel opinion.]`
 
 ## Panel and tickers `[LEDGER]`
 | Metric | Value |
@@ -69,4 +69,4 @@ One active organisation on prod (tier team). Count of B2B logos, pilots and lett
 | trial | 2 | 500 | 30 days | no | no (403 with upgrade hint) |
 | team | 5 | 20,000 | unlimited | yes | yes |
 | enterprise | 25 | unlimited | unlimited | yes | yes |
-Prices for these tiers: `[FOUNDER: not in the repo; B2B checkout is not built, seats are provisioned by hand]`.
+A `research` tier (same entitlements as team) was added 2026-11-16, and a trial organisation now stops after 30 days. Prices are approved ([pricing-strategy.md](pricing-strategy.md)); B2B checkout is intentionally manual (invoice), seats are provisioned by hand.

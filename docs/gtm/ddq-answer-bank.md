@@ -23,23 +23,23 @@ and carries a `[STATUS]`; do not soften it. Re-verify on the day it is used.
 | Question | Answer | State |
 |---|---|---|
 | Do you collect through web scraping or automated harvesting? | Yes: automated reads of public career-site endpoints and public JSON job-board APIs. | true |
-| Do you scrape paths disallowed in robots.txt? | `[STATUS: not measured. The scraper has no robots.txt check today. api.smartrecruiters.com disallows generic crawlers; a data-sharing agreement has been requested and is pending. A logged per-host check is planned.]` | **open, do not answer "no"** |
-| Can sites identify and contact you? | `[STATUS: the scraper sends a generic browser User-Agent today. An identifying User-Agent with a contact address is a pending decision.]` | **open** |
-| Do you use proxies, anonymising proxies, onion routing, CAPTCHA services? | `[TO VERIFY: confirm by code and infrastructure review before answering.]` | open |
+| Do you scrape paths disallowed in robots.txt? | `[STATUS 2026-11-16: the code has no robots.txt check (docs/compliance/crawling-conduct-audit-2026-11-16.md). Company policy, stated by the founder, is that disallowed paths are not scraped; the code does not yet enforce it, so do not answer "no" until a logged per-host check ships. SmartRecruiters data sharing is reported approved by the founder on 2026-11-16: file the written approval in the data room.]` | **open** |
+| Can sites identify and contact you? | `[STATUS 2026-11-16: the scraper sends a generic Chrome User-Agent with no contact address. Policy is an honest identifying agent with a contact route; the code does not yet do this. Answer "no" until a /bot page and an identifying User-Agent ship.]` | **open** |
+| Do you use proxies, anonymising proxies, onion routing, CAPTCHA services? | No proxies, rotating IPs or CAPTCHA solvers appear in the code or deploy files (audit 2026-11-16); ingestion runs from one fixed edge-node address. `playwright-stealth` is applied to headless browser sessions; that is a bot-detection measure and must be disclosed or removed before answering "no bot-detection evasion". `[TO VERIFY: container env for proxy variables.]` | true, with caveat |
 | Do you analyse the terms of the sites you read? | Source-by-source review started 2026-10-16 for the largest vendors (docs/gtm/ats-terms-review.md); four vendors not yet reviewed. | in progress |
-| How do you comply with terms of use? | Greenhouse and Lever document public read access and are read within it. SmartRecruiters: data-sharing agreement requested. Workday: counsel opinion pending. Others: per the review. | in progress |
+| How do you comply with terms of use? | Greenhouse and Lever document public read access and are read within it. SmartRecruiters: data sharing reported approved by the founder on 2026-11-16 (written approval and scope to be filed). Workday: counsel opinion pending. Others: per the review. Do not claim compliance with every vendor's terms. | in progress |
 | Third-party dependencies or access restrictions that could affect use? | A small number of vendors carry most volume (see source breakdown in the ledger); access terms are under review as above. A single edge host runs ingestion `[FOUNDER: DR facts]`. | true |
-| Service providers for collection? | `[TO VERIFY]` | open |
+| Service providers for collection? | No paid scraping vendor appears in the code or requirements (audit 2026-11-16). `[FOUNDER: confirm none used manually]` | partial |
 
 ## Legal, regulatory, operations
 | Question | Answer | State |
 |---|---|---|
-| Litigation, enforcement, cease-and-desist letters | `[FOUNDER: none known / disclose]` | open |
-| Subprocessors | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs]` | draft |
-| Security and incident response | `[FOUNDER: policy, access controls, backups, incident history]` | open |
-| Uptime and support | `[FOUNDER: targets]` | open |
-| Exclusivity and redistribution | `[FOUNDER: stance]` | open |
-| Contractual covenants | Willing to covenant no MNPI and no information in breach of a third party's duty. `[FOUNDER: counsel text]` | draft |
+| Litigation, enforcement, cease-and-desist letters | None to date (founder-reported 2026-11-16; counsel confirmation for the data room). | founder-reported |
+| Subprocessors | Clerk (authentication), Dodo Payments (billing), Resend (email, Tokyo), PostHog (analytics), Sentry (errors, US), Axiom (logs), Cloudflare (edge), plus Microsoft Clarity, Google Tag Manager and Telegram (docs/compliance/subprocessors-2026-11-16.md). `[TO VERIFY: DPAs]` | draft |
+| Security and incident response | Inbound reports go to support@guaqai.me and are triaged with a standard reply; a false-alarm MCP bug report was handled this way (founder-reported 2026-11-16). `/.well-known/security.txt` is published. `[FOUNDER: written incident and breach policy, backups, restore test]` | partial |
+| Uptime and support | `[FOUNDER 2026-11-16: 99.95% offered in Enterprise agreements. Not supportable today: one home-LAN edge node, a roughly six-hour outage on 2026-11-05, no external uptime probe (docs/compliance/ddq-closure-2026-11-16.md). Recommend quoting a lower target until a 30-day external measurement exists; do not state 99.95% as achieved.]` | **open, risk** |
+| Exclusivity and redistribution | Standard terms: licence for internal use, no redistribution or resale, no exclusivity granted (founder-reported 2026-11-16). `[FOUNDER: clause text from counsel]` | founder-reported |
+| Contractual covenants | Willing to covenant no MNPI and no information in breach of a third party's duty (founder-confirmed 2026-11-16). `[COUNSEL: covenant text]` | draft |
 
 ## Maintenance
 Version this file; date each answer; keep a diff in the data room. Never reuse an answer
