@@ -10,8 +10,9 @@ delete_account cancels any live subscription, deletes the Clerk user, and turns 
 row into a tombstone. Payment, referral and Dodo records keep their foreign keys so the
 books still balance, but nothing in them names the person any more.
 
-Security and abuse records (device fingerprints, IP log, risk events) are kept under the
-security exception in the privacy policy. Those tables are not touched here.
+Device fingerprints and the IP log are deleted with the account too; what stays for abuse
+control is the hashed denylist (risk_denylist, no raw identifiers) and risk_events (empty
+today, keyed by hashes). Payment (dodo_*) and referral_rewards rows stay for the books.
 """
 import json
 import logging
@@ -23,24 +24,55 @@ log = logging.getLogger("job_scraper.account_deletion")
 
 # Rows owned by the user, keyed by the integer user id.
 BY_USER_ID = ["user_preferences", "user_job_applications", "referral_payout_details",
-              "active_sessions"]
+              "active_sessions", "user_preference_audit"]
 # Rows keyed by the Clerk id.
 BY_CLERK_ID = ["tracked_companies", "company_alert_notifications", "user_notices",
-               "email_alert_state", "feedback_votes"]
+               "email_alert_state", "feedback_votes", "apply_events", "intel_user_settings",
+               "role_alert_state", "company_alert_sync_state", "digest_sends", "campaign_sends",
+               "feed_daily", "api_trial_usage", "api_keys", "device_profiles", "risk_ip_log",
+               "organization_members"]
+# Rows that must stay as records: the user's text and contact details are blanked, the row
+# (ticket number, report) remains. Support tickets and replies are handled in delete_data.
+REPORTS = ["reported_roles", "reported_feedback"]   # reporter_clerk_id / reporter_email
 
 
 def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     """Remove the user's personal data. Runs inside the caller's transaction."""
     counts = {}
+    # Some tables are created lazily by their own module; skip any that do not exist yet
+    # rather than abort the whole transaction.
+    cur.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema();")
+    have = {r[0] for r in cur.fetchall()}
     for table in BY_USER_ID:
+        if table not in have:
+            continue
         cur.execute(f"DELETE FROM {table} WHERE user_id = %s;", (user_id,))
         counts[table] = cur.rowcount
+    # api_usage is keyed by key hash, so it goes before the keys it belongs to.
+    if {"api_usage", "api_keys"} <= have:
+        cur.execute("DELETE FROM api_usage WHERE key_hash IN (SELECT key_hash FROM api_keys WHERE clerk_id = %s);",
+                    (clerk_id,))
+        counts["api_usage"] = cur.rowcount
+    cur.execute("SELECT email FROM users WHERE id = %s;", (user_id,))
+    row = cur.fetchone()
+    email = (row[0] if row else None) or ""
     for table in BY_CLERK_ID:
+        if table not in have:
+            continue
         cur.execute(f"DELETE FROM {table} WHERE clerk_id = %s;", (clerk_id,))
         counts[table] = cur.rowcount
+    if email and "organization_members" in have:  # an invited seat that was never accepted has no clerk_id yet, only the email
+        cur.execute("DELETE FROM organization_members WHERE lower(email) = lower(%s);", (email,))
+        counts["organization_members"] = counts.get("organization_members", 0) + cur.rowcount
     cur.execute("UPDATE users SET resume_text = NULL WHERE id = %s;", (user_id,))
-    cur.execute("UPDATE support_tickets SET message = '[deleted]', subject = '[deleted]' WHERE clerk_id = %s;",
-                (clerk_id,))
+    if {"support_tickets", "support_ticket_replies"} <= have:
+        cur.execute("UPDATE support_ticket_replies SET message = '[deleted]' "
+                    "WHERE ticket_id IN (SELECT id FROM support_tickets WHERE clerk_id = %s);", (clerk_id,))
+        cur.execute("UPDATE support_tickets SET message = '[deleted]', subject = '[deleted]', "
+                    "email = '[deleted]', phone = NULL WHERE clerk_id = %s;", (clerk_id,))
+    for table in (t for t in REPORTS if t in have):
+        cur.execute(f"UPDATE {table} SET reporter_clerk_id = '', reporter_email = '' "
+                    "WHERE reporter_clerk_id = %s;", (clerk_id,))
     return counts
 
 

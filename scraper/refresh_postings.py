@@ -17,6 +17,7 @@ stamps refreshed_at. Each change is logged, old values included, to undo/refresh
     python refresh_postings.py --limit 400 --apply --concurrency 10
     python refresh_postings.py --restore undo/refresh_20261008.jsonl.gz
 """
+from crawl_policy import BOT_UA
 import argparse
 import asyncio
 import datetime
@@ -38,8 +39,7 @@ load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 TARGETS_FILE = Path(__file__).parent / "targets.json"
 UNDO_DIR = Path(__file__).parent / "undo"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+UA = (BOT_UA)
 
 # Columns re-derived from the posting. `location` only changes when it was a placeholder.
 FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "tech_stack",

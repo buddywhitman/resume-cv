@@ -23,6 +23,7 @@ hostnames that never existed (ADR 015). A name that cannot be verified is simply
     python probe_employer_boards.py --names tcs,wipro   # probe specific ones
 """
 from __future__ import annotations
+from crawl_policy import BOT_UA
 
 import argparse
 import json
@@ -34,8 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "Chrome/126.0.0.0 Safari/537.36")
+UA = (BOT_UA)
 
 # Employers that hire Indian graduates at scale, and the domestic product companies whose
 # early-career roles never appear on a global ATS. Names only - every slug below is

@@ -11882,7 +11882,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
@@ -11959,6 +11959,7 @@ entry-level, and how many show pay.
 - [Cookie Policy]({PUBLIC_BASE_URL}/cookie-policy)
 - [Disclaimer]({PUBLIC_BASE_URL}/disclaimer)
 - [Accessibility Statement]({PUBLIC_BASE_URL}/accessibility-statement)
+- [EmployedBot (our crawler)]({PUBLIC_BASE_URL}/bot)
 
 ## Optional
 - [Sitemap]({PUBLIC_BASE_URL}/sitemap.xml)

@@ -939,7 +939,7 @@ class TestPlaywrightScrapersRetryOnceOnRateLimit(unittest.TestCase):
         self.assertIn("resp.status in (403, 429)", src)
         self.assertIn("await asyncio.sleep(wait)", src)
         # A second call to page.goto after the sleep, not a loop - bounded to one retry.
-        self.assertEqual(src.count("await page.goto("), 2)
+        self.assertEqual(src.count("await crawl_policy.goto(page, "), 2)
 
     def test_all_three_scrapers_use_the_shared_backoff_helper(self):
         for name in ("_scrape_apple", "_scrape_google", "_scrape_meta"):

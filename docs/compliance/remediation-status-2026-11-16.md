@@ -1,0 +1,29 @@
+> Part of the compliance pack, index: [README](README.md). Tracks the code fixes for the findings in the crawling, PII and DPDP documents. Status is for the branch that adds this file; nothing here is live until it is merged and deployed.
+
+# Remediation status, 2026-11-16
+
+| # | Finding | Status | Where |
+|---|---|---|---|
+| 1 | No robots.txt check, no Crawl-delay | **Closed in code** | `scraper/crawl_policy.py`: per-host robots.txt fetch (24h cache); disallowed requests are skipped and logged (`robots.txt disallows <url>; skipped`); Crawl-delay honored (cap 60 s). Installed as an httpx request hook on the shared client (`scraper.py`), wrapped around every Playwright `goto` and every urllib POST. Allowlist: `api.smartrecruiters.com` (founder-reported written approval 2026-11-16; attach the document here) plus env `ROBOTS_ALLOWLIST_HOSTS`. Fails open when robots.txt cannot be read (note 1). |
+| 2 | Spoofed Chrome User-Agent | **Closed in code** | `EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)` is `crawl_policy.BOT_UA`, used by `scraper.py` (shared client, `BROWSER_UA`, all inline literals, Playwright contexts), `target_resolver.py`, `repair_targets.py` and the discovery, probe and verify tools. Public page: `/bot` (`scraper/legal/bot.html`). `tests/test_crawl_policy.py` fails on any `Mozilla/5.0` or `Chrome/N` in those files. Not changed: `dodo_payments.py` (our own payment API calls; Cloudflare blocks the default urllib agent), `resume_parser.py` and `intel.py` (single user-triggered fetches, not crawling), and `scripts/` tools (offline coverage probes, still browser-like; move to `BOT_UA` before running them against a vendor). |
+| 3 | playwright-stealth | **Closed in code** | Dependency removed; six `Stealth()` calls in `scraper.py` and one in `repair_targets.py` removed. See "What may break" below. |
+| 4 | Account deletion and export miss clerk-id tables | **Closed in code** | `account_deletion.py` now also deletes `apply_events`, `intel_user_settings`, `role_alert_state`, `company_alert_sync_state`, `digest_sends`, `campaign_sends`, `feed_daily`, `api_trial_usage`, `api_keys` (and their `api_usage`), `device_profiles`, `risk_ip_log`, `user_preference_audit`, `organization_members` (by clerk id and by email); blanks support ticket email, phone and replies; blanks reporter ids on `reported_roles` and `reported_feedback`. `data_export.collect` returns the same tables plus tickets, replies and reports. Kept on purpose: payment records, `referral_rewards`, `email_unsubscribes` (suppression), hashed denylists. Not done: erasure at processors (PostHog, Axiom, Resend, Dodo APIs) and review of `mem0.memories`. |
+| 5 | Plaintext `telegram_bot_token`, `invite_token` | **Closed in code; one env var to set** | `secret_box.py` Fernet-encrypts the bot token (reads go through `role_alerts.accounts`; legacy plaintext still readable). Nothing in the app writes the column today (0 populated); any future writer must call `secret_box.seal`, which needs `SECRETS_ENC_KEY` in the container env. Invite tokens are stored as sha256 and shown once at invite time; the schema migration hashes the 6 existing plaintext values on next start. |
+| 6 | No retention for `risk_ip_log`, `device_profiles`, `user_preference_audit` | **Closed in code** | `scraper/retention.py`, run daily from `ops/edge-node/bin/maintenance.sh`: IP log rows deleted after 90 days, device profiles after 180 days, audit `client_ip` and `user_agent` blanked after 90 days. Env overrides `RETENTION_*_DAYS`. The IP log spans 83 days today, so its purge does nothing until about 2026-11-23. |
+| 7 | Privacy policy gaps | **Closed in text; founder to confirm** | `scraper/legal/privacy-policy.html` (regenerated into `legal_pages.py`): grievance path with 2 working day acknowledgement and 30 day resolution, nominee right, minimum age 18, retention periods for security logs, encryption statement. The officer is named by role only. Add the person's name and postal address, and confirm the response times, before relying on it [COUNSEL TO CONFIRM]. |
+
+## Still open (not in this change)
+
+- Per-host global concurrency cap (audit fix 4). Crawl-delay spacing covers only hosts that publish one.
+- Consent capture, Clarity and GTM gating, breach runbook, DPAs, processor list in the policy (DPDP gaps 2, 12, 15 and the notice items).
+- Robots check for the offline `scripts/` tools and for `resume_parser` and `intel` fetches.
+- Confirm the container proxy env is empty (`docker inspect job-scraper-worker`) and the admin password hash algorithm.
+
+## What may break after the stealth and User-Agent change
+
+The code comment at `scraper.py` said Darwinbox's WAF and some Cloudflare-fronted pages block non-browser clients. Expect, on the first full scrape: more 403 or 429 responses and empty results on Playwright-driven targets (the generic careers-page fallback, Naukri-style pages, Darwinbox and other JS boards), and some vendors that fingerprint the client returning challenge pages. These show as `target_health` `degraded` or `error`; the stale-row purge is already suppressed for incomplete reads. After the next scrape (cron `0 */8 UTC`), compare per-method counts with the previous run. For each lost vendor the options are to ask for permission and add the host to the allowlist, or accept the gap. Hosts that disallow us in robots.txt now show as skipped with the log line above. Do not restore stealth to recover coverage: that reopens the DDQ claim.
+
+## Notes
+
+1. RFC 9309 says a 5xx on robots.txt should mean disallow-all. We treat an unreadable robots.txt as no rules so one flaky fetch does not blank a vendor; revisit if a vendor objects.
+2. The standard-library `robotparser` does not understand `*` and `$` wildcards inside paths; such a rule may be read literally. Replace it with `protego` if that matters.

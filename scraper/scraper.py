@@ -19,6 +19,7 @@ Run:
     python scraper.py --target nvidia  # single target
 """
 
+from crawl_policy import BOT_UA
 import asyncio
 import base64
 import hashlib
@@ -60,7 +61,7 @@ import compensation
 import telemetry
 import analytics
 
-from playwright_stealth import Stealth
+import crawl_policy
 
 # Same ordering rule as dashboard.py, and it was wrong here in the same two ways:
 # logging must be configured before anything logs, and .env must be loaded before
@@ -182,7 +183,7 @@ HIRINGTHING_DELAY = float(os.getenv("HIRINGTHING_DELAY", "0.3"))
 # One shared browser User-Agent instead of the same literal repeated at a dozen call
 # sites. Several vendors here fingerprint the client rather than the headers (Darwinbox's
 # WAF, Dodo's Cloudflare rule), so this is a real dependency, not cosmetics.
-BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+BROWSER_UA = BOT_UA
 # Taleo and BrassRing are single-tenant-per-target, so unlike JazzHR these throttle
 # within one employer's board rather than across a vendor.
 TALEO_DELAY = float(os.getenv("TALEO_DELAY", "0.25"))
@@ -2513,7 +2514,7 @@ class WorkdayScraper:
             csrf_resp = await self.client.get(
                 base,
                 headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "User-Agent": BOT_UA,
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                     "Accept-Language": "en-US,en;q=0.9",
                 },
@@ -2961,7 +2962,7 @@ class JibeScraper:
         jobs_found = []
 
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": BOT_UA,
             "Accept": "application/json",
             "Referer": target.get("careers_url") or "https://join.atlassian.com/atlassian-talent-community/jobs"
         }
@@ -3049,7 +3050,7 @@ class TalentBrewScraper:
         base_url = f"{parsed.scheme}://{parsed.netloc}"
 
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": BOT_UA,
             "Accept": "application/json",
             "Referer": target.get("careers_url") or f"{parsed.scheme}://{parsed.netloc}/search-jobs"
         }
@@ -3229,7 +3230,7 @@ class GreyOrangeScraper:
 
         headers = {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": BOT_UA,
         }
 
         while True:
@@ -3381,7 +3382,7 @@ class PhenomPeopleScraper:
         jobs_found = []
 
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": BOT_UA,
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Referer": target.get("careers_url") or "https://careers.cisco.com/global/en/search-results"
@@ -3552,8 +3553,7 @@ class ICIMSScraper:
         if not api:
             return []
         headers = {
-            "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                           "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+            "User-Agent": (BOT_UA),
             "Accept": "application/json",
         }
 
@@ -4018,6 +4018,7 @@ class DarwinboxScraper:
     def _post_json(url: str, payload: dict, headers: dict, timeout: int):
         body = json.dumps(payload).encode()
         req = urllib.request.Request(url, data=body, headers=headers)
+        crawl_policy.check_sync(url)
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode("utf-8", "replace"))
 
@@ -4032,8 +4033,7 @@ class DarwinboxScraper:
         careers = f"{origin}/ms/candidatev2/{company_id}/careers/allJobs"
 
         headers = {
-            "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                           "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+            "User-Agent": (BOT_UA),
             "Content-Type": "application/json",
             "Accept": "application/json",
             # Without these the API answers 403 - it checks the calling page.
@@ -4231,8 +4231,7 @@ class SuccessFactorsScraper:
         return jobs
 
     HEADERS = {
-        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+        "User-Agent": (BOT_UA),
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
     }
@@ -4393,8 +4392,7 @@ class TcsIbeginScraper:
 
     URL = "https://ibegin.tcsapps.com/candidate/api/v1/jobs/searchJ"
     HEADERS = {
-        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+        "User-Agent": (BOT_UA),
         "Content-Type": "application/json",
         "Accept": "application/json, text/plain, */*",
         "Origin": "https://ibegin.tcsapps.com",
@@ -4408,6 +4406,7 @@ class TcsIbeginScraper:
     def _post_json(url: str, payload: dict, headers: dict, timeout: int):
         req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                      headers=headers)
+        crawl_policy.check_sync(url)
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode("utf-8", "replace"))
 
@@ -4515,8 +4514,7 @@ class InfosysScraper:
 
     BASE = "https://intapgateway.infosysapps.com/careersci/search/intapjbsrch/"
     HEADERS = {
-        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+        "User-Agent": (BOT_UA),
         "Accept": "application/json, text/plain, */*",
         "Origin": "https://career.infosys.com",
         "Referer": "https://career.infosys.com/",
@@ -5592,7 +5590,7 @@ class NhsJobsScraper:
                 try:
                     r = await self.client.get(self.URL, params={"page": page, "limit": self.PER_PAGE,
                                                                 "sort": "publicationDateDesc"},
-                                              headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                                              headers={"User-Agent": BOT_UA}, timeout=30)
                     if r.status_code == 200:
                         break
                     log.warning(f"[nhs_jobs] {r.status_code} on page {page}")
@@ -5670,7 +5668,7 @@ class TeachingVacanciesScraper:
         for attempt in range(3):
             try:
                 r = await self.client.get(self.URL, params={"page": page},
-                                          headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                                          headers={"User-Agent": BOT_UA}, timeout=30)
                 if r.status_code == 200:
                     return r.json()
                 log.warning(f"[teaching_vacancies] {r.status_code} on page {page}")
@@ -5757,7 +5755,7 @@ class NeogovScraper:
             for attempt in range(3):
                 try:
                     r = await self.client.get(target["scrape_url"], params={"page": page, "pagetype": "jobOpportunitiesJobs"},
-                                              headers={"User-Agent": "Mozilla/5.0", "X-Requested-With": "XMLHttpRequest"},
+                                              headers={"User-Agent": BOT_UA, "X-Requested-With": "XMLHttpRequest"},
                                               timeout=30)
                     if r.status_code == 200:
                         break
@@ -5808,7 +5806,7 @@ class OracleCloudHCMScraper:
             pass
 
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": BOT_UA,
             "Accept": "application/json",
         }
 
@@ -5908,8 +5906,7 @@ class RedditScraper:
         "jobs", "looking to hire", "recruit", "work opportunity",
     }
     HEADERS = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                      "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "User-Agent": BOT_UA,
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
     }
@@ -5998,14 +5995,10 @@ class RedditScraper:
                 context = None
                 try:
                     context = await self.browser.new_context(
-                        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+                        user_agent=BOT_UA
                     )
                     page = await context.new_page()
-                    try:
-                        await Stealth().apply_stealth_async(page)
-                    except Exception:
-                        pass
-                    await page.goto(url, wait_until="networkidle", timeout=30000)
+                    await crawl_policy.goto(page, url, wait_until="networkidle", timeout=30000)
                     await asyncio.sleep(2)
                     html = await page.content()
                 except Exception as pe:
@@ -6679,8 +6672,7 @@ class NaukriScraper:
         pages = int(target.get("naukri_pages") or 2)
         jobs, seen = [], set()
         context = await self.browser.new_context(
-            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
+            user_agent=(BOT_UA),
             viewport={"width": 1280, "height": 900}, locale="en-IN")
         page = await context.new_page()
         try:
@@ -6691,7 +6683,7 @@ class NaukriScraper:
                     try:
                         async with page.expect_response(
                                 lambda r: "/jobapi/v3/search" in r.url, timeout=30000) as info:
-                            await page.goto(self.search_url(kw, location, n),
+                            await crawl_policy.goto(page, self.search_url(kw, location, n),
                                             wait_until="domcontentloaded", timeout=45000)
                         resp = await info.value
                     except Exception as e:
@@ -6734,7 +6726,7 @@ async def _goto_with_backoff(page, url: str, timeout: int, label: str):
     treat a None return the same as an empty page).
     """
     try:
-        resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout)
+        resp = await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=timeout)
     except Exception as e:
         log.warning(f"[{label}] navigation error on {url}: {e}")
         return None
@@ -6750,7 +6742,7 @@ async def _goto_with_backoff(page, url: str, timeout: int, label: str):
         log.warning(f"[{label}] rate limited ({resp.status}) on {url}, retrying once after {wait}s")
         await asyncio.sleep(wait)
         try:
-            resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout)
+            resp = await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=timeout)
         except Exception as e:
             log.warning(f"[{label}] navigation error on retry of {url}: {e}")
             return None
@@ -6925,21 +6917,15 @@ class PlaywrightScraper:
 
         url = target.get("scrape_url", target["careers_url"])
         context = await self.browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+            user_agent=BOT_UA,
             viewport={"width": 1280, "height": 800}
         )
         page: Page = await context.new_page()
         jobs: list[JobPosting] = []
 
         try:
-            # Apply stealth
             try:
-                await Stealth().apply_stealth_async(page)
-            except Exception as se:
-                log.debug(f"[playwright:{target['id']}] stealth error: {se}")
-
-            try:
-                await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
             except Exception as e:
                 log.warning(f"[playwright:{target['id']}] page load finished with warning: {e}")
             
@@ -7019,7 +7005,7 @@ class PlaywrightScraper:
 
     async def _scrape_citadel(self, target: dict) -> list[JobPosting]:
         context = await self.browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            user_agent=BOT_UA,
             viewport={"width": 1280, "height": 800}
         )
         jobs: list[JobPosting] = []
@@ -7028,12 +7014,7 @@ class PlaywrightScraper:
                 url = f"https://www.citadelsecurities.com/careers/open-opportunities/page/{page_num}/" if page_num > 1 else "https://www.citadelsecurities.com/careers/open-opportunities/"
                 page = await context.new_page()
                 try:
-                    await Stealth().apply_stealth_async(page)
-                except Exception:
-                    pass
-
-                try:
-                    r = await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                    r = await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
                     if r.status != 200:
                         await page.close()
                         break
@@ -7101,7 +7082,7 @@ class PlaywrightScraper:
         """
         base = "https://jobs.apple.com/en-in/search?location=india-INDC"
         context = await self.browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            user_agent=BOT_UA,
             viewport={"width": 1280, "height": 800}
         )
         jobs: list[JobPosting] = []
@@ -7112,10 +7093,6 @@ class PlaywrightScraper:
                 url = base + (f"&page={page_num}" if page_num > 1 else "")
                 page = await context.new_page()
                 try:
-                    try:
-                        await Stealth().apply_stealth_async(page)
-                    except Exception:
-                        pass
                     await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "apple")
                     await asyncio.sleep(2)
                     cards = await page.query_selector_all(".job-title.job-list-item")
@@ -7186,7 +7163,7 @@ class PlaywrightScraper:
         """
         base = "https://www.google.com/about/careers/applications/jobs/results/"
         context = await self.browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            user_agent=BOT_UA,
             viewport={"width": 1280, "height": 800}
         )
         jobs: list[JobPosting] = []
@@ -7197,10 +7174,6 @@ class PlaywrightScraper:
                 url = base + (f"?page={page_num}" if page_num > 1 else "")
                 page = await context.new_page()
                 try:
-                    try:
-                        await Stealth().apply_stealth_async(page)
-                    except Exception:
-                        pass
                     await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "google")
                     await asyncio.sleep(2)
                     cards = await page.query_selector_all("li")
@@ -7280,16 +7253,12 @@ class PlaywrightScraper:
         """
         url = target.get("scrape_url") or target["careers_url"]
         context = await self.browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            user_agent=BOT_UA,
             viewport={"width": 1280, "height": 800}
         )
         jobs: list[JobPosting] = []
         page = await context.new_page()
         try:
-            try:
-                await Stealth().apply_stealth_async(page)
-            except Exception:
-                pass
             await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "meta")
             await asyncio.sleep(3)
             anchors = await page.query_selector_all('a[href^="/profile/job_details/"]')
@@ -7592,7 +7561,7 @@ class UnstopScraper:
             url = (f"https://unstop.com/api/public/opportunity/search-result?"
                    f"{query}&page={page}&per_page={per_page}&undefined=true")
             headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                "User-Agent": BOT_UA,
                 "Accept": "application/json, text/plain, */*",
                 "Referer": "https://unstop.com/job?oppstatus=open",
             }
@@ -7743,7 +7712,7 @@ class LinkedInJobsIndiaScraper:
         seen_fingerprints = set()
         
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "User-Agent": BOT_UA,
             "Accept-Language": "en-US,en;q=0.9",
         }
         
@@ -8369,10 +8338,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # which is exactly this class of flake, and needs no changes in the scrapers.
     transport = httpx.AsyncHTTPTransport(retries=3)
     async with httpx.AsyncClient(
-        headers={
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                          "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        },
+        headers={"User-Agent": BOT_UA},
+        event_hooks={"request": [crawl_policy.request_hook]},  # robots.txt + Crawl-delay
         follow_redirects=True,
         transport=transport,
         limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),

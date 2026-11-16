@@ -97,6 +97,8 @@ case "$PROFILE" in
     # Per-ticker hiring features for market-os (family employed_hiring). Writes unless
     # MARKETOS_EXPORT=0 is set in the container's .env. See scraper/market_export.py.
     run market_export       20 market_export.py
+    # Retention for raw IPs / device ids / audit UA strings (privacy policy s.6). See scraper/retention.py.
+    run retention_purge     5  retention.py
     # Watchlist surge emails (organisation seats). Sends only to users with saved watchlists
     # who have not unsubscribed from intel_alerts, at most one email a day each.
     run intel_alerts        10 intel_alerts.py --send

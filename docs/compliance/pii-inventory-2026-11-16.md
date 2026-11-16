@@ -1,5 +1,7 @@
 > Part of the compliance pack, index: [README](README.md). Method: read-only SQL on production `job_alerts` over ssh (`default_transaction_read_only=on`), `information_schema` plus aggregate counts only. No row contents were read or recorded. Counts are as of 2026-11-16 and move daily.
 
+> **Update 2026-11-16:** code fixes for this document's findings are on the remediation branch; see [remediation-status-2026-11-16.md](remediation-status-2026-11-16.md) for what is closed. The text below is the audit as written, before the fixes.
+
 # PII inventory, production Postgres
 
 ## Scope

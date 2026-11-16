@@ -48,6 +48,8 @@ nothing downstream would ever flag it. So:
     python repair_targets.py --status empty --apply      # rewrite targets.json
     python repair_targets.py --status empty --render     # add browser detection (slow)
 """
+from crawl_policy import BOT_UA
+import crawl_policy
 import argparse
 import asyncio
 import concurrent.futures as cf
@@ -69,8 +71,7 @@ from rapidfuzz import fuzz
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+UA = (BOT_UA)
 
 # Suffixes that describe *where* or *what legal form*, not the company's identity, so
 # stripping them still names the same employer.
@@ -526,12 +527,7 @@ async def _sniff_one(browser, target, timeout_ms=22000):
     page.on("request", lambda r: observed.append(r.url))
     try:
         try:
-            from playwright_stealth import Stealth
-            await Stealth().apply_stealth_async(page)
-        except Exception:
-            pass
-        try:
-            await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            await crawl_policy.goto(page, url, wait_until="domcontentloaded", timeout=timeout_ms)
         except Exception:
             return None
         await page.wait_for_timeout(3500)

@@ -19,6 +19,8 @@ from datetime import datetime, timedelta, timezone
 
 import psycopg2
 
+import secret_box
+
 log = logging.getLogger("job_scraper.role_alerts")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 MAX_ROLES = 25
@@ -44,7 +46,8 @@ def accounts(cur) -> list:
         LEFT JOIN user_preferences p ON p.user_id = u.id
         WHERE COALESCE(u.plan_tier, 'free') IN ('pro', 'ultimate')
     """)
-    return cur.fetchall()
+    # telegram_bot_token is encrypted at rest (secret_box); callers get the plaintext.
+    return [tuple(r[:5]) + (secret_box.unseal(r[5]),) for r in cur.fetchall()]
 
 
 def pending(cur, clerk_id: str, now: datetime) -> list:

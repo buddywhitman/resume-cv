@@ -34,6 +34,7 @@ works to tidy a list is a far worse outcome than leaving a dead one in.
     python verify_targets.py --methods greenhouse_api,lever_api
 """
 from __future__ import annotations
+from crawl_policy import BOT_UA
 
 import argparse
 import json
@@ -56,8 +57,7 @@ import probe_employer_boards as probe_mod  # noqa: E402
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "Chrome/126.0.0.0 Safari/537.36")
+UA = (BOT_UA)
 
 # Methods whose scrape_url IS a JSON endpoint returning a list of roles. These are the
 # ones a single request can decide.

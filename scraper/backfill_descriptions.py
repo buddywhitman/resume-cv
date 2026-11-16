@@ -22,6 +22,7 @@ Descriptions themselves are never stored - only the signals derived from them. T
 table has no description column and does not need one; re-deriving is cheap once the text
 has been read.
 """
+from crawl_policy import BOT_UA
 import argparse
 import asyncio
 import json
@@ -40,8 +41,7 @@ import taxonomy
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+UA = (BOT_UA)
 
 # A row this script can improve is simply one whose posting we have never opened.
 #

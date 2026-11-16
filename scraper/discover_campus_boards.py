@@ -25,6 +25,7 @@ same way discover_targets.py is run.
     python discover_campus_boards.py --limit 200     # probe only the first N targets
 """
 from __future__ import annotations
+from crawl_policy import BOT_UA
 
 import argparse
 import json
@@ -38,8 +39,7 @@ from pathlib import Path
 import taxonomy
 
 TARGETS_FILE = Path(__file__).parent / "targets.json"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "Chrome/120.0 Safari/537.36")
+UA = (BOT_UA)
 
 # Paths worth probing on an employer's own careers host, ordered by how often they are the
 # real one. Kept short on purpose: this is one request each against thousands of targets,

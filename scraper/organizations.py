@@ -29,6 +29,7 @@ import secrets
 from typing import Optional
 
 import clerk_orgs
+import secret_box
 
 log = logging.getLogger("job_scraper.orgs")
 
@@ -122,6 +123,9 @@ CREATE TABLE IF NOT EXISTS organization_members (
 CREATE INDEX IF NOT EXISTS idx_org_members_clerk ON organization_members (clerk_id)
     WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_org_members_email ON organization_members (lower(email));
+-- Invite tokens are stored as sha256 hex (64 chars); hash any legacy plaintext (22 chars).
+UPDATE organization_members SET invite_token = encode(sha256(convert_to(invite_token, 'UTF8')), 'hex')
+    WHERE invite_token IS NOT NULL AND length(invite_token) <> 64;
 
 -- Clerk Organizations mirror (see clerk_orgs.py). clerk_org_id is the organisation in Clerk;
 -- deal_ref is the receipt or agreement the org was sold on, recorded by hand.
@@ -319,16 +323,17 @@ def add_seat(conn, org_key: str, email: str, role: str = "analyst",
             raise ValueError(f"seat limit reached ({used}/{limit}) - upgrade the tier or "
                              f"remove a seat first")
 
-        token = secrets.token_urlsafe(16)
+        token = secrets.token_urlsafe(16)   # shown to the inviter once; only its hash is stored
         cur.execute("""
             INSERT INTO organization_members (org_id, email, role, invited_by, invite_token)
             VALUES (%s,%s,%s,%s,%s)
             ON CONFLICT (org_id, email) DO UPDATE
               SET role = EXCLUDED.role, is_active = TRUE,
-                  invite_token = COALESCE(organization_members.invite_token, EXCLUDED.invite_token)
+                  invite_token = EXCLUDED.invite_token
             RETURNING id, email, role, is_active, invite_token, accepted_at;
-        """, (org_id, email, role, invited_by, token))
+        """, (org_id, email, role, invited_by, secret_box.hash_token(token)))
         member = _row(cur)
+        member["invite_token"] = token
     conn.commit()
     log.info("seat granted: %s -> %s as %s", email, org_key, role)
     if clerk_org_id:

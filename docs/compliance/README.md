@@ -8,6 +8,7 @@ Evidence-backed review of crawling conduct, personal data held, sub-processors, 
 | [pii-inventory-2026-11-16.md](pii-inventory-2026-11-16.md) | Which tables hold personal data, row counts, deletion and export coverage, plaintext risks |
 | [subprocessors-2026-11-16.md](subprocessors-2026-11-16.md) | Each provider, what it receives, region, deletion route |
 | [dpdp-gap-analysis-2026-11-16.md](dpdp-gap-analysis-2026-11-16.md) | Requirement by requirement MET, PARTIAL or GAP, with a fix list |
+| [remediation-status-2026-11-16.md](remediation-status-2026-11-16.md) | Which findings the code fixes close, what is still open, what may break |
 | [ddq-closure-2026-11-16.md](ddq-closure-2026-11-16.md) | Each open DDQ row, whether evidence closes it, who acts; availability finding |
 
 ## Verdict

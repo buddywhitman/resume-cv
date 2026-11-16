@@ -1,3 +1,4 @@
+from crawl_policy import BOT_UA
 import os
 import json
 import asyncio
@@ -24,7 +25,7 @@ JUNK_FOLDER = re.compile(
     r"copy[ _-]?of[ _-].*|\d+|.*\(\d+\))$", re.I)
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    "User-Agent": BOT_UA
 }
 
 def format_company_name(folder_name: str) -> str:
