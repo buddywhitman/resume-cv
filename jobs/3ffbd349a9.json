@@ -8,10 +8,10 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (2–12+ years of industry software engineering experience (does not include internships or c)"
+   "no: asks for 12+ years (2–12+ years of industry software engineering experience (does not include internships or c); the limit is 2"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "first_seen": "2026-11-15T02:15:09Z",
  "gate": "PASS",
@@ -22,7 +22,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 12+ years (2–12+ years of industry software engineering experience (does not include internships or c); the limit is 2",
  "id": "3ffbd349a9",
  "jd_match": 0.9,
  "location": "Toronto Canada, San Francisco, Remote in US, Remote in Canada",
@@ -36,11 +36,12 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Backend Engineer, Developer & End-user Experience Platform",
  "track": "backend",
- "updated_at": "2026-11-15T02:28:14Z",
+ "updated_at": "2026-11-16T12:30:20Z",
  "url": "https://stripe.com/jobs/search?gh_jid=7292520",
  "work_mode": "remote"
 }

@@ -13,7 +13,6 @@
   "reasons": [
    "ok: remote and open to contractors or hires outside its home region",
    "ok: remote: available from 2026-12",
-   "ok: asks for 2 year(s) or fewer",
    "ok: startup at Late stage (publicly stated)"
   ],
   "remote": true,
@@ -25,6 +24,11 @@
  "history": [
   {
    "at": "2026-11-15T21:29:15Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:19:41Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -50,7 +54,7 @@
  "tier": "deep",
  "title": "Founding Full Stack Software Engineer, Consulting",
  "track": "founding-eng",
- "updated_at": "2026-11-15T21:31:20Z",
+ "updated_at": "2026-11-16T12:27:22Z",
  "url": "https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696",
  "visa_likelihood": 0.55,
  "work_mode": "remote",

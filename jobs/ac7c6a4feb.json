@@ -8,13 +8,10 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: asks for 1 year(s) or fewer",
-   "ok: posting states pay of about 107.7 LPA ($122,400 — $176,000 usd), at or above the 12 LPA floor"
+   "no: asks for 4+ years (- Has 1-4 years of backend or full-stack development experience, with knowledge of or exci); the limit is 2"
   ],
   "remote": true,
-  "verdict": "ok"
+  "verdict": "no"
  },
  "first_seen": "2026-11-14T17:08:49Z",
  "gate": "PASS",
@@ -25,7 +22,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 4+ years (- Has 1-4 years of backend or full-stack development experience, with knowledge of or exci); the limit is 2",
  "id": "ac7c6a4feb",
  "jd_match": 0.833,
  "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
@@ -39,11 +36,12 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Software Engineer - Mercury Command",
  "track": "backend",
- "updated_at": "2026-11-14T17:11:55Z",
+ "updated_at": "2026-11-16T12:35:00Z",
  "url": "https://job-boards.greenhouse.io/mercury/jobs/6233238004",
  "work_mode": "remote"
 }

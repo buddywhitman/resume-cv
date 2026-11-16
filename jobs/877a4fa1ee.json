@@ -9,7 +9,7 @@
   "needs": [],
   "reasons": [
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (2+ years of professional experience with Linux systems)"
+   "stretch: asks for up to 2 years (2+ years of professional experience with Linux systems)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -21,11 +21,16 @@
    "at": "2026-11-14T05:48:03Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:21:23Z",
+   "from": "scored",
+   "to": "tailored"
   }
  ],
  "hold_reason": "",
  "id": "877a4fa1ee",
- "jd_match": 0.667,
+ "jd_match": 0.75,
  "location": "Sydney and Mumbai",
  "location_scope": "india",
  "packet": "applications/877a4fa1ee",
@@ -39,9 +44,10 @@
  "source": "board:greenhouse",
  "status": "tailored",
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "HPC Operations Engineer",
  "track": "ml-infra",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:33:14Z",
  "url": "https://www.jumptrading.com/hr/job?gh_jid=6786146",
  "work_mode": null
 }

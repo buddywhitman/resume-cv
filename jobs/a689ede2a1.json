@@ -8,7 +8,8 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- A BE/BTech/MCA degree holder with a minimum of 1-2 years of experience in Software Quali)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -40,7 +41,7 @@
  "tier": "mass",
  "title": "Software Engineer- SDET 1",
  "track": "backend",
- "updated_at": "2026-11-15T14:19:34Z",
+ "updated_at": "2026-11-16T12:34:36Z",
  "url": "https://job-boards.greenhouse.io/blackduck/jobs/4965228008",
  "work_mode": null
 }

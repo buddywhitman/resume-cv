@@ -11,7 +11,7 @@
    "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
    "unknown: on-site abroad: needs the description to see whether it sponsors visas",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -45,7 +45,7 @@
  "tier_before_gate": "mass",
  "title": "Founding Product Engineer",
  "track": "founding-eng",
- "updated_at": "2026-11-14T22:24:22Z",
+ "updated_at": "2026-11-16T12:20:18Z",
  "url": "https://jobs.ashbyhq.com/Clera/4513385c-ac9b-486e-96a6-b55b8017aeda",
  "visa_likelihood": 0.0,
  "visa_supported": false,

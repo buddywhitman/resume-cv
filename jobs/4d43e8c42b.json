@@ -7,7 +7,7 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "no: asks for 4+ years (Do you have at least 4 years of professional software engineering experience, including at); the limit for this tier is 2"
+   "no: asks for 4+ years (Do you have at least 4 years of professional software engineering experience, including at); the limit is 2"
   ],
   "remote": true,
   "verdict": "no"
@@ -41,7 +41,7 @@
  "tier_before_gate": "mass",
  "title": "AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T16:58:59Z",
+ "updated_at": "2026-11-16T12:20:37Z",
  "url": "https://bmdigital.applytojob.com/apply/0IXydRorlr/AI-Engineer",
  "visa_likelihood": 0.385,
  "work_mode": "remote",

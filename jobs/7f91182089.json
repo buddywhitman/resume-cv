@@ -44,11 +44,11 @@
  "role_type": "new_grad",
  "score": 97,
  "source": "board:greenhouse",
- "status": "skipped",
+ "status": "scored",
  "tier": "deep",
  "title": "Anthropic Fellows Program, ML Systems & Reinforcement Learning",
  "track": "ml-infra",
- "updated_at": "2026-11-15T21:29:52Z",
+ "updated_at": "2026-11-16T12:20:50Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5183051008",
  "work_mode": "remote"
 }

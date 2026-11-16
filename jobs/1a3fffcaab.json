@@ -8,11 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (This role is a strong fit for data engineers with 2 to 4 years of experience who want to t)"
+   "no: asks for 4+ years (This role is a strong fit for data engineers with 2 to 4 years of experience who want to t); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "Full time",
  "first_seen": "2026-11-14T05:41:37Z",
@@ -37,11 +37,12 @@
  ],
  "score": 79,
  "source": "board:lever",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Solutions Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:20Z",
  "url": "https://jobs.lever.co/hevodata/ee02ca24-94ec-415b-ab36-7dec4d62099b",
  "work_mode": null
 }

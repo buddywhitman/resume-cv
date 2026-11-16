@@ -8,7 +8,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "no: asks for 12+ years (- Bachelor's degree in Computer Science, Engineering or equivalent OR equivalent (minimum ); the limit for this tier is 2",
+   "no: asks for 12+ years (- Bachelor's degree in Computer Science, Engineering or equivalent OR equivalent (minimum ); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -41,7 +41,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed AI Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T16:58:57Z",
+ "updated_at": "2026-11-16T12:20:19Z",
  "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/Chicago-Accenture-Tower-Corp/Forward-Deployed-AI-Engineer_R00353368",
  "visa_likelihood": 0.55,
  "work_mode": "unspecified",

@@ -144,6 +144,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "github actions",
@@ -157,10 +158,10 @@
    "actions"
   ],
   "in_kb_not_on_page": [
+   "column",
    "grafana",
    "financial",
-   "saas",
-   "column"
+   "saas"
   ],
   "repeated_in_jd_not_in_kb": [
    "total rewards",

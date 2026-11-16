@@ -10,11 +10,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 3+ years (• 3+ years in DevOps, SRE, or platform / infrastructure engineering, with hands-on ownersh)"
+   "no: asks for 3+ years (• 3+ years in DevOps, SRE, or platform / infrastructure engineering, with hands-on ownersh); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:17Z",
@@ -42,11 +42,12 @@
  ],
  "score": 85,
  "source": "board:ashby",
- "status": "tailored",
- "tier": "deep",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "DevOps Engineer",
  "track": "platform",
- "updated_at": "2026-11-16T07:49:05Z",
+ "updated_at": "2026-11-16T12:20:48Z",
  "url": "https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf",
  "work_mode": null
 }

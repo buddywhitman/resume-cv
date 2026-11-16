@@ -8,7 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 5+ years (- 5+ years of professional software development experience.); the limit for this tier is 2",
+   "no: asks for 5+ years (- 5+ years of professional software development experience.); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -49,7 +49,7 @@
  "tier_before_gate": "mass",
  "title": "Full Stack Software Engineer – Product Security Platforms",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:26:41Z",
+ "updated_at": "2026-11-16T12:20:48Z",
  "url": "https://hitachi.wd1.myworkdayjobs.com/en-US/Hitachi/job/Pune-Maharashtra-India/Full-Stack-Software-Engineer---Product-Security-Platforms_R0150473",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

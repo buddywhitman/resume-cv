@@ -146,6 +146,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "copilot cursor",
@@ -163,8 +164,8 @@
    "kubernetes"
   ],
   "in_kb_not_on_page": [
-   "code reviews",
    "spring boot",
+   "code reviews",
    "spring",
    "boot"
   ],

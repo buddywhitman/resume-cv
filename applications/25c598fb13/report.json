@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.989,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Go",
@@ -68,7 +68,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.09",
+   "id": "exp-guaq.43",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -126,12 +126,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.02",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -147,10 +141,12 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "platform",
    "code",
+   "changes",
    "api",
    "kubernetes",
    "mcp",
@@ -158,10 +154,9 @@
    "cpu"
   ],
   "in_kb_not_on_page": [
-   "changes",
    "search",
-   "saas",
-   "batch"
+   "batch",
+   "saas"
   ],
   "repeated_in_jd_not_in_kb": [
    "interview process",

@@ -3,7 +3,10 @@
   "legal_name": "Pulkit Kumar",
   "email": "pulkit.talks@gmail.com",
   "university_email": "pulkit.kumar@learner.manipal.edu",
-  "phone": "+91 90030 37804",
+  "phone": "+919003037804",
+  "phone_display": "+91 90030 37804",
+  "phone_e164": "+919003037804",
+  "phone_national": "9003037804",
   "location": "Bengaluru, Karnataka, India (studying in Manipal)",
   "links": {
    "linkedin": "https://linkedin.com/in/buddywhitman",

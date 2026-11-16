@@ -48,15 +48,15 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.17",
+   "id": "exp-guaq.01",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.08",
+   "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -66,7 +66,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-dcpr.06",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -123,44 +123,45 @@
   "projects",
   "skills"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "causal inference",
    "speculative decoding",
    "student",
+   "english",
    "data",
    "research",
    "python",
    "management",
    "performance",
    "test",
-   "government",
    "education",
    "gemini",
    "vision",
    "llm"
   ],
   "in_kb_not_on_page": [
-   "staff",
-   "operations",
-   "academic",
    "machine",
    "infrastructure",
+   "operations",
+   "staff",
+   "academic",
    "search",
-   "english",
    "google",
    "policy",
-   "human",
+   "generative",
+   "government",
+   "manufacturing",
+   "sales",
    "deployed",
-   "intelligence",
+   "site",
    "connected",
    "public",
-   "site",
+   "intelligence",
+   "human",
    "acquisition",
    "strategy",
-   "manufacturing",
-   "generative",
-   "sales",
    "analytics"
   ],
   "repeated_in_jd_not_in_kb": [

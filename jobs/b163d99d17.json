@@ -9,10 +9,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
+   "no: asks for 3+ years (Role Overview We are seeking a highly skilled and motivated Software Engineer with 1 to 3 ); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:13Z",
@@ -38,12 +39,13 @@
  "role_type": "junior",
  "score": 73,
  "source": "employed",
- "status": "tailored",
+ "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Software Engineer - Backend - 1-2 years",
  "track": "backend",
- "updated_at": "2026-11-14T22:29:59Z",
+ "updated_at": "2026-11-16T12:20:51Z",
  "url": "https://jobs.smartrecruiters.com/PHONEPELIMITED/1000000000006099-software-engineer-backend-1-2-years-?oga=true",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

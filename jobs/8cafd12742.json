@@ -8,11 +8,11 @@
   "contractor_route": true,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'us  massachusetts' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for 2+ years (- 2–4 years of software engineering experience and a bachelor’s or master’s degree in comp)"
+   "no: asks for 4+ years (- 2–4 years of software engineering experience and a bachelor’s or master’s degree in comp); the limit is 2",
+   "stretch: remote listed for 'us  massachusetts' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "first_seen": "2026-11-15T02:18:41Z",
  "gate": "PASS",
@@ -23,7 +23,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 4+ years (- 2–4 years of software engineering experience and a bachelor’s or master’s degree in comp); the limit is 2",
  "id": "8cafd12742",
  "jd_match": 0.938,
  "location": "Remote, US, Massachusetts",
@@ -37,11 +37,12 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Software Engineer - Infrastructure",
  "track": "backend",
- "updated_at": "2026-11-15T02:28:18Z",
+ "updated_at": "2026-11-16T12:33:21Z",
  "url": "https://job-boards.greenhouse.io/celonis/jobs/8190831003?gh_jid=8190831003",
  "work_mode": "remote"
 }

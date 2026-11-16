@@ -1,13 +1,35 @@
 {
  "ats": "generic",
  "company": "Apple",
+ "coverage": 1.0,
  "dedupe_key": "applejuniorsoftwaredevelopmentengineerintestretailengineeringist",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (1-2 years experience in software quality engineering.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T12:16:59Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T12:19:29Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "0ee094eda5",
+ "jd_match": 0.917,
  "location": "Bengaluru, India",
  "location_scope": "india",
+ "packet": "applications/0ee094eda5",
  "reasons": [
   "role family: none (+6)",
   "seniority junior, yoe_min None (+25)",
@@ -16,11 +38,11 @@
  "role_type": "junior",
  "score": 59,
  "source": "employed",
- "status": "skipped",
- "tier": "skip",
+ "status": "tailored",
+ "tier": "mass",
  "title": "Junior Software Development Engineer in Test - Retail Engineering - IS&T",
  "track": null,
- "updated_at": "2026-11-14T16:58:58Z",
+ "updated_at": "2026-11-16T12:28:17Z",
  "url": "https://jobs.apple.com/en-us/details/200682312-0321",
  "work_mode": "unspecified",
  "yoe_min": 0

@@ -9,8 +9,7 @@
   "needs": [],
   "reasons": [
    "no: states it does not sponsor visas",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -39,7 +38,7 @@
  "tier_before_gate": "mass",
  "title": "Process Performance Engineer",
  "track": "ml-infra",
- "updated_at": "2026-11-15T02:25:13Z",
+ "updated_at": "2026-11-16T12:20:25Z",
  "url": "https://ag.wd3.myworkdayjobs.com/en-US/Airbus/job/Mobile-Area-AL/Process-Performance-Engineer_JR10452533-1",
  "visa_likelihood": 0.0,
  "visa_supported": false,

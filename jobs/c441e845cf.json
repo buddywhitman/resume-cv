@@ -2,6 +2,20 @@
  "ats": "workday",
  "company": "Accenture",
  "dedupe_key": "accentureaiforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (listing estimate)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
@@ -18,7 +32,7 @@
  "role_type": "mid",
  "score": 59,
  "source": "employed",
- "status": "skipped",
+ "status": "needs_check",
  "tech_stack": [
   "llm",
   "salesforce",
@@ -26,10 +40,11 @@
   "vertexai",
   "rag"
  ],
- "tier": "skip",
+ "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "AI Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T16:58:59Z",
+ "updated_at": "2026-11-16T12:20:34Z",
  "url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers/job/London/AI-Forward-Deployed-Engineer_R00371703",
  "visa_likelihood": 0.75,
  "work_mode": "unspecified",

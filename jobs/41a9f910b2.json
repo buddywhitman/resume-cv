@@ -10,7 +10,7 @@
   "needs": [],
   "reasons": [
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -21,6 +21,11 @@
  "history": [
   {
    "at": "2026-11-14T22:29:49Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:21:14Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -47,9 +52,10 @@
   "c++"
  ],
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Firmware Engineer",
  "track": "embedded",
- "updated_at": "2026-11-14T22:29:49Z",
+ "updated_at": "2026-11-16T12:30:25Z",
  "url": "https://nxp.wd3.myworkdayjobs.com/en-US/careers/job/Pune/Firmware-Engineer_R-10066152",
  "visa_likelihood": 0.165,
  "work_mode": "unspecified",

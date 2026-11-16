@@ -1,5 +1,5 @@
                                                        Pulkit Kumar
-                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                Performance Engineer - Benchmarking · Supabase · Benchmarking
                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
 Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel
@@ -13,14 +13,15 @@ OPEN SOURCE
   Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
   scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
 EXPERIENCE
-Chief Technology Officer                                                                                              Nov 2025 - Present
-Guaq AI                                                                                                                     Bengaluru, IN
+Chief Technology Officer                                                                                             Nov 2025 - Present
+Guaq AI                                                                                                                    Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-  Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
-  self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
-Software Engineer                                                                                                      Jan 2026 - Jul 2026
-Fettle                                                                                                                      Hyderabad, IN
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+Software Engineer                                                                                                     Jan 2026 - Jul 2026
+Fettle                                                                                                                     Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
@@ -28,8 +29,8 @@ Fettle                                                                          
   Designed Fettle's multi-tenant FastAPI backend, merging four healthcare products onto one PostgreSQL schema (38 tables, 69
   indexes) with JWT-derived column tenancy, async SQLAlchemy 2.0 and Alembic. A new hospital became a config row instead of a
   code fork.
-Data Engineer                                                                                                         Jul 2024 - Dec 2024
-DCPR AI                                                                                                                     Bengaluru, IN
+Data Engineer                                                                                                        Jul 2024 - Dec 2024
+DCPR AI                                                                                                                    Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
@@ -38,23 +39,23 @@ PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
-Market OS (quant research platform)
-  Built a walk-forward alpha research stack (PLS supervised-latent features, HMM regimes, XGBoost, purged and embargoed splits,
-  Monte Carlo expectancy) and invalidated my own 1.59-Sharpe result with a label-shuffle null test (67% retained under random
-  labels), then made "beats its own null" a hard gate.
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
 SKILLS
-Backend & Data: Postgres, Supabase, distributed systems, FastAPI, OAuth 2.0/2.1, Redis, web scraping, REST APIs
+Backend & Data: Postgres, Supabase, distributed systems, FastAPI, OAuth 2.0/2.1, Redis, REST APIs, web scraping
 Infra & Cloud: Linux, networking, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Systems: kernel, profiling, TCP/IP, lock-free data structures
 ML / AI: Benchmarking, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch, SGLang
 Practices: testing, unit testing, Agile, architecture decision records, mentoring
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

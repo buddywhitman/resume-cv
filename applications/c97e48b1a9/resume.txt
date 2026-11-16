@@ -10,8 +10,11 @@ Chief Technology Officer                                                        
 Guaq AI                                                                                                                      Bengaluru, IN
    Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
    integrations, with 92% re-verified live each week.
-   Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364× by
-   removing redundant ground-truth recomputation, while raising PRD precision from 0.60 to 1.00.
+   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+   compositional test queries from 0.60 to 1.00.
+   Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2 s →
+   0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
 Electronics Head                                                                                                      Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                   Manipal, IN
    Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
@@ -42,15 +45,12 @@ PUBLICATIONS, PATENTS & HONOURS
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design twice)
 SKILLS
-ML / AI: econometrics, evaluation, scikit-learn, PyTorch, experimentation, OpenAI API, AI agents, vLLM, CLIP
+ML / AI: econometrics, evaluation, scikit-learn, PyTorch, experimentation, OpenAI API, AI agents, CLIP, RAG
 Languages: Python, SQL, Bash, C, C++, LaTeX, TypeScript, Verilog
 Practices: security, testing, unit testing, Agile, architecture decision records, mentoring
 Frontend: ACCESSIBILITY, Core Web Vitals, React, Tailwind CSS
-Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery, BigQuery, Django
+Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, BigQuery, Celery, Django
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                              Aug 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
-OPEN SOURCE
-  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
-  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
 

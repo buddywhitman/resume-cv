@@ -10,7 +10,7 @@
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (- Around 2+ years of software engineering or applied ML experience, or equivalent project )",
+   "stretch: asks for up to 2 years (- Around 2+ years of software engineering or applied ML experience, or equivalent project )",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
@@ -47,7 +47,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed AI Engineer (m/f/d)",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T22:28:42Z",
+ "updated_at": "2026-11-16T12:20:19Z",
  "url": "https://jobs.smartrecruiters.com/Sportradar/744000160915919",
  "visa_likelihood": 0.44,
  "work_mode": "remote",

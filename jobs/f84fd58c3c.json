@@ -9,7 +9,8 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- You have 2+ years of professional ML engineering experience, ideally with hands-on work )"
   ],
   "remote": false,
   "verdict": "no"
@@ -41,7 +42,7 @@
  "tier_before_gate": "deep",
  "title": "Forward Deployed Engineer - ML (London)",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T22:26:41Z",
+ "updated_at": "2026-11-16T12:20:28Z",
  "url": "https://jobs.ashbyhq.com/modal/053ff040-7701-40fb-b349-2f8ea5f870d6",
  "visa_likelihood": 0.275,
  "work_mode": "unspecified",

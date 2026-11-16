@@ -9,7 +9,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "no: asks for 20+ years (Intapp, based in Silicon Valley, is a leader in Vertical AI SaaS company, collaborating wi); the limit for this tier is 2",
+   "no: asks for 20+ years (Intapp, based in Silicon Valley, is a leader in Vertical AI SaaS company, collaborating wi); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -35,7 +35,7 @@
  "tier_before_gate": "mass",
  "title": "Associate Cloud Platform Engineer",
  "track": "platform",
- "updated_at": "2026-11-15T02:22:00Z",
+ "updated_at": "2026-11-16T12:20:18Z",
  "url": "https://intapp.wd1.myworkdayjobs.com/en-US/intapp/job/Portugal-Lisbon/Associate-Cloud-Platform-Engineer_R2025434-1",
  "visa_likelihood": 0.33,
  "work_mode": "unspecified",

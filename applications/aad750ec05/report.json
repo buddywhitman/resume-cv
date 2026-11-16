@@ -7,7 +7,7 @@
   "forward-deployed"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -51,12 +51,6 @@
   },
   {
    "id": "exp-guaq.07",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.14",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -135,15 +129,16 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "data",
-   "saas",
    "persona"
   ],
   "in_kb_not_on_page": [
    "data pipeline",
-   "json"
+   "json",
+   "saas"
   ],
   "repeated_in_jd_not_in_kb": [
    "logical thinking"

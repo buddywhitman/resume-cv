@@ -9,8 +9,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -21,6 +20,11 @@
  "history": [
   {
    "at": "2026-11-14T22:29:38Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:18:02Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -55,7 +59,7 @@
  "tier": "mass",
  "title": "Full Stack Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:29:38Z",
+ "updated_at": "2026-11-16T12:32:59Z",
  "url": "https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays/job/Pune-Gera-Commerzone-SEZ/Application-Developer_JR-0000116600-1",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

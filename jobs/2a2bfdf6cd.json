@@ -2,6 +2,18 @@
  "ats": "workday",
  "company": "BP",
  "dedupe_key": "bpforwarddeployedengineeraitrading",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (listing estimate)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
@@ -26,9 +38,10 @@
   "sql"
  ],
  "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer – AI & Trading",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T16:58:58Z",
+ "updated_at": "2026-11-16T12:20:32Z",
  "url": "https://bpinternational.wd3.myworkdayjobs.com/en-US/bpCareers/job/US-Chicago/Forward-Deployed-Engineer---AI---Trading_RQ118100-1",
  "visa_likelihood": 0.8,
  "work_mode": "remote",

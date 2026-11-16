@@ -7,7 +7,7 @@
   "platform"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -97,12 +97,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.01",
    "entry": "exp-dcpr",
    "grade": "V",
@@ -140,6 +134,7 @@
   "publications",
   "education"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "gemini",
@@ -150,8 +145,8 @@
   ],
   "in_kb_not_on_page": [
    "data sources",
-   "location",
-   "tracking"
+   "tracking",
+   "location"
   ],
   "repeated_in_jd_not_in_kb": [
    "gemini agent platform",

@@ -8,7 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 6+ years (- Min 6+ years of experience with at least 2-3 yrs exp in Python & Java.); the limit for this tier is 2",
+   "no: asks for 6+ years (- Min 6+ years of experience with at least 2-3 yrs exp in Python & Java.); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -46,7 +46,7 @@
  "tier_before_gate": "mass",
  "title": "Java Python full stack developer",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:26:42Z",
+ "updated_at": "2026-11-16T12:20:48Z",
  "url": "https://citi.wd5.myworkdayjobs.com/en-US/2/job/Pune-Maharashtra-India/Java-Python-full-stack-developer_26999005",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

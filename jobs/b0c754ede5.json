@@ -6,14 +6,13 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
+   "no: asks for 4+ years (Bachelor / Master's degree in Computer Science Engineering (M.E / M.Tech, B.E / B.Tech, MC); the limit is 2",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:03Z",
@@ -31,7 +30,7 @@
  "role_type": "new_grad",
  "score": 70,
  "source": "employed",
- "status": "needs_check",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "java",
@@ -41,10 +40,11 @@
   "network security",
   "unity"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-16T07:48:08Z",
+ "updated_at": "2026-11-16T12:20:36Z",
  "url": "https://in.linkedin.com/jobs/view/software-engineer-at-qualys-4489096944",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

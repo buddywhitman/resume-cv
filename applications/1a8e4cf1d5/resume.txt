@@ -39,8 +39,8 @@ DCPR AI                                                                         
    → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
-  Self-host personal infrastructure on the same Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks
-  and systemd units on NAS-backed storage, with scripted database backups.
+  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
+  systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
 Backend & Data: FastAPI, REST APIs, queues, Node.js, OAuth, REST, caching, OAuth 2.0/2.1, PostgreSQL, Redis, Celery
 Infra & Cloud: CI/CD, Docker, Linux, Git, networking, Kubernetes, monitoring, AWS, Cloudflare, GCP, Sentry

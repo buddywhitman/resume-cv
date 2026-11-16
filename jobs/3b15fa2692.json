@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -45,7 +45,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer- Asset Management | IFS Copperleaf",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T22:24:38Z",
+ "updated_at": "2026-11-16T12:20:31Z",
  "url": "https://jobs.smartrecruiters.com/IFS1/744000160682099",
  "visa_likelihood": 0.1,
  "work_mode": "hybrid",

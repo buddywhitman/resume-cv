@@ -8,7 +8,7 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (- You have demonstrated ability in technical writing, with at least 2 years of experience )"
+   "stretch: asks for up to 2 years (- You have demonstrated ability in technical writing, with at least 2 years of experience )"
   ],
   "remote": true,
   "verdict": "stretch"
@@ -40,7 +40,7 @@
  "tier": "mass",
  "title": "Software Engineer - Infrastructure",
  "track": "backend",
- "updated_at": "2026-11-14T17:11:59Z",
+ "updated_at": "2026-11-16T12:36:48Z",
  "url": "https://job-boards.greenhouse.io/mercury/jobs/6150432004",
  "work_mode": "remote"
 }

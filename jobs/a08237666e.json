@@ -9,8 +9,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -50,7 +49,7 @@
  "tier_before_gate": "mass",
  "title": "Kubernetes Platform Engineer",
  "track": "platform",
- "updated_at": "2026-11-15T02:22:29Z",
+ "updated_at": "2026-11-16T12:20:43Z",
  "url": "https://juliusbaer.wd3.myworkdayjobs.com/en-US/External/job/Zurich/Kubernetes-Platform-Engineer_r-20215",
  "visa_likelihood": 0.55,
  "work_mode": "unspecified",

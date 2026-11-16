@@ -3,11 +3,10 @@
  "company": "Pear Vc",
  "dedupe_key": "pearvcfoundingengineerfrontendoodlebangaloreindia",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 5+ years (- 5+ years of relevant work experience: JavaScript, React JS, including concepts like asyn); the limit for this tier is 2",
    "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
@@ -31,7 +30,7 @@
  "tier_before_gate": "mass",
  "title": "Founding Engineer - Frontend - Oodle (Bangalore, India)",
  "track": "founding-eng",
- "updated_at": "2026-11-14T17:06:18Z",
+ "updated_at": "2026-11-16T12:20:34Z",
  "url": "https://jobs.ashbyhq.com/pear-vc/4ecca650-ccbe-45eb-911d-211e877812ca",
  "work_mode": null
 }

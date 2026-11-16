@@ -7,7 +7,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 3+ years (- 3+ years of professional software engineering experience); the limit for this tier is 2",
+   "no: asks for 3+ years (- 3+ years of professional software engineering experience); the limit is 2",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
@@ -31,7 +31,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer I",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T17:06:17Z",
+ "updated_at": "2026-11-16T12:20:48Z",
  "url": "https://jobs.ashbyhq.com/handshake/f632f0c3-0b9c-49a7-984b-de92e18e6d0b",
  "work_mode": null
 }

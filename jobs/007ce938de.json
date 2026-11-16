@@ -8,11 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (- 2 to 6 years of software or AI engineering experience.)"
+   "no: asks for 6+ years (- 2 to 6 years of software or AI engineering experience.); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:13Z",
@@ -24,7 +24,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "no longer matches targeting: asks for 2+ years",
  "id": "007ce938de",
  "jd_match": 0.8,
  "location": "Mumbai, Maharashtra, India",
@@ -40,7 +40,7 @@
  "role_type": "junior",
  "score": 72,
  "source": "employed",
- "status": "tailored",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "kubernetes",
@@ -49,10 +49,11 @@
   "rag",
   "fastapi"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Agentic AI Builder",
  "track": "ai-eng",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:40Z",
  "url": "https://jobs.smartrecruiters.com/Sia/744000161263709",
  "visa_likelihood": 0.055,
  "work_mode": "unspecified",

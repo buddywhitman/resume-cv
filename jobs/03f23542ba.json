@@ -10,8 +10,7 @@
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -22,6 +21,11 @@
  "history": [
   {
    "at": "2026-11-15T14:22:59Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:19:35Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -52,7 +56,7 @@
  "tier": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-15T14:22:59Z",
+ "updated_at": "2026-11-16T12:27:44Z",
  "url": "https://news.ycombinator.com/item?id=50480454",
  "visa_likelihood": 0.8,
  "work_mode": "unspecified",

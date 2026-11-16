@@ -7,7 +7,7 @@
   "embedded"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "room",
@@ -84,12 +84,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.03",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
@@ -127,15 +121,17 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "deployed",
-   "google",
    "control",
    "management",
    "jira"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "google"
+  ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed builder",
    "streamlined agentic flow",

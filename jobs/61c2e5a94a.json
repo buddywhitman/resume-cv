@@ -3,12 +3,12 @@
  "company": "Cogent Security",
  "dedupe_key": "cogentsecurityforwarddeployedagentengineerearlycareer",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
-   "watch: in-office from 2027-01; you are in-office from 2027-05 (remote until then)"
+   "unknown: no funding stage or round on file"
   ],
   "remote": false,
   "verdict": "no"
@@ -31,7 +31,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Agent Engineer, Early Career",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T17:06:22Z",
+ "updated_at": "2026-11-16T12:20:21Z",
  "url": "https://jobs.ashbyhq.com/cogent-security/0ee6520e-8da8-4498-9580-57e9ff255d21",
  "work_mode": null
 }

@@ -20,8 +20,8 @@ Guaq AI                                                                         
    Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
    and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
    the next cron tick without a restart.
-   Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight
-   ablations, a backbone comparison and latency profiling.
+   Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+   0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
 Software Engineer                                                                                                   Jan 2026 - Jul 2026
 Fettle                                                                                                                   Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting

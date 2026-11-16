@@ -9,7 +9,8 @@
   "needs": [],
   "reasons": [
    "no: citizenship, residency or clearance requirement",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 0-2 years of relevant experience in embedded software development)"
   ],
   "remote": false,
   "verdict": "no"
@@ -38,7 +39,7 @@
  "tier_before_gate": "mass",
  "title": "Associate Engineer, Embedded Software",
  "track": "embedded",
- "updated_at": "2026-11-15T02:22:59Z",
+ "updated_at": "2026-11-16T12:20:15Z",
  "url": "https://analogdevices.wd1.myworkdayjobs.com/en-US/external/job/Philippines-Bonifacio-Global-City/Associate-Engineer--Embedded-Software_R267193",
  "visa_likelihood": 0.083,
  "work_mode": "unspecified",

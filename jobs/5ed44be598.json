@@ -9,7 +9,8 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (• 1-2 years of software engineering experience.)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -20,6 +21,11 @@
  "history": [
   {
    "at": "2026-11-14T22:30:26Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:18:37Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -43,7 +49,7 @@
  "tier": "mass",
  "title": "Analyst - Full Stack Developer - Credit Technology",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:30:26Z",
+ "updated_at": "2026-11-16T12:31:28Z",
  "url": "https://aresmgmt.wd1.myworkdayjobs.com/en-US/external/job/Mumbai-India/Analyst--Full-Stack-Developer--Credit-Technology-_R8709",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)",
+   "stretch: asks for up to 2 years (listing estimate)",
    "unknown: no funding stage or round on file"
   ],
   "remote": false,
@@ -52,7 +52,7 @@
  "tier_before_gate": "mass",
  "title": "AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:25:24Z",
+ "updated_at": "2026-11-16T12:20:23Z",
  "url": "https://jobs.scotiabank.com/job/Dallas-AI-Engineer-TX-75219/607822517",
  "visa_likelihood": 0.55,
  "work_mode": "unspecified",

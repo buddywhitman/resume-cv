@@ -1,5 +1,5 @@
                                                         Pulkit Kumar
-                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                                          Customer Engineer, APAC
                    Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
 Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's
@@ -26,8 +26,6 @@ Teachafy Labs                                                                   
    shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
    Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
    linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
-   Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
-   modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.
 Data Engineer                                                                                                          Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
    Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
@@ -48,14 +46,15 @@ Languages: Python, Go, JavaScript, C++, Bash, C, LaTeX, SQL, Verilog
 Infra & Cloud: Git, AWS, Vertex AI, Linux, CI/CD, Docker, Cloudflare, Kubernetes (K8s), Sentry
 ML / AI: AI agents, agents, OpenAI API, LiveKit Agents, Model Context Protocol (MCP), vLLM, CLIP, LangGraph
 Practices: testing, unit testing, architecture decision records, Agile, mentoring
-Backend & Data: REST APIs, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, web scraping, Celery, Supabase, BigQuery
+Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery, BigQuery, Django
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                 Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

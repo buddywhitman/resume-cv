@@ -9,10 +9,12 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (listing)"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series C (publicly stated)"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:08Z",
@@ -20,6 +22,11 @@
  "history": [
   {
    "at": "2026-11-14T22:30:12Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:18:19Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -54,7 +61,7 @@
  "tier": "mass",
  "title": "Data Platform Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T22:30:12Z",
+ "updated_at": "2026-11-16T12:28:22Z",
  "url": "https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857",
  "visa_likelihood": 0.8,
  "work_mode": "remote",

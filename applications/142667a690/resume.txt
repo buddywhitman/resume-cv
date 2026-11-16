@@ -1,7 +1,7 @@
-                                                       Pulkit Kumar
-                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
-                                                 Software Engineer 2 · Postgres · AWS
-            Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027 (full-time from July 2027).
+                                                      Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                                                Software Engineer 2 · Postgres · AWS
+                        Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
 Backend engineer: built a 616K-posting job index over 14K employer boards (2,690 tests, feed 22x faster on an in-memory engine), a
 50TB+ distributed OCR pipeline (6.5x throughput), and hospital voice-AI telephony serving 20K+ users.
 EXPERIENCE
@@ -9,9 +9,10 @@ Chief Technology Officer                                                        
 Guaq AI                                                                                                                  Bengaluru, IN
    Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
    integrations, with 92% re-verified live each week.
+   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+   copies, and Tailscale-only admin access.
    Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
-   Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
-   s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
 Software Engineer                                                                                                   Jan 2026 - Jul 2026
 Fettle                                                                                                                   Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -25,8 +26,8 @@ AI Engineer                                                                     
 Teachafy Labs                                                                                                            Bengaluru, IN
    Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
    WhatsApp agents over Frappe.
-   Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page
-   concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
+   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
+   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
 Data Engineer                                                                                                      Jul 2024 - Dec 2024
 DCPR AI                                                                                                                  Bengaluru, IN
    Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
@@ -40,21 +41,20 @@ HFT engine (C++20)
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
-Infra & Cloud: Docker, AWS, Kubernetes, GCP, monitoring, Linux, CI/CD, Git, Kubernetes (K8s), Cloudflare, Sentry
+Infra & Cloud: Docker, AWS, Kubernetes, GCP, monitoring, CI/CD, Linux, Git, Kubernetes (K8s), Cloudflare, Sentry
 Languages: C++, SQL, Java, Python, Bash, C, LaTeX, TypeScript, Verilog
-Backend & Data: Postgres, REST, FastAPI, OAuth 2.0/2.1, Redis, REST APIs, web scraping, BigQuery, Celery, Django
+Backend & Data: Postgres, REST, FastAPI, OAuth 2.0/2.1, Redis, REST APIs, web scraping, Celery, Django, Prisma
 Practices: Agile, debugging, unit testing, architecture decision records, mentoring
-ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch, SGLang, vLLM, CLIP
+ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM, CLIP, LLM evaluation
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

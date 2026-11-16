@@ -7,7 +7,7 @@
   "data-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -116,12 +116,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.06",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -137,6 +131,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "data",
@@ -148,12 +143,13 @@
   ],
   "in_kb_not_on_page": [
    "code reviews",
-   "sales",
+   "automated tests",
    "account",
    "user",
-   "automated tests",
+   "sales",
    "tooling",
-   "recruitment"
+   "recruitment",
+   "node"
   ],
   "repeated_in_jd_not_in_kb": [
    "account executives",

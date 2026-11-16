@@ -10,13 +10,13 @@
  "location_scope": "us",
  "posted_at": "2026-11-12",
  "reasons": [
-  "role family: none (+6)",
+  "role family: AI / agent engineering (+22)",
   "seniority mid, yoe_min 2 (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
   "stack overlap: computer vision, python (+6)"
  ],
  "role_type": "mid",
- "score": 33,
+ "score": 49,
  "source": "employed",
  "status": "skipped",
  "tech_stack": [
@@ -26,8 +26,8 @@
  ],
  "tier": "skip",
  "title": "Contract Student Worker - Machine Learning Engineer",
- "track": null,
- "updated_at": "2026-11-14T16:58:57Z",
+ "track": "ai-eng",
+ "updated_at": "2026-11-16T12:20:24Z",
  "url": "https://jobs.lever.co/zoox/79cd1de5-c540-4917-8820-960f65fb8f9e",
  "visa_likelihood": 0.55,
  "work_mode": "unspecified",

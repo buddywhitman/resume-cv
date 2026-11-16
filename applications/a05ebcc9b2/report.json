@@ -120,6 +120,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "b2b",
@@ -131,10 +132,10 @@
    "electronics"
   ],
   "in_kb_not_on_page": [
+   "services",
    "code reviews",
    "policy",
    "manufacturing",
-   "services",
    "clinical",
    "health"
   ],

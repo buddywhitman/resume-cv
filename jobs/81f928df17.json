@@ -2,6 +2,17 @@
  "ats": "greenhouse",
  "company": "Cresta",
  "dedupe_key": "crestaaiagentevaluationengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "no: asks for 3+ years (- 3+ years of professional experience in software engineering, applied ML, or data-intensi); the limit is 2",
+   "stretch: remote listed for 'canada      united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:13Z",
  "history": [],
@@ -12,11 +23,11 @@
  "reasons": [
   "role family: AI / agent engineering (+22)",
   "seniority junior, yoe_min 1 (+25)",
-  "location: remote but region-locked (canada      united states): eligibility checked against the JD (+9)",
+  "location: remote, listed for canada      united states: open through the contractor route unless the description closes it (+14)",
   "stack overlap: python (+3)"
  ],
  "role_type": "junior",
- "score": 59,
+ "score": 64,
  "source": "employed",
  "status": "skipped",
  "tech_stack": [
@@ -26,9 +37,10 @@
   "statistics"
  ],
  "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "AI Agent Evaluation Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-14T16:58:57Z",
+ "updated_at": "2026-11-16T12:20:22Z",
  "url": "https://job-boards.greenhouse.io/cresta/jobs/5480801008",
  "visa_likelihood": 0.0,
  "work_mode": "remote",

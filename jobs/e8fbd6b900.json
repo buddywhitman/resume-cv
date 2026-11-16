@@ -10,10 +10,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
+   "no: asks for 5+ years (• 2–5 years in DevOps, SRE, infrastructure or backend engineering); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:17Z",
@@ -40,11 +41,12 @@
  ],
  "score": 85,
  "source": "board:ashby",
- "status": "tailored",
- "tier": "deep",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "Infrastructure Engineer",
  "track": "platform",
- "updated_at": "2026-11-16T07:49:05Z",
+ "updated_at": "2026-11-16T12:20:31Z",
  "url": "https://jobs.ashbyhq.com/sarvam/f09b6a35-e2d1-4833-8bc5-2b495991d882",
  "work_mode": null
 }

@@ -8,11 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (2 to 6 years of industry experience in a software development or QA environment, preferabl)"
+   "no: asks for 6+ years (2 to 6 years of industry experience in a software development or QA environment, preferabl); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "first_seen": "2026-11-14T05:41:17Z",
  "gate": "PASS",
@@ -37,11 +37,12 @@
  ],
  "score": 69,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Product Engineer - Geospatial Data Science",
  "track": "full-stack",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:30Z",
  "url": "https://www.esri.com/careers/5181330007?gh_jid=5181330007",
  "work_mode": null
 }

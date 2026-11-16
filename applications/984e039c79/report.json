@@ -46,9 +46,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -110,12 +110,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.07",
-   "entry": "oss",
-   "grade": "V",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -131,12 +125,14 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "deployed",
    "research",
    "python",
-   "docker"
+   "docker",
+   "linux"
   ],
   "in_kb_not_on_page": [
    "time zones"

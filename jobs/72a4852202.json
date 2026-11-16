@@ -8,7 +8,7 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (- 2+ years building and shipping real production software — you've put your work in front )"
+   "stretch: asks for up to 2 years (- 2+ years building and shipping real production software — you've put your work in front )"
   ],
   "remote": true,
   "verdict": "stretch"
@@ -40,7 +40,7 @@
  "tier": "mass",
  "title": "Platform Engineer - Commercial Services Tools",
  "track": "platform",
- "updated_at": "2026-11-15T14:20:35Z",
+ "updated_at": "2026-11-16T12:32:26Z",
  "url": "https://jobs.lever.co/veeva/47279623-8cbf-42f9-8f41-461c25af2edf",
  "work_mode": "hybrid"
 }

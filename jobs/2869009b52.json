@@ -8,10 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
+   "no: asks for 4+ years (- Experience: 1–4 years in frontend or full-stack development.); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:40:51Z",
@@ -37,11 +38,12 @@
  ],
  "score": 69,
  "source": "board:ashby",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Full Stack Software Engineer - Postgres",
  "track": "full-stack",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:51Z",
  "url": "https://jobs.ashbyhq.com/clickhouse/8d7ef0a5-5a0a-4598-b39d-c4c0ac011547",
  "work_mode": "hybrid"
 }

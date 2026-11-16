@@ -10,7 +10,7 @@
   "needs": [],
   "reasons": [
    "stretch: remote listed for 'remote within the united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for 2+ years (2+ years of relevant experience in Safety-Critical Software development/testing experience)"
+   "stretch: asks for up to 2 years (2+ years of relevant experience in Safety-Critical Software development/testing experience)"
   ],
   "remote": true,
   "verdict": "stretch"
@@ -21,6 +21,11 @@
  "history": [
   {
    "at": "2026-11-14T22:29:14Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:20:56Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -52,9 +57,10 @@
   "seo"
  ],
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Remote Embedded Software Engineer – Tool Qualification",
  "track": "embedded",
- "updated_at": "2026-11-14T22:29:14Z",
+ "updated_at": "2026-11-16T12:30:06Z",
  "url": "https://www.working-nomads.com/jobs/quest-defense-systems-and-038-solutions-inc-embedded-software-engineer-tool-qualification-remote-2026-11-13",
  "visa_likelihood": 0.0,
  "visa_supported": false,

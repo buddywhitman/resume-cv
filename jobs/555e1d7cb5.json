@@ -3,12 +3,12 @@
  "company": "Brm.Ai",
  "dedupe_key": "brmaientrylevelsoftwareengineer",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: no funding stage or round on file"
   ],
   "remote": false,
   "verdict": "no"
@@ -31,7 +31,7 @@
  "tier_before_gate": "mass",
  "title": "Entry Level Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-14T17:06:20Z",
+ "updated_at": "2026-11-16T12:20:23Z",
  "url": "https://jobs.ashbyhq.com/brm.ai/05cad7f7-2194-480d-8e70-7338cfd2a189",
  "work_mode": null
 }

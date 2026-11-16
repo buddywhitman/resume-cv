@@ -9,8 +9,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -21,6 +20,11 @@
  "history": [
   {
    "at": "2026-11-14T22:29:10Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:17:43Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -57,7 +61,7 @@
  "tier": "mass",
  "title": "Software Engineer – Full Stack",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:29:10Z",
+ "updated_at": "2026-11-16T12:36:14Z",
  "url": "https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Full-Stack_2029300",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

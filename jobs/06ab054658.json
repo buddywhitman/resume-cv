@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -44,7 +44,7 @@
  "tier_before_gate": "mass",
  "title": "Machine Learning Post Doctoral Research Scientist",
  "track": "research",
- "updated_at": "2026-11-14T22:24:35Z",
+ "updated_at": "2026-11-16T12:20:48Z",
  "url": "https://hpe.wd5.myworkdayjobs.com/en-US/jobsathpe/job/Milpitas-California-United-States-of-America/Machine-Learning-Post-Doctoral-Research-Scientist_1215883",
  "visa_likelihood": 0.55,
  "work_mode": "unspecified",

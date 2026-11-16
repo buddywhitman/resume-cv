@@ -9,7 +9,7 @@
   "needs": [],
   "reasons": [
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -24,7 +24,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "no longer matches targeting: asks for 2+ years",
  "id": "dfe67be8ec",
  "jd_match": null,
  "location": "Bengaluru, India",
@@ -38,11 +38,12 @@
  "role_type": "mid",
  "score": 64,
  "source": "employed",
- "status": "tailored",
+ "status": "overflow",
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "IT Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:50Z",
  "url": "https://cisco.wd5.myworkdayjobs.com/en-US/cisco_careers/job/Bangalore-India/IT-Software-Engineer_2026174",
  "work_mode": "unspecified",
  "yoe_min": 2

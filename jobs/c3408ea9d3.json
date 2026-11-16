@@ -3,12 +3,11 @@
  "company": "Chalk",
  "dedupe_key": "chalkforwarddeployedengineernewgrad",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
-   "watch: in-office from 2027-01; you are in-office from 2027-05 (remote until then)"
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
   ],
   "remote": false,
   "verdict": "no"
@@ -31,7 +30,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer - New Grad",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T17:06:42Z",
+ "updated_at": "2026-11-16T12:20:44Z",
  "url": "https://jobs.ashbyhq.com/chalk/927c74a5-1b40-490d-b3be-a29baec4db6f",
  "work_mode": null
 }

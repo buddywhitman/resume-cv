@@ -9,7 +9,7 @@
   "reasons": [
    "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
    "unknown: remote listed for 'new york': needs the description",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": true,
   "verdict": "no"
@@ -24,11 +24,11 @@
  "reasons": [
   "role family: founding engineer (+32)",
   "seniority founding_engineer, yoe_min 2 (+25)",
-  "location: remote but region-locked (new york): eligibility checked against the JD (+9)",
+  "location: remote, listed for new york: open through the contractor route unless the description closes it (+14)",
   "stack overlap: fastapi, postgres, python, react, typescript (+15)"
  ],
  "role_type": "founding_engineer",
- "score": 81,
+ "score": 86,
  "source": "employed",
  "status": "skipped",
  "tech_stack": [
@@ -45,7 +45,7 @@
  "tier_before_gate": "mass",
  "title": "Founding Engineer",
  "track": "founding-eng",
- "updated_at": "2026-11-14T16:59:00Z",
+ "updated_at": "2026-11-16T12:20:49Z",
  "url": "https://jobs.ashbyhq.com/Clera/bb9641b2-5558-4245-94ba-fcf42991832c",
  "visa_likelihood": 0.0,
  "work_mode": "remote",

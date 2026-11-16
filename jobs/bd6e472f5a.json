@@ -8,11 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (2-5 years of experience in Python, Shell/Bash scripting.)"
+   "no: asks for 5+ years (2-5 years of experience in Python, Shell/Bash scripting.); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "first_seen": "2026-11-14T05:41:32Z",
  "gate": "PASS",
@@ -23,7 +23,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 5+ years (2-5 years of experience in Python, Shell/Bash scripting.); the limit is 2",
  "id": "bd6e472f5a",
  "jd_match": 0.8,
  "location": "Gurugram, Haryana, India",
@@ -37,11 +37,12 @@
  ],
  "score": 63,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Application Reliability Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:36:01Z",
  "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8781321002",
  "work_mode": null
 }

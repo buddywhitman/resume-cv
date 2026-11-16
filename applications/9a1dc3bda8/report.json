@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Agentic",
@@ -67,12 +67,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.09",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-teachafy.06",
    "entry": "exp-teachafy",
    "grade": "A",
@@ -128,6 +122,7 @@
   "publications",
   "education"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "search",

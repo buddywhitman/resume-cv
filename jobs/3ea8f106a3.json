@@ -24,16 +24,16 @@
  "reasons": [
   "role family: forward deployed / solutions (+35)",
   "seniority None, yoe_min None (+16)",
-  "location: remote but region-locked (singapore): eligibility checked against the JD (+9)",
+  "location: remote, listed for singapore: open through the contractor route unless the description closes it (+14)",
   "deep target: LangChain (+15)"
  ],
- "score": 83,
+ "score": 88,
  "source": "board:ashby",
  "status": "scored",
  "tier": "deep",
  "title": "Deployed Engineer (Singapore) - APAC",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:50Z",
  "url": "https://jobs.ashbyhq.com/langchain/c02afa2f-5544-411d-a4e2-8bdc199b0c53",
  "work_mode": "remote"
 }

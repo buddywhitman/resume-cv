@@ -11,8 +11,8 @@ Guaq AI                                                                         
    integrations, with 92% re-verified live each week.
    Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
    self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
-   Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-
-   3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
 Software Engineer                                                                                                       Jan 2026 - Jul 2026
 Fettle                                                                                                                       Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting

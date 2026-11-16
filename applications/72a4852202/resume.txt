@@ -40,8 +40,8 @@ DCPR AI                                                                         
    and per-page fault isolation.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
-  Self-host personal infrastructure on the same Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks
-  and systemd units on NAS-backed storage, with scripted database backups.
+  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
+  systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
 ML / AI: agentic workflows, LLM, LangGraph, RAG, agentic, embeddings, LiveKit Agents, OpenAI API, CLIP, vLLM
 Backend & Data: FastAPI, Postgres, REST APIs, SQLAlchemy, async, REST, OAuth 2.0/2.1, Redis, web scraping, Celery

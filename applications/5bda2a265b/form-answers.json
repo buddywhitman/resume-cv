@@ -1,0 +1,202 @@
+{
+ "summary": {
+  "ready": 9,
+  "review": 3,
+  "hold": 6
+ },
+ "holds": [
+  "Can you provide verification of both your identity and authorization to work in Belgium, to the extent required by law?",
+  "Are you at least 18 years of age?",
+  "Based on the below information, would you meet the requirements for a deemed export license in order to access EAR - controlled technology?",
+  "Do you have any contractual obligations, agreements, relationships, or commitments to another person or entity that would impact, impede or interfere with your ability to join Axon?",
+  "Do you speak fluent Dutch and English?"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Preferred First Name",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Are you legally authorized to work in Belgium for any Belgium employer now and in the future?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Answer truthfully from work_authorization in answers.yaml for the posting's country (India: yes; elsewhere: no, contractor route)",
+   "status": "review",
+   "source": "work_authorization"
+  },
+  {
+   "question": "Will you now or in the future require sponsorship for employment in Belgium?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "No, for a remote engagement from India. Yes, only if the role requires relocating.",
+   "status": "review",
+   "source": "work_authorization.remote_contractor"
+  },
+  {
+   "question": "Can you provide verification of both your identity and authorization to work in Belgium, to the extent required by law?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Are you at least 18 years of age?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Based on the below information, would you meet the requirements for a deemed export license in order to access EAR - controlled technology?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Do you have any contractual obligations, agreements, relationships, or commitments to another person or entity that would impact, impede or interfere with your ability to join Axon?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No",
+    "Maybe / Would like to discuss"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "ACKNOWLEDGMENT OF RECEIPT AND REVIEW\n\nI acknowledge that I received a copy of Axon’s Prohibited Possessor Questionnaire (“Questionnaire”) and that I read it, understood it, and answered the questions truthfully and accurately. I understand that Axon has the maximum discretion permitted by law to interpret, administer, change, modify, or delete this Questionnaire at any time with or without notice. I understand that neither this Questionnaire nor any other communication by a recruiter, hiring manager, supervisor, manager, Axon’s People Operations, or any other Axon employee, whether oral or written, is intended in any way to create a contract of employment. I understand that Axon will keep this information secure and confidential and will not use any such information for any unlawful purpose or in any unlawful way. Finally, I again represent that all the information provided herein is truthful and accurate.",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Acknowledge"
+   ],
+   "answer": "Yes (read what you are agreeing to first)",
+   "status": "review",
+   "source": "consent box"
+  },
+  {
+   "question": "What city do you currently reside in?",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Bengaluru, Karnataka, India",
+   "status": "ready",
+   "source": "identity.location"
+  },
+  {
+   "question": "Do you speak fluent Dutch and English?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

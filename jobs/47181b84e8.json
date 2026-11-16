@@ -9,7 +9,7 @@
   "needs": [],
   "reasons": [
    "stretch: remote listed for 'austin      seattle  san francisco  ca  ' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for 2+ years (2+ years building firmware for resource-constrained systems, on products that shipped to r)"
+   "stretch: asks for up to 2 years (2+ years building firmware for resource-constrained systems, on products that shipped to r)"
   ],
   "remote": true,
   "verdict": "stretch"
@@ -19,6 +19,11 @@
  "history": [
   {
    "at": "2026-11-14T17:11:02Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:21:43Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -39,9 +44,10 @@
  "source": "board:greenhouse",
  "status": "tailored",
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Firmware Engineer ",
  "track": "embedded",
- "updated_at": "2026-11-14T17:11:02Z",
+ "updated_at": "2026-11-16T12:30:51Z",
  "url": "https://www.samsara.com/company/careers/roles/8359978?gh_jid=8359978",
  "work_mode": "remote"
 }

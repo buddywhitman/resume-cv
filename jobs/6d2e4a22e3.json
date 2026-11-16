@@ -22,6 +22,11 @@
    "at": "2026-11-16T07:48:50Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:18:48Z",
+   "from": "scored",
+   "to": "tailored"
   }
  ],
  "hold_reason": "",
@@ -44,7 +49,7 @@
  "tier": "mass",
  "title": "AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T07:48:50Z",
+ "updated_at": "2026-11-16T12:31:55Z",
  "url": "https://unstop.com/jobs/ai-engineer-infosys-1800570",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",

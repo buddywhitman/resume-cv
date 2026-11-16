@@ -9,8 +9,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -47,7 +46,7 @@
  "tier_before_gate": "mass",
  "title": "AI Enabled Full Stack Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-15T02:21:58Z",
+ "updated_at": "2026-11-16T12:20:34Z",
  "url": "https://micron.wd1.myworkdayjobs.com/en-US/External/job/Taoyuan---Fab-11-Taiwan/AI-Enabled-Full-Stack-Engineer_JR116654-1",
  "visa_likelihood": 0.75,
  "work_mode": "unspecified",

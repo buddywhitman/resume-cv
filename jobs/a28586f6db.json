@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -46,7 +46,7 @@
  "tier_before_gate": "mass",
  "title": "Informatics and AI Engineer, Biotherapeutics",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:25:23Z",
+ "updated_at": "2026-11-16T12:20:44Z",
  "url": "https://pfizer.wd1.myworkdayjobs.com/en-US/PfizerCareers/job/United-States---Massachusetts---Cambridge/Informatics-and-AI-Engineer--Biotherapeutics_4966440-1",
  "visa_likelihood": 0.8,
  "work_mode": "hybrid",

@@ -9,6 +9,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
+   "no: asks for 3+ years (- 1-3 years of professional experience in embedded software development); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -41,7 +42,7 @@
  "tier_before_gate": "mass",
  "title": "Junior Embedded SW Engineer - Audio",
  "track": "embedded",
- "updated_at": "2026-11-15T02:22:30Z",
+ "updated_at": "2026-11-16T12:20:46Z",
  "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160904630",
  "visa_likelihood": 0.083,
  "work_mode": "unspecified",

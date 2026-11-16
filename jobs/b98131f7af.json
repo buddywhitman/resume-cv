@@ -8,7 +8,7 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (- 2+ years managing managers, with direct reports who were themselves people managers.)"
+   "stretch: asks for up to 2 years (- 2+ years managing managers, with direct reports who were themselves people managers.)"
   ],
   "remote": true,
   "verdict": "stretch"
@@ -19,6 +19,11 @@
  "history": [
   {
    "at": "2026-11-15T02:26:40Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:21:28Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -39,9 +44,10 @@
  "source": "board:ashby",
  "status": "tailored",
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Engineering Leader, Platform Engineering",
  "track": "platform",
- "updated_at": "2026-11-15T02:26:40Z",
+ "updated_at": "2026-11-16T12:35:58Z",
  "url": "https://jobs.ashbyhq.com/ClassDojo/9fd92594-833a-4b70-9c65-897b9042ed0c",
  "work_mode": "remote"
 }

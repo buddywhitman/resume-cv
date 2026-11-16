@@ -8,7 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 10+ years (Need to have a deep technical background with 10+ years of technology-related experience, ); the limit for this tier is 3",
+   "no: asks for 10+ years (Need to have a deep technical background with 10+ years of technology-related experience, ); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -41,7 +41,7 @@
  "tier_before_gate": "deep",
  "title": "Data & AI Consultant",
  "track": null,
- "updated_at": "2026-11-15T02:22:16Z",
+ "updated_at": "2026-11-16T12:20:21Z",
  "url": "https://apply.careers.microsoft.com/careers/job/1970393557070379",
  "visa_likelihood": 0.0,
  "visa_supported": false,

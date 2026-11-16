@@ -8,8 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: on-site abroad with no stated visa sponsorship",
-   "stretch: asks for 2+ years (listing)"
+   "no: on-site abroad with no stated visa sponsorship"
   ],
   "remote": false,
   "verdict": "no"
@@ -41,7 +40,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-15T02:21:03Z",
+ "updated_at": "2026-11-16T12:20:16Z",
  "url": "https://www.ycombinator.com/companies/seal-2/jobs/FrYzntx-forward-deployed-engineer",
  "visa_likelihood": 0.65,
  "work_mode": "unspecified",

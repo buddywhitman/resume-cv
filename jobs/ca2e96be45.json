@@ -23,16 +23,16 @@
  "reasons": [
   "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
-  "location: remote but region-locked (united states): eligibility checked against the JD (+9)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)",
   "deep target: Scale AI (+15)"
  ],
- "score": 68,
+ "score": 73,
  "source": "board:greenhouse",
  "status": "scored",
  "tier": "deep",
  "title": "Software Engineer, Networking (Dataplane)",
  "track": "backend",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T12:20:51Z",
  "url": "https://job-boards.greenhouse.io/tailscale/jobs/4732897005",
  "work_mode": "remote"
 }

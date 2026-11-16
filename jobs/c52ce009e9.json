@@ -8,7 +8,7 @@
   "contractor_route": true,
   "needs": [],
   "reasons": [
-   "no: asks for 3+ years (Looking for 3–5 years building production web apps.); the limit for this tier is 2",
+   "no: asks for 5+ years (Looking for 3–5 years building production web apps.); the limit is 2",
    "stretch: remote listed for 'atlanta     or    us  utah  central or e' with no residency or authorisation requirement: apply as a contractor through your Indian company",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
@@ -40,7 +40,7 @@
  "tier_before_gate": "mass",
  "title": "Full Stack Engineer (TypeScript/React/Node)",
  "track": "full-stack",
- "updated_at": "2026-11-15T02:21:15Z",
+ "updated_at": "2026-11-16T12:20:25Z",
  "url": "https://news.ycombinator.com/item?id=50460895",
  "visa_likelihood": 0.1,
  "work_mode": "hybrid",

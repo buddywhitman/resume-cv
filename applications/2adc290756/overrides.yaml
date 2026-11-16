@@ -6,6 +6,7 @@ summary: "Undergraduate researcher in LLM inference and causal inference: vLLM s
 track: research
 sections: [publications, research, open_source, education, experience, projects, skills]
 pin_entries: [res-or-dml, oss, res-biofeedback]
-pin_bullets: [res-or-dml.01, res-or-dml.02, res-or-dml.03, oss.01, oss.02, oss.04, res-biofeedback.04, exp-solarmobil.08, exp-guaq.17, exp-guaq.19, proj-market-os.01, exp-dcpr.05]
+pin_bullets: [res-or-dml.01, res-or-dml.02, res-or-dml.03, oss.01, oss.02, oss.04, res-biofeedback.04, exp-guaq.01, exp-guaq.17, exp-guaq.19, proj-market-os.01, exp-dcpr.05]
+drop_bullets: [exp-solarmobil.08, exp-dcpr.01]   # the IEEE paper is already listed under Publications
 drop_entries: [proj-hft, exp-teachafy]
 extra_keywords: ["Machine Learning", "Deep Learning", "Natural Language", "causal inference", "speculative decoding", "LLM inference", "Python", "C++", "research"]

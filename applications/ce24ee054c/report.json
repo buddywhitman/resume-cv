@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -106,12 +106,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.07",
-   "entry": "oss",
-   "grade": "V",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -128,6 +122,7 @@
   "skills",
   "projects"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "research",
@@ -136,8 +131,8 @@
    "head"
   ],
   "in_kb_not_on_page": [
-   "ceo",
-   "series"
+   "series",
+   "ceo"
   ],
   "repeated_in_jd_not_in_kb": [
    "model training"

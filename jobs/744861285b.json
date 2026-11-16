@@ -2,6 +2,20 @@
  "ats": "workday",
  "company": "BP",
  "dedupe_key": "bpforwarddeployedengineeraitrading",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (listing estimate)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
@@ -18,17 +32,18 @@
  "role_type": "mid",
  "score": 59,
  "source": "employed",
- "status": "skipped",
+ "status": "needs_check",
  "tech_stack": [
   "python",
   "aws",
   "llm",
   "sql"
  ],
- "tier": "skip",
+ "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer - AI & Trading",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T16:58:56Z",
+ "updated_at": "2026-11-16T12:20:16Z",
  "url": "https://bpinternational.wd3.myworkdayjobs.com/en-US/bpCareers/job/United-Kingdom---London/Forward-Deployed-Engineer---AI---Trading_RQ117964-1",
  "visa_likelihood": 0.8,
  "work_mode": "remote",

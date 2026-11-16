@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -41,7 +41,7 @@
  "tier_before_gate": "mass",
  "title": "T-Ads Engineer, Software Full Stack",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:25:14Z",
+ "updated_at": "2026-11-16T12:20:41Z",
  "url": "https://tmobile.wd1.myworkdayjobs.com/en-US/External/job/Philadelphia-Pennsylvania/Software-Engineer--Full-Stack_REQ349848-1",
  "visa_likelihood": 0.0,
  "visa_supported": false,

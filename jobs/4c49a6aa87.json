@@ -2,6 +2,17 @@
  "ats": "generic",
  "company": "Honeywell",
  "dedupe_key": "honeywellinternbachelorsai",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
  "employment_type": "internship",
  "first_seen": "2026-11-14T11:11:13Z",
  "history": [],
@@ -20,9 +31,10 @@
  "status": "skipped",
  "tech_stack": [],
  "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Intern Bachelors AI",
  "track": null,
- "updated_at": "2026-11-14T16:58:57Z",
+ "updated_at": "2026-11-16T12:20:18Z",
  "url": "https://ibqbjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/161319",
  "visa_likelihood": 0.028,
  "work_mode": "hybrid",

@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Ema",
+ "coverage": 1.0,
  "dedupe_key": "emaairesidentukemea",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-15T02:19:33Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T12:17:57Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "860f03de46",
+ "jd_match": 0.909,
  "location": "United Kingdom (Remote)",
  "location_scope": "remote",
+ "packet": "applications/860f03de46",
  "posted_at": "2026-10-01",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -29,11 +40,11 @@
  "role_type": "new_grad",
  "score": 77,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "tailored",
  "tier": "mass",
  "title": "AI Resident UK/EMEA",
  "track": "research",
- "updated_at": "2026-11-15T02:20:17Z",
+ "updated_at": "2026-11-16T12:33:11Z",
  "url": "https://jobs.ashbyhq.com/ema/c6ec72b0-dce1-422c-895f-9f22c4762a76",
  "work_mode": "remote"
 }

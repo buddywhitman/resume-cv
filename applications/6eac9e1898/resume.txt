@@ -1,7 +1,7 @@
-                                                       Pulkit Kumar
-                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
+                                                      Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                           MTS - Performance Engineering · Performance Engineering · Benchmarking
-            Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027 (full-time from July 2027).
+                        Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
 Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel
 speculative decoding to SGLang (1.6-3.2x faster draft kernel); ran a production voice-AI stack for hospitals at <800 ms first response;
 built a C++20 matching engine at 27 ns p99.
@@ -10,15 +10,14 @@ OPEN SOURCE
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-  Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
-  scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
 EXPERIENCE
 Chief Technology Officer                                                                                               Nov 2025 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
    Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
    integrations, with 92% re-verified live each week.
-   Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight
-   ablations, a backbone comparison and latency profiling.
+   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+   copies, and Tailscale-only admin access.
 Electronics Head                                                                                                      Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                   Manipal, IN
    Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
@@ -33,12 +32,12 @@ Fettle                                                                          
    whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
    Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
    ups via the Meta WABA templates).
+   Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
+   which gave Fettle control over latency, recordings, languages and per-minute cost.
 Data Engineer                                                                                                          Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
    Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
    → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-   and per-page fault isolation.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -50,12 +49,13 @@ Infra & Cloud: Linux, networking, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kube
 Embedded & Hardware: CAN, ESP32, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 Frontend: ACCESSIBILITY, Core Web Vitals, React, Tailwind CSS, Performance Engineering
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

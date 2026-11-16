@@ -13,8 +13,8 @@ Guaq AI                                                                         
    Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
    costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
    six camera angles.
-   Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-
-   3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
 Software Engineer                                                                                                       Jan 2026 - Jul 2026
 Fettle                                                                                                                       Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -51,7 +51,7 @@ Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivad
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)

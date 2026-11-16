@@ -3,12 +3,12 @@
  "company": "Goaly",
  "dedupe_key": "goalyappliedaiengineerearlycareer",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: no funding stage or round on file"
   ],
   "remote": false,
   "verdict": "no"
@@ -31,7 +31,7 @@
  "tier_before_gate": "mass",
  "title": "Applied AI Engineer — Early Career",
  "track": "ai-eng",
- "updated_at": "2026-11-14T17:06:21Z",
+ "updated_at": "2026-11-16T12:20:28Z",
  "url": "https://jobs.ashbyhq.com/goaly/ff6ec280-f5c6-4151-8bfd-e75ff8004c89",
  "work_mode": null
 }

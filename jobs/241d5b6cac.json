@@ -9,8 +9,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -21,6 +20,11 @@
  "history": [
   {
    "at": "2026-11-14T22:30:50Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:19:07Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -48,7 +52,7 @@
  "tier": "mass",
  "title": "Embedded SW Engineer- Algorithm Developer ADAS – Work Time - 6 PM to 3 AM",
  "track": "embedded",
- "updated_at": "2026-11-14T22:30:50Z",
+ "updated_at": "2026-11-16T12:29:09Z",
  "url": "https://aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS/job/Bangalore-India/Embedded-SW-Engineer--Algorithm-Developer-ADAS---Work-Time---6-PM-to-3-AM_J000706562",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

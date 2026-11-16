@@ -9,8 +9,7 @@
   "needs": [],
   "reasons": [
    "no: states it does not sponsor visas",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -35,7 +34,7 @@
  "tier_before_gate": "mass",
  "title": "Full Stack Software Engineer - we have office locations in Cambridge - Leeds and London",
  "track": "full-stack",
- "updated_at": "2026-11-15T02:22:37Z",
+ "updated_at": "2026-11-16T12:20:42Z",
  "url": "https://jobs.smartrecruiters.com/GenomicsEngland/744000159739779-full-stack-software-engineer-we-have-office-locations-in-cambridge-leeds-and-london-?oga=true",
  "visa_likelihood": 0.5,
  "work_mode": "unspecified",

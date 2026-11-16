@@ -26,11 +26,11 @@
  ],
  "score": 82,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "overflow",
  "tier": "deep",
  "title": "Staff Software Engineer, Internal Products",
  "track": "backend",
- "updated_at": "2026-11-16T07:44:12Z",
+ "updated_at": "2026-11-16T12:20:50Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5481096008",
  "work_mode": "remote"
 }

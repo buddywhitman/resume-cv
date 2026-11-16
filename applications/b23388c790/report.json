@@ -7,7 +7,7 @@
   "platform"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "Gemini"
@@ -113,6 +113,7 @@
   "publications",
   "education"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "job",
@@ -122,11 +123,11 @@
    "agent"
   ],
   "in_kb_not_on_page": [
-   "hackathon",
    "every minutes",
-   "strategy",
+   "hackathon",
    "shape",
-   "edge"
+   "edge",
+   "strategy"
   ],
   "repeated_in_jd_not_in_kb": [
    "register now",

@@ -8,7 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 15+ years (15+ years of GIS experience with leadership of complex workstreams.); the limit for this tier is 2",
+   "no: asks for 15+ years (15+ years of GIS experience with leadership of complex workstreams.); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
@@ -36,7 +36,7 @@
  "tier_before_gate": "mass",
  "title": "Associate Consultant - GIS",
  "track": null,
- "updated_at": "2026-11-15T02:23:15Z",
+ "updated_at": "2026-11-16T12:20:19Z",
  "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/99114",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

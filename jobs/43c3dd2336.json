@@ -2,6 +2,7 @@
  "ats": "workday",
  "category_path": "engineering/hardware/embedded",
  "company": "Caterpillar",
+ "coverage": 1.0,
  "dedupe_key": "caterpillarembeddedsoftwareengineeringspecialistagenticide",
  "elig": {
   "checked_with_jd": true,
@@ -9,18 +10,27 @@
   "needs": [],
   "reasons": [
    "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:54Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T12:19:03Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "43c3dd2336",
+ "jd_match": 0.682,
  "location": "Mossville, Illinois",
  "location_scope": "us",
+ "packet": "applications/43c3dd2336",
  "posted_at": "2026-11-11",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -31,7 +41,7 @@
  "role_type": "mid",
  "score": 62,
  "source": "employed",
- "status": "overflow",
+ "status": "tailored",
  "tech_stack": [
   "python",
   "typescript",
@@ -48,7 +58,7 @@
  "tier": "mass",
  "title": "Embedded Software Engineering Specialist - Agentic IDE",
  "track": "embedded",
- "updated_at": "2026-11-15T02:26:08Z",
+ "updated_at": "2026-11-16T12:30:29Z",
  "url": "https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Mossville-Illinois/Embedded-Software-Engineering-Specialist---Agentic-IDE_R0000404578",
  "visa_likelihood": 0.0,
  "visa_supported": false,

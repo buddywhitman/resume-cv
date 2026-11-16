@@ -134,6 +134,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "full",
@@ -145,10 +146,10 @@
   ],
   "in_kb_not_on_page": [
    "trust",
-   "matters",
    "code",
-   "plan",
-   "cursor"
+   "matters",
+   "cursor",
+   "plan"
   ],
   "repeated_in_jd_not_in_kb": [
    "https sitemate.atlassian.net/wiki/spaces/hor/pages/3087761409/job+listing+v2+draft# https",

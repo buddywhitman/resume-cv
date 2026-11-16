@@ -2,6 +2,19 @@
  "ats": "ashby",
  "company": "Clay",
  "dedupe_key": "claymachinelearningengineer",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": false,
+  "needs": [
+   "jd"
+  ],
+  "reasons": [
+   "unknown: remote listed for 'san francisco': needs the description",
+   "stretch: asks for up to 2 years (listing estimate)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
@@ -10,15 +23,15 @@
  "location_scope": "us",
  "posted_at": "2026-11-14",
  "reasons": [
-  "role family: none (+6)",
+  "role family: AI / agent engineering (+22)",
   "seniority mid, yoe_min 2 (+16)",
-  "location: remote but region-locked (san francisco): eligibility checked against the JD (+9)",
+  "location: remote, listed for san francisco: open through the contractor route unless the description closes it (+14)",
   "stack overlap: anthropic, dbt, snowflake (+9)"
  ],
  "role_type": "mid",
- "score": 40,
+ "score": 61,
  "source": "employed",
- "status": "skipped",
+ "status": "needs_check",
  "tech_stack": [
   "go",
   "llm",
@@ -26,10 +39,11 @@
   "dbt",
   "anthropic_api"
  ],
- "tier": "skip",
+ "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Machine Learning Engineer",
- "track": null,
- "updated_at": "2026-11-14T16:58:59Z",
+ "track": "ai-eng",
+ "updated_at": "2026-11-16T12:20:40Z",
  "url": "https://jobs.ashbyhq.com/claylabs/f8d2a754-8ac4-4ba8-9c36-ed56184132a7",
  "visa_likelihood": 0.55,
  "work_mode": "remote",

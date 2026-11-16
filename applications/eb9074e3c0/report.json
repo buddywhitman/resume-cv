@@ -151,6 +151,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "vllm sglang",
@@ -165,9 +166,9 @@
    "cuda"
   ],
   "in_kb_not_on_page": [
-   "policy",
-   "nvidia",
    "factory",
+   "nvidia",
+   "policy",
    "lab",
    "early"
   ],

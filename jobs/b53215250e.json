@@ -2,23 +2,34 @@
  "ats": "workday",
  "category_path": "engineering/software",
  "company": "Cisco",
+ "coverage": 1.0,
  "dedupe_key": "ciscosoftwareengineer",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (• Bachelors + 2 years of related experience OR Masters + 0 years of related experience.)"
+   "stretch: asks for up to 2 years (• Bachelors + 2 years of related experience OR Masters + 0 years of related experience.)"
   ],
   "remote": false,
   "verdict": "stretch"
  },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:24:01Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T12:21:33Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "b53215250e",
+ "jd_match": 0.909,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "packet": "applications/b53215250e",
  "posted_at": "2026-11-13",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -29,14 +40,15 @@
  "role_type": "new_grad",
  "score": 68,
  "source": "employed",
- "status": "overflow",
+ "status": "tailored",
  "tech_stack": [
   "agile / scrum"
  ],
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-15T02:21:18Z",
+ "updated_at": "2026-11-16T12:35:52Z",
  "url": "https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2029412-1",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

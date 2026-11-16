@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)",
+   "stretch: asks for up to 2 years (listing estimate)",
    "unknown: no funding stage or round on file"
   ],
   "remote": false,
@@ -45,7 +45,7 @@
  "tier_before_gate": "mass",
  "title": "Embedded Global Intelligence and Threat Monitoring Analyst",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:54Z",
+ "updated_at": "2026-11-16T12:20:46Z",
  "url": "https://jobs.smartrecruiters.com/SibyllineLtd/744000160899883",
  "visa_likelihood": 0.055,
  "work_mode": "remote",

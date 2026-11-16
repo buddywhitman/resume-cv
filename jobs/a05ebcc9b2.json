@@ -9,13 +9,10 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "ok: India-based: no work authorisation issue",
-   "ok: graduate-intake role: a mid-2027 start is the normal case",
-   "ok: asks for 0 year(s) or fewer",
-   "ok: established employer (established): the startup funding rule does not apply"
+   "stretch: asks for up to 2 years (We are hiring detail‑oriented early‑career professional with 0–2 years of experience in in)"
   ],
   "remote": false,
-  "verdict": "ok"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:00Z",
@@ -58,7 +55,7 @@
  "tier": "mass",
  "title": "Specialist",
  "track": null,
- "updated_at": "2026-11-14T22:31:06Z",
+ "updated_at": "2026-11-16T12:34:10Z",
  "url": "https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

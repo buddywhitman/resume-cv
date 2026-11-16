@@ -8,11 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.)"
+   "no: asks for 5+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "first_seen": "2026-11-15T02:19:56Z",
  "gate": "PASS",
@@ -23,7 +23,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 5+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.); the limit is 2",
  "id": "eac81ce6a6",
  "jd_match": 0.75,
  "location": "Gurugram, Haryana, India",
@@ -37,11 +37,12 @@
  ],
  "score": 57,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Software Engineer- Python",
  "track": "backend",
- "updated_at": "2026-11-15T14:20:15Z",
+ "updated_at": "2026-11-16T12:37:42Z",
  "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8147013002",
  "work_mode": null
 }

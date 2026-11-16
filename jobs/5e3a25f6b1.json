@@ -9,6 +9,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
+   "no: asks for 5+ years (- Graduated from a university specializing in Information Technology, with 1 to 5 years of); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -38,7 +39,7 @@
  "tier_before_gate": "mass",
  "title": "Embedded Software Engineer (C++/Linux)",
  "track": "embedded",
- "updated_at": "2026-11-15T02:25:13Z",
+ "updated_at": "2026-11-16T12:20:28Z",
  "url": "https://motorolasolutions.wd5.myworkdayjobs.com/en-US/careers/job/Ho-Chi-Minh-Vietnam/Embedded-Software-Engineer--C---Linux-_R62460",
  "visa_likelihood": 0.8,
  "work_mode": "unspecified",

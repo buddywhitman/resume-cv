@@ -9,7 +9,8 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 0-2 years of professional experience building and shipping production software)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -54,7 +55,7 @@
  "tier": "mass",
  "title": "Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:28:49Z",
+ "updated_at": "2026-11-16T12:32:33Z",
  "url": "https://jobs.ashbyhq.com/aiprise/41af4efa-a550-484e-afde-a9f5f3807eca",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

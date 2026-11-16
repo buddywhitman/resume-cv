@@ -9,7 +9,7 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: asks for 2+ years (2+ years of experience administering Coda, Notion, SharePoint, or similar collaboration/wo)"
+   "stretch: asks for up to 2 years (2+ years of experience administering Coda, Notion, SharePoint, or similar collaboration/wo)"
   ],
   "remote": true,
   "verdict": "stretch"
@@ -20,6 +20,11 @@
  "history": [
   {
    "at": "2026-11-15T02:27:19Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:21:37Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -47,9 +52,10 @@
   "ms office"
  ],
  "tier": "mass",
+ "tier_before_gate": "mass",
  "title": "Platform/Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-15T02:27:19Z",
+ "updated_at": "2026-11-16T12:27:32Z",
  "url": "https://truevetsolutions.applytojob.com/apply/rl80SiVQbn/PlatformSoftware-Engineer",
  "visa_likelihood": 0.248,
  "work_mode": "remote",

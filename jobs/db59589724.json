@@ -8,8 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
-   "unknown: no funding stage or round on file"
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)"
   ],
   "remote": false,
   "verdict": "no"
@@ -45,7 +44,7 @@
  "tier_before_gate": "mass",
  "title": "HIH - Co-Op/Intern (Non-US Only)",
  "track": null,
- "updated_at": "2026-11-14T22:23:55Z",
+ "updated_at": "2026-11-16T12:20:43Z",
  "url": "https://in.linkedin.com/jobs/view/hih-co-op-intern-non-us-only-at-the-cigna-group-4487166915",
  "visa_likelihood": 0.0,
  "visa_supported": false,

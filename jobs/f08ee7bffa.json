@@ -6,13 +6,13 @@
  "dedupe_key": "gevernovagevernovatechnicalfieldadvisorintern2027",
  "elig": {
   "checked_with_jd": true,
-  "contractor_route": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'authorized to work in the united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+   "no: employs only people already authorised to work in that country"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:23:57Z",
@@ -46,10 +46,11 @@
  "source": "employed",
  "status": "skipped",
  "tech_stack": [],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "GE Vernova Technical Field Advisor Intern - 2027",
  "track": null,
- "updated_at": "2026-11-14T22:31:38Z",
+ "updated_at": "2026-11-16T12:20:21Z",
  "url": "https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Remote/GE-Vernova-Technical-Field-Advisor-Intern---2027_R5058143-2",
  "visa_likelihood": 0.0,
  "visa_supported": false,

@@ -9,8 +9,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -42,7 +41,7 @@
  "tier_before_gate": "mass",
  "title": "Radio Firmware Engineer",
  "track": "embedded",
- "updated_at": "2026-11-15T02:23:41Z",
+ "updated_at": "2026-11-16T12:20:25Z",
  "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000160591552",
  "visa_likelihood": 0.65,
  "work_mode": "remote",

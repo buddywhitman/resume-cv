@@ -10,7 +10,7 @@
   "reasons": [
    "no: states it does not sponsor visas",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (Minimum 2 years of hands-on commercial experience programming on the .NET platform using C)",
+   "stretch: asks for up to 2 years (Minimum 2 years of hands-on commercial experience programming on the .NET platform using C)",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
@@ -47,7 +47,7 @@
  "tier_before_gate": "mass",
  "title": "Full Stack .NET Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:28:17Z",
+ "updated_at": "2026-11-16T12:20:46Z",
  "url": "https://billergenie.applytojob.com/apply/0ifJZlG9OZ/Full-Stack-NET-Engineer",
  "visa_likelihood": 0.0,
  "visa_supported": false,

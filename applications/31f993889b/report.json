@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -64,12 +64,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.28",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.17",
    "entry": "exp-fettle",
    "grade": "R",
@@ -83,12 +77,6 @@
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -127,6 +115,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "data",

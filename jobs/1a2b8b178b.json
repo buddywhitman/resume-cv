@@ -10,11 +10,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 3+ years (- 3+ years of experience in a relevant domain (Computer Architecture, CPU/GPU Performance,)"
+   "no: asks for 3+ years (- 3+ years of experience in a relevant domain (Computer Architecture, CPU/GPU Performance,); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:12Z",
@@ -41,11 +41,12 @@
  ],
  "score": 94,
  "source": "board:ashby",
- "status": "tailored",
- "tier": "deep",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "ML Systems Performance Engineer",
  "track": "ml-infra",
- "updated_at": "2026-11-15T16:33:19Z",
+ "updated_at": "2026-11-16T12:20:16Z",
  "url": "https://jobs.ashbyhq.com/cerebras/474768a4-7e4f-43c9-a9d3-f23dfe6be406",
  "work_mode": "hybrid"
 }

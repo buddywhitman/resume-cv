@@ -121,6 +121,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "remote",
@@ -130,19 +131,19 @@
    "counter"
   ],
   "in_kb_not_on_page": [
-   "ats",
    "full",
    "policy",
-   "ppp",
-   "scanner",
-   "service",
+   "ats",
    "jira",
-   "chatgpt",
-   "market",
-   "templates",
-   "confluence",
+   "removal",
+   "scanner",
    "matters",
-   "removal"
+   "service",
+   "templates",
+   "market",
+   "confluence",
+   "ppp",
+   "chatgpt"
   ],
   "repeated_in_jd_not_in_kb": [
    "tool qualification",

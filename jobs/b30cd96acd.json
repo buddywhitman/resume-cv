@@ -8,7 +8,8 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 1 to 2 years of experience building or delivering software for customers. This can be as)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -39,7 +40,7 @@
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T07:48:16Z",
+ "updated_at": "2026-11-16T12:35:47Z",
  "url": "https://jobs.lever.co/gushwork/bf544796-090e-47fd-b05d-79b0b5339f92",
  "work_mode": null
 }

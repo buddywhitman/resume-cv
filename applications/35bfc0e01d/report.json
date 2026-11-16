@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [],
   "on_page": [],
@@ -66,12 +66,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.01",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.01",
    "entry": "exp-dcpr",
    "grade": "V",
@@ -115,6 +109,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "management",
@@ -125,18 +120,19 @@
    "scoring"
   ],
   "in_kb_not_on_page": [
-   "payment",
-   "revenue",
-   "portal",
-   "policy",
    "payments",
+   "payment",
+   "portal",
+   "revenue",
+   "policy",
+   "onboarding",
    "demo",
    "events",
-   "entry",
-   "suite",
-   "onboarding",
+   "coding",
    "analysis",
-   "ledger"
+   "entry",
+   "ledger",
+   "suite"
   ],
   "repeated_in_jd_not_in_kb": [
    "management cash",

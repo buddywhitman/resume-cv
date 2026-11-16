@@ -9,7 +9,8 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 1-2 years’ experience building web applications)"
   ],
   "remote": false,
   "verdict": "no"
@@ -34,7 +35,7 @@
  "tier_before_gate": "mass",
  "title": "Junior Full Stack Engineer - AI & Security",
  "track": "full-stack",
- "updated_at": "2026-11-15T02:20:46Z",
+ "updated_at": "2026-11-16T12:20:47Z",
  "url": "https://jobs.ashbyhq.com/Escape/8a939b02-1fd2-4c57-9564-4f691d9fbbce",
  "visa_likelihood": 0.275,
  "work_mode": "unspecified",

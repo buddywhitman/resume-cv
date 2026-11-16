@@ -9,11 +9,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t)"
+   "no: asks for 3+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:13Z",
@@ -25,7 +25,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "no longer matches targeting: asks for 2+ years",
  "id": "d0c1bc1ae2",
  "jd_match": 0.722,
  "location": "Chennai, Tamil Nadu, India",
@@ -41,7 +41,7 @@
  "role_type": "junior",
  "score": 85,
  "source": "employed",
- "status": "tailored",
+ "status": "skipped",
  "tech_stack": [
   "python",
   "java",
@@ -56,10 +56,11 @@
   "ci/cd",
   "microservices"
  ],
- "tier": "mass",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Full Stack Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:29:01Z",
+ "updated_at": "2026-11-16T12:20:26Z",
  "url": "https://in.linkedin.com/jobs/view/full-stack-engineer-at-sunamy-ai-4487463377",
  "visa_likelihood": 0.193,
  "work_mode": "unspecified",

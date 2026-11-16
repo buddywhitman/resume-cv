@@ -10,7 +10,8 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- At least 2 year of relevant work experience)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -21,6 +22,11 @@
  "history": [
   {
    "at": "2026-11-12T07:01:18Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T12:22:06Z",
    "from": "scored",
    "to": "tailored"
   }
@@ -34,18 +40,19 @@
  "packet": "applications/19bcb9f1fc",
  "posted_at": "2026-07-28",
  "reasons": [
-  "role family: systems / backend / distributed (+26)",
+  "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
   "location: Bengaluru on-site (+20)",
   "deep target: Anyscale (+15)"
  ],
- "score": 85,
+ "score": 79,
  "source": "board:ashby",
  "status": "tailored",
  "tier": "deep",
+ "tier_before_gate": "deep",
  "title": "Software Engineer, Ray Core",
  "track": "backend",
- "updated_at": "2026-11-16T07:49:05Z",
+ "updated_at": "2026-11-16T12:26:39Z",
  "url": "https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042",
  "work_mode": null
 }

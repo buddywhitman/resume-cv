@@ -21,8 +21,9 @@ Self-hosted Linux infrastructure (homelab)
 EXPERIENCE
 Chief Technology Officer                                                                                              Nov 2025 - Present
 Guaq AI                                                                                                                     Bengaluru, IN
-  Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364×
-  by removing redundant ground-truth recomputation, while raising PRD precision from 0.60 to 1.00.
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
   Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials

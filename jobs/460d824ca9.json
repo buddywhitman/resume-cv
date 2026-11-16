@@ -9,8 +9,8 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (• Typically has 2-4 years of work experience, preferably in firmware development, or a rel)"
+   "no: asks for 4+ years (• Typically has 2-4 years of work experience, preferably in firmware development, or a rel); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "no"
@@ -41,7 +41,7 @@
  "tier_before_gate": "mass",
  "title": "Linux/Android Embedded Firmware Developer, Poly Video",
  "track": "embedded",
- "updated_at": "2026-11-15T02:21:59Z",
+ "updated_at": "2026-11-16T12:20:36Z",
  "url": "https://hp.wd5.myworkdayjobs.com/en-US/externalcareersite/job/Taipei-Taipei-City-Taiwan-Region/Linux-Android-Embedded-Firmware-Developer--Poly-Video_3170367-1",
  "visa_likelihood": 0.0,
  "visa_supported": false,

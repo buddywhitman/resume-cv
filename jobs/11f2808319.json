@@ -8,7 +8,7 @@
   "needs": [],
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
-   "stretch: asks for 2+ years (- At least 2 years of relevant hands-on technical experience in AI, machine learning or ge)"
+   "stretch: asks for up to 2 years (- At least 2 years of relevant hands-on technical experience in AI, machine learning or ge)"
   ],
   "remote": false,
   "verdict": "no"
@@ -38,7 +38,7 @@
  "tier_before_gate": "mass",
  "title": "Research Fellow (AI in Education)",
  "track": "research",
- "updated_at": "2026-11-14T16:58:58Z",
+ "updated_at": "2026-11-16T12:20:30Z",
  "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--AI-in-Education-_R00026361",
  "visa_likelihood": 0.605,
  "work_mode": "unspecified",

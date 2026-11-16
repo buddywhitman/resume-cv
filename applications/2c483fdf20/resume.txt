@@ -1,19 +1,22 @@
                                                        Pulkit Kumar
-                          +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                        Junior Linux Kernel Engineer - Ubuntu · Kernel · Linux
                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
-Low-level systems engineer: wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99 measured with perf
-counters, STM32H7/FreeRTOS firmware with 40+ CAN sensor drivers for a solar race car, and a single-cycle RV32I core in Verilog.
-PROJECTS
-HFT engine (C++20)
-  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
-  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+Linux and low-level systems engineer: run a production SaaS on a self-hosted bare-metal Linux server (Docker, cron-driven ops, self-
+hosted CI runner), wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99, and STM32H7/FreeRTOS firmware
+with 40+ CAN sensor drivers.
 EXPERIENCE
 Chief Technology Officer                                                                                             Nov 2025 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
-   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-   integrations, with 92% re-verified live each week.
-   Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+   copies, and Tailscale-only admin access.
+   Wrote the server's operations layer as 10 cron-driven Bash scripts: health and data-freshness watchdogs that email on a change of
+   state, nightly pg_dump backups with boot-time catch-up, log rotation, CI-runner and backfill watchdogs, flock-guarded 8-hourly
+   scrapes, and an installer that refuses a crontab naming a missing script.
+   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
+   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
+   the next cron tick without a restart.
 Electronics Head                                                                                                   Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                Manipal, IN
    Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
@@ -21,40 +24,38 @@ Team SolarMobil, MIT Manipal                                                    
    Built the team's real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT
    receding-horizon MPC under race regulations (5% SoC floor, 17:00 cutoff), running on a Raspberry Pi 5 from live XBee telemetry.
    Published at IEEE VTC 2026.
-   Rose from Junior Member to Electronics Head of a ~40-member team in 19 months; designed the annual recruitment taskphase,
-   wrote the STM32 and TouchGFX onboarding curricula, and reviewed juniors’ display and GPS/IMU driver work.
-   Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted
-   upstream by FastBit Embedded Systems.
 Software Engineer                                                                                                    Jan 2026 - Jul 2026
 Fettle                                                                                                                    Hyderabad, IN
    Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
    Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-   with S3 uploads, bookings, notifications and HR analytics.
 Data Engineer                                                                                                       Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
    Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
    → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
+HFT engine (C++20)
+  Wrote a zero-copy FIX 4.2 parser (8.3M msg/s) and an AF_XDP/eBPF ingress path that steers the FIX UDP port into user space,
+  benchmarked against a 1.37 µs recvfrom baseline.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-  Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and
-  up to 256 MB less VRAM at 26.
 SKILLS
-Practices: Security, debugging, open source, testing, unit testing, architecture decision records, Agile
-Systems: Kernel, embedded, RISC-V, device drivers, TCP/IP, lock-free data structures
+Practices: Security, debugging, open source, testing, unit testing, Agile, architecture decision records
+Systems: Kernel, RISC-V, device drivers, embedded, TCP/IP, lock-free data structures
 Infra & Cloud: Linux, git, CI/CD, Docker, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
-Languages: Python, Bash, C++, C, LaTeX, SQL, TypeScript, Verilog
-Embedded & Hardware: Raspberry Pi, ESP32, CAN, FreeRTOS, STM32, TouchGFX, XBee, NVIDIA Jetson, Vivado
+Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
+Embedded & Hardware: Raspberry Pi, ESP32, CAN, FreeRTOS, XBee, NVIDIA Jetson, STM32, TouchGFX, Vivado
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

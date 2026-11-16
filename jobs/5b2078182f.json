@@ -9,7 +9,7 @@
   "needs": [],
   "reasons": [
    "no: internship starting 2027-05: from 2027-05 you take permanent roles, not internships",
-   "no: asks for 20+ years (Elire is a trusted Oracle consulting partner with over 20 years of experience delivering E); the limit for this tier is 2"
+   "no: asks for 20+ years (Elire is a trusted Oracle consulting partner with over 20 years of experience delivering E); the limit is 2"
   ],
   "remote": true,
   "verdict": "no"
@@ -45,7 +45,7 @@
  "tier_before_gate": "mass",
  "title": "Summer 2027 AI Full Stack Developer Consulting Intern",
  "track": "full-stack",
- "updated_at": "2026-11-14T22:26:07Z",
+ "updated_at": "2026-11-16T12:20:32Z",
  "url": "https://jobs.jobvite.com/elire/job/oM5LAfwW",
  "visa_likelihood": 0.303,
  "work_mode": "remote",

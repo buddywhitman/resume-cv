@@ -8,8 +8,8 @@
   "needs": [],
   "reasons": [
    "no: PhD or PhD students only",
+   "no: asks for 4+ years (We are seeking an AI/ML Research Engineer (NLP & Knowledge Graphs) to join our Applied AI ); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (We are seeking an AI/ML Research Engineer (NLP & Knowledge Graphs) to join our Applied AI )",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
@@ -47,7 +47,7 @@
  "tier_before_gate": "mass",
  "title": "AI/ML Research Engineer",
  "track": "research",
- "updated_at": "2026-11-14T16:58:59Z",
+ "updated_at": "2026-11-16T12:20:40Z",
  "url": "https://jobs.smartrecruiters.com/InformaGroupPlc/744000161309459",
  "visa_likelihood": 0.0,
  "work_mode": "remote",

@@ -9,7 +9,8 @@
   "needs": [],
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -41,7 +42,7 @@
  "tier_before_gate": "deep",
  "title": "Applied AI Engineer, Enterprise - EDU",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:25:24Z",
+ "updated_at": "2026-11-16T12:20:28Z",
  "url": "https://jobs.ashbyhq.com/openai/087aa4f5-1192-413a-ba34-3ae324cf90e5",
  "visa_likelihood": 0.8,
  "work_mode": "hybrid",

@@ -7,7 +7,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 3+ years (- 3 to 6 years of hands-on experience in backend engineering, data engineering, integratio); the limit for this tier is 2",
+   "no: asks for 6+ years (- 3 to 6 years of hands-on experience in backend engineering, data engineering, integratio); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -30,7 +30,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer, India",
  "track": "forward-deployed",
- "updated_at": "2026-11-14T17:06:17Z",
+ "updated_at": "2026-11-16T12:20:33Z",
  "url": "https://jobs.ashbyhq.com/notion/79c18580-c927-456c-9d5f-72efbc6c43cb",
  "work_mode": null
 }

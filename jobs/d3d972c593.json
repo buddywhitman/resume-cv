@@ -8,7 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 4+ years (- 4+ years of software development experience, with a dedicated focus on building, testing); the limit for this tier is 2",
+   "no: asks for 4+ years (- 4+ years of software development experience, with a dedicated focus on building, testing); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -54,7 +54,7 @@
  "tier_before_gate": "mass",
  "title": "AI Engineer – DTC Platform Engineering",
  "track": "ai-eng",
- "updated_at": "2026-11-14T22:27:53Z",
+ "updated_at": "2026-11-16T12:20:25Z",
  "url": "https://puma.wd502.myworkdayjobs.com/en-US/jobs_at_puma/job/Local-Office-Pune-Global-Function/AI-Engineer---DTC-Platform-Engineering_R44420",
  "visa_likelihood": 0.165,
  "work_mode": "unspecified",

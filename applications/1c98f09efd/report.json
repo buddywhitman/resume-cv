@@ -150,6 +150,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "unit tests",
@@ -165,16 +166,16 @@
    "docker"
   ],
   "in_kb_not_on_page": [
-   "code reviews",
    "global",
    "sprint planning",
-   "typescript",
-   "microsoft",
-   "api",
-   "trust",
-   "operations",
+   "code reviews",
    "generative",
-   "json"
+   "api",
+   "operations",
+   "json",
+   "trust",
+   "microsoft",
+   "typescript"
   ],
   "repeated_in_jd_not_in_kb": [
    "user stories",

@@ -10,7 +10,7 @@
   "reasons": [
    "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for 2+ years (listing)"
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "no"
@@ -39,7 +39,7 @@
  "tier_before_gate": "mass",
  "title": "Software Development Engineer - Embedded, Flight Computer Software",
  "track": "embedded",
- "updated_at": "2026-11-14T22:24:50Z",
+ "updated_at": "2026-11-16T12:20:45Z",
  "url": "https://www.amazon.jobs/en/jobs/10603660/software-development-engineer-embedded-flight-computer-software",
  "visa_likelihood": 0.0,
  "work_mode": "unspecified",
