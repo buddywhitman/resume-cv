@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Meraki-Labs",
+ "dedupe_key": "merakilabsaiengineerintern",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-16T07:47:42Z",
+ "history": [],
+ "id": "127acdac50",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "internship",
+ "score": 75,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "AI Engineer Intern",
+ "track": "ai-eng",
+ "updated_at": "2026-11-16T07:47:42Z",
+ "url": "https://jobs.ashbyhq.com/Meraki-Labs/93ff65d2-f0cd-4fd1-b76f-b2e350f2d6c8",
+ "work_mode": null
+}

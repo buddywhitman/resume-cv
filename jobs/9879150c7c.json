@@ -1,0 +1,24 @@
+{
+ "ats": "generic",
+ "company": "Wellfound",
+ "dedupe_key": "wellfoundaimlengineerattheagencyfundremoteworkfromhome",
+ "first_seen": "2026-11-16T07:47:48Z",
+ "history": [],
+ "id": "9879150c7c",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 51,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "AI/ML Engineer at The Agency Fund • Remote (Work from Home)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-16T07:47:48Z",
+ "url": "https://wellfound.com/jobs/4697849-ai-ml-engineer",
+ "work_mode": null
+}

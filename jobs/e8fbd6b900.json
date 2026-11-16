@@ -1,7 +1,10 @@
 {
  "ats": "ashby",
  "company": "Sarvam AI",
+ "contacts": 0,
+ "coverage": 1.0,
  "dedupe_key": "sarvamaiinfrastructureengineer",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
@@ -14,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:17Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T07:46:47Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "e8fbd6b900",
+ "jd_match": 0.808,
  "location": "Bengaluru",
  "location_scope": "india",
+ "packet": "applications/e8fbd6b900",
  "posted_at": "2026-10-26",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -27,11 +40,11 @@
  ],
  "score": 85,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Infrastructure Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T07:49:05Z",
  "url": "https://jobs.ashbyhq.com/sarvam/f09b6a35-e2d1-4833-8bc5-2b495991d882",
  "work_mode": null
 }

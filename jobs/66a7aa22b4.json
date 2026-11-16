@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Composio",
+ "dedupe_key": "composiomembertechnicalstaffappliedaiengineerustiming",
+ "first_seen": "2026-11-16T07:47:42Z",
+ "history": [],
+ "id": "66a7aa22b4",
+ "location": "Bangalore",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Member Technical Staff - Applied AI Engineer (US Timing)",
+ "track": null,
+ "updated_at": "2026-11-16T07:47:42Z",
+ "url": "https://jobs.ashbyhq.com/composio/a4046674-59ee-41fd-9045-2a7058a467e1",
+ "work_mode": null
+}

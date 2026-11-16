@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Bolna",
+ "coverage": 1.0,
+ "dedupe_key": "bolnaaisolutionsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-16T07:47:18Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T07:48:23Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "1051778f20",
+ "jd_match": 1.0,
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "packet": "applications/1051778f20",
+ "posted_at": "2026-07-03",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "AI Solutions Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-16T07:48:23Z",
+ "url": "https://jobs.ashbyhq.com/bolna/131e206f-3fd9-4905-9f4c-c3fdc4c32cc9",
+ "work_mode": null
+}

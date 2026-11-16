@@ -1,7 +1,10 @@
 {
  "ats": "ashby",
  "company": "Sarvam AI",
+ "contacts": 0,
+ "coverage": 1.0,
  "dedupe_key": "sarvamaidevopsengineer",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
@@ -15,10 +18,21 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:17Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T07:46:55Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "b7008a2e7a",
+ "jd_match": 0.682,
  "location": "Bengaluru",
  "location_scope": "india",
+ "note": "contacts shared with e8fbd6b900",
+ "packet": "applications/b7008a2e7a",
  "posted_at": "2026-08-28",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -28,11 +42,11 @@
  ],
  "score": 85,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "DevOps Engineer",
  "track": "platform",
- "updated_at": "2026-11-14T16:59:01Z",
+ "updated_at": "2026-11-16T07:49:05Z",
  "url": "https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf",
  "work_mode": null
 }

@@ -17,6 +17,7 @@
  "id": "461efca61d",
  "location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
  "location_scope": "remote",
+ "note": "caution: same 25% in-office expectation as e27423f5cb",
  "posted_at": "2024-04-23",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -30,7 +31,7 @@
  "tier": "deep",
  "title": "Research Engineer, Knowledge Team",
  "track": "research",
- "updated_at": "2026-11-14T17:07:29Z",
+ "updated_at": "2026-11-16T07:46:38Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/4017331008",
  "work_mode": "remote"
 }

@@ -2,27 +2,35 @@
  "ats": "generic",
  "category_path": "engineering/hardware/embedded",
  "company": "Hewlett Packard Enterprise",
+ "coverage": 1.0,
  "dedupe_key": "hewlettpackardenterpriseembeddedsoftwareengineer",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
    "stretch: asks for 2+ years (listing)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:56Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T07:48:27Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "30e74c82b3",
+ "jd_match": 1.0,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "packet": "applications/30e74c82b3",
  "posted_at": "2026-11-09",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -32,12 +40,12 @@
  "role_type": "mid",
  "score": 70,
  "source": "employed",
- "status": "needs_check",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "mass",
  "title": "Embedded Software Engineer",
  "track": "embedded",
- "updated_at": "2026-11-16T07:46:19Z",
+ "updated_at": "2026-11-16T07:48:27Z",
  "url": "https://unstop.com/jobs/embedded-software-engineer-hewlett-packard-enterprise-1795183",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

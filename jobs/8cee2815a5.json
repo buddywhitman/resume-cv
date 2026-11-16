@@ -15,7 +15,14 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:59Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-11-16T07:46:38Z",
+   "from": "scored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "cohort: an aggregator (talentd) lists batches 2025/2026 only; unstop copy truncated. Verify on Qualcomm careers before applying",
  "id": "8cee2815a5",
  "location": "Bangalore, India",
  "location_scope": "india",
@@ -29,12 +36,12 @@
  "role_type": "junior",
  "score": 94,
  "source": "employed",
- "status": "scored",
+ "status": "held",
  "tech_stack": [],
  "tier": "deep",
  "title": "Associate Engineer - WLAN Firmware",
  "track": "embedded",
- "updated_at": "2026-11-14T22:26:01Z",
+ "updated_at": "2026-11-16T07:46:38Z",
  "url": "https://unstop.com/jobs/associate-engineer-wlan-firmware-qualcomm-india-private-limited-1793477",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

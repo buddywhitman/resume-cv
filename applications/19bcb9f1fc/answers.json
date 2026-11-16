@@ -26,6 +26,34 @@
   "authorized": true,
   "sponsorship_needed": false
  },
- "availability_line": "Available on-site in Bengaluru from July 2027; remote immediately.",
+ "availability": {
+  "what": [
+   "in-office or hybrid permanent role in Bengaluru (first choice), Hyderabad or Pune; abroad only with visa sponsorship"
+  ],
+  "from": "2027-05",
+  "line": "Available in-office from May 2027; remote immediately."
+ },
+ "availability_line": "Remote immediately; in-office in Bengaluru from May 2027.",
+ "form_mapping": {
+  "earliest start date (remote)": "Immediately",
+  "earliest start date (on-site / relocation)": "May 2027",
+  "expected graduation": "July 2027",
+  "currently a student": "Yes, final year (until July 2027)",
+  "willing to relocate": "Yes (Bengaluru preferred; abroad needs sponsorship)",
+  "open to contract / B2B engagement": "Yes, through my Indian private limited company (invoicing in USD or EUR)",
+  "notice period": "None"
+ },
+ "relocation": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+ "compensation": {
+  "rule": "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type.",
+  "india_new_grad_sde_range": "CONFIRM from market-strategy.md before quoting"
+ },
+ "how_did_you_hear": "Company careers page",
+ "eeo_optional": {
+  "gender": "Decline to state",
+  "veteran": "Not a veteran",
+  "disability": "Decline to state",
+  "ethnicity": "Asian"
+ },
  "source_of_truth": "career-kb/answers.yaml (never guess a legal or demographic answer; hold the application instead)"
 }

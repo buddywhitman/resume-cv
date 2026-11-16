@@ -84,6 +84,14 @@
   "source": "posting text: \"nyse: blnd\"",
   "stage": "Public"
  },
+ "Bolna AI": {
+  "checked": "2026-11-16",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 6.3,
+  "source": "https://yourstory.com/ai-story/voice-ai-startup-bolna-raises-63m-led-by-general-catalyst",
+  "stage": "Seed"
+ },
  "Bridgewater": {
   "checked": "2026-11-15",
   "kind": "established",
@@ -284,11 +292,25 @@
   "source": "https://www.businesswire.com/news/home/20210114005773/en/TPG-Growth-and-The-Rise-Fund-Make-Major-Investment-in-Greenhouse-Software",
   "stage": "Late stage"
  },
+ "Gushwork": {
+  "checked": "2026-11-16",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 9.0,
+  "source": "https://entrackr.com/snippets/gushwork-secures-9-mn-led-by-susquehanna-asia-vc-11157636",
+  "stage": "Seed"
+ },
  "Harness": {
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"valued at $5.5b\"",
   "stage": "Late stage"
+ },
+ "Hewlett Packard Enterprise": {
+  "checked": "2026-11-16",
+  "kind": "established",
+  "source": "https://investors.hpe.com",
+  "stage": "Public"
  },
  "IFS": {
   "checked": "2026-11-14",
@@ -301,6 +323,12 @@
   "kind": "established",
   "source": "posting text: \"since 1989\"",
   "stage": "Established"
+ },
+ "Infosys": {
+  "checked": "2026-11-16",
+  "kind": "established",
+  "source": "https://www.infosys.com/investors.html",
+  "stage": "Public"
  },
  "Insitro": {
   "checked": "2026-11-14",
@@ -325,6 +353,13 @@
   "kind": "startup",
   "source": "posting text: \"er raised $400 million in its series d round, reaching a valuation of $4.4 billion. we wil\"",
   "stage": "Series D"
+ },
+ "Luma AI": {
+  "checked": "2026-11-16",
+  "kind": "startup",
+  "raised_musd": 900.0,
+  "source": "https://lumalabs.ai/blog/news/series-c",
+  "stage": "Series C"
  },
  "Lyft": {
   "checked": "2026-11-14",

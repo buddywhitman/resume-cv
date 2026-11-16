@@ -7,23 +7,41 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.992,
  "keywords": {
   "jd_keywords_evidenced": [
+   "Python",
    "C++",
-   "system design"
+   "system design",
+   "inference",
+   "GPU",
+   "distributed systems",
+   "testing",
+   "open source",
+   "debugging"
   ],
   "on_page": [
+   "Python",
    "C++",
-   "system design"
+   "system design",
+   "inference",
+   "GPU",
+   "distributed systems",
+   "testing",
+   "open source",
+   "debugging"
   ],
   "missing_with_evidence": [],
-  "jd_keywords_without_evidence": [],
-  "coverage": 1.0
+  "jd_keywords_without_evidence": [
+   "OpenAI",
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.818
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.43",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -35,37 +53,19 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.14",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.20",
+   "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.13",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.05",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.05",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-teachafy.07",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -89,7 +89,19 @@
    "status": "ship"
   },
   {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -104,8 +116,41 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
+ "section_order": [
+  "open_source",
+  "projects",
+  "experience",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "core",
+   "gpu",
+   "api",
+   "engine",
+   "english",
+   "python"
+  ],
+  "in_kb_not_on_page": [
+   "google"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "usp sharing",
+   "plztswpqnepxmluil4f vhrpccz1oeilw index",
+   "nea and addition",
+   "list plztswpqnepxmluil4f vhrpccz1oeilw",
+   "https www.youtube.com/watch",
+   "fault tolerance",
+   "companies like openai",
+   "architectural improvements",
+   "andreessen horowitz nea"
+  ]
+ },
  "gate": {
   "passed": true,
   "problems": []

@@ -2,26 +2,34 @@
  "ats": "generic",
  "category_path": "data_ai/ai_ml",
  "company": "Infosys",
+ "coverage": 1.0,
  "dedupe_key": "infosysaiengineer",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:22Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T07:48:50Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "6d2e4a22e3",
+ "jd_match": 0.8,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "packet": "applications/6d2e4a22e3",
  "posted_at": "2026-11-11",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -31,12 +39,12 @@
  "role_type": "mid",
  "score": 66,
  "source": "employed",
- "status": "needs_check",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "mass",
  "title": "AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T07:46:19Z",
+ "updated_at": "2026-11-16T07:48:50Z",
  "url": "https://unstop.com/jobs/ai-engineer-infosys-1800570",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",

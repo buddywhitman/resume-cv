@@ -1,26 +1,34 @@
 {
  "ats": "ashby",
  "company": "Luma AI",
+ "coverage": 1.0,
  "dedupe_key": "lumaairesearchscientistengineerreinforcementlearninginfrastructure",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": true,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: remote listed for 'eu' with no residency or authorisation requirement: apply as a contractor through your Indian company"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:08:44Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T07:48:43Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "e1fe459c68",
+ "jd_match": 0.895,
  "location": "Remote, EU",
  "location_scope": "remote",
+ "packet": "applications/e1fe459c68",
  "posted_at": "2026-10-08",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -29,11 +37,11 @@
  ],
  "score": 68,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "tailored",
  "tier": "mass",
  "title": "Research Scientist / Engineer – Reinforcement Learning Infrastructure",
  "track": "research",
- "updated_at": "2026-11-16T07:46:19Z",
+ "updated_at": "2026-11-16T07:48:43Z",
  "url": "https://jobs.ashbyhq.com/lumaai/3abaffc4-01f1-4d72-b20d-4c8474d8cc80",
  "work_mode": "remote"
 }
