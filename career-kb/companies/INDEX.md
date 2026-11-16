@@ -21,7 +21,7 @@
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
 | [Cerebras](cerebras.md) | Public | 1 | 1 |
-| [CERN](cern.md) | Public | 1 | 0 |
+| [CERN](cern.md) | Public | 2 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
 | [Citi](citi.md) | Public | 1 | 0 |
 | [Classdojo](classdojo.md) |  | 1 | 0 |
@@ -29,7 +29,8 @@
 | [ClickHouse](clickhouse.md) |  | 1 | 0 |
 | [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [CloudSEK](cloudsek.md) | Series A | 1 | 0 |
-| [Coinbase](coinbase.md) |  | 1 | 0 |
+| [Coinbase](coinbase.md) |  | 2 | 0 |
+| [Commvault](commvault.md) | Public | 1 | 0 |
 | [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [Crowe](crowe.md) |  | 1 | 0 |
@@ -43,6 +44,7 @@
 | [ElevenLabs](elevenlabs.md) |  | 3 | 3 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
+| [Esri](esri.md) |  | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
@@ -67,12 +69,13 @@
 | [Nebius](nebius.md) | Public | 2 | 0 |
 | [New Era Technology](new-era-technology.md) |  | 1 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
-| [OpenAI](openai.md) |  | 1 | 1 |
+| [OpenAI](openai.md) |  | 2 | 1 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 2 | 0 |
+| [Qualcomm](qualcomm.md) |  | 1 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 1 | 0 |
 | [Ramp](ramp.md) |  | 1 | 0 |
@@ -90,6 +93,7 @@
 | [SS&C](ss-c.md) |  | 1 | 0 |
 | [StarTree](startree.md) | Series B | 1 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
+| [Tailscale](tailscale.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toradex](toradex.md) |  | 1 | 0 |

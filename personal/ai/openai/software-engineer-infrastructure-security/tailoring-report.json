@@ -1,0 +1,176 @@
+{
+ "title": "Software Engineer, Infrastructure Security",
+ "company": "OpenAI",
+ "tracks": [
+  "backend",
+  "platform",
+  "ml-infra"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "Go",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "system design",
+   "GPU",
+   "Kubernetes",
+   "networking",
+   "firmware",
+   "Security",
+   "compliance"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "Go",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "system design",
+   "GPU",
+   "Kubernetes",
+   "networking",
+   "firmware",
+   "Security",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Rust",
+   "OpenAI",
+   "Azure",
+   "operating systems"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.765
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "infrastructure",
+   "security",
+   "kubernetes",
+   "python",
+   "aws"
+  ],
+  "in_kb_not_on_page": [
+   "policy",
+   "employers"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "infrastructure security",
+   "service meshes",
+   "los angeles county",
+   "large-scale cloud",
+   "job posting",
+   "job duties",
+   "https form.asana.com",
+   "fair chance ordinance",
+   "auth services",
+   "artificial intelligence",
+   "access brokers"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

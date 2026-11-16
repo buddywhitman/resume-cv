@@ -4,4 +4,5 @@
 
 ## Roles worked
 
+- [Machine Learning Engineer (TE-DPS-AIM-2026-223-LD)](../../personal/research-govt/cern/machine-learning-engineer-te-dps-aim-2026-223-ld/README.md) · tailored · mass
 - [Machine Learning Engineer](../../personal/research-govt/cern/machine-learning-engineer/README.md) · tailored · mass
