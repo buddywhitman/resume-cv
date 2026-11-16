@@ -164,7 +164,7 @@ _T = [
       "draftsperson|drafter|draftsman|bim modeler|bim modelling|bim coordinator|resident engineer|"
       "project engineer civil|highway design|land development engineer|water engineer|"
       "wastewater engineer|stormwater|civil engineer|structural engineer|"
-      "construction engineer|site engineer|geotechnical|quantity surveyor|building surveyor|building surveying|"
+      "construction engineer|site engineer|geotechnical|quantity surveyor|building surveyor|building surveying|quantity surveying|project surveyor|cost surveyor|commercial surveyor|"
       "bridge engineer|highway engineer", []),
      # No bare "gis": in power engineering it is gas-insulated switchgear (Hitachi Energy,
      # Siemens Energy "GIS Field Service Technician"). No bare "mapping specialist": that is
