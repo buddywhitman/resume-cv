@@ -164,8 +164,27 @@ _T = [
       "draftsperson|drafter|draftsman|bim modeler|bim modelling|bim coordinator|resident engineer|"
       "project engineer civil|highway design|land development engineer|water engineer|"
       "wastewater engineer|stormwater|civil engineer|structural engineer|"
-      "construction engineer|site engineer|geotechnical|surveyor|quantity surveyor|"
+      "construction engineer|site engineer|geotechnical|quantity surveyor|building surveyor|building surveying|"
       "bridge engineer|highway engineer", []),
+     # No bare "gis": in power engineering it is gas-insulated switchgear (Hitachi Energy,
+     # Siemens Energy "GIS Field Service Technician"). No bare "mapping specialist": that is
+     # a cardiac electrophysiology role. "Quantity Surveyor" stays civil by longest match.
+     ("geospatial", "Geospatial, GIS & Surveying", "gis analyst|gis engineer|"
+      "gis developer|gis specialist|gis technician|gis consultant|gis manager|gis lead|"
+      "gis coordinator|gis intern|gis executive|gis data|gis solution engineer|gis solutions engineer|"
+      "gis industry solutions|gis administrator|gis mapping|gis professional|gis officer|gis trainer|"
+      "gis integration|gis project|gis instructor|gis architect|gis scientist|gis support|"
+      "gis operator|gis team|gis programmer|gis application|applied gis|enterprise gis|geospatial|geospatial analyst|"
+      "geospatial engineer|geospatial developer|geospatial data|geospatial scientist|"
+      "remote sensing|remote sensing scientist|remote sensing analyst|photogrammetry|"
+      "photogrammetrist|cartographer|cartography|geomatics|geomatic|geoinformatics|"
+      "geo informatics|surveyor|land surveyor|land survey|survey engineer|"
+      "survey technician|survey manager|surveying|hydrographic surveyor|topographic surveyor|"
+      "geodesy|geodetic|cadastral|lidar technician|lidar analyst|lidar processing|"
+      "lidar data|lidar specialist|mobile mapping|earth observation|satellite imagery|"
+      "imagery analyst|arcgis developer|arcgis analyst|arcgis specialist|qgis|spatial analyst|spatial data|spatial data scientist|"
+      "location intelligence|map data|digital mapping|hd map|hd maps|map editor|"
+      "gis digitizer", []),
      ("chemical", "Chemical & Process", "chemical engineering|process engineering|process technologist|"
       "chemical engineer|process engineer|"
       "petrochemical|refinery|polymer engineer|process safety", []),
@@ -178,7 +197,7 @@ _T = [
       "lean engineer|tool and die", []),
      ("energy", "Energy & Power", "power engineer|energy engineer|renewable energy|"
       "solar engineer|wind engineer|nuclear engineer|grid engineer|substation|"
-      "transmission engineer|oil and gas", []),
+      "transmission engineer|oil and gas|gas insulated switchgear|gis switchgear|switchgear", []),
      ("marine_eng", "Marine & Naval Engineering", "marine engineer|naval architect|"
       "shipbuilding|offshore engineer|subsea", []),
      ("biomedical_eng", "Biomedical Engineering", "biomedical engineer|"
@@ -772,7 +791,7 @@ _T = [
     "livelihoods|community mobilizer|csr|social impact|"
     "grant writer|fundraising|philanthropy|humanitarian", []),
    ("urban", "Urban Planning & Infrastructure Policy", "urban planner|"
-    "town planning|transport planner|gis analyst|smart city|"
+    "town planning|transport planner|smart city|"
     "infrastructure policy", []),
    ("diplomacy", "International Relations & Diplomacy", "diplomat|foreign service|"
     "international relations|multilateral|united nations|"
@@ -2955,6 +2974,7 @@ SKILL_AREA_FOR_CATEGORY = {
     "engineering/hardware": "electrical",
     "engineering/core_eng/mechanical": "mechanical",
     "engineering/core_eng/civil": "civil",
+    "engineering/core_eng/geospatial": "civil",
     "engineering/core_eng": "mechanical",
     "engineering/it_support": "web_cloud",
     "engineering": "programming",

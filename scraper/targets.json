@@ -793,15 +793,16 @@
   },
   {
     "id": "akuna",
-    "name": "Akuna",
+    "name": "Akuna Capital",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://akuna.io/careers",
-    "scrape_url": "https://akuna.io/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/akunacapital",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/akunacapital/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "repaired_from": "playwright_zero_2026-11-16"
   },
   {
     "id": "akzonobel",
@@ -11724,14 +11725,16 @@
   },
   {
     "id": "hrt",
-    "name": "HRT",
-    "careers_url": "https://www.hudsonrivertrading.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.hudsonrivertrading.com/careers/jobs",
+    "name": "Hudson River Trading",
+    "careers_url": "https://job-boards.greenhouse.io/wehrtyou",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/wehrtyou/jobs?content=true",
     "category": "finance",
     "track": [
       "finance"
-    ]
+    ],
+    "ats": "greenhouse",
+    "repaired_from": "playwright_zero_2026-11-16"
   },
   {
     "id": "hsbc",
@@ -11769,18 +11772,6 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/hubspot/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "hubspot"
-  },
-  {
-    "id": "hudson-river",
-    "name": "Hudson River",
-    "tier": 2,
-    "track": [
-      "finance"
-    ],
-    "ats": "custom",
-    "careers_url": "https://hudson-river.com/careers",
-    "scrape_url": "https://hudson-river.com/careers",
-    "scrape_method": "playwright_html"
   },
   {
     "id": "huggingface",
@@ -17354,31 +17345,21 @@
   },
   {
     "id": "nk_securities",
-    "name": "NK Securities",
+    "name": "NK Securities Research",
     "tier": 1,
     "track": [
       "hft"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.nksecurities.com/careers",
-    "scrape_url": "https://www.nksecurities.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/nksecuritiesresearch",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nksecuritiesresearch/jobs?content=true",
+    "scrape_method": "greenhouse_api",
     "india_offices": [
       "Mumbai"
     ],
-    "notes": "India HFT prop. Small team, direct email preferred. Scrape for changes."
-  },
-  {
-    "id": "nksr",
-    "name": "Nksr",
-    "tier": 2,
-    "track": [
-      "finance"
-    ],
-    "ats": "custom",
-    "careers_url": "https://nksr.com",
-    "scrape_url": "https://nksr.com",
-    "scrape_method": "playwright_html"
+    "notes": "India HFT prop. Small team, direct email preferred. Scrape for changes.",
+    "market": "india",
+    "repaired_from": "playwright_zero_2026-11-16"
   },
   {
     "id": "nobroker",
@@ -18676,15 +18657,16 @@
   },
   {
     "id": "pdt",
-    "name": "Pdt",
+    "name": "PDT Partners",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://pdt.com/careers",
-    "scrape_url": "https://pdt.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/pdtpartners",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/pdtpartners/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "repaired_from": "playwright_zero_2026-11-16"
   },
   {
     "id": "peakgames",
@@ -19701,18 +19683,6 @@
     "scrape_method": "playwright_html"
   },
   {
-    "id": "qrt",
-    "name": "Qrt",
-    "tier": 2,
-    "track": [
-      "finance"
-    ],
-    "ats": "custom",
-    "careers_url": "https://qrt.ai",
-    "scrape_url": "https://qrt.ai",
-    "scrape_method": "playwright_html"
-  },
-  {
     "id": "quadeye",
     "name": "Quadeye Securities",
     "tier": 1,
@@ -19797,15 +19767,17 @@
   },
   {
     "id": "quantbox",
-    "name": "Quantbox",
+    "name": "Quantbox Research",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://quantbox.ai/careers",
-    "scrape_url": "https://quantbox.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.eu.greenhouse.io/quantboxresearchpte",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/quantboxresearchpte/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "repaired_from": "playwright_zero_2026-11-16",
+    "notes": "Singapore HFT firm with a Bengaluru office; quantbox.ai is an unrelated placeholder."
   },
   {
     "id": "quantcast",
@@ -19859,14 +19831,16 @@
   },
   {
     "id": "qube",
-    "name": "Qube",
-    "careers_url": "https://www.qube.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.qube.com/careers",
+    "name": "Qube Research & Technologies",
+    "careers_url": "https://job-boards.greenhouse.io/quberesearchandtechnologies",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/quberesearchandtechnologies/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "ats": "greenhouse",
+    "repaired_from": "playwright_zero_2026-11-16"
   },
   {
     "id": "quess",
@@ -22965,15 +22939,16 @@
   },
   {
     "id": "squarepoint",
-    "name": "Squarepoint",
+    "name": "Squarepoint Capital",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://squarepoint.com/careers",
-    "scrape_url": "https://squarepoint.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/squarepointcapital",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/squarepointcapital/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "repaired_from": "playwright_zero_2026-11-16"
   },
   {
     "id": "squarespace",
@@ -176734,5 +176709,131 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "deepfin-research",
+    "name": "DeepFin Research",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/deepfinresearch/jobs?content=true",
+    "careers_url": "https://job-boards.eu.greenhouse.io/deepfinresearch",
+    "discovered_from": "web_search",
+    "notes": "HFT prop firm, Bengaluru/Jersey/London/NY."
+  },
+  {
+    "id": "maverick-derivatives",
+    "name": "Maverick Derivatives",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/maverickderivatives/jobs?content=true",
+    "careers_url": "https://job-boards.greenhouse.io/maverickderivatives",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "eclipse-trading",
+    "name": "Eclipse Trading",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/eclipsetrading/jobs?content=true",
+    "careers_url": "https://job-boards.greenhouse.io/eclipsetrading",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "geneva-trading",
+    "name": "Geneva Trading",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/genevatrading/jobs?content=true",
+    "careers_url": "https://job-boards.greenhouse.io/genevatrading",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "exodus-point",
+    "name": "ExodusPoint Capital",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/exoduspoint/jobs?content=true",
+    "careers_url": "https://job-boards.greenhouse.io/exoduspoint",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "3red-partners",
+    "name": "3Red Partners",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/3redpartners/jobs?content=true",
+    "careers_url": "https://job-boards.greenhouse.io/3redpartners",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "apt-portfolio",
+    "name": "APT Portfolio",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/aptportfolio/jobs?content=true",
+    "careers_url": "https://job-boards.greenhouse.io/aptportfolio",
+    "discovered_from": "web_search",
+    "market": "india"
+  },
+  {
+    "id": "belvedere-trading",
+    "name": "Belvedere Trading",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/belvederetrading?mode=json",
+    "careers_url": "https://jobs.lever.co/belvederetrading",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "linkedin-geospatial-india",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "name": "LinkedIn geospatial, GIS & surveying (India)",
+    "tier": 1,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api",
+    "linkedin_keywords": "GIS Analyst,GIS Engineer,GIS Developer,GIS Executive,Remote Sensing,Geospatial,Photogrammetry,LiDAR,Land Surveyor,Survey Engineer,Cartographer,Geomatics,Drone Data Processing,Digital Mapping",
+    "linkedin_location": "India",
+    "linkedin_depth": 40,
+    "discovered_from": "linkedin-slice",
+    "notes": "Most Indian GIS/survey employers (Genesys, RMSI, small mapping houses) post nowhere machine-readable; same 8h window as every linkedin target."
   }
 ]

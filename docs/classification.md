@@ -159,7 +159,7 @@
 `industry_domain`'s 18 buckets stay - right granularity for a coarse Field chip, and the
 whole index is tagged with them - but they cannot express what people search on: Anthropic
 has ~10 teams under "AI", JPMC ~10 under finance, Narayana Health ~20 clinical departments.
-`taxonomy.py` adds a **226-node tree** stored per posting as `jobs.category_path`
+`taxonomy.py` adds a **236-node tree** stored per posting as `jobs.category_path`
 ("engineering/software/backend"), so a parent filter is a SQL prefix and reaches every
 child *plus* the parent's own misc roles (dropping those is how a category filter quietly
 loses real jobs).
@@ -169,6 +169,13 @@ loses real jobs).
   what resolves the real naming traps: "IT Support" vs "Customer Support", "Solution
   Architect" (software, despite the name), "Security Guard" vs security engineering. Put
   the specific phrase on the specific node; you never need a negative lookahead.
+- **Geospatial has its own leaf (`engineering/core_eng/geospatial`, Nov 2026).** GIS, remote
+  sensing, photogrammetry, cartography, LiDAR processing and land surveying used to scatter
+  across civil, `public/urban`, trades or nothing (540 live rows moved). Two traps keep
+  bare words out of it: "GIS" in power engineering is gas-insulated switchgear (Hitachi
+  Energy, Siemens Energy; those go to `core_eng/energy`), and "mapping specialist" is a
+  cardiac electrophysiology role. Only GIS *phrases* ("gis analyst", "gis solution
+  engineer"...) are keywords; "Quantity/Building Surveyor" stays civil by longest match.
 - **Description credit per category is capped (`_DESC_CAP`).** Without it, a description
   saying "partner with marketing and sales" thirty times outvoted the title outright and
   "Senior Backend Engineer" classified as marketing. The description still decides alone

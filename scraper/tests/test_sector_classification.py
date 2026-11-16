@@ -42,6 +42,16 @@ EXPECT = {
     "Art Director": "design/graphic",
     "First Assistant Director": "media/film_tv/film_prod",
     "Social Media Content Creator": "business/marketing/social",
+    # Geospatial: its own leaf, not urban policy, civil or unclassified.
+    "GIS Analyst": "engineering/core_eng/geospatial",
+    "Senior GIS Developer": "engineering/core_eng/geospatial",
+    "Remote Sensing Scientist": "engineering/core_eng/geospatial",
+    "Photogrammetry Engineer": "engineering/core_eng/geospatial",
+    "Land Surveyor": "engineering/core_eng/geospatial",
+    "Survey Technician I": "engineering/core_eng/geospatial",
+    "LiDAR Processing Technician": "engineering/core_eng/geospatial",
+    "Cartographer": "engineering/core_eng/geospatial",
+    "GIS Solution Engineer - Local Government": "engineering/core_eng/geospatial",
 }
 
 # The role-noun rule must not drag engineering titles out of engineering.
@@ -51,6 +61,12 @@ UNCHANGED = {
     "AI Architect": "data_ai/ai_ml",
     "Principal Security Researcher (Cortex - AgentiX)": "engineering/security",
     "Fullstack Architect": "engineering/software/fullstack",
+    # "GIS" is also gas-insulated switchgear; "mapping specialist" is also cardiac EP mapping.
+    "Offer Engineer - Gas Insulated Switchgear": "engineering/core_eng/energy",
+    "Quantity Surveyor": "engineering/core_eng/civil",
+    "Associate Director - Building Surveying": "engineering/core_eng/civil",
+    "Perception Engineer, LiDAR": "data_ai/ai_ml/cv",
+    "Urban Planner": "public/urban",
 }
 
 
