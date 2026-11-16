@@ -4,7 +4,7 @@
 |---|---|---|---|
 | [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
-| [Anyscale](anyscale.md) |  | 1 | 0 |
+| [Anyscale](anyscale.md) |  | 1 | 1 |
 | [Applied Intuition](applied-intuition.md) | Late stage | 1 | 0 |
 | [Aptiv](aptiv.md) |  | 1 | 0 |
 | [Ares Management](ares-management.md) |  | 1 | 0 |
@@ -14,6 +14,7 @@
 | [Bitgo](bitgo.md) | Public | 1 | 0 |
 | [Black Duck Software](black-duck-software.md) | Acquired | 1 | 0 |
 | [BlackRock](blackrock.md) |  | 1 | 0 |
+| [Bolna](bolna.md) |  | 1 | 0 |
 | [Bosch India (RBEI)](bosch-india-rbei.md) |  | 2 | 0 |
 | [BuildQ](buildq.md) |  | 1 | 0 |
 | [Canonical](canonical.md) |  | 2 | 0 |
@@ -51,14 +52,17 @@
 | [Google](google.md) |  | 2 | 1 |
 | [Graviton Research Capital](graviton-research-capital.md) |  | 2 | 0 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
+| [Gushwork](gushwork.md) | Seed | 1 | 0 |
 | [Harvey](harvey.md) |  | 3 | 2 |
 | [Hevo Data](hevo-data.md) |  | 2 | 0 |
-| [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) |  | 1 | 0 |
+| [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
+| [Infosys](infosys.md) | Public | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 2 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
+| [Luma AI](luma-ai.md) | Series C | 2 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 2 | 0 |
 | [N-able](n-able.md) | Public | 1 | 0 |
@@ -74,12 +78,14 @@
 | [Project44](project44.md) |  | 1 | 0 |
 | [Puma](puma.md) | Established | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 2 | 0 |
+| [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 1 | 0 |
 | [Ramp](ramp.md) |  | 1 | 0 |
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
+| [Sarvam AI](sarvam-ai.md) |  | 2 | 2 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sia](sia.md) | Established | 1 | 0 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |

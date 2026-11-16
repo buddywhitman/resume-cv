@@ -1,0 +1,140 @@
+{
+ "title": "AI Solutions Engineer",
+ "company": "Bolna",
+ "tracks": [
+  "forward-deployed",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Voice AI",
+   "LLMs",
+   "agents",
+   "Claude",
+   "customer-facing"
+  ],
+  "on_page": [
+   "Voice AI",
+   "LLMs",
+   "agents",
+   "Claude",
+   "customer-facing"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.30",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.12",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "english hindi",
+   "voice",
+   "hindi",
+   "d2c",
+   "chatgpt",
+   "claude",
+   "indian",
+   "vapi"
+  ],
+  "in_kb_not_on_page": [
+   "senior"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "voice agents"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

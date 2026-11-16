@@ -1,0 +1,137 @@
+{
+ "title": "Embedded Software Engineer",
+ "company": "Hewlett Packard Enterprise",
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "backend"
+ ],
+ "pages": 1,
+ "fill": 0.978,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Systems Programming",
+   "Embedded"
+  ],
+  "on_page": [
+   "Systems Programming",
+   "Embedded"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.15",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.02",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "jd_terms": {
+  "shared_on_page": [
+   "embedded",
+   "job",
+   "infrastructure",
+   "engine",
+   "strategy"
+  ],
+  "in_kb_not_on_page": [
+   "every minutes",
+   "hackathon",
+   "shape",
+   "availability",
+   "edge",
+   "routing"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "register now",
+   "hewlett packard enterprise"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

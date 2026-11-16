@@ -1,0 +1,60 @@
+                                                      Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                         DevOps Engineer · Linux operations, automation, self-hosted real-time voice
+                        Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
+Infrastructure engineer who automates the toil he finds: runs a production Linux host with 10 cron-driven watchdog and backup scripts,
+built a two-node SLURM + OpenMPI GPU cluster at home, and moved a hospital voice agent to self-hosted LiveKit SIP infrastructure.
+EXPERIENCE
+Chief Technology Officer                                                                                              Nov 2025 - Present
+Guaq AI                                                                                                                     Bengaluru, IN
+   Wrote the server's operations layer as 10 cron-driven Bash scripts: health and data-freshness watchdogs that email on a change of
+   state, nightly pg_dump backups with boot-time catch-up, log rotation, CI-runner and backfill watchdogs, flock-guarded 8-hourly
+   scrapes, and an installer that refuses a crontab naming a missing script.
+   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+   copies, and Tailscale-only admin access.
+   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
+   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
+   the next cron tick without a restart.
+   Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is
+   marked degraded and fed into an audited auto-repair loop. It caught a silent ATS migration at a Fortune-50 employer.
+Software Engineer                                                                                                      Jan 2026 - Jul 2026
+Fettle                                                                                                                      Hyderabad, IN
+   Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
+   which gave Fettle control over latency, recordings, languages and per-minute cost.
+   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
+   agent webhooks), running in Docker in CI.
+AI Engineer                                                                                                           Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                               Bengaluru, IN
+   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
+   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
+Data Engineer                                                                                                         Jul 2024 - Dec 2024
+DCPR AI                                                                                                                     Bengaluru, IN
+   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+SKILLS
+Infra & Cloud: CI/CD, Docker, Linux, networking, AWS, Kubernetes, Observability, Prometheus, incident response
+Languages: Python, Bash, Go, C, C++, LaTeX, SQL, TypeScript, Verilog
+ML / AI: Agents, Flux, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM, CLIP, RAG
+Backend & Data: multi-tenant, PostgreSQL, REST APIs, Redis, FastAPI, OAuth 2.0/2.1, web scraping, Celery, BigQuery
+Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
+  twice)
+
