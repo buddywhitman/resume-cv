@@ -233,25 +233,37 @@ TOOLS = [
                        "Only available to organisation accounts. Endpoints: tickers (every mapped "
                        "ticker with open roles and change); series (one entity, a dimension or the "
                        "market over time); compare (up to eight entities); movers (largest surges and "
-                       "declines; group company, ticker or market); geography; visa and visa_series "
-                       "(stated sponsorship only); skills (share-of-mentions momentum); lifecycle (days "
-                       "open, repost rate; needs entity); earnings (hiring before each earnings report, "
-                       "next to the share move; descriptive only). Entity keys: T:<ticker>, "
-                       "P:<parent>, C:<company> or an employer name; several are comma-separated.",
+                       "declines; group company, ticker, sector, industry, cap_band, employee_band "
+                       "or market); sectors (every sector, industry, market-cap band or employee "
+                       "band with change); geography; visa and visa_series (stated sponsorship "
+                       "only); skills (share-of-mentions momentum); skill_trends (emerging, "
+                       "declining and new skills, or vendor share within a category); lifecycle "
+                       "(days open, repost rate; needs entity); earnings (hiring before each "
+                       "earnings report, next to the share move; descriptive only). Entity keys: "
+                       "T:<ticker>, P:<parent>, S:<GICS sector>, I:<industry>, M:<market-cap band "
+                       "mega|large|mid|small|micro|nano>, E:<employee band>, C:<company> or an "
+                       "employer name; several are comma-separated.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "endpoint": {"type": "string", "description": "Which view to fetch.",
-                             "enum": ["tickers", "series", "compare", "movers", "geography", "visa",
-                                      "visa_series", "skills", "lifecycle", "earnings", "entity"]},
+                             "enum": ["tickers", "series", "compare", "movers", "sectors", "geography",
+                                      "visa", "visa_series", "skills", "skill_trends", "lifecycle",
+                                      "earnings", "entity"]},
                 "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
                            "employer name; comma-separated for compare."},
                 "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},
                 "dim": {"type": "string", "enum": ["total", "country", "city", "function", "seniority", "skill"]},
                 "key": {"type": "string", "description": "Value of dim, e.g. india or engineering."},
                 "kind": {"type": "string", "description": "movers: what moved (same values as dim)."},
-                "group": {"type": "string", "enum": ["company", "ticker", "market"]},
-                "level": {"type": "string", "enum": ["country", "city"]},
+                "group": {"type": "string", "enum": ["company", "ticker", "sector", "industry",
+                                                     "cap_band", "employee_band", "market"]},
+                "level": {"type": "string", "description": "geography: country or city. sectors: "
+                          "sector, industry, cap_band or employee_band.",
+                          "enum": ["country", "city", "sector", "industry", "cap_band", "employee_band"]},
+                "category": {"type": "string", "description": "skill_trends: vendor category, e.g. "
+                             "data_platform, cloud, bi, crm; returns vendor share within it."},
+                "min_mentions": {"type": "integer", "description": "skill_trends: ignore thinner skills."},
                 "country": {"type": "string"},
                 "skills": {"type": "string", "description": "Comma-separated, e.g. python,rust."},
                 "limit": {"type": "integer"},
@@ -685,7 +697,10 @@ def call_tool(g: Guaq, name: str, args: dict):
                   and v}
         return g.signal(args["signal"], **params)
     if name == "hiring_intel":
-        params = {k: v for k, v in args.items() if k != "endpoint" and v not in (None, "")}
+        allowed = next(t for t in TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]
+        if args.get("endpoint") not in allowed["endpoint"]["enum"]:
+            raise ValueError(f"Unknown hiring_intel endpoint {args.get('endpoint')!r}.")
+        params = {k: v for k, v in args.items() if k in allowed and k != "endpoint" and v not in (None, "")}
         if args["endpoint"] == "entity" and "entity" in params:
             params["key"] = params.pop("entity")
         return g.intel(args["endpoint"], **params)

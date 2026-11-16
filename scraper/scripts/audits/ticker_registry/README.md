@@ -76,3 +76,13 @@ Run after the registry is rebuilt, from the same work directory:
 - **Unclassified symbols.** The script prints these too. On 2026-11-13 there were 74, mostly
   Nasdaq-only listings and ADRs, such as SNOW, MDB, NET and TSM. They stay unclassified (or
   inferred) until a constituent list that carries them is added. Never fill them from memory.
+
+## Firm size (`build_size.py` -> `scraper/data/issuer_size.json`)
+
+Market cap (USD, with its band), full-time employees (with the usual B2B company-size band) and
+founding year for every mapped listed issuer. Sources: Yahoo Finance quote and profile through
+`yfinance` (FX to USD the same day), Wikidata P571 inception matched on exchange + ticker (the
+exchange Wikidata items were checked by label on 2026-11-15; VIE has none, so no founding years
+there). Run monthly: `pip install yfinance && python build_size.py`. A symbol the source cannot
+quote (delisted, renamed: LTIM, TATAMOTORS, ZOMATO, ROG.SW, TOM.AS, 9613.T on 2026-11-15) is
+printed and left out; fix the registry row rather than the size file.

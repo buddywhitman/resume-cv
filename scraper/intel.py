@@ -137,6 +137,18 @@ def resolve_entity(conn, key: str) -> dict:
             return {"key": key[:2].upper() + key[2:].strip(), "label": val, "ticker": None,
                     "canonical": val, "companies": sorted({r[0] for r in rows}),
                     "classification": by_src}
+        if key[:2].upper() in ("M:", "E:"):
+            # M:<market-cap band> (mega..nano), E:<employee band> (1-10 .. 10,001+): listed
+            # issuers only, from data/issuer_size.json.
+            col = "cap_band" if key[:2].upper() == "M:" else "employee_band"
+            val = key[2:].strip()
+            cur.execute(f"SELECT raw_company FROM company_entities WHERE lower({col}) = lower(%s);",
+                        (val,))
+            rows = cur.fetchall()
+            if not rows:
+                raise LookupError(f"No company in the index has the {col} {val!r}.")
+            return {"key": key[:2].upper() + val, "label": val, "ticker": None, "canonical": val,
+                    "companies": sorted({r[0] for r in rows})}
         if key[:2].upper() == "P:":
             p = key[2:].strip()
             cur.execute("SELECT raw_company FROM company_entities WHERE lower(parent) = lower(%s);",
@@ -197,7 +209,8 @@ def tickers(conn, days: int = 30) -> dict:
     with conn.cursor() as cur:
         cur.execute("""
             WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent,
-                              sector, industry, sector_source
+                              sector, industry, sector_source, market_cap_usd, cap_band,
+                              employees, employee_band, founded_year, size_as_of
                        FROM company_entities WHERE ticker IS NOT NULL),
             snap AS (
                 SELECT m.ticker, c.snapshot_date, c.company, c.open_roles, c.observed
@@ -215,6 +228,9 @@ def tickers(conn, days: int = 30) -> dict:
                    MIN(m.country) AS country, MIN(m.parent) AS parent,
                    MIN(m.sector) AS sector, MIN(m.industry) AS industry,
                    MIN(m.sector_source) AS sector_source,
+                   MAX(m.market_cap_usd) AS market_cap_usd, MIN(m.cap_band) AS cap_band,
+                   MAX(m.employees) AS employees, MIN(m.employee_band) AS employee_band,
+                   MIN(m.founded_year) AS founded_year, MAX(m.size_as_of) AS size_as_of,
                    COUNT(DISTINCT m.raw_company) AS companies,
                    (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.ticker = m.ticker) AS open_roles,
                    (SELECT SUM(n.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
@@ -233,11 +249,17 @@ def tickers(conn, days: int = 30) -> dict:
                     "board we added or repaired inside the window is left out of that window."}
 
 
+# Grouping level -> entity-key prefix. Size bands come from a market-data source, so
+# their rows count as sourced.
+LEVEL_KEYS = {"sector": "S:", "industry": "I:", "cap_band": "M:", "employee_band": "E:"}
+
+
 def sectors(conn, days: int = 30, level: str = "sector") -> dict:
     """Every sector (or industry) with today's open roles and same-store change over 7 and
     N days, and how many of its employers are sourced vs inferred classifications."""
     days = _days(days)
-    col = "industry" if level == "industry" else "sector"
+    col = level if level in LEVEL_KEYS else "sector"
+    inf = "sector_source LIKE 'inferred:%%'" if col in ("sector", "industry") else "FALSE"
     with conn.cursor() as cur:
         cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
         d1 = cur.fetchone()[0]
@@ -247,7 +269,7 @@ def sectors(conn, days: int = 30, level: str = "sector") -> dict:
     x7, xn = _coverage_excluded(conn, d1, d7, dn)
     with conn.cursor() as cur:
         cur.execute(f"""
-            WITH m AS (SELECT raw_company, {col} AS g, sector, sector_source LIKE 'inferred:%%' AS inf
+            WITH m AS (SELECT raw_company, {col} AS g, sector, {inf} AS inf
                        FROM company_entities WHERE {col} IS NOT NULL),
             c AS (SELECT c.snapshot_date, c.company, c.open_roles, c.observed, m.g
                   FROM company_daily c JOIN m ON m.raw_company = c.company
@@ -274,7 +296,7 @@ def sectors(conn, days: int = 30, level: str = "sector") -> dict:
     for r in rows:
         r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
         r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
-        r["key"] = ("S:" if col == "sector" else "I:") + r["name"]
+        r["key"] = LEVEL_KEYS[col] + r["name"]
     return {"as_of": d1.isoformat(), "window_days": days, "level": col, "rows": rows,
             "excluded_coverage_events": {"7d": len(x7), f"{days}d": len(xn)},
             "note": "Same-store changes; a board we added or repaired inside a window is left "
@@ -904,8 +926,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     min_base = max(1, min(int(min_base or 10), 100000))
     limit = max(1, min(int(limit or 25), 200))
     col = _dim(kind)
-    if group not in ("company", "ticker", "sector", "industry", "market"):
-        raise ValueError("group must be company, ticker, sector, industry or market")
+    if group not in ("company", "ticker", "sector", "industry", "cap_band", "employee_band", "market"):
+        raise ValueError("group must be company, ticker, sector, industry, cap_band, "
+                         "employee_band or market")
     if group == "market" and not col:
         raise ValueError("market movers need a dimension (country, city, function, ...)")
     with conn.cursor() as cur:
@@ -925,9 +948,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         per_company = kind == "city" and group == "market"
         gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g",
                 "sector": "e.sector AS g", "industry": "e.industry AS g",
+                "cap_band": "e.cap_band AS g", "employee_band": "e.employee_band AS g",
                 "market": "'market' AS g"}["company" if per_company else group]
         gjoin = (f"JOIN company_entities e ON e.raw_company = m.company AND e.{group} IS NOT NULL"
-                 if group in ("ticker", "sector", "industry") else "")
+                 if group in ("ticker", "sector", "industry", "cap_band", "employee_band") else "")
         if not col:
             sql = f"""
                 WITH a AS (SELECT company, open_roles n FROM company_daily
