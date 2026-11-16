@@ -429,12 +429,12 @@ def _intel_compute(conn, sub: str, query: dict):
             raise ValueError("name is required")
         payload = _sig.company_profile(conn, name)
         payload["talent_competitors"] = _sig.talent_competitors(conn, name, limit=10)
-        payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=6)
         from market_panel import company_series
         try:
             hist = int(_q1(query, "_hist", "120"))
         except ValueError:
             hist = 120
+        payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=max(1, min(6, -(-max(1, hist) // 7))))
         payload["panel_series"] = company_series(conn, name, days=max(1, min(120, hist)))
         return payload
     if sub == "vendors":
