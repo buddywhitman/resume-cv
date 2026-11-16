@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Qualcomm",
+ "coverage": 1.0,
  "dedupe_key": "qualcommasicvalidationengineer",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:13Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T14:27:51Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "0dd371e242",
+ "jd_match": 0.75,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "packet": "applications/0dd371e242",
  "posted_at": "2026-11-12",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -28,12 +39,12 @@
  "role_type": "mid",
  "score": 85,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "deep",
  "title": "ASIC Validation Engineer",
  "track": "embedded",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-11-16T14:27:51Z",
  "url": "https://unstop.com/jobs/asic-validation-engineer-qualcomm-1805897",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",

@@ -1,0 +1,60 @@
+                                                        Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                                                     Security Infrastructure Engineer
+                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+Platform engineer who runs his own production: a 616K-posting job index on a self-hosted bare-metal Linux server (Docker Compose,
+cron-driven ops, self-hosted CI runner, 1,957 tests in 25 s), a distributed OCR pipeline scaled 2.61x on 3 replicas, and a LiveKit/SIP voice
+stack on a 4 GB host.
+EXPERIENCE
+Chief Technology Officer                                                                                              Nov 2025 - Present
+Guaq AI                                                                                                                     Bengaluru, IN
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+  Wrote the server's operations layer as 10 cron-driven Bash scripts: health and data-freshness watchdogs that email on a change of
+  state, nightly pg_dump backups with boot-time catch-up, log rotation, CI-runner and backfill watchdogs, flock-guarded 8-hourly
+  scrapes, and an installer that refuses a crontab naming a missing script.
+  Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
+  and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
+  the next cron tick without a restart.
+  Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
+  self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
+Software Engineer                                                                                                      Jan 2026 - Jul 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+  Designed Fettle's multi-tenant FastAPI backend, merging four healthcare products onto one PostgreSQL schema (38 tables, 69
+  indexes) with JWT-derived column tenancy, async SQLAlchemy 2.0 and Alembic. A new hospital became a config row instead of a
+  code fork.
+Data Engineer                                                                                                         Jul 2024 - Dec 2024
+DCPR AI                                                                                                                     Bengaluru, IN
+  Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+  → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
+  systemd units on NAS-backed storage, with scripted database backups.
+SKILLS
+Infra & Cloud: CI/CD, AWS, networking, Kubernetes, incident response, Docker, Linux, Git, Cloudflare, GCP, Sentry
+Languages: Go, Python, Bash, SQL, C, C++, LaTeX, TypeScript, Verilog
+Embedded & Hardware: CAN, ESP32, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
+Practices: Security, unit testing, Agile, architecture decision records, mentoring
+ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM, CLIP, LLM evaluation
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
+  twice)
+

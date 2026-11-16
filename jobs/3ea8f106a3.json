@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "LangChain",
+ "coverage": 1.0,
  "dedupe_key": "langchaindeployedengineersingaporeapac",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,26 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:27Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T14:27:42Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-16T14:28:24Z",
+   "from": "tailored",
+   "to": "skipped"
+  }
+ ],
+ "hold_reason": "",
  "id": "3ea8f106a3",
+ "jd_match": 1.0,
  "location": "Remote - Singapore",
  "location_scope": "remote",
+ "note": "experience gate: posting asks for 3+ years (a 'Bonus if' bullet had flipped the parser into optional mode; fixed 2026-11-16)",
+ "packet": "applications/3ea8f106a3",
  "posted_at": "2026-10-16",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -29,11 +46,11 @@
  ],
  "score": 88,
  "source": "board:ashby",
- "status": "scored",
+ "status": "skipped",
  "tier": "deep",
  "title": "Deployed Engineer (Singapore) - APAC",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-11-16T14:28:24Z",
  "url": "https://jobs.ashbyhq.com/langchain/c02afa2f-5544-411d-a4e2-8bdc199b0c53",
  "work_mode": "remote"
 }

@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "OpenAI",
+ "coverage": 1.0,
  "dedupe_key": "openaisoftwareengineerinfrastructuresecurity",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:07:32Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-16T14:27:57Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "194f48e76b",
+ "jd_match": 0.765,
  "location": "US - Remote",
  "location_scope": "remote",
+ "packet": "applications/194f48e76b",
  "posted_at": "2025-10-06",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -29,11 +40,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Software Engineer, Infrastructure Security",
  "track": "backend",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-11-16T14:27:57Z",
  "url": "https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2",
  "work_mode": "remote"
 }
