@@ -11,8 +11,8 @@ Guaq AI                                                                         
    integrations, with 92% re-verified live each week.
    Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
    Prisma/Postgres (65 models) with BullMQ and 471 API tests.
-   Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-
-   3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
    Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks,
    KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B leads to the founder.
 Software Engineer                                                                                                      Jan 2026 - Jul 2026

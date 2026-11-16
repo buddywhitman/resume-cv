@@ -126,6 +126,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "full",
@@ -138,8 +139,8 @@
   "in_kb_not_on_page": [
    "code reviews",
    "object",
-   "payments",
-   "service"
+   "service",
+   "payments"
   ],
   "repeated_in_jd_not_in_kb": [
    "full stack",

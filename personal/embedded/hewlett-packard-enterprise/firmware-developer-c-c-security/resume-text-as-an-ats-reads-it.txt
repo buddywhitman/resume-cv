@@ -30,7 +30,8 @@ Digital Design Engineering Intern                                               
 CoreEL Technologies                                                                                                       Bengaluru, IN
    Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
    (Vivado/Vitis), closing timing with the UVM verification team.
-   Implemented CAN and I2C controller RTL and validated it on-FPGA, working through synthesis, constraints and timing closure.
+   Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and
+   timing closure.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.

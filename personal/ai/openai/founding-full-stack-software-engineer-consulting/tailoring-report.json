@@ -106,6 +106,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "full",
@@ -113,8 +114,8 @@
    "chatgpt"
   ],
   "in_kb_not_on_page": [
-   "policy",
    "end to end",
+   "policy",
    "employers"
   ],
   "repeated_in_jd_not_in_kb": [

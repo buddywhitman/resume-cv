@@ -3,7 +3,10 @@
   "legal_name": "Pulkit Kumar",
   "email": "pulkit.talks@gmail.com",
   "university_email": "pulkit.kumar@learner.manipal.edu",
-  "phone": "+91 90030 37804",
+  "phone": "+919003037804",
+  "phone_display": "+91 90030 37804",
+  "phone_e164": "+919003037804",
+  "phone_national": "9003037804",
   "location": "Bengaluru, Karnataka, India (studying in Manipal)",
   "links": {
    "linkedin": "https://linkedin.com/in/buddywhitman",
@@ -29,17 +32,17 @@
   "what": [
    "in-office or hybrid abroad, only with visa sponsorship"
   ],
-  "from": "2027-07",
-  "line": "Able to relocate from July 2027 with visa sponsorship; remote immediately."
+  "from": "2027-05",
+  "line": "Able to relocate from May 2027 with visa sponsorship; remote immediately."
  },
- "availability_line": "Remote immediately; able to relocate from July 2027 (requires visa sponsorship).",
+ "availability_line": "Remote immediately; able to relocate from May 2027 (requires visa sponsorship).",
  "form_mapping": {
   "earliest start date (remote)": "Immediately",
-  "earliest start date (on-site internship)": "May 2027",
-  "earliest start date (on-site full-time / relocation)": "July 2027",
+  "earliest start date (on-site / relocation)": "May 2027",
   "expected graduation": "July 2027",
   "currently a student": "Yes, final year (until July 2027)",
   "willing to relocate": "Yes (Bengaluru preferred; abroad needs sponsorship)",
+  "open to contract / B2B engagement": "Yes, through my Indian private limited company (invoicing in USD or EUR)",
   "notice period": "None"
  },
  "relocation": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",

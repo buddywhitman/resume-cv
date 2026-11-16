@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -61,21 +61,27 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
+   "id": "exp-guaq.42",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.17",
+   "id": "exp-guaq.43",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -91,25 +97,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.14",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.17",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-council.02",
-   "entry": "exp-council",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-council.01",
    "entry": "exp-council",
    "grade": "A",
    "status": "ship"
@@ -127,19 +115,13 @@
    "status": "ship"
   },
   {
-   "id": "proj-hft.01",
-   "entry": "proj-hft",
-   "grade": "V",
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
    "status": "ship"
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.06",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -158,17 +140,19 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "end to end",
    "aws",
-   "dns",
    "python",
    "typescript",
-   "json",
    "cdn",
    "english"
   ],
   "in_kb_not_on_page": [
+   "dns",
+   "json",
    "channel"
   ],
   "repeated_in_jd_not_in_kb": [

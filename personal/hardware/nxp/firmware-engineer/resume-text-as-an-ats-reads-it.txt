@@ -18,6 +18,8 @@ Team SolarMobil, MIT Manipal                                                    
    under 5% of the 1 Hz telemetry cycle.
    Wrote the driver-display firmware on an STM32H750 (FreeRTOS tasks and queues for GPS, rear-MCU telemetry and I2C sensors;
    TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
+   Rose from Junior Member to Electronics Head of a ~40-member team in 19 months; designed the annual recruitment taskphase,
+   wrote the STM32 and TouchGFX onboarding curricula, and reviewed juniors’ display and GPS/IMU driver work.
 Software Engineer                                                                                                      Jan 2026 - Jul 2026
 Fettle                                                                                                                      Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -28,7 +30,8 @@ Digital Design Engineering Intern                                               
 CoreEL Technologies                                                                                                         Bengaluru, IN
    Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
    (Vivado/Vitis), closing timing with the UVM verification team.
-   Implemented CAN and I2C controller RTL and validated it on-FPGA, working through synthesis, constraints and timing closure.
+   Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and
+   timing closure.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
@@ -38,13 +41,9 @@ PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
-Market OS (quant research platform)
-  Built a walk-forward alpha research stack (PLS supervised-latent features, HMM regimes, XGBoost, purged and embargoed splits,
-  Monte Carlo expectancy) and invalidated my own 1.59-Sharpe result with a label-shuffle null test (67% retained under random
-  labels), then made "beats its own null" a hard gate.
 SKILLS
 Systems: Firmware, TCP/IP, lock-free data structures, performance engineering
-ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, scikit-learn
+ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, vLLM, CLIP
 Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, BigQuery, Celery, Django
 Infra & Cloud: Linux, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Languages: Python, C++, Verilog, Bash, C, LaTeX, SQL, TypeScript

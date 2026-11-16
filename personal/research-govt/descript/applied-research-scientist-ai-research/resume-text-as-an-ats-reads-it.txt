@@ -28,10 +28,11 @@ Chief Technology Officer                                                        
 Guaq AI                                                                                                                  Bengaluru, IN
    Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
    integrations, with 92% re-verified live each week.
-   Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364×
-   by removing redundant ground-truth recomputation, while raising PRD precision from 0.60 to 1.00.
-   Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight
-   ablations, a backbone comparison and latency profiling.
+   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+   compositional test queries from 0.60 to 1.00.
+   Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+   0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
 Electronics Head                                                                                                  Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                               Manipal, IN
    Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers

@@ -153,6 +153,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "test",
@@ -169,12 +170,12 @@
   "in_kb_not_on_page": [
    "automated tests",
    "code review",
-   "cursor",
    "jmeter",
    "consumer",
-   "generative",
    "copilot",
-   "github"
+   "github",
+   "cursor",
+   "generative"
   ],
   "repeated_in_jd_not_in_kb": [
    "many more perks",

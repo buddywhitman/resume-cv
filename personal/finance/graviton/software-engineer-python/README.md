@@ -2,10 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8147013002
 - Location: Gurugram, Haryana, India (india)
-- Status: **tailored** · tier mass · score 57 · eligibility stretch
+- Status: **skipped** · tier skip · score 57 · eligibility no
 - Deep prepared: no
 - Tracker id: `eac81ce6a6` (state branch `jobhunt-state`, `applications/eac81ce6a6/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for 2+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.)
+- Hold: not eligible: asks for 5+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.); the limit is 2
+- Eligibility reasons: no: asks for 5+ years (- Experience: 2–5 years as a Software Engineer or Python Developer.); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

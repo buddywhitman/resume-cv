@@ -2,10 +2,10 @@
 
 - Posting: https://careers.upstart.com/jobs?gh_jid=8360595
 - Location: United States | Remote (remote)
-- Status: **tailored** · tier mass · score 57 · eligibility ok
+- Status: **tailored** · tier mass · score 57 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `c97e48b1a9` (state branch `jobhunt-state`, `applications/c97e48b1a9/`)
-- Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: asks for 0 year(s) or fewer; ok: posting states pay of about 124.5 LPA ($141,500—$196,000 usd), at or above the 12 LPA floor
+- Eligibility reasons: stretch: asks for up to 2 years (0–2 years of experience in machine learning, applied statistics, or a related quantitative)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

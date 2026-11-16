@@ -2,10 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/mercury/jobs/6233238004
 - Location: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility ok
+- Status: **skipped** · tier skip · score 58 · eligibility no
 - Deep prepared: no
 - Tracker id: `ac7c6a4feb` (state branch `jobhunt-state`, `applications/ac7c6a4feb/`)
-- Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: asks for 1 year(s) or fewer; ok: posting states pay of about 107.7 LPA ($122,400 — $176,000 usd), at or above the 12 LPA floor
+- Hold: not eligible: asks for 4+ years (- Has 1-4 years of backend or full-stack development experience, with knowledge of or exci); the limit is 2
+- Eligibility reasons: no: asks for 4+ years (- Has 1-4 years of backend or full-stack development experience, with knowledge of or exci); the limit is 2
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

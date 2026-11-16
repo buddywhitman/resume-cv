@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.989,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -61,7 +61,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.07",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -91,19 +91,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -112,6 +100,12 @@
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -124,12 +118,6 @@
    "id": "oss.07",
    "entry": "oss",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "oss.06",
-   "entry": "oss",
-   "grade": "R",
    "status": "ship"
   }
  ],
@@ -146,6 +134,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "runtime",
@@ -159,9 +148,9 @@
   ],
   "in_kb_not_on_page": [
    "space",
+   "paid",
    "earth",
-   "time",
-   "paid"
+   "time"
   ],
   "repeated_in_jd_not_in_kb": [
    "model compilation",

@@ -2,10 +2,11 @@
 
 - Posting: https://stripe.com/jobs/search?gh_jid=7292520
 - Location: Toronto Canada, San Francisco, Remote in US, Remote in Canada (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **skipped** · tier skip · score 58 · eligibility no
 - Deep prepared: no
 - Tracker id: `3ffbd349a9` (state branch `jobhunt-state`, `applications/3ffbd349a9/`)
-- Eligibility reasons: stretch: asks for 2+ years (2–12+ years of industry software engineering experience (does not include internships or c)
+- Hold: not eligible: asks for 12+ years (2–12+ years of industry software engineering experience (does not include internships or c); the limit is 2
+- Eligibility reasons: no: asks for 12+ years (2–12+ years of industry software engineering experience (does not include internships or c); the limit is 2
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -1,0 +1,127 @@
+{
+ "summary": {
+  "ready": 8,
+  "review": 3,
+  "hold": 1
+ },
+ "holds": [],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "Legal Name (if different than above)",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Would you like to include your LinkedIn profile, personal website or blog?",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "How did you hear about this job?",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Company careers page",
+   "status": "ready",
+   "source": "how_did_you_hear"
+  },
+  {
+   "question": "Do you currently live or are you willing to relocate to the job’s location?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "I currently live in this job's location.",
+    "I am willing to relocate to this job's location.",
+    "I do not live and not willing to relocate to this job's location."
+   ],
+   "answer": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+   "status": "review",
+   "source": "relocation"
+  },
+  {
+   "question": "Do you now or will you in the future require immigration sponsorship to work at Cloudflare?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "No, for a remote engagement from India. Yes, only if the role requires relocating.",
+   "status": "review",
+   "source": "work_authorization.remote_contractor"
+  },
+  {
+   "question": "Please review and acknowledge Cloudflare's Candidate Privacy Policy (cloudflare.com/candidate-privacy-notice/).",
+   "required": true,
+   "type": "multi_value_multi_select",
+   "options": [
+    "Acknowledge/Confirm"
+   ],
+   "answer": "Yes (read what you are agreeing to first)",
+   "status": "review",
+   "source": "consent box"
+  }
+ ]
+}

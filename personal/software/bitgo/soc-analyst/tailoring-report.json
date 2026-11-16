@@ -7,7 +7,7 @@
   "data-analyst"
  ],
  "pages": 1,
- "fill": 0.992,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "AWS",
@@ -36,7 +36,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -57,6 +57,12 @@
    "id": "exp-solarmobil.06",
    "entry": "exp-solarmobil",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.20",
+   "entry": "exp-solarmobil",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -90,19 +96,7 @@
    "status": "ship"
   },
   {
-   "id": "proj-market-os.01",
-   "entry": "proj-market-os",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -121,10 +115,12 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "soc",
-   "aws"
+   "aws",
+   "linux"
   ],
   "in_kb_not_on_page": [
    "saas"

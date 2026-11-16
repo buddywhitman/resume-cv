@@ -2,10 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8781321002
 - Location: Gurugram, Haryana, India (india)
-- Status: **tailored** · tier mass · score 63 · eligibility stretch
+- Status: **skipped** · tier skip · score 63 · eligibility no
 - Deep prepared: no
 - Tracker id: `bd6e472f5a` (state branch `jobhunt-state`, `applications/bd6e472f5a/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for 2+ years (2-5 years of experience in Python, Shell/Bash scripting.)
+- Hold: not eligible: asks for 5+ years (2-5 years of experience in Python, Shell/Bash scripting.); the limit is 2
+- Eligibility reasons: no: asks for 5+ years (2-5 years of experience in Python, Shell/Bash scripting.); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

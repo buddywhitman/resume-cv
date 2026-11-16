@@ -1,5 +1,5 @@
                                                        Pulkit Kumar
-                          +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                                 Software Engineer - Platform · agentic
                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
 Backend engineer: built a 616K-posting job index over 14K employer boards (2,690 tests, feed 22x faster on an in-memory engine), a
@@ -10,9 +10,9 @@ Guaq AI                                                                         
    Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
    integrations, with 92% re-verified live each week.
    Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
-   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
-   result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
-   downloads.
+   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
+   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
+   the next cron tick without a restart.
 Software Engineer                                                                                                   Jan 2026 - Jul 2026
 Fettle                                                                                                                   Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -26,8 +26,8 @@ AI Engineer                                                                     
 Teachafy Labs                                                                                                            Bengaluru, IN
    Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
    WhatsApp agents over Frappe.
-   Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page
-   concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
+   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
+   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
 Data Engineer                                                                                                      Jul 2024 - Dec 2024
 DCPR AI                                                                                                                  Bengaluru, IN
    Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
@@ -41,21 +41,20 @@ HFT engine (C++20)
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
 Backend & Data: gRPC, Async, Stripe, distributed systems, rest, FastAPI, OAuth 2.0/2.1, PostgreSQL, Redis, Celery
-ML / AI: MCP, agents, agentic, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch
+ML / AI: agents, MCP, agentic, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM
 Infra & Cloud: AWS, Kubernetes, GCP, Linux, CI/CD, Docker, Git, Kubernetes (K8s), Cloudflare, Sentry
 Practices: System Design, debugging, documentation, unit testing, Agile, mentoring
 Languages: Go, Python, C++, SQL, Bash, C, LaTeX, TypeScript, Verilog, CPU
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

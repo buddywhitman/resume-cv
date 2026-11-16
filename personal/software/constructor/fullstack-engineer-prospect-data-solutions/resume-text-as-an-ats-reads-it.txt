@@ -1,5 +1,5 @@
                                                        Pulkit Kumar
-                          +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                    FullStack Engineer - Prospect Data Solutions · web scraping
                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
 Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in
@@ -9,8 +9,8 @@ Chief Technology Officer                                                        
 Guaq AI                                                                                                                    Bengaluru, IN
    Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
    integrations, with 92% re-verified live each week.
-   Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-
-   3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
    Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
    Prisma/Postgres (65 models) with BullMQ and 471 API tests.
    Designed a consent-first attendee data marketplace under DPDP/GDPR: k-anonymous (k ≥ 50) segments, opt-in declared-interest
@@ -34,8 +34,6 @@ OPEN SOURCE
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-  Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON
-  assembly to block end (fixes #1649).
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -50,12 +48,13 @@ ML / AI: Agents, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI
 Practices: Testing, unit testing, Agile, architecture decision records, mentoring
 Frontend: React, Core Web Vitals, Tailwind CSS
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

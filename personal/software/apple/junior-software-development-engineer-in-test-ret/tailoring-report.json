@@ -135,6 +135,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "test",
@@ -146,14 +147,14 @@
    "records"
   ],
   "in_kb_not_on_page": [
+   "healthcare",
    "account",
    "quality",
    "app",
-   "healthcare",
-   "card",
-   "hours",
    "reservations",
-   "services"
+   "hours",
+   "services",
+   "card"
   ],
   "repeated_in_jd_not_in_kb": [
    "apple store",

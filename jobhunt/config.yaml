@@ -191,5 +191,6 @@ inbox:
 # ───────────── Vault export (jobhunt/vault_export.py) ─────────────
 vault:
   # Branch that receives personal/<category>/<company>/<role>-<id>/ packets, career-kb/companies/ and .agents/handoff/.
-  # The job-hunt PR branch until PR #263 merges; afterwards point it at a fresh branch with its own PR (never main).
-  branch: ccr-bbdaea4d-ppxkry
+  # PR #263 was merged into main on 2026-11-16. Routines push the personal/, career-kb/companies/ and .agents/handoff/ mirror to this branch,
+  # never to main; the owner merges it into main (a PR from jobhunt-vault) whenever they want the mirror on main.
+  branch: jobhunt-vault

@@ -127,6 +127,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "postgresql schema",
@@ -140,8 +141,8 @@
   "in_kb_not_on_page": [
    "code reviews",
    "hiring",
-   "full",
-   "jest"
+   "jest",
+   "full"
   ],
   "repeated_in_jd_not_in_kb": [
    "unit and integration",

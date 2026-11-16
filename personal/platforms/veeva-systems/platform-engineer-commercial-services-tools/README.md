@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 55 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `72a4852202` (state branch `jobhunt-state`, `applications/72a4852202/`)
-- Eligibility reasons: stretch: asks for 2+ years (- 2+ years building and shipping real production software — you've put your work in front )
+- Eligibility reasons: stretch: asks for up to 2 years (- 2+ years building and shipping real production software — you've put your work in front )
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

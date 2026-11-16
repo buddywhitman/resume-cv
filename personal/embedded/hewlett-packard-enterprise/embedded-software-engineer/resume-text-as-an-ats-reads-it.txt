@@ -30,7 +30,8 @@ Digital Design Engineering Intern                                               
 CoreEL Technologies                                                                                                         Bengaluru, IN
    Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
    (Vivado/Vitis), closing timing with the UVM verification team.
-   Implemented CAN and I2C controller RTL and validated it on-FPGA, working through synthesis, constraints and timing closure.
+   Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and
+   timing closure.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
@@ -39,8 +40,8 @@ HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 Self-hosted Linux infrastructure (homelab)
-  Self-host personal infrastructure on the same Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks
-  and systemd units on NAS-backed storage, with scripted database backups.
+  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
+  systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
 Systems: Embedded, Systems Programming, TCP/IP, lock-free data structures, performance engineering
 ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, vLLM, CLIP, LLM evaluation

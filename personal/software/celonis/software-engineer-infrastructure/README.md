@@ -2,10 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/celonis/jobs/8190831003?gh_jid=8190831003
 - Location: Remote, US, Massachusetts (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **skipped** · tier skip · score 58 · eligibility no
 - Deep prepared: no
 - Tracker id: `8cafd12742` (state branch `jobhunt-state`, `applications/8cafd12742/`)
-- Eligibility reasons: stretch: remote listed for 'us  massachusetts' with no residency or authorisation requirement: apply as a contractor through your Indian company; stretch: asks for 2+ years (- 2–4 years of software engineering experience and a bachelor’s or master’s degree in comp)
+- Hold: not eligible: asks for 4+ years (- 2–4 years of software engineering experience and a bachelor’s or master’s degree in comp); the limit is 2
+- Eligibility reasons: no: asks for 4+ years (- 2–4 years of software engineering experience and a bachelor’s or master’s degree in comp); the limit is 2; stretch: remote listed for 'us  massachusetts' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

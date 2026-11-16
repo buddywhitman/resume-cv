@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.989,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -88,15 +88,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.20",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.27",
+   "id": "exp-guaq.20",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -152,12 +152,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.02",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -173,8 +167,10 @@
   "publications",
   "education"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "github actions",
    "b2b",
    "delivery",
    "langgraph",
@@ -183,6 +179,7 @@
    "triton",
    "server",
    "github",
+   "actions",
    "gpu",
    "python",
    "anthropic",
@@ -191,10 +188,8 @@
    "llm"
   ],
   "in_kb_not_on_page": [
-   "github actions",
    "data sources",
    "growth",
-   "actions",
    "sales",
    "semantic"
   ],

@@ -117,6 +117,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "management",
@@ -127,10 +128,10 @@
    "security"
   ],
   "in_kb_not_on_page": [
-   "account",
-   "directory",
    "public",
-   "crm"
+   "account",
+   "crm",
+   "directory"
   ],
   "repeated_in_jd_not_in_kb": [
    "protect life",

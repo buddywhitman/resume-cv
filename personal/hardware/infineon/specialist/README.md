@@ -2,10 +2,10 @@
 
 - Posting: https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330
 - Location: Bengaluru, Karnataka, India (unspecified)
-- Status: **tailored** · tier mass · score 60 · eligibility ok
+- Status: **tailored** · tier mass · score 60 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `a05ebcc9b2` (state branch `jobhunt-state`, `applications/a05ebcc9b2/`)
-- Eligibility reasons: ok: India-based: no work authorisation issue; ok: graduate-intake role: a mid-2027 start is the normal case; ok: asks for 0 year(s) or fewer; ok: established employer (established): the startup funding rule does not apply
+- Eligibility reasons: stretch: asks for up to 2 years (We are hiring detail‑oriented early‑career professional with 0–2 years of experience in in)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

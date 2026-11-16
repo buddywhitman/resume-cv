@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "Postgres",
@@ -44,7 +44,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.13",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -86,9 +86,9 @@
    "status": "ship"
   },
   {
-   "id": "proj-market-os.01",
-   "entry": "proj-market-os",
-   "grade": "V",
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -123,6 +123,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "supabase",
@@ -132,9 +133,9 @@
   "in_kb_not_on_page": [
    "database",
    "storage",
+   "global",
    "vector",
-   "edge",
-   "global"
+   "edge"
   ],
   "repeated_in_jd_not_in_kb": [
    "publish credible",

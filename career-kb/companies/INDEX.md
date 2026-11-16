@@ -20,7 +20,6 @@
 | [BuildQ](buildq.md) |  | 1 | 0 |
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
-| [Celonis](celonis.md) |  | 1 | 0 |
 | [Cerebras](cerebras.md) | Public | 1 | 1 |
 | [CERN](cern.md) | Public | 1 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
@@ -49,7 +48,6 @@
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
 | [Google](google.md) |  | 2 | 1 |
-| [Graviton Research Capital](graviton-research-capital.md) |  | 2 | 0 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [Gushwork](gushwork.md) | Seed | 1 | 0 |
 | [Harvey](harvey.md) |  | 3 | 2 |
@@ -63,7 +61,7 @@
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
 | [Luma AI](luma-ai.md) | Series C | 2 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
-| [Mercury](mercury.md) |  | 2 | 0 |
+| [Mercury](mercury.md) |  | 1 | 0 |
 | [N-able](n-able.md) | Public | 1 | 0 |
 | [N26](n26.md) |  | 2 | 0 |
 | [Nebius](nebius.md) | Public | 2 | 0 |
@@ -91,7 +89,6 @@
 | [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
 | [SS&C](ss-c.md) |  | 1 | 0 |
 | [StarTree](startree.md) | Series B | 1 | 0 |
-| [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |

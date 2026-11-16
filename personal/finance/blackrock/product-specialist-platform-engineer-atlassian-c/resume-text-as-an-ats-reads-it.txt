@@ -39,8 +39,8 @@ OPEN SOURCE
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
-  Self-host personal infrastructure on the same Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks
-  and systemd units on NAS-backed storage, with scripted database backups.
+  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
+  systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
 Practices: Security, Compliance, Confluence, documentation, testing, unit testing, mentoring
 Backend & Data: SSO, FastAPI, PostgreSQL, Redis, web scraping, REST APIs, Celery, Django, Prisma, BigQuery, NestJS

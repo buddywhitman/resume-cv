@@ -139,6 +139,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "full",
@@ -152,8 +153,8 @@
    "head"
   ],
   "in_kb_not_on_page": [
-   "code reviews",
-   "react typescript"
+   "react typescript",
+   "code reviews"
   ],
   "repeated_in_jd_not_in_kb": [
    "investment workflows",

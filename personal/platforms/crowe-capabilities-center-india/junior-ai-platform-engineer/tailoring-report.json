@@ -153,6 +153,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "github actions",
@@ -180,25 +181,25 @@
    "oauth"
   ],
   "in_kb_not_on_page": [
-   "microsoft",
    "service",
-   "machine",
-   "json",
+   "global",
    "release",
    "code reviews",
-   "sprint planning",
-   "global",
    "policy",
+   "machine",
    "full",
-   "delivery",
-   "apps",
-   "trust",
-   "power",
+   "json",
+   "microsoft",
+   "sprint planning",
    "app",
+   "trust",
    "generative",
    "financial",
    "websockets",
-   "analytics"
+   "analytics",
+   "delivery",
+   "power",
+   "apps"
   ],
   "repeated_in_jd_not_in_kb": [
    "hyderabad telangana india",

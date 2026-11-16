@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 64 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `a689ede2a1` (state branch `jobhunt-state`, `applications/a689ede2a1/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- A BE/BTech/MCA degree holder with a minimum of 1-2 years of experience in Software Quali)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

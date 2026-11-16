@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 63 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `3aad9136fb` (state branch `jobhunt-state`, `applications/3aad9136fb/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for 2+ years (- 2+ years of experience in a Site Reliability Engineer role or similar.)
+- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- 2+ years of experience in a Site Reliability Engineer role or similar.)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

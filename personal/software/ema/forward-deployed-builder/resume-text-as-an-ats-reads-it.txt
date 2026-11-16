@@ -1,5 +1,5 @@
                                                        Pulkit Kumar
-                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                             Forward Deployed Builder · Agentic · agents
                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
 Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's
@@ -28,8 +28,6 @@ Teachafy Labs                                                                   
    modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.
    Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
    shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
-   Unified a company's WhatsApp channel behind one webhook that routes attendance messages to deterministic handlers and
-   everything else to a Gemini-based HR agent (Google ADK).
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
@@ -44,18 +42,19 @@ Market OS (quant research platform)
   Monte Carlo expectancy) and invalidated my own 1.59-Sharpe result with a label-shuffle null test (67% retained under random
   labels), then made "beats its own null" a hard gate.
 SKILLS
-ML / AI: agents, Agentic, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch, vLLM
+ML / AI: agents, Agentic, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, vLLM
 Systems: Embedded, TCP/IP, lock-free data structures, performance engineering
 Frontend: room, Core Web Vitals, React, Tailwind CSS
 Practices: Jira, unit testing, architecture decision records, mentoring
 Backend & Data: REST APIs, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, web scraping, Supabase, BigQuery, Celery
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

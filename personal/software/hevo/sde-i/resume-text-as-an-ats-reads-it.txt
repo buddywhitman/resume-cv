@@ -1,7 +1,7 @@
-                                                       Pulkit Kumar
-                           +91 90030 37804 | pulkit.talks@gmail.com | Portfolio | LinkedIn | GitHub | ORCID
-                                                                SDE I · REST
-            Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027 (full-time from July 2027).
+                                                      Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                                                               SDE I · REST
+                        Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
 Backend engineer: built a 616K-posting job index over 14K employer boards (2,690 tests, feed 22x faster on an in-memory engine), a
 50TB+ distributed OCR pipeline (6.5x throughput), and hospital voice-AI telephony serving 20K+ users.
 EXPERIENCE
@@ -12,8 +12,6 @@ Guaq AI                                                                         
    Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
    Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
    s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
-   Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and
-   operations, documented in 30 architecture decision records.
 Software Engineer                                                                                                      Jan 2026 - Jul 2026
 Fettle                                                                                                                      Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -50,12 +48,13 @@ Practices: documentation, testing, unit testing, architecture decision records, 
 Systems: concurrency, TCP/IP, performance engineering
 ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch, SGLang, vLLM, CLIP
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                                Aug 2023 - Jul 2027 (expected)
-B.Tech, Electrical & Electronics Engineering; Minor in Data Science (MAHE × Johns Hopkins BSPH)
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
-  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · AISTATS 2027 submission (causal
-  inference, under review)
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
   twice)
 

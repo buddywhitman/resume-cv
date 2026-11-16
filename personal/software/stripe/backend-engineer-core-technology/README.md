@@ -2,10 +2,11 @@
 
 - Posting: https://stripe.com/jobs/search?gh_jid=6042172
 - Location: US-Remote, Chicago, Seattle, San Francisco (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **skipped** · tier skip · score 58 · eligibility no
 - Deep prepared: no
 - Tracker id: `9d74148d11` (state branch `jobhunt-state`, `applications/9d74148d11/`)
-- Eligibility reasons: stretch: remote listed for 'us    chicago  seattle  san francisco' with no residency or authorisation requirement: apply as a contractor through your Indian company; stretch: asks for 2+ years (2–12+ years of professional hands-on software development experience, able to write well-f)
+- Hold: not eligible: asks for 12+ years (2–12+ years of professional hands-on software development experience, able to write well-f); the limit is 2
+- Eligibility reasons: no: asks for 12+ years (2–12+ years of professional hands-on software development experience, able to write well-f); the limit is 2; stretch: remote listed for 'us    chicago  seattle  san francisco' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

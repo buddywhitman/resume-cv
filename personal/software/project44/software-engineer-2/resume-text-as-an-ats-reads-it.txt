@@ -26,8 +26,8 @@ AI Engineer                                                                     
 Teachafy Labs                                                                                                            Bengaluru, IN
    Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
    WhatsApp agents over Frappe.
-   Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page
-   concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
+   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
+   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
 Data Engineer                                                                                                      Jul 2024 - Dec 2024
 DCPR AI                                                                                                                  Bengaluru, IN
    Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown

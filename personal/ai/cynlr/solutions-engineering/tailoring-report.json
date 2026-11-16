@@ -7,7 +7,7 @@
   "embedded"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [],
   "on_page": [],
@@ -72,12 +72,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.04",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
@@ -115,6 +109,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "job"

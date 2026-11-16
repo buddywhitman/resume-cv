@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `d077a38a83` (state branch `jobhunt-state`, `applications/d077a38a83/`)
-- Eligibility reasons: stretch: asks for 2+ years (- You have demonstrated ability in technical writing, with at least 2 years of experience )
+- Eligibility reasons: stretch: asks for up to 2 years (- You have demonstrated ability in technical writing, with at least 2 years of experience )
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

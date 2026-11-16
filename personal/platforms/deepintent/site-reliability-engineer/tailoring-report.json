@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -58,19 +58,25 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
+   "id": "exp-guaq.42",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.37",
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -94,12 +100,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.14",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-teachafy.06",
    "entry": "exp-teachafy",
    "grade": "A",
@@ -112,25 +112,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "proj-hft.01",
-   "entry": "proj-hft",
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.06",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -149,6 +137,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "site",
@@ -157,11 +146,14 @@
    "docker",
    "aws",
    "redis",
-   "python"
+   "bash",
+   "python",
+   "linux"
   ],
   "in_kb_not_on_page": [
    "grafana",
    "data sources",
+   "consumer",
    "google"
   ],
   "repeated_in_jd_not_in_kb": [

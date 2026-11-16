@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.988,
+ "fill": 0.974,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -84,12 +84,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.15",
-   "entry": "exp-solarmobil",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -139,6 +133,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "firmware",
@@ -161,21 +156,21 @@
    "education"
   ],
   "in_kb_not_on_page": [
+   "terms",
+   "apps",
+   "end to end",
    "connected",
+   "marketplace",
+   "code",
+   "service",
+   "services",
+   "driver",
    "detection",
    "policy",
-   "driver",
-   "code",
-   "apps",
-   "services",
-   "end to end",
-   "marketplace",
-   "service",
-   "terms",
-   "signals",
    "portal",
-   "developers",
    "google",
+   "signals",
+   "developers",
    "protection"
   ],
   "repeated_in_jd_not_in_kb": [

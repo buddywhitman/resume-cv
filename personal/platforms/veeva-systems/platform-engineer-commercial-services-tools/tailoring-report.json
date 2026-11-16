@@ -145,6 +145,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "platform",
@@ -164,11 +165,11 @@
   ],
   "in_kb_not_on_page": [
    "real users",
-   "crm",
-   "react typescript",
    "end to end",
-   "senior",
+   "react typescript",
+   "crm",
    "saas",
+   "senior",
    "grafana"
   ],
   "repeated_in_jd_not_in_kb": [

@@ -22,8 +22,6 @@ Team SolarMobil, MIT Manipal                                                    
    Built a real-time solar race strategy engine on a Raspberry Pi 5: a dynamic-programming SoC envelope over the route, tracked by a
    40-step (20 km) CasADi/IPOPT receding-horizon MPC with regulation constraints (5% SoC floor, 17:00 cutoff) and terminal SoC
    tracking.
-   Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted
-   upstream by FastBit Embedded Systems.
 Software Engineer                                                                                                   Jan 2026 - Jul 2026
 Fettle                                                                                                                   Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -34,7 +32,8 @@ Digital Design Engineering Intern                                               
 CoreEL Technologies                                                                                                      Bengaluru, IN
    Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
    (Vivado/Vitis), closing timing with the UVM verification team.
-   Implemented CAN and I2C controller RTL and validated it on-FPGA, working through synthesis, constraints and timing closure.
+   Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and
+   timing closure.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
