@@ -13,6 +13,9 @@ ask per message; say the limits (history is weeks) in the second message at the 
 | Fundamental analyst / PM | a name-level story and alerts | a case on a name they cover | tool tours |
 | PE / growth operations partner | portfolio monitoring, diligence | per-company hiring mix and geography | "AI-powered" |
 | COO / head of procurement | risk, vendor onboarding, cost | compliance pack, references | feature lists |
+| Economist / statistical-agency researcher | a clean vacancy covariate, method, geography | the same-store index and `roles_ex_coverage` | "predicts the jobs report" |
+| Workforce / econ-dev officer | employers and skills in their region | a regional coverage report | national totals |
+| University curriculum or careers lead | emerging and declining skills by field | the skills-by-field one-pager | "market share" |
 
 ## Sequences (5 touches over about 3 weeks; stop on any reply)
 1. **Observation** (day 1): "{Name}, for {a fund holding or sector}, open roles at {company}

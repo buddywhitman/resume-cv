@@ -4,6 +4,7 @@ Most of these are about refusing correctly. An API key is a credential that will
 someone's environment for a year, so the failure modes worth pinning are the ones where
 it keeps working after it should have stopped.
 """
+import datetime
 import io
 import json
 import sys
@@ -196,8 +197,9 @@ class _Cur:
             self._res = [(1, k["clerk_id"], k["org_key"], k["revoked_at"], "k")] if k else []
         elif q.startswith("SELECT 1 FROM organization_members"):
             self._res = [(1,)] if st.get("seat_active") else []
-        elif q.startswith("SELECT tier FROM organizations"):
-            self._res = [(st["org_tier"],)] if st.get("org_tier") else []
+        elif q.startswith("SELECT tier, created_at, trial_ends_at FROM organizations"):
+            self._res = ([(st["org_tier"], datetime.datetime.now(datetime.timezone.utc), None)]
+                         if st.get("org_tier") else [])
         elif q.startswith("SELECT plan_tier, is_pro FROM users"):
             self._res = [(st.get("plan_tier", "free"), st.get("is_pro", False))]
         elif q.startswith("INSERT INTO api_usage"):

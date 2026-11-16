@@ -184,8 +184,8 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
     """
     if org_key:
         with conn.cursor() as cur:
-            cur.execute("SELECT tier FROM organizations WHERE org_key = %s AND is_active;",
-                        (org_key,))
+            cur.execute("SELECT tier, created_at, trial_ends_at FROM organizations "
+                        "WHERE org_key = %s AND is_active;", (org_key,))
             row = cur.fetchone()
         if not row:
             return None                       # org deactivated - the key stops answering
@@ -193,6 +193,9 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
         ent = dict(orgs.TIERS.get(tier, orgs.TIERS["trial"]))
         ent.update(ORG_EXTRAS)
         ent["tier"] = tier
+        st = orgs.trial_state(tier, row[1], row[2])
+        ent["trial_ends_at"] = st["trial_ends_at"]
+        ent["trial_expired"] = st["trial_expired"]
         ent["scope"] = "organization"
         return ent
 
@@ -255,6 +258,7 @@ def verify(conn, raw_key: str) -> dict:
         # 403 on market_signal (MCPJam analyst persona, 2026-10-14).
         org_key = _seat_org_key(conn, clerk_id)
         ent = entitlements_for(conn, clerk_id, org_key)
+        _refuse_expired_trial(ent)
         if not ent or ent.get("api_calls_per_day") == 0:
             raise AuthError(
                 "The API is available on the Pro and Ultimate plans, and on every "
@@ -303,6 +307,7 @@ def verify(conn, raw_key: str) -> dict:
     # `None` here means UNLIMITED, and `0` means no access - so this cannot be a
     # truthiness check. Written as one, it refused every enterprise key: the tier with
     # the most access was the only one locked out.
+    _refuse_expired_trial(ent)
     if not ent or ent.get("api_calls_per_day") == 0:
         raise AuthError(
             "The API is available on the Pro and Ultimate plans, and on every "
@@ -313,6 +318,13 @@ def verify(conn, raw_key: str) -> dict:
     return {"key_id": key_id, "key_name": name, "clerk_id": clerk_id or "",
             "org_key": org_key or "", "entitlements": ent,
             "calls_today": used, "quota": limit}
+
+
+def _refuse_expired_trial(ent) -> None:
+    """A trial organisation past its 30 days gets a clear 403, not the generic plan message."""
+    if ent and ent.get("trial_expired"):
+        raise AuthError(orgs.TRIAL_ENDED_MESSAGE, 403, upgrade_required=True,
+                        trial_ended=True, tier=ent.get("tier"))
 
 
 def _seat_org_key(conn, clerk_id: str) -> str:

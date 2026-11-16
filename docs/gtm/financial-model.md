@@ -43,6 +43,7 @@ insurance); marketing budget by channel.
 |---|---|---|---|
 | B2C paid conversion | `[FOUNDER]` | lower | higher |
 | First paid B2B logo (month) | `[FOUNDER]` | later | earlier |
+| B2B price per logo | see [pricing-strategy.md](pricing-strategy.md); model base INR 18 lakh | INR 10 lakh | INR 30 lakh |
 | Data-licence cost | one agreement | several | none required |
 
 ## Unit economics to compute (ledger + billing export)

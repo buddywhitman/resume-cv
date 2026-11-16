@@ -33,11 +33,13 @@ indices, reviewed ticker mapping, delivered daily.
 ## 4. Scale today `[LEDGER]`
 | | |
 |---|---|
-| Live postings | 605,653 |
-| Careers boards with live postings | 13,416 |
-| Distinct tickers mapped | 695 (55.6% of live postings) |
-| Location scopes | 172 |
-| Panel | 32 days since 2026-09-06 |
+| Live postings | 676,980 |
+| Careers boards with live postings | 13,725 |
+| Distinct tickers mapped | 698 (53.5% of live postings) |
+| Location scopes | 175 |
+| Panel | 63 days since 2026-09-06 |
+| Bulk Parquet | six datasets, about 244.5 MB, 25.3M breakdown rows |
+(Ledger 2026-11-15, [metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md).)
 
 *Notes*: say the panel depth out loud on this slide. Hiding it costs the deal later.
 `[STATUS: access to SmartRecruiters-sourced postings is under negotiation; they are excluded from any figure quoted as institutional coverage.]`
@@ -69,7 +71,7 @@ Template per case: what moved, which flags applied, what we know, what we do not
 prediction.]`
 
 ## 9. What we have not proven (say it before they ask)
-- History is weeks, not years. We are not claiming alpha.
+- History is 63 days (since 2026-09-06), not years. We are not claiming alpha.
 - The first backtest (10 priced names, 8 to 17 dates) is a pipeline check.
 - Time open is a lower bound quantised by scrape cadence; some feeds rotate.
 - Coverage differs by employer. Each ticker carries a tier from the coverage report
@@ -79,9 +81,14 @@ prediction.]`
 *Notes*: this slide is the product. Buyers who see it first trust the rest.
 
 ## 10. Delivery
-Workspace (seats), API and daily parquet by symbol and date, point-in-time schema with
-versioning, change log, watchlist alerts. `[STATUS: /v1/signals and the parquet cube are on
-the roadmap, item 8 of issue #78; the workspace and the export into a feature store exist.]`
+Workspace (seats); `/v1/intel/*` REST API (every workspace view, trial orgs capped at 30 days
+of history); `/v1/datasets` daily Hive Parquet (company_daily, company_breakdown,
+market_breakdown, entity_map, ticker_features, earnings_events) with a sha256 catalog, for team
+and enterprise orgs; Python client, CLI and MCP tool; sector and industry rollups (sourced
+GICS/ICB/NSE, inferred rows labelled); Skills & vendors (emerging and declining skills, vendor
+share of mentions by category); earnings event study; posting lifecycle; watchlist surge alerts.
+`[STATUS: S3/R2 mirror not enabled yet (owner action); firm-size taxonomy (market-cap band,
+company age, funding stage) coming, not live.]` Segment use cases: [segment-pitches.md](../segment-pitches.md).
 
 ## 11. Compliance and provenance
 - Public postings only. Nothing behind a login. No candidate personal data.

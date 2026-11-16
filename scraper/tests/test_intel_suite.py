@@ -157,7 +157,7 @@ class TestWorkspaceWiring(unittest.TestCase):
         self.assertIn("def intel_role(self, conn, clerk_id", SRC)
         self.assertIn('if path == "/api/intel/settings":', SRC)
         get_block = SRC.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
-        self.assertIn("self.intel_role(conn, clerk_id)", get_block)
+        self.assertIn("self.intel_gate(conn, clerk_id)", get_block)
         self.assertIn('cache_control="private', get_block)
 
 

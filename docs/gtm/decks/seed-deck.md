@@ -37,32 +37,33 @@ data both a candidate and an analyst can trust. One pipeline serves both.
 ## 6. Traction `[LEDGER]`
 | | |
 |---|---|
-| Registered users | 216 (first signup 2026-08-19) |
-| Signups, last 7 / 30 days | 84 / 160 |
-| Onboarding completed | 172 |
-| Paid plans | 14 (10 pro, 4 ultimate), monthly billing |
+| Registered users | 471 on 2026-11-15, including 2 internal (first signup 2026-08-19) |
+| Signups, last 7 / 30 days | 51 / 251 |
+| Onboarding completed | 352 |
+| Paid plans | 14 holding pro or ultimate (9 pro, 5 ultimate), 2 of them internal; 12 organic payers per [claims reconciliation](../accelerators/00-claims-reconciliation.md); billing provider is the source for revenue |
 | Weekly signups | 6 to 29 a week in closed beta, then 108 in the week of 2026-10-05 (public launch) and 31 in the week of 2026-10-12 |
 | Paid by cohort | 0 of 77 beta signups; 14 of 139 since launch (11 of the 108 in launch week) |
-| Live postings | 605,653 across 13,416 boards |
-| Tickers mapped | 695 |
-| Point-in-time export | 7,461 rows, 300 symbols, 31 days |
-Frame: closed beta until 2026-10-05, live production since. Launch-week conversion of 11 in 108 (about 10%) is the first live-product read; one week is not a rate. `[FOUNDER: launch channels that drove the 108 (for example which post or listing), revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
+| Live postings | 676,980 across 13,725 boards |
+| Tickers mapped | 698 (53.5% of live postings) |
+| Point-in-time export | 16,691 rows, 318 symbols, 62 days |
+| Bulk Parquet panels | six datasets, about 250 MB, 64 daily partitions, API delivery; S3 mirror rolling out |
+| Firm size and sector | 960 listed issuers sized (market cap, employees); 5,354 employers with a sector (867 sourced) |
+Frame (cohort rows are the 2026-10-16 reading; re-cut before use): closed beta until 2026-10-05, live production since. Launch-week conversion of 11 in 108 (about 10%) is the first live-product read; one week is not a rate. `[FOUNDER: launch channels that drove the 108 (for example which post or listing), revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
 
-*Notes*: 216 users in about eight weeks with 84 in the last seven days is the shape to talk
-to. Do not call it product-market fit; call it early and accelerating, and show the cohort
+*Notes*: signups slowed from the launch spike (51 in the last 7 days against 251 in 30); do not describe the trend as accelerating. The 14 paid plans are not a conversion rate: see the cohort table in the reconciliation. `[LEDGER 2026-11-15]` (the weekly cohort rows above are from the 2026-10-16 ledger). Do not call it product-market fit; call it early and accelerating, and show the cohort
 table once built.
 
 ## 7. The data moat (and its honest limits)
 - A verified catalogue of employer boards, each proven live before it is kept.
 - Reviewed entity and ticker mapping with enforced rejections.
 - A correction history: when we are wrong we fix it, date it and publish the size.
-- Limits: panel history is weeks; coverage differs by source; some sources need agreements.
+- Limits: panel history is about nine weeks; coverage differs by source; some sources need agreements.
 `[STATUS: SmartRecruiters data-sharing agreement requested, response pending.]`
 
 ## 8. Business model
 - **B2C**: free tier; paid plans, monthly, priced in six currency bands (USD 19 and 79 for pro and ultimate at the
   headline, localised by billing country); referral payouts.
-- **B2B**: organisation seats and data feeds. `[FOUNDER: price points and packaging.]`
+- **B2B**: organisation seats and data feeds, three tiers (trial, team, enterprise) with entitlements enforced in code; price recommendation in [pricing-strategy.md](../pricing-strategy.md). `[FOUNDER: approve prices.]`
   Today organisation seats are provisioned by hand; self-serve B2B checkout is not built.
 - **Distribution**: SEO and blog, agent marketplaces and MCP, referrals, outbound to funds.
 
