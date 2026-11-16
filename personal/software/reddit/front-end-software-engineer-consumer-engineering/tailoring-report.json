@@ -1,0 +1,176 @@
+{
+ "title": "Front End Software Engineer, Consumer Engineering",
+ "company": "Reddit",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.993,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "TypeScript",
+   "experimentation",
+   "gRPC",
+   "React",
+   "System Design",
+   "REST",
+   "distributed systems",
+   "testing",
+   "integration testing",
+   "Security"
+  ],
+  "on_page": [
+   "TypeScript",
+   "experimentation",
+   "gRPC",
+   "React",
+   "System Design",
+   "REST",
+   "distributed systems",
+   "testing",
+   "integration testing",
+   "Security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "GraphQL"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.909
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "job postings",
+   "end",
+   "consumer",
+   "match",
+   "backend",
+   "data",
+   "notifications",
+   "management",
+   "typescript",
+   "react",
+   "next.js"
+  ],
+  "in_kb_not_on_page": [
+   "trust",
+   "time",
+   "user",
+   "code reviews",
+   "employees",
+   "paid",
+   "sharing",
+   "discovery",
+   "policy",
+   "healthcare",
+   "planning",
+   "acquisition",
+   "volunteer",
+   "health"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "personal information",
+   "parental leave"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

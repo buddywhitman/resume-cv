@@ -1,0 +1,189 @@
+{
+ "title": "Full Stack Java and Angular Developer",
+ "company": "Citi",
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "data-analyst"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Javascript",
+   "Java",
+   "AWS",
+   "GCP",
+   "Git",
+   "Jira",
+   "Accessibility",
+   "testing",
+   "debugging",
+   "compliance"
+  ],
+  "on_page": [
+   "Javascript",
+   "Java",
+   "AWS",
+   "GCP",
+   "Git",
+   "Jira",
+   "Accessibility",
+   "testing",
+   "debugging",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Microservices",
+   "Jenkins",
+   "Angular",
+   "HTML",
+   "TDD"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.667
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.36",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "full",
+   "stack",
+   "analysis",
+   "api",
+   "web",
+   "jira",
+   "accessibility",
+   "aws"
+  ],
+  "in_kb_not_on_page": [
+   "script",
+   "services",
+   "spring boot",
+   "policy",
+   "user",
+   "unit tests",
+   "interface",
+   "jmeter",
+   "boot",
+   "spring",
+   "email",
+   "financial",
+   "e2e"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "tamil nadu india",
+   "chennai tamil nadu",
+   "jobs open jobs",
+   "india chennai tamil",
+   "nadu india month",
+   "india month ago",
+   "month ago custom",
+   "developer jobs open",
+   "java and angular",
+   "full stack java",
+   "full stack developer",
+   "citi chennai tamil",
+   "angular developer",
+   "web developer jobs",
+   "open jobs web"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

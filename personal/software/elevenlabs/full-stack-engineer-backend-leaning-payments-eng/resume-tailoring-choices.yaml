@@ -1,0 +1,9 @@
+# Deep-tier override for ElevenLabs · Full-Stack Engineer (Backend Leaning) - Payments Engineering. Facts and numbers are from career-kb only.
+headline: "Full-Stack Engineer (Backend Leaning) - Payments Engineering · billing, payments and webhooks"
+summary: "Backend-leaning full-stack engineer who has shipped billing end to end: six-currency-band pricing where only the payment webhook can change a plan, HMAC-verified Razorpay checkout, and atomic Redis Lua reservations that prevent overselling during burst drops."
+track: backend
+sections: [experience, projects, open_source, skills, education, publications]
+# Correctness of money paths first, then migrations and debugging of existing systems.
+pin_bullets: [exp-guaq.12, exp-guaq.14, exp-guaq.24, exp-guaq.20, exp-guaq.06, exp-teachafy.02, exp-teachafy.07, exp-fettle.08, exp-fettle.20, exp-dcpr.05, proj-hft.01, oss.01]
+drop_entries: [proj-market-os]
+extra_keywords: ["billing", "payments", "webhooks", "Redis", "PostgreSQL", "migrations", "full-stack"]

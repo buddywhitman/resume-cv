@@ -1,0 +1,136 @@
+{
+ "title": "Research Engineer",
+ "company": "Waabi",
+ "tracks": [
+  "research",
+  "ml-eng",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.985,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "Pytorch",
+   "CUDA",
+   "computer vision"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "Pytorch",
+   "CUDA",
+   "computer vision"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Rust"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.833
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.16",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.02",
+   "entry": "exp-solarmobil",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.03",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "education",
+  "publications",
+  "research",
+  "open_source",
+  "experience",
+  "skills",
+  "projects"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "research",
+   "vision",
+   "python",
+   "pytorch"
+  ],
+  "in_kb_not_on_page": [],
+  "repeated_in_jd_not_in_kb": [
+   "learning computer vision",
+   "vision and self-driving",
+   "self-driving technology",
+   "self-driving technologies",
+   "research findings",
+   "deep learning",
+   "tested code",
+   "research ideas",
+   "large datasets",
+   "intelligence machine learning",
+   "artificial intelligence machine"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

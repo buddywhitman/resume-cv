@@ -1,0 +1,96 @@
+{
+ "summary": {
+  "ready": 7,
+  "review": 0,
+  "hold": 2
+ },
+ "holds": [
+  "Are you willing to attend at least 1 round of Face‑to‑Face interview at our Bangalore office?"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Preferred First Name",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Are you willing to attend at least 1 round of Face‑to‑Face interview at our Bangalore office?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

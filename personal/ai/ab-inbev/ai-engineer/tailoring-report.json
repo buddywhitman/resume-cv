@@ -1,0 +1,208 @@
+{
+ "title": "AI Engineer ",
+ "company": "AB InBev",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "Go",
+   "TensorRT",
+   "RAG",
+   "LangGraph",
+   "Pinecone",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "Triton",
+   "LLM",
+   "LLMs",
+   "evaluation",
+   "inference",
+   "model serving",
+   "Anthropic",
+   "GPU",
+   "throughput",
+   "latency",
+   "distributed systems",
+   "caching",
+   "Kubernetes",
+   "observability",
+   "Kernel",
+   "testing",
+   "prototyping",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "Go",
+   "TensorRT",
+   "RAG",
+   "LangGraph",
+   "Pinecone",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "Triton",
+   "LLM",
+   "LLMs",
+   "evaluation",
+   "inference",
+   "model serving",
+   "Anthropic",
+   "GPU",
+   "throughput",
+   "latency",
+   "distributed systems",
+   "caching",
+   "Kubernetes",
+   "observability",
+   "Kernel",
+   "testing",
+   "prototyping",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform",
+   "ONNX",
+   "OpenAI",
+   "Azure",
+   "memory management"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.848
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.20",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "github actions",
+   "b2b",
+   "delivery",
+   "langgraph",
+   "inference",
+   "rag",
+   "triton",
+   "server",
+   "github",
+   "actions",
+   "gpu",
+   "python",
+   "anthropic",
+   "kernel",
+   "aws",
+   "llm"
+  ],
+  "in_kb_not_on_page": [
+   "data sources",
+   "growth",
+   "sales",
+   "semantic"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "inbev growth group",
+   "selection processes",
+   "prompt injection",
+   "frameworks langchain langgraph",
+   "beer brands"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

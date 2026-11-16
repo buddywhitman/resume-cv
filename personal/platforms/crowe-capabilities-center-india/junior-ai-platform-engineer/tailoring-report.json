@@ -1,0 +1,226 @@
+{
+ "title": "Junior AI Platform Engineer",
+ "company": "Crowe Capabilities Center – India",
+ "tracks": [
+  "platform",
+  "backend",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.965,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "JavaScript",
+   "SQL",
+   "Java",
+   "FastAPI",
+   "Node.js",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "Linux",
+   "Git",
+   "application security",
+   "GPU",
+   "REST",
+   "OAuth",
+   "caching",
+   "queues",
+   "Kubernetes",
+   "monitoring",
+   "networking",
+   "Accessibility",
+   "testing",
+   "documentation",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "JavaScript",
+   "SQL",
+   "Java",
+   "FastAPI",
+   "Node.js",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "Linux",
+   "Git",
+   "application security",
+   "GPU",
+   "REST",
+   "OAuth",
+   "caching",
+   "queues",
+   "Kubernetes",
+   "monitoring",
+   "networking",
+   "Accessibility",
+   "testing",
+   "documentation",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "shell",
+   "OpenAI",
+   "Flask",
+   "Azure",
+   "serverless"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.828
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.42",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "github actions",
+   "unit integration",
+   "automated tests",
+   "junior",
+   "job",
+   "services",
+   "backend",
+   "python",
+   "docker",
+   "kubernetes",
+   "infrastructure",
+   "management",
+   "api",
+   "security",
+   "container",
+   "linux",
+   "fastapi",
+   "github",
+   "actions",
+   "stack",
+   "gpu",
+   "electronics",
+   "oauth"
+  ],
+  "in_kb_not_on_page": [
+   "service",
+   "global",
+   "release",
+   "code reviews",
+   "policy",
+   "machine",
+   "full",
+   "json",
+   "microsoft",
+   "sprint planning",
+   "app",
+   "trust",
+   "generative",
+   "financial",
+   "websockets",
+   "analytics",
+   "delivery",
+   "power",
+   "apps"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "hyderabad telangana india",
+   "jobs open jobs",
+   "telangana india weeks",
+   "india weeks ago",
+   "crowe capabilities center",
+   "capabilities center india",
+   "india days ago",
+   "teradata hyderabad telangana",
+   "infrastructure engineer jobs",
+   "india greater hyderabad",
+   "greater hyderabad area",
+   "center india greater",
+   "access control",
+   "weeks ago junior",
+   "validation error handling"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

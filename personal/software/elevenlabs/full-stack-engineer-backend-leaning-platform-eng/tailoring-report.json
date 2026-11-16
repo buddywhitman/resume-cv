@@ -1,0 +1,162 @@
+{
+ "title": "Full-Stack Engineer (Backend Leaning) - Platform Engineering",
+ "company": "ElevenLabs",
+ "tracks": [
+  "backend",
+  "full-stack",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.989,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "experimentation",
+   "SSO",
+   "system design",
+   "agents",
+   "speech",
+   "OAuth",
+   "multi-tenant",
+   "Kubernetes",
+   "monitoring",
+   "testing",
+   "customer-facing",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "experimentation",
+   "SSO",
+   "system design",
+   "agents",
+   "speech",
+   "OAuth",
+   "multi-tenant",
+   "Kubernetes",
+   "monitoring",
+   "testing",
+   "customer-facing",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "attention"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.929
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.10",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.12",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "platform",
+   "api",
+   "oauth",
+   "management"
+  ],
+  "in_kb_not_on_page": [
+   "end to end",
+   "sales",
+   "github"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "large existing",
+   "job titles",
+   "full-stack engineer backend",
+   "backend leaning platform",
+   "annual discretionary stipend"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

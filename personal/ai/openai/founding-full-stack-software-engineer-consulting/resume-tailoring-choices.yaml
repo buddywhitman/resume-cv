@@ -1,0 +1,9 @@
+# Deep-tier override for OpenAI · Founding Full Stack Software Engineer, Consulting. Facts and numbers from career-kb only.
+headline: "Founding Full Stack Software Engineer, Consulting · shipped products, built with users"
+summary: "Founder-engineer who ships whole products: solo-built Employed from waitlisted beta to launch (188 sign-ups, 127 onboardings in 19 days), and built WhatsApp agents over ERPs used by 17+ institutions, automating ~5,000 hours/week."
+track: founding-eng
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-guaq, exp-teachafy, exp-fettle]
+pin_bullets: [exp-guaq.40, exp-guaq.14, exp-guaq.01, exp-guaq.09, exp-guaq.36, exp-teachafy.06, exp-teachafy.01, exp-fettle.20, exp-fettle.18, oss.01]
+drop_entries: [proj-market-os, proj-hft, exp-solarmobil]
+extra_keywords: ["full-stack", "frontend", "backend", "APIs", "prototype", "enterprise", "AI applications", "product"]

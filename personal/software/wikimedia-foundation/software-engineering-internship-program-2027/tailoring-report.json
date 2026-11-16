@@ -1,0 +1,180 @@
+{
+ "title": "Software Engineering Internship Program (2027)",
+ "company": "Wikimedia Foundation",
+ "tracks": [
+  "backend",
+  "platform",
+  "quant-dev"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Javascript",
+   "SQL",
+   "Kotlin",
+   "Linux",
+   "Android",
+   "throughput",
+   "latency",
+   "distributed systems",
+   "data pipelines",
+   "Observability",
+   "networking",
+   "embedded",
+   "open source"
+  ],
+  "on_page": [
+   "Python",
+   "Javascript",
+   "SQL",
+   "Kotlin",
+   "Linux",
+   "Android",
+   "throughput",
+   "latency",
+   "distributed systems",
+   "data pipelines",
+   "Observability",
+   "networking",
+   "embedded",
+   "open source"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Swift",
+   "operating systems",
+   "iOS"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.824
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.07",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.21",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "data",
+   "android",
+   "python",
+   "sql",
+   "stack"
+  ],
+  "in_kb_not_on_page": [
+   "connection",
+   "infrastructure",
+   "platform",
+   "release",
+   "apps",
+   "mobile",
+   "policy",
+   "mode",
+   "federal",
+   "blog"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "wikimedia foundation",
+   "wikimedia projects",
+   "internship program",
+   "data platform",
+   "tools infrastructure",
+   "united states",
+   "receive donations",
+   "organization that operates",
+   "operates wikipedia",
+   "mobile apps",
+   "late february",
+   "contributors group"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

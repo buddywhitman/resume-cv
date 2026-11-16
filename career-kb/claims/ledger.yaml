@@ -429,6 +429,22 @@ metrics:
     status: ship
     optional: ["'Q1' (Scientific Reports is Q1 in SJR Multidisciplinary): fine for research/academic and India readers"]
     risky_variants: ["'A*' rank for VTC (CORE doesn't rank it A*)"]
+  apb_paper:
+    canonical: "Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study. Applied Psychophysiology and Biofeedback (Springer Nature), accepted"
+    status: ship
+    source: "(you, 2026-11-14) journal and acceptance; title from your LinkedIn export of 2026-11-14. Not on ORCID yet."
+    todo: "Author position, acceptance date and DOI are not on file: do not state them."
+    risky_variants: ["'published' (it is accepted)", "a volume, year or DOI", "'first author' (position not on file)"]
+  linkedin_certifications:
+    canonical: "ISC2 SSCP; Snowflake Certified Data Engineer; AWS Cloud Solutions Architect; Claude Certified Architect (CCA-F); Microsoft Certified Power BI"
+    status: ship-labelled
+    source: "LinkedIn export 2026-11-14 (self-listed; certificate ids and dates not on file)."
+    rules: ["trailing line only, per certifications_rule", "SSCP only on security/platform pages, Snowflake only on data pages", "check the exact certificate name before writing it: LinkedIn shows 'Power BI Architect' and 'AWS Cloud Solutions Architect', which are not official certificate names"]
+  linkedin_honours:
+    canonical: "Best Paper Award; Fr. Peter Mermier Scholarship"
+    status: risky
+    source: "LinkedIn export 2026-11-14: names only, no event, year or issuer on file."
+    todo: "Owner to give event and year for each; until then keep off unattended pages."
   scirep_results:
     canonical: "QRS F1 99.2% (Se 99.4%, +P 99.1%); HR ρc 0.996, ICC 0.99; respiration MAE 0.62 BPM; GSR r 0.94; adaptive session: RR reduction d = 2.1, RMSSD increase d = 1.8"
     grade: R

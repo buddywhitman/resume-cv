@@ -1,0 +1,189 @@
+{
+ "title": "ML Infrastructure Engineer",
+ "company": "Nebius",
+ "tracks": [
+  "ml-infra",
+  "platform",
+  "backend"
+ ],
+ "pages": 1,
+ "fill": 0.974,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PyTorch",
+   "CUDA",
+   "vLLM",
+   "SGLang",
+   "LLM inference",
+   "TensorRT",
+   "Docker",
+   "AWS",
+   "GCP",
+   "perf",
+   "profiling",
+   "LLM",
+   "inference",
+   "batching",
+   "GPU",
+   "benchmarking",
+   "Kubernetes",
+   "networking",
+   "kernel",
+   "testing"
+  ],
+  "on_page": [
+   "Python",
+   "PyTorch",
+   "CUDA",
+   "vLLM",
+   "SGLang",
+   "LLM inference",
+   "TensorRT",
+   "Docker",
+   "AWS",
+   "GCP",
+   "perf",
+   "profiling",
+   "LLM",
+   "inference",
+   "batching",
+   "GPU",
+   "benchmarking",
+   "Kubernetes",
+   "networking",
+   "kernel",
+   "testing"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "JAX",
+   "ROCm",
+   "attention",
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.84
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.14",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "remote",
+   "gpu",
+   "first",
+   "docker",
+   "kubernetes",
+   "llm",
+   "sglang",
+   "python",
+   "aws"
+  ],
+  "in_kb_not_on_page": [
+   "vllm sglang",
+   "policy",
+   "early"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "visualise performance metrics",
+   "types pdf doc",
+   "txt rtf maximum",
+   "trends across regions",
+   "rtf maximum size",
+   "remote united states",
+   "remote europe remote",
+   "recent trends",
+   "prices and recent",
+   "policy opens",
+   "pdf doc docx",
+   "netherlands remote europe",
+   "nebius nebius",
+   "machine learning",
+   "live spot preemptible"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

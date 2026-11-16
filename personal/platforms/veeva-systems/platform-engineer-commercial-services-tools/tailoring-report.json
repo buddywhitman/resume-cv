@@ -1,0 +1,196 @@
+{
+ "title": "Platform Engineer - Commercial Services Tools",
+ "company": "Veeva Systems",
+ "tracks": [
+  "platform",
+  "backend",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.978,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "SQL",
+   "RAG",
+   "agentic workflows",
+   "LangGraph",
+   "FastAPI",
+   "Postgres",
+   "SQLAlchemy",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "Prometheus",
+   "Git",
+   "React",
+   "LLM",
+   "embeddings",
+   "agentic",
+   "REST",
+   "async",
+   "observability"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "SQL",
+   "RAG",
+   "agentic workflows",
+   "LangGraph",
+   "FastAPI",
+   "Postgres",
+   "SQLAlchemy",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "Prometheus",
+   "Git",
+   "React",
+   "LLM",
+   "embeddings",
+   "agentic",
+   "REST",
+   "async",
+   "observability"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.957
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.42",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "platform",
+   "services",
+   "rag",
+   "aws",
+   "python",
+   "fastapi",
+   "sqlalchemy",
+   "postgres",
+   "llm",
+   "sql",
+   "postgresql",
+   "english",
+   "react",
+   "typescript"
+  ],
+  "in_kb_not_on_page": [
+   "real users",
+   "end to end",
+   "react typescript",
+   "crm",
+   "saas",
+   "senior",
+   "grafana"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "patients faster",
+   "sqlalchemy async asyncpg",
+   "services teams rely",
+   "real ownership",
+   "production fast",
+   "platform engineer commercial",
+   "life sciences industry",
+   "know the craft",
+   "global services",
+   "companies bring",
+   "commercial services tools",
+   "backend frontend cloud",
+   "aws bedrock",
+   "async python"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
