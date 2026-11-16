@@ -386,6 +386,27 @@ def _earnings_study():
         m.close()
 
 
+def cap_intel_query(sub: str, query: dict, ent: dict):
+    """The query a history-capped tier (trial) may run, or None when the view has no time
+    window it can be held to (earnings spans the whole panel). Every window is clamped:
+    `days`, the flow's `weeks`, and the company view's fixed series via `_hist`."""
+    cap = (ent or {}).get("intel_history_days")
+    if not cap:
+        return query
+    if sub == "earnings":
+        return None
+    q = {k: list(v) for k, v in query.items() if k not in ("_hist", "api_key")}
+    q["days"] = [str(max(1, int(orgs.clamp_days((q.get("days") or [""])[0], ent))))]
+    if sub == "flow":
+        try:
+            w = int((q.get("weeks") or ["6"])[0])
+        except ValueError:
+            w = 6
+        q["weeks"] = [str(max(1, min(w, -(-int(cap) // 7))))]
+    q["_hist"] = [str(int(cap))]
+    return q
+
+
 def _intel_compute(conn, sub: str, query: dict):
     import intel as _intel
     import signals as _sig
@@ -410,7 +431,11 @@ def _intel_compute(conn, sub: str, query: dict):
         payload["talent_competitors"] = _sig.talent_competitors(conn, name, limit=10)
         payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=6)
         from market_panel import company_series
-        payload["panel_series"] = company_series(conn, name, days=120)
+        try:
+            hist = int(_q1(query, "_hist", "120"))
+        except ValueError:
+            hist = 120
+        payload["panel_series"] = company_series(conn, name, days=max(1, min(120, hist)))
         return payload
     if sub == "vendors":
         payload = _sig.category_share(conn, _q1(query, "category", "data_platform"))
@@ -536,13 +561,12 @@ def intel_api(conn, name: str, params: dict, ent: dict):
         return 404, {"error": f"Unknown intel endpoint {name!r}.",
                      "endpoints": sorted(INTEL_API_DOCS)}
     q = {k: list(v) for k, v in (params or {}).items() if k != "api_key"}
-    cap = ent.get("intel_history_days")
-    if cap:
-        try:
-            asked = int((q.get("days") or ["30"])[0] or 30)
-        except ValueError:
-            asked = 30
-        q["days"] = [str(min(asked, int(cap)))]
+    if ent.get("intel_history_days"):
+        q = cap_intel_query(name, q, ent)
+        if q is None:
+            return 403, {"error": f"{name} spans the whole panel and is part of the Research, Team "
+                                  "and Enterprise plans. Contact hello@guaqai.me.",
+                         "upgrade_required": True, "tier": ent.get("tier")}
     return intel_cached(conn, name, q)
 
 
@@ -7454,8 +7478,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 sub = path[len("/api/intel/"):].strip("/")
                 if seat_ent and seat_ent.get("intel_history_days"):
                     # A trial seat sees what the /v1 API shows a trial: the last N days only.
-                    query = {k: list(v) for k, v in query.items()}
-                    query["days"] = [orgs.clamp_days((query.get("days") or [""])[0], seat_ent)]
+                    query = cap_intel_query(sub, query, seat_ent)
+                    if query is None:
+                        self.send_json({"error": "upgrade_required",
+                                        "message": f"{sub} spans the whole panel and is part of "
+                                                   "paid plans. Contact hello@guaqai.me.",
+                                        "upgrade_required": True}, status=403)
+                        return
                 if sub == "settings":
                     import intel as _intel
                     self.send_json({"settings": _intel.get_settings(conn, clerk_id),

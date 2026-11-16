@@ -77,10 +77,26 @@ class TestTierTable(unittest.TestCase):
         self.assertEqual(O.clamp_days("180", team), "180")
 
 
+class TestCapIntelQuery(unittest.TestCase):
+    def setUp(self):
+        import dashboard
+        self.d, self.trial, self.team = dashboard, O.TIERS["trial"], O.TIERS["team"]
+
+    def test_trial_windows_are_all_clamped(self):
+        q = self.d.cap_intel_query("flow", {"days": ["0"], "weeks": ["12"]}, self.trial)
+        self.assertEqual((q["days"], q["weeks"], q["_hist"]), (["1"], ["5"], ["30"]))
+        q = self.d.cap_intel_query("company", {"name": ["X"], "_hist": ["999"]}, self.trial)
+        self.assertEqual(q["_hist"], ["30"])
+
+    def test_earnings_refused_for_trial_but_not_paid(self):
+        self.assertIsNone(self.d.cap_intel_query("earnings", {}, self.trial))
+        self.assertEqual(self.d.cap_intel_query("earnings", {"a": ["1"]}, self.team), {"a": ["1"]})
+
+
 class TestWorkspaceGateWiring(unittest.TestCase):
     def test_workspace_clamps_trial_seats_and_reports_ended_trials(self):
         handler = SRC.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
-        self.assertIn("orgs.clamp_days", handler)
+        self.assertIn("cap_intel_query(sub, query, seat_ent)", handler)
         self.assertIn("trial_ended", handler)
         gate = SRC.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
         self.assertIn('seat.get("trial_expired")', gate)
