@@ -7,7 +7,10 @@ identity:
   legal_name: "Pulkit Kumar"
   email: "pulkit.talks@gmail.com"
   university_email: "pulkit.kumar@learner.manipal.edu"
-  phone: "+91 90030 37804"
+  phone: "+919003037804"                 # what forms want (E.164, no spaces). The résumé header prints it as "+91 90030 37804".
+  phone_display: "+91 90030 37804"
+  phone_e164: "+919003037804"
+  phone_national: "9003037804"           # for forms with a separate country-code picker (India, +91)
   location: "Bengaluru, Karnataka, India (studying in Manipal)"
   links: {linkedin: "https://linkedin.com/in/buddywhitman", portfolio: "https://buddywhitman.vercel.app", product: "https://jobs.guaqai.me", orcid: "https://orcid.org/0000-0003-4078-1780", github: "https://github.com/buddywhitman"}
 
@@ -21,23 +24,47 @@ education:
   is_cs_related: "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
 
 availability:
-  # (you, 2026-10-26). Two windows; pick the line that matches the posting's type and location.
-  from_jan_2027:
-    what: ["remote internship", "remote permanent new-grad / entry-level role"]
-    line: "Available from January 2027 for remote internships or remote full-time new-grad roles."
-  from_jun_2027:
-    what: ["new-grad / entry-level, in-office in India: Bengaluru > Hyderabad > Pune (in that order)", "fully remote", "in-office or hybrid with relocation anywhere in India", "in-office or hybrid abroad with visa sponsorship"]
-    line: "Available from June 2027 for full-time new-grad roles: on-site or hybrid (Bengaluru, Hyderabad, Pune, or relocation within India or abroad with sponsorship) or remote."
-  degree_completion: "B.Tech expected Jul 2027. Starting full-time in Jun 2027 is compatible; say so if a form asks for the graduation date."
+  # (you, 2026-11-14) Remote from Dec 2026. In-office from May 2027, permanent roles only (graduate by then): new grad, entry level,
+  # founding engineer, contract. Internships: remote only, and only ones that run before May 2027.
+  # Supersedes the 2026-10-26, 2026-11-11 and 2026-11-12 windows. The eligibility gate enforces the same dates (jobhunt/config.yaml → eligibility).
+  remote:
+    what: ["remote full-time / new-grad / entry-level / founding engineer, India or abroad", "remote internship that ends before May 2027"]
+    from: "2026-12"
+    line: "Available immediately for remote roles."
+  remote_contractor:
+    what: ["remote role at a company abroad, engaged as a contractor through my Indian private limited company, or through the employer's EOR"]
+    from: "2026-12"
+    line: "Available immediately, working remotely from India as a contractor through my own company; no visa or sponsorship is needed."
+  onsite_fulltime:
+    what: ["in-office or hybrid permanent role in Bengaluru (first choice), Hyderabad or Pune; abroad only with visa sponsorship"]
+    from: "2027-05"
+    line: "Available in-office from May 2027; remote immediately."
+  onsite_abroad:
+    what: ["in-office or hybrid abroad, only with visa sponsorship"]
+    from: "2027-05"
+    line: "Able to relocate from May 2027 with visa sponsorship; remote immediately."
+  degree_completion: "B.Tech expected Jul 2027. Final-year student until then: say so when a form asks about current enrolment or graduation date."
   location_preference_india: [Bengaluru, Hyderabad, Pune]
-  not_available: "on-site roles before Jun 2027; any internship that needs on-site presence before then"
+  not_available: "in-office or hybrid work before May 2027; in-office internships at any time; internships starting May 2027 or later"
   form_mapping:
-    "earliest start date (remote)": "Jan 2027"
-    "earliest start date (on-site / relocation)": "Jun 2027"
-    "willing to relocate": "Yes (within India and abroad; abroad needs sponsorship)"
+    "earliest start date (remote)": "Immediately"
+    "earliest start date (on-site / relocation)": "May 2027"
+    "expected graduation": "July 2027"
+    "currently a student": "Yes, final year (until July 2027)"
+    "willing to relocate": "Yes (Bengaluru preferred; abroad needs sponsorship)"
+    "open to contract / B2B engagement": "Yes, through my Indian private limited company (invoicing in USD or EUR)"
+    "notice period": "None"
 
 work_authorization:
   india: {authorized: true, sponsorship_needed: false}
+  remote_contractor:            # (you, 2026-11-14) remote roles at companies abroad, working from India
+    how: "Independent contractor through my Indian private limited company (invoices in USD/EUR), or through the employer's employer of record. No visa, no sponsorship, no local payroll."
+    form_answers:
+      "Are you legally authorized to work in <country>?": "No (answer truthfully). Where a text box exists add: 'Based in India; available as a contractor through my own company, so no visa or sponsorship is involved.'"
+      "Will you now or in the future require sponsorship?": "No, for a remote engagement from India. Yes, only if the role requires relocating."
+      "Where are you located?": "Bengaluru, India"
+    one_liner: "I work remotely from India as a contractor through my own company, so there is no visa or sponsorship to arrange."
+    note: "A posting that makes local work authorisation a condition will reject the truthful 'No' automatically: reach a person first (jobhunt/outreach.md), then apply."
   united_states: {authorized: false, sponsorship_needed: true, note: "No F-1/OPT; would need H-1B or similar. Open to remote/contract via an employer of record."}
   united_kingdom: {authorized: false, sponsorship_needed: true, note: "Skilled Worker visa"}
   eu: {authorized: false, sponsorship_needed: true, note: "EU Blue Card / national highly-skilled routes"}
@@ -76,6 +103,16 @@ short_answers:
     I contributed FlowPrefill to vLLM: CUDA-event sub-chunk prefill preemption with a starvation
     bound I found while benchmarking. It cut P99 time-to-first-token 21% on Qwen3-1.7B. I also
     contributed parallel speculative drafting (P-EAGLE) and a checkpoint-convention fix to SGLang.
+  os_kernel_low_level: >
+    I should be upfront that I have not yet contributed to the Linux kernel itself; my low-level work is bare-metal, RTOS,
+    FPGA and kernel-interface work. I architected our solar race car's electronics around an STM32H7 on FreeRTOS, with 40+
+    CAN-based sensor drivers, DMA-driven display output and QSPI external-memory boot, profiled with Tracealyzer. I wrote
+    Verilog CAN and I2C bus controllers and brought them up on a Zynq-7000 FPGA through synthesis and timing closure, wrote a
+    custom Cortex-A53 bootloader on a Raspberry Pi 3B+, and designed a single-cycle RV32I core. On Linux, I built an AF_XDP/eBPF
+    ingress path that steers a UDP port into user space (measured against a 1.37 microsecond recvfrom baseline) for a C++20
+    trading engine, run a production server with Docker, systemd units and cron-driven Bash watchdogs, and run a two-node
+    SLURM + OpenMPI cluster with CUDA-aware MPI. On GPUs I wrote a fused Triton kernel for SGLang (1.6-3.2x faster than the
+    PyTorch reference) and changed a CUDA kernel in JPMorgan's QOKit (4.9x faster). The Linux kernel is where I want to go next.
   why_this_role_template: >
     {company} is working on {specific product/problem from their engineering blog or JD}. I've
     built {closest entry's one_liner}, and {one specific way that experience maps to their stack}.

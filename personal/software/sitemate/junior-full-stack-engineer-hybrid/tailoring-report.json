@@ -1,0 +1,176 @@
+{
+ "title": "Junior Full Stack Engineer - Hybrid",
+ "company": "Sitemate",
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "TypeScript",
+   "AI agents",
+   "Node.js",
+   "AWS",
+   "React",
+   "JIRA",
+   "agents",
+   "agentic",
+   "Claude",
+   "monitoring"
+  ],
+  "on_page": [
+   "TypeScript",
+   "AI agents",
+   "Node.js",
+   "AWS",
+   "React",
+   "JIRA",
+   "agents",
+   "agentic",
+   "Claude",
+   "monitoring"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "MongoDB",
+   "Angular"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.833
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.32",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "full",
+   "stack",
+   "react",
+   "aws",
+   "whatsapp",
+   "jira"
+  ],
+  "in_kb_not_on_page": [
+   "trust",
+   "code",
+   "matters",
+   "cursor",
+   "plan"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "https sitemate.atlassian.net/wiki/spaces/hor/pages/3087761409/job+listing+v2+draft# https",
+   "web and mobile",
+   "typescript react node.js",
+   "stack engineer hybrid",
+   "sitemate.atlassian.net/wiki/spaces/hor/pages/3087761409/job+listing+v2+draft# https sitemate.atlassian.net/wiki/spaces/hor/pages/3087761409/job+listing+v2+draft#",
+   "side project",
+   "react node.js angular",
+   "node.js angular mongodb",
+   "melbourne office",
+   "life story",
+   "learn agentic",
+   "junior full stack",
+   "front line",
+   "data capture",
+   "agentic engineering practices"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

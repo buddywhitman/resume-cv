@@ -1,0 +1,169 @@
+{
+ "title": "Software Engineer I (Remote Eligible) ",
+ "company": "Smartsheet",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Typescript",
+   "Kotlin",
+   "Java",
+   "AI agents",
+   "REST APIs",
+   "AWS",
+   "React",
+   "agents",
+   "REST",
+   "distributed systems",
+   "Kubernetes",
+   "testing",
+   "documentation"
+  ],
+  "on_page": [
+   "Python",
+   "Typescript",
+   "Kotlin",
+   "Java",
+   "AI agents",
+   "REST APIs",
+   "AWS",
+   "React",
+   "agents",
+   "REST",
+   "distributed systems",
+   "Kubernetes",
+   "testing",
+   "documentation"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.933
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "typescript",
+   "react",
+   "kubernetes",
+   "python",
+   "match"
+  ],
+  "in_kb_not_on_page": [
+   "code reviews",
+   "time",
+   "saas",
+   "volunteer"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "remote eligible",
+   "improve personal",
+   "distributed systems problems"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "title": "Firmware Developer (C/C++ - Security)",
+ "company": "Hewlett Packard Enterprise",
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "data-analyst"
+ ],
+ "pages": 1,
+ "fill": 0.992,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "C++",
+   "Linux",
+   "agile",
+   "Firmware",
+   "embedded",
+   "Accessibility",
+   "testing",
+   "documentation",
+   "debugging",
+   "Security"
+  ],
+  "on_page": [
+   "C++",
+   "Linux",
+   "agile",
+   "Firmware",
+   "embedded",
+   "Accessibility",
+   "testing",
+   "documentation",
+   "debugging",
+   "Security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.03",
+   "entry": "exp-solarmobil",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.02",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "firmware",
+   "security",
+   "job",
+   "electronics",
+   "github",
+   "english"
+  ],
+  "in_kb_not_on_page": [
+   "level",
+   "dsp",
+   "connected"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "hewlett packard enterprise",
+   "server management",
+   "personal information",
+   "firmware developer c/c++",
+   "developer c/c++ security",
+   "valued and succeed",
+   "social media",
+   "security firmware developer",
+   "outsourced development partners",
+   "know varied backgrounds",
+   "internal and outsourced",
+   "bold moves together",
+   "backgrounds are valued",
+   "analytical and problem-solving"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

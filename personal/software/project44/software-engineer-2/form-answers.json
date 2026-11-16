@@ -1,0 +1,82 @@
+{
+ "summary": {
+  "ready": 7,
+  "review": 0,
+  "hold": 1
+ },
+ "holds": [],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  }
+ ]
+}

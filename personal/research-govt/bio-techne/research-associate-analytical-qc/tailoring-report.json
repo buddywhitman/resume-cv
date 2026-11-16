@@ -1,0 +1,131 @@
+{
+ "title": "Research Associate, Analytical QC",
+ "company": "Bio-Techne",
+ "tracks": [
+  "research",
+  "ml-eng",
+  "sdk-devrel"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "monitoring",
+   "testing",
+   "documentation",
+   "technical writing"
+  ],
+  "on_page": [
+   "monitoring",
+   "testing",
+   "documentation",
+   "technical writing"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Attention"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.8
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.16",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.03",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.03",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "education",
+  "publications",
+  "research",
+  "open_source",
+  "experience",
+  "skills",
+  "projects"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "research",
+   "control",
+   "hygiene",
+   "microsoft"
+  ],
+  "in_kb_not_on_page": [
+   "account",
+   "health",
+   "excel",
+   "clinical"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "position requires",
+   "united states",
+   "standard operating procedures",
+   "research associate analytical",
+   "protein peptide",
+   "instrument calibration",
+   "fast-paced environment",
+   "calibration and maintenance",
+   "additional duties"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

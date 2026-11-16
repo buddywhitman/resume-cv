@@ -12,6 +12,8 @@
 #   employer_default / employers_allowed  pipeline bullets may sit under DCPR or Teachafy (ledger pipeline_attribution); use the default split
 #   claims    claims/ledger.yaml or claims/derived.yaml metric ids. Numbers MUST match the ledger canonical value;
 #             a `{claim_id}` placeholder in text is filled from the ledger at render time
+#   standalone  OPTIONAL self-contained wording for a follow-on bullet that only reads right after its lead bullet ("it", "the same server", "Published as").
+#             tailor.py prints this instead of `text`, so a bullet never appears on a page without its subject. Same facts and numbers as `text`.
 #   variant_group  bullets that say the same thing. Use at most one per résumé
 #   nameable  false = riskier to print the repo/product codename (org name is fine)
 #   skills    skills.yaml ids detected in the text (for coverage checks against the JD)
@@ -146,6 +148,7 @@ bullets:
   - govtech
   length: 1-line
   text: Deployed it on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
+  standalone: "Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown."
   claims:
   - pipeline_attribution
   numbers:
@@ -176,6 +179,7 @@ bullets:
   - govtech
   length: 1-line
   text: Packaged and published it to PyPI with a pluggable storage interface (GCS service account / Drive OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
+  standalone: "Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive OAuth2), CLI entry points and a CI pipeline with Docker smoke tests."
   claims:
   - pipeline_attribution
   numbers: []
@@ -699,6 +703,7 @@ bullets:
   - devtools
   length: 1-line
   text: Benchmarked on 2,010 auto-generated corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913) with weight ablations, a backbone comparison and latency profiling.
+  standalone: "Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a 0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling."
   claims: []
   numbers:
   - 2,010
@@ -753,6 +758,7 @@ bullets:
   length: 1-line
   text: Cut query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and the evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising PRD precision from 0.60
     to 1.00.
+  standalone: "Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five compositional test queries from 0.60 to 1.00."
   claims: []
   numbers:
   - ~7×
@@ -1557,6 +1563,7 @@ bullets:
   - embedded_iot
   length: 1-line
   text: Implemented CAN and I2C controller RTL and validated it on-FPGA, working through synthesis, constraints and timing closure.
+  standalone: "Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and timing closure."
   claims: []
   numbers: []
   skills:
@@ -2010,6 +2017,7 @@ bullets:
   - quant_fin
   length: 1-line
   text: Validated the closed-form law against a 4,900-run factorial experiment (within 2%) and a real-data-calibrated semi-synthetic benchmark across four Indian megacities' air-quality networks.
+  standalone: "Validated the closed-form bias law from my causal-inference paper against a 4,900-run factorial experiment (within 2%) and a real-data-calibrated semi-synthetic benchmark across four Indian megacities' air-quality networks."
   short: Closed-form bias law matches a 4,900-run factorial experiment within 2%.
   claims: []
   numbers:
@@ -2224,6 +2232,7 @@ bullets:
   - research
   length: 1-line
   text: Co-invented 2 Indian provisional patents from this work, covering the adaptive instrument-cluster/driver interface and the long-range telemetry architecture (3 provisional patents in total).
+  standalone: "Co-invented 2 Indian provisional patents from the solar car's electronics work, covering the adaptive instrument-cluster/driver interface and the long-range telemetry architecture (3 provisional patents in total)."
   claims:
   - patents_count
   numbers: []
@@ -2329,6 +2338,7 @@ bullets:
   - research
   length: 1-line
   text: Published as "Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing" (IEEE VTC 2026, accepted).
+  standalone: "Published the solar-race energy-management work as \"Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing\" (IEEE VTC 2026, accepted)."
   claims:
   - vtc_venue
   numbers:
@@ -2578,6 +2588,7 @@ bullets:
   - devtools
   length: 1-line
   text: Shipped it on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+  standalone: "Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants."
   claims: []
   numbers: []
   skills:
@@ -3404,3 +3415,94 @@ bullets:
   - employed_adoption
   nameable: true
   source: claims/ledger.yaml (2026-10-26)
+- id: exp-guaq.41
+  entry: exp-guaq
+  component: edge-node-ops
+  status: ship
+  grade: V
+  tracks: [platform, backend, embedded, ml-infra, founding-eng]
+  industries: [saas, devtools, ai_ml]
+  length: 2-line
+  text: 'Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback copies, and Tailscale-only admin access.'
+  short: 'Run a production SaaS on a self-hosted bare-metal Linux server (Docker Compose, self-hosted CI runner, Tailscale).'
+  claims: []
+  numbers: [616K]
+  skills: [linux, docker, cicd, postgres]
+  nameable: true
+  source: ops/edge-node/README.md, docs/deployment/edge_node.md (2026-11-14)
+- id: exp-guaq.42
+  entry: exp-guaq
+  component: edge-node-ops
+  status: ship
+  grade: V
+  tracks: [platform, backend, embedded, ml-infra]
+  industries: [saas, devtools]
+  length: 2-line
+  text: 'Wrote the server''s operations layer as 10 cron-driven Bash scripts: health and data-freshness watchdogs that email on a change of state, nightly pg_dump backups with boot-time catch-up, log rotation, CI-runner and backfill watchdogs, flock-guarded 8-hourly scrapes, and an installer that refuses a crontab naming a missing script.'
+  short: 'Wrote 10 cron-driven Bash ops scripts: watchdogs, pg_dump backups with catch-up, log rotation, flock-guarded jobs.'
+  claims: []
+  numbers: ['10']
+  skills: [linux, bash, postgres]
+  nameable: true
+  source: ops/edge-node/README.md, ops/edge-node/crontab, ops/edge-node/bin (2026-11-14)
+- id: exp-guaq.43
+  entry: exp-guaq
+  component: edge-node-ops
+  status: ship
+  grade: V
+  tracks: [platform, backend, embedded, ml-infra]
+  industries: [saas, devtools]
+  length: 2-line
+  text: Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run) and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach the next cron tick without a restart.
+  short: Traced a data-freshness drop to deploys killing scrapes (8 in 24 h) and split scraping into a worker container.
+  claims: []
+  numbers: ['8', '24']
+  skills: [linux, docker, debugging]
+  nameable: true
+  source: docs/deployment/edge_node.md "Two containers, not one" (2026-11-14)
+- id: proj-homelab.01
+  entry: proj-homelab
+  component: null
+  status: ship
+  grade: A
+  tracks: [platform, ml-infra, embedded, backend]
+  industries: [devtools, ai_ml]
+  length: 2-line
+  text: Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux node) and verified it end to end with GPU device-buffer MPI tests.
+  short: 'Two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI, verified end to end.'
+  claims: []
+  numbers: ['5.0.7']
+  skills: [linux, cuda]
+  nameable: true
+  source: dossiers/smaller-projects.md "Self-hosted AI infrastructure" (your Sep 2026 reference)
+- id: proj-homelab.02
+  entry: proj-homelab
+  component: null
+  status: ship
+  grade: A
+  tracks: [ml-infra, platform, ai-eng]
+  industries: [ai_ml, devtools]
+  length: 1-line
+  text: Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-hosted multi-agent coding stack.
+  short: 'Serve a 35B MoE model locally (llama.cpp) on one 8 GB GPU for a self-hosted agent stack.'
+  claims: []
+  numbers: [35B, 8 GB]
+  skills: [linux, llm]
+  nameable: true
+  source: dossiers/smaller-projects.md "Self-hosted AI infrastructure" (your Sep 2026 reference)
+- id: proj-homelab.03
+  entry: proj-homelab
+  component: null
+  status: ship
+  grade: V
+  tracks: [platform, embedded, backend]
+  industries: [devtools]
+  length: 1-line
+  text: Self-host personal infrastructure on the same Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and systemd units on NAS-backed storage, with scripted database backups.
+  standalone: "Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and systemd units on NAS-backed storage, with scripted database backups."
+  short: Self-host Seafile, Immich, Paperless and search on Linux (Docker, systemd, NAS storage).
+  claims: []
+  numbers: []
+  skills: [linux, docker]
+  nameable: true
+  source: ops/edge-node/README.md home directory map (2026-11-14)

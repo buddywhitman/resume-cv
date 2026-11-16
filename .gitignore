@@ -24,7 +24,8 @@ ai-resume-analyzer/
 n8n-automation/
 n8n-job-automation-system/
 docs/telegram_bot_setup.md
-.agents/
+.agents/*
+!.agents/handoff/
 .git/
 .openhands/
 .pytest_cache/
@@ -35,4 +36,7 @@ hr_os_deployment/
 # coverage.py data files
 .coverage
 .coverage.*
+
+# job-hunt state worktree (lives on the jobhunt-state branch)
+.jobhunt-state/
 scraper/datasets_store/

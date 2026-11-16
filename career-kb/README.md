@@ -68,7 +68,7 @@ and bullets point to it by id, so a correction propagates everywhere.
 `claims/ledger.yaml` has **20 `confirm` items**: titles and dates (Fettle, Guaq, DCPR, Council,
 MTTN, Symbionic, SolarMobil), MRR, Teachafy hours, Fettle concurrency, uptime and the
 recommender, event-portal DAU, the TTFB figure, the firmware LOC and sensor count. Also your
-CGPA, phone and availability (`answers.yaml`). Each one unblocks bullets currently marked
+CGPA and availability (`answers.yaml`; phone is settled: forms get `+919003037804`, the résumé prints `+91 90030 37804`). Each one unblocks bullets currently marked
 `confirm`.
 
 ## Scoring rubric (catalog.yaml)

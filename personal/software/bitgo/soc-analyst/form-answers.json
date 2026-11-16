@@ -1,0 +1,146 @@
+{
+ "summary": {
+  "ready": 7,
+  "review": 0,
+  "hold": 5
+ },
+ "holds": [
+  "Location.",
+  "Are you comfortable working 5 days in Office?",
+  "Years of experience in SOC Analyst role? ",
+  "Are you comfortable attending meetings in the PST timezone?",
+  "Years of experience in AWS Cloud?"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Select your notice period.",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Immediate to 15 days",
+    "30 days - 45 days",
+    "60 days - 90 days"
+   ],
+   "answer": "Available in-office from May 2027; remote immediately",
+   "status": "ready",
+   "source": "availability.form_mapping"
+  },
+  {
+   "question": "Location.",
+   "required": true,
+   "type": "multi_value_multi_select",
+   "options": [
+    "In Bangalore",
+    "Can Relocate to Bangalore",
+    "Can't Relocate to Bangalore"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Are you comfortable working 5 days in Office?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Years of experience in SOC Analyst role? ",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Less than 3 years",
+    "4 to 9 years",
+    "10 years or more"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Are you comfortable attending meetings in the PST timezone?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Years of experience in AWS Cloud?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Less than 1 year",
+    "2 to 4 years",
+    "5 years or more"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

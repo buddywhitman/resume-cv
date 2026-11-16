@@ -1,0 +1,195 @@
+{
+ "title": "Full Stack Machine Learning Engineer",
+ "company": "Cerebras",
+ "tracks": [
+  "ml-infra",
+  "full-stack",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.989,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "PyTorch",
+   "CUDA",
+   "speculative decoding",
+   "KV cache",
+   "profiling",
+   "Triton",
+   "LLM",
+   "embeddings",
+   "agentic",
+   "inference",
+   "batching",
+   "GPU",
+   "throughput",
+   "latency",
+   "MoE",
+   "caching",
+   "kernel",
+   "open source",
+   "debugging"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "PyTorch",
+   "CUDA",
+   "speculative decoding",
+   "KV cache",
+   "profiling",
+   "Triton",
+   "LLM",
+   "embeddings",
+   "agentic",
+   "inference",
+   "batching",
+   "GPU",
+   "throughput",
+   "latency",
+   "MoE",
+   "caching",
+   "kernel",
+   "open source",
+   "debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "quantization",
+   "attention",
+   "OpenAI",
+   "GPUs",
+   "FP8",
+   "LLVM",
+   "MLIR",
+   "cache"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.724
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.02",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.05",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "open_source",
+  "projects",
+  "experience",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "speculative decoding",
+   "stack",
+   "machine",
+   "pytorch",
+   "llm",
+   "moe",
+   "triton",
+   "cuda"
+  ],
+  "in_kb_not_on_page": [],
+  "repeated_in_jd_not_in_kb": [
+   "model architectures",
+   "kernels and runtime",
+   "validate numerical correctness",
+   "stack machine learning",
+   "reference implementation",
+   "paths validate numerical",
+   "optimize performance",
+   "model compiler kernels",
+   "model bring-up",
+   "mlir-based lowering paths",
+   "lowering paths validate",
+   "full stack machine",
+   "efficient execution",
+   "correctness and optimize",
+   "combines practical"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

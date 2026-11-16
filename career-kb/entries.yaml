@@ -486,6 +486,21 @@ entries:
   dossier: [dossiers/smaller-projects.md]
   status: ship
 
+- id: proj-homelab
+  type: project
+  section: projects
+  title: "Self-hosted Linux infrastructure (homelab)"
+  one_liner: "Bare-metal Linux server that runs Employed in production plus a personal stack: Docker and systemd services, a two-node SLURM/CUDA-aware MPI cluster, and a local 35B MoE model on an 8 GB GPU."
+  tracks: [platform, embedded, ml-infra, backend, systems]
+  industries: [devtools, ai_ml]
+  company_fit: [ai_startup, semis_hardware, big_tech]
+  signals: [low_level, ownership]
+  weight: 5
+  recency: 2026-11
+  dossier: [dossiers/smaller-projects.md]
+  status: ship
+  note: "(you, 2026-11-14) Your best Linux proof of work together with the Guaq edge-node operations bullets (exp-guaq.41-43). Lead with these for Linux, kernel, SRE and platform roles."
+
 - id: proj-hologram
   type: research
   section: research          # Active research under Dr Kanthi M (ECE); a project on industry résumés

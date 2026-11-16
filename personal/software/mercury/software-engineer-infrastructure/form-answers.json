@@ -1,0 +1,132 @@
+{
+ "summary": {
+  "ready": 10,
+  "review": 1,
+  "hold": 2
+ },
+ "holds": [
+  "Why Mercury?"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Portfolio",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Upload anything",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": "",
+   "status": "ready",
+   "source": "optional: leave blank"
+  },
+  {
+   "question": "Will you now or at any time in the future require visa sponsorship?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Depends on the country: see work_authorization in answers.yaml (never answer 'no sponsorship' to pass a filter)",
+   "status": "review",
+   "source": "work_authorization"
+  },
+  {
+   "question": "From where do you intend to work?",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Bengaluru, Karnataka, India",
+   "status": "ready",
+   "source": "identity.location"
+  },
+  {
+   "question": "Why Mercury?",
+   "required": true,
+   "type": "textarea",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

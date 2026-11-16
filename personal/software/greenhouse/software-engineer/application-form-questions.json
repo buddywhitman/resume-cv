@@ -1,0 +1,148 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Due to current team needs, we are only considering candidates based in Argentina. Please confirm you're based in Argentina. ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I am based in Argentina.",
+   "I am not based in Argentina."
+  ]
+ },
+ {
+  "label": "Do you have the right to work in Argentina?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you require visa sponsorship to work in this role?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Are you subject to any non-compete, non-solicitation, or confidentiality agreements with your current or former employers that would impact your employment at Greenhouse?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "How did you initially hear about this job?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Afrotech",
+   "AngelList",
+   "Glassdoor",
+   "Greenhouse Careers Page",
+   "Greenhouse Employee",
+   "Greenhouse Event",
+   "Indeed",
+   "LinkedIn",
+   "People of Color in Tech",
+   "PowerToFly",
+   "Quorporate (Out in Tech)",
+   "Stack Overflow",
+   "Stella",
+   "Uncubed",
+   "Other"
+  ]
+ },
+ {
+  "label": "If you chose Greenhouse Employee, Greenhouse Event, or Other, please specify here:",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Guidelines for using AI in our interviewing process",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "Acknowledge/Confirm"
+  ]
+ },
+ {
+  "label": "Point of Data Transfer",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I am currently based in the UK, EU/EEA, Australia, or Singapore and acknowledge/confirm receipt of this policy.",
+   "I am not currently based in the UK, EU/EEA, Australia, or Singapore and acknowledge/confirm receipt of this policy."
+  ]
+ },
+ {
+  "label": "Greenhouse Interview Recording Policy (Fraud Detection)",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "Acknowledge / Confirm"
+  ]
+ },
+ {
+  "label": "Greenhouse Interview Recording Policy (Candidate Evaluation and Training)",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I consent to my interview recording being used for candidate evaluation, interviewer training, and other purposes described above.",
+   "I do not consent to my interview recording being used for candidate evaluation, interviewer training, and other purposes described above."
+  ]
+ }
+]

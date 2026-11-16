@@ -1,0 +1,163 @@
+{
+ "title": "Software Engineer",
+ "company": "Warp",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.974,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Gemini",
+   "Stripe",
+   "Docker",
+   "Linux",
+   "code review",
+   "agents",
+   "Agentic",
+   "Claude",
+   "rest",
+   "Figma",
+   "testing",
+   "integration testing",
+   "documentation",
+   "security"
+  ],
+  "on_page": [
+   "Gemini",
+   "Stripe",
+   "Docker",
+   "Linux",
+   "code review",
+   "agents",
+   "Agentic",
+   "Claude",
+   "rest",
+   "Figma",
+   "testing",
+   "integration testing",
+   "documentation",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Rust",
+   "Shell",
+   "OpenAI"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.824
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "code review",
+   "platform",
+   "code",
+   "claude",
+   "gemini",
+   "cli",
+   "docker"
+  ],
+  "in_kb_not_on_page": [
+   "paid",
+   "ceo",
+   "google",
+   "time",
+   "field",
+   "sota",
+   "health"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "warp factories",
+   "agentic development environment"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -25501,14 +25501,14 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://ultraviolette.com/careers",
-    "scrape_url": "https://ultraviolette.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "zoho_recruit",
+    "careers_url": "https://ultraviolette.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://ultraviolette.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "EV startup Bengaluru. Lever API returns JSON array. Filter: engineering + embedded/firmware/software."
+    "notes": "EV startup Bengaluru. Zoho Recruit career site (35 roles on 2026-11-12); the marketing page ultraviolette.com/careers lists none."
   },
   {
     "id": "umicore",

@@ -1,0 +1,174 @@
+{
+ "title": "ML Runtime Engineer",
+ "company": "Loft Orbital",
+ "tracks": [
+  "ml-infra",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.978,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "TensorRT",
+   "CI/CD",
+   "perf",
+   "profiling",
+   "NVIDIA Jetson",
+   "Yocto",
+   "Inference",
+   "GPU",
+   "latency",
+   "benchmarking",
+   "Embedded",
+   "Jetson",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "TensorRT",
+   "CI/CD",
+   "perf",
+   "profiling",
+   "NVIDIA Jetson",
+   "Yocto",
+   "Inference",
+   "GPU",
+   "latency",
+   "benchmarking",
+   "Embedded",
+   "Jetson",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "ONNX",
+   "ROCm",
+   "quantization",
+   "compilers"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.789
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "runtime",
+   "inference",
+   "engine",
+   "sdk",
+   "python",
+   "gpu",
+   "nvidia",
+   "yocto"
+  ],
+  "in_kb_not_on_page": [
+   "space",
+   "paid",
+   "earth",
+   "time"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "model compilation",
+   "space infrastructure",
+   "space inference engine",
+   "san francisco",
+   "power thermal",
+   "performance tooling",
+   "perf tooling",
+   "optimized engines",
+   "onnx models",
+   "models into optimized",
+   "execution providers",
+   "benchmarking profiling"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

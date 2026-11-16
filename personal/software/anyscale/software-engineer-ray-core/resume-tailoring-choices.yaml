@@ -1,0 +1,9 @@
+# Deep-tier override for Anyscale · Software Engineer, Ray Core (Bengaluru). Facts from career-kb only.
+headline: "Software Engineer, Ray Core · distributed scheduling, fault tolerance, systems performance"
+summary: "Systems engineer on schedulers and fault tolerance: a vLLM v1 scheduler change cutting P99 TTFT 21% (991 → 779 ms), a crash-resumable distributed pipeline at 50TB+ with exactly-once delivery, a C++20 matching engine at 27 ns p99, and a SLURM + OpenMPI GPU cluster."
+track: backend
+sections: [open_source, projects, experience, skills, education, publications]
+pin_entries: [oss, proj-hft, proj-homelab, exp-dcpr]
+pin_bullets: [oss.01, oss.04, oss.02, proj-hft.01, proj-hft.02, proj-homelab.01, exp-dcpr.01, exp-dcpr.05, exp-teachafy.07, exp-guaq.43]
+drop_entries: [proj-market-os, exp-solarmobil, res-or-dml]
+extra_keywords: ["distributed systems", "C++", "scheduler", "fault tolerance", "performance", "Python", "GPU", "testing"]

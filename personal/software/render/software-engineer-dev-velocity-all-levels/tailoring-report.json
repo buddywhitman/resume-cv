@@ -1,0 +1,163 @@
+{
+ "title": "Software Engineer, Dev Velocity (all levels)",
+ "company": "Render",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.974,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Go",
+   "autoscaling",
+   "CI/CD",
+   "Grafana",
+   "Linux",
+   "LLM",
+   "agents",
+   "evaluation",
+   "caching",
+   "async",
+   "Kubernetes",
+   "observability",
+   "debugging",
+   "Security",
+   "GDPR"
+  ],
+  "on_page": [
+   "Go",
+   "autoscaling",
+   "CI/CD",
+   "Grafana",
+   "Linux",
+   "LLM",
+   "agents",
+   "evaluation",
+   "caching",
+   "async",
+   "Kubernetes",
+   "observability",
+   "debugging",
+   "Security",
+   "GDPR"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform",
+   "Datadog",
+   "serverless",
+   "on-call"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.789
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.07",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "dev",
+   "kubernetes",
+   "github",
+   "grafana"
+  ],
+  "in_kb_not_on_page": [
+   "renders",
+   "series",
+   "saas"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "velocity all levels",
+   "test infrastructure",
+   "notice https",
+   "interview process",
+   "dev velocity",
+   "ci/cd pipelines"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

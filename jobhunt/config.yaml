@@ -1,0 +1,196 @@
+# JOB-HUNT MACHINE: one config for every routine. Edit here; the skills and scripts read it on each run.
+schema_version: 1
+
+# ───────────── Who is applying (header + reusable one-liners; facts mirror career-kb) ─────────────
+profile:
+  name: "Pulkit Kumar"
+  phone: "+91 90030 37804"                # printed in the résumé header
+  phone_e164: "+919003037804"             # what application forms want (no spaces); also in career-kb/answers.yaml identity
+  email: "pulkit.talks@gmail.com"
+  links:                                    # label → url, in display order
+    Portfolio: "https://buddywhitman.vercel.app"
+    LinkedIn: "https://linkedin.com/in/buddywhitman"
+    GitHub: "https://github.com/buddywhitman"
+    ORCID: "https://orcid.org/0000-0003-4078-1780"
+  location_line: "Bengaluru, India (IST, UTC+5:30)"
+  education:
+    school: "Manipal Institute of Technology (MAHE), Manipal"
+    degree: "B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)"
+    dates: "Aug 2023 - Jul 2027 (expected)"
+  credentials:                              # compact lines for the Publications / Patents / Honours block
+    - "IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing"
+    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress"
+    - "AISTATS 2027 submission, first author (causal inference, under review)"
+    - "3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design twice)"
+  availability:                             # (you, 2026-11-14) the dates the eligibility gate enforces are under `eligibility`
+    remote: "Available immediately for remote roles (4+ h overlap with EU / US-East)."
+    remote_contractor: "Available immediately, remote from India as a contractor through my own company (no visa or sponsorship needed)."
+    onsite_india: "Remote immediately; in-office in Bengaluru from May 2027."
+    onsite_abroad: "Remote immediately; able to relocate from May 2027 (requires visa sponsorship)."
+
+# ───────────── Who may apply where (eligibility.py; applied to every role in both tiers before any tailoring) ─────────────
+eligibility:
+  citizenship: India
+  work_authorisation: [India]               # nowhere else. In-office abroad needs stated sponsorship.
+  remote_contractor: true                   # remote roles abroad are open: engaged as a contractor through your Indian private limited
+                                            # (or the employer's EOR), so no visa or sponsorship is involved. Only a residency rule,
+                                            # citizenship/clearance, or "no contractors" closes a remote role. A posting that asks for local
+                                            # work authorisation is outreach-first (deep tier only): its form would auto-reject.
+  graduation: "2027-07"                     # B.Tech; cohort-restricted postings must include 2027
+  remote_from: "2026-12"
+  onsite_fulltime_from: "2027-05"           # in-office or hybrid, permanent roles only (new grad, entry level, founding, contract)
+  internships_until: "2027-04"              # internships: remote only, and only ones that run before May 2027
+  abroad_onsite:                            # in-office outside India: only where the posting states visa sponsorship or relocation …
+    exclude: [us]                           # … and never the US (H-1B lottery; no US degree, so no OPT). Empty list to allow it.
+  startup_gate:                             # a startup passes on ANY of these three
+    min_stage: "Series A"                   # 1. a publicly stated Series A or later
+    or_min_base_lpa: 12                     # 2. the posting states base pay at or above this (top of a range counts)
+    min_raise_musd: {india: 3, other: 5}    # 3. a verified funding total at or above this (USD millions; rupee crore converted):
+                                            #    pay at the floor is then inferred, no pay line needed
+  usd_inr: 88
+  eur_inr: 96
+  gbp_inr: 113
+  apply_verdicts: {mass: [ok, stretch], deep: [ok, stretch]}   # `watch` and `unknown` roles are kept in the queue but never packeted
+
+# ───────────── What to hunt ─────────────
+targeting:
+  # Role families in priority order. Each maps to a career-kb track (taxonomy/tracks.yaml).
+  role_families:                            # first family whose regex matches the title sets the primary track
+    - {name: "OS / Linux kernel / low-level systems", tracks: [embedded, backend], title_regex: "linux kernel|kernel.*(linux|ubuntu|android|\\bos\\b)|(linux|ubuntu|android|\\bos\\b).*kernel|operating systems?|hypervisor|virtuali[sz]ation|\\bbsp\\b|device driver|low[- ]level (software|systems)"}
+    - {name: "inference / ML systems / HPC / kernels", tracks: [ml-infra], title_regex: "inference|ml (infra|systems|platform)|ai infra|llm (serving|infra)|gpu (programming|kernel|software|systems|compute|performance)|\\bhpc\\b|performance engineer|compiler|kernel|runtime|model optimi[sz]ation|ml systems|speculative decoding|systems research"}
+    - {name: "forward deployed / solutions", tracks: [forward-deployed, ai-eng], title_regex: "forward.?deployed|\\bfde\\b|solutions engineer|deployment engineer|customer engineer|deployed engineer"}
+    - {name: "research (pre-doc, fellowships, research engineering)", tracks: [research, ml-eng], title_regex: "pre.?doc|research (fellow|intern|engineer|associate|software engineer|scientist)|ai resident|student researcher"}
+    - {name: "founding engineer", tracks: [founding-eng, full-stack], title_regex: "founding"}
+    - {name: "full-stack / product engineering", tracks: [full-stack, ai-eng], title_regex: "full.?stack|product engineer"}
+    - {name: "AI / agent engineering", tracks: [ai-eng, full-stack], title_regex: "ai engineer|machine learning engineer|\\bml engineer|\\bmle\\b|deep learning|computer vision engineer|nlp engineer|speech engineer|agent(ic)? (ai )?(engineer|developer|builder|platform|infrastructure|systems)|(ai|llm|voice) agents?|agents? (engineer|engineering|team)|applied ai|genai|generative ai|llm engineer|software engineer.*(ai|llm)"}
+    - {name: "embedded / firmware / silicon software", tracks: [embedded, vlsi-fpga], title_regex: "firmware|embedded|\\bbsp\\b|device driver|silicon|\\brtl\\b|fpga|systems? engineering|electronics|hardware (engineer|design|intern)|\\bbms\\b|battery management|vehicle (software|systems|integration|controls)|avionics|robotics|mechatronics|control systems?|autosar|motor control|\\bpcb\\b|\\basic\\b|\\bvlsi\\b|design verification|\\bsoc\\b"}
+    - {name: "platform / infrastructure", tracks: [platform, backend], title_regex: "platform engineer|infrastructure engineer|\\bsre\\b|devops|reliability"}
+    - {name: "systems / backend / distributed", tracks: [backend, platform], title_regex: "backend|distributed systems|systems engineer|member of technical staff|software engineer|software developer|\\bsde\\b"}
+  seniority:
+    accept_role_types: [internship, new_grad, junior, founding_engineer]
+    max_yoe_required: 2                     # owner 2026-11-16: reject postings asking for 3+ years; a range is judged by its TOP number (2-5 is out; 0-1, 0-2, 1-2, a plain 2 pass)
+    stretch_yoe_for_deep_targets: 2         # no deep-tier exception: same limit as max_yoe_required
+  location:
+    remote_ok: true                         # anywhere, immediately
+    india_onsite_cities: [Bengaluru, Bangalore]   # dates: eligibility.onsite_intern_from / onsite_fulltime_from
+    abroad_onsite: sponsorship_stated       # sponsorship_stated | any | never. On-site abroad is queued only when the listing or the
+                                            # description states visa sponsorship or relocation (Indian citizen, no other work authorisation)
+  company:
+    startup_min_stage: "Series A"           # enforced by eligibility.startup_gate (Series A+ publicly stated, or 12 LPA+ base stated in the posting)
+    prefer: ["AI-native startups (inference, agents, infra, devtools)", "research labs", "semiconductor/HPC software"]
+  compensation:
+    optimise_for: "highest total cash the profile is eligible for"
+    floors:                                 # skip below these when the posting discloses pay
+      india_fulltime_lpa: 12
+      india_intern_per_month_inr: 60000
+      remote_usd_per_year: 40000
+  exclude_companies: ["Fettle", "Teachafy", "DCPR", "Guaq", "Jobgether", "Crossover", "Mercor", "micro1"]   # own employers; aggregators and talent marketplaces posting for unnamed companies
+  exclude_title_regex: "senior|\\bsr\\b|staff|principal|\\blead\\b|manager|director|\\bvp\\b|head of|sales|recruit|marketing|account executive|customer success|support engineer|technical support|solutions architect|partner|\\bii+\\b|\\b[3-9]\\+? years|mandarin|japanese|korean|german speaking|french speaking|phd|postdoc"
+  per_company_open_cap: {deep: 3, mass: 2}  # best-scoring roles per company; the rest wait as `overflow`
+
+# ───────────── Tiers ─────────────
+tiers:
+  deep:                                     # team research + referral hunt + personalised outreach + hand-polished résumé
+    when: "company is in targets.yaml, OR fit score >= 85 at a Series A+ AI company"
+    max_new_per_day: 4
+  mass:                                     # script-tailored résumé + standard answers; no model-written prose
+    when: "fit score >= 55"
+    max_new_per_day: 25
+  skip_below: 55                            # low on purpose: the eligibility gate and the keyword-match gate (gate.min_jd_match) do the real filtering
+
+# ───────────── Résumé assembly (tailor.py) ─────────────
+# The 2-line block under the header: what a screener reads in the first five seconds. One per track;
+# numbers must match career-kb/claims. A deep-tier run may replace it per posting (overrides.yaml).
+summaries:
+  ml-infra: "Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel speculative decoding to SGLang (1.6-3.2x faster draft kernel); ran a production voice-AI stack for hospitals at <800 ms first response; built a C++20 matching engine at 27 ns p99."
+  research: "Undergraduate researcher with 2 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026), an AISTATS 2027 submission on causal inference, and open-source contributions to LLM inference systems (vLLM, SGLang, Microsoft Vidur)."
+  forward-deployed: "Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's products), automated ~5,000 hours/week of ERP work over WhatsApp for 17+ institutions, and co-founded an AI studio at $25K MRR."
+  full-stack: "Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack."
+  founding-eng: "Co-founder and CTO who builds 0 → 1: grew Guaq AI's B2B side to $25K MRR in 11 months and solo-built Employed, a live index of 616K+ job postings from 14K employer boards (2,690 tests, MCP server in 10+ agent marketplaces)."
+  ai-eng: "AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+ agent marketplaces, WhatsApp agents over ERPs for 17+ institutions, and open-source contributions to vLLM and SGLang."
+  backend: "Backend engineer: built a 616K-posting job index over 14K employer boards (2,690 tests, feed 22x faster on an in-memory engine), a 50TB+ distributed OCR pipeline (6.5x throughput), and hospital voice-AI telephony serving 20K+ users."
+  platform: "Platform engineer: run a 24/7 ingestion system over 14K employer boards with CI of 1,957 tests in 25 s, scaled a distributed OCR pipeline 2.61x on 3 replicas with exactly-once delivery, and self-hosted a LiveKit/SIP voice stack on a 4 GB host."
+  data-eng: "Data engineer: built a 50TB+ distributed OCR pipeline (6.5x throughput), a live index of 616K+ job postings re-verified at ~81K/day, and a point-in-time Parquet lake over 29 market data sources."
+  embedded: "Embedded engineer and Electronics Head of a solar race-car team: STM32H7/FreeRTOS ECU with 40+ CAN sensor drivers, custom BMS, 4 km sub-GHz telemetry; 2 patents from this work, IEEE VTC 2026 first author, 8 competition awards."
+  ml-eng: "ML engineer with research depth: 2 peer-reviewed publications and an AISTATS 2027 submission, compositional image retrieval at P@5 0.817, a trilingual production voice agent, and open-source contributions to vLLM and SGLang."
+
+# A summary keyed by role family wins over the track's summary (same rule: every number is in career-kb/claims).
+summaries_by_family:
+  "OS / Linux kernel / low-level systems": "Linux and low-level systems engineer: run a production SaaS on a self-hosted bare-metal Linux server (Docker, cron-driven ops, self-hosted CI runner), wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99, and STM32H7/FreeRTOS firmware with 40+ CAN sensor drivers."
+  "platform / infrastructure": "Platform engineer who runs his own production: a 616K-posting job index on a self-hosted bare-metal Linux server (Docker Compose, cron-driven ops, self-hosted CI runner, 1,957 tests in 25 s), a distributed OCR pipeline scaled 2.61x on 3 replicas, and a LiveKit/SIP voice stack on a 4 GB host."
+
+# Default overrides per role family (same keys as a packet's overrides.yaml; a packet's own overrides win).
+family_overrides:
+  "OS / Linux kernel / low-level systems":
+    pin_entries: [proj-homelab, proj-hft]
+    pin_bullets: [exp-guaq.41, exp-guaq.42, exp-guaq.43, proj-homelab.01, proj-homelab.03, proj-hft.02, proj-hft.01, exp-solarmobil.13]
+    sections: [experience, projects, open_source, skills, education, publications]
+  "platform / infrastructure":
+    pin_entries: [proj-homelab]
+    pin_bullets: [exp-guaq.41, exp-guaq.42, exp-guaq.43, exp-guaq.13]
+
+# First bullets of each entry, in order of preference. The first usable one always leads its entry.
+lead_bullets:
+  exp-guaq: [exp-guaq.01, exp-guaq.35, exp-guaq.33, exp-guaq.07]
+  exp-fettle: [exp-fettle.20, exp-fettle.10, exp-fettle.13, exp-fettle.21]
+  exp-teachafy: [exp-teachafy.06, exp-dcpr.04, exp-teachafy.02]
+  exp-dcpr: [exp-dcpr.01, exp-dcpr.06]
+  exp-solarmobil: [exp-solarmobil.13, exp-solarmobil.12, exp-solarmobil.20, exp-solarmobil.17]
+  oss: [oss.01, oss.02, oss.04]
+  proj-hft: [proj-hft.01]
+
+resume:
+  page: {india: A4, us: Letter, ca: Letter, default: A4}
+  font_pt: 9.6
+  max_experience_entries: 4
+  max_concurrent_visible: 3                 # roles overlapping in time; the weakest extra one is dropped
+  max_projects: 2
+  bullets_per_entry: {lead: 4, support: 2, minor: 1}
+  summary: true                             # 2-line positioning block under the header (first-5-seconds read)
+  section_order_by_family:                  # what a screener sees first, by role family (config targeting.role_families names)
+    "inference / ML systems / HPC / kernels": [open_source, experience, projects, skills, education, publications]
+    "research (pre-doc, fellowships, research engineering)": [education, publications, research, open_source, experience, skills]
+  bold_metrics: true
+  skills_rows: 5
+  # Claim posture: which KB statuses may be used with nobody reviewing the page before it is sent.
+  claims_allowed_unattended: [ship, ship-labelled, stretch]
+  claims_allowed_reviewed: [ship, ship-labelled, stretch, risky]   # used only with --reviewed
+  skill_levels_always: [expert, proficient]
+  skill_levels_if_in_jd: [familiar]
+gate:                                       # a packet that fails any of these is held for review, never sent
+  pages: 1
+  min_keyword_coverage: 0.85                # share of the JD's keywords you have evidence for that appear on the page
+  min_fill: 0.86                            # page must look full
+  min_jd_match: 0.5                         # share of all keywords recognised in the posting that the page carries; below this the role is a poor fit, not a wording problem
+  forbid_chars: ["—"]
+
+# ───────────── Applying ─────────────
+apply:
+  mode: live                                # live | dry_run (fill everything, stop before submit, screenshot)
+  where: "your signed-in browser on your computer (jobhunt-apply skill); the cloud routines never submit"
+  daily_cap: {mass: 25, deep: 4}
+  per_company_cap_30d: 2                    # more than two applications to one company in a month reads as spam
+  never_guess: ["work authorisation", "visa sponsorship", "criminal record", "disability", "veteran", "gender", "race/ethnicity", "salary history"]
+  on_unknown_required_question: hold       # hold | skip
+  salary_expectation: "answer only if required: India full-time 'Negotiable, targeting market rate for the role'; if a number is forced, use the posting's top of band"
+
+# ───────────── Outreach ─────────────
+outreach:
+  email: draft                              # draft (Gmail drafts, you press send) | send
+  linkedin: prepare                         # prepare (note + profile link, you click) | send (browser automation: account-restriction risk)
+  max_new_contacts_per_day: 8
+  followup_days: [5, 12]                    # one bump each, then stop
+  never: ["attach a résumé to a first cold message unless asked", "message the same person on two channels in one week", "contact more than 3 people at one company"]
+  email_discovery: ["public sources only: papers, personal sites, GitHub profiles, company pages"]
+
+# ───────────── Inbox monitoring ─────────────
+inbox:
+  labels: {root: "jobhunt", interview: "jobhunt/interview", action: "jobhunt/action-needed", rejection: "jobhunt/rejected"}
+  notify_on: [interview_invite, assessment, recruiter_reply, offer]
+
+# ───────────── Vault export (jobhunt/vault_export.py) ─────────────
+vault:
+  # Branch that receives personal/<category>/<company>/<role>-<id>/ packets, career-kb/companies/ and .agents/handoff/.
+  # PR #263 was merged into main on 2026-11-16. Routines push the personal/, career-kb/companies/ and .agents/handoff/ mirror to this branch,
+  # never to main; the owner merges it into main (a PR from jobhunt-vault) whenever they want the mirror on main.
+  branch: jobhunt-vault

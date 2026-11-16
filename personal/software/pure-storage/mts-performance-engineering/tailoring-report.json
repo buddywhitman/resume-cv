@@ -1,0 +1,156 @@
+{
+ "title": "MTS - Performance Engineering",
+ "company": "Pure Storage",
+ "tracks": [
+  "ml-infra",
+  "embedded",
+  "quant-dev"
+ ],
+ "pages": 1,
+ "fill": 0.989,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Linux",
+   "Performance Engineering",
+   "CAN",
+   "Mentoring",
+   "throughput",
+   "latency",
+   "Benchmarking",
+   "networking",
+   "ACCESSIBILITY",
+   "testing",
+   "compliance"
+  ],
+  "on_page": [
+   "Linux",
+   "Performance Engineering",
+   "CAN",
+   "Mentoring",
+   "throughput",
+   "latency",
+   "Benchmarking",
+   "networking",
+   "ACCESSIBILITY",
+   "testing",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.12",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "performance",
+   "management",
+   "benchmarking",
+   "analysis",
+   "linux",
+   "strategy",
+   "mentoring"
+  ],
+  "in_kb_not_on_page": [
+   "storage",
+   "critical",
+   "sales"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "system-level performance",
+   "mts performance",
+   "data platform"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
