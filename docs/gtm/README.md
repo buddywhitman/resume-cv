@@ -81,3 +81,4 @@ services client is in finance or hiring. Round sizing is in
 - [outreach-packs/](outreach-packs/README.md): one outreach pack per lead segment (sequences, call scripts, objections, offer, tailored openers). Drafts only, nothing sent.
 - Public B2B page: `/hiring-intelligence` (`scraper/b2b_pages.py`); figures come from `FACTS` there and must match the ledger.
 - [../compliance/](../compliance/README.md): crawling-conduct audit, PII inventory, DPDP gap analysis, sub-processors, DDQ closure (2026-11-16).
+- [outreach-plan-2026-11-17.md](outreach-plan-2026-11-17.md): phased send order per lead category, gates and exit criteria. Drafts only.
