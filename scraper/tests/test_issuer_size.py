@@ -82,3 +82,38 @@ class TestEntities(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHiringIntelInputs(unittest.TestCase):
+    """hiring_intel is on the hosted connector: its endpoint becomes a URL path segment."""
+
+    def _run(self, args):
+        import guaq_mcp
+        seen = {}
+
+        class G:
+            def intel(self, name, **params):
+                seen["name"], seen["params"] = name, params
+                return {}
+        out = guaq_mcp.handle(G(), {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                    "params": {"name": "hiring_intel", "arguments": args}})
+        return seen, out
+
+    def test_unknown_endpoint_never_reaches_the_client(self):
+        for bad in ("../jobs", "series?x=1", "settings", "export"):
+            seen, out = self._run({"endpoint": bad})
+            self.assertEqual(seen, {}, bad)
+            self.assertTrue(out["isError"], bad)
+
+    def test_unknown_params_are_dropped(self):
+        seen, _ = self._run({"endpoint": "sectors", "level": "cap_band", "clerk_id": "x"})
+        self.assertEqual(seen, {"name": "sectors", "params": {"level": "cap_band"}})
+
+    def test_client_encodes_the_path_segment(self):
+        import guaq_client
+        g = guaq_client.Guaq(api_key="k", base="https://example.invalid")
+        paths = []
+        g._request = lambda path, *a, **k: paths.append(path) or {}
+        g.intel("../jobs")
+        g.datasets("a/b")
+        self.assertEqual(paths, ["/v1/intel/..%2Fjobs", "/v1/datasets/a%2Fb"])

@@ -697,7 +697,10 @@ def call_tool(g: Guaq, name: str, args: dict):
                   and v}
         return g.signal(args["signal"], **params)
     if name == "hiring_intel":
-        params = {k: v for k, v in args.items() if k != "endpoint" and v not in (None, "")}
+        allowed = next(t for t in TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]
+        if args.get("endpoint") not in allowed["endpoint"]["enum"]:
+            raise ValueError(f"Unknown hiring_intel endpoint {args.get('endpoint')!r}.")
+        params = {k: v for k, v in args.items() if k in allowed and k != "endpoint" and v not in (None, "")}
         if args["endpoint"] == "entity" and "entity" in params:
             params["key"] = params.pop("entity")
         return g.intel(args["endpoint"], **params)

@@ -137,7 +137,8 @@ class Guaq:
         geography, visa, skills, lifecycle, earnings, ... `intel()` lists them. List
         values (entity=["T:NVDA", "T:AMD"]) are sent comma-joined."""
         q = {k: ",".join(v) if isinstance(v, (list, tuple)) else v for k, v in params.items()}
-        return self._request("/v1/intel/" + name if name else "/v1/intel", q)
+        # One path segment, encoded: a name like "../jobs" or "x?y" never reaches another route.
+        return self._request("/v1/intel/" + urllib.parse.quote(name, safe="") if name else "/v1/intel", q)
 
     def signal(self, name: str, **params) -> dict:
         return self._request(f"/v1/signals/{name}", params)
@@ -230,7 +231,7 @@ class Guaq:
     def datasets(self, name: str = "") -> dict:
         """The bulk dataset catalog (Team/Enterprise organisations), or one dataset's
         partitions with rows, bytes and sha256."""
-        return self._request("/v1/datasets/" + name if name else "/v1/datasets")
+        return self._request("/v1/datasets/" + urllib.parse.quote(name, safe="") if name else "/v1/datasets")
 
     def download_dataset(self, name: str, dest: str = ".", since: str = "", until: str = "",
                          progress=None) -> dict:
