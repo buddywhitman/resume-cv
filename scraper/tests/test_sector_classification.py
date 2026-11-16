@@ -70,6 +70,46 @@ UNCHANGED = {
 }
 
 
+GIS_DESC = ("You will build maps in ArcGIS Pro and QGIS, maintain the enterprise geodatabase "
+            "and run spatial analysis on parcel data.")
+LIDAR_DESC = "Process LiDAR point clouds in TerraScan and produce orthophotos using photogrammetry."
+
+
+class TestGeospatialFromDescription(unittest.TestCase):
+    """A generic title whose description names three geospatial tools is a geospatial job;
+    a specific software, sales or clinical title is not moved by the same description."""
+
+    def test_generic_titles_move(self):
+        for title, desc in [("Analyst", GIS_DESC), ("Data Analyst", GIS_DESC),
+                            ("Project Engineer", LIDAR_DESC), ("Technician", LIDAR_DESC),
+                            ("Consultant - Gas and Electric", GIS_DESC)]:
+            with self.subTest(title=title):
+                self.assertEqual(taxonomy.classify_category(title, desc), taxonomy.GEOSPATIAL_PATH)
+
+    def test_specific_titles_stay(self):
+        for title, want in [("Senior Backend Engineer", "engineering/software/backend"),
+                            ("Registered Nurse", "healthcare/nursing"),
+                            ("Account Executive", "business/sales/ae")]:
+            with self.subTest(title=title):
+                self.assertEqual(taxonomy.classify_category(title, GIS_DESC), want)
+
+    def test_one_mention_or_switchgear_is_not_enough(self):
+        self.assertNotEqual(taxonomy.classify_category(
+            "Analyst", "Our platform serves ArcGIS Online customers."), taxonomy.GEOSPATIAL_PATH)
+        self.assertNotEqual(taxonomy.classify_category(
+            "Field Service Engineer", "Commissioning of GIS substations and switchgear."),
+            taxonomy.GEOSPATIAL_PATH)
+
+    def test_gis_tools_are_skills(self):
+        import hierarchical_tagger as h
+        got = set(h.extract_skills(
+            "experience with arcgis pro, qgis, postgis, gdal, google earth engine, erdas imagine "
+            "and envi; lidar and gnss / gps surveying with a total station"))
+        self.assertTrue({"arcgis pro", "qgis", "postgis", "gdal", "google earth engine",
+                         "erdas imagine", "envi", "lidar", "total station"} <= got, got)
+        self.assertNotIn("envi", h.extract_skills("our environment is fast paced; envision more"))
+
+
 class TestSectorTitles(unittest.TestCase):
     def test_each_title_lands_in_its_field(self):
         for title, want in {**EXPECT, **UNCHANGED}.items():

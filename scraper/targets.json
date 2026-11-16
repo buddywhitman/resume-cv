@@ -8853,17 +8853,19 @@
     "name": "Esri India",
     "tier": 3,
     "track": [
-      "systems"
+      "geospatial"
     ],
     "ats": "custom",
-    "careers_url": "https://esriindia.com/company/careers.aspx",
-    "scrape_url": "https://esriindia.com/company/careers.aspx",
+    "careers_url": "https://www.esri.in/en-in/careers/job-search",
+    "scrape_url": "https://www.esri.in/en-in/careers/job-search",
     "scrape_method": "playwright_html",
     "india_offices": [
       "Noida",
       "Bengaluru"
     ],
-    "notes": "GIS/geospatial. Your ArcGIS + GIS integration in telemetry is tangentially relevant."
+    "notes": "New Esri India site; static HTML shows only 2 JD links (search-jobs/<dept>/<slug>-jd); Esri greenhouse board also carries ~3 India roles. Old esriindia.com URL dead",
+    "market": "india",
+    "repaired_from": "zero_jobs_2026-11-16"
   },
   {
     "id": "essilorluxottica",
@@ -19029,16 +19031,18 @@
     "name": "Pixxel",
     "tier": 1,
     "track": [
-      "embedded"
+      "geospatial"
     ],
-    "ats": "custom",
-    "careers_url": "https://pixxel.space/careers",
-    "scrape_url": "https://pixxel.space/careers",
-    "scrape_method": "playwright_html",
+    "ats": "darwinbox",
+    "careers_url": "https://pixxel.darwinbox.in/ms/candidate/careers",
+    "scrape_url": "https://pixxel.darwinbox.in/",
+    "scrape_method": "darwinbox_api",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Space tech, onboard SW, payload processing. Lever API."
+    "notes": "Hyperspectral EO. API at /ms/candidateapi/job?page=1&limit=20 returns 28 (jobscount); alljobs?companyId=main returned CF/'no job found' for curl, so verify the existing darwinbox_api works for this tenant",
+    "market": "india",
+    "repaired_from": "zero_jobs_2026-11-16"
   },
   {
     "id": "pjt",
@@ -19071,13 +19075,15 @@
     "name": "Planet Labs",
     "tier": 1,
     "track": [
-      "software"
+      "geospatial"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.planetlabs.com/careers",
-    "scrape_url": "https://www.planetlabs.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/planetlabs",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/planetlabs/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "notes": "EO; greenhouse slug planetlabs",
+    "repaired_from": "zero_jobs_2026-11-16"
   },
   {
     "id": "planetscale",
@@ -22395,16 +22401,18 @@
     "name": "Skyroot Aerospace",
     "tier": 2,
     "track": [
-      "embedded"
+      "geospatial"
     ],
-    "ats": "custom",
-    "careers_url": "https://skyroot.in/careers",
-    "scrape_url": "https://skyroot.in/careers",
-    "scrape_method": "playwright_html",
+    "ats": "zoho_recruit",
+    "careers_url": "https://skyroot.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://skyroot.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite",
+    "scrape_method": "zoho_recruit_api",
     "india_offices": [
       "Hyderabad"
     ],
-    "notes": "Indian private space launch. Flight SW, GNC, embedded RTOS. Small team."
+    "notes": "Launch vehicles, Hyderabad; public JSON returns 23 with $url per job",
+    "market": "india",
+    "repaired_from": "zero_jobs_2026-11-16"
   },
   {
     "id": "skyworks",
@@ -24598,15 +24606,17 @@
   },
   {
     "id": "tomtom",
-    "name": "Tomtom",
+    "name": "TomTom",
     "tier": 2,
     "track": [
-      "software"
+      "geospatial"
     ],
-    "ats": "custom",
-    "careers_url": "https://tomtom.com/careers",
-    "scrape_url": "https://tomtom.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "lever",
+    "careers_url": "https://jobs.eu.lever.co/tomtom",
+    "scrape_url": "https://api.eu.lever.co/v0/postings/tomtom?mode=json",
+    "scrape_method": "lever_api",
+    "notes": "EU Lever instance; 3 India/Pune",
+    "repaired_from": "zero_jobs_2026-11-16"
   },
   {
     "id": "tonbo",
@@ -176835,5 +176845,331 @@
     "linkedin_depth": 40,
     "discovered_from": "linkedin-slice",
     "notes": "Most Indian GIS/survey employers (Genesys, RMSI, small mapping houses) post nowhere machine-readable; same 8h window as every linkedin target."
+  },
+  {
+    "id": "satsure",
+    "name": "SatSure",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "keka",
+    "careers_url": "https://satsure.keka.com/careers/",
+    "scrape_url": "https://satsure.keka.com/careers/api/embedjobs/default/active/350ad025-b87c-4c10-940f-8f95377d5133",
+    "scrape_method": "keka_api",
+    "market": "india",
+    "discovered_from": "web_search",
+    "notes": "EO/geospatial analytics, Bengaluru; keka embedjobs verified"
+  },
+  {
+    "id": "lepton-software",
+    "name": "Lepton Software",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "keka",
+    "careers_url": "https://leptonsoftware.keka.com/careers",
+    "scrape_url": "https://leptonsoftware.keka.com/careers/api/embedjobs/default/active/daadeff4-b51f-49dc-9965-e1a8701fdbb0",
+    "scrape_method": "keka_api",
+    "market": "india",
+    "discovered_from": "web_search",
+    "notes": "Geospatial network/GIS software (Gurgaon); keka embedjobs verified"
+  },
+  {
+    "id": "skylark-drones",
+    "name": "Skylark Drones",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "keka",
+    "careers_url": "https://skylarkdrones.keka.com/careers/",
+    "scrape_url": "https://skylarkdrones.keka.com/careers/api/embedjobs/default/active/37b28e33-c80d-4ffd-9dce-1ca7b025cc96",
+    "scrape_method": "keka_api",
+    "market": "india",
+    "discovered_from": "web_search",
+    "notes": "Drone survey/GIS, Bengaluru; keka embedjobs verified"
+  },
+  {
+    "id": "digantara",
+    "name": "Digantara",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "kula",
+    "careers_url": "https://careers.kula.ai/digantara",
+    "scrape_url": "https://careers.kula.ai/digantara",
+    "scrape_method": "kula_api",
+    "market": "india",
+    "discovered_from": "web_search",
+    "notes": "Space situational awareness, Bengaluru; Kula-hosted board (static HTML lists ~20 roles in title/location text, no JSON API found); roles at /digantara/<id>"
+  },
+  {
+    "id": "bentley-systems",
+    "name": "Bentley Systems",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "workday",
+    "careers_url": "https://bentleysystems.wd5.myworkdayjobs.com/en-US/bentley",
+    "scrape_url": "https://bentleysystems.wd5.myworkdayjobs.com/wday/cxs/bentleysystems/bentley/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "web_search",
+    "notes": "Infrastructure/geospatial software; Pune India roles (11 with searchText India)"
+  },
+  {
+    "id": "fugro",
+    "name": "Fugro",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "workday",
+    "careers_url": "https://fugro.wd3.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://fugro.wd3.myworkdayjobs.com/wday/cxs/fugro/Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "web_search",
+    "notes": "Geo-data/marine survey"
+  },
+  {
+    "id": "vantor-maxar",
+    "name": "Vantor (Maxar)",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "workday",
+    "careers_url": "https://maxar.wd1.myworkdayjobs.com/en-US/Vantor",
+    "scrape_url": "https://maxar.wd1.myworkdayjobs.com/wday/cxs/maxar/Vantor/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "web_search",
+    "notes": "EO/satellite imagery"
+  },
+  {
+    "id": "topcon-positioning",
+    "name": "Topcon Positioning",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "workday",
+    "careers_url": "https://topcon.wd1.myworkdayjobs.com/en-US/TopconPositioningCareers",
+    "scrape_url": "https://topcon.wd1.myworkdayjobs.com/wday/cxs/topcon/TopconPositioningCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "web_search",
+    "notes": "Surveying/GNSS"
+  },
+  {
+    "id": "here-technologies",
+    "name": "HERE Technologies",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "icims",
+    "careers_url": "https://careers.here.com/",
+    "scrape_url": "https://careers.here.com/",
+    "scrape_method": "icims_api",
+    "discovered_from": "web_search",
+    "notes": "Maps/location platform. iCIMS behind a Jibe careers site (careers.here.com/api/jobs), same reader as AMD/Garmin."
+  },
+  {
+    "id": "mapbox",
+    "name": "Mapbox",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/mapbox",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mapbox",
+    "scrape_method": "ashby_api",
+    "discovered_from": "web_search",
+    "notes": ""
+  },
+  {
+    "id": "iceye",
+    "name": "ICEYE",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/iceye",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/iceye",
+    "scrape_method": "ashby_api",
+    "discovered_from": "web_search",
+    "notes": "SAR satellites"
+  },
+  {
+    "id": "nearmap",
+    "name": "Nearmap",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://jobs.smartrecruiters.com/Nearmap",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Nearmap/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "web_search",
+    "notes": "Aerial imagery; latest release 2026-11-11"
+  },
+  {
+    "id": "woolpert",
+    "name": "Woolpert",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/woolpert",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/woolpert/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": "Geospatial/AEC; 6 India roles"
+  },
+  {
+    "id": "blacksky",
+    "name": "BlackSky",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/blacksky",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/blacksky/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": ""
+  },
+  {
+    "id": "spire-global",
+    "name": "Spire Global",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/spire",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/spire/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": "Space data/weather"
+  },
+  {
+    "id": "hawkeye-360",
+    "name": "HawkEye 360",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/hawkeye360",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/hawkeye360/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": ""
+  },
+  {
+    "id": "albedo-space",
+    "name": "Albedo",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/albedo",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/albedo/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": ""
+  },
+  {
+    "id": "geotab",
+    "name": "Geotab",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/geotab",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/geotab/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": "Location/telematics"
+  },
+  {
+    "id": "auterion",
+    "name": "Auterion",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://job-boards.greenhouse.io/auterion",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/auterion/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "web_search",
+    "notes": "Drone software"
+  },
+  {
+    "id": "orbital-sidekick",
+    "name": "Orbital Sidekick",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "lever",
+    "careers_url": "https://jobs.lever.co/orbitalsidekick",
+    "scrape_url": "https://api.lever.co/v0/postings/orbitalsidekick?mode=json",
+    "scrape_method": "lever_api",
+    "discovered_from": "web_search",
+    "notes": "Hyperspectral pipeline monitoring"
+  },
+  {
+    "id": "synspective",
+    "name": "Synspective",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "recruitee",
+    "careers_url": "https://synspective.recruitee.com",
+    "scrape_url": "https://synspective.recruitee.com/api/offers/",
+    "scrape_method": "recruitee_api",
+    "discovered_from": "web_search",
+    "notes": "SAR satellites, Japan"
+  },
+  {
+    "id": "isispace",
+    "name": "ISISPACE",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "recruitee",
+    "careers_url": "https://isispace.recruitee.com",
+    "scrape_url": "https://isispace.recruitee.com/api/offers/",
+    "scrape_method": "recruitee_api",
+    "discovered_from": "web_search",
+    "notes": "Smallsat"
+  },
+  {
+    "id": "hydrosat",
+    "name": "Hydrosat",
+    "tier": 2,
+    "track": [
+      "geospatial"
+    ],
+    "ats": "recruitee",
+    "careers_url": "https://hydrosat.recruitee.com",
+    "scrape_url": "https://hydrosat.recruitee.com/api/offers/",
+    "scrape_method": "recruitee_api",
+    "discovered_from": "web_search",
+    "notes": "Thermal EO"
   }
 ]

@@ -176,6 +176,19 @@ loses real jobs).
   Energy, Siemens Energy; those go to `core_eng/energy`), and "mapping specialist" is a
   cardiac electrophysiology role. Only GIS *phrases* ("gis analyst", "gis solution
   engineer"...) are keywords; "Quantity/Building Surveyor" stays civil by longest match.
+  **The description can make a generic title geospatial** - the one place it may change the
+  top-level field. `classify_category` files an "Analyst", "Project Engineer", "Technician"
+  or "Consultant" (any result in `taxonomy.GEO_OVERRIDABLE`) under geospatial when the
+  description names 3+ distinct GIS tools/terms (`_GEO_DESC_RE`: ArcGIS, QGIS, PostGIS,
+  LiDAR, photogrammetry, GNSS...). Specific software, AI, sales, PM and clinical leaves are
+  never moved: on 9,925 real Greenhouse postings the rule only fired at Esri, Woolpert,
+  Lyft maps and a GIS consultancy, and a geospatial firm's Market Director stays sales.
+  Those roles reach geospatial seekers through skills instead: the `geospatial` skill area
+  (ArcGIS, QGIS, ERDAS, ENVI, Pix4D, TerraScan, GNSS / GPS surveying...) is extracted into
+  `tech_stack`. Existing rows only change when re-read, because a known posting is never
+  re-upserted (`existing_fps`): run `retag_jobs.py --categories --recategorize` for the title
+  rule and `backfill_descriptions.py --geospatial --limit N --apply` for the description
+  rule (it re-opens generically filed rows at employers that already have geospatial roles).
 - **Description credit per category is capped (`_DESC_CAP`).** Without it, a description
   saying "partner with marketing and sales" thirty times outvoted the title outright and
   "Senior Backend Engineer" classified as marketing. The description still decides alone
@@ -270,7 +283,7 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
 - Title rank words: an explicit entry marker (junior, jr, entry level, trainee, new grad, fresher) beats the rank words around it ("Junior Art Director", "Entry Level Marketing Lead", "Jr/Sr Engineer" are entry), except vp/chief/head of. "Senior Graduate Program Manager" stays senior. Ordinary senses are stripped first (`taxonomy.strip_non_rank_senses`): Senior Living, Principal's Office, Lead Generation, Camp Staff, Junior High.
 - Engineering/General/Group manager and distinguished/technical fellow are senior. Managers with reports (district, area, kitchen, call centre, operations...) never read as entry from a stray "0-2 years" (`taxonomy._TITLE_MANAGER`).
 - Apprenticeship and first-job words in German/French/Spanish/Japanese (Ausbildung, Azubi, duales Studium, alternance, apprenti, Berufseinsteiger, jeune diplome, 新卒, インターン) map to internship/new_grad. "No experience required" / "freshers welcome" with no years reads junior.
-- `feed_index.SENIOR_TITLE_SQL_FALLBACK` is the one title regex (Postgres `\m`/`\M`, Python ``); `dashboard.SENIOR_TITLE_SQL` is the same string. `grade` bit 4 = manager title (`MANAGER_TITLE_SQL`).
+- `feed_index.SENIOR_TITLE_SQL_FALLBACK` is the one title regex (Postgres `\m`/`\M`, Python `\b`); `dashboard.SENIOR_TITLE_SQL` is the same string. `grade` bit 4 = manager title (`MANAGER_TITLE_SQL`).
 - Engine: a person with at most 2 years (not studying) no longer sees senior-typed, senior-titled or people-manager rows; the years ceiling is one year soft (`yoe <= hi + 1`); new-grad roles are hidden from 2+ YOE; for early-career profiles placeholder "mid" rows move to the far band and stated entry rows (graduate/trainee/junior/intern) lead it. The SQL fallback (`?engine=sql`) shares the title regex but not these engine-only rules.
 - Tests: `tests/test_level_rules.py` (table in `tests/level_cases.py`), `tests/test_feed_eligibility_accuracy.py` (real-user mechanical-graduate regression, student/senior personas; SQL regression runs with `FEED_SQL_REGRESSION_DSN`). Audit: `scripts/audits/persona_level_audit.py <dsn>`. Backfill: `python retag_jobs.py --title-levels [--apply]` (dry run on the prod snapshot moves about 5,200 rows across the entry/mid/senior line).
 ### Locations, categories and SQL parity (second pass)

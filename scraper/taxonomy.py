@@ -1436,7 +1436,43 @@ _BARE_TITLES = {"server": "hospitality/fnb", "servers": "hospitality/fnb", "host
                 "team member": "hospitality/fnb", "busser": "hospitality/fnb"}
 
 
+# Tools and terms only a geospatial job names. Three distinct ones in a description make a
+# generically titled posting ("Analyst", "Project Engineer", "Data Analyst") a geospatial
+# role: the title names no field of its own and the description is what it is about. Never
+# applied over a specific software/AI/clinical leaf - an Esri backend engineer stays a
+# backend engineer and is found by geospatial seekers through the ArcGIS skill instead.
+_GEO_DESC_RE = re.compile(
+    r"\b(arcgis|arcpy|arcmap|qgis|postgis|gdal|geoserver|google earth engine|erdas|envi|"
+    r"global mapper|pix4d|metashape|terrascan|lidar|photogrammetr\w*|remote sensing|"
+    r"geospatial|gis|geodatabase|shapefiles?|cartograph\w*|gnss|total station|"
+    r"orthophotos?|orthomosaics?|satellite imagery|spatial analysis|geomatics|"
+    r"land survey\w*|georeferenc\w*|digitiz\w* (?:of )?maps?|map digitiz\w*)\b")
+_GEO_MIN_DESC_TERMS = 3
+# Outcomes a geospatial description may override: no field, a bare root, or a generic
+# family a title like "Analyst"/"Engineer"/"Technician"/"Consultant" lands in. Sales,
+# marketing, programme management and HR are not here: a geospatial firm's Market Director
+# or Project Manager mentions GIS on every line and is still a sales or PM job.
+GEO_OVERRIDABLE = frozenset({
+    "engineering", "engineering/core_eng", "engineering/core_eng/civil",
+    "data_ai", "data_ai/data", "data_ai/data/analytics", "data_ai/research",
+    "public", "public/urban", "trades", "trades/construction", "business/consulting"})
+GEOSPATIAL_PATH = "engineering/core_eng/geospatial"
+
+
+def _geo_desc_terms(description: str) -> set:
+    return {m.group(1).split()[0][:8] for m in _GEO_DESC_RE.finditer(_fold(_strip_benefits(
+        description[:DESC_SCAN_CHARS])))}
+
+
 def classify_category(title: str, description: str = "") -> str:
+    path = _classify_category(title, description)
+    if description and (not path or path in GEO_OVERRIDABLE) \
+            and len(_geo_desc_terms(description)) >= _GEO_MIN_DESC_TERMS:
+        return GEOSPATIAL_PATH
+    return path
+
+
+def _classify_category(title: str, description: str = "") -> str:
     """The deepest category path this posting belongs to, or "" when nothing matched.
 
     Ancestors are implicit in the returned path, so a job stored at
@@ -2765,6 +2801,14 @@ SKILL_AREAS = [
         "Geotechnical analysis", "Site supervision", "Construction scheduling",
         "Building codes & compliance", "Concrete design", "Land development",
     ]),
+    ("geospatial", "Geospatial, GIS & surveying", [
+        "ArcGIS", "ArcGIS Pro", "QGIS", "ArcPy", "PostGIS", "GDAL", "GeoServer",
+        "Google Earth Engine", "ERDAS Imagine", "ENVI", "Global Mapper", "Pix4D",
+        "Agisoft Metashape", "TerraScan", "LiDAR", "Photogrammetry",
+        "Remote sensing", "Satellite image processing", "Spatial analysis", "Cartography",
+        "Geodatabase design", "GNSS / GPS surveying", "Total station", "AutoCAD Map 3D",
+        "OpenLayers", "Web mapping",
+    ]),
     ("design", "Design", [
         "Figma", "Sketch", "Adobe XD", "Photoshop", "Illustrator", "After Effects",
         "Blender", "Prototyping", "Design systems", "User research", "Wireframing",
@@ -2974,7 +3018,7 @@ SKILL_AREA_FOR_CATEGORY = {
     "engineering/hardware": "electrical",
     "engineering/core_eng/mechanical": "mechanical",
     "engineering/core_eng/civil": "civil",
-    "engineering/core_eng/geospatial": "civil",
+    "engineering/core_eng/geospatial": "geospatial",
     "engineering/core_eng": "mechanical",
     "engineering/it_support": "web_cloud",
     "engineering": "programming",
