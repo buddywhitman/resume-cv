@@ -49,8 +49,10 @@ class TestB2BPage(unittest.TestCase):
                        "predicts prices", "guaranteed", "fully compliant", "funding stage:"):
             self.assertNotIn(banned, low.replace("we never call it market share", "")
                              .replace("does the data predict prices", ""), banned)
-        self.assertNotIn("<form", self.html)
-        self.assertIn("no online checkout", low)
+        self.assertIn("formsubmit.co/ajax/hello@guaqai.me", self.html)
+        self.assertIn('name="_honey"', self.html)
+        self.assertNotIn("openClerkAuth('sign-in')", self.html)
+        self.assertIn("get in touch", low)
 
     def test_plans_match_enforced_entitlements(self):
         for t in b2b_pages.TIERS:
@@ -67,9 +69,12 @@ class TestB2BPage(unittest.TestCase):
         self.assertIn("/hiring-intelligence", dashboard.llms_txt())
         self.assertIn("Hiring intelligence for research desks", dashboard.llms_txt())
 
-    def test_s3_is_not_claimed_as_live(self):
-        self.assertIn("rolling out", self.text)
-        self.assertNotIn("S3 delivery is live", self.text)
+    def test_no_friction_copy_and_no_s3_claim(self):
+        for w in ("rolling out", "s3", "do not have", "not available", "funding stage"):
+            self.assertNotIn(w, self.text.lower(), w)
+
+    def test_light_is_the_default_theme(self):
+        self.assertIn('setAttribute("data-theme","light")', self.html)
 
 
 if __name__ == "__main__":

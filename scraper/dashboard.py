@@ -11708,7 +11708,8 @@ def render_legal_page(slug):
     return _render_site_page(slug, title_text, f"{title_text} for jobs.guaqai.me, operated by Guaq AI.", body)
 
 
-def _render_site_page(slug, title_text, description, body, jsonld=None, wide=False, extra_css=""):
+def _render_site_page(slug, title_text, description, body, jsonld=None, wide=False, extra_css="",
+                      header=None, default_light=False):
     """A static page in the site's own header, footer, fonts and theme. `body` is trusted
     HTML built by the caller (legal text is escaped line by line before it gets here).
     `jsonld`: optional list of schema.org blocks for answer engines. `wide` swaps the 720px
@@ -11719,6 +11720,8 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
                   else '<article class="legal-doc" id="legal-main">')
     shell_close = "</main>" if wide else "</article>"
     page_css = f"<style>{extra_css}</style>" if extra_css else ""
+    light = ('<script>try{if(!localStorage.getItem("guaq.theme"))document.documentElement.setAttribute("data-theme","light")}'
+             'catch(e){document.documentElement.setAttribute("data-theme","light")}</script>') if default_light else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11738,6 +11741,7 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 {ld}
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
+{light}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
@@ -11748,7 +11752,7 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 <body>
 {_GTM_BODY}
 <a class="legal-skip" href="#legal-main">Skip to content</a>
-{_SITE_HEADER}
+{header or _SITE_HEADER}
 {shell_open}
 {body}
 {shell_close}
@@ -11817,11 +11821,17 @@ def render_watch_page(slug: str) -> str:
     return _render_site_page(slug, w["title"], w["description"], body, jsonld=jsonld)
 
 
+_B2B_HEADER = re.sub(r"<button onclick=\"openClerkAuth\('sign-in'\)\".*?</button>",
+                     '<a class="btn primary" href="#contact">Get in touch</a>',
+                     _SITE_HEADER, count=1, flags=re.S)
+
+
 def render_b2b_page():
     """/hiring-intelligence: the B2B page (b2b_pages.py), in the site shell, full width."""
     title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
     return _render_site_page(b2b_pages.SLUG, title, description, body, jsonld=ld,
-                             wide=True, extra_css=b2b_pages.PAGE_CSS)
+                             wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
+                             header=_B2B_HEADER)
 
 
 def render_connector_page(which):

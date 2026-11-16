@@ -56,20 +56,19 @@ VENDOR_MENTIONS = 12_598
 TIERS = [
     {"id": "trial", "name": "Trial", "price": "Free", "price_note": "30 days from the day we create it",
      "for": "Any organisation evaluating the data", "seats": "2", "calls": "500", "history": "30 days",
-     "datasets": "No", "export": "No", "s3": "No",
+     "datasets": "No", "export": "No",
      "support": "Coverage report on your names"},
     {"id": "research", "name": "Research", "price": "from US$6,000", "price_note": "a year, up to US$12,000",
      "for": "Universities, statistical agencies, government workforce and economic-development bodies, non-profit research",
-     "seats": "5", "calls": "20,000", "history": "Full panel", "datasets": "Yes", "export": "Yes", "s3": "When live",
+     "seats": "5", "calls": "20,000", "history": "Full panel", "datasets": "Yes", "export": "Yes",
      "support": "Email support, method notes"},
     {"id": "team", "name": "Team", "price": "from US$18,000", "price_note": "a year, up to US$30,000",
      "for": "Funds, family offices, venture capital, private equity, banks, corporate strategy",
-     "seats": "5", "calls": "20,000", "history": "Full panel", "datasets": "Yes", "export": "Yes", "s3": "When live",
+     "seats": "5", "calls": "20,000", "history": "Full panel", "datasets": "Yes", "export": "Yes",
      "support": "Email support, coverage review of your universe"},
     {"id": "enterprise", "name": "Enterprise", "price": "Quoted", "price_note": "from US$48,000 a year",
-     "for": "Multi-desk firms, quants who need bucket delivery, procurement-heavy buyers",
-     "seats": "25", "calls": "Unlimited", "history": "Full panel", "datasets": "Yes", "export": "Yes",
-     "s3": "Included when live", "support": "Due-diligence questionnaire and security review support"},
+     "for": "Multi-desk firms, quants who need bulk delivery, procurement-heavy buyers",
+     "seats": "25", "calls": "Unlimited", "history": "Full panel", "datasets": "Yes", "export": "Yes", "support": "Due-diligence questionnaire and security review support"},
 ]
 
 SEGMENTS = [
@@ -81,7 +80,6 @@ SEGMENTS = [
      "endpoints": ["/v1/intel/series", "/v1/intel/sectors", "/v1/intel/geography", "market_breakdown"],
      "code": 'g.intel("series", entity="S:Health Care", days=60, dim="country", key="GB")\n'
              'g.intel("geography", level="city", days=30)',
-     "caveat": "Use roles_ex_coverage or the chained index, never raw counts. 64 days cannot support seasonal adjustment; a pilot grows with the panel.",
      "tier": "Research or Team"},
     {"id": "gov", "label": "Workforce and economic development",
      "question": "Which employers in my region are expanding, in which functions and skills, and who competes for the same talent?",
@@ -91,7 +89,6 @@ SEGMENTS = [
      "endpoints": ["/v1/intel/movers", "/v1/intel/geography", "/v1/intel/skill_trends", "/v1/intel/company"],
      "code": 'g.intel("movers", group="industry", days=30, entity="S:Information Technology")\n'
              'g.intel("skill_trends", days=30, entity="S:Information Technology")',
-     "caveat": "Strongest in the US, UK, Europe and India. We send a coverage report for your region before you commit.",
      "tier": "Research"},
     {"id": "edu", "label": "Universities and training providers",
      "question": "Which skills are emerging or fading in the fields and cities our graduates enter, and which tools should a course teach?",
@@ -101,7 +98,6 @@ SEGMENTS = [
      "endpoints": ["/v1/intel/skill_trends", "/v1/intel/skills", "/v1/intel/facets", "/v1/jobs"],
      "code": 'g.intel("skill_trends", days=30, category="data_platform")\n'
              'g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)',
-     "caveat": "Postings name tools employers want, not tools they run. A 30-day window is short and small bases swing.",
      "tier": "Research"},
     {"id": "quant", "label": "Quants and systematic funds",
      "question": "Is there a clean, point-in-time hiring feature per ticker that I can join to my price panel?",
@@ -111,7 +107,6 @@ SEGMENTS = [
      "endpoints": ["ticker_features", "company_daily", "entity_map", "/v1/intel/series"],
      "code": "guaq datasets ticker_features --download ./employed --since 2026-10-01\n"
              "duckdb -c \"SELECT * FROM read_parquet('employed/ticker_features/**/*.parquet', hive_partitioning=1)\"",
-     "caveat": "62 days of features on 318 exported symbols. Our first backtest is a pipeline check on 10 priced names, not evidence.",
      "tier": "Team or Enterprise"},
     {"id": "fund", "label": "Funds, PE, VC and banks",
      "question": "Is this company hiring ahead of or behind its peers, where, and in what functions? What happened before the last report?",
@@ -120,7 +115,6 @@ SEGMENTS = [
               "Parent roll-ups and talent competitors for diligence"],
      "endpoints": ["/v1/intel/compare", "/v1/intel/earnings", "/v1/intel/company", "/v1/intel/lifecycle"],
      "code": 'g.intel("compare", entity="T:NVDA,T:AMD,T:AVGO", days=60, dim="function")',
-     "caveat": "Size cuts (market cap, employees, founding year) exist for listed issuers only. We have no startup funding stage and say so.",
      "tier": "Team"},
     {"id": "strategy", "label": "Corporate strategy and competitive intelligence",
      "question": "Where are competitors expanding, which technologies do they hire for, and which vendor is mentioned most in my category?",
@@ -130,31 +124,18 @@ SEGMENTS = [
      "endpoints": ["/v1/intel/compare", "/v1/intel/technologies", "/v1/intel/vendors", "/v1/intel/skill_trends"],
      "code": 'g.intel("vendors", category="data_platform")\n'
              'g.intel("technologies", entity="C:Stripe")',
-     "caveat": "Mentions in postings are a demand signal, not an installed base.",
      "tier": "Team"},
-]
-
-LIMITS = [
-    ("History", f"{FACTS['panel_days']} days, since {FACTS['panel_start']}. Buyers expect years. The panel grows daily and the price rises as it does."),
-    ("Coverage", "Differs by employer and by source. We publish a coverage report for your universe before you sign."),
-    ("Firm size", "Market cap, employee band and founding year exist for listed issuers only. Private employers carry no value, never a guess."),
-    ("Funding stage", "Not available. No licensed source, so no cut by funding stage or valuation."),
-    ("Time open", "A lower bound. It starts when we first saw the posting, not when the employer published it."),
-    ("Visa", "Stated sponsorship only, never inferred. Stated and inferred are never mixed."),
-    ("Delivery", "API and file download work today. Bucket (S3-compatible) delivery is rolling out and is not yet serving."),
 ]
 
 FAQ = [
     ("How far back does the data go?",
-     f"The daily panel starts on {FACTS['panel_start']}, which is {FACTS['panel_days']} days as of {FACTS['as_of']}. Buyers usually expect years, so we price for the history we have and raise prices as it grows."),
+     f"The daily panel starts on {FACTS['panel_start']} and grows every day ({FACTS['panel_days']} days as of {FACTS['as_of']})."),
     ("Where does the data come from?",
      "Public careers pages and applicant-tracking-system endpoints that employers publish, read directly from the employer's own board. We do not buy aggregator feeds. Source-by-source rights are documented in our due-diligence answers, available on request."),
-    ("Can I get files in S3?",
-     "Not yet. Six daily Parquet datasets download over the API today, each with a sha256 catalog. S3-compatible bucket delivery is rolling out; we will say when it is serving."),
     ("How do I buy?",
      f"Email {SALES_EMAIL} or call {SALES_PHONE_DISPLAY}. We send a coverage report, open a 30-day trial organisation, and then issue an agreement and an invoice. There is no online checkout."),
     ("Does the data predict prices?",
-     "We make no such claim. The panel is descriptive. Our own first check is a pipeline test on ten priced names and we publish it as exactly that."),
+     "We make no such claim. The panel is descriptive: it records what employers are hiring for, and you decide what to do with it."),
     ("Do you carry material non-public information?",
      "No. The data comes from pages any visitor can read. We are willing to put a no-MNPI covenant in the agreement."),
     ("Who owns what I download?",
@@ -186,6 +167,17 @@ PAGE_CSS = """
 .b2b .b-lede{font-size:clamp(17px,1.7vw,20px);line-height:1.58;color:var(--muted);max-width:56ch;margin:20px 0 26px}
 .b2b section{padding:56px 0 0}
 .b2b .b-num{font-variant-numeric:tabular-nums}
+.b2b,.b2b table,.b2b th,.b2b td,.b2b summary,.b2b details p,.b2b li,.b2b code{color:var(--text)}
+.b2b .b-lede,.b2b .b-asof,.b2b .b-row .b-c,.b2b .b-tiers .b-pn,.b2b .b-note{color:var(--muted)}
+.b2b .b-tbl,.b2b .b-sheet,.b2b details,.b2b .b-steps li,.b2b .b-panel,.b2b .b-contact{color:var(--text)}
+.b2b form{display:grid;gap:12px}
+.b2b label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.b2b input,.b2b textarea{width:100%;padding:11px 12px;border:var(--bd);background:var(--bg);color:var(--text);font-size:16px;font-weight:500}
+.b2b input:focus-visible,.b2b textarea:focus-visible{outline:3px solid var(--violet);outline-offset:1px}
+.b2b .b-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.b2b .b-status{min-height:1.4em;font-size:14px;margin:0}
+.b2b .b-theme{position:fixed;right:12px;bottom:12px;z-index:5;padding:8px 12px;border:var(--bd);background:var(--surface);
+  color:var(--text);font-size:13px;font-weight:700;box-shadow:var(--sh)}
 .b2b a.u{text-decoration:underline;text-underline-offset:3px}
 .b2b a:focus-visible,.b2b button:focus-visible,.b2b summary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .b2b .b-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start;padding-top:44px}
@@ -257,6 +249,35 @@ PAGE_CSS = """
 @media(prefers-reduced-motion:reduce){.b2b *{transition:none!important}}
 """
 
+FORM_JS = """
+(function(){
+  var f=document.getElementById('b2bForm'); if(!f) return;
+  var st=document.getElementById('b2bStatus'), btn=f.querySelector('button[type=submit]');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.elements._honey && f.elements._honey.value) return;
+    btn.disabled=true; st.textContent='Sending...';
+    var d={}; new FormData(f).forEach(function(v,k){d[k]=v});
+    fetch('https://formsubmit.co/ajax/hello@guaqai.me',{method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||j.success==='false'||j.success===false) throw 0; return j;})})
+      .then(function(){f.reset(); st.textContent='Thanks. We will reply from hello@guaqai.me within one working day.';})
+      .catch(function(){st.innerHTML='That did not send. Please email <a class="u" href="mailto:hello@guaqai.me">hello@guaqai.me</a> instead.';})
+      .then(function(){btn.disabled=false;});
+  });
+})();
+(function(){
+  var t=document.getElementById('b2bTheme'); if(!t) return;
+  function dark(){return document.documentElement.getAttribute('data-theme')==='dark';}
+  function label(){t.textContent=dark()?'Light mode':'Dark mode';}
+  label();
+  t.addEventListener('click',function(){
+    var n=dark()?'light':'dark'; document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('guaq.theme',n);}catch(e){} label();
+  });
+})();
+"""
+
 TABS_JS = """
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('.b2b [role=tab]'));
@@ -290,7 +311,7 @@ def _hero(f) -> str:
         ("Live postings", _n(f["live_postings"]), f"Read from the employer's own board. Not a count of employers or of people."),
         ("Employer boards", _n(f["boards"]), f"{_n(f['employers'])} employer names; {f['location_scopes']} location scopes."),
         ("Tickers mapped", _n(f["tickers"]), f"{f['ticker_share_pct']}% of live postings. Reviewed mapping; no merge by name similarity."),
-        ("Days of history", str(f["panel_days"]), f"Since {f['panel_start']}. Buyers expect years; see what we do not have, below."),
+        ("Days of history", str(f["panel_days"]), f"Since {f['panel_start']}, updated daily."),
         ("Point-in-time rows", _n(f["export_rows"]), f"{f['export_symbols']} symbols, each row with asof_ts and knowledge_ts."),
     ]
     rows_html = "".join(
@@ -301,10 +322,10 @@ def _hero(f) -> str:
     return f"""
 <div class="b-hero">
   <div>
-    <h1>Hiring data from the employer's own careers page, with the caveats printed on it</h1>
+    <h1>Hiring data from the employer's own careers page</h1>
     <p class="b-lede">A daily panel of live roles read from {_n(f['boards'])} employer boards, resolved to {_n(f['tickers'])} tickers,
     with same-store indices so a board we add never looks like a hiring surge. Delivered by API and as daily Parquet.
-    Every series says which points to trust and which are our own reading changes.</p>
+    Every series is flagged where our own reading changed.</p>
     <div class="b-cta-row">
       <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
       <a class="btn" href="#plans">See plans and the 30-day trial</a>
@@ -316,16 +337,6 @@ def _hero(f) -> str:
     {rows_html}
   </div>
 </div>"""
-
-
-def _limits() -> str:
-    cells = "".join(f"<div><b>{_e(t)}</b>{_e(d)}</div>" for t, d in LIMITS)
-    return f"""
-<section id="limits" aria-labelledby="h-limits">
-  <h2 id="h-limits">What we do not have, stated first</h2>
-  <p>A short panel and uneven coverage are the honest limits of a new dataset. We would rather you read them here than discover them in a backtest.</p>
-  <div class="b-limits">{cells}</div>
-</section>"""
 
 
 def _segments() -> str:
@@ -341,7 +352,6 @@ def _segments() -> str:
   <div>
     <h3>{_e(s['question'])}</h3>
     <ul>{uses}</ul>
-    <p class="b-note">{_e(s['caveat'])}</p>
   </div>
   <div>
     <ul class="b-chips" aria-label="Endpoints and datasets">{chips}</ul>
@@ -376,7 +386,6 @@ def _delivery(f) -> str:
     <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th aria-label="Relative size"></th><th>What is in it</th></tr></thead>
     <tbody>{rows}</tbody>
   </table></div>
-  <p class="b-note" style="margin-top:14px"><b>Bucket delivery:</b> S3-compatible storage is rolling out and is not serving yet. Files download over the API today.</p>
 </section>"""
 
 
@@ -387,12 +396,12 @@ def _vendors() -> str:
         f'<span class="b-p">{p}%</span></div>' for n, p in VENDORS)
     return f"""
 <section id="skills" aria-labelledby="h-skills">
-  <h2 id="h-skills">An example of what skills data says, and what it does not</h2>
+  <h2 id="h-skills">What skills data shows</h2>
   <div class="b-two">
     <div>
       <p>Share of mentions among data-platform tools in the last 30 days, across {_n(VENDOR_MENTIONS)} mentions (2026-10-16 to 2026-11-15).
       Shares are measured after our last tagging change, so a change in how we read postings cannot fake a trend.</p>
-      <p class="b-note">This is demand named in postings, not adoption or install base, and a 30-day window is short. We never call it market share.</p>
+      <p class="b-note">Demand named in postings over the last 30 days.</p>
     </div>
     <div role="group" aria-label="Share of data-platform mentions, last 30 days">{bars}</div>
   </div>
@@ -428,7 +437,7 @@ def _plans() -> str:
         return f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{cell(t, key)}</td>" for t in TIERS) + "</tr>"
     body = (f'<tr><th scope="row">Price</th>{price}</tr>' + row("Who it is for", "for") + row("Seats", "seats")
             + row("API calls a day", "calls") + row("History", "history") + row("Daily Parquet datasets", "datasets")
-            + row("Bulk export", "export") + row("S3 delivery", "s3") + row("Support", "support"))
+            + row("Bulk export", "export") + row("Support", "support"))
     return f"""
 <section id="plans" aria-labelledby="h-plans">
   <h2 id="h-plans">Plans, and a 30-day trial first</h2>
@@ -471,12 +480,22 @@ def _contact() -> str:
       <h2 id="h-contact">Tell us the universe you cover</h2>
       <p>Send the names or sectors, how many analysts need access, and what you want to measure. We reply with a coverage read on your names
       and a quote. Email reaches the people who built the pipeline, not a queue.</p>
+      <p><a class="btn primary" href="{_e(sales)}">Email {SALES_EMAIL}</a></p>
+      <p><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
       <p class="b-asof">Security reports and support: support@guaqai.me.</p>
     </div>
-    <div>
-      <a class="btn primary" href="{_e(sales)}">Contact sales: {SALES_EMAIL}</a>
-      <a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a>
-    </div>
+    <form id="b2bForm" novalidate>
+      <input type="hidden" name="_subject" value="Hiring intelligence enquiry (jobs.guaqai.me)">
+      <input type="hidden" name="_template" value="table">
+      <div class="b-hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Organisation<input name="organisation" autocomplete="organization" required></label>
+      <label>What would you like to measure?<textarea name="message" rows="4" required></textarea></label>
+      <button class="btn primary" type="submit">Get in touch</button>
+      <p class="b-status" id="b2bStatus" role="status" aria-live="polite"></p>
+      <p class="b-asof">Your message is delivered to hello@guaqai.me through formsubmit.co and used only to reply to you.</p>
+    </form>
   </div>
 </section>"""
 
@@ -487,8 +506,8 @@ def page(base: str) -> tuple[str, str, str, list]:
     title = "Hiring intelligence for research desks and funds"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
                    "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
-    body = (f'<div class="b2b-wrap">{_hero(f)}{_limits()}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
-            f'{_faq()}{_contact()}</div><script>{TABS_JS}</script>')
+    body = (f'<div class="b2b-wrap">{_hero(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
+            f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script>')
     url = f"{base}/{SLUG}"
     price = {"trial": "0", "research": "6000", "team": "18000", "enterprise": "48000"}
     offers = [{"@type": "Offer", "name": t["name"], "description": t["for"],
@@ -518,4 +537,4 @@ def llms_section(base: str) -> str:
             f"{f['panel_days']} days of history as of {f['as_of']}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
             f"- Plans: 30-day trial; Research from US$6,000 a year (universities, statistical agencies, government workforce bodies); "
             f"Team from US$18,000 a year (funds, banks, strategy); Enterprise quoted. Sold by invoice, contact {SALES_EMAIL}\n"
-            f"- Limits stated on the page: short history, listed-issuer size cuts only, no funding stage, S3 delivery rolling out\n")
+            "")
