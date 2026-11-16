@@ -82,9 +82,7 @@ def remove_session(session_id: str):
 # Tools the HOSTED connector does not offer. export_jobs writes a file to a path the caller
 # names; on the stdio server that is the user's own machine, but here it would be OUR server's
 # disk, so it is removed from tools/list and refused in tools/call.
-# hiring_intel is held back from the hosted connector only until the marketplace listings
-# (which state the tool count) are resubmitted; stdio users have it now.
-REMOTE_HIDDEN_TOOLS = frozenset({"export_jobs", "hiring_intel"})
+REMOTE_HIDDEN_TOOLS = frozenset({"export_jobs"})
 
 
 def _lacks_account_scope(client: Optional[Guaq]) -> bool:

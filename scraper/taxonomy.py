@@ -164,8 +164,27 @@ _T = [
       "draftsperson|drafter|draftsman|bim modeler|bim modelling|bim coordinator|resident engineer|"
       "project engineer civil|highway design|land development engineer|water engineer|"
       "wastewater engineer|stormwater|civil engineer|structural engineer|"
-      "construction engineer|site engineer|geotechnical|surveyor|quantity surveyor|"
+      "construction engineer|site engineer|geotechnical|quantity surveyor|building surveyor|building surveying|quantity surveying|project surveyor|cost surveyor|commercial surveyor|"
       "bridge engineer|highway engineer", []),
+     # No bare "gis": in power engineering it is gas-insulated switchgear (Hitachi Energy,
+     # Siemens Energy "GIS Field Service Technician"). No bare "mapping specialist": that is
+     # a cardiac electrophysiology role. "Quantity Surveyor" stays civil by longest match.
+     ("geospatial", "Geospatial, GIS & Surveying", "gis analyst|gis engineer|"
+      "gis developer|gis specialist|gis technician|gis consultant|gis manager|gis lead|"
+      "gis coordinator|gis intern|gis executive|gis data|gis solution engineer|gis solutions engineer|"
+      "gis industry solutions|gis administrator|gis mapping|gis professional|gis officer|gis trainer|"
+      "gis integration|gis project|gis instructor|gis architect|gis scientist|gis support|"
+      "gis operator|gis team|gis programmer|gis application|applied gis|enterprise gis|geospatial|geospatial analyst|"
+      "geospatial engineer|geospatial developer|geospatial data|geospatial scientist|"
+      "remote sensing|remote sensing scientist|remote sensing analyst|photogrammetry|"
+      "photogrammetrist|cartographer|cartography|geomatics|geomatic|geoinformatics|"
+      "geo informatics|surveyor|land surveyor|land survey|survey engineer|"
+      "survey technician|survey manager|surveying|hydrographic surveyor|topographic surveyor|"
+      "geodesy|geodetic|cadastral|lidar technician|lidar analyst|lidar processing|"
+      "lidar data|lidar specialist|mobile mapping|earth observation|satellite imagery|"
+      "imagery analyst|arcgis developer|arcgis analyst|arcgis specialist|qgis|spatial analyst|spatial data|spatial data scientist|"
+      "location intelligence|map data|digital mapping|hd map|hd maps|map editor|"
+      "gis digitizer", []),
      ("chemical", "Chemical & Process", "chemical engineering|process engineering|process technologist|"
       "chemical engineer|process engineer|"
       "petrochemical|refinery|polymer engineer|process safety", []),
@@ -178,7 +197,7 @@ _T = [
       "lean engineer|tool and die", []),
      ("energy", "Energy & Power", "power engineer|energy engineer|renewable energy|"
       "solar engineer|wind engineer|nuclear engineer|grid engineer|substation|"
-      "transmission engineer|oil and gas", []),
+      "transmission engineer|oil and gas|gas insulated switchgear|gis switchgear|switchgear", []),
      ("marine_eng", "Marine & Naval Engineering", "marine engineer|naval architect|"
       "shipbuilding|offshore engineer|subsea", []),
      ("biomedical_eng", "Biomedical Engineering", "biomedical engineer|"
@@ -772,7 +791,7 @@ _T = [
     "livelihoods|community mobilizer|csr|social impact|"
     "grant writer|fundraising|philanthropy|humanitarian", []),
    ("urban", "Urban Planning & Infrastructure Policy", "urban planner|"
-    "town planning|transport planner|gis analyst|smart city|"
+    "town planning|transport planner|smart city|"
     "infrastructure policy", []),
    ("diplomacy", "International Relations & Diplomacy", "diplomat|foreign service|"
     "international relations|multilateral|united nations|"
@@ -1417,7 +1436,43 @@ _BARE_TITLES = {"server": "hospitality/fnb", "servers": "hospitality/fnb", "host
                 "team member": "hospitality/fnb", "busser": "hospitality/fnb"}
 
 
+# Tools and terms only a geospatial job names. Three distinct ones in a description make a
+# generically titled posting ("Analyst", "Project Engineer", "Data Analyst") a geospatial
+# role: the title names no field of its own and the description is what it is about. Never
+# applied over a specific software/AI/clinical leaf - an Esri backend engineer stays a
+# backend engineer and is found by geospatial seekers through the ArcGIS skill instead.
+_GEO_DESC_RE = re.compile(
+    r"\b(arcgis|arcpy|arcmap|qgis|postgis|gdal|geoserver|google earth engine|erdas|envi|"
+    r"global mapper|pix4d|metashape|terrascan|lidar|photogrammetr\w*|remote sensing|"
+    r"geospatial|gis|geodatabase|shapefiles?|cartograph\w*|gnss|total station|"
+    r"orthophotos?|orthomosaics?|satellite imagery|spatial analysis|geomatics|"
+    r"land survey\w*|georeferenc\w*|digitiz\w* (?:of )?maps?|map digitiz\w*)\b")
+_GEO_MIN_DESC_TERMS = 3
+# Outcomes a geospatial description may override: no field, a bare root, or a generic
+# family a title like "Analyst"/"Engineer"/"Technician"/"Consultant" lands in. Sales,
+# marketing, programme management and HR are not here: a geospatial firm's Market Director
+# or Project Manager mentions GIS on every line and is still a sales or PM job.
+GEO_OVERRIDABLE = frozenset({
+    "engineering", "engineering/core_eng", "engineering/core_eng/civil",
+    "data_ai", "data_ai/data", "data_ai/data/analytics", "data_ai/research",
+    "public", "public/urban", "trades", "trades/construction", "business/consulting"})
+GEOSPATIAL_PATH = "engineering/core_eng/geospatial"
+
+
+def _geo_desc_terms(description: str) -> set:
+    return {m.group(1).split()[0][:8] for m in _GEO_DESC_RE.finditer(_fold(_strip_benefits(
+        description[:DESC_SCAN_CHARS])))}
+
+
 def classify_category(title: str, description: str = "") -> str:
+    path = _classify_category(title, description)
+    if description and (not path or path in GEO_OVERRIDABLE) \
+            and len(_geo_desc_terms(description)) >= _GEO_MIN_DESC_TERMS:
+        return GEOSPATIAL_PATH
+    return path
+
+
+def _classify_category(title: str, description: str = "") -> str:
     """The deepest category path this posting belongs to, or "" when nothing matched.
 
     Ancestors are implicit in the returned path, so a job stored at
@@ -2746,6 +2801,14 @@ SKILL_AREAS = [
         "Geotechnical analysis", "Site supervision", "Construction scheduling",
         "Building codes & compliance", "Concrete design", "Land development",
     ]),
+    ("geospatial", "Geospatial, GIS & surveying", [
+        "ArcGIS", "ArcGIS Pro", "QGIS", "ArcPy", "PostGIS", "GDAL", "GeoServer",
+        "Google Earth Engine", "ERDAS Imagine", "ENVI", "Global Mapper", "Pix4D",
+        "Agisoft Metashape", "TerraScan", "LiDAR", "Photogrammetry",
+        "Remote sensing", "Satellite image processing", "Spatial analysis", "Cartography",
+        "Geodatabase design", "GNSS / GPS surveying", "Total station", "AutoCAD Map 3D",
+        "OpenLayers", "Web mapping",
+    ]),
     ("design", "Design", [
         "Figma", "Sketch", "Adobe XD", "Photoshop", "Illustrator", "After Effects",
         "Blender", "Prototyping", "Design systems", "User research", "Wireframing",
@@ -2955,6 +3018,7 @@ SKILL_AREA_FOR_CATEGORY = {
     "engineering/hardware": "electrical",
     "engineering/core_eng/mechanical": "mechanical",
     "engineering/core_eng/civil": "civil",
+    "engineering/core_eng/geospatial": "geospatial",
     "engineering/core_eng": "mechanical",
     "engineering/it_support": "web_cloud",
     "engineering": "programming",

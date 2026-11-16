@@ -659,6 +659,17 @@ ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS industry TEXT;
 ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS sector_source TEXT;
 CREATE INDEX IF NOT EXISTS idx_company_entities_sector ON company_entities (sector)
     WHERE sector IS NOT NULL;
+-- Firm size for listed issuers (data/issuer_size.json, built by
+-- scripts/audits/ticker_registry/build_size.py): market cap in USD and its band, employees
+-- and their band, founding year, and the date the source was read. NULL for unlisted.
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS market_cap_usd BIGINT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS cap_band TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS employees INTEGER;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS employee_band TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS founded_year INTEGER;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS size_as_of DATE;
+CREATE INDEX IF NOT EXISTS idx_company_entities_cap_band ON company_entities (cap_band)
+    WHERE cap_band IS NOT NULL;
 """
 
 
@@ -679,6 +690,21 @@ def _load_sectors() -> dict:
 
 
 SECTORS: dict = _load_sectors()
+
+
+def _load_size() -> dict:
+    try:
+        return json.loads((Path(__file__).parent / "data" / "issuer_size.json")
+                          .read_text(encoding="utf-8")).get("issuers", {})
+    except (OSError, ValueError):
+        return {}
+
+
+# {symbol: {market_cap_usd, cap_band, employees, employee_band, founded_year, ...}}
+SIZE: dict = _load_size()
+CAP_BANDS = ("mega", "large", "mid", "small", "micro", "nano")
+EMPLOYEE_BANDS = ("10,001+", "5,001-10,000", "1,001-5,000", "501-1,000", "201-500", "51-200",
+                  "11-50", "1-10")
 
 # Name rules: a word in the employer's own name that names its line of business. Only
 # words that are rarely used for anything else. "health" alone is NOT here (Health Catalyst
@@ -763,12 +789,16 @@ def refresh(conn, limit: int = 0) -> dict:
         mix: dict = {}
         for co, dom, n in cur.fetchall():
             mix.setdefault(co, {})[dom or "unspecified"] = n
-        stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0, "with_sector": 0}
+        stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0, "with_sector": 0,
+                 "with_size": 0}
         for company, postings in rows:
             r = resolve(company)
             sector, industry, sector_source = sector_for(r, company, mix.get(company))
             if sector:
                 stats["with_sector"] += 1
+            z = SIZE.get(r["ticker"] or "", {})
+            if z:
+                stats["with_size"] += 1
             if r["ticker"]:
                 stats["with_ticker"] += 1
             if r["method"] == "normalized_only":
@@ -776,8 +806,9 @@ def refresh(conn, limit: int = 0) -> dict:
             cur.execute("""
                 INSERT INTO company_entities (raw_company, canonical, ticker, exchange,
                     country, parent, business_unit, method, postings, sector, industry,
-                    sector_source, updated_at)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, NOW())
+                    sector_source, market_cap_usd, cap_band, employees, employee_band,
+                    founded_year, size_as_of, updated_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, NOW())
                 ON CONFLICT (raw_company) DO UPDATE SET
                     canonical = CASE WHEN company_entities.reviewed_by IS NULL
                                      THEN EXCLUDED.canonical ELSE company_entities.canonical END,
@@ -809,9 +840,15 @@ def refresh(conn, limit: int = 0) -> dict:
                                      OR company_entities.sector IS NULL
                                      OR company_entities.sector_source LIKE 'inferred:%%'
                                      THEN EXCLUDED.sector_source ELSE company_entities.sector_source END,
+                    -- Size always follows the source file: it is a market reading, not a
+                    -- judgement a reviewer makes.
+                    market_cap_usd = EXCLUDED.market_cap_usd, cap_band = EXCLUDED.cap_band,
+                    employees = EXCLUDED.employees, employee_band = EXCLUDED.employee_band,
+                    founded_year = EXCLUDED.founded_year, size_as_of = EXCLUDED.size_as_of,
                     updated_at = NOW();
             """, (company, r["canonical"], r["ticker"], r["exchange"], r["country"],
                   r["parent"], r["business_unit"], r["method"], postings, sector, industry,
-                  sector_source))
+                  sector_source, z.get("market_cap_usd"), z.get("cap_band"), z.get("employees"),
+                  z.get("employee_band"), z.get("founded_year"), z.get("market_cap_as_of")))
     conn.commit()
     return stats

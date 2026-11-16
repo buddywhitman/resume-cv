@@ -35,6 +35,7 @@ import psycopg2.extras
 from dotenv import load_dotenv
 
 import scraper as S
+import taxonomy
 
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
@@ -282,6 +283,10 @@ def main():
                     help="re-read contract/part_time/permanent/freelance rows the title does not "
                          "back, and masters/phd rows, writing only employment_type and education_req "
                          "(see engagement_pass)")
+    ap.add_argument("--geospatial", action="store_true",
+                    help="re-open generically filed rows (taxonomy.GEO_OVERRIDABLE) at employers "
+                         "where 5%+ of live roles are geospatial: an 'Analyst' whose description names "
+                         "ArcGIS, QGIS and LiDAR is a geospatial job, and gains those skills")
     ap.add_argument("--after-id", type=int, default=0,
                     help="with --engagement: resume after this row id (the last id is printed)")
     ap.add_argument("--dsn", default=DB_DSN)
@@ -329,6 +334,16 @@ def main():
                           "AND (category_path LIKE 'engineering/software/mobile%%' OR title ~* 'coding') "
                           "AND title !~* '(app|android|ios|flutter|react native|kotlin|swift|developer|"
                           "engineer|software|sdk|frontend|front-end|programm|architect|qa|test)'")
+    if args.geospatial:
+        sql = sql.replace("AND description_fetched_at IS NULL",
+                          "AND COALESCE(category_path, '') = ANY(%s) "
+                          "AND target_id IN (SELECT target_id FROM jobs WHERE is_active "
+                          "GROUP BY target_id HAVING avg((category_path = "
+                          "'engineering/core_eng/geospatial')::int) >= 0.05)")
+        # 5%, not "any": one GIS role at WSP/AECOM/Jacobs made 24,036 rows candidates and
+        # 0 of 600 sampled moved; at >=5% it is 158 rows (Esri, survey firms), 71 of them geospatial.
+        # Its placeholder precedes --SCOPE--/--METHOD-- in UNTAGGED_SQL.
+        params.insert(0, sorted(taxonomy.GEO_OVERRIDABLE | {""}))
     conn = psycopg2.connect(args.dsn, connect_timeout=15)
     with conn.cursor() as cur:
         cur.execute(sql.replace('--SCOPE--', scope_clause)

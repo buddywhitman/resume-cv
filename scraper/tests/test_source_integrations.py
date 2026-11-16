@@ -381,12 +381,24 @@ class TestRenderedATSDetection(unittest.TestCase):
         self.R = repair_targets
 
     def test_workday_tenant_is_extracted_and_verified(self):
-        r = self.R._board_from_url(
+        # Offline: BP's Workday answers 429 to repeated probes, which made this flap in CI.
+        import io
+        import json as _json
+        from unittest import mock
+        seen = []
+
+        def fake(req, timeout=None):
+            seen.append(req.full_url)
+            return io.BytesIO(_json.dumps({"total": 412, "jobPostings": [{"title": "x"}]}).encode())
+        with mock.patch.object(self.R.urllib.request, "urlopen", fake):
+            r = self.R._board_from_url(
             "https://bpinternational.wd3.myworkdayjobs.com/bpCareers",
-            {"id": "bp", "name": "BP"}, strong=True)
+                {"id": "bp", "name": "BP"}, strong=True)
+        self.assertEqual(seen, ["https://bpinternational.wd3.myworkdayjobs.com/wday/cxs/"
+                                "bpinternational/bpCareers/jobs"])
         self.assertIsNotNone(r, "BP's Workday tenant should resolve to a live board")
         self.assertEqual(r["scrape_method"], "workday_api")
-        self.assertGreater(r["job_count"], 0)
+        self.assertEqual(r["job_count"], 412)
 
     def test_an_unrelated_widget_url_is_not_an_ats(self):
         """A loose `/widgets` pattern matched Amazon's ad script on Blender's page and

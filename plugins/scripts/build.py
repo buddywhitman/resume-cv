@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.2.1"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas)
 SITE = "https://jobs.guaqai.me"

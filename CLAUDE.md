@@ -106,7 +106,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/classification.md](docs/classification.md)** - regex/keyword tagging, no LLMs:
   `role_type` seniority ladder (`new_grad` vs `junior`, ADR 012), eligibility signals
   (`work_arrangement`/`visa_supported`/`education_req`), location scope classification
-  (ADR 016), `sector_adapters.py`/`hierarchical_tagger.py`/`taxonomy.py`'s 226-node category
+  (ADR 016), `sector_adapters.py`/`hierarchical_tagger.py`/`taxonomy.py`'s 236-node category
   tree, `suitability_scorer.py`'s TF-IDF matching, `skill_syncer.py`, and `inference.py`'s
   probabilistic visa-sponsorship priors (a deduction must never pass for a fact).
 - **[docs/dashboard.md](docs/dashboard.md)** - the feed model (profile = exact set, filter-pane chips narrow their own section for one visit) and `feed_index.py`, the in-memory engine that answers every feed request without a per-click SQL query; `dashboard.py` + `dashboard_template.html`:
