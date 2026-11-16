@@ -29,17 +29,20 @@ Largest sources by live postings: Workday 227,111 (417 boards), SmartRecruiters 
 ## Sectors and industries `[LEDGER]`
 `company_entities` on 2026-11-15: 5,354 employers carry a sector (867 sourced from GICS, ICB or NSE labels; 4,487 inferred by conservative rules and labelled `inferred:*`), 32,950 carry none. 13 distinct sectors, 169 industries. Sourced and inferred are never mixed: append `|sourced` to an entity key to drop inferred rows.
 
+## Firm size `[LEDGER]` (read 2026-11-16; merged in #274)
+`company_entities` rows with a size: 960 with market cap and band, 763 with a founding year, of 38,494 entity rows. Cap bands (rows): mega 120, large 594, mid 187, small 56, micro 3. Employee bands: 10,001+ 704, 5,001-10,000 103, 1,001-5,000 111, 501-1,000 12, 201-500 3. Source: Yahoo Finance quote and employees, Wikidata inception, 707 of 710 mapped symbols on 2026-11-15; refreshed monthly. **Listed issuers only.** Private employers carry NULL: there is no licensed source for startup funding stage or valuation, so funding-stage cuts are NOT available. Company age exists only where Wikidata has a founding year.
+
 ## Bulk datasets (`/v1/datasets`) `[LEDGER]`
-Catalog read 2026-11-15; partitions are one per panel day.
+Catalog read 2026-11-16 01:09 UTC (64 partitions per daily dataset); partitions are one per panel day. `company_daily` and `entity_map` now also carry market_cap_usd, cap_band, employees, employee_band and founded_year.
 | Dataset | Rows | Size |
 |---|---|---|
-| company_breakdown | 25,321,930 | 105.1 MB |
-| company_daily | 1,675,191 | 43.2 MB |
-| entity_map | 2,382,225 | 58.4 MB |
-| market_breakdown | 2,812,985 | 36.9 MB |
-| ticker_features | 16,691 | 0.9 MB |
+| company_breakdown | 25,927,718 | 107.7 MB |
+| company_daily | 1,716,065 | 44.3 MB |
+| entity_map | 2,420,751 | 59.3 MB |
+| market_breakdown | 2,874,200 | 37.8 MB |
+| ticker_features | 16,994 | 0.9 MB |
 | earnings_events | 9 (one snapshot) | under 0.1 MB |
-Total about 244.5 MB. `[STATUS: Cloudflare R2 mirror is not enabled (owner action). Files are served from the edge node by presigned-redirect-capable API; no S3 bucket exists yet.]`
+Total about 250 MB. `[STATUS: founder reported on 2026-11-16 that R2 is enabled on the Cloudflare account. On the box the same day: no R2_* variables in the dashboard or worker containers and the daily datasets run reported mirrored: 0, so the S3 mirror is NOT yet serving. Until R2_* is set in the edge .env, the container is recreated and --backfill has run, say "S3-compatible delivery, rolling out", not "live".]` Files are served by the API from the edge node meanwhile.
 
 ## Skills and vendors (read 2026-11-15, window 2026-10-16 to 2026-11-15) `[LEDGER]`
 Share of mentions within the `data_platform` vendor category (same-store, base after the last tagging break):

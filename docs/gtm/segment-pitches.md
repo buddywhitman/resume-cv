@@ -6,9 +6,10 @@ One block per buyer segment: the question they ask, what answers it today, a sam
 
 ## What is live and what is not (say this in every segment)
 - **Live:** `/v1/intel/*` (every workspace view over an org API key), `/v1/datasets` (six daily Hive Parquet panels with a sha256 catalog), sectors and industries (sourced plus labelled inferred), Skills & vendors, Data & API tab, earnings event study, posting lifecycle, Python client, CLI and stdio MCP tool.
-- **Coming, not live:** firm-size taxonomy (market-cap bands, company age, startup funding stage; in build in a parallel session), S3/R2 mirror (needs the owner to enable R2), visa structural-break statistics (due after 2026-11-26), hosted-MCP exposure of `hiring_intel`.
-- **Limits to state first:** panel history is 63 days (since 2026-09-06), not years; coverage differs by employer and by source; time open is a lower bound; stated visa only, never inferred; skills are share of mentions in postings, not headcount or adoption.
-- **Pricing:** `[FOUNDER]`. Tier entitlements are in the ledger; no B2B price is in the repo. Do not quote competitor prices.
+- **Live since #274:** firm-size taxonomy for listed issuers: market-cap bands (mega, large, mid, small, micro, nano), employee bands and founding year (`M:<band>`, `E:<band>` keys; `sectors(level=cap_band|employee_band)`; `movers group=cap_band`), and `hiring_intel` on the hosted MCP.
+- **Not available:** startup funding stage and valuation (no licensed source; private employers carry NULL, never a guess), company age for most private employers, S3 delivery until the R2 mirror is configured on the edge node (R2 is enabled on the Cloudflare account; `R2_*` are not yet set on the box), visa structural-break statistics (due after 2026-11-26).
+- **Limits to state first:** panel history is 64 days (since 2026-09-06), not years; coverage differs by employer and by source; time open is a lower bound; stated visa only, never inferred; skills are share of mentions in postings, not headcount or adoption.
+- **Pricing:** see [pricing-strategy.md](pricing-strategy.md). Do not quote competitor prices.
 
 ---
 
@@ -26,7 +27,7 @@ g = Guaq()
 g.intel("series", entity="S:Health Care", days=60, dim="country", key="GB")
 g.intel("geography", level="city", days=30)
 ```
-**Method note to include:** use `roles_ex_coverage` or the chained index, not raw counts, because raw counts move when our reader gains a board. **Limit:** 63 days cannot support seasonal adjustment; offer a pilot that grows with the panel. **Tier:** team for the API and Parquet; trial (30 days of history) for evaluation.
+**Method note to include:** use `roles_ex_coverage` or the chained index, not raw counts, because raw counts move when our reader gains a board. **Limit:** 64 days cannot support seasonal adjustment; offer a pilot that grows with the panel. **Tier:** team for the API and Parquet; trial (30 days of history) for evaluation.
 
 ## 2. Government workforce and economic-development agencies
 **Question:** which employers are expanding in my region, which sectors and skills are growing, where are local skills gaps, who competes for the same talent?
@@ -60,7 +61,7 @@ g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)
 
 ## 6. Venture capital
 **Question:** which startups are hiring fast, in what functions, and which vendors do funded companies adopt?
-**Answers it:** `/v1/intel/company`, `/v1/intel/movers` (group=company), `/v1/intel/skill_trends?category=`, `/v1/intel/technologies`. **Coming:** startup funding stage and company-age cuts (firm-size taxonomy). Today a small employer is found by name (`C:`), not by stage. **Tier:** team.
+**Answers it:** `/v1/intel/company`, `/v1/intel/movers` (group=company), `/v1/intel/skill_trends?category=`, `/v1/intel/technologies`. Funding stage is not available (no licensed source: Crunchbase, PitchBook or Dealroom would be needed); private startups are found by name (`C:`) or sector, and size cuts exist only for listed issuers. Say this plainly to VCs. **Tier:** team.
 
 ## 7. Private equity and growth diligence
 **Question:** how is a target's headcount plan, geography and seniority mix moving compared with competitors; what is a portfolio company's hiring doing?
@@ -80,6 +81,8 @@ g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)
 ---
 
 ## Tier fit at a glance
+Price ranges for each tier are in [pricing-strategy.md](pricing-strategy.md): Research US$6k to 12k, Team US$18k to 30k, Enterprise from US$48k (recommendation, not approved).
+
 | Segment | Start with | Typical landing |
 |---|---|---|
 | Economic researchers, statistical agencies | trial (30-day API) | team |

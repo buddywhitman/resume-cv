@@ -29,6 +29,8 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 | [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md) | everyone, B2B assets | generated from production 2026-11-15 (adds datasets, sectors, skills) |
 | [metrics-ledger-2026-10-16.md](metrics-ledger-2026-10-16.md) | older assets | superseded for B2B; B2C cohort tables still cite it |
 | [segment-pitches.md](segment-pitches.md) | #227 | ten buyer segments: use cases, endpoints, sample calls, tier fit |
+| [pricing-strategy.md](pricing-strategy.md) | #227, #228 | B2B tier ladder, design-partner terms, reconciliation with the model |
+| [pricing-evidence.md](pricing-evidence.md) | #227, #228 | sourced comparable prices with evidence grades |
 | [marketing-drafts.md](marketing-drafts.md) | #227 | landing-page blocks and blog outlines (unpublished) |
 | [leads/](leads/README.md) | #227 | public-source target lists per segment |
 | [high-finance-research.md](high-finance-research.md) | #227 | research with sources |

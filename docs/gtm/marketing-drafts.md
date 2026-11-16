@@ -2,7 +2,7 @@
 
 # Marketing drafts: landing-page blocks and blog outlines
 
-Rules: every number is `[LEDGER]` and dated; say "63 days of history" near any claim of coverage; never say "market share", "alpha" or "predicts". Firm-size cuts are "coming".
+Rules: every number is `[LEDGER]` and dated; say "64 days of history" near any claim of coverage; never say "market share", "alpha" or "predicts". Firm-size cuts (market-cap and employee bands, founding year) exist for listed issuers only; funding stage does not exist.
 
 ## Landing-page copy blocks (for a B2B page; one block per segment)
 
@@ -11,7 +11,7 @@ Sub: 676,980 live roles read daily from 13,725 employer boards, mapped to 698 ti
 
 **Trust strip.** Same-store indices, so a new board never looks like a hiring surge. Point-in-time columns (`asof_ts`, `knowledge_ts`). A dated restatement log. Stated visa sponsorship is never mixed with inferred.
 
-**Economists and statistical agencies.** A daily, employer-sourced vacancy signal by sector, country and city. No aggregator duplicates. Use it beside your survey series; use the chained index, not raw counts. History is 63 days and grows daily.
+**Economists and statistical agencies.** A daily, employer-sourced vacancy signal by sector, country and city. No aggregator duplicates. Use it beside your survey series; use the chained index, not raw counts. History is 64 days and grows daily.
 
 **Workforce and economic-development agencies.** See which employers in your region are opening roles, in which functions and skills, and who they compete with for talent. Ask for a coverage report for your region first.
 
@@ -25,7 +25,7 @@ Sub: 676,980 live roles read daily from 13,725 employer boards, mapped to 698 ti
 
 **Calls to action.** "Get a coverage report for your names (free)." "Start a 30-day API trial." `[FOUNDER: contact route, trial terms, pricing]`
 
-**FAQ lines.** How far back? Since 2026-09-06. Is it scraped? Public career-site endpoints; source-by-source rights review in progress, DDQ available. `[STATUS: SmartRecruiters agreement pending]`. Can I get S3? `[STATUS: planned; needs R2 enabled]`.
+**FAQ lines.** How far back? Since 2026-09-06. Is it scraped? Public career-site endpoints; source-by-source rights review in progress, DDQ available. `[STATUS: SmartRecruiters agreement pending]`. Can I get S3? `[STATUS: rolling out: R2 is enabled, the mirror is not yet configured on our host; files download over the API today.]`
 
 ## Blog outlines (3 to 5; each needs a fresh ledger read before drafting)
 
@@ -35,7 +35,7 @@ Sub: 676,980 live roles read daily from 13,725 employer boards, mapped to 698 ti
 2. **"The day our reader doubled a board: how we keep a data change from looking like hiring."**
    Audience: quants, alt-data buyers. Outline: the NVDA 2026-09-25 case and the coverage-step rule; first-seen board exclusion; the Cushman & Wakefield repair (11 to 2,006 roles) that briefly read as Real Estate +54%; `knowledge_ts` and restatements. Data: [coverage-and-cases](coverage-and-cases-2026-10-16.md), handoff notes. Call to action: coverage report.
 
-3. **"Nowcasting the labour market with employer-board postings: what 63 days can and cannot tell you."**
+3. **"Nowcasting the labour market with employer-board postings: what 64 days can and cannot tell you."**
    Audience: economists, central-bank and statistical-agency researchers. Outline: how this differs from aggregator vacancy counts; sector and city series; why seasonal adjustment needs a longer panel; how to read `roles_ex_coverage`; request for pilots. Data: `market_breakdown`, `/v1/intel/sectors`.
 
 4. **"Designing a curriculum from demand: emerging and declining skills by field."**
@@ -44,4 +44,4 @@ Sub: 676,980 live roles read daily from 13,725 employer boards, mapped to 698 ti
 5. **"Hiring before earnings: nine events, no conclusion, and why we publish them anyway."**
    Audience: funds, banks. Outline: the event-study method (hiring change the day before a report vs the median of other tickers); the AMD flat-index bug we found and fixed; why no significance is claimed with this few reports; how a buyer would run their own on the Parquet. Re-read after NVDA reports (2026-11-17) before drafting.
 
-Optional 6 (when live): "Startups by funding stage and big caps by market-cap band: the firm-size taxonomy." Do not write until the parallel session ships.
+6. **"Do mega-caps hire differently from small caps? Hiring change by market-cap band."** Audience: funds, banks, economists. Outline: the cap and employee bands, listed issuers only; `sectors(level=cap_band)` and `movers group=cap_band` over 30 days; why raw counts are replaced by same-store change; limits (960 sized entities, 3 micro-cap rows, so micro and nano are not usable yet). Do not mention funding stage: not available.
