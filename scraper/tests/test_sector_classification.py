@@ -65,6 +65,8 @@ UNCHANGED = {
     "Offer Engineer - Gas Insulated Switchgear": "engineering/core_eng/energy",
     "Quantity Surveyor": "engineering/core_eng/civil",
     "Associate Director - Building Surveying": "engineering/core_eng/civil",
+    "Senior Project Surveyor (Social Infrastructure)": "engineering/core_eng/civil",
+    "2027 UK Degree Apprenticeship Programme: Quantity Surveying": "engineering/core_eng/civil",
     "Perception Engineer, LiDAR": "data_ai/ai_ml/cv",
     "Urban Planner": "public/urban",
 }
