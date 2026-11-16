@@ -261,6 +261,13 @@
   "source": "posting text: \"2,000+ team members\"",
   "stage": "Established"
  },
+ "Finpilot": {
+  "checked": "2026-11-16",
+  "kind": "startup",
+  "raised_musd": 10.0,
+  "source": "https://fintech.global/2026/11/13/over-600m-was-raised-across-14-deals-this-week",
+  "stage": "Series A"
+ },
  "Fivetran": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -348,6 +355,13 @@
   "source": "posting text: \"1,600 employees\"",
   "stage": "Established"
  },
+ "Kalepa": {
+  "checked": "2026-11-16",
+  "kind": "startup",
+  "raised_musd": 75.0,
+  "source": "https://fintech.global/2026/11/13/over-600m-was-raised-across-14-deals-this-week",
+  "stage": "Series B"
+ },
  "Kodiak Robotics": {
   "checked": "2026-11-15",
   "kind": "established",
@@ -378,6 +392,18 @@
   "kind": "established",
   "source": "posting text: \"nyse: mrsh\"",
   "stage": "Public"
+ },
+ "MeltPlan": {
+  "checked": "2026-11-16",
+  "kind": "startup",
+  "raised_musd": 10.0,
+  "source": "https://www.finsmes.com/2026/03/meltplan-raises-10m-in-seed-funding.html",
+  "stage": "Seed"
+ },
+ "Mercedes-Benz Group": {
+  "checked": "2026-11-16",
+  "kind": "established",
+  "source": "https://en.wikipedia.org/wiki/Mercedes-Benz_Group"
  },
  "Mercor": {
   "checked": "2026-11-14",
@@ -648,6 +674,13 @@
   "kind": "established",
   "source": "posting text: \"nasdaq: zs\"",
   "stage": "Public"
+ },
+ "geniosAI": {
+  "checked": "2026-11-16",
+  "kind": "startup",
+  "raised_musd": 19.1,
+  "source": "https://www.pymnts.com/news/artificial-intelligence/2026/geniosai-raises-19-1-million-to-bring-traceable-ai-analysis-to-financial-institutions/",
+  "stage": "Series A"
  },
  "n8n": {
   "checked": "2026-11-14",

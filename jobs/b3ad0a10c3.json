@@ -16,7 +16,7 @@
  "first_seen": "2026-11-14T11:11:12Z",
  "history": [],
  "id": "b3ad0a10c3",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "NTU Main Campus, Singapore",
  "location_scope": "sg",
  "posted_at": "2026-11-12",
@@ -29,7 +29,7 @@
  "role_type": "mid",
  "score": 60,
  "source": "employed",
- "status": "needs_check",
+ "status": "closed",
  "tech_stack": [
   "statistics",
   "signal processing"
@@ -38,7 +38,7 @@
  "tier_before_gate": "mass",
  "title": "Research Fellow (Signal Processing and Machine Learning)",
  "track": "research",
- "updated_at": "2026-11-16T14:25:23Z",
+ "updated_at": "2026-11-16T14:27:12Z",
  "url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers/job/NTU-Main-Campus-Singapore/Research-Fellow--Signal-Processing-and-Machine-Learning-_R00026362",
  "visa_likelihood": 0.85,
  "work_mode": "unspecified",

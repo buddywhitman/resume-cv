@@ -6,15 +6,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:22Z",
@@ -31,12 +28,12 @@
  "role_type": "mid",
  "score": 66,
  "source": "employed",
- "status": "needs_check",
+ "status": "scored",
  "tech_stack": [],
  "tier": "mass",
  "title": "AI Engineer- AI Native Engineering",
  "track": "ai-eng",
- "updated_at": "2026-11-16T14:24:59Z",
+ "updated_at": "2026-11-16T14:27:06Z",
  "url": "https://tas-daimler.taleo.net/careersection/ex/jobdetail.ftl?job=MER0004AAR",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",
