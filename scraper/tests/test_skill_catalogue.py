@@ -109,10 +109,10 @@ class Mining(unittest.TestCase):
 
     def test_a_list_after_a_stock_phrase_is_split_and_normalised(self):
         skill_syncer.mine_candidates(
-            "You have strong experience with Terraform, Pulumi and Crossplane. "
+            "You have strong experience with Terraform, Terragrunt and Crossplane. "
             "Familiarity with the GitOps workflow is a plus.", "Platform Engineer", "Acme")
         got = set(skill_syncer.CANDIDATES)
-        self.assertTrue({"pulumi", "crossplane", "gitops workflow"} <= got, got)
+        self.assertTrue({"terragrunt", "crossplane", "gitops workflow"} <= got, got)
 
     def test_known_skills_sentences_and_requirements_are_not_candidates(self):
         skill_syncer.mine_candidates(
@@ -126,16 +126,16 @@ class Mining(unittest.TestCase):
     def test_repeats_in_one_posting_count_once_and_employers_are_distinct(self):
         for co in ("Acme", "Acme", "Globex"):
             skill_syncer.mine_candidates(
-                "Experience with Pulumi. Also experience with Pulumi.", "Engineer", co)
-        postings, employers, _areas = skill_syncer.CANDIDATES["pulumi"]
+                "Experience with Terragrunt. Also experience with Terragrunt.", "Engineer", co)
+        postings, employers, _areas = skill_syncer.CANDIDATES["terragrunt"]
         self.assertEqual(postings, 3)
         self.assertEqual(employers, {"acme", "globex"})
 
     def test_note_description_still_counts_watched_terms_and_mines(self):
         skill_syncer.JD_HITS.clear()
         skill_syncer._WATCH_RX = None
-        skill_syncer.note_description("Experience with Pulumi", "Engineer", "Acme")
-        self.assertIn("pulumi", skill_syncer.CANDIDATES)
+        skill_syncer.note_description("Experience with Terragrunt", "Engineer", "Acme")
+        self.assertIn("terragrunt", skill_syncer.CANDIDATES)
 
     def test_flush_keeps_the_best_run_not_a_running_sum(self):
         class Cur:
@@ -149,12 +149,12 @@ class Mining(unittest.TestCase):
             def cursor(self): return self.c
             def commit(self): self.committed = True
         for co in ("A", "B", "C"):
-            skill_syncer.mine_candidates("Experience with Pulumi.", "Engineer", co)
+            skill_syncer.mine_candidates("Experience with Terragrunt.", "Engineer", co)
         conn = Conn()
         self.assertEqual(skill_syncer.flush_candidates(conn), 1)
         self.assertTrue(conn.committed)
         self.assertIn("GREATEST(skill_candidates.postings", conn.c.sql[-1])
-        self.assertEqual(conn.c.rows[0][:3], ("pulumi", 3, 3))
+        self.assertEqual(conn.c.rows[0][:3], ("terragrunt", 3, 3))
         self.assertEqual(skill_syncer.CANDIDATES, {})
 
 
@@ -164,22 +164,22 @@ class Builder(unittest.TestCase):
 
     def test_only_frequent_multi_employer_stable_known_area_phrases_pass(self):
         rows = [
-            ("pulumi", 80, 12, "web_cloud", 5),
+            ("terragrunt", 80, 12, "web_cloud", 5),
             ("crossplane", 80, 2, "web_cloud", 5),      # one or two voices
             ("terragrunt", 10, 9, "web_cloud", 5),      # too rare
             ("kustomize", 60, 9, "web_cloud", 1),       # seen in a single run
             ("helm charts", 60, 9, "", 4),              # no area to put it in
             ("python", 500, 90, "programming", 9),      # already offered
             ("team player", 500, 90, "web_cloud", 9),   # not a skill
-            ("legal operations", 70, 10, "law", 3),
+            ("legal engineering", 70, 10, "law", 3),
         ]
         picked = self.b.select_candidates(rows)
-        self.assertEqual(picked, {"web_cloud": ["Pulumi"], "law": ["Legal Operations"]})
+        self.assertEqual(picked, {"web_cloud": ["Terragrunt"], "law": ["Legal Engineering"]})
 
     def test_merge_never_removes_and_dedupes_spellings(self):
-        merged = self.b.merge({"law": ["Legal Operations"]},
-                              {"law": ["legal operations", "Privacy law"], "web_cloud": ["Pulumi"]})
-        self.assertEqual(merged, {"law": ["Legal Operations", "Privacy law"], "web_cloud": ["Pulumi"]})
+        merged = self.b.merge({"law": ["Legal Engineering"]},
+                              {"law": ["legal engineering", "Privacy law"], "web_cloud": ["Terragrunt"]})
+        self.assertEqual(merged, {"law": ["Legal Engineering", "Privacy law"], "web_cloud": ["Terragrunt"]})
 
 
 if __name__ == "__main__":

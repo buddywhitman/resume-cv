@@ -144,7 +144,8 @@ VENDOR_DEFS: dict[str, tuple[str, tuple[str, ...], str]] = {
     "scala":         ("language", ("scala",), r"\bscala\b"),
     "ruby":          ("language", ("ruby",), r"\bruby\b(?!\s+tuesday)"),
     "php":           ("language", ("php",), r"\bphp\b"),
-    "csharp":        ("language", ("c#", "csharp", ".net"), r"\bc#\b|\bcsharp\b|\b\.net\b|\bdotnet\b"),
+    "csharp":        ("language", ("c#", "csharp", ".net"), r"(?<![\w.@/-])c#(?![\w+#])|\bcsharp\b|\bdotnet\b|\basp\.net\b|\bvb\.net\b"
+                                                               r"|(?<![\w@.-])\.net\s*(?:core|framework|developer|engineer|standard|maui|\d)"),
     "matlab":        ("language", ("matlab",), r"\bmatlab\b"),
     "julia":         ("language", ("julia",), r"\bjulia\s+(language|programming)\b|\bjulialang\b"),
     "solidity":      ("language", ("solidity",), r"\bsolidity\b"),

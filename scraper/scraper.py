@@ -1595,6 +1595,7 @@ class JobPosting:
         # never cost a posting the signals the older ones already extracted.
         try:
             self.category_path = taxonomy.classify_category(self.title or "", desc)
+            self.tech_stack = taxonomy.filter_skills(self.tech_stack, self.category_path, self.title or "")
             # A description-only domain claim the category contradicts is footer boilerplate
             # (a Chef filed under law_policy); see hierarchical_tagger.reconcile_domain.
             self.industry_domain = reconcile_domain(
