@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "NK Securities Research",
+ "coverage": 1.0,
+ "dedupe_key": "nksecuritiesresearchlowlatencyfpgadeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-17T02:15:50Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T02:18:39Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "06e4d90e36",
+ "jd_match": 0.875,
+ "location": "Gurugram, Haryana, India",
+ "location_scope": "india",
+ "packet": "applications/06e4d90e36",
+ "posted_at": "2025-01-15",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Low Latency FPGA Developer ",
+ "track": "embedded",
+ "updated_at": "2026-11-17T02:18:39Z",
+ "url": "https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519817101",
+ "work_mode": null
+}

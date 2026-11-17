@@ -441,6 +441,12 @@
   "source": "https://www.sec.gov/Archives/edgar/data/1834488/000183448826000007/nabl-20251231.htm",
   "stage": "Public"
  },
+ "NK Securities Research": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"founded in 2011\"",
+  "stage": "Established"
+ },
  "Navana.ai": {
   "checked": "2026-11-14",
   "kind": "startup",

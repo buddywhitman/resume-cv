@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "Quantbox Research",
+ "dedupe_key": "quantboxresearchdevopsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 2 + years experience in DevOps, Trading Support preferred)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-17T02:16:44Z",
+ "history": [],
+ "id": "ace481d9fc",
+ "location": "Bengaluru, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "2022-05-19",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "DevOps Engineer ",
+ "track": "platform",
+ "updated_at": "2026-11-17T02:18:15Z",
+ "url": "https://job-boards.eu.greenhouse.io/quantboxresearchpte/jobs/4001925101",
+ "work_mode": null
+}

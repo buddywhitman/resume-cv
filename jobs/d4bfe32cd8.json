@@ -1,0 +1,39 @@
+{
+ "ats": "lever",
+ "company": "Mactores",
+ "dedupe_key": "mactoresawsdevopsengineerassociate",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 2+ years of experience using Terraform for IaaC.)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full time (Remote)",
+ "first_seen": "2026-11-17T02:15:22Z",
+ "history": [],
+ "id": "d4bfe32cd8",
+ "location": "Mumbai, MH",
+ "location_scope": "india",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "AWS DevOps Engineer (Associate)",
+ "track": "platform",
+ "updated_at": "2026-11-17T02:18:15Z",
+ "url": "https://jobs.lever.co/mactores/35e29122-3a7a-4851-a1f2-09e06457641d",
+ "work_mode": "hybrid"
+}

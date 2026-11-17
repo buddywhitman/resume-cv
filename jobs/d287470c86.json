@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicsoftwareengineerdatacenterserverlifecycle",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-17T02:14:51Z",
+ "history": [],
+ "id": "d287470c86",
+ "location": "Remote-Friendly, United States",
+ "location_scope": "remote",
+ "posted_at": "2026-11-16",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)",
+  "deep target: Anthropic (+15)"
+ ],
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Software Engineer, Datacenter Server Lifecycle",
+ "track": "backend",
+ "updated_at": "2026-11-17T02:15:07Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5484171008",
+ "work_mode": "remote"
+}

@@ -1,0 +1,201 @@
+{
+ "title": "AI Engineer- AI Native Engineering",
+ "company": "Mercedes-Benz Group",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "SQL",
+   "Go",
+   "RAG",
+   "AI agents",
+   "LangChain",
+   "FastAPI",
+   "PostgreSQL",
+   "pgvector",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "Git",
+   "React",
+   "LLM",
+   "LLMs",
+   "embeddings",
+   "agents",
+   "Agentic",
+   "REST",
+   "Kubernetes",
+   "Kernel",
+   "testing",
+   "documentation"
+  ],
+  "on_page": [
+   "Python",
+   "SQL",
+   "Go",
+   "RAG",
+   "AI agents",
+   "LangChain",
+   "FastAPI",
+   "PostgreSQL",
+   "pgvector",
+   "REST APIs",
+   "Docker",
+   "CI/CD",
+   "Git",
+   "React",
+   "LLM",
+   "LLMs",
+   "embeddings",
+   "agents",
+   "Agentic",
+   "REST",
+   "Kubernetes",
+   "Kernel",
+   "testing",
+   "documentation"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "prompt engineering",
+   "OpenAI",
+   "MLOps",
+   "Azure",
+   "Angular"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.828
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "job",
+   "generative",
+   "data",
+   "integration",
+   "python",
+   "sql",
+   "rag",
+   "llm",
+   "kernel",
+   "kubernetes"
+  ],
+  "in_kb_not_on_page": [
+   "code reviews",
+   "location",
+   "json",
+   "semantic",
+   "account",
+   "policy",
+   "research"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "apis and backend",
+   "mercedes-benz group",
+   "write clean modular",
+   "workflows semantic enterprise",
+   "vector search",
+   "vector databases/search technologies",
+   "validation and testing",
+   "unit and integration",
+   "toward production solutions",
+   "tool-based workflows",
+   "them toward production",
+   "testing data-driven recommendations",
+   "testing and documentation",
+   "testable code data",
+   "tech gardens katha"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

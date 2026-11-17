@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Skydio",
+ "dedupe_key": "skydiosolutionsengineerhighwaysafetyandtransit",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-17T02:17:12Z",
+ "history": [],
+ "id": "0590bea96c",
+ "location": "US Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-16",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Solutions Engineer - Highway, Safety, and Transit",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-17T02:18:07Z",
+ "url": "https://jobs.ashbyhq.com/skydio/4b4218a0-0025-4859-98a2-b6f2a23fc47e",
+ "work_mode": "remote"
+}

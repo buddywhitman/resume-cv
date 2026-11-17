@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "Stripe",
+ "coverage": 1.0,
+ "dedupe_key": "stripesoftwareengineervulnerabilitymanagement",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Late stage (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-17T02:17:55Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T02:18:58Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "f7dbb02b9b",
+ "jd_match": 1.0,
+ "location": "US - Remote",
+ "location_scope": "remote",
+ "packet": "applications/f7dbb02b9b",
+ "posted_at": "2026-08-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Vulnerability Management",
+ "track": "backend",
+ "updated_at": "2026-11-17T02:18:58Z",
+ "url": "https://stripe.com/jobs/search?gh_jid=8089353",
+ "work_mode": "remote"
+}

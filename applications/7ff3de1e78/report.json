@@ -1,0 +1,166 @@
+{
+ "title": "Software Developer Platform",
+ "company": "NK Securities Research",
+ "tracks": [
+  "backend",
+  "platform",
+  "data-analyst"
+ ],
+ "pages": 1,
+ "fill": 0.993,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "JavaScript",
+   "Django",
+   "Prometheus",
+   "Linux",
+   "React",
+   "system design",
+   "monitoring",
+   "Documentation",
+   "Compliance"
+  ],
+  "on_page": [
+   "Python",
+   "JavaScript",
+   "Django",
+   "Prometheus",
+   "Linux",
+   "React",
+   "system design",
+   "monitoring",
+   "Documentation",
+   "Compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Shell",
+   "operating systems",
+   "HTML"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.769
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.07",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "order book",
+   "platform",
+   "infrastructure",
+   "compliance",
+   "monitoring",
+   "python",
+   "operations",
+   "django",
+   "react"
+  ],
+  "in_kb_not_on_page": [
+   "research",
+   "code",
+   "frequency"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "developer platform",
+   "task optimization",
+   "securities research"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

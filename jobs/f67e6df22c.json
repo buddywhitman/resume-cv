@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Meltplan",
+ "coverage": 1.0,
  "dedupe_key": "meltplanairesearchscientistcomputervision",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:04:49Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T02:18:21Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "f67e6df22c",
+ "jd_match": 0.818,
  "location": "Bengaluru, India",
  "location_scope": "india",
+ "packet": "applications/f67e6df22c",
  "posted_at": "2026-05-13",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -25,11 +36,11 @@
  ],
  "score": 74,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "AI Research Scientist -Computer Vision",
  "track": "research",
- "updated_at": "2026-11-16T14:27:05Z",
+ "updated_at": "2026-11-17T02:18:21Z",
  "url": "https://job-boards.greenhouse.io/meltplan/jobs/4245005009",
  "work_mode": null
 }

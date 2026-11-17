@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "n8n",
+ "coverage": 1.0,
+ "dedupe_key": "n8nforwarddeployedengineeremea",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-17T02:15:39Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T02:18:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "bff8aeca6f",
+ "jd_match": 0.8,
+ "location": "Berlin Office",
+ "location_scope": "abroad",
+ "packet": "applications/bff8aeca6f",
+ "posted_at": "2026-11-16",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer - EMEA",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-17T02:18:36Z",
+ "url": "https://jobs.ashbyhq.com/n8n/c9fc97fa-a473-4133-b3cb-502785649ecd",
+ "work_mode": "hybrid"
+}

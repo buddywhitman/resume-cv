@@ -1,0 +1,173 @@
+{
+ "title": "Low Latency FPGA Developer ",
+ "company": "NK Securities Research",
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "quant-dev"
+ ],
+ "pages": 1,
+ "fill": 0.992,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "RTL",
+   "Bash",
+   "Linux",
+   "Git",
+   "FPGA",
+   "throughput",
+   "Latency",
+   "Networking",
+   "Low Latency",
+   "Testing",
+   "Documentation",
+   "Debugging"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "RTL",
+   "Bash",
+   "Linux",
+   "Git",
+   "FPGA",
+   "throughput",
+   "Latency",
+   "Networking",
+   "Low Latency",
+   "Testing",
+   "Documentation",
+   "Debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Shell",
+   "Operating Systems"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.875
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.17",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.02",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.03",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "timing closure",
+   "latency",
+   "fpga",
+   "research",
+   "rtl",
+   "debugging",
+   "documentation",
+   "verification",
+   "networking",
+   "verilog",
+   "holding",
+   "time",
+   "linux",
+   "python"
+  ],
+  "in_kb_not_on_page": [
+   "vivado",
+   "frequency",
+   "level",
+   "pcie"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "securities research",
+   "low latency fpga",
+   "latency fpga developer"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

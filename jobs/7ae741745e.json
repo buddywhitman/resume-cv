@@ -2,6 +2,7 @@
  "ats": "generic",
  "category_path": "data_ai/ai_ml",
  "company": "Mercedes-Benz Group",
+ "coverage": 1.0,
  "dedupe_key": "mercedesbenzgroupaiengineerainativeengineering",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:22Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T02:18:27Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "7ae741745e",
+ "jd_match": 0.828,
  "location": "India-Karnataka-Bangalore",
  "location_scope": "india",
+ "packet": "applications/7ae741745e",
  "posted_at": "2026-11-11",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -28,12 +39,12 @@
  "role_type": "mid",
  "score": 66,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "mass",
  "title": "AI Engineer- AI Native Engineering",
  "track": "ai-eng",
- "updated_at": "2026-11-16T14:27:06Z",
+ "updated_at": "2026-11-17T02:18:27Z",
  "url": "https://tas-daimler.taleo.net/careersection/ex/jobdetail.ftl?job=MER0004AAR",
  "visa_likelihood": 0.3,
  "work_mode": "unspecified",
