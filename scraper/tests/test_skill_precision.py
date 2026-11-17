@@ -51,5 +51,24 @@ class Catalogue(unittest.TestCase):
             self.assertEqual(len(keys), len(set(keys)), aid)
 
 
+class GeospatialTitles(unittest.TestCase):
+    TITLES = ["Agricultural GIS Analyst", "Precision Agriculture Specialist", "Remote Sensing Analyst",
+              "Urban GIS Analyst", "Spatial Planner", "Infrastructure Mapping Specialist",
+              "Environmental GIS Analyst", "Conservation Mapping Specialist", "Natural Resource Analyst",
+              "Earth Observation Analyst", "Remote Sensing Specialist", "Geospatial Data Analyst",
+              "Utility GIS Analyst", "Asset Mapping Specialist", "Network GIS Analyst",
+              "Geospatial Python Developer", "Spatial Data Engineer", "GIS Application Developer",
+              "Hydrological GIS Analyst", "Watershed Analyst", "Flood Risk Mapping Specialist"]
+
+    def test_every_listed_title_is_geospatial(self):
+        for t in self.TITLES:
+            self.assertEqual(taxonomy.classify_category(t, ""), "engineering/core_eng/geospatial", t)
+
+    def test_neighbours_stay_out(self):
+        self.assertNotEqual(taxonomy.classify_category("Urban Planner", ""), "engineering/core_eng/geospatial")
+        self.assertNotEqual(taxonomy.classify_category("Cardiac Mapping Specialist", ""),
+                            "engineering/core_eng/geospatial")
+
+
 if __name__ == "__main__":
     unittest.main()

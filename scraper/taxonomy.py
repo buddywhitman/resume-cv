@@ -174,7 +174,7 @@ _T = [
       "gis coordinator|gis intern|gis executive|gis data|gis solution engineer|gis solutions engineer|"
       "gis industry solutions|gis administrator|gis mapping|gis professional|gis officer|gis trainer|"
       "gis integration|gis project|gis instructor|gis architect|gis scientist|gis support|"
-      "gis operator|gis team|gis programmer|gis application|applied gis|enterprise gis|geospatial|geospatial analyst|"
+      "gis operator|gis team|gis programmer|gis application|applied gis|agricultural gis|agriculture gis|urban gis|environmental gis|utility gis|network gis|hydrological gis|hydrology gis|water resources gis|natural resource gis|precision agriculture specialist|precision agriculture analyst|spatial planner|spatial planning analyst|infrastructure mapping|asset mapping|conservation mapping|natural resource analyst|watershed analyst|flood risk mapping|flood mapping|wetland mapping|spatial data engineer|geospatial python|geospatial data engineer|earth observation analyst|earth observation specialist|remote sensing specialist|enterprise gis|geospatial|geospatial analyst|"
       "geospatial engineer|geospatial developer|geospatial data|geospatial scientist|"
       "remote sensing|remote sensing scientist|remote sensing analyst|photogrammetry|"
       "photogrammetrist|cartographer|cartography|geomatics|geomatic|geoinformatics|"
