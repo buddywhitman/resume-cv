@@ -1,0 +1,1953 @@
+{
+ "_note": "Education, legal and journalism employers (careers pages) for render detection. See .claude/skills/expand-sector-coverage.",
+ "education": [
+  [
+   "harvard-university",
+   "Harvard University",
+   "https://hr.harvard.edu/jobs",
+   "us"
+  ],
+  [
+   "stanford-university",
+   "Stanford University",
+   "https://careersearch.stanford.edu/",
+   "us"
+  ],
+  [
+   "mit-careers",
+   "Massachusetts Institute of Technology",
+   "https://careers.mit.edu/",
+   "us"
+  ],
+  [
+   "yale-university",
+   "Yale University",
+   "https://your.yale.edu/work-yale/careers",
+   "us"
+  ],
+  [
+   "princeton-university",
+   "Princeton University",
+   "https://www.princeton.edu/careers",
+   "us"
+  ],
+  [
+   "columbia-university",
+   "Columbia University",
+   "https://opportunities.columbia.edu/",
+   "us"
+  ],
+  [
+   "upenn-careers",
+   "University of Pennsylvania",
+   "https://wd1.myworkdaysite.com/en-US/recruiting/upenn/careers-at-penn",
+   "us"
+  ],
+  [
+   "cornell-university",
+   "Cornell University",
+   "https://careers.cornell.edu/",
+   "us"
+  ],
+  [
+   "duke-university",
+   "Duke University",
+   "https://careers.duke.edu/",
+   "us"
+  ],
+  [
+   "johns-hopkins-university",
+   "Johns Hopkins University",
+   "https://jobs.jhu.edu/",
+   "us"
+  ],
+  [
+   "northwestern-university",
+   "Northwestern University",
+   "https://hr.northwestern.edu/jobs/",
+   "us"
+  ],
+  [
+   "uchicago",
+   "University of Chicago",
+   "https://careers.uchicago.edu/",
+   "us"
+  ],
+  [
+   "nyu-careers",
+   "New York University",
+   "https://careers.nyu.edu/",
+   "us"
+  ],
+  [
+   "usc-careers",
+   "University of Southern California",
+   "https://usccareers.usc.edu/",
+   "us"
+  ],
+  [
+   "caltech-careers",
+   "Caltech",
+   "https://careers.caltech.edu/",
+   "us"
+  ],
+  [
+   "brown-university",
+   "Brown University",
+   "https://careers.brown.edu/",
+   "us"
+  ],
+  [
+   "dartmouth-college",
+   "Dartmouth College",
+   "https://jobs.dartmouth.edu/",
+   "us"
+  ],
+  [
+   "vanderbilt-university",
+   "Vanderbilt University",
+   "https://careers.vanderbilt.edu/",
+   "us"
+  ],
+  [
+   "rice-university",
+   "Rice University",
+   "https://jobs.rice.edu/",
+   "us"
+  ],
+  [
+   "emory-university",
+   "Emory University",
+   "https://careers.emory.edu/",
+   "us"
+  ],
+  [
+   "university-of-michigan",
+   "University of Michigan",
+   "https://careers.umich.edu/",
+   "us"
+  ],
+  [
+   "university-of-virginia",
+   "University of Virginia",
+   "https://jobs.virginia.edu/",
+   "us"
+  ],
+  [
+   "unc-chapel-hill",
+   "UNC Chapel Hill",
+   "https://careers.unc.edu/",
+   "us"
+  ],
+  [
+   "ucla-careers",
+   "UCLA",
+   "https://www.careers.ucla.edu/",
+   "us"
+  ],
+  [
+   "purdue-university",
+   "Purdue University",
+   "https://careers.purdue.edu/",
+   "us"
+  ],
+  [
+   "ohio-state-university",
+   "The Ohio State University",
+   "https://hr.osu.edu/careers/",
+   "us"
+  ],
+  [
+   "penn-state",
+   "Penn State",
+   "https://psu.jobs/",
+   "us"
+  ],
+  [
+   "arizona-state-university",
+   "Arizona State University",
+   "https://cfo.asu.edu/jobs",
+   "us"
+  ],
+  [
+   "ut-austin",
+   "UT Austin",
+   "https://utaustin.wd1.myworkdayjobs.com/UTstaff",
+   "us"
+  ],
+  [
+   "texas-a-and-m",
+   "Texas A&M University",
+   "https://employment.tamu.edu/",
+   "us"
+  ],
+  [
+   "university-of-washington",
+   "University of Washington",
+   "https://www.washington.edu/jobs/",
+   "us"
+  ],
+  [
+   "uw-madison",
+   "University of Wisconsin-Madison",
+   "https://jobs.wisc.edu/",
+   "us"
+  ],
+  [
+   "university-of-minnesota",
+   "University of Minnesota",
+   "https://humanresources.umn.edu/jobs",
+   "us"
+  ],
+  [
+   "uiuc-careers",
+   "University of Illinois",
+   "https://jobs.illinois.edu/",
+   "us"
+  ],
+  [
+   "georgia-tech",
+   "Georgia Tech",
+   "https://careers.gatech.edu/",
+   "us"
+  ],
+  [
+   "carnegie-mellon",
+   "Carnegie Mellon University",
+   "https://www.cmu.edu/jobs/",
+   "us"
+  ],
+  [
+   "boston-university",
+   "Boston University",
+   "https://www.bu.edu/hr/careers/",
+   "us"
+  ],
+  [
+   "northeastern-university",
+   "Northeastern University",
+   "https://northeastern.wd1.myworkdayjobs.com/careers",
+   "us"
+  ],
+  [
+   "tufts-university",
+   "Tufts University",
+   "https://jobs.tufts.edu/",
+   "us"
+  ],
+  [
+   "washu-careers",
+   "Washington University in St. Louis",
+   "https://jobs.wustl.edu/",
+   "us"
+  ],
+  [
+   "notre-dame",
+   "University of Notre Dame",
+   "https://jobs.nd.edu/",
+   "us"
+  ],
+  [
+   "university-of-florida",
+   "University of Florida",
+   "https://explore.jobs.ufl.edu/",
+   "us"
+  ],
+  [
+   "rutgers-university",
+   "Rutgers University",
+   "https://jobs.rutgers.edu/",
+   "us"
+  ],
+  [
+   "university-of-colorado",
+   "University of Colorado",
+   "https://www.cu.edu/employment",
+   "us"
+  ],
+  [
+   "university-of-maryland",
+   "University of Maryland",
+   "https://ejobs.umd.edu/",
+   "us"
+  ],
+  [
+   "michigan-state-university",
+   "Michigan State University",
+   "https://careers.msu.edu/",
+   "us"
+  ],
+  [
+   "indiana-university",
+   "Indiana University",
+   "https://hr.iu.edu/careers/",
+   "us"
+  ],
+  [
+   "cuny-careers",
+   "CUNY",
+   "https://cuny.jobs/",
+   "us"
+  ],
+  [
+   "oxford-university",
+   "University of Oxford",
+   "https://www.jobs.ox.ac.uk/",
+   "uk"
+  ],
+  [
+   "cambridge-university",
+   "University of Cambridge",
+   "https://www.jobs.cam.ac.uk/",
+   "uk"
+  ],
+  [
+   "imperial-college-london",
+   "Imperial College London",
+   "https://www.imperial.ac.uk/jobs/",
+   "uk"
+  ],
+  [
+   "ucl-jobs",
+   "University College London",
+   "https://www.ucl.ac.uk/work-at-ucl/search-ucl-job-vacancies",
+   "uk"
+  ],
+  [
+   "kings-college-london",
+   "Kings College London",
+   "https://www.kcl.ac.uk/jobs",
+   "uk"
+  ],
+  [
+   "lse-careers",
+   "London School of Economics",
+   "https://jobs.lse.ac.uk/",
+   "uk"
+  ],
+  [
+   "university-of-edinburgh",
+   "University of Edinburgh",
+   "https://www.ed.ac.uk/jobs",
+   "uk"
+  ],
+  [
+   "university-of-manchester",
+   "University of Manchester",
+   "https://www.jobs.manchester.ac.uk/",
+   "uk"
+  ],
+  [
+   "university-of-bristol",
+   "University of Bristol",
+   "https://www.bristol.ac.uk/jobs/",
+   "uk"
+  ],
+  [
+   "university-of-warwick",
+   "University of Warwick",
+   "https://warwick.ac.uk/services/humanresources/jobs/",
+   "uk"
+  ],
+  [
+   "durham-university",
+   "Durham University",
+   "https://www.dur.ac.uk/jobs/",
+   "uk"
+  ],
+  [
+   "university-of-glasgow",
+   "University of Glasgow",
+   "https://www.gla.ac.uk/jobs/",
+   "uk"
+  ],
+  [
+   "university-of-leeds",
+   "University of Leeds",
+   "https://jobs.leeds.ac.uk/",
+   "uk"
+  ],
+  [
+   "university-of-sheffield",
+   "University of Sheffield",
+   "https://jobs.shef.ac.uk/",
+   "uk"
+  ],
+  [
+   "university-of-birmingham",
+   "University of Birmingham",
+   "https://www.birmingham.ac.uk/jobs",
+   "uk"
+  ],
+  [
+   "university-of-nottingham",
+   "University of Nottingham",
+   "https://jobs.nottingham.ac.uk/",
+   "uk"
+  ],
+  [
+   "university-of-southampton",
+   "University of Southampton",
+   "https://jobs.soton.ac.uk/",
+   "uk"
+  ],
+  [
+   "university-of-exeter",
+   "University of Exeter",
+   "https://jobs.exeter.ac.uk/",
+   "uk"
+  ],
+  [
+   "open-university",
+   "The Open University",
+   "https://www.open.ac.uk/jobs",
+   "uk"
+  ],
+  [
+   "university-of-toronto",
+   "University of Toronto",
+   "https://jobs.utoronto.ca/",
+   "ca"
+  ],
+  [
+   "mcgill-university",
+   "McGill University",
+   "https://www.mcgill.ca/hr/careers",
+   "ca"
+  ],
+  [
+   "ubc-careers",
+   "University of British Columbia",
+   "https://www.hr.ubc.ca/careers",
+   "ca"
+  ],
+  [
+   "university-of-melbourne",
+   "University of Melbourne",
+   "https://about.unimelb.edu.au/careers",
+   "au"
+  ],
+  [
+   "university-of-sydney",
+   "University of Sydney",
+   "https://www.sydney.edu.au/careers",
+   "au"
+  ],
+  [
+   "unsw-careers",
+   "UNSW Sydney",
+   "https://www.unsw.edu.au/about-us/careers",
+   "au"
+  ],
+  [
+   "anu-careers",
+   "Australian National University",
+   "https://jobs.anu.edu.au/",
+   "au"
+  ],
+  [
+   "monash-university",
+   "Monash University",
+   "https://www.monash.edu/careers",
+   "au"
+  ],
+  [
+   "nus-careers",
+   "National University of Singapore",
+   "https://careers.nus.edu.sg/",
+   "sg"
+  ],
+  [
+   "ntu-careers",
+   "Nanyang Technological University",
+   "https://www.ntu.edu.sg/about-us/careers",
+   "sg"
+  ],
+  [
+   "eth-zurich",
+   "ETH Zurich",
+   "https://jobs.ethz.ch/",
+   "de"
+  ],
+  [
+   "nyu-abu-dhabi",
+   "NYU Abu Dhabi",
+   "https://nyuad.nyu.edu/en/about/careers.html",
+   "ae"
+  ],
+  [
+   "khalifa-university",
+   "Khalifa University",
+   "https://www.ku.ac.ae/careers",
+   "ae"
+  ],
+  [
+   "kaust-careers",
+   "KAUST",
+   "https://www.kaust.edu.sa/en/careers",
+   "ae"
+  ],
+  [
+   "teach-first",
+   "Teach First",
+   "https://www.teachfirst.org.uk/careers",
+   "uk"
+  ],
+  [
+   "ark-schools",
+   "Ark Schools",
+   "https://ark.org.uk/careers",
+   "uk"
+  ],
+  [
+   "harris-federation",
+   "Harris Federation",
+   "https://www.harrisfederation.org.uk/careers",
+   "uk"
+  ],
+  [
+   "oasis-community-learning",
+   "Oasis Community Learning",
+   "https://www.oasiscommunitylearning.org/careers",
+   "uk"
+  ],
+  [
+   "united-learning",
+   "United Learning",
+   "https://www.unitedlearning.org.uk/careers",
+   "uk"
+  ],
+  [
+   "star-academies",
+   "Star Academies",
+   "https://staracademies.org/careers/",
+   "uk"
+  ],
+  [
+   "outwood-grange",
+   "Outwood Grange Academies Trust",
+   "https://www.outwood.com/careers",
+   "uk"
+  ],
+  [
+   "ormiston-academies",
+   "Ormiston Academies Trust",
+   "https://www.ormistonacademiestrust.org.uk/careers",
+   "uk"
+  ],
+  [
+   "gems-education",
+   "GEMS Education",
+   "https://www.gemseducation.com/careers/",
+   "ae"
+  ],
+  [
+   "nord-anglia",
+   "Nord Anglia Education",
+   "https://www.nordangliaeducation.com/careers",
+   "sg"
+  ],
+  [
+   "taaleem",
+   "Taaleem",
+   "https://www.taaleem.ae/careers",
+   "ae"
+  ],
+  [
+   "cognita",
+   "Cognita",
+   "https://www.cognita.com/careers/",
+   "uk"
+  ],
+  [
+   "inspired-education",
+   "Inspired Education Group",
+   "https://www.inspirededu.com/careers",
+   "uk"
+  ],
+  [
+   "dulwich-college-international",
+   "Dulwich College International",
+   "https://www.dulwich-international.com/careers",
+   "sg"
+  ],
+  [
+   "international-schools-services",
+   "International Schools Services",
+   "https://www.iss.edu/careers",
+   "us"
+  ],
+  [
+   "teach-for-america",
+   "Teach For America",
+   "https://www.teachforamerica.org/careers",
+   "us"
+  ],
+  [
+   "kipp-foundation",
+   "KIPP Foundation",
+   "https://www.kipp.org/careers/",
+   "us"
+  ],
+  [
+   "success-academy",
+   "Success Academy Charter Schools",
+   "https://successacademies.org/careers/",
+   "us"
+  ],
+  [
+   "uncommon-schools",
+   "Uncommon Schools",
+   "https://uncommonschools.org/careers/",
+   "us"
+  ],
+  [
+   "aspire-public-schools",
+   "Aspire Public Schools",
+   "https://aspirepublicschools.org/careers/",
+   "us"
+  ],
+  [
+   "lausd",
+   "Los Angeles Unified School District",
+   "https://www.lausd.org/careers",
+   "us"
+  ],
+  [
+   "nyc-doe",
+   "NYC Department of Education",
+   "https://teach.nyc.gov/",
+   "us"
+  ],
+  [
+   "chicago-public-schools",
+   "Chicago Public Schools",
+   "https://www.cps.edu/careers/",
+   "us"
+  ],
+  [
+   "miami-dade-schools",
+   "Miami-Dade County Public Schools",
+   "https://jobs.dadeschools.net/",
+   "us"
+  ],
+  [
+   "houston-isd",
+   "Houston ISD",
+   "https://www.houstonisd.org/careers",
+   "us"
+  ],
+  [
+   "bright-horizons",
+   "Bright Horizons",
+   "https://jobs.brighthorizons.com/",
+   "us"
+  ],
+  [
+   "kindercare",
+   "KinderCare Education",
+   "https://careers.kindercare.com/",
+   "us"
+  ],
+  [
+   "primrose-schools",
+   "Primrose Schools",
+   "https://www.primroseschools.com/careers",
+   "us"
+  ],
+  [
+   "learning-care-group",
+   "Learning Care Group",
+   "https://careers.learningcaregroup.com/",
+   "us"
+  ],
+  [
+   "sylvan-learning",
+   "Sylvan Learning",
+   "https://www.sylvanlearning.com/careers",
+   "us"
+  ],
+  [
+   "kaplan-careers",
+   "Kaplan",
+   "https://www.kaplan.com/careers",
+   "us"
+  ],
+  [
+   "chegg-careers",
+   "Chegg",
+   "https://jobs.chegg.com/",
+   "us"
+  ],
+  [
+   "coursera-careers",
+   "Coursera",
+   "https://about.coursera.org/careers/",
+   "us"
+  ],
+  [
+   "udemy-careers",
+   "Udemy",
+   "https://about.udemy.com/careers/",
+   "us"
+  ],
+  [
+   "2u-careers",
+   "2U",
+   "https://2u.com/careers/",
+   "us"
+  ],
+  [
+   "instructure-careers",
+   "Instructure",
+   "https://www.instructure.com/about/careers",
+   "us"
+  ],
+  [
+   "pearson-careers",
+   "Pearson",
+   "https://careers.pearson.com/",
+   "uk"
+  ],
+  [
+   "mcgraw-hill-careers",
+   "McGraw Hill",
+   "https://careers.mheducation.com/",
+   "us"
+  ],
+  [
+   "cengage-careers",
+   "Cengage",
+   "https://careers.cengage.com/",
+   "us"
+  ],
+  [
+   "byjus",
+   "BYJUS",
+   "https://byjus.com/careers/",
+   "india"
+  ],
+  [
+   "unacademy",
+   "Unacademy",
+   "https://unacademy.com/careers",
+   "india"
+  ],
+  [
+   "vedantu",
+   "Vedantu",
+   "https://www.vedantu.com/careers",
+   "india"
+  ],
+  [
+   "physicswallah",
+   "PhysicsWallah",
+   "https://www.pw.live/careers",
+   "india"
+  ],
+  [
+   "upgrad-careers",
+   "upGrad",
+   "https://www.upgrad.com/careers/",
+   "india"
+  ],
+  [
+   "simplilearn-careers",
+   "Simplilearn",
+   "https://www.simplilearn.com/careers",
+   "india"
+  ],
+  [
+   "great-learning",
+   "Great Learning",
+   "https://www.mygreatlearning.com/careers",
+   "india"
+  ],
+  [
+   "allen-career-institute",
+   "ALLEN Career Institute",
+   "https://allen.in/careers",
+   "india"
+  ],
+  [
+   "aakash-educational",
+   "Aakash Educational Services",
+   "https://www.aakash.ac.in/careers",
+   "india"
+  ],
+  [
+   "fiitjee",
+   "FIITJEE",
+   "https://www.fiitjee.com/Careers",
+   "india"
+  ],
+  [
+   "ryan-international-group",
+   "Ryan International Group",
+   "https://ryaninternational.org/careers",
+   "india"
+  ],
+  [
+   "podar-education",
+   "Podar Education Network",
+   "https://podareducation.org/careers",
+   "india"
+  ],
+  [
+   "vibgyor-group-of-schools",
+   "VIBGYOR Group of Schools",
+   "https://www.vibgyorhigh.com/careers",
+   "india"
+  ],
+  [
+   "ashoka-university",
+   "Ashoka University",
+   "https://www.ashoka.edu.in/careers/",
+   "india"
+  ],
+  [
+   "shiv-nadar-university",
+   "Shiv Nadar University",
+   "https://snu.edu.in/careers",
+   "india"
+  ],
+  [
+   "bits-pilani",
+   "BITS Pilani",
+   "https://www.bits-pilani.ac.in/careers",
+   "india"
+  ],
+  [
+   "manipal-academy",
+   "Manipal Academy of Higher Education",
+   "https://manipal.edu/careers.html",
+   "india"
+  ],
+  [
+   "amity-university",
+   "Amity University",
+   "https://www.amity.edu/careers/",
+   "india"
+  ],
+  [
+   "srm-institute",
+   "SRM Institute of Science and Technology",
+   "https://www.srmist.edu.in/careers/",
+   "india"
+  ],
+  [
+   "vit-university",
+   "VIT University",
+   "https://vit.ac.in/careers",
+   "india"
+  ],
+  [
+   "symbiosis-international",
+   "Symbiosis International University",
+   "https://www.siu.edu.in/careers.php",
+   "india"
+  ],
+  [
+   "christ-university",
+   "CHRIST University",
+   "https://christuniversity.in/careers",
+   "india"
+  ],
+  [
+   "jindal-global-university",
+   "O.P. Jindal Global University",
+   "https://jgu.edu.in/careers/",
+   "india"
+  ],
+  [
+   "nmims",
+   "NMIMS",
+   "https://www.nmims.edu/careers/",
+   "india"
+  ],
+  [
+   "kiit-university",
+   "KIIT University",
+   "https://kiit.ac.in/careers/",
+   "india"
+  ],
+  [
+   "lovely-professional-university",
+   "Lovely Professional University",
+   "https://www.lpu.in/careers/",
+   "india"
+  ],
+  [
+   "chitkara-university",
+   "Chitkara University",
+   "https://www.chitkara.edu.in/careers/",
+   "india"
+  ],
+  [
+   "sharda-university",
+   "Sharda University",
+   "https://www.sharda.ac.in/careers",
+   "india"
+  ],
+  [
+   "jain-university",
+   "JAIN University",
+   "https://www.jainuniversity.ac.in/careers",
+   "india"
+  ],
+  [
+   "flame-university",
+   "FLAME University",
+   "https://www.flame.edu.in/careers",
+   "india"
+  ],
+  [
+   "azim-premji-university",
+   "Azim Premji University",
+   "https://azimpremjiuniversity.edu.in/careers",
+   "india"
+  ],
+  [
+   "indian-school-of-business",
+   "Indian School of Business",
+   "https://www.isb.edu/en/about-isb/careers.html",
+   "india"
+  ],
+  [
+   "iim-ahmedabad",
+   "IIM Ahmedabad",
+   "https://www.iima.ac.in/careers",
+   "india"
+  ],
+  [
+   "iit-bombay",
+   "IIT Bombay",
+   "https://www.iitb.ac.in/careers",
+   "india"
+  ]
+ ],
+ "legal": [
+  [
+   "kirkland-and-ellis",
+   "Kirkland & Ellis",
+   "https://www.kirkland.com/careers",
+   "us"
+  ],
+  [
+   "latham-and-watkins",
+   "Latham & Watkins",
+   "https://www.lw.com/en/careers",
+   "us"
+  ],
+  [
+   "dla-piper",
+   "DLA Piper",
+   "https://www.dlapiper.com/en/careers",
+   "uk"
+  ],
+  [
+   "baker-mckenzie",
+   "Baker McKenzie",
+   "https://www.bakermckenzie.com/en/careers",
+   "us"
+  ],
+  [
+   "skadden",
+   "Skadden",
+   "https://www.skadden.com/careers",
+   "us"
+  ],
+  [
+   "sidley-austin",
+   "Sidley Austin",
+   "https://www.sidley.com/en/careers",
+   "us"
+  ],
+  [
+   "white-and-case",
+   "White & Case",
+   "https://www.whitecase.com/careers",
+   "us"
+  ],
+  [
+   "jones-day",
+   "Jones Day",
+   "https://www.jonesday.com/en/careers",
+   "us"
+  ],
+  [
+   "clifford-chance",
+   "Clifford Chance",
+   "https://www.cliffordchance.com/careers.html",
+   "uk"
+  ],
+  [
+   "linklaters",
+   "Linklaters",
+   "https://careers.linklaters.com/",
+   "uk"
+  ],
+  [
+   "ao-shearman",
+   "A&O Shearman",
+   "https://www.aoshearman.com/en/careers",
+   "uk"
+  ],
+  [
+   "freshfields",
+   "Freshfields",
+   "https://www.freshfields.com/en/careers/",
+   "uk"
+  ],
+  [
+   "hogan-lovells",
+   "Hogan Lovells",
+   "https://www.hoganlovells.com/en/careers",
+   "uk"
+  ],
+  [
+   "norton-rose-fulbright",
+   "Norton Rose Fulbright",
+   "https://www.nortonrosefulbright.com/en/careers",
+   "uk"
+  ],
+  [
+   "herbert-smith-freehills",
+   "Herbert Smith Freehills Kramer",
+   "https://www.hsfkramer.com/careers",
+   "uk"
+  ],
+  [
+   "ashurst",
+   "Ashurst",
+   "https://www.ashurst.com/en/careers/",
+   "uk"
+  ],
+  [
+   "cooley",
+   "Cooley",
+   "https://www.cooley.com/careers",
+   "us"
+  ],
+  [
+   "gibson-dunn",
+   "Gibson Dunn",
+   "https://www.gibsondunn.com/careers/",
+   "us"
+  ],
+  [
+   "morgan-lewis",
+   "Morgan Lewis",
+   "https://www.morganlewis.com/careers",
+   "us"
+  ],
+  [
+   "greenberg-traurig",
+   "Greenberg Traurig",
+   "https://www.gtlaw.com/en/careers",
+   "us"
+  ],
+  [
+   "reed-smith",
+   "Reed Smith",
+   "https://www.reedsmith.com/en/careers",
+   "us"
+  ],
+  [
+   "paul-weiss",
+   "Paul Weiss",
+   "https://www.paulweiss.com/careers",
+   "us"
+  ],
+  [
+   "davis-polk",
+   "Davis Polk",
+   "https://www.davispolk.com/careers",
+   "us"
+  ],
+  [
+   "sullivan-and-cromwell",
+   "Sullivan & Cromwell",
+   "https://www.sullcrom.com/careers",
+   "us"
+  ],
+  [
+   "weil-gotshal",
+   "Weil Gotshal & Manges",
+   "https://www.weil.com/careers",
+   "us"
+  ],
+  [
+   "mayer-brown",
+   "Mayer Brown",
+   "https://www.mayerbrown.com/en/careers",
+   "us"
+  ],
+  [
+   "dentons",
+   "Dentons",
+   "https://www.dentons.com/en/careers",
+   "us"
+  ],
+  [
+   "kl-gates",
+   "K&L Gates",
+   "https://www.klgates.com/Careers",
+   "us"
+  ],
+  [
+   "holland-and-knight",
+   "Holland & Knight",
+   "https://www.hklaw.com/en/careers",
+   "us"
+  ],
+  [
+   "winston-and-strawn",
+   "Winston & Strawn",
+   "https://www.winston.com/en/careers",
+   "us"
+  ],
+  [
+   "orrick",
+   "Orrick",
+   "https://www.orrick.com/en/Careers",
+   "us"
+  ],
+  [
+   "fenwick",
+   "Fenwick",
+   "https://www.fenwick.com/careers",
+   "us"
+  ],
+  [
+   "wilson-sonsini",
+   "Wilson Sonsini",
+   "https://www.wsgr.com/en/careers.html",
+   "us"
+  ],
+  [
+   "goodwin-procter",
+   "Goodwin",
+   "https://www.goodwinlaw.com/en/careers",
+   "us"
+  ],
+  [
+   "ropes-and-gray",
+   "Ropes & Gray",
+   "https://www.ropesgray.com/en/careers",
+   "us"
+  ],
+  [
+   "covington",
+   "Covington & Burling",
+   "https://www.cov.com/en/careers",
+   "us"
+  ],
+  [
+   "akin-gump",
+   "Akin",
+   "https://www.akingump.com/en/careers",
+   "us"
+  ],
+  [
+   "morrison-foerster",
+   "Morrison Foerster",
+   "https://www.mofo.com/careers",
+   "us"
+  ],
+  [
+   "perkins-coie",
+   "Perkins Coie",
+   "https://www.perkinscoie.com/en/careers/index.html",
+   "us"
+  ],
+  [
+   "troutman-pepper",
+   "Troutman Pepper Locke",
+   "https://www.troutman.com/careers/",
+   "us"
+  ],
+  [
+   "king-and-spalding",
+   "King & Spalding",
+   "https://www.kslaw.com/careers",
+   "us"
+  ],
+  [
+   "foley-and-lardner",
+   "Foley & Lardner",
+   "https://www.foley.com/careers/",
+   "us"
+  ],
+  [
+   "littler-mendelson",
+   "Littler",
+   "https://www.littler.com/careers",
+   "us"
+  ],
+  [
+   "jackson-lewis",
+   "Jackson Lewis",
+   "https://www.jacksonlewis.com/careers",
+   "us"
+  ],
+  [
+   "ogletree-deakins",
+   "Ogletree Deakins",
+   "https://ogletree.com/careers/",
+   "us"
+  ],
+  [
+   "fisher-phillips",
+   "Fisher Phillips",
+   "https://www.fisherphillips.com/en/careers/index.html",
+   "us"
+  ],
+  [
+   "epiq-global",
+   "Epiq",
+   "https://www.epiqglobal.com/en-us/careers",
+   "us"
+  ],
+  [
+   "kroll-careers",
+   "Kroll",
+   "https://www.kroll.com/en/careers",
+   "us"
+  ],
+  [
+   "consilio",
+   "Consilio",
+   "https://consilio.com/careers/",
+   "us"
+  ],
+  [
+   "relativity-careers",
+   "Relativity",
+   "https://www.relativity.com/careers/",
+   "us"
+  ],
+  [
+   "legalzoom-careers",
+   "LegalZoom",
+   "https://www.legalzoom.com/careers",
+   "us"
+  ],
+  [
+   "clio-careers",
+   "Clio",
+   "https://www.clio.com/careers/",
+   "ca"
+  ],
+  [
+   "thomson-reuters-careers",
+   "Thomson Reuters",
+   "https://careers.thomsonreuters.com/",
+   "us"
+  ],
+  [
+   "lexisnexis-careers",
+   "LexisNexis",
+   "https://www.lexisnexis.com/en-us/about-us/careers.page",
+   "us"
+  ],
+  [
+   "wolters-kluwer-careers",
+   "Wolters Kluwer",
+   "https://careers.wolterskluwer.com/",
+   "us"
+  ],
+  [
+   "axiom-law",
+   "Axiom Global",
+   "https://www.axiomlaw.com/careers",
+   "us"
+  ],
+  [
+   "unitedlex",
+   "UnitedLex",
+   "https://unitedlex.com/careers/",
+   "us"
+  ],
+  [
+   "integreon",
+   "Integreon",
+   "https://www.integreon.com/careers/",
+   "us"
+  ],
+  [
+   "cyril-amarchand-mangaldas",
+   "Cyril Amarchand Mangaldas",
+   "https://www.cyrilshroff.com/careers/",
+   "india"
+  ],
+  [
+   "azb-and-partners",
+   "AZB & Partners",
+   "https://www.azbpartners.com/careers/",
+   "india"
+  ],
+  [
+   "khaitan-and-co",
+   "Khaitan & Co",
+   "https://www.khaitanco.com/careers",
+   "india"
+  ],
+  [
+   "trilegal",
+   "Trilegal",
+   "https://www.trilegal.com/careers.html",
+   "india"
+  ],
+  [
+   "luthra-and-luthra",
+   "Luthra & Luthra",
+   "https://www.luthra.com/careers/",
+   "india"
+  ],
+  [
+   "jsa-advocates",
+   "J. Sagar Associates",
+   "https://www.jsalaw.com/careers/",
+   "india"
+  ],
+  [
+   "nishith-desai-associates",
+   "Nishith Desai Associates",
+   "https://www.nishithdesai.com/careers",
+   "india"
+  ],
+  [
+   "lakshmikumaran-and-sridharan",
+   "Lakshmikumaran & Sridharan",
+   "https://www.lakshmikumaran.com/careers/",
+   "india"
+  ],
+  [
+   "irwin-mitchell",
+   "Irwin Mitchell",
+   "https://www.irwinmitchell.com/careers",
+   "uk"
+  ],
+  [
+   "dwf-group",
+   "DWF",
+   "https://dwfgroup.com/en/careers",
+   "uk"
+  ],
+  [
+   "shoosmiths",
+   "Shoosmiths",
+   "https://www.shoosmiths.com/careers",
+   "uk"
+  ],
+  [
+   "pinsent-masons",
+   "Pinsent Masons",
+   "https://www.pinsentmasons.com/careers",
+   "uk"
+  ],
+  [
+   "cms-law",
+   "CMS",
+   "https://cms.law/en/int/careers",
+   "uk"
+  ],
+  [
+   "eversheds-sutherland",
+   "Eversheds Sutherland",
+   "https://www.eversheds-sutherland.com/en/global/careers",
+   "uk"
+  ],
+  [
+   "addleshaw-goddard",
+   "Addleshaw Goddard",
+   "https://www.addleshawgoddard.com/en/careers/",
+   "uk"
+  ],
+  [
+   "gowling-wlg",
+   "Gowling WLG",
+   "https://gowlingwlg.com/en/careers/",
+   "uk"
+  ],
+  [
+   "browne-jacobson",
+   "Browne Jacobson",
+   "https://www.brownejacobson.com/careers",
+   "uk"
+  ],
+  [
+   "slater-and-gordon",
+   "Slater and Gordon",
+   "https://www.slatergordon.co.uk/careers/",
+   "uk"
+  ],
+  [
+   "leigh-day",
+   "Leigh Day",
+   "https://www.leighday.co.uk/careers/",
+   "uk"
+  ],
+  [
+   "mishcon-de-reya",
+   "Mishcon de Reya",
+   "https://www.mishcon.com/careers",
+   "uk"
+  ],
+  [
+   "travers-smith",
+   "Travers Smith",
+   "https://www.traverssmith.com/careers/",
+   "uk"
+  ],
+  [
+   "macfarlanes",
+   "Macfarlanes",
+   "https://www.macfarlanes.com/careers/",
+   "uk"
+  ],
+  [
+   "stephenson-harwood",
+   "Stephenson Harwood",
+   "https://www.shlegal.com/careers",
+   "uk"
+  ],
+  [
+   "taylor-wessing",
+   "Taylor Wessing",
+   "https://www.taylorwessing.com/en/careers",
+   "uk"
+  ],
+  [
+   "bclp",
+   "Bryan Cave Leighton Paisner",
+   "https://www.bclplaw.com/en-GB/careers/index.html",
+   "uk"
+  ],
+  [
+   "fieldfisher",
+   "Fieldfisher",
+   "https://www.fieldfisher.com/en/careers",
+   "uk"
+  ],
+  [
+   "tlt-llp",
+   "TLT",
+   "https://www.tlt.com/careers/",
+   "uk"
+  ],
+  [
+   "womble-bond-dickinson",
+   "Womble Bond Dickinson",
+   "https://www.womblebonddickinson.com/uk/careers",
+   "uk"
+  ],
+  [
+   "weightmans",
+   "Weightmans",
+   "https://www.weightmans.com/careers/",
+   "uk"
+  ],
+  [
+   "clyde-and-co",
+   "Clyde & Co",
+   "https://www.clydeco.com/en/careers",
+   "uk"
+  ],
+  [
+   "rpc-law",
+   "RPC",
+   "https://www.rpc.co.uk/careers",
+   "uk"
+  ],
+  [
+   "kennedys-law",
+   "Kennedys",
+   "https://kennedyslaw.com/en/careers/",
+   "uk"
+  ],
+  [
+   "hill-dickinson",
+   "Hill Dickinson",
+   "https://www.hilldickinson.com/careers",
+   "uk"
+  ],
+  [
+   "crown-prosecution-service",
+   "Crown Prosecution Service",
+   "https://www.cps.gov.uk/careers",
+   "uk"
+  ],
+  [
+   "legal-aid-society",
+   "The Legal Aid Society",
+   "https://legalaidnyc.org/careers/",
+   "us"
+  ],
+  [
+   "aclu-careers",
+   "ACLU",
+   "https://www.aclu.org/careers",
+   "us"
+  ]
+ ],
+ "journalism": [
+  [
+   "new-york-times",
+   "The New York Times",
+   "https://www.nytco.com/careers/",
+   "us"
+  ],
+  [
+   "washington-post",
+   "The Washington Post",
+   "https://www.washingtonpost.com/careers/",
+   "us"
+  ],
+  [
+   "dow-jones",
+   "Dow Jones",
+   "https://www.dowjones.com/careers/",
+   "us"
+  ],
+  [
+   "reuters",
+   "Reuters",
+   "https://www.reutersagency.com/en/careers/",
+   "uk"
+  ],
+  [
+   "bloomberg-media",
+   "Bloomberg",
+   "https://bloomberg.avature.net/careers",
+   "us"
+  ],
+  [
+   "associated-press",
+   "The Associated Press",
+   "https://www.ap.org/careers/",
+   "us"
+  ],
+  [
+   "fox-corporation",
+   "Fox Corporation",
+   "https://careers.foxcorporation.com/",
+   "us"
+  ],
+  [
+   "paramount-careers",
+   "Paramount",
+   "https://www.paramount.com/careers",
+   "us"
+  ],
+  [
+   "npr-careers",
+   "NPR",
+   "https://www.npr.org/about-npr/careers/",
+   "us"
+  ],
+  [
+   "pbs-careers",
+   "PBS",
+   "https://www.pbs.org/about/careers/",
+   "us"
+  ],
+  [
+   "bbc-careers",
+   "BBC",
+   "https://careers.bbc.co.uk/",
+   "uk"
+  ],
+  [
+   "the-guardian",
+   "Guardian Media Group",
+   "https://workforus.theguardian.com/",
+   "uk"
+  ],
+  [
+   "financial-times",
+   "Financial Times",
+   "https://aboutus.ft.com/careers/",
+   "uk"
+  ],
+  [
+   "the-economist",
+   "The Economist Group",
+   "https://www.economistgroup.com/careers",
+   "uk"
+  ],
+  [
+   "telegraph-media-group",
+   "Telegraph Media Group",
+   "https://careers.telegraph.co.uk/",
+   "uk"
+  ],
+  [
+   "sky-careers",
+   "Sky",
+   "https://careers.sky.com/",
+   "uk"
+  ],
+  [
+   "itn-careers",
+   "ITN",
+   "https://www.itn.co.uk/careers",
+   "uk"
+  ],
+  [
+   "channel-4",
+   "Channel 4",
+   "https://www.channel4.com/corporate/careers",
+   "uk"
+  ],
+  [
+   "al-jazeera",
+   "Al Jazeera Media Network",
+   "https://careers.aljazeera.net/",
+   "ae"
+  ],
+  [
+   "axios-careers",
+   "Axios",
+   "https://www.axios.com/careers",
+   "us"
+  ],
+  [
+   "politico-careers",
+   "POLITICO",
+   "https://www.politico.com/careers",
+   "us"
+  ],
+  [
+   "vox-media",
+   "Vox Media",
+   "https://www.voxmedia.com/careers",
+   "us"
+  ],
+  [
+   "buzzfeed-careers",
+   "BuzzFeed",
+   "https://www.buzzfeed.com/about/jobs",
+   "us"
+  ],
+  [
+   "conde-nast",
+   "Conde Nast",
+   "https://www.condenast.com/careers",
+   "us"
+  ],
+  [
+   "hearst-careers",
+   "Hearst",
+   "https://www.hearst.com/careers",
+   "us"
+  ],
+  [
+   "gannett-careers",
+   "Gannett",
+   "https://www.gannett.com/careers/",
+   "us"
+  ],
+  [
+   "mcclatchy-careers",
+   "McClatchy",
+   "https://www.mcclatchy.com/careers",
+   "us"
+  ],
+  [
+   "lee-enterprises",
+   "Lee Enterprises",
+   "https://lee.net/careers",
+   "us"
+  ],
+  [
+   "los-angeles-times",
+   "Los Angeles Times",
+   "https://www.latimes.com/careers",
+   "us"
+  ],
+  [
+   "boston-globe",
+   "The Boston Globe",
+   "https://www.bostonglobe.com/about/careers/",
+   "us"
+  ],
+  [
+   "axel-springer",
+   "Axel Springer",
+   "https://www.axelspringer.com/en/career",
+   "de"
+  ],
+  [
+   "news-corp",
+   "News Corp",
+   "https://newscorp.com/careers/",
+   "us"
+  ],
+  [
+   "news-uk",
+   "News UK",
+   "https://www.newsuk.co.uk/careers/",
+   "uk"
+  ],
+  [
+   "dmg-media",
+   "DMG Media",
+   "https://www.dmgmedia.co.uk/careers/",
+   "uk"
+  ],
+  [
+   "reach-plc",
+   "Reach plc",
+   "https://www.reachplc.com/careers",
+   "uk"
+  ],
+  [
+   "future-plc",
+   "Future plc",
+   "https://www.futureplc.com/careers/",
+   "uk"
+  ],
+  [
+   "immediate-media",
+   "Immediate Media",
+   "https://www.immediate.co.uk/careers",
+   "uk"
+  ],
+  [
+   "harpercollins",
+   "HarperCollins",
+   "https://www.harpercollins.com/pages/careers",
+   "us"
+  ],
+  [
+   "penguin-random-house",
+   "Penguin Random House",
+   "https://global.penguinrandomhouse.com/careers/",
+   "us"
+  ],
+  [
+   "simon-and-schuster",
+   "Simon & Schuster",
+   "https://www.simonandschuster.com/p/careers",
+   "us"
+  ],
+  [
+   "hachette-book-group",
+   "Hachette Book Group",
+   "https://www.hachettebookgroup.com/careers/",
+   "us"
+  ],
+  [
+   "wiley-careers",
+   "Wiley",
+   "https://careers.wiley.com/",
+   "us"
+  ],
+  [
+   "elsevier-careers",
+   "Elsevier",
+   "https://www.elsevier.com/careers",
+   "uk"
+  ],
+  [
+   "springer-nature-careers",
+   "Springer Nature",
+   "https://careers.springernature.com/",
+   "uk"
+  ],
+  [
+   "propublica",
+   "ProPublica",
+   "https://www.propublica.org/jobs",
+   "us"
+  ],
+  [
+   "the-atlantic",
+   "The Atlantic",
+   "https://www.theatlantic.com/careers/",
+   "us"
+  ],
+  [
+   "time-magazine",
+   "TIME",
+   "https://time.com/careers/",
+   "us"
+  ],
+  [
+   "newsweek",
+   "Newsweek",
+   "https://www.newsweek.com/careers",
+   "us"
+  ],
+  [
+   "forbes-careers",
+   "Forbes",
+   "https://www.forbes.com/careers/",
+   "us"
+  ],
+  [
+   "business-insider",
+   "Business Insider",
+   "https://www.businessinsider.com/careers",
+   "us"
+  ],
+  [
+   "morning-brew",
+   "Morning Brew",
+   "https://www.morningbrew.com/careers",
+   "us"
+  ],
+  [
+   "the-information",
+   "The Information",
+   "https://www.theinformation.com/careers",
+   "us"
+  ],
+  [
+   "semafor",
+   "Semafor",
+   "https://www.semafor.com/careers",
+   "us"
+  ],
+  [
+   "substack-careers",
+   "Substack",
+   "https://substack.com/jobs",
+   "us"
+  ],
+  [
+   "rest-of-world",
+   "Rest of World",
+   "https://restofworld.org/jobs/",
+   "us"
+  ],
+  [
+   "times-group-bccl",
+   "Times Group (BCCL)",
+   "https://timesgroup.com/careers/",
+   "india"
+  ],
+  [
+   "hindustan-times-media",
+   "HT Media",
+   "https://www.htmedia.in/careers/",
+   "india"
+  ],
+  [
+   "the-hindu-group",
+   "The Hindu Group",
+   "https://www.thehindu.com/careers/",
+   "india"
+  ],
+  [
+   "indian-express-group",
+   "The Indian Express Group",
+   "https://indianexpress.com/careers/",
+   "india"
+  ],
+  [
+   "india-today-group",
+   "India Today Group",
+   "https://www.aajtak.in/careers",
+   "india"
+  ],
+  [
+   "ndtv-careers",
+   "NDTV",
+   "https://www.ndtv.com/careers",
+   "india"
+  ],
+  [
+   "abp-network",
+   "ABP Network",
+   "https://news.abplive.com/careers",
+   "india"
+  ],
+  [
+   "zee-media",
+   "Zee Media",
+   "https://zeemedia.esselgroup.com/careers",
+   "india"
+  ],
+  [
+   "network18",
+   "Network18",
+   "https://www.nw18.com/careers",
+   "india"
+  ],
+  [
+   "dainik-bhaskar-group",
+   "Dainik Bhaskar Group",
+   "https://www.bhaskarcareers.com/",
+   "india"
+  ],
+  [
+   "jagran-prakashan",
+   "Jagran Prakashan",
+   "https://www.jagran.com/careers",
+   "india"
+  ],
+  [
+   "malayala-manorama",
+   "Malayala Manorama",
+   "https://www.manoramaonline.com/careers.html",
+   "india"
+  ],
+  [
+   "scroll-in",
+   "Scroll.in",
+   "https://scroll.in/careers",
+   "india"
+  ],
+  [
+   "the-wire",
+   "The Wire",
+   "https://thewire.in/careers",
+   "india"
+  ],
+  [
+   "newslaundry",
+   "Newslaundry",
+   "https://www.newslaundry.com/careers",
+   "india"
+  ],
+  [
+   "theprint",
+   "ThePrint",
+   "https://theprint.in/careers/",
+   "india"
+  ],
+  [
+   "the-quint",
+   "The Quint",
+   "https://www.thequint.com/careers",
+   "india"
+  ],
+  [
+   "yourstory",
+   "YourStory",
+   "https://yourstory.com/careers",
+   "india"
+  ],
+  [
+   "business-standard",
+   "Business Standard",
+   "https://www.business-standard.com/careers",
+   "india"
+  ],
+  [
+   "economic-times",
+   "The Economic Times",
+   "https://economictimes.indiatimes.com/careers",
+   "india"
+  ],
+  [
+   "livemint",
+   "Mint",
+   "https://www.livemint.com/careers",
+   "india"
+  ]
+ ]
+}

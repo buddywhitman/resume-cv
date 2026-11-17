@@ -1,0 +1,218 @@
+# ROLE TRACKS: the primary targeting lens. Pick 1 primary + up to 2 secondary tracks per job.
+#
+#   job_titles     strings that map a posting to this track (match on the title first, then the JD body)
+#   aliases        tag ids used in entries.yaml / bullets.yaml that roll up to this track
+#   must_keywords  ATS terms that MUST appear on the page if the JD uses them and you have evidence
+#                  (skills.yaml gives the exact surface forms; write both the acronym and its expansion once)
+#   lead / support ordered entry ids from entries.yaml
+#   sections       default section order for this track
+#   recruiter_scan what a non-technical screener checks in ~7 seconds
+#   engineer_scan  what the hiring engineer checks in ~60 seconds
+#   pitfalls       the fastest ways to lose this track's screen
+#   summary        a 1-line headline template (use only where a summary is expected; see geographies)
+
+schema_version: 1
+
+tracks:
+
+- id: ml-infra
+  label: "ML infrastructure / inference / LLM serving"
+  job_titles: ["ML Infrastructure Engineer", "Inference Engineer", "LLM Serving Engineer", "ML Systems Engineer", "Member of Technical Staff (Inference)", "Performance Engineer, ML", "AI Infrastructure", "Model Optimization Engineer"]
+  aliases: [inference, gpu-kernels, edge-ai, systems]
+  must_keywords: [vLLM, SGLang, speculative decoding, KV cache, scheduler, TTFT, TPOT, p99 latency, Triton, CUDA, PyTorch, batching, throughput]
+  nice_keywords: [disaggregated prefill/decode, MoE, TensorRT, FP8, quantization, LiveKit, Kubernetes, Redis]
+  lead: [oss, exp-fettle, proj-hft]
+  support: [exp-dcpr, exp-guaq, res-or-dml, exp-symbionic]
+  sections: [summary_optional, experience, open_source, projects, publications, skills, education]
+  recruiter_scan: ["vLLM/SGLang names visible", "production latency numbers", "a known-company or YC-adjacent signal"]
+  engineer_scan: ["exact mechanism (preemption, drafting) not buzzwords", "measured p99 with the setup stated", "own-hardware caveat handled honestly"]
+  pitfalls: ["claiming merged PRs", "quoting the paper's 1.69x as yours", "'prefix-caching' mis-description of FlowPrefill"]
+  summary: "Systems engineer working on LLM inference: contributed scheduler preemption to vLLM and parallel speculative decoding to SGLang; run a production voice-AI inference stack for hospitals at <800 ms first response."
+
+- id: backend
+  label: "Software engineer / backend / distributed systems"
+  job_titles: ["Software Engineer", "Backend Engineer", "SDE", "SDE-1", "New Grad Software Engineer", "Software Development Engineer", "Distributed Systems Engineer", "Server Engineer", "API Engineer"]
+  aliases: [java, systems, cpp]
+  must_keywords: [Python, distributed systems, PostgreSQL, Redis, REST APIs, Docker, Kubernetes, CI/CD, testing, concurrency]
+  nice_keywords: [FastAPI, Django, NestJS, Celery, queues, OAuth, idempotency, observability, AWS, GCP]
+  lead: [exp-guaq, exp-fettle, exp-dcpr]
+  support: [exp-teachafy, oss, proj-hft, exp-council]
+  sections: [experience, projects, open_source, skills, education, publications]
+  recruiter_scan: ["internship titles + recognisable stack", "scale numbers (616K postings, 50TB, 20K users)", "grad date"]
+  engineer_scan: ["failure handling (locks, retries, DLQ)", "tests/CI counts", "what YOU owned"]
+  pitfalls: ["5 concurrent roles visible", "inconsistent numbers across versions", "skills line with untestable tools"]
+  summary: "Backend engineer: built a 616K-posting job index over 14K ATS boards (2.7K tests), a 50TB+ distributed OCR pipeline, and hospital voice-AI telephony serving 20K+ users."
+
+- id: ai-eng
+  label: "AI engineer / LLM applications / agents"
+  job_titles: ["AI Engineer", "Applied AI Engineer", "LLM Engineer", "GenAI Engineer", "Agent Engineer", "Applied Scientist (LLM)", "Conversational AI Engineer", "Voice AI Engineer"]
+  aliases: [llm, agents]
+  must_keywords: [LLM, agents, tool calling, RAG, evaluation, MCP, LangGraph, prompt engineering, Python, structured outputs]
+  nice_keywords: [LiveKit, voice AI, Google ADK, OpenAI, Gemini, Claude, vector databases, OAuth, guardrails, human-in-the-loop]
+  lead: [exp-fettle, exp-guaq, exp-teachafy]
+  support: [oss, proj-employed-oss-dist, exp-dcpr, proj-regulatory-intel]
+  sections: [experience, projects, open_source, skills, publications, education]
+  recruiter_scan: ["LLM/agent words in the titles or first bullets", "production users"]
+  engineer_scan: ["evals and failure modes", "latency/cost numbers", "deterministic scaffolding vs pure prompting"]
+  pitfalls: ["demo-ware with no users", "unverifiable '% accuracy' with no eval described"]
+  summary: "AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+ agent marketplaces, and WhatsApp agents over ERPs."
+
+- id: ml-eng
+  label: "ML engineer / applied scientist / data scientist"
+  job_titles: ["Machine Learning Engineer", "Applied Scientist", "Data Scientist", "Research Engineer", "ML Engineer Intern", "Computer Vision Engineer"]
+  aliases: [data-science, dsp]
+  must_keywords: [PyTorch, machine learning, deep learning, model evaluation, retrieval, ranking, experimentation, Python, SQL]
+  nice_keywords: [CLIP, transformers, causal inference, SHAP, A/B testing, TensorRT, computer vision, time series]
+  lead: [exp-guaq, res-or-dml, oss]
+  support: [proj-market-os, exp-symbionic, exp-krop, res-biofeedback]
+  sections: [experience, research, projects, publications, skills, education]
+  note: "In exp-guaq, lead with the fashion-retrieval bullets (CLIP 0.60 -> 1.00, R@5 0.913)."
+
+- id: research
+  label: "Research intern / research engineer / MS-PhD applications"
+  job_titles: ["Research Intern", "Research Engineer", "AI Resident", "Research Assistant", "PhD"]
+  aliases: [biomedical]
+  must_keywords: [publications, causal inference, optimal control, reproducibility]
+  lead: [cred-publications, res-or-dml, res-vtc, res-biofeedback]
+  support: [oss, exp-solarmobil, proj-market-os]
+  sections: [education, publications, research, experience, open_source, patents, honours, skills]
+  note: "Academic CVs may run 2+ pages; list advisors."
+
+- id: quant-dev
+  label: "Quant developer / HFT / low-latency C++"
+  job_titles: ["Software Engineer (Trading)", "Quant Developer", "Low Latency Engineer", "C++ Developer", "Trading Systems Engineer", "Core Developer"]
+  aliases: [low-latency, cpp, systems]
+  must_keywords: [C++, C++20, low latency, lock-free, multithreading, Linux, performance, memory ordering, cache, networking]
+  nice_keywords: [kernel bypass, AF_XDP, eBPF, FIX, order book, FPGA, perf, profiling, Python]
+  lead: [proj-hft, oss, exp-dcpr]
+  support: [exp-solarmobil, proj-market-os, exp-guaq]
+  sections: [education, experience, projects, open_source, skills, honours]
+  recruiter_scan: ["C++ in the first third of the page", "competitive programming / Olympiad (none: don't fake it)", "school + grad date"]
+  engineer_scan: ["ns numbers with hardware stated", "the 11.6 µs worst case disclosed", "memory-order reasoning"]
+  pitfalls: ["'sub-100 ns order book' blanket claims", "long AI-app sections pushing C++ below the fold"]
+
+- id: quant-research
+  label: "Quant research / trading analyst"
+  job_titles: ["Quantitative Researcher", "Quant Analyst", "Quant Research Intern", "Trading Analyst"]
+  must_keywords: [statistics, time series, backtesting, Python, machine learning, probability]
+  lead: [proj-market-os, res-or-dml, proj-hft]
+  support: [res-vtc, oss]
+  sections: [education, research, projects, experience, skills, honours]
+
+- id: data-eng
+  label: "Data engineering"
+  job_titles: ["Data Engineer", "Analytics Engineer", "Data Platform Engineer", "ETL Developer", "Big Data Engineer"]
+  must_keywords: [ETL, data pipelines, SQL, Python, data quality, idempotency, batch, streaming, PostgreSQL]
+  nice_keywords: [BigQuery, Parquet, Airflow, dbt, Kafka, Spark, GCS, deduplication, backfills]
+  lead: [exp-dcpr, exp-guaq, exp-teachafy]
+  support: [exp-solarmobil, proj-market-os]
+  pitfalls: ["Kafka/Spark/HDFS on the SolarMobil line with no code (ledger digital_twin_stack)"]
+
+- id: platform
+  label: "Platform / DevOps / SRE / cloud"
+  job_titles: ["DevOps Engineer", "Site Reliability Engineer", "SRE", "Platform Engineer", "Cloud Engineer", "Infrastructure Engineer"]
+  must_keywords: [Kubernetes, Docker, CI/CD, GitHub Actions, observability, monitoring, Linux, AWS, GCP, autoscaling, incident response]
+  nice_keywords: [HPA, Prometheus, Grafana, Sentry, Cloudflare, Terraform (only if evidenced), SLOs]
+  lead: [exp-guaq, exp-dcpr, exp-fettle, exp-council]
+  support: [lead-hackathon-2024, exp-mttn]
+
+- id: full-stack
+  label: "Full-stack / product engineer"
+  job_titles: ["Full Stack Engineer", "Product Engineer", "Frontend Engineer", "Web Developer", "Software Engineer (Full Stack)"]
+  aliases: [frontend, mobile]
+  must_keywords: [TypeScript, React, Next.js, Node.js, REST, PostgreSQL, authentication, payments]
+  nice_keywords: [NestJS, Prisma, Tailwind, Stripe, Razorpay, Expo/React Native, Flutter, web vitals]
+  lead: [exp-guaq, exp-fettle, lead-hackathon-2024]
+  support: [exp-council, exp-mttn, exp-teachafy]
+
+- id: founding-eng
+  label: "Founding engineer / early-stage startup"
+  job_titles: ["Founding Engineer", "Founding Software Engineer", "Engineer #1-10", "Generalist Engineer"]
+  aliases: [product, founder-office]
+  must_keywords: [0 to 1, shipped to production, ownership, customers, full-stack]
+  lead: [exp-guaq, exp-fettle, exp-dcpr]
+  support: [oss, exp-council, exp-fate]
+  recruiter_scan: ["founder or owner signal", "revenue or users", "speed"]
+  pitfalls: ["unconfirmed MRR (ledger guaq_mrr): the first thing a founder asks"]
+
+- id: forward-deployed
+  label: "Forward-deployed / solutions / customer engineering"
+  job_titles: ["Forward Deployed Engineer", "Solutions Engineer", "Deployment Engineer", "Customer Engineer", "Implementation Engineer"]
+  must_keywords: [customer integrations, deployments, APIs, Python, stakeholders, enterprise]
+  lead: [exp-fettle, exp-teachafy, exp-guaq]
+  support: [proj-regulatory-intel, exp-dcpr]
+
+- id: sdk-devrel
+  label: "SDK / developer tools / DevRel"
+  job_titles: ["Developer Experience Engineer", "SDK Engineer", "Developer Relations Engineer", "Developer Advocate", "Tools Engineer"]
+  aliases: [devrel]
+  must_keywords: [SDK, CLI, API design, documentation, open source, developer experience]
+  lead: [proj-employed-oss-dist, oss, exp-dcpr]
+  support: [exp-guaq, lead-workshops]
+
+- id: embedded
+  label: "Embedded / firmware"
+  job_titles: ["Embedded Software Engineer", "Firmware Engineer", "Embedded Systems Engineer", "IoT Engineer", "BSP Engineer"]
+  aliases: [iot, dsp, edge-ai]
+  must_keywords: [C, C++, embedded C, RTOS, FreeRTOS, ARM Cortex-M, STM32, CAN, SPI, I2C, UART, DMA, debugging]
+  nice_keywords: [MISRA (only if practised), ESP32, Jetson, Yocto, embedded Linux, TouchGFX, oscilloscope, logic analyzer, HIL]
+  lead: [exp-solarmobil, exp-symbionic, exp-coreel, exp-krop]
+  support: [res-biofeedback, proj-hologram, proj-hft]
+  pitfalls: ["'80K+ lines' (ledger firmware_loc)", "ISO 26262 / MISRA as compliance claims"]
+
+- id: vlsi-fpga
+  label: "VLSI / FPGA / digital design"
+  job_titles: ["Digital Design Engineer", "RTL Design Engineer", "FPGA Engineer", "ASIC Design Engineer", "Design Verification Engineer", "Hardware Engineer"]
+  aliases: [fpga, hardware]
+  must_keywords: [Verilog, SystemVerilog, RTL, FPGA, Vivado, synthesis, timing closure, simulation, testbench]
+  lead: [exp-coreel, proj-risc-v, proj-hft]
+  support: [lead-workshops, exp-solarmobil]
+
+- id: controls-ev
+  label: "Controls / EV / automotive / energy"
+  job_titles: ["Controls Engineer", "Battery Systems Engineer", "Vehicle Software Engineer", "Powertrain Engineer", "Autonomy Engineer", "BMS Engineer"]
+  aliases: [robotics]
+  must_keywords: [MPC, optimal control, state estimation, Kalman filter, MATLAB/Simulink, CAN, BMS, embedded C]
+  lead: [exp-solarmobil, res-vtc]
+  support: [exp-symbionic, proj-hologram, res-biofeedback]
+
+- id: robotics
+  label: "Robotics / autonomy"
+  job_titles: ["Robotics Engineer", "Autonomy Software Engineer", "Perception Engineer"]
+  must_keywords: [ROS2, perception, control, Jetson, C++, Python, computer vision, sensor fusion]
+  lead: [exp-solarmobil, exp-symbionic, proj-hologram]
+  support: [exp-krop, exp-sp-robotics]
+
+- id: biomedical
+  label: "Biomedical / medtech / signal processing"
+  job_titles: ["Biomedical Engineer", "Signal Processing Engineer", "Medical Device Software Engineer"]
+  aliases: [dsp]
+  must_keywords: [ECG, DSP, signal processing, embedded, biosignals]
+  lead: [res-biofeedback, exp-symbionic, exp-fettle]
+  support: [proj-patient-monitoring]
+
+- id: data-analyst
+  label: "Data analyst / BI"
+  job_titles: ["Data Analyst", "Business Analyst", "BI Developer", "Analytics Intern"]
+  aliases: [bi]
+  must_keywords: [SQL, Python, dashboards, Power BI, Excel, KPIs, statistics]
+  lead: [proj-powerbi, exp-guaq, proj-market-os]
+
+- id: product
+  label: "Product management / APM / founder's office / business"
+  job_titles: ["Associate Product Manager", "Product Manager", "Founder's Office", "Business Analyst", "Strategy"]
+  aliases: [founder-office, business]
+  lead: [exp-guaq, exp-fettle, exp-kraftr]
+  support: [exp-council, exp-fate]
+
+- id: security
+  label: "Security"
+  job_titles: ["Security Engineer", "Application Security", "Security Analyst"]
+  lead: [exp-guaq, lead-cryptonite]
+  note: "Thin track. Lead with Employed's abuse-risk engine and OAuth 2.1/PKCE work, plus the DCPR lock-correctness fix."
+
+- id: leadership
+  label: "(modifier, not a track) leadership signal"
+  aliases: [eng-manager-track, mentoring]
+  entries: [exp-council, lead-hackathon-2025, exp-fate, lead-workshops, exp-mttn]
+  rule: "Add 1-2 leadership lines to every track; more for big tech (behavioural loops) and consulting."

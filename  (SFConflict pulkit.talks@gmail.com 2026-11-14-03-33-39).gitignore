@@ -1,0 +1,37 @@
+task-manager/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.aux
+*.out
+*.synctex.gz
+.env
+scraper_state.json
+scratch/
+
+
+# targets.json backups written by verify_targets.py / repair_targets.py
+scraper/targets.json.bak-*
+
+# Empty scaffolding dirs that were once accidentally `git add`ed while they contained
+# their own .git, leaving gitlinks (mode 160000) in the index with no .gitmodules.
+# actions/checkout fails a FRESH clone on those ("no submodule mapping found"), which
+# is invisible until the runner recreates its workspace - then every deploy dies.
+ai-job-search/
+ai-resume-analyzer/
+n8n-automation/
+n8n-job-automation-system/
+docs/telegram_bot_setup.md
+.agents/
+.git/
+.openhands/
+.pytest_cache/
+.playwright-mcp/
+.vscode/
+hr_os_deployment/
+
+# coverage.py data files
+.coverage
+.coverage.*

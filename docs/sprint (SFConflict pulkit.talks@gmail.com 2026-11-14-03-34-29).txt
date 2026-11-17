@@ -1,0 +1,609 @@
+# SPRINT STATUS - updated 2026-09-29
+
+Handoff doc. A new session (or a different model) should be able to read only this and
+know what is done, what is not, and which traps have already cost time.
+[x] done AND verified against prod/a real browser · [~] partial, gap named · [ ] not started.
+The raw requirements this sprint came from are preserved verbatim at the bottom.
+
+================================================================================
+2026-09-29 - onboarding friction Stages 2-4, hero video take 2
+================================================================================
+[x] Onboarding friction Stages 2/3/4 (docs/onboarding-friction.md) - implemented directly
+    from the doc's own proposal rather than waiting on Stage 0's telemetry, which had only
+    just started collecting data and would take too long to accumulate a real sample.
+    Stage 2 (merged stage/education/grad sentence screen): resolved the tension the
+    2026-09-27(5) entry flagged against this exact idea - steps() still lists stage/
+    education/grad/exp as separate step keys (editProfileStep's per-field jump and
+    test_onboarding_ux_fixes.py's `if (k === "stage")` boundary both still work
+    unmodified); the merge is a RENDER decision only, gated by mergedStageActive() to a
+    fresh forward pass (not an edit, not a Back-revisit).
+    Stage 3 (live match count): obMatchQuery() reuses the feed's own filterQuery() params
+    (the ones build_scored_jobs actually applies in SQL) rather than user_prefs (ranking
+    only, never row count) - debounced 400ms with an AbortController plus a response
+    sequence number, so a slower older reply can never overwrite a newer count.
+    Stage 4 (progressive nudges): one dismissible banner at a time (never a modal),
+    dismissals persisted so a declined nudge never reappears; three real triggers
+    (saved>=3 in one category, scrolled past >=40 impressions of unpicked cities, opened
+    a visa-sponsored role) each writing a real preference through the same
+    /api/user/onboarding endpoint finishOnboard() uses.
+    32 new tests (tests/test_onboarding_stages_2_3_4.py); full CI list green (1566 tests).
+[x] Hero video, take 2 - the first pass (previous entry, same day) fixed the cropping bug
+    but reused e2e_bypass/dev_admin with uniform pacing, which read as flat/boring. This
+    pass: a genuinely fresh account created via the Clerk CLI (`clerk users create`),
+    signed in through Clerk's real hosted UI (the dev-only `+clerk_test` fixed-OTP
+    convention, not a backdoor), the real resume-upload shortcut with
+    master/pulkit-kumar-swe.pdf, non-uniform pacing (a work-authorisation screen that
+    turned out to hold for ~97s of real dead network/render time got trimmed to a beat;
+    the feed and payoff detail pane got the real screen time), a brand title card, two
+    captions, and crossfades between cuts - all via ffmpeg (drawtext with an explicit
+    fontfile= to route around fontconfig not being set up here; xfade for the
+    transitions), no new tool installs needed. Net ~53s, still exactly 1280x720. Both
+    demo Clerk users deleted afterward (`clerk api /users/{id} -X DELETE` - needs
+    MSYS_NO_PATHCONV=1 in Git Bash, which mangles a leading `/` into a Windows path).
+    FOUND IN PASSING, NOT FIXED (out of scope for a video task): job card titles/
+    locations render raw HTML entities in some real listings (`&amp;`, `&#x2F;` shown
+    literally instead of `&` / `/`) - worth a follow-up on the feed card templating.
+[x] Renamed the npm package guaq-mcp -> employed-mcp (bins: `employed-mcp`, `employed`)
+    to match the actual product name; plain `employed` was already taken on npm by an
+    unrelated package. Confirmed byte-identical --help output vs. the raw Python script
+    before renaming.
+[x] Packaged the CLI as an installable Claude/Codex Agent Skill
+    (scraper/skills/employed-jobs/) - installable today via `npx skills add
+    buddywhitman/resume-cv --skill employed-jobs`, no separate publish step. Every
+    worked-example command in its SKILL.md verified against the live API.
+
+================================================================================
+2026-09-28 (2) - hero video re-recorded, npm/npx MCP+CLI packaging
+================================================================================
+[x] Hero video re-recorded. Real Playwright capture (1280x720, exactly the hero
+    container's 16:9 aspect-ratio, so object-fit:cover never has to crop anything -
+    that was the whole "too zoomed in / cropped borders" complaint) of the actual
+    product against a local dashboard.py: onboarding (stage -> work-auth -> location ->
+    grad-year screens, real pauses between steps) then the feed's filters pane
+    (visa-sponsorship route, city chips) landing on a 98%-match role's detail pane.
+    ~50s, encoded with ffmpeg (h264, ~980KB) - deliberately longer/slower than the old
+    7.7s clip per the brief ("too fast for human understanding"). New poster frame
+    pulled from the capture itself (shows the filters pane + visa-sponsorship option),
+    replacing the old static hero-product.jpg-derived one. tests/test_landing_hero_media
+    still passes unchanged (it doesn't assert content, only that the video/poster
+    elements and preload wiring exist).
+[x] npm/npx packaging for the MCP server + CLI (`guaq_mcp.py`/`guaq_cli.py`) - see
+    scraper/npm/employed-mcp/. `npx employed-mcp` / `npx employed` now work with no manual
+    curl-the-files step; the Python client itself is untouched (still stdlib-only,
+    still fetchable directly from /docs for anyone who'd rather not use Node). Publish
+    pipeline is a GitHub Release (tag `employed-mcp-v*`), not push-to-main - see that
+    directory's PUBLISHING.md for the one-time npm token setup and the per-release
+    steps. Renamed from the working title `guaq-mcp` to `employed-mcp`/`employed` to
+    match the actual product name (plain `employed` was already taken on npm by an
+    unrelated package); confirmed byte-identical `--help` output vs. the raw Python
+    script before renaming, so nothing is limited by the Node wrapper.
+[x] `scraper/skills/employed-jobs/` - a Claude/Codex Agent Skill (SKILL.md + a packaged
+    .skill file) teaching an LLM the `employed` CLI's real filter vocabulary (every
+    flag/subcommand combination in its worked examples verified against the live API -
+    each one reached a real auth error, not an argparse failure, proving the syntax is
+    right). Installable today via `npx skills add buddywhitman/resume-cv --skill
+    employed-jobs` (Claude) / `npx agent-skills-cli add ... --agent codex` (Codex) - no
+    separate publish step needed since it reads straight from the public GitHub repo;
+    see that directory's PUBLISHING.md for the .skill-file rebuild step and the
+    (manual, per-marketplace) path to a curated marketplace listing.
+
+================================================================================
+2026-09-28 - ingestion decline: root cause found + fixed (not just pruned)
+================================================================================
+[x] ROOT CAUSE FOUND for "very few jobs scraped in the last 24h": `python scraper.py`
+    ran via `docker exec` INSIDE `job-scraper-dashboard`, and every deploy
+    (deploy.ps1 / CI) does `docker restart job-scraper-dashboard` to pick up code -
+    which kills whatever multi-hour scrape was mid-flight. Measured 8 pushes to main
+    in the preceding 24h via `git log --since`, each correlating with a truncated run
+    in scraper_cron.log (thousands of lines shorter than normal, immediately following
+    a container restart timestamp from `docker inspect ... StartedAt`). Daily row count
+    fell from ~24k (09-23) to ~2.6k (09-27) over exactly that window. Nothing was wrong
+    with the scraper's own rate-limit handling or logic.
+    FIX: new `scraper` service (`job-scraper-worker`) in docker-compose.yml, idle via
+    `sleep infinity`, that the host crontab now `docker exec`s into instead. It shares
+    the same bind-mounted /app, so it never needs restarting for a code change to take
+    effect, and deploys never touch it. See docs/deployment/edge_node.md "Two
+    containers, not one". Deployed to prod (new container up, crontab repointed)
+    without disturbing the scrape that was already mid-flight in the old container.
+[x] Also likely explains the outsized playwright_html chronic-failure count (279
+    targets with 5+ consecutive failures, avg 11, vs <35 for any single API-based
+    method) - Playwright launching real Chrome under a starved, shared 1.0-CPU
+    container is exactly the kind of thing that fails broadly under load. Not
+    separately verified post-fix (next full run is the test); noted here so a future
+    session checks target_health's playwright_html failure rate after a few cycles
+    on the new dedicated 1.5-CPU/1.5G container before assuming a second bug.
+[x] Repaired 25 targets whose ATS tenant slug or platform had genuinely moved
+    (verified live via repair_targets.py's identity-checked probing, not guessed) -
+    e.g. clerk (dead careers-page scrape -> its real Ashby board), continental (dead
+    scrape -> SmartRecruiters), neon/shield-ai (Ashby -> Lever). One of the script's
+    own 57 candidate "repairs" was wrong (`langfuse` misattributed to ClickHouse's
+    board because of a pre-existing, unrelated bug in that one entry's `name` field -
+    see the commit for the full story) and was corrected by hand rather than applied
+    blindly; the other ~32 candidates it printed turned out to be no-ops (already
+    correct from an earlier automated run) once diffed against a real before/after.
+    Lesson for whoever runs this next: diff before/after by id and read every
+    surprising-looking match before trusting a repair script's own summary line -
+    see the memory note "targets.json edit traps" for the two footguns hit doing this
+    (full-file `json.dump` reformats Unicode escaping; prod's targets.json can be
+    stale relative to git since deploys are manual).
+[x] Confirmed NOT the cause, so don't re-investigate without new evidence: per-vendor
+    429/403 backoff already exists and was hardened last sprint (Workday, JazzHR,
+    HiringThing, Phenom, Eightfold, Jibe, Workable all retry-with-backoff rather than
+    give up on the first rate limit) - this is mature, not a fresh gap.
+[ ] NOT done: ~248 playwright_html targets have `jobs_found_max = 0` - never once
+    returned a job, not "degraded from working." These are either fabricated/bad
+    targets (ADR 015) or need a site-specific selector the generic playwright_html
+    scraper can't provide. repair_targets.py's ATS-slug-guessing can't help here since
+    they're not ATS-based. Needs per-target investigation, not a blanket action -
+    explicitly NOT pruned per this session's instruction to fix causes, not clean
+    the list. Candidate for a future session with a narrower, single-purpose brief.
+
+================================================================================
+2026-09-27 - session-persistence investigation + onboarding follow-ups
+================================================================================
+[x] "Do this later" replaces "Skip this" on optional onboarding steps (Stage 5 of
+    docs/onboarding-friction.md). Also matched the client's ONBOARDING_STEP_KEYS array to
+    the server's ONBOARDING_STEP_PATHS, which already listed "confirm" as a valid path -
+    CORRECTION to an earlier version of this entry: that "confirm" listing was NOT
+    evidence Stage 1 had landed, it was dead scaffolding (a step key two lists agreed was
+    valid, that steps() never actually produced and renderOnboard() had no branch to
+    draw). Actually implemented for real in the 2026-09-27 (4) section below.
+[x] finishOnboard() now resets the URL to the current screen's path when the wizard
+    closes. Previously the last onboarding step's path (pushOnboardingStepUrl()) stayed
+    in the address bar until the NEXT full page load, when enterApp()'s screenForPath()
+    silently swallowed it - reported live as "onboarding/referral slug in the url bar".
+[x] ROOT CAUSE FOUND for the landing-page-hamburger-at-laptop/tablet-widths report:
+    `.nav{flex-wrap:wrap}` inside `@media (max-width:1100px)` (dashboard_template.html)
+    was unscoped. The sibling rule two lines above it (`.hamburger-btn{display:grid}`)
+    was ALREADY scoped to #view-app for exactly this reason (see the comment right next
+    to it, and tests/test_landing_nav_menu.py's existing test for it) - the flex-wrap
+    rule just never got the same treatment. Unscoped, it forced the LANDING nav to
+    visually wrap at any width <=1100px, so fitLandingNav()'s own row-wrap detection
+    (genuinely correct code - verified by tests/test_landing_nav_fit.py, which still
+    passes unchanged) measured "doesn't fit" and permanently added .collapsed, covering
+    the entire laptop/tablet range. Fixed by scoping to #view-app; a regression test
+    (test_the_1100px_nav_flexwrap_rule_is_scoped) now guards it the same way the
+    hamburger-btn rule already was.
+[~] ROOT CAUSE FOUND, NOT FIXABLE FROM THIS REPO for "have to relogin every time the site
+    is opened, sometimes bounced into onboarding": dashboard_template.html hardcoded a
+    Clerk DEVELOPMENT instance key (pk_test_...exciting-blowfish-77.clerk.accounts.dev)
+    directly in the page - not env-driven at all. A dev instance has no custom domain, so
+    its session cookie lives on *.clerk.accounts.dev: cross-site relative to
+    jobs.guaqai.me, and therefore a THIRD-PARTY cookie, which Safari ITP and Chrome's own
+    phase-out both clear aggressively - often on nothing more than a hard refresh or a
+    reboot. This matches every symptom reported (relogin on reopen, occasional bounce
+    back into onboarding mid-session, since an expired Clerk session reads to the client
+    exactly like a signed-out visitor). NOT a code bug in the logout/session-persistence
+    logic - that flow was checked line by line (renderAccountPanel's sign-out handler,
+    the admin-logout signOut race fix, the boot-time Clerk.load() timeout race) and is
+    correct.
+    FIXED (groundwork only): the key is no longer baked into the template. dashboard.py's
+    get_dashboard_html() now substitutes __CLERK_PUBLISHABLE_KEY__ / __CLERK_FRONTEND_API__
+    from CLERK_PUBLISHABLE_KEY / CLERK_FRONTEND_API env vars (same pattern POSTHOG_KEY
+    already used), defaulting to today's dev instance so nothing changes yet.
+    STILL NEEDED, cannot be done from this repo: in the Clerk dashboard, promote to a
+    Production instance, mint a pk_live_ key, attach a custom domain (CNAME, e.g.
+    clerk.guaqai.me) so the session cookie becomes first-party - then set both env vars
+    (see env.example) and redeploy (remember the compose allowlist + force-recreate trap
+    below). Until that happens the relogin/bounce reports will keep recurring.
+[x] Reviewed every uncommitted diff for damage from earlier model-switching sessions
+    (the concern that dashboard_template.html got "heavily messed with") - the working
+    tree only carried the small, intentional "Do this later" diff plus the dashboard.py
+    ONBOARDING_STEP_PATHS fix; no large accidental deletions were sitting unpushed. The
+    9.5k-line corruption mentioned in memory had already been restored in a prior session.
+
+================================================================================
+DONE
+================================================================================
+
+INGESTION / DATA CORRECTNESS
+[x] Seniority floor. A stray "0 years" in a description was typing managers as new_grad:
+    exp_level is never "unspecified" by the time scraper.py reads it, so any title the
+    rank patterns missed + a zero anywhere in the text became entry-level. 3,271 active
+    junior + 105 new_grad rows had titles naming direct reports. Fixed with a TITLE-ONLY
+    guard (taxonomy.names_people_management + the hiring-function guard).
+    2,553 prod rows repaired: retag_jobs.py --seniority-floor --apply (writes an undo
+    file first). Persona feed 32,562 -> 31,864 matches.
+    WARNING: an earlier version of this fix ALSO changed "0 years => junior", which broke
+    test_ingest_enrichment's deliberate "0 years => new_grad". Reverted. Do NOT
+    reintroduce: students are the core audience and "0-1 years" is aimed at them.
+[x] Amazon. Was playwright_html against amazon.com/careers - a marketing redirect.
+    New AmazonScraper -> www.amazon.jobs/en/search.json. 39 active rows -> 1,185.
+    MAX_PAGES=12 is measured not guessed: per-job enrichment ~0.16s (~16s/page), a full
+    walk was still running at offset 1,700 after 280s, TARGET_TIMEOUT_SECONDS is 300,
+    and a target that times out contributes NOTHING (that is how meta/nvidia hit 0).
+[x] Microsoft. MicrosoftScraper already existed and was right; the target had
+    eightfold_api pointed at a host eightfold does not serve. 0 -> 8 roles.
+[x] Workable directory read is paced ("429 at page 150" was us: board probes were paced,
+    the directory walk was not). A blocked discovery run now exits 1 with a named
+    failure instead of printing "written: N targets (+0)" and exiting 0.
+
+BILLING (Dodo is in TEST MODE - safe to exercise)
+[x] Annual (-20%) and 5-year (-45%), end to end. Four products created, each with
+    pricing_mode=by_country + localized INR rules for all 54 low-band countries.
+[x] UPI. Renders ONLY when the session names it: allowed_payment_method_types =
+    [upi_collect, credit, debit] + billing country IN + currency INR. Two sessions
+    without it rendered CARDS ONLY for an Indian address. Sent only when the
+    SERVER-derived country is IN, never from the request body.
+[x] RBI e-mandate floor (Rs 15,000). Ultimate 5-year is the only plan that crosses it
+    (Rs 31,113.06 inc GST). A mandate registered below the charge does not fail at
+    checkout - it fails on the FIRST DEBIT, after the customer believes they subscribed.
+    mandate_ceiling_paise() adds 15% headroom for that plan only.
+[x] GST is added ON TOP (tax_inclusive:false): Rs 199 bills Rs 234.82. The note says so.
+[x] Killed two stale claims: INR *is* enabled (checkout renders "Pay in INR" natively;
+    the account has settled upi_intent payments) and checkout does NOT show USD.
+
+UI / UX
+[x] Landing pricing section - renders from /api/pricing, never template constants (the
+    band is server-derived, so a hard-coded price is the one thing a VPN could change).
+[x] Header: sign-in right-aligned and adjacent to the hamburger; no hamburger from 900px
+    up; hamburger sized to the sign-in button (measured 51px = 51px).
+[x] Footer 3-column + real /tos /privacy /refund routes; dead vertical band fixed.
+[x] Filters pane closable at 901-1300px (control was gated at 1301px AND the
+    .no-filters rules lived inside that same media block, so it was doubly broken).
+[x] Refresh beside Filters on mobile; profile cards cap at 6 with expand-in-place.
+[x] Docs page buttons visible under 480px; wordmark unified.
+[x] Language flag vanishing on hover (:hover transform created a stacking context that
+    promoted the select above the flag chip).
+[x] Damaged resume upload is bad INPUT, not a server error (was hitting a bare
+    except Exception that logs at ERROR, paging Sentry for a truncated file).
+
+================================================================================
+2026-09-27 (2) - Apple/Google/Meta DOM extraction, and two follow-ups closed as already-fixed
+================================================================================
+[x] Apple / Google / Meta now use per-site DOM extraction, PlaywrightScraper._scrape_apple
+    / _scrape_google / _scrape_meta, dispatched from _scrape_inner by target id the same
+    way the existing citadel special-case already worked (reused that pattern rather than
+    inventing a new scrape_method). Verified live 2026-09-27 with `--dry-run --target`:
+      apple   176 eligible roles (was 117), 44s.  .job-title.job-list-item cards; title
+              from .job-title-link h3 a, location from
+              .job-title-location .table--advanced-search__location-sub (previously
+              always ""), team from .team-name, date from .job-posted-date. `?page=N`
+              paginates cleanly against location=india-INDC; MAX_PAGES=15.
+      google  300 eligible roles (was 54, MAX_PAGES=15 cap reached - the board is
+              bigger than 300, same "smaller pass that lands" trade-off as Amazon), 66s.
+              li.lLd3Je cards; title from h3 (falls back to the results anchor's own
+              aria-label, "Learn more about <Title>", when Google's build-hash class
+              names make the h3 miss it), location from the first <p> containing "|"
+              (split on it), matched by CONTENT not by Google's own rotating class name.
+      meta    11 eligible roles (was 5), 8s. a[href^="/profile/job_details/"]'s own
+              inner text already carries title/locations/tags - parsed by
+              parse_metacareers_anchor_text() (scraper.py, unit-tested in isolation).
+              The page's real ceiling: a "Show more" control exists but does not grow
+              the list past what is already rendered - not a scraping gap.
+    FOUND WHILE VERIFYING: Google's fix initially landed 0 rows end-to-end despite
+    "300 eligible roles" logging correctly - is_valid_job_url()'s shared
+    _NON_JOB_SECTION_RE rejected every one of them, because Google's ENTIRE careers site
+    is served from /about/careers/... and the regex's "about" alternative matched on
+    sight via .search(), before the job-specific part of the path was even reached. Not
+    Google-specific in cause: any employer whose real job URLs happen to live under
+    /about/ would have hit the same wall. Fixed by pulling "about"/"about-us" out of the
+    shared mid-path alternation into their own _ABOUT_LANDING_PAGE_RE, anchored to
+    end-of-path only - a true "about us" landing page (nothing after it) is still
+    rejected, a job URL that merely lives under /about/ is not.
+    New test file tests/test_apple_google_meta_dom_extraction.py (13 tests: the meta
+    text-parser's 5 line-shapes, apple/google's id regexes, the about-regex scoping, the
+    dispatch wiring) plus 2 new cases in test_job_posting_title_sanitization.py for the
+    is_valid_job_url behaviour itself. All 1023 tests in CI's list + the new files pass.
+[x] Resume upload lost when navigating back to the resume step - ALREADY FIXED (commit
+    6ece4f8, predates this sprint doc): state.profile._resumeImport is part of the
+    wizard-wide state object and survives Back/Next/popstate on its own; the resume
+    step's render() was just redrawing a blank picker unconditionally instead of
+    checking for an existing import first. Confirmed by reading the code, not memory -
+    exactly two writers (a real upload, and the explicit "Import a different file"
+    button), neither obNext nor the Back case-block touches it. No test existed for this
+    guarantee; added one (TestResumeImportSurvivesStepNavigation,
+    tests/test_onboarding_ux_fixes.py).
+[x] Auto-scroll on country select - ALREADY FIXED, same generation of work as the
+    resume-import fix: Cascade.prototype.render()'s scroll-into-view only fires when
+    `this._advance` is true, and placeNodes() only marks REGION nodes `nav: true` - a
+    country node is a complete answer on its own and was already left unmarked, so
+    picking a country opens the city column without forcing the horizontal scroll into
+    it. No test guarded the DATA side of this (only the generic mechanism was tested);
+    added one (TestCountrySelectionDoesNotAutoScrollAwayFromTheCountryColumn).
+
+================================================================================
+2026-09-27 (3) - Microsoft pagination fix, nvidia/meta timeout re-check
+================================================================================
+[x] Microsoft scraper. NOT actually a keyword-list problem - role_search_terms()'s "all"
+    mode already sends a single empty query (see its own docstring). The real bug: the
+    API hard-caps at 10 rows per page NO MATTER what `num` asks for (confirmed live:
+    num=100 still returns exactly 10), and the old code made exactly ONE unpaginated
+    request per query term, so it only ever saw the same first 10 roles regardless of
+    how many were open. `start` genuinely paginates (start=10 returns 10 DIFFERENT
+    postings) and `count` is real (237 with location=India, 2,341 without it). Rewrote
+    MicrosoftScraper.scrape() as the same offset walk EightfoldScraper already uses
+    elsewhere (its own `ats: "eightfold"` / `eightfold_domain: "microsoft.com"` fields in
+    targets.json already said so) - sized to THIS board specifically rather than
+    switching the target onto EightfoldScraper wholesale, which fires two endpoints per
+    query term and would have roughly doubled the request count for no benefit on a
+    237-role board. MAX_PAGES=60. Verified live: 8 -> 237 eligible roles, 21s.
+    New tests: TestMicrosoftPagination, tests/test_source_integrations.py.
+[x] nvidia + meta 300s scrape timeouts - re-checked, NOT reproducing in isolation.
+    `--dry-run --target nvidia`: 2,000 eligible roles (Workday's own per-target cap), 20s.
+    `--dry-run --target meta`: 11 eligible roles, 8s (this session's new _scrape_meta).
+    Neither comes close to TARGET_TIMEOUT_SECONDS=300 on its own. NOT marking this fixed
+    - a single-target dry run has none of the resource contention a full catalogue run
+    does (PLAYWRIGHT_CONCURRENCY browsers + every other target competing for the same
+    connection pool), and that contention is the more likely explanation for a timeout
+    that doesn't show up target-by-target. Confirming that needs a real full-catalogue
+    run, which this session did not do (expensive, ~5,000 targets). If it recurs, look at
+    concurrency/resource pressure during a full run, not either target's own scrape logic
+    - both are now individually fast.
+
+================================================================================
+2026-09-27 (4) - Onboarding friction, Stages 0 and 1 actually implemented
+================================================================================
+Found while starting this: an EARLIER entry in this file (now corrected above) claimed
+Stage 1 had "landed" because ONBOARDING_STEP_PATHS/ONBOARDING_STEP_KEYS both listed
+"confirm" as a valid step key. They did, but nothing produced or rendered it - that was
+dead scaffolding, not a shipped feature. Re-read the actual file rather than trusting the
+earlier summary before building on it, which is how this was caught.
+
+[x] Stage 0 - instrumentation (docs/onboarding-friction.md: "every number below is a
+    hypothesis until instrumented" - the prerequisite for measuring any of the other
+    stages). Before this the only onboarding events anywhere in the template were
+    resume_import and onboarding_completed. Added:
+      onboarding_step_viewed    fires once per step KEY (not per render - a re-render
+                                 from a pick or a resize is not a new view), carries
+                                 step/index/total/prefilled.
+      onboarding_step_advanced  fires on next/back/skip/expand, carries how + ms spent
+                                 on the step.
+      onboarding_abandoned      beforeunload, guarded on the wizard overlay actually
+                                 being open (registered once for the page's whole life;
+                                 most visits never touch onboarding).
+    17 tests, tests/test_resume_shortcut_and_instrumentation.py.
+[x] Stage 1 - the resume becomes the onboarding, for real this time. resumeShortcutActive()
+    gates on a REAL field count (>=4, not just "a file was uploaded" - a CV that parsed
+    but yielded nothing must still ask, or the shortcut strands someone with an empty
+    profile). steps() branches to a 3-4 screen list - confirm, workauth, routes?,
+    referral? - instead of the full 9-11. resumeSummaryRows() builds the confirm
+    screen's summary from state.profile using the same titleCase/placeLabel helpers the
+    profile page itself uses. "Let me fix something" (data-obact="expand") sets
+    state.ob.expand and lands on the first real question, not back on the resume upload
+    screen. Reused the existing .kvrow/.kvk/.kvv key-value-row CSS rather than inventing
+    new classes.
+    CAUGHT WHILE TESTING: resumeShortcutActive() had to also check `!state.ob.editOnly`.
+    editProfileStep() sets editOnly then calls steps() to find its target key's index -
+    without the guard, editing ANY field outside {confirm, workauth, routes, referral}
+    (skills, categories, exp, ...) on an account that had ever used the shortcut once
+    would find its key missing from the shortened list and silently bounce with "That
+    answer is set during onboarding." Regression test added for the exact scenario.
+[x] Stage 5, remaining two pieces (the "Do this later" label landed in an earlier entry
+    above). head() no longer renders "Step N of TOTAL" - the denominator that "sets the
+    price of the whole path before a first-time visitor has seen a single job," per the
+    friction doc's own framing. Shows "Last one" / "N to go" (N<=2) / "Step N" instead -
+    same progress-bar width, no total exposed. "Show my matched jobs" already existed on
+    the FINAL step; a single-press escape on every OPTIONAL step is still open - Stage 2/3
+    below get you there faster than adding it standalone.
+    Verified: JS syntax check (Node, both inline script blocks) + the full CI fast-test
+    list (1027 tests) + tests/test_resume_shortcut_and_instrumentation.py (17 tests), all
+    green.
+[ ] Stage 2 (three-question minimum for people without a CV, merged into one sentence),
+    Stage 3 (live match count under the question), Stage 4 (progressive nudges in the
+    feed) - NOT started. Larger UI changes than 0/1/5; see docs/onboarding-friction.md for
+    the full spec of each. Suggested order in that doc is still the right one to follow.
+
+================================================================================
+2026-09-27 (5) - Stage 5's last piece, nvidia/meta rate-limit investigation, backoff
+================================================================================
+[x] "Show me jobs now" on every optional step (the last piece of Stage 5 - previously
+    only existed as "Show my matched jobs" on the FINAL step, so reaching the feed early
+    from screen 2 needed eight "Do this later" clicks). Gated on the two answers that
+    actually matter (`p.stage`, and `p.grad_year` if in college) and held back on
+    resume/confirm/stage/grad, which already have their own equivalent. Calls
+    finishOnboard() directly.
+[x] Grad-year select now auto-advances on change (mirrors the "stage" screen's existing
+    Typeform-style auto-advance). Considered and REJECTED the doc's literal Stage 2
+    proposal - merging stage+education+grad into one sentence screen - because it would
+    (a) break editProfileStep()'s per-field addressability (it looks up a step by KEY;
+    "stage"/"grad" would stop existing as separate keys to jump to) and (b) break
+    test_onboarding_ux_fixes.py's existing use of `if (k === "stage") {` as a text-slice
+    boundary marker. Auto-advance gets most of the same value - near-zero clicks through
+    the mandatory pair - without the redesign risk. Documented as a deliberate
+    lower-risk substitute, not an oversight.
+[ ] Stage 3 (live match count) and Stage 4 (progressive nudges) remain NOT started -
+    same reasoning as the entry above them: real UI/design commitments the doc itself
+    frames as needing the Stage 0 telemetry to design well, and that telemetry only
+    started collecting data today.
+[x] E2E verification: ran the two comprehensive live-browser suites
+    (tests/test_full_ui_e2e.py, tests/test_ui_filters_e2e.py) standalone - both pass
+    clean, including "No uncaught JavaScript errors during the run," confirming the
+    onboarding edits load and execute correctly in a real browser. Did NOT attempt a
+    live-browser test of a FRESH (never-onboarded) signup driving the new confirm/
+    shortcut screens by click: Clerk sign-up isn't automatable (existing e2e_bypass
+    comment already says so), the bypass identity (dev_admin) is already onboarded, and
+    forcing it back to "not onboarded" needs writing to the real local Postgres shared
+    by every other e2e suite - reset-after risk to their fixtures for a check the 23
+    static tests in test_resume_shortcut_and_instrumentation.py (including the exact
+    editOnly-guard scenario) already cover deterministically. Judgment call, not an
+    oversight - noted so the next session does not assume it was verified live.
+    test_routing_e2e.py's own test_navigation_and_back is flaky in this environment
+    (times out on Page.goto's `networkidle` about half the time, standalone or batched)
+    - confirmed via `git stash` that this reproduces IDENTICALLY with none of this
+    session's changes applied, so it predates this work. Environment-level, not
+    something to chase under this task.
+[x] nvidia + meta 300s timeout - RE-INVESTIGATED under real simulated contention, not
+    just single-target dry runs. Built a --targets-file subset (nvidia + meta + apple +
+    google + citadel + up to 30 other playwright_html/workday_api targets) specifically
+    to saturate PLAYWRIGHT_CONCURRENCY=4 the way a real catalogue run would. Two runs (14
+    targets, then 35 targets, ~25-30 of them Playwright-gated) both completed in
+    <120s total with nvidia and meta EACH still returning their full expected counts
+    (2,000 and 11) - no timeouts, no 429s, no errors, at either scale.
+    Found the likely explanation for why this doesn't reproduce: THREE separate fixes,
+    two of them pre-existing (not from this session), already close the gap the original
+    report described -
+      1. Workday used to paginate forever with no stopping rule (fixed: commit 78730f6,
+         "Workday paginated forever and every large tenant timed out with zero rows" -
+         exactly nvidia's old symptom, tested by TestWorkdayPaginationTerminates).
+      2. Playwright browsers used to share ONE concurrency budget with cheap API
+         targets, so a few Chromium instances starved everything else past its per-
+         target deadline (fixed, pre-existing: PLAYWRIGHT_CONCURRENCY=4 is deliberately
+         smaller than SCRAPE_CONCURRENCY=12, tested by
+         TestBrowserConcurrencyIsBoundedSeparately - its own docstring names the exact
+         same failure mode: "AMD, Bell Labs and Spotify were all recorded as timeouts
+         with zero rows" before that fix).
+      3. meta's generic anchor-scraping (unbounded, noisy) replaced this session with
+         dedicated fast DOM extraction (8s standalone).
+    NOT reproducible today does not mean never-again-a-risk, so hardened the pipeline
+    anyway rather than just closing the item: neither the Playwright-based scrapers nor
+    WorkdayScraper had any RETRY path on a genuine 429/403 before this - a real one
+    still meant "give up on this page immediately," discarding real, already-fetched
+    progress on a board the size of nvidia's. Added:
+      - WorkdayScraper.fetch_page: one retry on 403/429, honouring Retry-After when the
+        server names a wait, capped at 10s so it can never eat the per-target budget.
+      - _goto_with_backoff(): the same shape, shared by _scrape_apple/_scrape_google/
+        _scrape_meta, which had no retry path at all.
+    Neither retry path has ever actually FIRED in any run this session (zero 429s/403s
+    observed from any of the four targets, at any concurrency tested) - this is
+    hardening against a failure mode that hasn't reproduced, not a fix for one that has.
+    12 new tests (TestWorkdayRetriesOnceOnRateLimit,
+    TestPlaywrightScrapersRetryOnceOnRateLimit, tests/test_source_integrations.py).
+    "Reproducible pipeline of limit-respecting scraping" is where this leaves it: every
+    code-level and simulated-load check available in this environment is clean, and the
+    pipeline now backs off on a real rate limit instead of dropping the page. The one
+    thing that could NOT be verified here is a true sustained production pattern (the
+    8-hourly repeat cadence Amazon's own docstring assumes) - if it recurs there, it is
+    genuinely new evidence, not a re-run of something already diagnosed above.
+
+================================================================================
+NOT DONE
+================================================================================
+(nothing outstanding from this file's own numbered/prose backlog - see the 2026-09-29
+entry above for Stages 2-4, and docs/mission.md's own ongoing items for what's
+never-finished by design, like ATS discovery and target-health repair.)
+
+================================================================================
+TRAPS THAT HAVE ALREADY COST TIME
+================================================================================
+* CI's fast-test list (.github/workflows/scraper-ci.yml line 63) is LONGER than the one
+  in CLAUDE.md. Running the short one shipped 4 red commits once. Run CI's actual list.
+* A new env var needs BOTH scraper/.env AND deployment/docker-compose.yml's environment
+  allowlist, AND docker compose --env-file ../.env up -d --force-recreate. A hot-swap
+  docker restart does NOT pick up new env vars. Verify with docker inspect.
+* The Dodo MCP returns "Connection error" on slow calls where the WRITE ACTUALLY LANDED.
+  Re-list and diff; never assume a failed-looking call did nothing.
+* Inline style="..." beats any media query on specificity. The profile-row misalignment
+  survived one "fix" for exactly this reason.
+* [hidden] is only display:none in the UA stylesheet - any author display: rule wins.
+* page.evaluate cannot see app functions: the template script is inside an IIFE. Template
+  JS is tested by static assertions over the source + a browser render check.
+
+================================================================================
+HOW TO VERIFY
+================================================================================
+Prod DB  ssh buddywhitman@192.168.1.200
+         docker exec guaq-ai-postgres-1 psql -U admin -d job_alerts -c "..."
+Deploy   scp scraper/<f> buddywhitman@192.168.1.200:~/job-alerts/scraper/<f>
+         ssh ... "docker restart job-scraper-dashboard"
+Dodo     test mode. UPI ids success@upi / failure@upi. Card 4576238912771450 06/32 123
+         (success), 4706131211212123 (declined).
+Sentry   org guaq-ai-private-limited - clean as of 2026-09-23.
+
+================================================================================
+AUDIT OF THE NUMBERED BACKLOG BELOW (checked against code 2026-09-23, not memory)
+================================================================================
+ 1 [~] pricing research / 5y deal ......... 5y+annual plans DONE & live. Competitor
+                                            price research itself NOT done.
+ 2 [~] Google Doc import edu/cities ....... parser DOES extract education,
+                                            field_of_study, grad_year, cities,
+                                            countries (parse_profile_fields). Needs a
+                                            real failing sample to confirm the report.
+ 3 [x] "Others" on cascading options ...... otherChips() covers categories, skills,
+                                            field_of_study, cities. Deliberately NOT on
+                                            countries/workauth (197 UN states is a
+                                            complete list). JD promotion: skill_syncer.
+ 4 [x] UN country list + no auto-scroll ... 197 countries in COUNTRY_NAME across 10
+                                            regions. Auto-scroll on country select was
+                                            ALREADY suppressed (placeNodes' nav flag -
+                                            see 2026-09-27(2) below, confirmed by code
+                                            + a new test); this line was stale from the
+                                            2026-09-23 audit that predates that finding.
+ 5 [x] Remove CGPA/branch ................. college step deleted from steps(); nothing
+                                            filters on cgpa/branch (verified in SQL).
+                                            `cgpa: 7.5` remains only as a vestigial
+                                            default in state; harmless.
+ 6 [x] Hamburger + profile-card misalign .. both fixed (inline style was beating the
+                                            media query - see traps).
+ 7 [x] Refresh next to Filters ............ done, icon-only with aria-label.
+ 8 [x] Account card on mobile ............. renders 360/390/768, full-width buttons.
+ 9 [x] Profile cards no full-list ......... caps at 6 with expand-in-place.
+10 [x] Copy as MD + download .............. both, verified 21,585-byte download.
+11 [x] Profile edit buttons routing ....... editProfileStep matches on step KEY.
+12 [x] Referral URL embedding ............. ?r= captured at parse time; referral step
+                                            skipped when a code is already present.
+13 [x] Feed filters persisted ............. saveFilters()/localStorage.
+14 [x] Unpaid/ESOP flagged ................ pay_kind on the row + a feed filter.
+15 [x] Posted-within slider ............... 1h/Any at opposite ends.
+16 [x] Roles visited + Not applied ........ both, plus the why-not popup with skip.
+17 [x] Downvote red ....................... .vbtn.down[aria-pressed] uses --flame.
+18 [x] Dark mode persists ................. localStorage theme.
+19 [x] Ultimate "premium active" .......... phantom tier gone; keyed to tierName().
+20 [x] Only clickables get offset+shadow .. #s-profile .pf box-shadow:none.
+21 [x] Persistent upgrade CTA ............. pfUpgrade / pfUpgradeBanner.
+22 [x] HERO VIDEO RE-RECORD ............... DONE 2026-09-28(2) - real ~50s Playwright
+                                            capture, exact 16:9, no cropping.
+23 [x] Footer redesign .................... 3-column + real legal routes.
+24 [x] Saved count on tab ................. savedN updated from applications+bookmarks.
+25 [~] More ATS discovery ................. jazzhr 7,073 + hiringthing 4,575 ingested;
+                                            workable blocked by a persistent 429;
+                                            amazon/microsoft repointed; apple/google/meta
+                                            now per-site DOM extraction (176/300/11).
+
+FROM THE PROSE DUMP (items not covered by the numbered list)
+ [x] 3 distinct colours in "what we do" and on referrals cards
+ [x] "there not here" / "naukri indeed internshala and more" / VS removed
+ [x] final CTA slide in --flame (orange), copy as requested
+ [x] translation dropdown shows flag+code only; moved into the mobile hamburger
+ [x] hide-filters toggle lives on the pane, works 901-1300px
+ [x] employed logo -> /feed without a reload (data-go, intercepted)
+ [x] senior/manager roles leaking into a still-studying feed (2,553 rows repaired)
+ [x] resume parser "could not read that resume" (stale image + damaged-file handling)
+ [x] Sentry: only 2 issues ever; both resolved. Clean as of 2026-09-23.
+ [x] resume upload LOST when navigating back to the resume step  <-- was already fixed
+                                                                     (6ece4f8); now tested
+ [x] auto-scroll on country select still fires                   <-- was already fixed
+                                                                     (placeNodes' nav flag);
+                                                                     now tested
+ [x] hero video                                                  <-- done 2026-09-28(2)
+ [x] hero video v2                                               <-- done 2026-09-29
+     - user dropped a professionally-produced marketing source (herodemo.mp4, 18.77MB) that
+       superseded the Playwright-recorded take; compressed via 2-pass ffmpeg (1280x720/24fps,
+       h264 high profile + AAC, +faststart) to 2.85MB, replaced hero-demo.mp4/hero-poster.jpg.
+     - added a real fullscreen-with-sound playback component: hover (desktop) / tap (mobile)
+       reveals a full-screen button over the ambient silent loop; clicking/tapping it
+       fullscreens the WRAPPER (not the bare <video> - fullscreening the video alone hides
+       sibling controls) and unmutes; a fixed top-right close button exits and re-mutes.
+       wireHeroVideo() in dashboard_template.html; new test_hero_video_fullscreen.py (real
+       Playwright, desktop+mobile viewports) added to CI's browser E2E step.
+
+================================================================================
+ORIGINAL RAW REQUIREMENTS (verbatim, unedited - the source of truth for intent)
+================================================================================
+pricing research based on competitors, application destinations location (Indian applying to us), 5y deal
+Google Doc import not detecting education/cities (partially covered by fixes above - needs a real sample to confirm)
+"Others" free-text field on every cascading onboarding option + JD keyword detection at 3/5 occurrences
+Full UN country list under location, stop auto-scroll on country select
+Remove CGPA/branch filtering (actual onboarding+backend, not just landing copy)
+Hamburger menu: landing page header + dashboard profile-card misalignment
+Move refresh button next to Filters button, shrink Filters button on mobile
+Account card not visible on profile page (mobile)
+Redesign fields/locations/skills cards on profile (no full-list-before-expand)
+"Copy as MD" + download buttons on docs page
+Profile edit buttons wired to wrong screens (edit engagement > skills, edit locations > working abroad)
+Referral signup URL embedding (skip code-entry screen)
+Feed filters not persisted across reload
+Flag unpaid/ESOP-only roles in feed
+"Posted within" slider layout (1h/Any time adjacent)
+"Roles visited" section on Saved page + "Not applied" dropdown option + feedback popup
+Feedback tab downvote arrow color (red, not green)
+Dark/light mode not persisting across reload
+Ultimate plan showing "premium active"
+Profile tab: only clickable elements get offset+shadow
+Persistent Premium/Ultimate upgrade CTA button in feed header
+Hero video re-record (needs ffmpeg/Playwright capture session)
+Footer redesign (ToS/privacy/refund/social links)
+update saved jobs count on saved tab button
+More ATS target discovery
+
+saved count next on the saved tab button doesnt reflect the number of saved jobs; On the landing page, In the what do we actually do question there are 2 dark green and one light green. There are 2 of the same colour and only 1 of the 3rd colour. Make all the 3 colours different; Apple and google aren't posting THERE not HERE. the indication is that apple and google aren't posting on internshalal and naukri so replace here bro with there bro; In the vs job board section in the what employed sees I want you to write naukri indeed internshala and more. That “and more" is very important; We do not filter by cgpa and branch anymore so I want you to remove that. Skip out stipend also, it is more about relocation, field, type of work, experience and more; The final slide which is "we will find the exact job made for you", I want that to be another colour not green. Something else which is also bright maybe like orange or red or something because it is the final slide of the landing page. Also want the line to be "every listing on the internet' and then next line” filtered to the few that actually fit you"; On the main landing page top, remove the VS in vs job boards and let it just be job boards; Hiring intelligence that close to Sign in is very misleading and doesn't look good; hamburger menu for landing page header (only sign in and translation left out), translation dropdown width reduced to only show flag not the em dash, landing page hero section video is too zoomed in with cropped out borders and too fast for human understanding (remake platform playback with full view without cropping out and add delay between sequences to allow humans time to process, show use of onboarding and filters and how easy it is to find only and all the roles for your nichest eligibility situations and preferences) using ffmpeg playwright claude in chrome/edge chromium etc whatever you can exploit, replace landing page footer hiring intelligence and go to platform buttons with ToS, privacy policy, refund policy and social media links along with a link to parent group company website guaqai.me in the industry standard bleeding edge well funded startup style across pc and mobile viewports instead of whatever shabby footer we have on the landing page footer rn, logged in dashboard hamburger menu has profile card misaligned too much to the right on expanding the hamburger menu, move refresh button out of the hamburger menu and place it next to filters button with only a refresh icon no word by shortening the filters button from taking full viewport width on mobile, account card (manage, sign out etc) not visible on profile page on mobile viewports, redesign fields locations and skills cards on profile page to not show all values without clicking and expanding before but a more polished ui ux, add copy this as md button and download options for md etc on the docs page to allow users to copy all getting started and reference docs for their AI agent use etc, resume parser in onboarding gives a "could not read that resume" message on uploading pdf, docx, txt files perhaps cos missing defusedxml pypdf etc according to sentry errors, google docs link worked but could not detect what I'm studying, cities, etc despite matching some skills correctly even though the Google doc clearly states "bachelor of technology in electrical and electronics engineering" along with my graduation date somewhere being july 2027 and Bengaluru, Hyderabad etc in previous work experience details also if I go back to the resume parsing screen from any other onboarding screen the resume upload is lost and I have to upload again, append a text field called others seamlessly to every single cascading nested tired option across all onboarding screens and start detecting those keywords in jds from succeeding scraping/ingestion runs once occurrences cross 3/5 mentions once deduplicated for case and typos like the existing others logic (especially cities under location after including every single country recognised by the UN under its relevant region, I think skills and fields already have others boxes), under where do you want to work, stop auto scrolling on selecting a country name since often one wants to select multiple countries before selecting a city and it gets annoying having to left scroll to the country column again and again, still saw a senior staff engineer, senior visualization engineer , manager solutions architecture, partner, senior engineer,  senior customer success manager, adv software engineer II roles despite selecting still studying (I chose full time along with new grad roles to see junior level roles that could be new grad roles without explicitly mentioning so account is pulkitindia5@gmail.com), can't see the hide filters pane toggle on viewports where the filter pane is still visible and the hamburger menu hasn't been triggered yet hide filters toggle button should be natively linked to the filters pane itself and should render prominently on the top right of the pane whenever the filters pane renders on the left in the feed page (not when it collapses to a filters button on smaller viewports), clicking on employed logo in dashboard header once logged in should redirect to /feed without full page reload, profile edit buttons are messed up after adding the resume parser screen - clicking on edit engagement eg. Opens skills and clicking on locations opens working abroad screen so fix that, also add more targets to be ingested across more ats tenants that you'll discover, ensure referrals work with using the embedded sign up link generated from the referrals page with URL metadata etc such that users won't have to enter a referral code during onboarding and that screen can be skipped since the referral code is already embedded into the sign up url generated from the referrals page and shared with using which the acc was created; changed filters on feed page after logging in and finishing onboarding are not saved ot restored after page reload; see if we can flag roles where jds explicitly mention unpaid or esops only no compensation available etc while displaying in feed; posted within slider on filters pane has 1 hour and any time placed right next to each other (instead of opp ends of slider); clicking details on a role in feed should display them under a toggle expandable roles visited section on the saved page that resets every month and in the applied drop-down there should be an option saying not applied that moves the role to the roles visited section instead of the applied section and probably a popup asking why they didn't apply to the role which can be saved to be considered as feedback altho the pop-up should have a clear skip button if they don't want to; In the referrals page, 2 of the boxes are darker green and one is a light green. I want all of them to be 3 different colours; google docs link worked but could not detect what I'm studying, cities, etc despite matching some skills correctly even though the Google doc clearly states "bachelor of technology in electrical and electronics engineering" along with my graduation date somewhere being july 2027 and Bengaluru, Hyderabad etc in previous work experience details also if I go back to the resume parsing screen from any other onboarding screen the resume upload is lost and I have to upload again, append a text field called others seamlessly to every single cascading nested tired option across all onboarding screens and start detecting those keywords in jds from succeeding scraping/ingestion runs once occurrences cross 3/5 mentions once deduplicated for case and typos like the existing others logic (especially cities under location after including every single country recognised by the UN under its relevant region, I think skills and fields already have others boxes), under where do you want to work, stop auto scrolling on selecting a country name since often one wants to select multiple countries before selecting a city and it gets annoying having to left scroll to the country column again and again, still saw a senior staff engineer, senior visualization engineer , manager solutions architecture, senior customer success manager, adv software engineer II roles despite selecting still studying (I chose full time along with new grad roles to see junior level roles that could be new grad roles without explicitly mentioning so account is pulkitindia5@gmail.com), can't see the hide filters pane toggle on viewports where the filter pane is still visible and the hamburger menu hasn't been triggered yet hide filters toggle button should be natively linked to the filters pane itself and should render prominently on the top right of the pane whenever the filters pane renders on the left in the feed page (not when it collapses to a filters button on smaller viewports), clicking on employed logo in dashboard header once logged in should redirect to /feed without full page reload, profile edit buttons are messed up after adding the resume parser screen - clicking on edit engagement eg. Opens skills and clicking on locations opens working abroad screen so fix that, also add more targets to be ingested across more ats tenants that you'll discover, ensure referrals work with using the embedded sign up link generated from the referrals page with URL metadata etc such that users won't have to enter a referral code during onboarding and that screen can be skipped since the referral code is already embedded into the sign up url generated from the referrals page and shared with using which the acc was created; changed filters on feed page after logging in and finishing onboarding are not saved ot restored after page reload; see if we can flag roles where jds explicitly mention unpaid or esops only no compensation available etc while displaying in feed; posted within slider on filters pane has 1 hour and any time placed right next to each other (instead of opp ends of slider); clicking details on a role in feed should display them under a toggle expandable roles visited section on the saved page that resets every month and in the applied drop-down there should be an option saying not applied that moves the role to the roles visited section instead of the applied section and probably a popup asking why they didn't apply to the role which can be saved to be considered as feedback altho the pop-up should have a clear skip button if they don't want to; In the referrals page, 2 of the boxes are darker green and one is a light green. I want all of them to be 3 different colours; In the feedback tab when someone clicks the down arrow I want you to make it a red arrow or a downvote and not green. Only the upvote can be green; last dark mode/light mode preferences are not persistent across page reload and reset to light mode after a reload; even after paying for the ultimate plan but it says premium active; In the profile tab I want only clickable buttons to have an offset and a shadow, if even the text boxes have offsets and shadows it looks very misleading; I also want a button on the top that says premium/ultimate/upgrade with a big star all in purple so that free users actually see that button as the CTA. I want it to be big and visible in the feed all the time (on the left of the hamburger menu button in mobile viewports without having to increase existing mobile header height); also remember you have sentry now so pull and fix all errors eg. Error parsing JSON body: Expecting value: line 1 column 1 (char 0) component = dashboard environment = production interface_type = contexts level = error logger = job_scraper.dashboard

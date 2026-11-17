@@ -1,0 +1,137 @@
+# Every variable the production container reads. Copy to scraper/.env and fill in.
+#
+# TWO TRAPS BEFORE YOU EDIT ANYTHING HERE:
+#   1. deployment/docker-compose.yml's `environment:` block is an ALLOWLIST. A variable
+#      set here but not named there never reaches the container, however it is set.
+#   2. A `docker restart` does NOT pick up env changes. Recreate:
+#        cd deployment && docker compose --env-file ../.env up -d --force-recreate
+#      then verify with `docker exec job-scraper-dashboard env | grep NAME`.
+
+DATABASE_URL=postgresql://localhost/job_alerts
+# GitHub API token (read-only public scope is enough) for GitHub-sourced targets.
+GITHUB_TOKEN=ghp_your_token_here
+
+# Absolute base for links the server writes (checkout return URLs, API docs). No slash.
+PUBLIC_BASE_URL=https://jobs.guaqai.me
+SUPPORT_EMAIL=support@guaqai.me
+
+# Dev-only paywall/is_pro bypass. Defaults to false (secure) - only set this to true in
+# local dev or CI. Never set it in a real deployment's .env.
+ENABLE_DEV_BYPASS=false
+
+# Rows a free account sees in /api/jobs.
+FREE_TIER_ROWS=15
+
+# ---------------------------------------------------------------------------------------
+# Admin portal (/admin, /api/admin/*)
+# ---------------------------------------------------------------------------------------
+# If ADMIN_PASSWORD is unset, a random one is generated on each start and logged once -
+# set it for a stable login.
+ADMIN_EMAIL=admin@yourdomain.com
+ADMIN_PASSWORD=change-me
+# Signs the admin session cookie. Unset falls back to a hash of ADMIN_PASSWORD. Generate:
+#   python -c "import secrets; print(secrets.token_urlsafe(48))"
+ADMIN_SESSION_SECRET=
+# Admin session lifetime in seconds (default 12h).
+# ADMIN_SESSION_TTL_SECONDS=43200
+
+# Salts the abuse deny-registry identifier hashes (risk_engine.py). Set once, never
+# change: changing it invalidates every existing entry.
+RISK_HASH_SALT=
+
+# ---------------------------------------------------------------------------------------
+# Clerk (auth)
+# ---------------------------------------------------------------------------------------
+# Both are substituted into dashboard_template.html server-side (get_dashboard_html()).
+# CLERK_FRONTEND_API is the domain your publishable key decodes to (pk_test_<base64>
+# decodes to "<this-domain>$"); also used server-side to fetch Clerk's JWKS and verify
+# session tokens, so the two must name the same Clerk instance.
+#
+# Production defaults are baked into dashboard.py. For local development set both to the
+# dev instance of your own Clerk app (pk_test_ key; its frontend host). Never point a dev
+# environment at the production key.
+CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZ3VhcWFpLm1lJA
+CLERK_FRONTEND_API=clerk.guaqai.me
+# Clerk Backend API secret (sk_test_... / sk_live_...). Used for the verified-email lookup
+# and merge_accounts.py --require-clerk.
+CLERK_SECRET_KEY=
+# Signing secret for POST /api/webhooks/clerk (Clerk Dashboard -> Webhooks -> endpoint ->
+# Signing Secret, starts with whsec_). Without it the webhook route rejects everything.
+CLERK_WEBHOOK_SIGNING_SECRET=whsec_your_signing_secret_here
+
+# ---------------------------------------------------------------------------------------
+# Dodo Payments (billing) - see dodo_payments.py and docs/billing.md
+# ---------------------------------------------------------------------------------------
+# Unset DODO_API_KEY means /api/billing/checkout answers "not configured".
+DODO_API_KEY=
+# live_mode is the production default. Local development must set test_mode explicitly
+# (with a Dodo test key); a test key against live_mode fails every checkout.
+DODO_ENVIRONMENT=live_mode
+# Webhook signing secret (Dodo Dashboard -> Developer -> Webhooks -> endpoint secret).
+# The webhook is the ONLY thing that changes users.plan_tier.
+DODO_WEBHOOK_KEY=
+# Product ids (pdt_...). Monthly are required for checkout; annual / 5-year are optional
+# and each its own Dodo product - unset, that interval never shows on the pricing page.
+DODO_PRODUCT_PRO=
+DODO_PRODUCT_ULTIMATE=
+DODO_PRODUCT_PRO_ANNUAL=
+DODO_PRODUCT_ULTIMATE_ANNUAL=
+DODO_PRODUCT_PRO_5Y=
+DODO_PRODUCT_ULTIMATE_5Y=
+
+# ---------------------------------------------------------------------------------------
+# Observability - both are no-ops when unset (local dev, CI)
+# ---------------------------------------------------------------------------------------
+SENTRY_DSN=
+SENTRY_ENVIRONMENT=production
+# Performance sampling only (errors are never sampled). 0.1 = 10%.
+SENTRY_TRACES_SAMPLE_RATE=0.1
+SENTRY_PROFILE_SAMPLE_RATE=0.1
+# Attach request headers/query strings/IPs/frame locals to events. Off by default;
+# telemetry._scrub redacts credentials (incl. ?api_key=) either way.
+SENTRY_SEND_PII=false
+# PostHog project key (phc_...). Unset: the page ships no analytics script at all.
+POSTHOG_KEY=
+POSTHOG_HOST=https://us.i.posthog.com
+
+# ---------------------------------------------------------------------------------------
+# Integrations
+# ---------------------------------------------------------------------------------------
+# Telegram alert delivery (BotFather token). Unset: the Profile test says "not configured".
+TELEGRAM_BOT_TOKEN=
+
+# Axiom server logs (axiom_sink.py). Empty = off. Ingest uses an Axiom API token with ingest rights.
+AXIOM_TOKEN=
+AXIOM_DATASET=employed-server
+# USAJOBS Search API (data.usajobs.gov). Both required, or UsajobsScraper skips itself.
+# USER_AGENT is the email the key was registered with.
+USAJOBS_API_KEY=
+USAJOBS_USER_AGENT=
+
+# =======================================================================================
+# TEST -> LIVE SWITCH (do all of it, in one recreate)
+# =======================================================================================
+# Dodo:
+#   1. Dodo Dashboard -> switch to Live mode -> create a LIVE API key.
+#   2. Recreate every product in live mode (test-mode product ids do not exist in live
+#      mode) incl. by_country pricing + the INR localized rules; copy the six pdt_ ids.
+#   3. Register the webhook endpoint https://jobs.guaqai.me/api/webhooks/dodo in live
+#      mode and copy ITS secret (the test-mode secret will not verify live events).
+#   4. Set: DODO_ENVIRONMENT=live_mode, DODO_API_KEY=<live key>, DODO_WEBHOOK_KEY=<live
+#      secret>, DODO_PRODUCT_*=<live ids>.
+# Clerk:
+#   5. Clerk Dashboard -> promote to a Production instance -> add a custom domain (CNAME,
+#      e.g. clerk.guaqai.me) so the session cookie is first-party.
+#   6. Set: CLERK_PUBLISHABLE_KEY=pk_live_..., CLERK_FRONTEND_API=clerk.guaqai.me,
+#      CLERK_SECRET_KEY=sk_live_..., CLERK_WEBHOOK_SIGNING_SECRET=<prod endpoint's whsec_>.
+# Then:
+#   7. docker compose --env-file ../.env up -d --force-recreate   (from deployment/)
+#   8. Verify: docker exec job-scraper-dashboard env | grep -E 'DODO_ENVIRONMENT|CLERK_PUB'
+#      and run one real low-value checkout end to end before announcing.
+
+# Ops console "Live signals" (read-only; each enables its own source)
+SENTRY_AUTH_TOKEN=
+SENTRY_ORG=
+SENTRY_PROJECT=
+POSTHOG_PERSONAL_API_KEY=
+POSTHOG_PROJECT_ID=

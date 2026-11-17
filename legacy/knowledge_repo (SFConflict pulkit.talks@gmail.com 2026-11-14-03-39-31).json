@@ -1,0 +1,189 @@
+{
+  "user_profile": {
+    "name": "Pulkit Kumar",
+    "first_name": "Pulkit",
+    "last_name": "Kumar",
+    "email": "pulkit.talks@gmail.com",
+    "phone": "9003037804",
+    "phone_full": "+91 9003037804",
+    "address": {
+      "line1": "Manipal Institute of Technology",
+      "city": "Manipal",
+      "state": "Karnataka",
+      "zip": "576104",
+      "country": "India"
+    },
+    "links": {
+      "portfolio": "https://buddywhitman.tech",
+      "linkedin": "https://linkedin.com/in/buddywhitman",
+      "github": "https://github.com/buddywhitman",
+      "orcid": "https://orcid.org/0000-0003-4078-1780"
+    }
+  },
+  "education_history": [
+    {
+      "school": "Manipal Institute of Technology",
+      "location": "Manipal, India",
+      "degree": "Bachelor of Technology",
+      "major": "Electrical and Electronics Engineering",
+      "start_date": "08/2023",
+      "end_date": "07/2027 (Expected)",
+      "current": true,
+      "relevant_coursework": [
+        "Digital System Design",
+        "Microcontrollers",
+        "Digital Signal Processing",
+        "Communication Systems",
+        "Linear Control Theory",
+        "Computer Architecture",
+        "Microelectronics",
+        "Power Electronics"
+      ]
+    }
+  ],
+  "experience_history": [
+    {
+      "id": "fettle_sde",
+      "role": "Software Development Engineer (AI)",
+      "company": "Fettle",
+      "location": "Hyderabad, IN",
+      "period": "January 2025 -- Present",
+      "type": "internship",
+      "tags": ["ai", "pytorch", "healthcare", "recommender", "fastapi", "python", "ml", "cross-modal"],
+      "latex_bullets": [
+        "Implemented a \\textbf{cross-modal hybrid recommender engine} using \\textit{PyTorch \\& TorchRec}, combining \\textbf{real-time wearable/bio-signal embeddings} (vitals/wearables) with collaborative filtering for 20K+ users",
+        "Built an \\textbf{agentic AI orchestration layer} using \\textit{Google ADK} to bridge natural language interfaces with enterprise ERPs, reducing manual workflows with \\textbf{NLU-driven task execution} across 17+ client accounts"
+      ]
+    },
+    {
+      "id": "teachafy_ai",
+      "role": "Applied AI Engineer",
+      "company": "Teachafy Labs",
+      "location": "Bengaluru, IN",
+      "period": "July 2025 -- December 2025",
+      "type": "internship",
+      "tags": ["ai", "agents", "automation", "erp", "enterprise", "llm", "orchestration", "rag", "compliance"],
+      "latex_bullets": [
+        "Deployed \\textbf{RAG workflows for compliance intelligence} using \\textit{Pinecone + OpenAI Assistant API} with semantic Redis caching, achieving 95\\% citation accuracy and reducing audit timelines by almost half",
+        "Designed a \\textbf{fault-tolerant, Kubernetes HPA-centric document intelligence pipeline} with distributed locking, observability and parallelism for stable multi-TB processing, cutting manual employee costs by 80\\%"
+      ]
+    },
+    {
+      "id": "mit_dev_lead",
+      "role": "Dev Team Lead",
+      "company": "Student Council - Manipal Institute of Technology",
+      "location": "Manipal, IN",
+      "period": "December 2024 -- October 2025",
+      "type": "leadership",
+      "tags": ["cloud", "devops", "scaling", "aws", "frontend", "next.js", "infrastructure", "distributed", "performance"],
+      "latex_bullets": [
+        "Developed \\textbf{distributed ticketing infrastructure} (~50K MAU) on \\textit{AWS ECS/Fargate with autoscaling}, sustaining 10x burst loads while maintaining \\textbf{99.99\\% uptime reliability} during peak booking windows",
+        "Optimized global delivery using \\textbf{AWS CDN \\& Edge Workers}, reducing \\textbf{TTFB by ~250ms} and improving core web vitals (FCP/LCP by ~70\\%), validated under JMeter load simulations (~100k+ hourly requests)"
+      ]
+    },
+    {
+      "id": "solar_racing_head",
+      "role": "Electronics Head",
+      "company": "Team SolarMobil",
+      "location": "Manipal, IN",
+      "period": "January 2024 -- Present",
+      "type": "leadership",
+      "tags": ["embedded", "rtos", "automotive", "control", "stm32", "can", "safety-critical", "is26262"],
+      "latex_bullets": [
+        "Built an \\textbf{IS26262-aligned safety-critical deterministic control stack} for solar racing EVs on \\textit{STM32 (Cortex M7 \\& M4) platforms} with FreeRTOS, interfacing 40+ sensor drivers over CAN for custom ECUs and displays",
+        "Optimized task scheduling and \\textbf{DMA-driven data transfer} to significantly reduce UI latency, driver-side control response delays, and power consumption in race environments- contributing to 2 patent filings",
+        "Prototyped \\textbf{closed-track autonomous navigation} using \\textit{YOLOv2 + ROS2 perception}, LiDAR-based localization \\& MPC control, evaluated with stable performance under $\\sim$30W on a Jetson Orin"
+      ]
+    },
+    {
+      "id": "symbionic_intern",
+      "role": "System Engineer",
+      "company": "Symbionic",
+      "location": "Chennai, IN",
+      "period": "May 2025 -- July 2025",
+      "type": "internship",
+      "tags": ["embedded", "esp32", "biotech", "signal processing", "edge ai", "transformer", "lstm"],
+      "latex_bullets": [
+        "Developed \\textbf{drivers for ESP32 cores} and designed a signal acquisition pipeline for \\textbf{multi-channel EMG/EEG sensing} with preprocessing for spatiotemporal feature extraction (STFT)",
+        "Deployed a \\textbf{multimodal edge AI pipeline} using \\textit{LSTM + transformer encoders} on the Jetson platform; achieved stable sub-second control responsiveness with $\\sim$95\\% classification accuracy"
+      ]
+    },
+    {
+      "id": "coreel_intern",
+      "role": "Digital Design Engineer",
+      "company": "CoreEL Technologies",
+      "location": "Bengaluru, IN",
+      "period": "May 2024 -- July 2024",
+      "type": "internship",
+      "tags": ["vlsi", "fpga", "verilog", "rtl", "vivado", "vitis", "digital design"],
+      "latex_bullets": [
+        "Designed \\textbf{RTL modules for CAN and I2C controllers} in Verilog based on microarchitecture specifications; collaborated with verification teams on functional validation workflows",
+        "Brought designs onto a \\textbf{Zynq-7000 platform using Vivado/Vitis}; worked through synthesis, constraint handling and debugging to validate hardware behavior on FPGAs"
+      ]
+    }
+  ],
+  "projects": {
+    "regulatory_intel": {
+      "title": "American Regulatory Intelligence",
+      "stack": "FastAPI, Next, LegalBERT, Playwright, Redis, Celery, AWS",
+      "tags": ["software", "backend", "ai", "legal-tech", "distributed", "rag"],
+      "latex_bullets": [
+        "Built event-driven microservices to ingest and monitor regulatory updates across Federal Register, eCFR and 50+ US state agencies, achieving $<$15-minute time-to-insight",
+        "Designed an \\textbf{inference layer for 95\\%+ topic classification accuracy} and RAG summarization with HITL controls, implementing heuristic impact scoring and semantic diff for policy tracking"
+      ]
+    },
+    "solar_twin": {
+      "title": "Solar Racing Digital Twin Engine",
+      "stack": "Kafka, Spark, Zookeeper, Hadoop, Grafana, CasADi, Ipopt",
+      "tags": ["software", "distributed", "telemetry", "big data", "simulation", "optimization"],
+      "latex_bullets": [
+        "Architected a \\textbf{Lambda Architecture using Spark Streaming and Kafka} (synced via Zookeeper) to fuse high-frequency CAN telemetry ($>500$Hz) with geospatial APIs for sub-100ms state synchronization",
+        "Filed \\textbf{2 patents} for this and an \\textbf{NMPC-driven energy optimizer} using an HDFS data lake and physics-informed LSTMs to solve multi-objective constraints on TB-scale telemetry"
+      ]
+    },
+    "hologram": {
+      "title": "Interactive Hologram",
+      "stack": "ARM64 Linux, CSI, JetPack, I2S, ALSA, YOLO, TensorRT, CUDA, OpenCV",
+      "tags": ["hardware", "embedded", "computer vision", "linux", "graphics", "cuda", "yocto"],
+      "latex_bullets": [
+        "Building a \\textbf{holographic computing system} with sub-250ms multimodal real-time agentic control of Linux applications via Wayland and gesture-to-IPC mapping with live inference for camera/audio feeds",
+        "Integrating a TI LightCrafter holographic display and a Leap motion controller on the \\textbf{Jetson AGX platform} with SwayWM compositor and Riva/Whisper NLP on a customized Yocto image"
+      ]
+    },
+    "patient_monitor": {
+      "title": "Patient Monitoring System",
+      "stack": "ECG, IMU, DSP, WebSockets, Influx, Grafana, OpenCV, Altium, ESP32",
+      "tags": ["hardware", "embedded", "iot", "biotech", "dsp"],
+      "latex_bullets": [
+        "Developed a comprehensive vitals monitoring system with \\textbf{custom DSP algorithms for ECG/GSR sensing} and a novel gyroscope-based respiration metric, streaming via WebSockets into Influx + Grafana",
+        "Enabled near real-time ward-level visualization; evaluation demonstrated built-in emergency alerts reducing response times to under 5 minutes"
+      ]
+    },
+    "riscv_core": {
+      "title": "RISC-V RV32I Core",
+      "stack": "Verilog, SystemVerilog, RISC-V ISA, Icarus, GTKWave",
+      "tags": ["hardware", "vlsi", "rtl", "processor", "architecture"],
+      "latex_bullets": [
+        "Implemented a \\textbf{32-bit RV32I-compatible processor core} in Verilog with instruction decoding, ALU, register file, control logic and memory interface",
+        "Built \\textbf{SystemVerilog testbenches} and waveform-based debug workflows in GTKWave to verify ISA compliance and functional correctness across a comprehensive instruction subset"
+      ]
+    }
+  },
+  "patents": [
+    {
+      "title": "Advanced Real-time Driver Interface Dashboard for Solar EVs",
+      "status": "Provisional Patent Filed",
+      "id": "patent_ev_interface"
+    },
+    {
+      "title": "NMPC-driven Multi-objective Energy Optimization for Solar Racing",
+      "status": "Provisional Patent Filed",
+      "id": "patent_energy_opt"
+    },
+    {
+      "title": "Edge-Cloud Collaborative Data Fusion for EV Digital Twins",
+      "status": "Provisional Patent Filed",
+      "id": "patent_data_fusion"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "employed-mcp",
+  "mcpName": "me.guaqai.jobs/employed",
+  "version": "1.2.1",
+  "description": "MCP server + CLI for Employed by Guaq AI (jobs.guaqai.me) - thin Node launcher around the stdlib-only Python client, so `npx employed-mcp` works with no manual download.",
+  "license": "MIT",
+  "homepage": "https://jobs.guaqai.me/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buddywhitman/resume-cv.git",
+    "directory": "scraper/npm/employed-mcp"
+  },
+  "bin": {
+    "employed-mcp": "bin/mcp.js",
+    "employed": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "py/*.py",
+    "README.md",
+    "smithery.yaml"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "jobs",
+    "job-search",
+    "ats",
+    "cli",
+    "employed",
+    "guaq"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync-python.js",
+    "prepack": "node scripts/sync-python.js",
+    "test": "node scripts/sync-python.js && node scripts/smoke-test.js"
+  }
+}

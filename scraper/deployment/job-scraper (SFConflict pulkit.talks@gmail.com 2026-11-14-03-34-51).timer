@@ -1,0 +1,9 @@
+[Unit]
+Description=Run job scraper 3x daily (8h intervals: 7:30 AM, 1:30 PM, 7:30 PM IST)
+
+[Timer]
+OnCalendar=*-*-* 07:30,13:30,19:30:00 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

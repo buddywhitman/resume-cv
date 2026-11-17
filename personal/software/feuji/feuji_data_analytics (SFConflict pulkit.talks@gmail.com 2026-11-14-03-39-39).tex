@@ -1,0 +1,166 @@
+\documentclass[letterpaper,10.8pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.55in}
+\addtolength{\textheight}{1.1in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+\setlength{\footskip}{5pt}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.tech}{\underline{buddywhitman.tech}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}}
+\end{center}
+
+\vspace{-4pt}
+\begin{center}
+\small\textit{Available for an institute-sanctioned 11-month full-time internship (in-person, Hyderabad) from July 2026.}
+\end{center}
+\vspace{-2pt}
+
+\textbf{Data analytics and ML engineer with hands-on experience building large-scale data pipelines, predictive models, and Gen AI solutions in production. Microsoft Power BI Developer \& Architect certified. Published researcher (Springer Nature, 2026).}
+
+%-----------SKILLS-----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{
+    \textbf{Data \& Analytics:} Python (Pandas, NumPy, Matplotlib, Scikit-learn), SQL (PostgreSQL, MySQL), Power BI, Excel \\
+    \textbf{ML/AI:} PyTorch, TensorFlow, Keras, collaborative filtering, regression, classification, EDA, statistical analysis \\
+    \textbf{Gen AI:} LangGraph, LangChain, Gemini ADK, OpenAI API, Pinecone, RAG, prompt engineering \\
+    \textbf{Cloud \& Tools:} AWS (Lambda, ECS), GCP (Vertex AI, BigQuery), Docker, Git, Jupyter, Prometheus, Grafana \\
+  }}
+\end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+\resumeSubHeadingListStart
+
+  \resumeSubheading
+    {Data Engineer}{July 2024 -- December 2024}
+    {Internship $\cdot$ \href{https://dcprai.com}{DCPR AI}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Collected, cleaned, and transformed 25TB+ of poorly-structured documents from GCS into analysis-ready datasets using Python (Pandas, concurrent workers); automated the full ingestion and preprocessing pipeline, cutting manual processing time by 80\%+}
+      \resumeItem{Built RAG-based document retrieval and Q\&A systems using OpenAI API + Pinecone vector DB with \textbf{92\% citation accuracy}, reducing compliance research time for enterprise legal teams by $\sim$50\%}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Machine Learning Engineer}{July 2025 -- December 2025}
+    {Internship $\cdot$ \href{https://teachafy.com}{Teachafy Labs}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Deployed document intelligence pipelines and Gen AI workflows (Gemini ADK, LangChain, OpenAI) for 17+ enterprise clients; built RAG-based retrieval with \textbf{95\% citation accuracy} and semantic caching, automating repetitive data extraction and reporting tasks saving 5000+ hrs/week}
+      \resumeItem{Built agentic WhatsApp integrations for ERP platforms, translating natural language queries into automated data workflows across client business operations}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Software Engineer (Platform)}{January 2026 -- Present}
+    {Founding Engineer $\cdot$ \href{https://letsfettle.com}{Fettle}}{Hyderabad, IN}
+    \resumeItemListStart
+      \resumeItem{Built a hybrid recommendation engine using PyTorch, combining user embeddings and collaborative filtering signals to deliver personalised health content to \textbf{20K+ corporate users}; evaluated model performance via A/B testing and offline metrics}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Co-Founder}{November 2025 -- Present}
+    {\href{https://guaqai.me}{Guaq AI}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Built and deployed Gen AI and data-driven analytics solutions for 15+ enterprise clients; produced dashboards and automated reports to surface business insights for hospitality, finance, and retail teams. Scaled to $\sim$\$10K MRR in 6 months}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Manipal Institute of Technology}{Manipal, IN}
+    {B.Tech, Electrical \& Electronics Engineering $|$ \small{\textit{Springer Nature · IEEE VTC · 3 Patents}}}{Aug 2023 -- Jul 2027}
+\resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+\resumeSubHeadingListStart
+
+  \resumeProjectHeading
+    {\textbf{FoodSwipe} $|$ \emph{Python, Pandas, Scikit-learn, collaborative filtering, A/B testing}}{Jan 2025}
+    \resumeItemListStart
+      \resumeItem{Built a food recommendation system using content-based and collaborative filtering on user preference data; ran structured A/B tests to evaluate recommendation quality, achieving \textbf{85\%+ positive customer experience rating}}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{AQI Informatics India} $|$ \emph{Python, Pandas, NumPy, Matplotlib, EDA, geospatial analysis}}{2024}
+    \resumeItemListStart
+      \resumeItem{Built an environmental intelligence system performing EDA on AQI datasets across the Indian subcontinent; cleaned multi-source sensor data, identified pollution trends and seasonal patterns, and produced visualisations for actionable insights}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------CERTIFICATIONS-----------
+\section{Certifications}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{
+    \textbf{Microsoft Power BI Developer \& Architect Professional Certificate} (Coursera) $|$
+    Deep Learning Specialization, Andrew Ng / Stanford (Coursera) $|$
+    Data Science: Foundations using R, Johns Hopkins (Coursera) $|$
+    AWS Solutions Architect Professional Certificate (Coursera)
+  }}
+\end{itemize}
+
+\end{document}

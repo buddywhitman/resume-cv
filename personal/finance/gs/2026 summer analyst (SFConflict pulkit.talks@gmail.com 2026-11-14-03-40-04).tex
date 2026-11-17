@@ -1,0 +1,264 @@
+
+%-------------------------
+% Resume
+% Author: Pulkit Kumar
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\input{glyphtounicode}
+
+%_________CUSTOM COLORS__________
+\definecolor{pastelBrown}{RGB}{240,235,210}
+\definecolor{darkBackground}{RGB}{30,30,30}
+\definecolor{darkText}{RGB}{240,240,240}
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generated pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\newcommand{\setPastelMode}{\pagecolor{pastelBrown}\color{black}}
+\newcommand{\setDarkMode}{\pagecolor{darkBackground}\color{darkText}}
+%-------------------------------------------
+
+%\setPastelMode
+%\setDarkMode
+
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \small +91 9003037804 $|$ \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.tech}{\underline{www.buddywhitman.tech}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}}
+\end{center}
+
+%---------------------------------------------
+
+% \begin{itemize}[leftmargin=0.15in, label={}]
+%    \small{\item{
+\textbf{Seasoned dev shipping distributed, scalable systems for 4+ years now- having contributed 200k+ lines of code into software used by 250k+ users till date. Well-versed with cloud services, PyTorch /Keras for ML/DL, event-driven architecture with Kafka, big data with Spark/Hadoop, and load balancing with microservices. Desire an opportunity to work with you next summer and beyond.}
+%    }}
+% \end{itemize}
+
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+    % FIX: Escaped all ampersands (&)
+     \textbf{Languages:} Java, JavaScript, Python, SQL, TypeScript, Go, Scala, Rust, C/C++ \\
+     \textbf{UI:} HTML, CSS, Next, React, Angular, Tailwind, Flutter, KMP, Kotlin, Vite, Zustand, Sass, Babel, WebPack \\
+     \textbf{Services:} REST, GraphQL, Spring Boot, FastAPI,  Maven, Gradle, FaaS, Hibernate, JDBC, Node.js, Express \\
+     \textbf{DevOps:} Git, GitHub, GitLab, Travis, Docker, Kubernetes, Vercel, CircleCI, Jenkins, OpenShift, Perforce \\
+     \textbf{Testing:} JUnit, TestNG, Jest, Playwright, Enzyme, Selenium, Cypress, Mockito, Postman, Insomnia \\
+     \textbf{DB:} MongoDB, PostgreSQL, Redis, Cassandra, Influx, Neo4j, MySQL, DynamoDB, Oracle DBMS, Memcached \\
+     \textbf{Cloud:} Terraform, Ansible, AWS(IAM, EC2, S3, RDS, SQS, SNS, ECS, EKS, ELB, MSK, CDK, SageMaker, Lambda, Bedrock), GCP(BigQuery, Storage, Maps, Earth Engine), Firebase, Supabase \\
+     \textbf{AI/ML:} PyTorch, TensorFlow, Keras, OpenCV, LangChain, nltk, numpy, pandas, CrewAI, Pinecone, MCP, n8n \\
+     \textbf{Data/Analytics:} Legend, Spark, Hadoop, Kafka, Tableau, PowerBI, Snowflake, Elasticsearch, Logstash, Kibana, Databricks, Prometheus, Grafana, Zookeeper, Datadog, ArcGIS, QGIS, RabbitMQ, Flink, Airflow, Iceberg \\
+    }
+ \end{itemize}
+
+%-------------------------------------------
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Machine Learning Engineer}{June 2025 -- Present}
+      {Internship - \href{https://dcprai.com/}{DCPR AI}}{Mumbai, IN}
+      \resumeItemListStart
+        % FIX: Escaped ampersands
+        \resumeItem{Utilized OpenAI's Assistant API to build a retrieval augmented generation (RAG) system, with Pinecone vector databases for retrieving page numbers of the cited sources in the relevant contextual documents- exceeding the targeted 92\% accuracy in responses.}
+        \resumeItem{Migrated the internal document \& development progress tracking system to a barebones Postgres instance from the excessive Notion workspace, and automated the same with n8n workflows- saving \$1600+ annually according to easypanel's predictive calculations.}
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {Technical Co-Founder}{May 2025 -- Present}
+      {Self-employed - NeST.AI, FoodSwipe}{Bengaluru, IN}
+      \resumeItemListStart
+        % FIX: Escaped ampersands
+        \resumeItem{Building a recommendation engine- implementing collaborative and content-based filtering to suggest the most relevant fellow users based on a user's natural language description of the profile they are looking for- possibly collaborators, mentors, friends etc. and thus, embarking on a fundamentally different social media experience for onboarding, as well as profile discovery.}
+        \resumeItem{Also building a recommendation engine for suggesting dishes sold by establishments nearby- based on a highly personalised understanding of the user's taste profile: mapping climate, time, schedules, location, friends', imported \& nearby order histories to suggest highly relevant dish carousel cards and synchronise group orders by letting everyone swipe until landing upon the same dish- saving time when deciding on what to order.}
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {System Engineer}{January 2024 -- Present}
+      {Student Racing - \href{https://www.solarmobilmanipal.org/}{Team SolarMobil}}{Manipal, IN}
+      \resumeItemListStart
+        % FIX: Escaped ampersands
+        \resumeItem{Collaborated with multidisciplinary engineering teams to build a cloud-based telemetry \& data visualization system- enabling live data analysis for the race engineering team by creating timeseries Prometheus \& InfluxDB data stores, and interactive dashboards with Grafana \& Angular. Integrated ArcGIS, Solcast, Google BigQuery \& relevant services to fuse vehicle state with environmental irradiation \& traffic data- automating predictive Simulink modelling. In the process of filing 2+ patents for the same.}
+        \resumeItem{Implemented real-time task scheduling using FreeRTOS on the ARM Cortex M7-based improvised ECU, reducing thread latency by 108ms- a 55\% optimization. Improved driver/team situational awareness by reducing response times by 40\%+ via interaction with a touch HMI display built using TouchGFX/QT \& established data logging via SDMMC. Led the adoption of the arm-gnu-toolchain and Jira/Confluence for PM, significantly contributing to the 85\% schedule adherence.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Software Developer}{September 2024 -- February 2025}
+      {Internship - \href{https://www.manipalthetalk.org/}{MTTN}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Architected cloud-native web \& mobile apps for Manipal's largest student org- utilizing AWS-based compute, storage \& load balancing to serve NextJS/Kotlin/Swift frontends consuming Spring Boot RESTful APIs packaged into Docker/Kubernetes clusters, and using the ELK stack for cloud monitoring- almost doubling uptime to 99.99\%, reducing response latency by 750ms+, and thereby supporting 160k+ MAU by reducing downtime \& streamlining content workflows.}
+        % FIX: Escaped ampersand
+        \resumeItem{Developed an Android app with Flutter, Dart \& Firebase- implementing responsive haptic feedback, cache storage, state preservation \& WebView injection. Mentored juniors starting out with web development under the same.}
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {Founder's Office}{July 2023 -- December 2023}
+      {Internship - Kraftr Global Lifestyle}{Bengaluru, IN}
+      \resumeItemListStart
+        % FIX: Escaped ampersands
+        \resumeItem{Secured term sheet worth \$100K+ by developing investor decks and regularly communicating with 30+ VCs \& angel investors. I was accountable for formulating company strategy with the CEO for sustainably sourced fashion products, and scaled the company out to 4+ enterprise clients (worth a cumulative \$1M+ market cap).}
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {Web Design}{May 2021 -- October 2023}
+      {Freelancer - GramHealth, Manipal Updates, Vestarch Studios, MyCaptain \& Others}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Explored rapid web design \& development for small businesses and content creators alike- including landing pages, cross-platform apps, social media content pipelines, high-fidelity wireframes, SEO optimization \& Google/Meta Ads, optimizing their digital presence \& marketing pipelines, and driving digital transformation.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {CTO}{February 2022 -- August 2022}
+      {Self-employed - Project fAte}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Led a team of teen developers from 8+ countries \& 5+ timezones to build cross-platform apps for connecting food-abundant establishments with food delivery, collection \& distribution volunteers to serve stray animals across neighbourhoods in Bengaluru using Flutter, Firebase and GCP Services like Firestore, FCM, and the Maps API.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    % FIX: Escaped the ampersand in "Electrical & Electronics"
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {Bachelor of Technology in Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+    % FIX: Escaped the ampersand in "Statistics & Probability"
+    \resumeItem{Relevant Coursework: Problem Solving using Computers, Computer Architecture, Multivariable Calculus, Linear Algebra, Statistics \& Probability, Communication Systems}
+    % FIX: Escaped the ampersand in "Computer Science & Engineering"
+    \resumeSubheading
+      {St. Francis De Sales Public School}{Bengaluru, India}
+      {Indian School Certificate(ISC) in Computer Science}{June 2017 -- May 2023}
+    % FIX: Escaped the ampersand in "Data Structures & Algorithms"
+    \resumeItem{Relevant Coursework: Object-oriented Programming using Java, Data Structures \& Algorithms, Logic Synthesis, Statistical Methods}
+  \resumeSubHeadingListEnd
+
+%
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{Manipal Hackathon} $|$ \emph{Next, React, ThreeJS, NodeJS, Express, Tailwind, Mocha, JWT, Webpack }}{Oct 2024}
+          \resumeItemListStart
+            \resumeItem{Developed a full-stack webapp for the Manipal Hackathon's 2024 edition, which witnessed 35k+ DAU at its peak, optimized business logic to reduce FCP by 70\%+.}
+            \resumeItem{Designed for great UX, given the largely opinionated tech grad audience- implementing Web3 features like 3D globes, bento grids \& translucent timelines.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{GreatHR ERP} $|$ \emph{Java, Maven, Gradle, Spring Boot, Angular, AWS ELB, Elasticsearch, Logstash, Kibana}}{Jun 2024}
+          \resumeItemListStart
+            % FIX: Escaped ampersand
+            \resumeItem{Developed a highly scalable, MVC architecture-based minimal CRUD RESTful API in Spring Boot to test my then-recently acquired microservices, AWS, elastic load balancing \& system design knowledge.}
+            \resumeItem{Served with a tasteful Angular frontend in an S3 bucket with the .jar files bundled into a Docker container, and hosted on a Kubernetes cluster, while employing the ELK stack for observability.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Embedded Voice Assistant} $|$ \emph{ESP32, Altium, AWS, GCP, Kotlin, Arduino, TensorFlow, Keras}}{Feb 2023}
+          \resumeItemListStart
+            \resumeItem{Built a web server and voice assistant for ESP32-based custom hardware. Utilized AWS storage and Google Cloud NLP services to perform pre-programmed tasks over an Arduino serial buffer, such as forecasting the weather and motor control (simultaneously).}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%-------------------------------------------
+
+% FIX: Removed the space between the two arguments of \href in the previous turn. This is correct.
+Thanks for reading until here, praying for that interview call in my \href{mailto:pulkit.talks@gmail.com}{\underline{inbox}} soon!
+
+\end{document}

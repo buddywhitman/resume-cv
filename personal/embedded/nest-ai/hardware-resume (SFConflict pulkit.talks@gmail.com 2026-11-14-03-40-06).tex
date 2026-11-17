@@ -1,0 +1,219 @@
+%-------------------------
+% Resume
+% Author: Pulkit Kumar
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generated pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%---------------------------------------------
+%%%%%%  HARDWARE RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%----------HEADING----------------------------
+
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \small (+91) 9003037804 $|$ \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.tech}{\underline{buddywhitman.tech}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+%---------------------------------------------
+
+\textbf{Pre-final year electrical engineering undergraduate student with hands-on experience building intelligent embedded systems. Proven expertise in C/C++ firmware development, real-time multi-threading, automotive electronics \& edge AI perception/control stacks. 3+ Patent applications filed.}
+% REPLACE WITH {Pre-final year electrical engineering undergrad with hands-on experience across embedded systems and digital hardware design. Worked on RTL development, FPGA bring-up and verification workflows alongside realtime control and edge-intelligent systems. 3 provisional patents filed.} FOR VLSI ROLES
+
+%-----------PROGRAMMING SKILLS-----------------
+% REMOVE VLSI-SPECIFIC STUFF FOR EVERYTHING OTHER THAN VLSI/SILICON ROLES
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: MISRA C/C++, Rust, Python, Verilog, Java, Bash, MATLAB} \\ % Perl, Lua, Tcl VHDL, SystemVerilog for VLSI
+     \textbf{Embedded}{: Yocto, Buildroot, CMake, UEFI, Linux Kernel, FreeRTOS, ROS2, Simulink, ALSA, JTAG} \\ % Replace with \textbf{VLSI}{: Yosys, Questa, OpenLANE, Icarus, ICC2, Vivado, GTKwave, PrimeTime, Pegasus, Magic, Vitis, SKY130 PDK \\
+     \textbf{Protocols}{: CAN bus, Ethernet, RF, USART, LIN, I2C, SPI, I2S, WebSockets, TCP/UDP/IP} \\ % replace USART, LIN, WebScokets, TCP/IP/UDP with AMBA, PCIe for VLSI
+     \textbf{AI/Data}{: PyTorch, OpenCV, YOLO, TensorRT, TensorFlow, Keras, Prometheus, Grafana} \\ 
+     \textbf{Tools}{: GCC, GDB, GNU toolchain, Git, GitLab, Coverity, Tracealyzer, Jenkins, Docker} \\ % Comment out for VLSI
+     % UNCOMMENT ONLY FOR JD EXPLICITLY MENTIONING ANY OF THESE: \textbf{HPC/Graphics}{: CUDA, OpenCL, OpenGL, DirectX, Vulkan, SLURM, LSF, OpenMP, MPI} \\ 
+    }}
+     \textbf{BSP/HAL}{: STM32, NXP, Renesas, Nvidia Jetson, ESP32, Raspberry Pi} \\ % Comment out for VLSI
+ \end{itemize}
+
+%-----------------------------------------------
+
+%-----------EXPERIENCE---------------------------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Electronics Head}{January 2024 -- Present}
+      {University Racing - \href{https://solarmobilmanipal.org/}{Team SolarMobil}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Built a safety-critical realtime control and telemetry stack for a solar racing EV on an STM32H7 (Cortex-M7) platform running FreeRTOS, integrating 90+ sensors over CAN into custom ECU and display modules.}
+		\resumeItem{Optimized task scheduling and DMA-driven data transfer to significantly reduce UI latency, driver-side control response delays, and power consumption in race environments- contributing to 2 patent filings.}
+		\resumeItem{Prototyped closed-track autonomous navigation using YOLOv2 + ROS2 perception, LiDAR-based localization and MPC/EKF elements, evaluated 20+ minute sessions with stable performance under $\sim$30W power constraints.}
+
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {System Engineer}{May 2025 -- July 2025}
+      {Internship - \href{https://www.symbionic.co/}{Symbionic}}{Chennai, IN}
+      \resumeItemListStart
+        \resumeItem{Developed ESP32-based firmware and signal acquisition pipeline for multi-channel EMG/EEG sensing with preprocessing for spatiotemporal feature extraction (STFT).}
+		\resumeItem{Designed a multimodal edge AI pipeline using LSTM + transformer encoders on the Jetson platform; achieved stable sub-second control responsiveness with $\sim$95\% classification accuracy during evaluation.}
+
+      \resumeItemListEnd
+          
+    \resumeSubheading
+      {Digital Design Engineer}{May 2024 -- July 2024}
+      {Internship - \href{https://coreel.com/}{CoreEL Technologies}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Designed RTL modules for CAN and I2C controllers in Verilog based on microarchitecture specifications; collaborated with verification teams on functional validation workflows.}
+        \resumeItem{Brought designs onto a Zynq-7000 platform using Vivado/Vitis; worked through synthesis, constraint handling and debugging to validate hardware behavior on FPGA.}
+ 
+      \resumeItemListEnd
+          
+  \resumeSubHeadingListEnd
+
+%---------------------------------------------
+
+%-----------EDUCATION-------------------------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, IN}
+      {Bachelor of Technology in Electrical \& Electronics Engineering}{Aug. 2023 -- May 2027 (Expected)}
+      {}
+      
+      {Relevant Coursework: Digital System Design, Microcontrollers, Digital Signal Processing, Communication Systems, Linear Control Theory, Computer Architecture, Microelectronics, Power Electronics}
+  \resumeSubHeadingListEnd
+%---------------------------------------------
+
+%-----------PROJECTS--------------------------
+\section{Projects}
+    \resumeSubHeadingListStart
+    
+      \resumeProjectHeading
+          {\textbf{Interactive Hologram} $|$ \emph{ARM64 Linux, CSI, JetPack, I2S, ALSA, YOLO, TensorRT, CUDA, OpenCV}}{Sept 2025}
+          \resumeItemListStart
+            \resumeItem{Building a holographic computing system with multimodal real-time agentic control of Linux applications via Wayland and gesture-to-IPC mapping with live inference for CSI camera and I2S audio feeds.}
+            \resumeItem{Integrating a TI LightCrafter holographic display and a Leap motion controller on the Jetson AGX Orin with SwayWM compositor, Riva/Whisper NLP, and TensorRT/VPI acceleration on a customized yocto image. }
+          \resumeItemListEnd
+          
+      \resumeProjectHeading
+          {\textbf{Patient Monitoring System} $|$ \emph{ECG, IMU, DSP, WebSockets, Influx, Grafana, OpenCV, Altium, ESP32}}{Nov 2024} 
+          \resumeItemListStart
+            \resumeItem{Developed a comprehensive vitals monitoring system with custom DSP algorithms for ECG/GSR sensing and a novel gyroscope-based respiration metric, streaming via WebSockets into Influx + Grafana dashboards.}
+			\resumeItem{Enabled near real-time ward-level visualization; evaluation demonstrated built-in emergency alerts reducing response times to under 5 minutes.}
+
+          \resumeItemListEnd
+          
+% REPLACE WITH ABOVE SECTION (COMMENT/UNCOMMENT ACCORDINGLY) FOR SEMICONDUCTOR/VLSI ROLES           
+          
+%      \resumeProjectHeading
+%          {\textbf{RISC-V RV32I Core} $|$ \emph{Verilog, SystemVerilog, RISC-V ISA, Icarus, GTKWave}}{Nov 2024} 
+%          \resumeItemListStart
+%            \resumeItem{Implemented a 32-bit RV32I-compatible processor core in Verilog with instruction decoding, ALU, register file, control logic and memory interface.}
+%            \resumeItem{Built SystemVerilog testbenches and waveform-based debug workflows in GTKWave to verify ISA compliance and functional correctness across a comprehensive instruction subset.}
+%          \resumeItemListEnd
+          
+    \resumeSubHeadingListEnd
+
+%-------------------------------------------
+
+\end{document}

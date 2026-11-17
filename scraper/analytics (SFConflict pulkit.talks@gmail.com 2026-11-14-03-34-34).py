@@ -1,0 +1,147 @@
+"""Server-side PostHog, for the events the browser cannot see.
+
+The template already loads posthog-js and reports what happens in the page - clicks,
+screens, funnels. That leaves a hole exactly where the answers matter most, because the
+events worth the most money never happen in a browser at all:
+
+  * a plan change arrives as a **webhook** from Clerk or Dodo, minutes after the person
+    closed the tab. Client-side analytics records the click on "Upgrade" and then simply
+    never learns whether it succeeded, so the conversion rate measured in the page is the
+    rate of *attempts*.
+  * a scrape run happens on a cron with no browser anywhere near it.
+  * a suspension is applied by staff to somebody else's account.
+  * how many roles a real user's filters actually produce is decided in SQL. The page can
+    only report the number it was handed, which is capped at the scoring window - the
+    same "1500 jobs" confusion `total_count` already had to fix once.
+
+Same contract as telemetry.py, deliberately: unset `POSTHOG_KEY` and every function here
+is a no-op, so local dev, CI and the Playwright suites send nothing and pay nothing. And
+nothing in this module may ever raise into a caller - analytics failing is not a reason
+for a feed request or a scrape to fail.
+
+Error tracking stays in Sentry. PostHog can do it too, and running both would double the
+noise and split the triage surface for no gain.
+"""
+from __future__ import annotations
+
+import logging
+import os
+
+log = logging.getLogger("job_scraper.analytics")
+
+POSTHOG_KEY = os.getenv("POSTHOG_KEY", "")
+POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
+
+_client = None
+_initialised = False
+
+# Property names that must never leave this process. Narrower than telemetry's list on
+# purpose - an analytics event is *composed* here rather than captured from a request, so
+# the defence is not sending it, and this is the backstop for a careless caller.
+_SECRET_SUBSTRINGS = ("password", "token", "secret", "api_key", "apikey",
+                      "resume", "dsn", "webhook_key", "authorization")
+
+
+def _scrub(props: dict) -> dict:
+    return {k: ("[redacted]" if any(s in k.lower() for s in _SECRET_SUBSTRINGS) else v)
+            for k, v in (props or {}).items()}
+
+
+def init(component: str) -> bool:
+    """Start the client. Returns whether it actually started.
+
+    `component` tags every event with which entrypoint produced it (dashboard vs
+    scraper), the same way telemetry.init_sentry does, because "which process" is the
+    first question asked of anything odd.
+    """
+    global _client, _initialised
+    if _initialised or not POSTHOG_KEY:
+        return _initialised
+    try:
+        from posthog import Posthog
+    except ImportError:
+        log.warning("POSTHOG_KEY is set but the posthog package is not installed - "
+                    "server-side analytics disabled")
+        return False
+    try:
+        _client = Posthog(
+            project_api_key=POSTHOG_KEY,
+            host=POSTHOG_HOST,
+            # The SDK batches on a background thread. These bound how long an event can
+            # sit unsent, which matters because the scraper process exits between runs
+            # and anything still queued at exit is lost unless flush() is called.
+            flush_at=20,
+            flush_interval=5.0,
+            # A network problem must not become a latency problem for the feed.
+            max_retries=2,
+            # Historical events would be dated by arrival rather than by when they
+            # happened; the SDK timestamps at capture, which is what we want.
+            enable_exception_autocapture=False,   # Sentry owns errors - see the docstring
+            # Stamped onto every event from this process, so "which entrypoint" is a
+            # filter in PostHog rather than something to infer from the event name.
+            super_properties={"component": component},
+        )
+        _initialised = True
+        log.info("PostHog initialised for %s (host=%s)", component, POSTHOG_HOST)
+        return True
+    except Exception as e:
+        log.warning("PostHog init failed: %s", e)
+        return False
+
+
+# Per-request telemetry goes to Axiom only. One feed_served per feed request (and a
+# filter_applied per pane click) is volume PostHog bills for and its realtime destinations
+# run on, for questions Axiom answers better; product events (signups, checkout, plan
+# changes) still go to both. Override with ANALYTICS_AXIOM_ONLY="a,b" ("" sends all to both).
+AXIOM_ONLY_EVENTS = {e.strip() for e in os.getenv(
+    "ANALYTICS_AXIOM_ONLY", "feed_served,filter_applied").split(",") if e.strip()}
+
+
+def capture(event: str, distinct_id: str, **properties) -> None:
+    """Record one server-side event. Silent no-op when PostHog isn't configured. Also
+    mirrored to Axiom as a structured event when that is on."""
+    try:
+        import axiom_sink
+        axiom_sink.send_event("event", {"event": event, "distinct_id": str(distinct_id or "anonymous"),
+                                        **(properties or {})})
+    except Exception:
+        pass
+    if not _initialised or not _client or event in AXIOM_ONLY_EVENTS:
+        return
+    try:
+        _client.capture(event, distinct_id=str(distinct_id or "anonymous"),
+                        properties=_scrub(properties))
+    except Exception as e:
+        # Deliberately swallowed and logged at debug: an analytics outage producing a
+        # warning on every request would bury the log it is meant to sit alongside.
+        log.debug("PostHog capture(%s) failed: %s", event, e)
+
+
+def identify(distinct_id: str, **properties) -> None:
+    """Attach durable properties to a person (plan, role, onboarding state).
+
+    Server-resolved values only. The browser already calls posthog.identify() with what
+    it knows; these are the fields it cannot be trusted about, like plan_tier.
+    """
+    if not _initialised or not _client:
+        return
+    try:
+        _client.capture("$identify", distinct_id=str(distinct_id),
+                        properties={"$set": _scrub(properties)})
+    except Exception as e:
+        log.debug("PostHog identify failed: %s", e)
+
+
+def flush() -> None:
+    """Send anything queued. Call before a short-lived process exits.
+
+    The scraper runs on a cron and exits, and an event still sitting in the batch queue
+    at exit is simply lost - which would make the run-completed event, the one that only
+    ever fires at exit, the least reliable event in the system.
+    """
+    if not _initialised or not _client:
+        return
+    try:
+        _client.flush()
+    except Exception as e:
+        log.debug("PostHog flush failed: %s", e)

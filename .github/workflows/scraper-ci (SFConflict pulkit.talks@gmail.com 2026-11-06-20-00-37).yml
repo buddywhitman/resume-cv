@@ -1,0 +1,331 @@
+name: Scraper CI
+
+# Runs only when deployable code changes: scraper/ (not its Markdown), the deploy scripts and
+# this file. docs/, ops/ and the résumé vault are neither built nor deployed here;
+# secret-scan.yml scans every push and PR on the edge runner instead.
+#
+# Actions minutes (private repo, 3,000/month). October 2026 used 2,935 hosted minutes in 500
+# runs (PRs 1,492, pushes 1,404) and the quota ran out on 2026-10-14, after which this workflow
+# was dispatch-only until 2026-11-05. What changed to keep it under budget, measured per job
+# in docs/deployment/deploy-and-ci.md ("Actions minutes budget"):
+#   - pull requests run only unit-tests (integration and browser suites: push to main, or a PR
+#     labelled `full-ci`)
+#   - the secret scan is a step of unit-tests here (every job bills at least one whole minute)
+#     and its own workflow on the self-hosted runner
+#   - path filters below, and a timeout on every hosted job
+# If the quota runs out again: remove push/pull_request below, deploy with
+# scripts/deploy_manual.sh, and run the suites locally (ship-and-verify skill).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scraper/**"
+      - "!scraper/**/*.md"
+      - "deploy.ps1"
+      - "scripts/deploy_manual.sh"
+      - "scripts/secret_scan.sh"
+      - ".github/workflows/scraper-ci.yml"
+  pull_request:
+    paths:
+      - "scraper/**"
+      - "!scraper/**/*.md"
+      - "deploy.ps1"
+      - "scripts/deploy_manual.sh"
+      - "scripts/secret_scan.sh"
+      - ".github/workflows/scraper-ci.yml"
+  # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
+  # workflows; it dispatches this one instead, and the deploy job accepts that event.
+  workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: "Skip the integration and browser suites (the blog publisher's regenerated blog_data.py). Unit tests still gate the deploy."
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Refuse committed secrets
+        # Was its own job until 2026-11-05: every job bills at least a whole minute, which
+        # made a ~5 s grep cost 428 of October's 2,935 minutes. Here it still gates deploy.
+        run: bash scripts/secret_scan.sh
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            scraper/requirements.txt
+            scraper/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+
+      - name: Fast syntax bytecode check
+        run: python -m compileall scraper/ -q
+
+      - name: Fast unit tests (no server, no DB)
+        working-directory: scraper
+        run: python tests/run_fast_tests.py -v
+
+  integration-tests:
+    # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
+    # runs in a week, 112 of them pull requests at ~8 billed minutes each). Pull requests run
+    # only the unit tests and the secret scan; this suite runs on the push to main, where it
+    # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
+    # `full-ci` to run it there too.
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !inputs.deploy_only
+    runs-on: ubuntu-22.04
+    # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: job_alerts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      ENABLE_DEV_BYPASS: "true"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            scraper/requirements.txt
+            scraper/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+
+      - name: Initialize DB schema
+        # The CI Postgres service starts empty - no "jobs"/"users"/etc. tables. Importing
+        # dashboard.py runs init_db_schema() as a module-level side effect (same thing that
+        # happens the first time it's ever started against a fresh DB), so this just needs
+        # to exist as its own step before anything else touches the database directly.
+        working-directory: scraper
+        run: python -c "import dashboard"
+
+      - name: Multi-domain ingestion check (writes to the CI Postgres service)
+        working-directory: scraper
+        run: python tests/test_multi_domain_ingestion.py
+
+      - name: API-level E2E suites (each spins up dashboard.py on a scratch port)
+        working-directory: scraper
+        run: |
+          python -m unittest tests.test_e2e_all_personas -v
+          python -m unittest tests.test_auth_security -v
+          python -m unittest tests.test_risk_gate_e2e -v
+          # DB-backed / server-spawning suites that previously never ran anywhere. Here,
+          # not on the fast line, because they need the schema the step above creates.
+          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e tests.test_mcp_connector_routes tests.test_report_roles_and_feedback -v
+          python dashboard.py --port 8050 &
+          DASH_PID=$!
+          sleep 3
+          TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e -v
+          kill $DASH_PID
+
+      - name: Feed integrity audit (coverage, junk listings, apply links, fabricated metadata)
+        # Spawns its own dashboard.py. Guards the class of bug where the feed silently
+        # stops representing the DB - e.g. domain filtering running after the row LIMIT,
+        # which made ~19.5k non-tech listings unreachable by any user.
+        working-directory: scraper
+        run: python -m unittest tests.test_feed_integrity_e2e -v
+
+  browser-e2e:
+    # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") - Playwright 1.40.0 (matching
+    # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
+    # install libasound2, which noble renamed to libasound2t64 and has no install
+    # candidate for. Bump this only alongside a coordinated Playwright version bump.
+    # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
+    # runs in a week, 112 of them pull requests at ~8 billed minutes each). Pull requests run
+    # only the unit tests and the secret scan; the browser suite runs on the push to main, where it
+    # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
+    # `full-ci` to run it there too.
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !inputs.deploy_only
+    runs-on: ubuntu-22.04
+    # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: job_alerts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      ENABLE_DEV_BYPASS: "true"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            scraper/requirements.txt
+            scraper/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+
+      - name: Initialize DB schema & seed sample postings
+        working-directory: scraper
+        run: |
+          python -c "import dashboard; print('DB ready')"
+          python tests/test_multi_domain_ingestion.py
+
+      - name: Get Playwright version
+        run: echo "PLAYWRIGHT_VERSION=$(pip show playwright | grep Version | cut -d ' ' -f 2)" >> $GITHUB_ENV
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: playwright install --with-deps chromium
+
+      - name: Browser E2E suites (real Playwright clicks against the app shell)
+        working-directory: scraper
+        run: |
+          python tests/run_browser_e2e.py
+          python -m unittest tests.test_routing_e2e -v
+
+  deploy:
+    # Runs only for a real push to main, after the test jobs above are green. This job
+    # executes ON the edge node itself (self-hosted runner registered there - see
+    # docs/deployment/edge_node.md), so "deploy" is just a local file copy + docker
+    # restart. No SSH keys or network access to the home LAN needed as GitHub secrets.
+    needs: [unit-tests, integration-tests, browser-e2e]
+    # Gated on a repo variable, not just the branch - was OFF for a while because the
+    # self-hosted runner had never been registered (0 runners), so every push queued a
+    # deploy job that waited ~24h for a runner that would never appear. Confirmed
+    # registered and online (id 21, "edge-node") and turned on 2026-09-29:
+    #   gh variable set EDGE_RUNNER_ONLINE --body true
+    # If it ever needs to go back off (runner deregistered, box offline for a while):
+    #   gh variable set EDGE_RUNNER_ONLINE --body false
+    # A skipped suite (deploy_only dispatch) does not block the deploy; a failed one does,
+    # and the unit tests must always have passed.
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && !cancelled() && !contains(needs.*.result, 'failure') && needs.unit-tests.result == 'success'
+      && vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    # A runner that goes offline mid-run must not hold the job open indefinitely.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Deploy (stage, swap, smoke-test, roll back on failure)
+        run: |
+          set -euo pipefail
+          DEST=~/guaq-ai/employed/scraper
+          NEW="$DEST.new"      # staged copy of this commit's files
+          PREV="$DEST.prev"    # the live versions they replace - the rollback source
+          # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py data_export.py digest.py digest_runner.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/listed_issuers.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py intel_alerts.py city_resolver.py signals.py intel.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml"
+          # No `docker cp`: the compose file bind-mounts the whole scraper directory at
+          # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
+          # fails with "device or resource busy", and wrote into a layer `docker rm`
+          # discarded). The directory itself is never swapped - it also holds runtime
+          # state (.env, scraper_state.json, logs) - only the named files are, each by an
+          # atomic same-filesystem rename.
+          rm -rf "$NEW" "$PREV"
+          mkdir -p "$NEW" "$PREV"
+          : > "$PREV/.added"
+          # 1. Stage everything first: a missing file fails here, before anything live moves.
+          for f in $FILES; do
+            mkdir -p "$NEW/$(dirname "$f")"
+            cp "scraper/$f" "$NEW/$f"
+          done
+          # 2. Keep what is live now; remember which files did not exist before.
+          for f in $FILES; do
+            if [ -e "$DEST/$f" ]; then
+              mkdir -p "$PREV/$(dirname "$f")"
+              cp -p "$DEST/$f" "$PREV/$f"
+            else
+              echo "$f" >> "$PREV/.added"
+            fi
+          done
+          # 3. Swap and restart.
+          for f in $FILES; do
+            mkdir -p "$DEST/$(dirname "$f")"
+            mv -f "$NEW/$f" "$DEST/$f"
+          done
+          docker restart job-scraper-dashboard
+
+          # /healthz answers 200 only when the app can reach Postgres (SELECT 1); /v1 and
+          # /api/pricing prove the API and billing modules imported. `curl -sf /` alone
+          # stayed green while whole features were dead behind a lazy import.
+          smoke() {
+            for i in $(seq 1 30); do
+              curl -sf -o /dev/null --max-time 5 http://localhost:8050/healthz && break
+              [ "$i" = 30 ] && { echo "/healthz never answered 200"; return 1; }
+              sleep 2
+            done
+            for path in /v1 /api/pricing; do
+              curl -sf -o /dev/null --max-time 10 "http://localhost:8050$path" \
+                || { echo "$path failed"; return 1; }
+            done
+          }
+          if smoke; then
+            echo "Deployment verified: /healthz, /v1 and /api/pricing all answer 200"
+          else
+            echo "::error::Smoke test failed after deploy - rolling back to the previous files"
+            (cd "$PREV" && find . -type f ! -name .added) | while read -r f; do
+              cp -p "$PREV/$f" "$DEST/$f"
+            done
+            while read -r f; do [ -n "$f" ] && rm -f "$DEST/$f"; done < "$PREV/.added"
+            docker restart job-scraper-dashboard
+            smoke || echo "::error::The ROLLBACK also fails the smoke test - production needs a human now"
+            exit 1
+          fi
+
+      - name: Check the image has every pinned dependency
+        run: |
+          # A copy + restart installs nothing, so a new pin in requirements.txt is on disk
+          # and absent from the interpreter. Lazy imports mean that shows up as one dead
+          # feature rather than a crash, which is how resume PDF/DOCX upload stayed broken
+          # in production from launch. Go red here instead. (Not rolled back: the image is
+          # the same either way - the fix is a rebuild, which the output spells out.)
+          docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py

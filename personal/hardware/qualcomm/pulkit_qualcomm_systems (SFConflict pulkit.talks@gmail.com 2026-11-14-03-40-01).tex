@@ -1,0 +1,160 @@
+%-------------------------
+% Resume — Qualcomm Interim Engineering Intern (Systems/HW) variant
+% Author: Pulkit Kumar
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+%----------SUMMARY----------
+\textbf{Final-year Electrical \& Electronics undergrad building safety-critical automotive firmware and silicon-adjacent systems: 80K+ lines of MISRA C/C++ shipped on a custom Cortex-M7 ECU, RTL design experience on Zynq-7000, first-authored IEEE VTC paper, and 3 provisional patents in automotive electronics. Available for institute-sanctioned internship from August 2026.}
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: MISRA C/C++, Arm Assembly (Cortex-M), Verilog, Python, MATLAB} \\
+     \textbf{Embedded}{: FreeRTOS, STM32 HAL/CMSIS, DMA, TouchGFX, Tracealyzer, CMake, Simulink} \\
+     \textbf{Protocols}{: CAN/CAN-FD, LIN, SPI, I2C, UART, SDMMC} \\
+     \textbf{Tools}{: GCC/GDB, JTAG/SWD, Vivado, Vitis, Git, Jenkins} \\
+    }}
+ \end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Electronics Head}{January 2024 -- Present}
+      {University Racing -- \href{https://solarmobilmanipal.org/}{Team SolarMobil}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Shipped \textbf{80K+ lines of MISRA C/C++} firmware for a custom \textbf{STM32H7 (Cortex-M7)} ECU under \textbf{FreeRTOS}, implementing a \textbf{CAN-FD} protocol stack and 40+ peripheral drivers (DMA, SDMMC, sub-GHz RF) for a solar racing EV}
+        \resumeItem{Eliminated $\sim$9\,ms of worst-case scheduling jitter on driver-critical control paths by migrating from a cooperative super-loop to preemptive FreeRTOS with rate-monotonic priorities and DMA-driven peripheral transfers}
+        \resumeItem{Cut instrument-cluster render latency and ECU power draw via a TouchGFX HMI with partial-framebuffer rendering; this work contributed directly to 2 of my 3 filed provisional patents}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Software Intern (Platform)}{January 2026 -- July 2026}
+      {Internship -- \href{https://www.letsfettle.com/}{Fettle}}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Built Redis-backed concurrency control and self-healing SIP/LiveKit telephony orchestration for multilingual hospital voice AI, sustaining reliable operation on resource-constrained ($\sim$4\,GB RAM) deployments}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Embedded Software Engineer}{May 2025 -- July 2025}
+      {Internship -- \href{https://www.symbionic.co/}{Symbionic}}{Chennai, IN}
+      \resumeItemListStart
+        \resumeItem{Developed ESP32 acquisition drivers and a multi-channel EMG/EEG signal pipeline with STFT-based spatiotemporal preprocessing for prosthetic control}
+        \resumeItem{Deployed LSTM + transformer edge inference on \textbf{Jetson Orin Nano}, achieving stable sub-second control response at $\sim$95\% classification accuracy under a constrained power budget}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Digital Design Engineer}{May 2024 -- July 2024}
+      {Internship -- \href{https://coreel.com/}{CoreEL Technologies}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Designed RTL for CAN 2.0B and I2C controllers in \textbf{Verilog} from microarchitecture specification; ran synthesis, constraint handling, and static timing analysis on \textbf{Zynq-7000} using Vivado/Vitis}
+        \resumeItem{Collaborated with UVM verification teams on functional validation workflows and IP block integration to meet design QA standards}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------PUBLICATIONS & PATENTS-----------
+\section{Publications \& Patents}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing} $|$ \emph{IEEE VTC 2026, first author}}{}
+          \resumeItemListStart
+            \resumeItem{Hierarchical control stack combining nonlinear MPC, dynamic programming, and online physics-informed parameter estimation for energy-optimal race strategy; validated against real telemetry}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation} $|$ \emph{Scientific Reports, Springer Nature, co-author}}{}
+      \resumeProjectHeading
+          {\textbf{3 Provisional Patents} $|$ \emph{Adaptive EV interface $\cdot$ Long-range EV telemetry $\cdot$ Robotic solar panel cleaning}}{}
+    \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, IN}
+      {Bachelor of Technology in Electrical \& Electronics Engineering $\cdot$ Springer Nature $\cdot$ IEEE VTC $\cdot$ 3 Patents}{August 2023 -- July 2027}
+  \resumeSubHeadingListEnd
+
+\end{document}

@@ -1,0 +1,172 @@
+%-------------------------
+% Resume - Arctic Lake Software Engineer, Intern (London)
+% Author: Pulkit Kumar
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+%---------------------------------------------
+
+\textbf{Final-year Electrical \& Electronics Engineering undergrad building lock-free, cache-aware low-latency systems and FPGA/RTL hardware. Author of an order-book matching engine benchmarked at 27ns P99 hot-path latency on real hardware. Open-source contributor to vLLM and SGLang. Available from August 2026.}
+
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Languages:} C++, Java, Python, TypeScript, C, Verilog, SQL \\
+     \textbf{Systems:} Lock-free/wait-free concurrency, acquire-release memory ordering, cache-line alignment, zero-copy parsing \\
+     \textbf{Embedded/Hardware:} FreeRTOS, STM32, FPGA (Zynq-7000), Vivado/Vitis, CAN bus, DMA \\
+     \textbf{Infra:} Kubernetes, Docker, Redis, Git, perf, GDB \\
+    }
+ \end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Software Engineering Intern (Platform)}{January 2026 -- June 2026}
+      {\href{https://www.letsfettle.com/}{Fettle}}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Designed Redis-backed concurrency control for a multilingual voice AI layer on LiveKit/SIP telephony, using distributed locks and async task queues to prevent race conditions on ~4GB-RAM infrastructure}
+        \resumeItem{Built self-healing SIP failover and structured audit-trail logging for transcript persistence, hardening production voice workflows against dropped-session failures}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Digital Design Engineering Intern}{May 2024 -- July 2024}
+      {\href{https://coreel.com/}{CoreEL Technologies}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Designed RTL modules for CAN bus and I2C controllers in Verilog from microarchitecture specs, optimizing macro/memory utilization with verification-team sign-off}
+        \resumeItem{Brought designs onto a Zynq-7000 FPGA via Vivado/Vitis, working through synthesis, constraint handling, and timing-closure debugging in the full RTL-to-bitstream flow}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Electronics Head}{January 2024 -- Present}
+      {\href{https://solarmobilmanipal.org/}{Team SolarMobil Manipal}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Eliminated 108ms+ of worst-case scheduling jitter by migrating a custom STM32H7 (Cortex-M7) ECU to FreeRTOS deterministic scheduling, interfacing 40+ sensor/transceiver drivers over CAN}
+        \resumeItem{Used DMA-driven peripheral transfer to cut UI latency and power draw on a shared-budget TouchGFX instrument cluster}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{\href{https://github.com/buddywhitman/hft-engine}{hft-engine}} $|$ \emph{Lock-free order book matching engine, C++20}}{}
+      \resumeItemListStart
+        \resumeItem{Built a wait-free SPSC queue (Vyukov design, acquire/release ordering) and a cache-line-aligned flat-ladder order book eliminating false sharing; measured on native Linux via \texttt{perf}: 15ns P99 queue latency, 27ns P99 hot-path match, 137ns P99 realistic churn}
+        \resumeItem{Re-measured the 100-level crossing worst case on a documented host after an earlier estimate proved unreliable, disclosing a corrected 11.6$\mu$s P99 (4x worse) rather than the flattering number}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+%-----------OPEN SOURCE-----------
+\section{Open Source Contributions}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{vLLM} $|$ \emph{FlowPrefill prefix-caching scheduler (PR \#44794)}}{}
+      \resumeItemListStart
+        \resumeItem{Implemented a published prefix-caching scheduling strategy into vLLM's engine; A/B benchmarks show P99 TTFT cut from 990ms to 778ms}
+      \resumeItemListEnd
+    \resumeProjectHeading
+      {\textbf{SGLang} $|$ \emph{Speculative decoding checkpoint-format fix (PR \#30852)}}{}
+      \resumeItemListStart
+        \resumeItem{Diagnosed and fixed a checkpoint-loading bug in the speculative decoding path, recovering accept-length from 1.1 to 3.97 tokens/step}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {Bachelor of Technology in Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+    \vspace{4pt}\begin{itemize}[leftmargin=0.15in, label={}]
+        \item\small{Springer Nature Published \textperiodcentered\ IEEE VTC Accepted \textperiodcentered\ 3 Provisional Patents Filed}
+    \end{itemize}
+  \resumeSubHeadingListEnd
+
+%--------------------------------------------------
+
+\end{document}

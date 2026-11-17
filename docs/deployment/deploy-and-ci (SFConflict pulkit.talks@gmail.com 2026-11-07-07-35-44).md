@@ -1,0 +1,92 @@
+> Part of scraper/ architecture. Index: [CLAUDE.md](../../CLAUDE.md).
+
+# Deploy & CI/CD
+
+**Config precedence gotcha, in the order it actually bites:** the edge node's `scraper/.env` feeds
+`docker compose`, which bakes env into the container at *creation*; the cron line's `docker exec -e ...`
+overrides that per-run. `SCRAPE_ROLE_TYPE` was pinned to `both` in *both* the host `.env` and the crontab,
+silently re-imposing the early-career coverage ceiling that `all` was meant to remove - changing the repo's
+compose file alone did nothing. Also: **`docker cp` hot-swaps do not survive `docker rm`/recreate** - a
+recreated container runs whatever the last built *image* holds, so re-copy the files after any recreate.
+
+Deployment (`deploy.ps1` from repo root) runs the fast unittest suites, then `scp`s the files
+dashboard.py and scraper.py actually import - plus `targets.json` - to the edge node and
+`docker cp`s them into the running `job-scraper-dashboard` container (hot-swap, no rebuild).
+**Don't hand-edit that list: `scraper/tests/test_deploy_manifest.py` derives it** by walking both
+entrypoints' imports through the AST (including imports inside functions, which a grep misses) and
+fails if anything is missing from `deploy.ps1` or the `FILES=` line in `scraper-ci.yml`, or if the
+two disagree. It exists because the list drifted three times: `db_schema.py` crashed a deploy on
+import (the visible failure), while `target_resolver.py` and `targets.json` were absent for far
+longer and failed *invisibly* - a hot-swap only replaces what it names, so an omitted file keeps
+whatever the last built image holds. The edge node was running a stale resolver, and no target
+repair or prune had ever reached production. Defaults
+to `192.168.1.200` (LAN - the only one reachable from outside the home network right now; the
+Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine to be on the
+tailnet). Docker/Compose files are in `scraper/deployment/`.
+
+## CI/CD (`.github/workflows/scraper-ci.yml`)
+Triggers: push to `main` and pull requests, **path-filtered** to deployable code (`scraper/**`
+except `*.md`, `deploy.ps1`, `scripts/deploy_manual.sh`, `scripts/secret_scan.sh`, the workflow),
+plus `workflow_dispatch`. Docs, `ops/` and the résumé vault never start a hosted run.
+The jobs form a parallel DAG with concurrency cancellation on PRs (`cancel-in-progress: true` for
+non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurrency.md)):
+- `unit-tests` (`ubuntu-latest`, 10 min timeout): first `scripts/secret_scan.sh` (refuses
+  credential-shaped strings in the tracked tree), then `compileall` and
+  `python tests/run_fast_tests.py -v` (~2,490 tests, no DB). About 1-2 billed minutes.
+- `integration-tests` (`ubuntu-22.04` + `postgres:16` service, 20 min timeout): schema init,
+  `tests/test_multi_domain_ingestion.py`, every DB-backed API E2E suite, the scratch-port
+  dashboard E2E and the feed integrity audit. About 2 billed minutes.
+- `browser-e2e` (`ubuntu-22.04`, 20 min timeout): Playwright Chromium cached on
+  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 5
+  billed minutes, the most expensive job.
+- Pull requests run only `unit-tests`; `integration-tests` and `browser-e2e` run on the push to
+  `main` (gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging UI or DB
+  work (ship-and-verify skill).
+- `deploy` (`needs: [unit-tests, integration-tests, browser-e2e]`, push or dispatch on `main`,
+  gated on repo variable `EDGE_RUNNER_ONLINE`): runs on a **self-hosted runner on the edge node**
+  (labels `[self-hosted, edge-node]`), so a deploy is a local stage, rename and `docker restart`
+  with a smoke test and automatic rollback; no SSH keys or LAN access in GitHub secrets. The
+  runner was registered once by hand (`gh api repos/<owner>/<repo>/actions/runners/registration-token
+  -X POST`); `ops/edge-node/bin/runner_watchdog.sh` restarts it if it dies or stops polling.
+- `.github/workflows/secret-scan.yml`: the same `scripts/secret_scan.sh` on **every** push to
+  `main`, whatever paths it touches, on the edge runner (no hosted minutes). Not on PRs: that
+  runner is the production box, so only reviewed code on `main` runs there.
+- The blog publisher (`blog-publish.yml`, hourly) runs on the edge runner and deploys with
+  `EDGE_LOCAL=1 scripts/deploy_manual.sh`; its `GITHUB_TOKEN` push does not trigger CI.
+  *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
+  minutes addendum.)*
+
+## Actions minutes budget
+
+The repo is private: 3,000 hosted minutes a month (self-hosted minutes are free). Measured
+2026-11-05 from every job's start and end time in October (hosted jobs bill per job, each
+rounded **up** to a whole minute; re-measure with `scripts/actions_usage.py`):
+
+| October 2026 | Billed min |
+|---|---|
+| Total, 500 runs (quota ran out 2026-10-14) | 2,935 |
+| by event: pull requests / pushes to `main` | 1,492 / 1,404 |
+| old monolithic `test` job (before the ADR 028 split) | 948 |
+| `browser-e2e` | 877 |
+| `secret-scan` (a ~5 s grep, 428 runs x 1 min) | 428 |
+| `integration-tests` | 379 |
+| `unit-tests` | 264 |
+| blog publisher, npm publish, Copilot | 20 |
+
+Since then: PRs run only `unit-tests` (2026-10-13); the secret scan became a step of
+`unit-tests` plus a free self-hosted workflow, triggers are path-filtered, and every hosted job
+has a timeout (2026-11-05). Measured on the first runs after that: a PR run bills 2 minutes
+(`unit-tests` 1m03s); a deploying push bills about 10 (`unit-tests` 1m02s, `integration-tests`
+1m44s, `browser-e2e` 5m14s; `deploy` and the secret scan run free on the edge runner). At
+October's pace (~200 pushes, ~220 PR runs) that is about 2,440 minutes, inside the quota with
+~18% headroom. Batching related work into one PR is still the biggest lever, and
+`browser-e2e` is the job to look at first if the budget gets tight again.
+
+If the quota runs out again, every run fails in ~2 s and nothing deploys. Then:
+1. Remove the `push`/`pull_request` triggers from `scraper-ci.yml` (dispatch stays).
+2. Run the CI test steps locally from a clean worktree of `origin/main` (ship-and-verify skill).
+3. `scripts/deploy_manual.sh` (laptop: scp to the edge node) or `EDGE_LOCAL=1
+   scripts/deploy_manual.sh` on the edge node. It reads the file list from the workflow's
+   `FILES=` line, ships HEAD (not the working tree), swaps files by rename keeping `.prev`,
+   restarts `job-scraper-dashboard`, smoke-tests `/healthz`, `/v1` and `/api/pricing`, and rolls
+   back on failure. Never add `/v1/jobs/count` to the smoke test (401).
