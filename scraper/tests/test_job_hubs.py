@@ -114,5 +114,12 @@ class IndexNow(unittest.TestCase):
         self.assertFalse(H._indexnow_enabled())   # tests never run against the prod DB in a container
 
 
+class IndexSql(unittest.TestCase):
+    def test_every_selected_column_is_grouped(self):
+        # A missing GROUP BY column raised GroupingError in get_index, which swallows it:
+        # every /jobs hub answered 404 in production with no log line.
+        self.assertIn("GROUP BY 1, 2, 3, 4", H.INDEX_SQL)
+
+
 if __name__ == "__main__":
     unittest.main()

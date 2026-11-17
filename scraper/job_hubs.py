@@ -103,7 +103,7 @@ FROM jobs, unnest(CASE WHEN cardinality(location_scopes) > 0 THEN location_scope
                        ELSE ARRAY[location_scope] END) AS sc
 WHERE {LIVE_DIRECT} AND category_path IS NOT NULL
   AND sc IS NOT NULL AND sc NOT IN ('unspecified', 'multiple', '')
-GROUP BY 1, 2, 3
+GROUP BY 1, 2, 3, 4
 """
 
 
