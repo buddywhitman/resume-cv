@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Warp Sciences",
+ "dedupe_key": "warpsciencesmemberoftechnicalstaffaiagentsystems",
+ "first_seen": "2026-11-17T02:19:23Z",
+ "history": [],
+ "id": "860c6c7369",
+ "location": "South San Francisco",
+ "location_scope": "abroad",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Member of Technical Staff - AI Agent Systems",
+ "track": null,
+ "updated_at": "2026-11-17T02:19:23Z",
+ "url": "https://jobs.ashbyhq.com/warp-sciences/3eab8ffa-eb5b-43df-9dbd-74acd5b40eb0",
+ "work_mode": null
+}

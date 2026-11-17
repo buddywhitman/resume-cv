@@ -161,8 +161,8 @@ Updated 2026-11-17 02:19 UTC. 140 ready · 0 applied · 10 held. Open the résum
 
 ```
 {
- "skipped": 1377,
- "overflow": 135,
+ "skipped": 1378,
+ "overflow": 134,
  "tailored": 140,
  "needs_check": 41,
  "held": 10,

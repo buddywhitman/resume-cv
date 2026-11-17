@@ -92,6 +92,13 @@
   "source": "https://yourstory.com/ai-story/voice-ai-startup-bolna-raises-63m-led-by-general-catalyst",
   "stage": "Seed"
  },
+ "Braid": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "raised_musd": 38.0,
+  "source": "https://www.finsmes.com/2026/11/braid-raises-38m-in-series-a-funding.html",
+  "stage": "Series A"
+ },
  "Bridgewater": {
   "checked": "2026-11-15",
   "kind": "established",
@@ -225,6 +232,13 @@
   "source": "posting text: \"closed a $10.75m\"",
   "stage": "Raised $10.75M"
  },
+ "Edelbyte": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "raised_musd": 70.0,
+  "source": "https://www.israeldefense.co.il/en/node/72772",
+  "stage": "Series A"
+ },
  "Elire": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -354,6 +368,13 @@
   "kind": "established",
   "source": "posting text: \"1,600 employees\"",
   "stage": "Established"
+ },
+ "Journify": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "raised_musd": 12.0,
+  "source": "https://techstartups.com/2026/11/04/startup-funding-news-today-november-4-2026-fal-traversal-lingchuan-technology-more/",
+  "stage": "Series A"
  },
  "Kalepa": {
   "checked": "2026-11-16",
