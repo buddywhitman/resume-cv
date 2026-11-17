@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Sezzle",
+ "dedupe_key": "sezzlejuniorsoftwareengineerwithaccountingexperience",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 't rkiye' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-17T14:21:49Z",
+ "history": [],
+ "id": "f7652ebe34",
+ "location": "Türkiye, Remote",
+ "location_scope": "remote",
+ "posted_at": "2025-07-31",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for t rkiye: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "new_grad",
+ "score": 67,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Junior Software Engineer with Accounting Experience ",
+ "track": "backend",
+ "updated_at": "2026-11-17T14:22:21Z",
+ "url": "https://job-boards.greenhouse.io/sezzle/jobs/6668069003",
+ "work_mode": "remote"
+}

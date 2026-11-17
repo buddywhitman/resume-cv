@@ -1,0 +1,47 @@
+{
+ "ats": "greenhouse",
+ "company": "Twilio",
+ "coverage": 1.0,
+ "dedupe_key": "twiliosoftwareengineerplatformaccessl2",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- Experience: 1–2+ years of professional software engineering or DevOps/Platform engineeri)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-17T14:18:15Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:23:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "198a027ed3",
+ "jd_match": 0.8,
+ "location": "Remote - US",
+ "location_scope": "remote",
+ "packet": "applications/198a027ed3",
+ "posted_at": "2026-10-06",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Platform Access (L2)",
+ "track": "backend",
+ "updated_at": "2026-11-17T14:23:07Z",
+ "url": "https://job-boards.greenhouse.io/twilio/jobs/8026211",
+ "work_mode": "remote"
+}

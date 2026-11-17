@@ -1,0 +1,47 @@
+{
+ "ats": "greenhouse",
+ "company": "Appier",
+ "coverage": 1.0,
+ "dedupe_key": "appierresearchscientistgenerativeagenticaitokyojapan",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-17T14:21:14Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:23:02Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "152391e1ab",
+ "jd_match": 0.833,
+ "location": "Tokyo, Japan",
+ "location_scope": "abroad",
+ "packet": "applications/152391e1ab",
+ "posted_at": "2026-08-13",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 59,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Research Scientist (Generative & Agentic AI) - Tokyo,Japan.",
+ "track": "research",
+ "updated_at": "2026-11-17T14:23:02Z",
+ "url": "https://job-boards.greenhouse.io/appier/jobs/8127251",
+ "work_mode": null
+}

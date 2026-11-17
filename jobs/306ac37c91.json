@@ -1,0 +1,46 @@
+{
+ "ats": "lever",
+ "company": "ION Group",
+ "coverage": 1.0,
+ "dedupe_key": "iongroupsoftwaredeveloper2027leadershipdevelopmentprogramiongroupindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full-time",
+ "first_seen": "2026-11-17T14:20:49Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:23:13Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "306ac37c91",
+ "jd_match": 1.0,
+ "location": "Noida",
+ "location_scope": "india",
+ "packet": "applications/306ac37c91",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:lever",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Developer, 2027 Leadership Development Program, ION Group, India",
+ "track": "backend",
+ "updated_at": "2026-11-17T14:23:13Z",
+ "url": "https://jobs.lever.co/ion/6f66cbb4-c882-4234-b84e-68baea56e1ea",
+ "work_mode": null
+}

@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Keyrock",
+ "coverage": 1.0,
+ "dedupe_key": "keyrockdefiquantresearchinterndigitalassetsmarketmakingbrussels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'brussels' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "Intern",
+ "first_seen": "2026-11-17T14:21:15Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:22:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "1064e7ac3b",
+ "jd_match": 0.9,
+ "location": "Brussels",
+ "location_scope": "abroad",
+ "packet": "applications/1064e7ac3b",
+ "posted_at": "2026-11-03",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "internship",
+ "score": 68,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "DeFi Quant Research Intern (Digital Assets Market Making) - Brussels  ",
+ "track": "research",
+ "updated_at": "2026-11-17T14:22:36Z",
+ "url": "https://jobs.ashbyhq.com/Keyrock/4cae20e0-f315-4ccb-aa8e-df0e87969313",
+ "work_mode": null
+}

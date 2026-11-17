@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Secfix",
+ "coverage": 1.0,
+ "dedupe_key": "secfixbackendengineergtmengineeringfreshgradindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for up to 2 years (- Recent graduate (0–2 years) in Computer Science or a related engineering field with a st)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-17T14:21:47Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:22:56Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "86cc79877b",
+ "jd_match": 0.95,
+ "location": "Remote - India",
+ "location_scope": "india",
+ "packet": "applications/86cc79877b",
+ "posted_at": "2026-11-06",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Backend Engineer – GTM Engineering (Fresh grad, India)",
+ "track": "backend",
+ "updated_at": "2026-11-17T14:22:56Z",
+ "url": "https://jobs.ashbyhq.com/secfix/583140f4-b26c-47b4-a9be-c7a88dc3c0f5",
+ "work_mode": "remote"
+}

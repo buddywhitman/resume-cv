@@ -1,0 +1,47 @@
+{
+ "ats": "greenhouse",
+ "company": "Sezzle",
+ "coverage": 1.0,
+ "dedupe_key": "sezzlejuniorsoftwareengineerwithaccountingexperiencemexico",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'mexico' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-17T14:21:49Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:22:41Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "d38f2d5fc7",
+ "jd_match": 0.85,
+ "location": "Mexico, Remote",
+ "location_scope": "remote",
+ "packet": "applications/d38f2d5fc7",
+ "posted_at": "2026-01-20",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for mexico: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "new_grad",
+ "score": 67,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Junior Software Engineer with Accounting Experience (Mexico)",
+ "track": "backend",
+ "updated_at": "2026-11-17T14:22:41Z",
+ "url": "https://job-boards.greenhouse.io/sezzle/jobs/7598107003",
+ "work_mode": "remote"
+}

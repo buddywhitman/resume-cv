@@ -1,0 +1,156 @@
+{
+ "title": "Machine Learning Engineer, Underwriting",
+ "company": "Bree",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "SQL",
+   "PyTorch",
+   "Scikit-learn",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "inference",
+   "data pipelines",
+   "Kubernetes",
+   "monitoring"
+  ],
+  "on_page": [
+   "Python",
+   "SQL",
+   "PyTorch",
+   "Scikit-learn",
+   "Docker",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "inference",
+   "data pipelines",
+   "Kubernetes",
+   "monitoring"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "MLOps",
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.857
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.07",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "machine",
+   "numpy",
+   "sql",
+   "docker",
+   "python"
+  ],
+  "in_kb_not_on_page": [],
+  "repeated_in_jd_not_in_kb": [
+   "machine learning",
+   "pandas numpy",
+   "learning engineer underwriting",
+   "data manipulation"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

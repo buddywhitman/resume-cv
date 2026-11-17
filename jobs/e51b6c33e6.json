@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "Bree",
+ "coverage": 1.0,
+ "dedupe_key": "breemachinelearningengineerunderwriting",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 158.4 LPA ($180k – ca$250k • offers bonus), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-17T14:22:20Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:22:51Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "e51b6c33e6",
+ "jd_match": 0.857,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/e51b6c33e6",
+ "posted_at": "2026-05-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 66,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Machine Learning Engineer, Underwriting",
+ "track": "ai-eng",
+ "updated_at": "2026-11-17T14:22:51Z",
+ "url": "https://jobs.ashbyhq.com/bree/f33dd42a-6a68-495d-baa6-2830ca9e5834",
+ "work_mode": "remote"
+}

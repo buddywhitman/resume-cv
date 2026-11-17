@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Commure",
+ "dedupe_key": "commuresoftwareengineerindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-17T14:22:00Z",
+ "history": [],
+ "id": "a2bcedf546",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-09-23",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer (India)",
+ "track": "backend",
+ "updated_at": "2026-11-17T14:22:30Z",
+ "url": "https://jobs.ashbyhq.com/Commure/b7f99d0b-e511-41ba-a585-ce636f454e99",
+ "work_mode": "hybrid"
+}

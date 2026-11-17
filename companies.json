@@ -30,6 +30,12 @@
   "source": "posting text: \"t ai agents. the company is a series a company backed by tier-1 vc firms. chipagents is de\"",
   "stage": "Series A"
  },
+ "Ambiq Micro, Inc.": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"since 2010\"",
+  "stage": "Established"
+ },
  "Amplify": {
   "checked": "2026-11-15",
   "kind": "established",
@@ -41,6 +47,12 @@
   "kind": "startup",
   "source": "posting text: \"raised over $75 million\"",
   "stage": "Series A or later (states $75M raised)"
+ },
+ "Appier": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"founded in 2012\"",
+  "stage": "Established"
  },
  "Applied Intuition": {
   "checked": "2026-11-14",
@@ -92,12 +104,24 @@
   "source": "https://yourstory.com/ai-story/voice-ai-startup-bolna-raises-63m-led-by-general-catalyst",
   "stage": "Seed"
  },
+ "Box": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"nyse: box\"",
+  "stage": "Public"
+ },
  "Braid": {
   "checked": "2026-11-17",
   "kind": "startup",
   "raised_musd": 38.0,
   "source": "https://www.finsmes.com/2026/11/braid-raises-38m-in-series-a-funding.html",
   "stage": "Series A"
+ },
+ "Bree": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "source": "posting text: \"raised a $2m\"",
+  "stage": "Raised $2M"
  },
  "Bridgewater": {
   "checked": "2026-11-15",
@@ -232,6 +256,12 @@
   "source": "posting text: \"closed a $10.75m\"",
   "stage": "Raised $10.75M"
  },
+ "EQ Bank": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"tsx: eqb\"",
+  "stage": "Public"
+ },
  "Edelbyte": {
   "checked": "2026-11-17",
   "kind": "startup",
@@ -256,6 +286,12 @@
   "kind": "startup",
   "source": "posting text: \"al leave why elwood? - join a series a fintech company and help shape the future of financ\"",
   "stage": "Series A"
+ },
+ "Encord": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "source": "posting text: \"raised $110m\"",
+  "stage": "Raised $110M"
  },
  "Enpal": {
   "checked": "2026-11-14",
@@ -312,12 +348,30 @@
   "source": "https://pulse2.com/gimlet-labs-raises-300-million-series-b-led-by-andreessen-horowitz-at-3-billion-valuation/",
   "stage": "Series B"
  },
+ "GoFundMe": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"since 2010\"",
+  "stage": "Established"
+ },
+ "Gravis Robotics": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "source": "posting text: \"softbank, bringing physical ai to the co\"",
+  "stage": "Series A"
+ },
  "Greenhouse": {
   "checked": "2026-11-15",
   "kind": "startup",
   "raised_musd": 500.0,
   "source": "https://www.businesswire.com/news/home/20210114005773/en/TPG-Growth-and-The-Rise-Fund-Make-Major-Investment-in-Greenhouse-Software",
   "stage": "Late stage"
+ },
+ "GuidePoint Security": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"1,300 employees\"",
+  "stage": "Established"
  },
  "Gushwork": {
   "checked": "2026-11-16",
@@ -345,6 +399,12 @@
   "source": "posting text: \"7000+ employees\"",
   "stage": "Established"
  },
+ "ION Group": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"10,000 professionals\"",
+  "stage": "Established"
+ },
  "Imc": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -356,6 +416,12 @@
   "kind": "established",
   "source": "https://www.infosys.com/investors.html",
   "stage": "Public"
+ },
+ "Insider One": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"1,500+ team members\"",
+  "stage": "Established"
  },
  "Insitro": {
   "checked": "2026-11-14",
@@ -382,6 +448,12 @@
   "raised_musd": 75.0,
   "source": "https://fintech.global/2026/11/13/over-600m-was-raised-across-14-deals-this-week",
   "stage": "Series B"
+ },
+ "Keyrock": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "source": "posting text: \"- a position cemented by our series c, led by sc ventures. today we run a full spectrum o\"",
+  "stage": "Series C"
  },
  "Kodiak Robotics": {
   "checked": "2026-11-15",
@@ -588,6 +660,12 @@
   "source": "posting text: \"nyse: iot\"",
   "stage": "Public"
  },
+ "Secfix": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "source": "posting text: \"f 36 people, backed by a $12m series a from alstin capital, neosfer (commerzbank) and baye\"",
+  "stage": "Series A"
+ },
  "Sia": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -623,6 +701,12 @@
   "kind": "startup",
   "source": "posting text: \"zations. following our recent series e funding round, where we raised $200 million, our va\"",
   "stage": "Series E"
+ },
+ "Taktile": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "source": "posting text: \"raised $184m\"",
+  "stage": "Raised $184M"
  },
  "TestCo Labs": {
   "checked": "2026-11-14",
@@ -701,6 +785,12 @@
   "kind": "established",
   "source": "posting text: \"nasdaq: zs\"",
   "stage": "Public"
+ },
+ "Zynga": {
+  "checked": "2026-11-17",
+  "kind": "established",
+  "source": "posting text: \"founded in 2007\"",
+  "stage": "Established"
  },
  "geniosAI": {
   "checked": "2026-11-16",

@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "dedupe_key": "sarvamaisde2fullstack",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-17T14:17:35Z",
+ "history": [],
+ "id": "2290d926bd",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-11-17",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 91,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "SDE2 - Full Stack",
+ "track": "full-stack",
+ "updated_at": "2026-11-17T14:17:35Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/fa96b55d-0c77-423d-8eef-f579c8496adb",
+ "work_mode": null
+}

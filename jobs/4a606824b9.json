@@ -1,0 +1,40 @@
+{
+ "ats": "lever",
+ "company": "PointClickCare",
+ "dedupe_key": "pointclickcarecanadajrsoftwareengineersre",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'or mississauga' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (0-2 years of experience through employment, internship, or co-op programs.)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-11-17T14:21:46Z",
+ "history": [],
+ "id": "4a606824b9",
+ "location": "Remote or Mississauga",
+ "location_scope": "remote",
+ "packet": "applications/4a606824b9",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for or mississauga: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Canada- Jr Software Engineer (SRE)",
+ "track": "platform",
+ "updated_at": "2026-11-17T14:22:57Z",
+ "url": "https://jobs.lever.co/pointclickcare/e56d6df3-16fb-4652-9d97-c6140700d2e0",
+ "work_mode": "remote"
+}
