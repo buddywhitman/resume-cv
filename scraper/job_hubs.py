@@ -59,14 +59,21 @@ PLACE_BY_SLUG = {slug: scope for scope, (slug, _n) in PLACES.items()}
 
 
 # --- fields -----------------------------------------------------------------------------
+# Depth-3 specialties that get their own worldwide hub (/jobs/<slug>) and country cells.
+# A shareable link to one specialty ("every geospatial role we hold") needs a stable URL; the
+# depth-1/2 hubs are too coarse for it. Slug is fixed so the link survives a rename.
+TOPICS = {"engineering/core_eng/geospatial": "geospatial-gis-surveying"}
+HUB_MIN_TOPIC = 10
+
+
 def _fields() -> dict:
-    """category path (depth 1 and 2) -> (slug, display name). Readable slugs from the name;
-    the path's own slug only where two names would collide."""
+    """category path (depth 1 and 2, plus TOPICS) -> (slug, display name). Readable slugs from
+    the name; the path's own slug only where two names would collide."""
     out, used = {}, set()
     for path, node in taxonomy.CATEGORY_INDEX.items():
-        if node.get("depth") not in (1, 2):
+        if node.get("depth") not in (1, 2) and path not in TOPICS:
             continue
-        slug = slugify(node["name"])
+        slug = TOPICS.get(path) or slugify(node["name"])
         if slug in used or slug in PLACE_BY_SLUG:
             slug = slugify(path)
         used.add(slug)
@@ -76,6 +83,7 @@ def _fields() -> dict:
 
 FIELDS = _fields()
 FIELD_BY_SLUG = {slug: path for path, (slug, _n) in FIELDS.items()}
+TOPIC_BY_SLUG = {slug: path for path, slug in TOPICS.items()}
 SPECIAL = {"visa-sponsorship": "Visa-sponsored", "entry-level": "Entry-level"}
 
 
@@ -86,6 +94,7 @@ _index_lock = threading.Lock()
 INDEX_SQL = f"""
 SELECT sc, split_part(category_path, '/', 1),
        split_part(category_path, '/', 1) || '/' || split_part(category_path, '/', 2),
+       category_path,
        COUNT(*),
        COUNT(*) FILTER (WHERE visa_supported IS TRUE),
        COUNT(*) FILTER (WHERE role_type IN ('internship', 'new_grad')),
@@ -101,7 +110,7 @@ GROUP BY 1, 2, 3
 def build_index(cur) -> dict:
     cur.execute(INDEX_SQL)
     place, cell, visa, entry, fresh = {}, {}, {}, {}, {}
-    for sc, root, l2, n, n_visa, n_entry, seen in cur.fetchall():
+    for sc, root, l2, l3, n, n_visa, n_entry, seen in cur.fetchall():
         if sc not in PLACES:
             continue
         place[sc] = place.get(sc, 0) + n
@@ -109,10 +118,14 @@ def build_index(cur) -> dict:
         entry[sc] = entry.get(sc, 0) + n_entry
         if seen and (sc not in fresh or seen > fresh[sc]):
             fresh[sc] = seen
-        for path in (root, l2):
+        for path in (root, l2, l3):
             if path in FIELDS:
                 cell[(sc, path)] = cell.get((sc, path), 0) + n
+    cur.execute(f"SELECT category_path, COUNT(*) FROM jobs WHERE {LIVE_DIRECT} "
+                "AND category_path = ANY(%s) GROUP BY 1", (list(TOPICS),))
+    topic = {p: n for p, n in cur.fetchall() if n >= HUB_MIN_TOPIC}
     return {
+        "topic": topic,
         "place": {s: n for s, n in place.items() if n >= HUB_MIN_PLACE},
         "cell": {k: n for k, n in cell.items() if n >= HUB_MIN_CELL and place.get(k[0], 0) >= HUB_MIN_PLACE},
         "visa": {s: n for s, n in visa.items() if n >= HUB_MIN_SPECIAL},
@@ -205,6 +218,9 @@ def resolve(path: str, index: dict) -> dict | None:
         if scope and scope in index[key]:
             return {"kind": key, "scope": scope}
         return None
+    if len(parts) == 1 and parts[0] in TOPIC_BY_SLUG:
+        path_ = TOPIC_BY_SLUG[parts[0]]
+        return {"kind": "topic", "field": path_} if path_ in index.get("topic", {}) else None
     scope = PLACE_BY_SLUG.get(parts[0])
     if not scope or scope not in index["place"]:
         return None
@@ -221,6 +237,8 @@ def url_for(spec: dict) -> str:
     k = spec["kind"]
     if k == "root":
         return "/jobs"
+    if k == "topic":
+        return f"/jobs/{FIELDS[spec['field']][0]}"
     place = PLACES[spec["scope"]][0]
     if k == "place":
         return f"/jobs/{place}"
@@ -236,6 +254,8 @@ def all_urls(index: dict) -> list:
         out.append((url_for({"kind": "place", "scope": sc}), index["fresh"].get(sc)))
     for (sc, field) in index["cell"]:
         out.append((url_for({"kind": "cell", "scope": sc, "field": field}), index["fresh"].get(sc)))
+    for path_ in index.get("topic", {}):
+        out.append((url_for({"kind": "topic", "field": path_}), index["built_at"]))
     for kind in ("visa", "entry"):
         for sc in index[kind]:
             out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
@@ -298,6 +318,8 @@ def _pct(a, b) -> str:
 def subject(spec: dict) -> tuple[str, str]:
     """(what, where) in words: ("Nursing jobs", "the United Kingdom")."""
     k = spec["kind"]
+    if k == "topic":
+        return f"{FIELDS[spec['field']][1]} jobs", "worldwide"
     place = PLACES[spec["scope"]][1] if spec.get("scope") else ""
     where = "remote" if spec.get("scope") == "remote" else f"in {place}"
     if k == "cell":
@@ -454,6 +476,8 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
 def _crumbs(spec: dict) -> list:
     out = [("/jobs", "Jobs")]
     k = spec["kind"]
+    if k == "topic":
+        out.append((url_for(spec), FIELDS[spec["field"]][1]))
     if k in ("place", "cell"):
         out.append((url_for({"kind": "place", "scope": spec["scope"]}), PLACES[spec["scope"]][1]))
     if k == "cell":
@@ -467,6 +491,10 @@ def _related(spec: dict, index: dict) -> list:
     """Internal links: the biggest sibling hubs, so every hub is reachable in a few hops."""
     sc, k = spec.get("scope"), spec["kind"]
     out = []
+    if k == "topic":
+        return [(url_for({"kind": "cell", "scope": s, "field": spec["field"]}),
+                 f"{FIELDS[spec['field']][1]} · {PLACES[s][1]}", n)
+                for (s, f), n in sorted(index["cell"].items(), key=lambda x: -x[1]) if f == spec["field"]][:12]
     if sc:
         fields = sorted(((f, n) for (s, f), n in index["cell"].items() if s == sc and f != spec.get("field")),
                         key=lambda x: -x[1])[:12]
@@ -502,7 +530,11 @@ def render_root(index: dict, base: str) -> dict:
                       "Jobs by country and field")
     desc = (f"{total:,} live roles in {len(places)} countries, straight from employers' own career sites. "
             f"Browse by country, field, visa sponsorship and entry level.")
-    body = (f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>' + "".join(blocks))
+    topics = "".join(f'<a href="{_e(url_for({"kind": "topic", "field": f}))}">{_e(FIELDS[f][1])} ({n:,})</a>'
+                     for f, n in sorted(index.get("topic", {}).items(), key=lambda x: -x[1]))
+    topic_html = (f'<section class="hub-place"><h2>Specialties worldwide</h2><p>{topics}</p></section>'
+                  if topics else "")
+    body = (f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>' + topic_html + "".join(blocks))
     jsonld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
                "description": desc, "url": base + "/jobs"}]
     return {"title": title, "description": desc, "canonical": base + "/jobs", "body": body,
