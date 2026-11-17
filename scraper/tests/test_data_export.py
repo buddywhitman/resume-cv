@@ -19,8 +19,14 @@ class _FakeCursor:
         self.description = None
         self._rows = []
 
-    def execute(self, sql, params):
-        if "user_preferences" in sql:
+    def execute(self, sql, params=None):
+        if "information_schema.tables" in sql:
+            import account_deletion as ad
+            names = (set(ad.BY_USER_ID) | set(ad.BY_CLERK_ID) | set(ad.REPORTS)
+                     | {"support_tickets", "support_ticket_replies"})
+            self.description = [type("Col", (), {"name": "table_name"})]
+            self._rows = [(n,) for n in sorted(names)]
+        elif "user_preferences" in sql:
             self.description = [type("Col", (), {"name": "user_id"}), type("Col", (), {"name": "track"})]
             self._rows = [(params[0], "swe")]
         elif "FROM users WHERE id" in sql:
