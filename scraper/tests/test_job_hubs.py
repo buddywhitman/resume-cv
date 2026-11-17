@@ -51,6 +51,34 @@ class Routing(unittest.TestCase):
         self.assertEqual(len(urls), len(set(urls)))
 
 
+GEO = "engineering/core_eng/geospatial"
+TOPIC_INDEX = {**INDEX, "topic": {GEO: 528},
+               "cell": {**INDEX["cell"], ("india", GEO): 22}}
+
+
+class Topics(unittest.TestCase):
+    """A specialty hub is the stable, shareable URL for one depth-3 category."""
+
+    def test_worldwide_hub_resolves_and_round_trips(self):
+        spec = {"kind": "topic", "field": GEO}
+        self.assertEqual(H.url_for(spec), "/jobs/geospatial-gis-surveying")
+        self.assertEqual(H.resolve("/jobs/geospatial-gis-surveying", TOPIC_INDEX), spec)
+        self.assertIsNone(H.resolve("/jobs/geospatial-gis-surveying", INDEX))   # too thin / absent
+
+    def test_country_cell_for_a_topic(self):
+        spec = {"kind": "cell", "scope": "india", "field": GEO}
+        self.assertEqual(H.resolve(H.url_for(spec), TOPIC_INDEX), spec)
+
+    def test_sitemap_and_page(self):
+        urls = [u for u, _m in H.all_urls(TOPIC_INDEX)]
+        self.assertIn("/jobs/geospatial-gis-surveying", urls)
+        page = H.render({"kind": "topic", "field": GEO}, {**DATA, "n": 528}, TOPIC_INDEX, "https://x.test")
+        self.assertIn("worldwide", page["body"])
+        self.assertIn("528", page["body"])
+        self.assertEqual(page["canonical"], "https://x.test/jobs/geospatial-gis-surveying")
+        self.assertIn("/jobs/india/geospatial-gis-surveying", page["body"])    # related country hub
+
+
 class Rendering(unittest.TestCase):
     def test_numbers_on_the_page_are_the_data(self):
         page = H.render({"kind": "cell", "scope": "india", "field": "engineering/software"}, DATA, INDEX,
