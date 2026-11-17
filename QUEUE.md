@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-17 14:23 UTC. 148 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-17 14:24 UTC. 149 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (8)
 
@@ -15,7 +15,7 @@ Updated 2026-11-17 14:23 UTC. 148 ready · 0 applied · 10 held. Open the résum
 | 89 | Harvey | Research Engineer / Scientist, Data & Evals | Remote | [apply](https://jobs.ashbyhq.com/harvey/6c87b165-99ad-484e-b34b-1cf2ab0c92d5) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/31f993889b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/research.md) | `31f993889b` |
 | 79 | Anyscale | Software Engineer, Ray Core | Bengaluru, Karnataka | [apply](https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/19bcb9f1fc/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/research.md) | `19bcb9f1fc` |
 
-## Deep tier (no outreach written yet) (4)
+## Deep tier (no outreach written yet) (5)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@ Updated 2026-11-17 14:23 UTC. 148 ready · 0 applied · 10 held. Open the résum
 | 85 | Qualcomm | ASIC Validation Engineer | Bangalore, India | [apply](https://unstop.com/jobs/asic-validation-engineer-qualcomm-1805897) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0dd371e242/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0dd371e242/answers.json) | `0dd371e242` |
 | 79 | Tailscale | Security Infrastructure Engineer | Remote (Canada) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4726152005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/623a8b13f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/623a8b13f0/answers.json) | `623a8b13f0` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
+| 72 | Zscaler | Software Development Engineer - Java + Distributed Systems | Hyderabad, IND | [apply](https://job-boards.greenhouse.io/zscaler/jobs/5261571007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7cb41b44ff/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7cb41b44ff/answers.json) | `7cb41b44ff` |
 
 ## Mass tier (136)
 
@@ -169,12 +170,12 @@ Updated 2026-11-17 14:23 UTC. 148 ready · 0 applied · 10 held. Open the résum
 
 ```
 {
- "skipped": 1378,
+ "skipped": 1379,
  "overflow": 138,
- "tailored": 148,
+ "tailored": 149,
  "needs_check": 47,
  "held": 10,
- "scored": 22,
+ "scored": 20,
  "watch": 2,
  "closed": 22
 }

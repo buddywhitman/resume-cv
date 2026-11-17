@@ -522,6 +522,13 @@
   "source": "posting text: \"raised $77m\"",
   "stage": "Raised $77M"
  },
+ "Mirendil": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "raised_musd": 1000.0,
+  "source": "https://pomegra.io/startups/mirendil-raises-1b-series-a-for-ai-research-agents-in-2026-2026-11-16",
+  "stage": "Series A"
+ },
  "Monumental": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -581,6 +588,13 @@
   "kind": "startup",
   "source": "posting text: \"valued at $2b\"",
   "stage": "Late stage"
+ },
+ "Orakl Oncology": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "raised_musd": 34.0,
+  "source": "https://casrai.org/news/orakl-oncology-series-a-ai-drug-research-2026",
+  "stage": "Series A"
  },
  "PagerDuty": {
   "checked": "2026-11-14",
@@ -652,6 +666,13 @@
   "checked": "2026-11-14",
   "kind": "startup",
   "source": "posting text: \"e requests. we closed a $100m series a in june 2026. we're at an inflection point for ai i\"",
+  "stage": "Series A"
+ },
+ "SE3": {
+  "checked": "2026-11-17",
+  "kind": "startup",
+  "raised_musd": 30.0,
+  "source": "https://en.wowtale.net/2026/11/17/236042/",
   "stage": "Series A"
  },
  "Samsara": {

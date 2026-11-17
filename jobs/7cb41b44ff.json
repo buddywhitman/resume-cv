@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Zscaler",
+ "coverage": 1.0,
  "dedupe_key": "zscalersoftwaredevelopmentengineerjavadistributedsystems",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-17T14:18:57Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:23:39Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "7cb41b44ff",
+ "jd_match": 0.81,
  "location": "Hyderabad, IND",
  "location_scope": "india",
+ "packet": "applications/7cb41b44ff",
  "posted_at": "2026-10-14",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +38,11 @@
  ],
  "score": 72,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Software Development Engineer - Java + Distributed Systems",
  "track": "backend",
- "updated_at": "2026-11-17T14:18:57Z",
+ "updated_at": "2026-11-17T14:23:39Z",
  "url": "https://job-boards.greenhouse.io/zscaler/jobs/5261571007",
  "work_mode": null
 }

@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Sarvam AI",
+ "coverage": 1.0,
  "dedupe_key": "sarvamaisde2fullstack",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,26 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-17T14:17:35Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-17T14:23:34Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-17T14:24:10Z",
+   "from": "tailored",
+   "to": "skipped"
+  }
+ ],
+ "hold_reason": "",
  "id": "2290d926bd",
+ "jd_match": 0.862,
  "location": "Bengaluru",
  "location_scope": "india",
+ "note": "experience gate: posting asks for 3+ years (SDE 2); parser gap fixed in PR 277",
+ "packet": "applications/2290d926bd",
  "posted_at": "2026-11-17",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -27,11 +44,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "scored",
+ "status": "skipped",
  "tier": "deep",
  "title": "SDE2 - Full Stack",
  "track": "full-stack",
- "updated_at": "2026-11-17T14:17:35Z",
+ "updated_at": "2026-11-17T14:24:10Z",
  "url": "https://jobs.ashbyhq.com/sarvam/fa96b55d-0c77-423d-8eef-f579c8496adb",
  "work_mode": null
 }

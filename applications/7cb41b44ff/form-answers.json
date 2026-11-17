@@ -1,0 +1,232 @@
+{
+ "summary": {
+  "ready": 8,
+  "review": 5,
+  "hold": 8
+ },
+ "holds": [
+  "How did you learn about this job?",
+  "Current Company",
+  "Zscaler Confidential Information",
+  "Have you been involved in procurement or contract award activities involving Zscaler as a government employee or official?",
+  "Home Address"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "How did you learn about this job?",
+   "required": true,
+   "type": "multi_value_multi_select",
+   "options": [
+    "BuiltIn",
+    "Glassdoor",
+    "Google search",
+    "Indeed",
+    "Linkedin",
+    "Referral",
+    "Zscaler Careers Page",
+    "Zscaler Talent Team",
+    "Other"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "If you selected Other please tell us how you learned about this job.",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Do you have the legal right to work in the country where you are applying to work?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Answer truthfully from work_authorization in answers.yaml for the posting's country (India: yes; elsewhere: no, contractor route)",
+   "status": "review",
+   "source": "work_authorization"
+  },
+  {
+   "question": "Do you, now or in the future, require a work permit, visa, or additional right to work support for the country where you are applying to work?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Answer truthfully from work_authorization in answers.yaml for the posting's country (India: yes; elsewhere: no, contractor route)",
+   "status": "review",
+   "source": "work_authorization"
+  },
+  {
+   "question": "If yes, please advise what support is needed:",
+   "required": false,
+   "type": "textarea",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "In what city and state is your primary residence? (e.g. San Jose, CA)",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Bengaluru, Karnataka, India",
+   "status": "ready",
+   "source": "identity.location"
+  },
+  {
+   "question": "Do you currently work for, or have you previously worked for Zscaler?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes, I currently work for Zscaler",
+    "Yes, I have previously worked for Zscaler",
+    "No, I have never worked for Zscaler"
+   ],
+   "answer": "No",
+   "status": "review",
+   "source": "verify against the company named"
+  },
+  {
+   "question": "Current Company",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Current Title",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Chief Technology Officer",
+   "status": "review",
+   "source": "career-kb entries"
+  },
+  {
+   "question": "Zscaler Confidential Information",
+   "required": true,
+   "type": "multi_value_multi_select",
+   "options": [
+    "I Agree"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Zscaler Privacy Policy",
+   "required": true,
+   "type": "multi_value_multi_select",
+   "options": [
+    "I Agree"
+   ],
+   "answer": "Yes (read what you are agreeing to first)",
+   "status": "review",
+   "source": "consent box"
+  },
+  {
+   "question": "Have you been involved in procurement or contract award activities involving Zscaler as a government employee or official?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Home Address",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}
