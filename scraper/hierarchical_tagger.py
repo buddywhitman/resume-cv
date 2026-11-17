@@ -248,7 +248,13 @@ TECH_KEYWORDS = {
         r"|[a-z]\s*/\s*go\b",
         re.I,
     ),
-    "swift": re.compile(r"\bswift\b", re.I),
+    # "swift" is an adjective ("swift resolution"): 3,945 live rows, 34% of them trades and
+    # hospitality. The language only counts beside an Apple/mobile word, SwiftUI, or alone in a list.
+    "swift": re.compile(
+        r"\bswiftui\b|\bswift\s+(?:programming|language|developer|engineer|code|concurrency|package)\b"
+        r"|\b(?:ios|objective-c|xcode|kotlin|android|macos|apple)\b[^.\n]{0,40}\bswift\b"
+        r"|\bswift\b[^.\n]{0,40}\b(?:ios|objective-c|xcode|kotlin|android|macos|apple)\b"
+        r"|(?:^|[,/|(\[\n;])\s*swift\s*(?=[,/|)\]\n;]|$)", re.I),
     "kotlin": re.compile(r"\bkotlin\b", re.I),
     "javascript": re.compile(r"\b(javascript|js|node\.js|nodejs)\b", re.I),
     # Not bare "ts": this index is full of defence employers (Raytheon, Boeing, Lockheed,
@@ -256,7 +262,9 @@ TECH_KEYWORDS = {
     # TypeScript role. Nobody writes "TS" for TypeScript in a job ad anyway.
     "typescript": re.compile(r"\btypescript\b", re.I),
     "fpga": re.compile(r"\bfpga\b", re.I),
-    "react": re.compile(r"\breact\b", re.I),
+    # "react" is a verb ("react quickly to change"); the library is never followed by one.
+    "react": re.compile(r"\breact(?:\.?js)?\b(?!\s+(?:to|quickly|calmly|appropriately|promptly|swiftly|"
+                        r"effectively|well|positively|fast|accordingly|when|under)\b)", re.I),
     "vue": re.compile(r"\bvue\b", re.I),
     "angular": re.compile(r"\bangular\b", re.I),
     "aws": re.compile(r"\baws\b", re.I),
@@ -264,7 +272,11 @@ TECH_KEYWORDS = {
     "azure": re.compile(r"\bazure\b", re.I),
     "kubernetes": re.compile(r"\b(k8s|kubernetes)\b", re.I),
     "docker": re.compile(r"\bdocker\b", re.I),
-    "llm": re.compile(r"\b(llm|transformer|gpt|rag|genai)\b", re.I),
+    # Bare "transformer" is an electrical transformer and bare "rag" a cleaning rag: both
+    # tagged utility and facilities roles as LLM work.
+    "llm": re.compile(r"\b(llms?|gpt|genai|large\s+language\s+models?|generative\s+ai|"
+                      r"transformer\s+(?:model|architecture|network)s?|rag\s+(?:pipeline|system|architecture|application)s?|"
+                      r"retrieval[\s-]augmented)\b", re.I),
     "sql": re.compile(r"\b(sql|postgres|mysql|postgresql)\b", re.I),
     "nosql": re.compile(r"\b(nosql|mongodb|cassandra)\b", re.I)
 }
@@ -296,7 +308,7 @@ TECH_KEYWORD_HINTS.update(_VENDOR_HINTS)
 from taxonomy import SKILL_AREAS as _SKILL_AREAS  # noqa: E402
 
 _SKILL_SKIP_AREAS = {"ways_of_working"}
-_SKILL_SKIP_WORDS = {"c", "r", "go", "nx", "spring", "sketch", "unity", "assembly"}
+_SKILL_SKIP_WORDS = {"c", "r", "go", "nx", "spring", "sketch", "unity", "assembly", "rag"}
 # Parenthesised acronyms that are not skill names on their own.
 # GCP is Google Cloud for a developer and Good Clinical Practice for a trial coordinator: the
 # acronym alone says nothing, so only the spelled-out name matches the clinical skill.
@@ -308,6 +320,9 @@ _SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM", "GCP"}
 _SKILL_EXTRAS = {
     "r": (r"\br\s+(?:programming|language|studio)\b|\brstudio\b"
           r"|\b(?:python|sql|sas|stata|matlab)\s*(?:,|/|or|and)\s*r\b(?![&-])", ("r", "rstudio")),
+    # "rag" is also a cleaning rag; the retrieval technique names a pipeline or its neighbours.
+    "rag": (r"\brag\s+(?:pipeline|system|architecture|application)s?\b|\bretrieval[\s-]augmented\b"
+            r"|\brag\b(?=[^.\n]{0,60}\b(?:llm|embeddings?|vector|retrieval))", ("rag", "retrieval")),
     "assembly": (r"\bassembly\s+language\b|\b(?:x86|arm|mips|risc-v)\s+assembly\b", ("assembly",)),
     "spring": (r"\bspring\s+(?:boot|framework|mvc|cloud)\b", ("spring",)),
     "sketch": (r"\bsketch\s*(?:,|/|or|and)\s*(?:figma|adobe|invision)\b"

@@ -1464,6 +1464,52 @@ def _geo_desc_terms(description: str) -> set:
         description[:DESC_SCAN_CHARS])))}
 
 
+# Skills that boilerplate scatters across every field ("due diligence screening", "we respect
+# your privacy", a hospital's web-accessibility statement). Measured on 682k live rows:
+# "talent acquisition" was on 27% engineering rows, "intellectual property" 47%, "computer vision"
+# on 11% of operations, "google analytics" 49% healthcare. A skill listed here is kept only when
+# the posting's top-level field is one of its roots - or its words are in the title.
+_TECH = {"engineering", "data_ai", "product", "design"}
+SKILL_ROOTS = {
+    "talent acquisition": {"people"},
+    "performance management": {"people", "business"},
+    "learning & development": {"people", "education"},
+    "due diligence": {"finance", "legal", "business"},
+    "intellectual property": {"legal", "business"},
+    "privacy law": {"legal"},
+    "audit": {"finance", "legal", "operations"},
+    "risk management": {"finance", "legal", "operations"},
+    "regulatory compliance": {"legal", "finance", "healthcare", "operations"},
+    "advocacy": {"public", "legal", "healthcare", "education", "media"},
+    "conflict resolution": {"people", "healthcare", "education", "public", "legal", "hospitality"},
+    "change management": {"people", "business", "operations", "product", "finance", "public"},
+    "strategic planning": {"business", "finance", "operations", "product", "public", "people"},
+    "account management": {"business", "finance", "media"},
+    "computer vision": _TECH,
+    "google analytics": {"business", "media", "design", "product", "data_ai"},
+    "google ads": {"business", "media", "design", "product", "data_ai"},
+    "email marketing": {"business", "media", "design", "product", "education"},
+    "product analytics": {"product", "data_ai", "business", "design", "engineering"},
+    "social media strategy": {"business", "media", "design", "product", "hospitality", "education", "public"},
+    "accessibility design": {"design", "engineering", "product"},
+    "prds / specs": {"product", "engineering", "design", "data_ai"},
+    "csharp": _TECH | {"finance"},
+    "swift": _TECH,
+    "react": _TECH,
+}
+
+
+def filter_skills(skills, category_path: str, title: str = ""):
+    """Drop the skills SKILL_ROOTS says do not belong to this posting's field, unless the
+    title itself names them. No category means no evidence either way: keep everything."""
+    root = (category_path or "").split("/")[0]
+    if not root or not skills:
+        return skills
+    t = _fold(title)
+    return [s for s in skills
+            if s not in SKILL_ROOTS or root in SKILL_ROOTS[s] or s.replace("&", "and") in t or s in t]
+
+
 def classify_category(title: str, description: str = "") -> str:
     path = _classify_category(title, description)
     if description and (not path or path in GEO_OVERRIDABLE) \
