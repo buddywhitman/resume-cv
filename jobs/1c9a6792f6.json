@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabfullstackengineersourcecoderepositoryservicesruby",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'canada' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-18T14:18:05Z",
+ "history": [],
+ "id": "1c9a6792f6",
+ "location": "Remote, Canada",
+ "location_scope": "remote",
+ "posted_at": "2026-10-29",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for canada: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Fullstack Engineer, Source Code: Repository Services (Ruby) ",
+ "track": "full-stack",
+ "updated_at": "2026-11-18T14:20:59Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8922427002",
+ "work_mode": "remote"
+}
