@@ -121,5 +121,23 @@ class IndexSql(unittest.TestCase):
         self.assertIn("GROUP BY 1, 2, 3, 4", H.INDEX_SQL)
 
 
+class EmployerSets(unittest.TestCase):
+    def test_set_regexes_use_postgres_word_boundary(self):
+        #  is a backspace in Postgres regexes (and a heredoc turns it into a literal 0x08):
+        # the set matched nothing. The boundary must be \y.
+        for c in H.SETS.values():
+            for key in ("firms", "scoped"):
+                self.assertNotIn("", c[key])
+                self.assertNotIn("\b", c[key])
+
+    def test_sets_resolve_to_topic_hubs(self):
+        for path, c in H.SETS.items():
+            self.assertEqual(H.TOPIC_BY_SLUG[c["slug"]], path)
+            cond, params = H.set_where(path)
+            self.assertEqual(cond.count("%s"), len(params))
+            idx = {**INDEX, "topic": {path: 99}}
+            self.assertEqual(H.resolve("/jobs/" + c["slug"], idx), {"kind": "topic", "field": path})
+
+
 if __name__ == "__main__":
     unittest.main()

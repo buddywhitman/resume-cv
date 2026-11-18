@@ -65,6 +65,56 @@ PLACE_BY_SLUG = {slug: scope for scope, (slug, _n) in PLACES.items()}
 TOPICS = {"engineering/core_eng/geospatial": "geospatial-gis-surveying"}
 HUB_MIN_TOPIC = 10
 
+# Employer-set topics: a hub for every role at a curated list of firms, whichever category the
+# role is tagged in (a quant developer at Citadel is "engineering", not "finance"). `firms` match
+# at any category; `scoped` firms (universal banks, Big 4, MBB) only count in `scope_cats`, so a
+# bank's facilities or retail roles do not drown the hub. `cats` count at any employer.
+SETS = {
+    "set:high-finance": {
+        "slug": "high-finance", "name": "High finance and consulting",
+        "cats": ["finance/ib", "finance/markets", "finance/pe_vc", "finance/research_fin"],
+        "firms": r"^(jane street|point72|imc( trading)?|drw|tower research|jump trading|squarepoint|hudson river|"
+                 r"worldquant|schonfeld|man group|flow traders|virtu|aqr|quadeye|graviton|nk securities|alphagrep|"
+                 r"bridgewater|de shaw|d\. ?e\. shaw|quantbox|exodus ?point|susquehanna|optiver|millennium management|"
+                 r"citadel|two sigma|xtx|akuna|blackstone|carlyle|kkr|apollo global|tpg|general atlantic|warburg|"
+                 r"bain capital|lazard|evercore|moelis|pjt|centerview|houlihan|jefferies|rothschild|alliancebernstein|"
+                 r"estee advisors|traders cafe|maverick trading)\y",
+        "scoped": r"^(jpmorgan|goldman sachs|morgan stanley|nomura|bank of america|barclays|ubs|deutsche bank|citi(group|bank)?|"
+                  r"credit suisse|wells fargo|hsbc|blackrock|mckinsey|boston consulting|bain & company|deloitte|pwc|"
+                  r"pricewaterhousecoopers|ernst & young|ey|kpmg|oliver wyman|roland berger|kearney|a\.t\. kearney|"
+                  r"fti consulting|alvarez)\y",
+        "scope_cats": ["finance", "business/consulting", "business/bd_strategy", "product/biz_analysis", "data_ai/research"],
+    },
+    "set:big-law": {
+        "slug": "big-law", "name": "Big law", "cats": [],
+        "firms": r"^(kirkland|skadden|latham|clifford chance|linklaters|freshfields|a&o shearman|allen (&|and) overy|"
+                 r"gibson,? dunn|dla piper|baker mckenzie|white & case|sullivan & cromwell|cravath|davis polk|"
+                 r"paul,? weiss|simpson thacher|sidley|weil,? gotshal|cooley|wilson sonsini|hogan lovells|norton rose|"
+                 r"herbert smith|slaughter and may|cyril amarchand|khaitan|trilegal|shardul|j\. sagar|luthra|akin|"
+                 r"ropes & gray|jones day|mayer brown|morgan,? lewis|orrick|covington|debevoise|cleary gottlieb|"
+                 r"milbank|proskauer|o'melveny|quinn emanuel|king & spalding|shearman|paul hastings|davis wright)\y",
+        "scoped": "", "scope_cats": [],
+    },
+}
+
+
+def set_where(path: str) -> tuple[str, list]:
+    """SQL condition + params for an employer-set topic."""
+    c = SETS[path]
+    parts, params = [], []
+    if c["cats"]:
+        parts.append("category_path = ANY(%s)")
+        params.append(c["cats"])
+    parts.append("company ~* %s")
+    params.append(c["firms"])
+    if c["scoped"]:
+        like = " OR ".join(["category_path = %s OR category_path LIKE %s"] * len(c["scope_cats"]))
+        parts.append(f"(company ~* %s AND ({like}))")
+        params.append(c["scoped"])
+        for k in c["scope_cats"]:
+            params += [k, k + "/%"]
+    return "(" + " OR ".join(parts) + ")", params
+
 
 def _fields() -> dict:
     """category path (depth 1 and 2, plus TOPICS) -> (slug, display name). Readable slugs from
@@ -78,12 +128,14 @@ def _fields() -> dict:
             slug = slugify(path)
         used.add(slug)
         out[path] = (slug, node["name"])
+    for path, c in SETS.items():
+        out[path] = (c["slug"], c["name"])
     return out
 
 
 FIELDS = _fields()
 FIELD_BY_SLUG = {slug: path for path, (slug, _n) in FIELDS.items()}
-TOPIC_BY_SLUG = {slug: path for path, slug in TOPICS.items()}
+TOPIC_BY_SLUG = {**{slug: path for path, slug in TOPICS.items()}, **{c["slug"]: p for p, c in SETS.items()}}
 SPECIAL = {"visa-sponsorship": "Visa-sponsored", "entry-level": "Entry-level"}
 
 
@@ -124,6 +176,12 @@ def build_index(cur) -> dict:
     cur.execute(f"SELECT category_path, COUNT(*) FROM jobs WHERE {LIVE_DIRECT} "
                 "AND category_path = ANY(%s) GROUP BY 1", (list(TOPICS),))
     topic = {p: n for p, n in cur.fetchall() if n >= HUB_MIN_TOPIC}
+    for path in SETS:
+        cond, prm = set_where(path)
+        cur.execute(f"SELECT COUNT(*) FROM jobs WHERE {LIVE_DIRECT} AND {cond}", prm)
+        n = cur.fetchone()[0]
+        if n >= HUB_MIN_TOPIC:
+            topic[path] = n
     return {
         "topic": topic,
         "place": {s: n for s, n in place.items() if n >= HUB_MIN_PLACE},
@@ -270,7 +328,11 @@ def _where(spec: dict) -> tuple[str, list]:
     if spec.get("scope"):
         conds.append("(location_scope = %s OR (location_scope = 'multiple' AND location_scopes @> ARRAY[%s]))")
         params += [spec["scope"], spec["scope"]]
-    if spec.get("field"):
+    if spec.get("field") in SETS:
+        cond, prm = set_where(spec["field"])
+        conds.append(cond)
+        params += prm
+    elif spec.get("field"):
         conds.append("(category_path = %s OR category_path LIKE %s)")
         params += [spec["field"], spec["field"] + "/%"]
     if spec["kind"] == "visa":
