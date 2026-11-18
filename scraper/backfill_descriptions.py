@@ -285,7 +285,7 @@ def main():
                          "(see engagement_pass)")
     ap.add_argument("--geospatial", action="store_true",
                     help="re-open generically filed rows (taxonomy.GEO_OVERRIDABLE) at employers "
-                         "where 5%+ of live roles are geospatial: an 'Analyst' whose description names "
+                         "where 5%%+ of live roles are geospatial: an 'Analyst' whose description names "
                          "ArcGIS, QGIS and LiDAR is a geospatial job, and gains those skills")
     ap.add_argument("--after-id", type=int, default=0,
                     help="with --engagement: resume after this row id (the last id is printed)")
