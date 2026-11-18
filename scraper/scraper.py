@@ -3550,7 +3550,47 @@ class ICIMSScraper:
                 continue
         return ""
 
+    @staticmethod
+    def parse_classic(page_html: str, target: dict) -> list[JobPosting]:
+        """Rows of a classic `/jobs/search?ss=1&in_iframe=1` page (law firms: Latham, Cravath,
+        Milbank, Ropes & Gray). Location is iCIMS's `US-CA-Redwood City` form."""
+        out = []
+        for row in page_html.split('<div class="col-xs-12 title">')[1:]:
+            m = re.search(r'href="(https://[^"]+?/jobs/(\d+)/[^"?]*)[^"]*"[^>]*>.*?<h3[^>]*>\s*(.*?)\s*</h3>', row, re.S)
+            if not m:
+                continue
+            url, jid, title = m.group(1), m.group(2), html.unescape(re.sub(r"<[^>]+>", "", m.group(3))).strip()
+            loc = re.search(r"Location[^<]*</span>.*?<dd[^>]*>\s*<span[^>]*>\s*([^<]+?)\s*</span>", row, re.S)
+            parts = html.unescape(loc.group(1)).split("-") if loc else []
+            location = ", ".join(reversed([p.strip() for p in parts if p.strip()]))
+            desc = re.search(r'col-xs-12 description">\s*(.*?)</div>', row, re.S)
+            description = html_to_text(desc.group(1)) if desc else ""
+            if not title or not is_eligible(title, location, description):
+                continue
+            jp = JobPosting(target_id=target["id"], company=target["name"], title=title, url=url,
+                            location=location, job_id=jid, description=description)
+            jp.compute_fingerprint()
+            out.append(jp)
+        return out
+
+    async def scrape_classic(self, target: dict) -> list[JobPosting]:
+        base = target["scrape_url"].split("/jobs/search")[0]
+        jobs, seen = [], set()
+        for pr in range(30):
+            r = await self.client.get(f"{base}/jobs/search?ss=1&in_iframe=1&pr={pr}",
+                                      headers={"User-Agent": BOT_UA}, timeout=REQUEST_TIMEOUT,
+                                      follow_redirects=True)
+            r.raise_for_status()
+            new = [j for j in self.parse_classic(r.text, target) if j.url not in seen]
+            if not new:
+                break
+            seen.update(j.url for j in new)
+            jobs += new
+        return jobs
+
     async def scrape(self, target: dict) -> list[JobPosting]:
+        if target.get("icims_classic"):
+            return await self.scrape_classic(target)
         api = self._api_base(target)
         if not api:
             return []
@@ -4950,7 +4990,11 @@ class JsonFeedScraper:
             except (KeyError, IndexError):
                 continue
             description = html_to_text(str(it.get(feed.get("description") or "") or ""))
-            location = str(it.get(feed["location"]) or "") if feed.get("location") else ""
+            raw_loc = it.get(feed["location"]) if feed.get("location") else ""
+            if isinstance(raw_loc, list):  # [{"city","state","country"}], primary place first
+                raw_loc = "; ".join(", ".join(str(p[k]) for k in ("city", "state", "country") if p.get(k))
+                                    for p in raw_loc if isinstance(p, dict))
+            location = str(raw_loc or "")
             location = location or feed.get("default_location", "")
             if not title or not is_eligible(title, location, description):
                 continue
@@ -4963,10 +5007,29 @@ class JsonFeedScraper:
         return jobs
 
     async def scrape(self, target: dict) -> list[JobPosting]:
-        r = await self.client.get(target["feed"]["url"], headers={"Accept": "application/json"},
-                                  timeout=REQUEST_TIMEOUT)
-        r.raise_for_status()
-        return self.parse(r.json(), target)
+        feed = target["feed"]
+        if not feed.get("body"):
+            r = await self.client.get(feed["url"], headers={"Accept": "application/json"},
+                                      timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            return self.parse(r.json(), target)
+        # POST/GraphQL feed: `body` is a JSON string with `{page}`; read pages until one is short.
+        jobs, seen = [], set()
+        headers = {"Accept": "application/json", "Content-Type": "application/json", **(feed.get("headers") or {})}
+        for page in range(int(feed.get("max_pages", 20))):
+            r = await self.client.post(feed["url"], content=feed["body"].replace("{page}", str(page)),
+                                       headers=headers, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            batch = self.parse(r.json(), target)
+            new = [j for j in batch if j.url not in seen]
+            seen.update(j.url for j in new)
+            jobs += new
+            raw = r.json()
+            for key in filter(None, (feed.get("items") or "").split(".")):
+                raw = (raw or {}).get(key)
+            if not new or len(raw or []) < int(feed.get("page_size", 100)):
+                break
+        return jobs
 
 
 class PeopleStrongScraper:

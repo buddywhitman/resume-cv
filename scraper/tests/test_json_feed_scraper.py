@@ -44,6 +44,27 @@ class TestJsonFeed(unittest.TestCase):
         jobs = {j.title: j.location for j in scraper.JsonFeedScraper.parse(data, target)}
         self.assertEqual(jobs, {"Area Sales Manager": "Pune", "Graphic Designer": "India"})
 
+    def test_graphql_goldman_shape(self):
+        target = TARGETS["goldman-sachs-higher"]
+        data = {"data": {"roleSearch": {"items": [{
+            "jobTitle": "Engineering - Associate - Software Engineering",
+            "locations": [{"primary": True, "city": "Bengaluru", "state": "Karnataka", "country": "India"}],
+            "externalSource": {"sourceId": "124448"}}]}}}
+        (job,) = scraper.JsonFeedScraper.parse(data, target)
+        self.assertEqual(job.url, "https://higher.gs.com/roles/124448")
+        self.assertEqual(job.location, "Bengaluru, Karnataka, India")
+        self.assertIn("{page}", target["feed"]["body"])
+
+    def test_icims_classic_rows(self):
+        page = ('<div class="row"><div class="col-xs-12 title"> <a href="https://careers-lw.icims.com/jobs/12168/'
+                'attorney-support-manager/job?in_iframe=1" class="x"><h3 > Attorney Support Manager</h3></a></div>'
+                '<div class="col-xs-12 description"> Supports attorneys.</div><dl><dt><span class="sr-only '
+                'field-label">Location : Location</span></dt><dd class="d"><span > US-CA-Redwood City</span></dd></dl>')
+        (job,) = scraper.ICIMSScraper.parse_classic(page, {"id": "latham-icims", "name": "Latham & Watkins"})
+        self.assertEqual(job.url, "https://careers-lw.icims.com/jobs/12168/attorney-support-manager/job")
+        self.assertEqual((job.title, job.location, job.job_id),
+                         ("Attorney Support Manager", "Redwood City, CA, US", "12168"))
+
     def test_json_feed_is_dispatched(self):
         import inspect
         self.assertIn('"json_feed": json_feed_scraper', inspect.getsource(scraper.scrape_target))
