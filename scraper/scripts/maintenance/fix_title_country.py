@@ -25,7 +25,7 @@ def main():
     conn = psycopg2.connect(a.dsn)
     with conn.cursor() as cur:
         cur.execute("SELECT id, title, location_scope, location_scopes FROM jobs WHERE is_active "
-                    "AND location_scope IN ('remote','unspecified') AND title ~ '[(\[][^)\]]{2,30}[)\]]'")
+                    "AND (location_scope = 'remote' OR (location_scope = 'unspecified' AND COALESCE(btrim(location),'') = '')) AND title ~ '[(\[][^)\]]{2,30}[)\]]'")
         rows = cur.fetchall()
     todo = [(sc, jid, old, olds) for jid, title, old, olds in rows
             for sc in [scraper.title_country_scope(title)] if sc]
