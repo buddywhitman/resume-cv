@@ -1576,7 +1576,8 @@ class JobPosting:
         # (USA)" or "Sales Consultant - (Australia, home based)": the posting is for that
         # country's residents, not for everyone. Without this it ranked in an Indian
         # seeker's remote feed as if it were open to them.
-        if self.location_scope in ("remote", "unspecified"):
+        if self.location_scope == "remote" or (self.location_scope == "unspecified"
+                                                and not (self.location or "").strip()):
             hint = title_country_scope(self.title or "")
             if hint:
                 self.location_scope, self.location_scopes = hint, [hint]
