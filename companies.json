@@ -680,6 +680,20 @@
   "source": "posting text: \"public company\"",
   "stage": "Public"
  },
+ "Rox": {
+  "checked": "2026-11-18",
+  "kind": "startup",
+  "raised_musd": 100.0,
+  "source": "https://pomegra.io/startups/rox-raises-100m-series-b-at-1-3b-valuation-in-2026-2026-11-16",
+  "stage": "Series B"
+ },
+ "Rox Data Corp": {
+  "checked": "2026-11-18",
+  "kind": "startup",
+  "raised_musd": 100.0,
+  "source": "https://pomegra.io/startups/rox-raises-100m-series-b-at-1-3b-valuation-in-2026-2026-11-16",
+  "stage": "Series B"
+ },
  "Rubrik": {
   "checked": "2026-11-14",
   "kind": "established",
