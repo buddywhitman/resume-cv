@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "WongDoody",
+ "dedupe_key": "wongdoodydevopsdevsecopsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'berlin  de   germany       stuttgart  de' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-18T02:14:55Z",
+ "history": [],
+ "id": "55d30c21fc",
+ "location": "Berlin, DE | Germany (REMOTE) | Stuttgart, DE",
+ "location_scope": "remote",
+ "posted_at": "2026-10-15",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for berlin  de   germany       stu: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "DevOps / DevSecOps Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-18T02:15:16Z",
+ "url": "https://job-boards.greenhouse.io/wongdoody/jobs/7702676003",
+ "work_mode": "remote"
+}

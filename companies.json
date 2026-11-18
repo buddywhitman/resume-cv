@@ -262,6 +262,12 @@
   "source": "posting text: \"tsx: eqb\"",
   "stage": "Public"
  },
+ "Eclipse Trading": {
+  "checked": "2026-11-18",
+  "kind": "established",
+  "source": "posting text: \"founded in 2007\"",
+  "stage": "Established"
+ },
  "Edelbyte": {
   "checked": "2026-11-17",
   "kind": "startup",
@@ -310,6 +316,12 @@
   "kind": "established",
   "source": "posting text: \"2,000+ team members\"",
   "stage": "Established"
+ },
+ "Fellow Insights": {
+  "checked": "2026-11-18",
+  "kind": "startup",
+  "source": "posting text: \"ow? fellow is a remote-first, series a startup backed by craft ventures, inovia, and felic\"",
+  "stage": "Series A"
  },
  "Finpilot": {
   "checked": "2026-11-16",
@@ -392,6 +404,12 @@
   "kind": "established",
   "source": "https://investors.hpe.com",
   "stage": "Public"
+ },
+ "ICEYE": {
+  "checked": "2026-11-18",
+  "kind": "established",
+  "source": "posting text: \"1000 employees\"",
+  "stage": "Established"
  },
  "IFS": {
   "checked": "2026-11-14",
@@ -638,6 +656,12 @@
   "source": "posting text: \"nyse: p\"",
   "stage": "Public"
  },
+ "Realm": {
+  "checked": "2026-11-18",
+  "kind": "established",
+  "source": "posting text: \"publicly traded\"",
+  "stage": "Public"
+ },
  "Render": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -698,6 +722,12 @@
   "kind": "startup",
   "source": "posting text: \". sigma announced its $80m in series e financing in may 2026. the round was led by princev\"",
   "stage": "Series E"
+ },
+ "Slate": {
+  "checked": "2026-11-18",
+  "kind": "established",
+  "source": "posting text: \"nyse:ghc\"",
+  "stage": "Public"
  },
  "Smallest AI": {
   "checked": "2026-11-12",

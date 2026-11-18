@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "dedupe_key": "elevenlabsfullstackengineerelevenmusic",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series C (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-18T02:14:15Z",
+ "history": [],
+ "id": "fa7acb02a5",
+ "location": "Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-17",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 91,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Full-Stack Engineer - ElevenMusic",
+ "track": "full-stack",
+ "updated_at": "2026-11-18T02:14:48Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/0547cf3a-856f-4db2-8307-73db634c4096",
+ "work_mode": "remote"
+}

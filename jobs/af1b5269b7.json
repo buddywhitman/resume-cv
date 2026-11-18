@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "ICEYE",
+ "coverage": 1.0,
+ "dedupe_key": "iceyemanufacturingengineerelectronics",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- Minimum 2 years of relevant experience in electronics manufacturing or design.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-18T02:14:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-18T02:15:31Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "af1b5269b7",
+ "jd_match": 0.75,
+ "location": "Espoo",
+ "location_scope": "abroad",
+ "packet": "applications/af1b5269b7",
+ "posted_at": "2026-08-11",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Manufacturing Engineer (Electronics)",
+ "track": "embedded",
+ "updated_at": "2026-11-18T02:15:31Z",
+ "url": "https://jobs.ashbyhq.com/iceye/cd035996-66ce-478b-beb9-d42a69293946",
+ "work_mode": "hybrid"
+}

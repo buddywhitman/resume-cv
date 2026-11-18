@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Realm",
+ "coverage": 1.0,
+ "dedupe_key": "realmforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for up to 2 years (- 2+ years of software engineering or forward deployed / mission operations experience, wi)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-18T02:14:53Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-18T02:15:22Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "5ac66d2d3c",
+ "jd_match": 1.0,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/5ac66d2d3c",
+ "posted_at": "2025-11-21",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-18T02:15:22Z",
+ "url": "https://jobs.ashbyhq.com/realmalliance/0a111fba-b589-423b-809d-7b8afe848afc",
+ "work_mode": "remote"
+}
