@@ -182,6 +182,15 @@ def build_index(cur) -> dict:
         n = cur.fetchone()[0]
         if n >= HUB_MIN_TOPIC:
             topic[path] = n
+        # Country x set cells (/jobs/<country>/<slug>), same scope rule as INDEX_SQL.
+        cur.execute(f"""SELECT sc, COUNT(*) FROM jobs,
+                   unnest(CASE WHEN cardinality(location_scopes) > 0 THEN location_scopes
+                               ELSE ARRAY[location_scope] END) AS sc
+                   WHERE {LIVE_DIRECT} AND {cond} AND sc IS NOT NULL
+                     AND sc NOT IN ('unspecified', 'multiple', '') GROUP BY 1""", prm)
+        for sc, k in cur.fetchall():
+            if sc in PLACES:
+                cell[(sc, path)] = k
     return {
         "topic": topic,
         "place": {s: n for s, n in place.items() if n >= HUB_MIN_PLACE},
