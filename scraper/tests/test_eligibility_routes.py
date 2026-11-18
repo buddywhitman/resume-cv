@@ -228,5 +228,12 @@ class TestAllSevenRealCasesAreExpressible(unittest.TestCase):
         self.assertGreater(len(by_route["sponsored"]), 1)
 
 
+class RemoteMustLiveThere(unittest.TestCase):
+    def test_authorized_remote_arm_drops_roles_that_require_residence(self):
+        # A remote role saying "must already live in the US" was served to an Indian citizen.
+        sql, _ = D.eligibility_route_sql(["authorized"], ["india"], [])
+        self.assertIn("requires_local_residence IS NOT TRUE", sql)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1255,7 +1255,10 @@ class Engine:
             hi = int(exp[1])
             # One year over the stated ceiling still gets considered ("2+ years" for someone
             # with one): applying to a stretch role is the person's call.
-            m &= ((ix.yoe < 0) | (ix.yoe <= hi + 1) | (experience & seniority)
+            # No slack at all for someone with at most a year: "2+ years" is a stretch of
+            # double their experience, and a seeker who stated 0-1 reported seeing 2, 3 and 4+.
+            slack = 0 if hi <= 1 else 1
+            m &= ((ix.yoe < 0) | (ix.yoe <= hi + slack) | (experience & seniority)
                   | (is_mid & (ix.yoe == 2) & seniority))
             if hi <= 2 and not still_studying(p):
                 # A title above entry (senior, lead, a manager with reports) is not a stretch
@@ -1350,7 +1353,10 @@ class Engine:
         overlap = _scopes_any_full(ix, auth_t)
         remote_or_unspec = ix.scope_table(("remote", "unspecified"))[ix.scope]
         if "authorized" in routes:
-            out |= in_auth_u | overlap | (remote_or_unspec & visa_not_false)
+            # A "remote" role that says you must already live in some country (a US-resident
+            # remote job) is not open to someone authorised elsewhere: same refusal test as
+            # the sponsored route. Keep in step with dashboard.eligibility_route_sql.
+            out |= in_auth_u | overlap | (remote_or_unspec & visa_not_false & rloc_not_true)
         if "sponsored" in routes:
             # A NULL scope reads as '' here, neither remote nor unspecified, so it passes the
             # scope tests exactly as in SQL.
@@ -1584,6 +1590,7 @@ class Engine:
         # Place
         place_ok = np.ones(len(sub), dtype=bool)
         place_pts = np.zeros(len(sub), dtype=np.int16)
+        place_named = np.zeros(len(sub), dtype=bool)
         pd = np.zeros(len(sub), dtype=np.int8)
         pl = sec["place"]
         mode_allows_remote = sec["mode"] != ["office"]
@@ -1600,6 +1607,7 @@ class Engine:
             # Any of the places named: a city, a whole country, or a remote role open to them.
             place_ok = city_hit | country_hit | remote_hit
             place_pts = np.where(city_hit, 60, np.where(country_hit, 45, np.where(remote_hit, 35, 0))).astype(np.int16)
+            place_named = city_hit | country_hit
             # Loosening distance
             pd = np.where(place_ok, 0, 5).astype(np.int8)
             if sec["_src"].get("place") == "chip":
@@ -1624,7 +1632,13 @@ class Engine:
         home = authorised_scopes(p)
         if home:
             ht = ix.scope_table(home)
-            place_pts = place_pts + np.where(ht[ix.scope[sub]] | _csr_any_sub(ix, sub, ht), 3, 0).astype(np.int16)
+            in_home = ht[ix.scope[sub]] | _csr_any_sub(ix, sub, ht)
+            place_pts = place_pts + np.where(in_home, 3, 0).astype(np.int16)
+            # A city or country the person named but may not work in (a wished-for move abroad)
+            # ranks below the same-country roles and below an open remote role, whatever the
+            # place chip's own points: someone authorised in India saw Singapore and US roles
+            # level with Bengaluru ones.
+            place_pts = place_pts - np.where(place_named & ~in_home, 30, 0).astype(np.int16)
         # Level and hours
         levels, hours = sec["kind"]
         kind_ok = self.kind_mask(ix, sub, levels, hours)

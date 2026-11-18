@@ -2905,7 +2905,8 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship:
             arm = ("(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
                    " OR location_scopes && %s::text[]"
                    " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
-                   "     AND visa_supported IS NOT FALSE))")
+                   "     AND visa_supported IS NOT FALSE"
+                   "     AND requires_local_residence IS NOT TRUE))")
             arm_params = [auth_scopes, list(auth_scopes)]
             if city_patterns:
                 # A globally-remote role has no city to match, so requiring one would
@@ -4202,12 +4203,12 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     _exp = _p.get("exp") or []
     if isinstance(_exp, list) and len(_exp) > 1 and isinstance(_exp[1], (int, float)):
         conditions.append(
-            "(yoe_min IS NULL OR yoe_min <= %s + 1"
+            "(yoe_min IS NULL OR yoe_min <= %s + %s"
             " OR ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
             "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}')))"
             " OR (role_type = 'mid' AND yoe_min = 2"
             "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))))")
-        params.append(int(_exp[1]))
+        params.extend([int(_exp[1]), 0 if int(_exp[1]) <= 1 else 1])   # no stretch slack at <= 1 year
         # At most two years in (and not studying): a title above entry is not a stretch,
         # whatever placeholder years the row carries (feed_index.Engine.eligibility).
         if int(_exp[1]) <= 2 and not still_studying(_p):
