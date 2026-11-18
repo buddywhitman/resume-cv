@@ -1572,6 +1572,14 @@ class JobPosting:
             self.location_scopes = location_scopes(self.location or "")
         except Exception:
             self.location_scope, self.location_scopes = "unspecified", []
+        # A bare "Remote" role whose title names its country, "Business Development Manager
+        # (USA)" or "Sales Consultant - (Australia, home based)": the posting is for that
+        # country's residents, not for everyone. Without this it ranked in an Indian
+        # seeker's remote feed as if it were open to them.
+        if self.location_scope in ("remote", "unspecified"):
+            hint = title_country_scope(self.title or "")
+            if hint:
+                self.location_scope, self.location_scopes = hint, [hint]
         # Several countries: no single one describes it; location_scopes holds them all.
         if len(self.location_scopes) > 1:
             self.location_scope = "multiple"
@@ -1749,6 +1757,26 @@ def fuzzy_match(c1: str, t1: str, c2: str, t2: str) -> bool:
     if ct1 == ct2 or ct1 in ct2 or ct2 in ct1:
         return True
     return False
+
+
+_TITLE_PAREN_RE = re.compile(r"[(\[]\s*([^()\[\],;/]{2,24})\s*(?:,[^()\[\]]*)?[)\]]")
+
+
+def title_country_scope(title: str) -> str:
+    """The country scope a title's parenthetical names ("(USA)", "[Canada]", "(Australia, home
+    based)"), or "" when it names none or more than one. Reuses the location classifier, so a
+    parenthetical like "(Python)" or "(Senior)" is never mistaken for a place."""
+    found = set()
+    for m in _TITLE_PAREN_RE.finditer(title or ""):
+        try:
+            sc = classify_market_location_scope(m.group(1))
+        except Exception:
+            continue
+        if sc and sc not in ("unspecified", "multiple", "remote"):
+            found.add(sc)
+    if len(found) == 1:
+        return found.pop()
+    return ""
 
 
 class DB:

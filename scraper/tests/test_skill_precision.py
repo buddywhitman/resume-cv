@@ -70,5 +70,14 @@ class GeospatialTitles(unittest.TestCase):
                             "engineering/core_eng/geospatial")
 
 
+class TitleCountry(unittest.TestCase):
+    def test_named_country_in_title(self):
+        import scraper
+        self.assertEqual(scraper.title_country_scope("Business Development Manager (USA)"), "us")
+        self.assertEqual(scraper.title_country_scope("Sales Consultant - (Australia, home based)"), "au")
+        for t in ("Data Engineer (Python)", "SDR (Senior)", "Sales Rep (Remote)", "Manager (UK) / (Ireland)"):
+            self.assertEqual(scraper.title_country_scope(t), "", t)
+
+
 if __name__ == "__main__":
     unittest.main()
