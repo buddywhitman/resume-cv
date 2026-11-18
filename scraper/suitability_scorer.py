@@ -262,6 +262,18 @@ _FIELD_DOMAIN_MAP = {
 }
 
 
+def _soft_cap(x: float) -> float:
+    """Monotonic soft ceiling. The terms above are additive and can sum past 150 for a
+    strong match (category +22, city +12, skills +18, TF-IDF up to +100), and a hard clip at
+    98 turned the whole top of a feed into one tie: a seeker saw twelve "98%" rows, so the
+    percentage read as arbitrary and the order inside the tie as random. At or below 80 the
+    score is unchanged; above it, it approaches 98 without reaching it, so a better match
+    always scores at least as high as a worse one."""
+    if x <= 80.0:
+        return x
+    return 80.0 + 18.0 * (1.0 - math.exp(-(x - 80.0) / 40.0))
+
+
 def score_job_match(resume_text: str, job_title: str, job_description: str = "", company_tracks: List[str] = None, job_meta: Dict = None, user_prefs: Dict = None) -> int:
     """
     Computes overall Candidate Suitability Match Score (0 to 100%).
@@ -548,5 +560,5 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # Floor is 5, not the old 45 - a genuinely wrong-domain, wrong-seniority job should
     # read as a near-zero match, not get propped up to look plausible. 5 (not 0) just
     # avoids a nonsensical negative percentage after stacked penalties.
-    return int(min(max(final_score, 5), 98))
+    return int(min(max(_soft_cap(final_score), 5), 98))
 

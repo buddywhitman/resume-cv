@@ -1762,7 +1762,23 @@ class DB:
             # education_req TEXT DEFAULT 'high_school' here vs VARCHAR(50) DEFAULT
             # 'bachelors' there), where whichever process happened to run first silently
             # won the actual column shape.
-            cur.execute(SCHEMA_SQL)
+            # Two shards (--shard 0/2, 1/2) start together and both run this DDL; each takes
+            # AccessExclusiveLocks in an order the other contradicts -> "deadlock detected"
+            # (Sentry PYTHON-2Q, an unhandled crash that skipped that shard's whole run).
+            # One advisory lock serialises them; a deadlock against another process that does
+            # not take it (the dashboard's own schema init) is retried, as the DDL is idempotent.
+            for attempt in range(4):
+                try:
+                    cur.execute("SELECT pg_advisory_lock(727401)")
+                    try:
+                        cur.execute(SCHEMA_SQL)
+                    finally:
+                        cur.execute("SELECT pg_advisory_unlock(727401)")
+                    break
+                except psycopg2.errors.DeadlockDetected:
+                    if attempt == 3:
+                        raise
+                    time.sleep(2 + attempt * 3)
             # Own failure domain - see dashboard.py's copy and db_schema.JOBS_TRGM_SQL.
             try:
                 cur.execute(JOBS_TRGM_SQL)
