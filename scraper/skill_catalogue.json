@@ -73,7 +73,24 @@
   "Fivetran",
   "Airbyte",
   "Data catalog",
-  "Collibra"
+  "Collibra",
+  "LangGraph",
+  "Claude Code",
+  "Model Context Protocol",
+  "JAX",
+  "Observability",
+  "Experimentation",
+  "Analytics engineering",
+  "Retrieval-augmented generation",
+  "Data pipelines",
+  "ETL",
+  "AI agents",
+  "LLM evaluation",
+  "Agent orchestration",
+  "Generative AI",
+  "OpenAI API",
+  "Data modeling",
+  "Statistical analysis"
  ],
  "web_cloud": [
   "Redux",
@@ -143,7 +160,21 @@
   "Exchange Server",
   "ServiceNow",
   "Jira Service Management",
-  "Zendesk"
+  "Zendesk",
+  "Go (Golang)",
+  "PostgreSQL",
+  "DNS",
+  "IAM",
+  "TCP/IP",
+  "Containerization",
+  "Distributed systems",
+  "CI/CD pipelines",
+  "Alerting",
+  "Logging",
+  "Authentication",
+  "Service-level objectives (SLOs)",
+  "Incident management",
+  "Infrastructure monitoring"
  ],
  "cybersecurity": [
   "Penetration testing",
@@ -548,7 +579,15 @@
   "V-Ray",
   "Enscape",
   "Interior design",
-  "Space planning"
+  "Space planning",
+  "Adobe Creative Suite",
+  "Motion design",
+  "Visual design",
+  "Adobe Photoshop",
+  "UI design",
+  "User flows",
+  "Graphic design",
+  "Product design"
  ],
  "product_program": [
   "Product discovery",
@@ -596,7 +635,11 @@
   "Change control",
   "Business requirements",
   "BRD",
-  "User acceptance testing"
+  "User acceptance testing",
+  "Product operations",
+  "Agile methodologies",
+  "Scrum",
+  "Prioritisation frameworks"
  ],
  "finance": [
   "SAP FICO",
@@ -669,7 +712,25 @@
   "CFA",
   "CPA",
   "ACCA",
-  "FRM"
+  "FRM",
+  "Accruals",
+  "Account reconciliations",
+  "Journal entries",
+  "Financial consolidation",
+  "ASC 606",
+  "Revenue recognition",
+  "Strategic finance",
+  "Financial planning and analysis",
+  "Multi-entity accounting",
+  "Collections",
+  "Billing operations",
+  "Lease accounting (ASC 842)",
+  "Pivot tables",
+  "Treasury operations",
+  "Investment banking",
+  "Private equity",
+  "Trading",
+  "Credit underwriting"
  ],
  "consulting_strategy": [
   "Management consulting",
@@ -764,7 +825,16 @@
   "Lead generation",
   "Cold calling",
   "Proposal writing",
-  "RFP response"
+  "RFP response",
+  "MEDDPICC",
+  "Revenue operations",
+  "Sales operations",
+  "Product marketing",
+  "Prospecting",
+  "Webinar marketing",
+  "Partnerships",
+  "Sales enablement",
+  "Lifecycle marketing"
  ],
  "customer_ops": [
   "Zendesk",
@@ -837,7 +907,22 @@
   "Immigration law",
   "Clinical trial agreements",
   "Licensing agreements",
-  "SaaS agreements"
+  "SaaS agreements",
+  "CCPA",
+  "DORA",
+  "Sanctions compliance",
+  "Export controls",
+  "HIPAA",
+  "Vendor agreements",
+  "Order forms",
+  "Data processing agreements (DPAs)",
+  "CRISC",
+  "CISA",
+  "Ironclad",
+  "DocuSign CLM",
+  "Consumer protection",
+  "Data privacy",
+  "Playbook-based contract review"
  ],
  "healthcare": [
   "Epic",
@@ -967,7 +1052,21 @@
   "Employer branding",
   "Exit interviews",
   "Policy drafting",
-  "Disciplinary procedures"
+  "Disciplinary procedures",
+  "Workday HRIS",
+  "Applicant tracking systems (ATS)",
+  "HRIS platforms",
+  "Time-to-fill",
+  "Talent reviews",
+  "Offboarding",
+  "Performance reviews",
+  "Market mapping",
+  "Candidate sourcing",
+  "Compensation planning",
+  "People operations",
+  "Employee investigations",
+  "Referral programmes",
+  "Talent acquisition operations"
  ],
  "education_training": [
   "Lesson planning",
@@ -1050,7 +1149,9 @@
   "Parliamentary affairs",
   "Treaty negotiation",
   "Open data",
-  "e-Governance"
+  "e-Governance",
+  "Government affairs",
+  "Public policy"
  ],
  "trades_electrical_mech": [
   "Electrical installation",
@@ -1096,7 +1197,19 @@
   "Instrumentation calibration",
   "Loop checking",
   "Multimeter testing",
-  "Megger testing"
+  "Megger testing",
+  "Oscilloscopes",
+  "Multimeters",
+  "Calipers",
+  "Micrometers",
+  "Torque wrenches",
+  "Soldering",
+  "Metrology",
+  "Commissioning",
+  "Machining",
+  "Schematic reading",
+  "MES systems",
+  "Measurement equipment"
  ],
  "trades_construction": [
   "Concrete finishing",
@@ -1184,7 +1297,12 @@
   "Pallet jack",
   "Dangerous goods",
   "DOT regulations",
-  "Load securing"
+  "Load securing",
+  "ERP systems",
+  "SAP",
+  "Sourcing",
+  "Scheduling",
+  "Supply chain planning"
  ],
  "hospitality_travel": [
   "Opera PMS",
@@ -1225,7 +1343,9 @@
   "Retail visual merchandising",
   "Store operations",
   "Stock replenishment",
-  "Loss prevention"
+  "Loss prevention",
+  "Catering",
+  "Trade shows"
  ],
  "media_creative": [
   "Final Cut Pro",
