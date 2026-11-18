@@ -139,5 +139,23 @@ class EmployerSets(unittest.TestCase):
             self.assertEqual(H.resolve("/jobs/" + c["slug"], idx), {"kind": "topic", "field": path})
 
 
+class NewGradHub(unittest.TestCase):
+    IDX = {**INDEX, "topic": {"set:new-grad": 50}, "gfield": {"finance": 20},
+           "cell": {("india", "set:new-grad"): 30}}
+
+    def test_routes(self):
+        self.assertEqual(H.resolve("/jobs/new-grad", self.IDX), {"kind": "topic", "field": "set:new-grad"})
+        self.assertEqual(H.resolve("/jobs/new-grad/india", self.IDX),
+                         {"kind": "cell", "scope": "india", "field": "set:new-grad"})
+        self.assertEqual(H.resolve("/jobs/new-grad/" + H.FIELDS["finance"][0], self.IDX),
+                         {"kind": "gfield", "field": "finance"})
+        self.assertIsNone(H.resolve("/jobs/india/new-grad", self.IDX))   # one canonical URL
+
+    def test_gfield_filters_new_grad_only(self):
+        where, params = H._where({"kind": "gfield", "field": "finance"})
+        self.assertIn("role_type = 'new_grad'", where)
+        self.assertEqual(params, ["finance", "finance/%"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -85,6 +85,10 @@ SETS = {
                   r"fti consulting|alvarez)\y",
         "scope_cats": ["finance", "business/consulting", "business/bd_strategy", "product/biz_analysis", "data_ai/research"],
     },
+    "set:new-grad": {
+        "slug": "new-grad", "name": "New grad", "cats": [], "firms": "", "scoped": "", "scope_cats": [],
+        "sql": "role_type = 'new_grad'",
+    },
     "set:big-law": {
         "slug": "big-law", "name": "Big law", "cats": [],
         "firms": r"^(kirkland|skadden|latham|clifford chance|linklaters|freshfields|a&o shearman|allen (&|and) overy|"
@@ -101,6 +105,8 @@ SETS = {
 def set_where(path: str) -> tuple[str, list]:
     """SQL condition + params for an employer-set topic."""
     c = SETS[path]
+    if c.get("sql"):
+        return "(" + c["sql"] + ")", []
     parts, params = [], []
     if c["cats"]:
         parts.append("category_path = ANY(%s)")
@@ -176,6 +182,14 @@ def build_index(cur) -> dict:
     cur.execute(f"SELECT category_path, COUNT(*) FROM jobs WHERE {LIVE_DIRECT} "
                 "AND category_path = ANY(%s) GROUP BY 1", (list(TOPICS),))
     topic = {p: n for p, n in cur.fetchall() if n >= HUB_MIN_TOPIC}
+    cur.execute(f"SELECT category_path, COUNT(*) FROM jobs WHERE {LIVE_DIRECT} AND role_type = 'new_grad' "
+                "AND category_path IS NOT NULL GROUP BY 1")
+    gfield = {}
+    for cp, k in cur.fetchall():
+        parts = cp.split("/")
+        for path in (parts[0], "/".join(parts[:2]), cp):
+            if path in FIELDS and path not in SETS:
+                gfield[path] = gfield.get(path, 0) + k
     for path in SETS:
         cond, prm = set_where(path)
         cur.execute(f"SELECT COUNT(*) FROM jobs WHERE {LIVE_DIRECT} AND {cond}", prm)
@@ -193,6 +207,7 @@ def build_index(cur) -> dict:
                 cell[(sc, path)] = k
     return {
         "topic": topic,
+        "gfield": {f: n for f, n in gfield.items() if n >= HUB_MIN_CELL and f.count("/") < 2},
         "place": {s: n for s, n in place.items() if n >= HUB_MIN_PLACE},
         "cell": {k: n for k, n in cell.items() if n >= HUB_MIN_CELL and place.get(k[0], 0) >= HUB_MIN_PLACE},
         "visa": {s: n for s, n in visa.items() if n >= HUB_MIN_SPECIAL},
@@ -288,6 +303,14 @@ def resolve(path: str, index: dict) -> dict | None:
     if len(parts) == 1 and parts[0] in TOPIC_BY_SLUG:
         path_ = TOPIC_BY_SLUG[parts[0]]
         return {"kind": "topic", "field": path_} if path_ in index.get("topic", {}) else None
+    if len(parts) == 2 and parts[0] == "new-grad":
+        sc = PLACE_BY_SLUG.get(parts[1])
+        if sc and (sc, "set:new-grad") in index["cell"]:
+            return {"kind": "cell", "scope": sc, "field": "set:new-grad"}
+        f = FIELD_BY_SLUG.get(parts[1])
+        if f and f in index.get("gfield", {}):
+            return {"kind": "gfield", "field": f}
+        return None
     scope = PLACE_BY_SLUG.get(parts[0])
     if not scope or scope not in index["place"]:
         return None
@@ -295,7 +318,7 @@ def resolve(path: str, index: dict) -> dict | None:
         return {"kind": "place", "scope": scope}
     if len(parts) == 2:
         field = FIELD_BY_SLUG.get(parts[1])
-        if field and (scope, field) in index["cell"]:
+        if field != "set:new-grad" and field and (scope, field) in index["cell"]:
             return {"kind": "cell", "scope": scope, "field": field}
     return None
 
@@ -306,9 +329,13 @@ def url_for(spec: dict) -> str:
         return "/jobs"
     if k == "topic":
         return f"/jobs/{FIELDS[spec['field']][0]}"
+    if k == "gfield":
+        return f"/jobs/new-grad/{FIELDS[spec['field']][0]}"
     place = PLACES[spec["scope"]][0]
     if k == "place":
         return f"/jobs/{place}"
+    if k == "cell" and spec["field"] == "set:new-grad":
+        return f"/jobs/new-grad/{place}"
     if k == "cell":
         return f"/jobs/{place}/{FIELDS[spec['field']][0]}"
     return f"/jobs/{'visa-sponsorship' if k == 'visa' else 'entry-level'}/{place}"
@@ -323,6 +350,8 @@ def all_urls(index: dict) -> list:
         out.append((url_for({"kind": "cell", "scope": sc, "field": field}), index["fresh"].get(sc)))
     for path_ in index.get("topic", {}):
         out.append((url_for({"kind": "topic", "field": path_}), index["built_at"]))
+    for f in index.get("gfield", {}):
+        out.append((url_for({"kind": "gfield", "field": f}), index["built_at"]))
     for kind in ("visa", "entry"):
         for sc in index[kind]:
             out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
@@ -337,6 +366,8 @@ def _where(spec: dict) -> tuple[str, list]:
     if spec.get("scope"):
         conds.append("(location_scope = %s OR (location_scope = 'multiple' AND location_scopes @> ARRAY[%s]))")
         params += [spec["scope"], spec["scope"]]
+    if spec["kind"] == "gfield":
+        conds.append("role_type = 'new_grad'")
     if spec.get("field") in SETS:
         cond, prm = set_where(spec["field"])
         conds.append(cond)
@@ -391,6 +422,8 @@ def subject(spec: dict) -> tuple[str, str]:
     k = spec["kind"]
     if k == "topic":
         return f"{FIELDS[spec['field']][1]} jobs", "worldwide"
+    if k == "gfield":
+        return f"New grad {FIELDS[spec['field']][1]} jobs", "worldwide"
     place = PLACES[spec["scope"]][1] if spec.get("scope") else ""
     where = "remote" if spec.get("scope") == "remote" else f"in {place}"
     if k == "cell":
@@ -549,6 +582,13 @@ def _crumbs(spec: dict) -> list:
     k = spec["kind"]
     if k == "topic":
         out.append((url_for(spec), FIELDS[spec["field"]][1]))
+    if k == "gfield":
+        out.append(("/jobs/new-grad", "New grad"))
+        out.append((url_for(spec), FIELDS[spec["field"]][1]))
+    if k == "cell" and spec["field"] == "set:new-grad":
+        out.append(("/jobs/new-grad", "New grad"))
+        out.append((url_for(spec), PLACES[spec["scope"]][1]))
+        return out
     if k in ("place", "cell"):
         out.append((url_for({"kind": "place", "scope": spec["scope"]}), PLACES[spec["scope"]][1]))
     if k == "cell":
@@ -563,9 +603,20 @@ def _related(spec: dict, index: dict) -> list:
     sc, k = spec.get("scope"), spec["kind"]
     out = []
     if k == "topic":
-        return [(url_for({"kind": "cell", "scope": s, "field": spec["field"]}),
-                 f"{FIELDS[spec['field']][1]} · {PLACES[s][1]}", n)
-                for (s, f), n in sorted(index["cell"].items(), key=lambda x: -x[1]) if f == spec["field"]][:12]
+        out = [(url_for({"kind": "cell", "scope": s, "field": spec["field"]}),
+                f"{FIELDS[spec['field']][1]} · {PLACES[s][1]}", n)
+               for (s, f), n in sorted(index["cell"].items(), key=lambda x: -x[1]) if f == spec["field"]][:12]
+        if spec["field"] == "set:new-grad":
+            out += [(url_for({"kind": "gfield", "field": f}), f"New grad {FIELDS[f][1]}", n)
+                    for f, n in sorted(index.get("gfield", {}).items(), key=lambda x: -x[1])[:30]]
+        return out
+    if k == "gfield":
+        return ([("/jobs/new-grad", "All new grad roles", index["topic"].get("set:new-grad", 0))]
+                + [(url_for({"kind": "gfield", "field": f}), f"New grad {FIELDS[f][1]}", n)
+                   for f, n in sorted(index.get("gfield", {}).items(), key=lambda x: -x[1])
+                   if f != spec["field"]][:20]
+                + [(url_for({"kind": "cell", "scope": s, "field": "set:new-grad"}), f"New grad · {PLACES[s][1]}", n)
+                   for (s, f), n in sorted(index["cell"].items(), key=lambda x: -x[1]) if f == "set:new-grad"][:10])
     if sc:
         fields = sorted(((f, n) for (s, f), n in index["cell"].items() if s == sc and f != spec.get("field")),
                         key=lambda x: -x[1])[:12]
