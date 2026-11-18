@@ -123,11 +123,11 @@ class IndexSql(unittest.TestCase):
 
 class EmployerSets(unittest.TestCase):
     def test_set_regexes_use_postgres_word_boundary(self):
-        #  is a backspace in Postgres regexes (and a heredoc turns it into a literal 0x08):
+        # In Postgres regexes the word boundary is y-escape; the b-escape is a backspace:
         # the set matched nothing. The boundary must be \y.
         for c in H.SETS.values():
             for key in ("firms", "scoped"):
-                self.assertNotIn("", c[key])
+                self.assertNotIn(chr(8), c[key])
                 self.assertNotIn("\b", c[key])
 
     def test_sets_resolve_to_topic_hubs(self):
