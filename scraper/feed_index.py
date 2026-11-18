@@ -1976,6 +1976,24 @@ def _city_scope(city):
 
 # --- the live index ------------------------------------------------------------------------
 
+def _release_writable(pool, conn):
+    """Return a connection to the pool writable. set_session refuses to run inside an open
+    (or aborted) transaction, so a failed build used to leave the flag on and hand a read-only
+    connection to the next request: "cannot execute INSERT in a read-only transaction" on
+    /api/user/onboarding (Sentry PYTHON-S). Roll back first; if the reset still fails, close
+    the connection rather than pool a poisoned one."""
+    bad = False
+    try:
+        conn.rollback()
+        conn.set_session(readonly=False)
+    except Exception:
+        bad = True
+    try:
+        pool.putconn(conn, close=bad)
+    except Exception:
+        pass
+
+
 class LiveIndex:
     """Owns the current FeedIndex: a full rebuild at start and every FULL_S, the rows added
     since every DELTA_S, and a deactivation sync with each delta. Readers take `.current`
@@ -2017,11 +2035,7 @@ class LiveIndex:
             ix = FeedIndex.load_fast(conn, self.parse_posted)
             conn.rollback()
         finally:
-            try:
-                conn.set_session(readonly=False)
-            except Exception:
-                pass
-            self.pool.putconn(conn)
+            _release_writable(self.pool, conn)
         if self.on_build:
             try:
                 self.on_build(ix)          # warm before readers see it: no cold first click
@@ -2043,11 +2057,7 @@ class LiveIndex:
             active = _active_ids(conn)
             conn.rollback()
         finally:
-            try:
-                conn.set_session(readonly=False)
-            except Exception:
-                pass
-            self.pool.putconn(conn)
+            _release_writable(self.pool, conn)
         dropped = ix.sync_alive(active)
         # The suggestion vocabulary holds strings and counts, not codes, so the base's stays
         # valid; rebuilding it every minute held the GIL for a second or more on the edge and

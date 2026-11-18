@@ -65,5 +65,21 @@ class SoftCap(unittest.TestCase):
         self.assertLess(cap(10_000), 98.01)
 
 
+class ReleaseWritable(unittest.TestCase):
+    def test_failed_reset_closes_instead_of_pooling_a_readonly_connection(self):
+        import feed_index
+
+        class Conn:
+            def rollback(self): pass
+            def set_session(self, **k): raise RuntimeError("cannot change session in a transaction")
+
+        class Pool:
+            closed = None
+            def putconn(self, c, close=False): Pool.closed = close
+
+        feed_index._release_writable(Pool(), Conn())
+        self.assertTrue(Pool.closed)
+
+
 if __name__ == "__main__":
     unittest.main()
