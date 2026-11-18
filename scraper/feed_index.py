@@ -1199,6 +1199,15 @@ def prewarm_search(ix: "FeedIndex", n: int = 200):
             ix.text_table("v_title", w)
 
 
+def _first_of_each(*cols) -> np.ndarray:
+    """Positions (ascending) of the first row for each distinct combination of the code columns."""
+    key = np.zeros(len(cols[0]), dtype=np.int64)
+    for c in cols:
+        key = key * np.int64(1000003) + np.asarray(c, dtype=np.int64)    # wraps; collisions negligible
+    _, first = np.unique(key, return_index=True)
+    return np.sort(first)
+
+
 class Result:
     __slots__ = ("total", "exact_total", "order", "exact", "band", "why", "rank", "tier",
                  "skill_hits", "relaxed", "facets", "option_totals", "sections", "ms", "gated")
@@ -1759,6 +1768,10 @@ class Engine:
             skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (k_sk << 58)
                    | (loose << 48) | (k_rank << 30) | age)
             order = np.argsort(skey, kind="stable")
+        # One row per identical posting. An employer that posts the same role several times
+        # (JazzHR: five "Appointment Setter" ads, same title and place, five apply links) filled
+        # a feed with copies, which read as a broken, random list. Keep the best-ranked copy.
+        order = order[_first_of_each(ix.company[sub][order], ix.title[sub][order], ix.loc[sub][order])]
         # Compact dtypes: a result is cached per feed, and the widest feeds run to 500k rows.
         r.order = sub[order].astype(np.int32)
         r.exact = exact[order]
