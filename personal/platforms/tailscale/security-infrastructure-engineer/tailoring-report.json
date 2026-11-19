@@ -1,0 +1,148 @@
+{
+ "title": "Security Infrastructure Engineer",
+ "company": "Tailscale",
+ "tracks": [
+  "platform",
+  "backend",
+  "ml-infra"
+ ],
+ "pages": 1,
+ "fill": 0.972,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Go",
+   "CI/CD",
+   "AWS",
+   "CAN",
+   "Kubernetes",
+   "incident response",
+   "networking",
+   "Security"
+  ],
+  "on_page": [
+   "Go",
+   "CI/CD",
+   "AWS",
+   "CAN",
+   "Kubernetes",
+   "incident response",
+   "networking",
+   "Security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.889
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.42",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "infrastructure",
+   "kubernetes",
+   "aws",
+   "code"
+  ],
+  "in_kb_not_on_page": [
+   "dns"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "take advantage",
+   "threat modeling",
+   "security infrastructure",
+   "security controls",
+   "retirement contributions",
+   "parental leave",
+   "job description",
+   "hiring process",
+   "compensation package",
+   "cloud platforms"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

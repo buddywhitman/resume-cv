@@ -319,7 +319,9 @@ def years_required(text):
     lines = text.split("\n")
     for i, line in enumerate(lines):
         st = line.strip()
-        if len(st) < 90 and re.search(r"^\W*(nice to have|bonus|preferred|good to have|what would be a plus|extra credit)", st, re.I):
+        # a heading, not a list item that happens to start with "Bonus if ..." (that one line is optional, the section is not)
+        heading_like = len(st.split()) <= 6 and (not re.match(r"^[-•*·▪●]", st) or st.endswith(":"))
+        if len(st) < 90 and heading_like and re.search(r"^\W*(nice to have|bonus|preferred|good to have|what would be a plus|extra credit)", st, re.I):
             section_optional = True
         elif len(st) < 90 and re.search(r"^\W*(requirements?|qualifications?|what you('ll| will)? (need|bring)|must have|you have|who you are|minimum|basic qualifications)", st, re.I):
             section_optional = False
@@ -331,7 +333,9 @@ def years_required(text):
             continue
         for m in YEARS.finditer(line):
             before = line[: m.start()]
-            if NOT_EXP.search(before[-30:]) or not (EXP_AFTER.search(m.group(3) or "") or EXP_LINE.search(line)):
+            # "3+ years (SDE 2) or 5+ years (SDE 3) building services": drop the level tags so the verb after them is seen
+            after = re.sub(r"^\s*\([^)]{0,30}\)\s*(?:or\s+\d{1,2}\s*\+?\s*(?:years?|yrs?)\s*(?:\([^)]{0,30}\))?\s*)?", "", m.group(3) or "")
+            if NOT_EXP.search(before[-30:]) or not (EXP_AFTER.search(after) or EXP_LINE.search(line)):
                 continue
             opt = section_optional or bool(OPTIONAL.search(before))
             top = max(int(m.group(1)), int(m.group(2) or 0))      # "2-5 years" asks for up to 5: judge the range by its top number
@@ -550,6 +554,8 @@ def selftest():
         ("remote worldwide", dict(base, location="Remote", work_mode="remote"), "We hire anywhere in the world.", "ok"),
         ("5+ years in ML systems", dict(base, role_type=None), "Requirements\n5+ years in ML systems.\nLevel: Senior", "no"),
         ("2+ years passes as a stretch", dict(base, role_type=None, location="Remote", work_mode="remote"), "You have 2+ years of experience building backend systems.", "stretch"),
+        ("a 'Bonus if ...' list item does not make later requirements optional (LangChain)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n - Bonus if familiar with LangChain\n - Minimum experience of 3+ years in a similar technical role", "no"),
+        ("level-tagged years without the word experience (Sarvam SDE2)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n - 3+ years (SDE 2) or 5+ years (SDE 3) building and running production backend services.", "no"),
         ("2-5 years is a no (Sarvam)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n\u2022 2\u20135 years in DevOps, SRE, infrastructure or backend engineering", "no"),
         ("at least 2 years passes (Anyscale wording)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "We'd love to hear from you if have:\n - At least 2 year of relevant work experience", "stretch"),
         ("3+ years is a no", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n- 3+ years in DevOps, SRE, or platform engineering", "no"),

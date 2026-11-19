@@ -1,0 +1,164 @@
+{
+ "title": "Machine Learning Engineer (TE-DPS-AIM-2026-223-LD)",
+ "company": "CERN",
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PyTorch",
+   "scikit-learn",
+   "Git",
+   "Testing",
+   "security",
+   "compliance",
+   "GDPR"
+  ],
+  "on_page": [
+   "Python",
+   "PyTorch",
+   "scikit-learn",
+   "Git",
+   "Testing",
+   "security",
+   "compliance",
+   "GDPR"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "TensorFLow"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.889
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.26",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "machine",
+   "job",
+   "data",
+   "python",
+   "pytorch",
+   "sharing",
+   "english"
+  ],
+  "in_kb_not_on_page": [
+   "member",
+   "research",
+   "hours"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "federated learning",
+   "machine learning",
+   "tools and procedures",
+   "techniques and languages",
+   "since its foundation",
+   "programming techniques",
+   "organization for nuclear",
+   "nuclear research",
+   "member states",
+   "life-cycle tools",
+   "learning engineer te-dps-aim-2026-223-ld",
+   "individual circumstances",
+   "european organization",
+   "data analysis",
+   "cern the european"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
