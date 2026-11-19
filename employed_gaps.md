@@ -40,3 +40,5 @@ Each line is a candidate for scraper/targets.json.
 - Bolna · `ashby:bolna` · not in the catalogue
 - Boundless Networks Inc 1 · `workable:boundless-networks-inc-1` · not in the catalogue
 - Phaidra · `greenhouse:phaidra` · not in the catalogue
+- Traversal · `ashby:traversal` · not in the catalogue
+- Luminal · `ashby:luminal` · not in the catalogue

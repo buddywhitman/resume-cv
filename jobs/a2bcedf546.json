@@ -5,15 +5,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-17T14:22:00Z",
@@ -29,11 +26,11 @@
  ],
  "score": 64,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "scored",
  "tier": "mass",
  "title": "Software Engineer (India)",
  "track": "backend",
- "updated_at": "2026-11-19T14:20:38Z",
+ "updated_at": "2026-11-19T14:21:36Z",
  "url": "https://jobs.ashbyhq.com/Commure/b7f99d0b-e511-41ba-a585-ce636f454e99",
  "work_mode": "hybrid"
 }

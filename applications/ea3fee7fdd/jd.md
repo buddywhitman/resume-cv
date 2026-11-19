@@ -11,12 +11,18 @@ Sign in
 Join now
 AI/ML Engineer — Generative AI & LLMs
 Shodh AI  Jaipur, Rajasthan, India
-1 day ago   Be among the first 25 applicants
+6 days ago   Be among the first 25 applicants
   
 
 See who Shodh AI has hired for this role
 
  No longer accepting applications
+Use AI to assess how you fit
+
+Get AI-powered advice on this job and more exclusive features.
+
+Am I a good fit for this job?
+Tailor my resume
 About the role
 
 Shodh AI is hiring an AI/ML Engineer to help build enterprise AI applications using open-weight language models. You will work on document understanding, structured information extraction, model fine-tuning and evaluation.
@@ -78,44 +84,42 @@ Software Development
 Referrals increase your chances of interviewing at Shodh AI by 2x
 
 See who you know
-
-Get notified about new Machine Learning Engineer jobs in Jaipur, Rajasthan, India.
-
-Sign in to create job alert
+Get notified when a new job is posted.
+Set alert
 Jobs
 Intelligence Specialist jobs
 AI/ML Engineer — Generative AI & LLMs
 Similar jobs
-AI Engineer
-AI Engineer
-Biz4Group LLC
-Jaipur, Rajasthan, India
-1 year ago
-Data Scientist
-Data Scientist
-Humanli.Ai
-Jaipur, Rajasthan, India
-2 days ago
-Lead Artificial Intelligence Engineer ID87377
-Lead Artificial Intelligence Engineer ID87377
-AgileEngine
-Jaipur, Rajasthan, India
-2 weeks ago
 AI / ML Engineer
 AI / ML Engineer
 Accenture in India
 Jaipur, Rajasthan, India
 1 month ago
-Senior AI Platform Engineer
-Senior AI Platform Engineer
-PAR Technology
+AI Engineer
+AI Engineer
+Biz4Group LLC
 Jaipur, Rajasthan, India
-1 week ago
-Junior Data Scientist
-Junior Data Scientist
-Humanli.Ai
+1 year ago
+AI & LLM Systems Engineer
+AI & LLM Systems Engineer
+Electro Global
 Jaipur, Rajasthan, India
-2 days ago
+4 days ago
+AI Engineer
+AI Engineer
+Cynbit Technologies
+Jaipur, Rajasthan, India
+3 months ago
+Associate AI & LLM Systems Engineer
+Associate AI & LLM Systems Engineer
+Electro Global
+Jaipur, Rajasthan, India
+4 days ago
+Agentic AI Engineer - Assistant Vice President / Vice President
+Agentic AI Engineer - Assistant Vice President / Vice President
+iCapital
+Jaipur, Rajasthan, India
+4 days ago
 Show more jobs like this 
 People also viewed
 Custom Software Engineer
@@ -131,14 +135,14 @@ Custom Software Engineer
 Accenture in India
 
 Jaipur, Rajasthan, India
-1 week ago
-Custom Software Engineer
-Custom Software Engineer
+1 month ago
+AI & LLM Systems Engineer
+AI & LLM Systems Engineer
 
-Accenture in India
+Electro Global
 
 Jaipur, Rajasthan, India
-1 month ago
+4 days ago
 AI Native Software Engineer
 AI Native Software Engineer
 
@@ -228,11 +232,3 @@ Brand Policy
 Guest Controls
 Community Guidelines
 Language
-Sign in to see who you already know at Shodh AI
-Sign in with Email
-
-or
-
-New to LinkedIn? Join now
-
-By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.

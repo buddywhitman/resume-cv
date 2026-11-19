@@ -201,6 +201,12 @@
   "source": "posting text: \"product. - 2018 : secured pre-series a funding. - 2019 : expanded operations to india, sou\"",
   "stage": "Series A"
  },
+ "Commure": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 891.0,
+  "source": "https://pulse2.com/commure-70-million-raised-at-7-billion-valuation-for-ai-healthcare-operations-platform"
+ },
  "Commvault": {
   "checked": "2026-11-16",
   "kind": "established",
@@ -224,6 +230,12 @@
   "kind": "startup",
   "source": "https://deepintent.com/news/deepintent-vitruvian-partners-strategic-investment",
   "stage": "Late stage"
+ },
+ "Demandbase": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 150.0,
+  "source": "https://www.cmswire.com/digital-marketing/demandbase-secures-65-million-to-advance-abm/"
  },
  "Descript": {
   "checked": "2026-11-15",
@@ -506,6 +518,13 @@
   "source": "https://lumalabs.ai/blog/news/series-c",
   "stage": "Series C"
  },
+ "Luminal": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 25.0,
+  "source": "https://aifunding.me/insights/weekly-roundup-nov-9-13-2026",
+  "stage": "Series A"
+ },
  "Lyft": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -664,6 +683,13 @@
   "source": "posting text: \"22,000 employees\"",
   "stage": "Established"
  },
+ "PuppyGraph": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 10.0,
+  "source": "https://aifunding.me/insights/weekly-roundup-nov-9-13-2026",
+  "stage": "Series A"
+ },
  "Pure Storage": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -810,6 +836,13 @@
   "kind": "established",
   "source": "posting text: \"founded in 1998\"",
   "stage": "Established"
+ },
+ "Traversal": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 120.0,
+  "source": "https://dealroom.co/news/169321-traversal-raises-120m-at-1b-valuation-to-automate-incident-response/",
+  "stage": "Series B"
  },
  "True Vet Solutions": {
   "checked": "2026-11-14",

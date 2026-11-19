@@ -103,6 +103,10 @@
   "ashby",
   "llamaindex"
  ],
+ "luminal": [
+  "ashby",
+  "luminal"
+ ],
  "micron": [
   "workday",
   "micron.wd1.myworkdayjobs.com/micron/External"
@@ -135,6 +139,7 @@
   "perplexity"
  ],
  "portkey": null,
+ "puppygraph": null,
  "qualcomm": null,
  "ringgai": null,
  "runpod": [
@@ -169,6 +174,10 @@
  "togetherai": [
   "greenhouse",
   "togetherai"
+ ],
+ "traversal": [
+  "ashby",
+  "traversal"
  ],
  "truefoundry": [
   "greenhouse",
