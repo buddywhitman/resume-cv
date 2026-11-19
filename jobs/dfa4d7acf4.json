@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Ramp",
+ "coverage": 1.0,
+ "dedupe_key": "rampresearchengineeragenticsystems",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-19T02:15:31Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-19T02:18:44Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "dfa4d7acf4",
+ "jd_match": 1.0,
+ "location": "Remote (US)",
+ "location_scope": "remote",
+ "packet": "applications/dfa4d7acf4",
+ "posted_at": "2026-11-18",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 68,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Research Engineer, Agentic Systems",
+ "track": "research",
+ "updated_at": "2026-11-19T02:18:44Z",
+ "url": "https://jobs.ashbyhq.com/ramp/f90d32c1-7c10-4161-8913-075e1b423697",
+ "work_mode": "remote"
+}
