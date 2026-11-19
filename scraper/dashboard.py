@@ -11034,7 +11034,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             if current_tier in ("pro", "ultimate"):
                 if existing_sub and tier in ("pro", "ultimate") and tier != current_tier:
-                    result = dodo_payments.change_plan(existing_sub, tier, interval)
+                    result = dodo_payments.change_plan(
+                        existing_sub, tier, interval, return_url=f"{PUBLIC_BASE_URL}/?upgraded=1")
+                    log.info("billing upgrade clerk=%s %s->%s interval=%s sub=%s changed=%s "
+                             "link=%s err=%s", clerk_id, current_tier, tier, interval,
+                             existing_sub, bool(result.get("changed")),
+                             bool(result.get("payment_link")), result.get("error", ""))
+                    analytics.capture("upgrade_attempted", clerk_id, from_tier=current_tier,
+                                      to_tier=tier, interval=interval,
+                                      ok=bool(result.get("changed")),
+                                      via_link=bool(result.get("payment_link")),
+                                      error=result.get("error", ""))
                     self.send_json(result, 200 if result.get("changed") else 400)
                     return
                 self.send_json({"error": "You already have an active plan. Use Manage "
@@ -11111,6 +11121,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Verification failed"}, 400)
                 return
             ident = dodo_payments.event_identity(evt)
+            if ident["type"] in ("payment.failed", "subscription.failed", "subscription.on_hold"):
+                _d = evt.get("data") or {}
+                log.warning("Dodo %s sub=%s payment=%s clerk=%s amount=%s %s method=%s "
+                            "charge_type=%s error_code=%s error=%s", ident["type"],
+                            ident["subscription_id"], ident["payment_id"], ident["clerk_id"],
+                            _d.get("total_amount"), _d.get("currency"),
+                            _d.get("payment_method"), _d.get("charge_type"),
+                            _d.get("error_code"), _d.get("error_message"))
+                analytics.capture("payment_failed", ident["clerk_id"] or ident["customer_id"] or "dodo",
+                                  event=ident["type"], error_code=_d.get("error_code"),
+                                  payment_method=_d.get("payment_method"),
+                                  charge_type=_d.get("charge_type"),
+                                  amount=_d.get("total_amount"), currency=_d.get("currency"))
             # Every verified Dodo event is recorded, including the ones we don't act on yet
             # (payment.succeeded / payment.failed / subscription.past_due). That gives a
             # per-event audit trail, and a retry is recognised by its webhook-id.

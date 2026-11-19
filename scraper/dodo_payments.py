@@ -519,29 +519,53 @@ def customer_portal_link(customer_id: str, return_url: str = "") -> str:
     return resp.get("link", "")
 
 
-def change_plan(subscription_id: str, tier: str, interval: str = "monthly") -> dict:
+def change_plan(subscription_id: str, tier: str, interval: str = "monthly",
+                return_url: str = "") -> dict:
     """Move an existing subscription to another plan instead of selling a second one.
     Prorated immediately, and refused (not applied) if the extra charge fails."""
     pid = product_id(tier, interval)
     if not pid:
         return {"error": "That plan is not available."}
-    try:
-        resp = _api("POST", f"/subscriptions/{urllib.parse.quote(subscription_id)}/change-plan",
-                    {"product_id": pid, "quantity": 1,
-                     "proration_billing_mode": "prorated_immediately",
-                     "on_payment_failure": "prevent_change",
-                     "metadata": {"tier": tier, "interval": interval}})
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
-        log.warning("Dodo change-plan failed (%s): %s", e.code, detail)
-        if "PENDING_PLAN_CHANGE_EXISTS" in detail:
-            return {"error": "An upgrade is already awaiting payment. Finish that payment "
-                             "or wait a few minutes, then try again."}
+    path = f"/subscriptions/{urllib.parse.quote(subscription_id)}/change-plan"
+    body = {"product_id": pid, "quantity": 1,
+            "proration_billing_mode": "prorated_immediately",
+            "on_payment_failure": "prevent_change",
+            "metadata": {"tier": tier, "interval": interval}}
+    # Why a hosted payment link first: the saved mandate is registered at the OLD plan's
+    # price (mandate_ceiling_paise), so charging the prorated Ultimate difference to it
+    # fails instantly with LIMIT_EXCEEDED ("order created, immediately failed" - seen on
+    # every UPI Pro -> Ultimate attempt, 2026-11-13/14). A checkout link lets the customer
+    # authorise the new amount. Needs the Dodo business capability
+    # allow_plan_change_via_payment_link; a 422 means it is off, so fall back to the
+    # saved-method charge (still right for cards with a high mandate).
+    attempts = (("link", {**body, "collect_via_payment_link": True,
+                          "cancel_older_payment_link": True,
+                          **({"return_url": return_url} if return_url else {})}),
+                ("saved_method", body))
+    resp, last = {}, ""
+    for mode, payload in attempts:
+        try:
+            resp = _api("POST", path, payload)
+            log.info("dodo change-plan ok sub=%s tier=%s interval=%s mode=%s payment_id=%s "
+                     "has_link=%s", subscription_id, tier, interval, mode,
+                     resp.get("payment_id"), bool(resp.get("payment_link")))
+            break
+        except urllib.error.HTTPError as e:
+            last = e.read().decode("utf-8", "replace")[:300]
+            log.warning("dodo change-plan failed sub=%s tier=%s mode=%s status=%s body=%s",
+                        subscription_id, tier, mode, e.code, last)
+            if mode == "link" and e.code == 422:
+                continue  # capability off / option rejected: try the saved method
+            if "PENDING_PLAN_CHANGE_EXISTS" in last:
+                return {"error": "An upgrade is already awaiting payment. Finish that payment "
+                                 "or wait a few minutes, then try again."}
+            return {"error": "Could not change your plan. Please try again."}
+        except Exception as e:
+            log.warning("dodo change-plan error sub=%s mode=%s: %s", subscription_id, mode, e)
+            return {"error": "Could not change your plan. Please try again."}
+    else:
         return {"error": "Could not change your plan. Please try again."}
-    except Exception as e:
-        log.warning("Dodo change-plan failed: %s", e)
-        return {"error": "Could not change your plan. Please try again."}
-    return {"changed": True, "payment_link": resp.get("payment_link", "")}
+    return {"changed": True, "payment_link": resp.get("payment_link") or ""}
 
 
 def event_identity(event: dict) -> dict:
