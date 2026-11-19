@@ -57,6 +57,9 @@ Then take a role under "Deep tier still to prepare" **that has a real KB match**
 - A shell `cd` into `.jobhunt-state/applications/<id>` can make the harness treat it as a worktree: run scripts with absolute paths (`python /home/user/resume-cv/jobhunt/tracker.py ...`) from the repo root instead.
 - After every scout or deep batch: `run.py queue`, `tracker.py sync`, `vault_export.py --push`, republish the Apply Queue artifact (read it first), commit the regenerated `STATE.md`/`personal/`/`career-kb/companies/` to a branch (never `main`) so the working tree is clean.
 
+## Pull requests (owner, 2026-11-19)
+Always merge a PR yourself once CI/CD passes; fix any breakage first (root cause, never skip or disable a test). Mark a draft ready, check it is mergeable and green, then merge (squash for docs and small fixes). Never merge `jobhunt-state` into `main`; the vault branch is merged only when the owner asks.
+
 ## Standing instructions from the owner (2026-11-15)
 - **Prepare everything possible in advance without asking**: deep-prep every eligible deep-tier role (deadline first, then score), research, people, résumé override, form answers, outreach, one-page notes. The owner approved this work wholesale.
 - Still never done by an agent: submitting applications, sending messages or emails, accepting or declining anything, creating accounts. Gmail: drafts only. The owner sends and submits (or the local `jobhunt-apply` routine does, on their computer).
