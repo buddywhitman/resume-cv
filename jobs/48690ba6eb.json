@@ -1,0 +1,24 @@
+{
+ "ats": "generic",
+ "company": "Gem",
+ "dedupe_key": "gemaiengineer",
+ "first_seen": "2026-11-19T02:19:05Z",
+ "history": [],
+ "id": "48690ba6eb",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 51,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-19T02:19:05Z",
+ "url": "https://jobs.gem.com/cloudraft/am9icG9zdDoWrT880w5G_ytkz1ZRK_wj",
+ "work_mode": null
+}

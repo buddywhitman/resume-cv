@@ -354,6 +354,13 @@
   "source": "https://gevernova.com/news/press-releases/ge-vernova-completes-spin-off-begins-trading-new-york-stock-exchange",
   "stage": "Public"
  },
+ "Genesis AI": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 500.0,
+  "source": "https://techcrunch.com/2026/11/17/genesis-ai-raises-500-million-to-deploy-electric-glove-wearing-robots/",
+  "stage": "Series A"
+ },
  "Gimlet Labs": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -404,6 +411,13 @@
   "kind": "established",
   "source": "https://investors.hpe.com",
   "stage": "Public"
+ },
+ "Humyn Labs": {
+  "checked": "2026-11-19",
+  "kind": "startup",
+  "raised_musd": 47.0,
+  "source": "https://theaiinsider.tech/2026/11/18/indias-humyn-labs-raises-47m-in-series-a-funding-to-expand-physical-ai-training-and-deployment-services/",
+  "stage": "Series A"
  },
  "ICEYE": {
   "checked": "2026-11-18",

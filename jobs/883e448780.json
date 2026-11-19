@@ -1,0 +1,24 @@
+{
+ "ats": "generic",
+ "company": "Gem",
+ "dedupe_key": "gemaiengineer",
+ "first_seen": "2026-11-19T02:18:58Z",
+ "history": [],
+ "id": "883e448780",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 51,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-19T02:18:58Z",
+ "url": "https://jobs.gem.com/synthio-labs/am9icG9zdDpWneATcoU70jM8V34hkCGz",
+ "work_mode": null
+}
