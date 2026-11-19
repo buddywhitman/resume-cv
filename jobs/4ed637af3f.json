@@ -3,20 +3,19 @@
  "company": "Telnyx",
  "dedupe_key": "telnyxaiforwarddeployedengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-14T05:43:45Z",
  "history": [],
  "id": "4ed637af3f",
+ "jd_failures": 1,
  "location": "Remote",
  "location_scope": "remote",
  "posted_at": "2026-11-05",
@@ -31,7 +30,7 @@
  "tier": "mass",
  "title": "AI Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-19T02:18:35Z",
+ "updated_at": "2026-11-19T14:20:27Z",
  "url": "https://job-boards.greenhouse.io/telnyx54/jobs/8196707003",
  "work_mode": "remote"
 }

@@ -61,18 +61,21 @@ Phone*
 Address
 Resume*
 Attach resume or Paste resume
-How many years of experience do you have working with Large Language Models (LLMs)*
+How many years of professional experience do you have in AI Engineering, Machine Learning, or a related field?*
 -- No answer --
 Less than 1 year
 1-2 years
 3-4 years
 5+ years
-Which Large Language Models (LLMs) do you have hands-on experience with for fine-tuning and prompt engineering? (Select all that apply):*
+Which areas of Artificial Intelligence have you had hands-on experience working with?*
 None
-GPT (OpenAI)
-Llama (Meta)
-Claude (Anthropic)
-Others
+Generative AI / Large Language Models (LLMs)
+Natural Language Processing (NLP)
+Computer Vision / Image Recognition
+Machine Learning / Deep Learning
+Speech Recognition / Audio AI
+AI Agents and Autonomous Systems
+Other
 Which programming languages and tools do you have professional experience with? (Select all that apply):*
 None
 Python

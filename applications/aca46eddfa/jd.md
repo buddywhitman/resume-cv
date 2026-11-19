@@ -123,7 +123,3 @@ At Mactores, we are committed to providing equal opportunities in all of our emp
  
  
 Note: Please answer as many questions as possible with this application to accelerate the hiring process.
-
-
-
-
