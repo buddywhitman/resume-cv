@@ -519,6 +519,9 @@ def intake(urls, source="web"):
             slug_name = re.sub(r"[-_.]+", " ", re.sub(r"\.(ai|io|com|co|dev)$", lambda m: " " + m.group(1).upper() if m.group(1) == "ai" else "", b[1])).strip()
             company = next((t.get("name") for t in discover.catalogue() if discover.board_of(t) == b), None) \
                 or (company if company and company != company.lower() else None) or (slug_name.title() if slug_name == slug_name.lower() else slug_name)
+        elif re.match(r"https?://jobs\.gem\.com/", u):       # Gem hosts many employers: the first path segment is the employer, never "Gem"
+            slug = urllib.parse.urlparse(u).path.strip("/").split("/")[0]
+            company = (company if company and company.lower() not in ("gem", slug.lower()) else None) or slug.replace("-", " ").replace("_", " ").title()
         elif not company or company == company.lower():
             m = re.search(r"(?:\bat|@|\|)\s*([A-Z][\w&. ]{1,40})\s*$", title)
             company = (m.group(1).strip() if m else (company or urllib.parse.urlparse(u).netloc.split(".")[-2])).replace("-", " ").title()

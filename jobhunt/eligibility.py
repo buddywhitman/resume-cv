@@ -51,6 +51,13 @@ REGION_LOCK = re.compile(r"(candidates?|applicants?|you|employees?|hires?|team m
                          r"|(u\.?s\.?a?|united states|canada|uk|eu|europe)[- ]based (candidates?|applicants?|only|remote)"
                          r"|open to (candidates|applicants) (based |located |residing )?in (the )?(u\.?s\.?a?\b|united states|canada|uk\b|united kingdom|europe|eu\b|emea|north america)"
                          r"|(eligible|authori[sz]ed) to work in (the )?(u\.?s\.?a?\b|united states|canada|uk\b|united kingdom|eu\b|european union)", re.I)
+_REG = r"(the )?(u\.?s\.?a?\b|united states|canada|uk\b|united kingdom|europe|eu\b|european union|emea|north america|latin america|latam|australia|germany|france|ireland|netherlands|spain|poland)"
+RESIDENCY_EXTRA = [
+    (r"(must|should|need to|required to) (currently |legally |permanently )*(be )?(currently |legally |permanently )*(a )?(legal )?resident(s)? (of|in) " + _REG, "must be a resident of a region you are not in"),
+    (r"(open|available|restricted|limited) (only )?to (legal )?(residents|citizens|candidates|applicants) (of|in|based in|located in) " + _REG + r"[^.\n]{0,12}\bonly\b|(residents|citizens) of " + _REG + r" only", "open only to residents of another region"),
+    (r"(applicants?|candidates?) (must|should|need to) (already )?(live|reside|be (based|located)|be resident)[^.\n]{0,15}\b(in|within) " + _REG, "must live in a region you are not in"),
+]
+AUTH_BLOCKERS += RESIDENCY_EXTRA
 # Remote roles: only these close the door. Sponsorship wording does not (nobody needs a visa to work from India).
 REMOTE_HARD = [
     (r"(will |can )?only (employ|hire|consider|accept) (those|candidates|individuals|applicants|people|persons) (who are )?(legally |currently )?(authori[sz]ed|eligible|permitted) to work in (the )?(u\\.?s\\.?a?\\b|united states|uk\\b|united kingdom|canada|eu\\b|europe)", "employs only people already authorised to work in that country"),
@@ -61,6 +68,7 @@ REMOTE_HARD = [
     (r"(no|not (accepting|considering|open to)|unable to (hire|engage)|do not (hire|engage|work with)) (independent )?(contractors|c2c|corp[- ]to[- ]corp|third[- ]part(y|ies)|agencies)|w-?2 only|\bno c2c\b", "does not take contractors"),
     (r"(not|cannot|can ?not|unable to) (hire|employ|consider) (candidates|applicants|anyone|people) (located |based |residing )?(outside|out of) (of )?(the )?(u\.?s|united states|canada|uk|europe|eu\b|emea)", "does not hire outside its home region"),
 ]
+REMOTE_HARD += RESIDENCY_EXTRA
 CONTRACTOR_OK = re.compile(r"\b(contractor|contract (role|position|basis|engagement)|independent contractor|freelanc\w+|b2b (contract|basis|invoice)|consultant basis|1099|corp[- ]to[- ]corp|c2c)\b|employer of record|\beor\b|\bdeel\b|remote\.com|oyster ?hr|\brippling global\b|international (contractors?|hires?|candidates?)|(hire|hiring|work) (from )?(anywhere|globally|worldwide|internationally)|global(ly)? (remote|distributed)|any (country|location|time ?zone)|contract[- ]to[- ]hire", re.I)
 SPONSOR_OK = re.compile(r"(visa|immigration|work permit|relocation) (sponsorship|support|assistance|package)s? ?(is |are |will be )?(available|provided|offered|possible|included)|we (do |will |can |are (happy|able) to )?sponsor|sponsors? (work )?(visas?|permits?)|(offer|provide)s? (visa|immigration) (sponsorship|support)|visa sponsorship: ?yes|relocation (assistance|support|package|bonus)", re.I)
 INDIA_OK = re.compile(r"\bindia\b|bengaluru|bangalore|\bapac\b|anywhere in the world|work from anywhere|any ?where on earth|globally distributed|fully distributed|hire (globally|anywhere|worldwide|internationally)|across the globe|any (country|time ?zone)|employer of record|\beor\b|via deel|remote\.com|oyster ?hr|international contractor|contractors? (anywhere|worldwide|globally)", re.I)
@@ -72,6 +80,7 @@ SENIOR_JD = [
 DEGREE_BLOCK = [
     (r"(currently )?(enrolled in|pursuing|working towards?) an? (ph\.?d|doctoral|doctorate)|ph\.?d\.? (student|candidate)s? (only|required)|must (have|hold) (a |an )?(ph\.?d|doctorate)|ph\.?d\.? (is )?(required|mandatory)|\bph\.?d\.? in [^.\n]{0,60}(required|is a must)", "PhD or PhD students only"),
     (r"(currently )?(enrolled in|pursuing) an? (master'?s|m\.?s\.?c?|m\.?tech|mba|graduate) (degree|program(me)?)(?! or)(?![^.\n]{0,25}(bachelor|b\.?tech|b\.?e\b|undergrad))", "master's students only"),
+    (r"(current |active )?(enrol(l)?ment|registration) (in|on) an? (master'?s|m\.?s\.?c?|m\.?tech|mba|graduate) (degree|program(me)?)(?![^.\n]{0,25}(bachelor|b\.?tech|b\.?e\b|undergrad))", "master's students only"),
     (r"(master'?s|m\.?tech|m\.?s\.?) (degree )?(is )?(required|mandatory|is a must)(?![^.\n]{0,30}(or|bachelor|equivalent))", "master's degree required"),
 ]
 IMMEDIATE = re.compile(r"immediate (joiner|joining|start)|join(ing)? immediately|start immediately|available to (start|join) (immediately|asap|right away)|notice period[^.\n]{0,30}(\b(0|15|30)\b|immediate)|(can|able to) join within \d+ (days|weeks)", re.I)
@@ -573,6 +582,9 @@ def selftest():
         ("2026 batch only", dict(base), "Eligibility: 2025 and 2026 batch graduates.", "no"),
         ("abroad on-site, sponsors", dict(base, location="London, UK", role_type=None), "Visa sponsorship is available for this role.", "stretch"),
         ("abroad on-site, silent", dict(base, location="Berlin", role_type=None), "Come build with us in Berlin.", "no"),
+        ("master's-only enrolment noun form", dict(base, role_type=None, location="Remote", work_mode="remote"), "Requirements\nCurrent enrolment in a master's programme is required.", "no"),
+        ("must be legally resident in Germany", dict(base, location="Remote", work_mode="remote"), "You must be legally resident in Germany.", "no"),
+        ("open to residents of Canada only", dict(base, location="Remote", work_mode="remote"), "This role is open to residents of Canada only.", "no"),
         ("US on-site, sponsors", dict(base, location="San Francisco, CA | New York City, NY", role_type=None), "We do sponsor visas!", "no"),
     ]
     bad = 0
