@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "stretch: asks for up to 2 years (- At least 2 years of experience, including startup experience as a founding engineer or a)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-20T02:15:28Z",
+ "history": [],
+ "id": "e89434c6fd",
+ "location": "remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-17",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Founding Engineer",
+ "track": "founding-eng",
+ "updated_at": "2026-11-20T02:17:23Z",
+ "url": "https://jobs.ashbyhq.com/Clera/594ab934-253f-436f-ba19-3a3cffcf5fdc",
+ "work_mode": "remote"
+}

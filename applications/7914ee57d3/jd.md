@@ -11,13 +11,19 @@ Sign in
 Join now
 Full Stack Developer
 EduRun Group  Delhi, Delhi, India
-4 days ago   Over 200 applicants
+1 week ago   Over 200 applicants
   
 
 See who EduRun Group has hired for this role
 
 Apply 
 Save
+Use AI to assess how you fit
+
+Get AI-powered advice on this job and more exclusive features.
+
+Am I a good fit for this job?
+Tailor my resume
 We are seeking a skilled Full Stack Developer to join our dynamic team in the Delhi-NCR region. The ideal candidate will have a strong background in both front-end and back-end development, with a particular focus on React and API integration. As a Full Stack Developer, you will be responsible for designing, developing, and maintaining web applications that provide an exceptional user experience. Key Responsibilities: - Collaborate with cross-functional teams to define, design, and ship new features. - Develop and maintain high-quality web applications using React for the front end and various back-end technologies. - Integrate APIs to enhance application functionality and performance. - Troubleshoot and debug applications to optimize performance. - Participate in code reviews and contribute to team knowledge sharing. - Stay updated with emerging technologies and industry trends to ensure our applications remain cutting-edge. Required Skills: - Proficiency in React and API development. - Strong understanding of web development principles and best practices. - Experience with version control systems, preferably Git. - Ability to work collaboratively in a team environment. - Excellent problem-solving skills and attention to detail. If you are passionate about building innovative web applications and have the required skills and experience, we would love to hear from you. Join us in creating impactful solutions that drive our business forward.
 
 This job is provided by Shine.com
@@ -39,6 +45,11 @@ Jobs
 Javascript Developer jobs
 Full Stack Developer
 Similar jobs
+Full-Stack Developer
+Full-Stack Developer
+Siemens
+Noida, Uttar Pradesh, India
+1 week ago
 Full Stack Engineer
 Full Stack Engineer
 Accenture in India
@@ -54,20 +65,15 @@ Full Stack Engineer
 Full Stack Engineer
 Accenture services Pvt Ltd
 Gurugram, Haryana, India
-2 weeks ago
+3 weeks ago
+Full Stack Engineer
+Full Stack Engineer
+CITYFURNISH
+Gurugram, Haryana, India
+3 weeks ago
 Full Stack Developer
 Full Stack Developer
 Comviva
-Gurugram, Haryana, India
-1 month ago
-Full Stack Developer
-Full Stack Developer
-Scrubsy
-Gurgaon, Haryana, India
-2 months ago
-Full Stack Engineer
-Full Stack Engineer
-Accenture in India
 Gurugram, Haryana, India
 1 month ago
 Show more jobs like this 
@@ -78,7 +84,14 @@ Full Stack Engineer
 Accenture in India
 
 Gurugram, Haryana, India
-1 month ago
+3 weeks ago
+Full Stack Engineer
+Full Stack Engineer
+
+Accenture in India
+
+Gurugram, Haryana, India
+3 weeks ago
 Full Stack Engineer
 Full Stack Engineer
 
@@ -92,28 +105,35 @@ Full Stack Engineer
 Accenture in India
 
 Gurugram, Haryana, India
-1 day ago
+6 days ago
 Full Stack Engineer
 Full Stack Engineer
 
 Accenture services Pvt Ltd
 
 Gurugram, Haryana, India
-2 days ago
+1 week ago
 Full Stack Engineer
 Full Stack Engineer
 
 Accenture services Pvt Ltd
 
 Gurugram, Haryana, India
-2 days ago
+1 week ago
 Full Stack Engineer
 Full Stack Engineer
 
 Accenture services Pvt Ltd
 
 Gurugram, Haryana, India
-2 days ago
+1 week ago
+Full Stack Engineer
+Full Stack Engineer
+
+Accenture services Pvt Ltd
+
+Gurugram, Haryana, India
+1 week ago
 Full Stack Engineer
 Full Stack Engineer
 
@@ -124,24 +144,10 @@ Gurugram, Haryana, India
 Full Stack Engineer
 Full Stack Engineer
 
-Accenture services Pvt Ltd
-
-Gurugram, Haryana, India
-2 days ago
-Full Stack Engineer
-Full Stack Engineer
-
 Accenture in India
 
 Gurugram, Haryana, India
-1 day ago
-Full Stack Engineer
-Full Stack Engineer
-
-Accenture services Pvt Ltd
-
-Gurugram, Haryana, India
-2 days ago
+6 days ago
 Similar Searches
 Javascript Developer jobs
 14,295 open jobs
@@ -182,3 +188,11 @@ Brand Policy
 Guest Controls
 Community Guidelines
 Language
+Sign in to see who you already know at EduRun Group
+Sign in with Email
+
+or
+
+New to LinkedIn? Join now
+
+By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.

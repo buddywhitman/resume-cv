@@ -1,0 +1,115 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Are you legally eligible to work in Bulgaria on an ongoing basis?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Applicant Privacy Notice",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I acknowledge receipt of the Applicant Privacy Notice."
+  ]
+ },
+ {
+  "label": "Do you know anyone who works at Smartsheet?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "How did you hear about us?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Ada Developer's Academy",
+   "Afrotech",
+   "Cinde Jobs",
+   "Edlyft",
+   "Employee Referral",
+   "Google",
+   "Handshake",
+   "Hired.com",
+   "Industry Event",
+   "Latinas in Tech",
+   "LinkedIn",
+   "Out in Tech",
+   "Other Job Board",
+   "Smartsheet Careers Site",
+   "Smartsheet Event",
+   "University Event",
+   "Women in Tech Regatta",
+   "Women Who Code",
+   "Other",
+   "Former Smartsheet Employee"
+  ]
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "In our pursuit of AI-driven advancements, how would you rate your overall familiarity with artificial intelligence (AI) concepts and tools?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "1 - Not familiar at all",
+   "2 - Slightly familiar (e.g., have read about AI but no hands-on experience)",
+   "3 - Moderately familiar (e.g., used AI tools like ChatGPT, Gemini, Copilot, Midjourney, etc.)",
+   "4 - Very familiar (e.g., regularly incorporate AI tools personally and/or professionally into your work)",
+   "5 - Expert level (e.g., build or train AI models, work with ML frameworks, led organization wide AI enablement efforts)"
+  ]
+ },
+ {
+  "label": "Are you legally eligible to work in Bulgaria on an ongoing basis?\n",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

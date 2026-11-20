@@ -1,0 +1,102 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Share your GitHub URL and identify 1–2 projects you've personally built or significantly contributed to. Briefly explain your specific contributions.",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Share a link to your website, portfolio, or a personal project: ",
+  "required": false,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Client-facing experience: Have you worked directly with clients or external stakeholders to translate business requirements into technical solutions? If yes, briefly describe your experience.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "AI for Devs — Where Are You? Check the highest level that describes how you work today",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "1. None",
+   "2. New to it but keen to learn",
+   "3. Copy/Paste Assistant: TL;DR: AI writes it, I paste it in. (e.g., generating unit tests, docstrings, or simple helper functions, saving 10-20% of time.)",
+   "4. Level 1.5 — Autocomplete + Occasional Help: TL;DR: I still type most of it, but AI fills the gaps. (e.g., relying on Copilot for autocompletion, using AI mainly for docs/boilerplate, typing ~50% of the code.)",
+   "5. Level 2 — File Dumper: TL;DR: I paste my code into ChatGPT to figure out what's wrong. (e.g., copying files/functions into chat windows for debugging/explanations, then manually pasting the reviewed answer back.)",
+   "6. Level 2.5 — Feature Outsourcer: TL;DR: I have AI write the feature, then paste it into my editor. (e.g., giving AI a ticket/description to write the full feature, then cleaning it up in the IDE.)",
+   "7. Level 3 — Agent User: TL;DR: I have agents ready to run and I know when to use them. (e.g., using configured coding agents for specific tasks like testing or refactoring, directing the agent and iterating.)",
+   "8. Level 3.5 — Agent Delegator: TL;DR: I hand a full task to Claude Code or Devin and review the result. (e.g., managing AI like a contractor, giving a full task description and reviewing the end-to-end output.)"
+  ]
+ },
+ {
+  "label": "Which AI tools do you primarily use for coding assistance? (Select all that apply)",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "A. GitHub Copilot (or similar IDE extensions like Cursor, CodeWhisperer)",
+   "B. ChatGPT / Gemini / Claude (Chat-based interactions)",
+   "C. Specific AI Agents (e.g., self-configured agents, Devin, Claude Code)",
+   "D. AI-enhanced IDE features (e.g., debugging, refactoring tools)",
+   "E. None",
+   "F. Something else"
+  ]
+ },
+ {
+  "label": "Agentic AI Experience: In 2026, what agentic AI tools, workflows, or harness-driven solutions have you personally built or implemented? Please provide specific examples of your contributions and highlight what you would be able to demonstrate during a technical interview.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]
