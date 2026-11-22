@@ -42,3 +42,4 @@ Each line is a candidate for scraper/targets.json.
 - Phaidra · `greenhouse:phaidra` · not in the catalogue
 - Traversal · `ashby:traversal` · not in the catalogue
 - Luminal · `ashby:luminal` · not in the catalogue
+- Stellar Cyber · `workable:stellar-cyber` · not in the catalogue
