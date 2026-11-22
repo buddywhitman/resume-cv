@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Supabase",
+ "dedupe_key": "supabasemultigresdeploymentengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series F (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-22T02:17:32Z",
+ "history": [],
+ "id": "7dfcdeeebb",
+ "location": "Remote, Global",
+ "location_scope": "remote",
+ "posted_at": "2026-11-19",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Multigres Deployment Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-22T02:18:03Z",
+ "url": "https://jobs.ashbyhq.com/supabase/f035bda1-b5d3-4c5b-8736-b9c335fe1c3b",
+ "work_mode": "remote"
+}

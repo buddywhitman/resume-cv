@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Render",
+ "dedupe_key": "rendersoftwareengineerapplicationsecurityalllevels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'sf or    us canada' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-22T02:16:27Z",
+ "history": [],
+ "id": "c80e01fe5a",
+ "location": "SF or Remote (US/Canada)",
+ "location_scope": "remote",
+ "posted_at": "2026-11-20",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for sf or    us canada: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Application Security (all levels)",
+ "track": "backend",
+ "updated_at": "2026-11-22T02:18:03Z",
+ "url": "https://jobs.ashbyhq.com/render/9c7e862a-c9fe-48a8-aaf8-26f8e25c66f5",
+ "work_mode": "remote"
+}

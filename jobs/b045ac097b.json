@@ -4,13 +4,16 @@
  "company": "HR Yaar",
  "dedupe_key": "hryaarembeddedengineer",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
+  "contractor_route": null,
   "needs": [
-   "jd"
+   "stage"
   ],
   "reasons": [
-   "unknown: could not read the description (page text too short)"
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
+  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
@@ -46,7 +49,7 @@
  "tier": "mass",
  "title": "Embedded Engineer",
  "track": "embedded",
- "updated_at": "2026-11-20T02:17:36Z",
+ "updated_at": "2026-11-22T02:18:16Z",
  "url": "https://in.linkedin.com/jobs/view/embedded-engineer-at-hr-yaar-4488660239",
  "visa_likelihood": 0.165,
  "work_mode": "unspecified",

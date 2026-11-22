@@ -1,0 +1,142 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you have at least 2 years production experience with Elixir?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Which best describes your experience with the Elixir/OTP ecosystem specifically?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Deep — I've built and maintained OTP applications in production (GenServers, supervision trees, releases)",
+   "Comfortable — I've used Elixir in production and I'm familiar with core OTP concepts",
+   "Learning — I have some Elixir experience but limited OTP exposure",
+   "New to Elixir — My functional programming experience is in other languages"
+  ]
+ },
+ {
+  "label": "How would you rate your experience with distributed systems and microservice architectures?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Extensive — I've designed and built microservice architectures in production",
+   "Solid — I've worked within microservice-based systems and understand the tradeoffs",
+   "Some exposure — I've worked with monoliths but have limited microservices experience",
+   "None"
+  ]
+ },
+ {
+  "label": "Which best describes your typical level of ownership in engineering teams?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I lead technical decisions and mentor others, owning systems end-to-end",
+   "I independently own features and contribute to architectural decisions",
+   "I deliver work within a defined scope with guidance from senior engineers",
+   "I'm early in my career and learning on the job"
+  ]
+ },
+ {
+  "label": "Are you comfortable with taking 1 week on-call rotations once a month?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "How would you rate your English communication skills in a professional, remote work environment?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Native / Bilingual proficiency",
+   "Professional working proficiency (comfortable in meetings, written communication, and technical discussions)",
+   "Intermediate (can communicate but may struggle with complex or fast-paced discussions)",
+   "Basic / Elementary"
+  ]
+ },
+ {
+  "label": "OFAC: Please indicate whether you are either a citizen or lawful permanent resident of any of the following countries: Cuba, Crimea, Iran, North Korea, Russia, Syria or Sudan.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Do you now or in the future require Visa sponsorship for employment for the countries in which this role is posted?         \n* Please note that visa sponsorship is not automatically provided for all positions and varies depending on the specific role and its requirements.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If \"yes\" to the previous questions, what is the basis of your current work authorization and when does it expire? ",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "What is your base salary expectation?  Please specify in USD currency",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

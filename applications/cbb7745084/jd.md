@@ -23,7 +23,7 @@ IT Security Unbefristeter Arbeitsvertrag Berufseinstieg
 
 Frauenfeld
 
-11h
+1w
 
 Dein künftiger Arbeitgeber ist ein internationales tätiges Schweizer Familienunternehmen der Industrietechnologie mit Sitz in der Ostschweiz. Seine Produkte stecken in Maschinen und Anlagen auf der ganzen Welt, entsprechend vernetzt ist die IT-Landschaft mit Standorten auf mehreren Kontinenten. Das IT-Security-Team schützt diese globale Infrastruktur und baut die Sicherheit Schritt für Schritt weiter aus. Für den Einstieg in dieses Team suchen wir eine Person, die technisch solide startet und Security mit Begeisterung in die Organisation trägt.
 
@@ -99,13 +99,21 @@ Apply
 Share
 Prefer to apply directly? Try the company portal
 Jobs at cyberunity AG
+Cyber Security Architect (m/w/d) 80-100%
+
+Aarau
+
+IT Security Unbefristeter Arbeitsvertrag Berufserfahren
+
+1mo
+
 Security Engineer 80-100% (a)
 
 Zürich
 
 IT Security Unbefristeter Arbeitsvertrag Berufserfahren
 
-3w
+1mo
 
 Azure Infrastructure Engineer (a) 80-100%
 
@@ -113,7 +121,7 @@ Kreuzlingen
 
 IT Security Unbefristeter Arbeitsvertrag Berufserfahren
 
-3w
+1mo
 
 IT Security System Engineer (a) 80-100%
 
@@ -121,23 +129,15 @@ Zug
 
 IT Security Unbefristeter Arbeitsvertrag
 
-3w
+1mo
 
-Network Security Engineer (a) 100%
-
-Zug
-
-IT Security Unbefristeter Arbeitsvertrag Berufserfahren
-
-3w
-
-OT Security Engineer (a) 80-100%
+IAM System Engineer (a) 80-100%
 
 Zug
 
 IT Security Unbefristeter Arbeitsvertrag Berufserfahren
 
-3w
+1mo
 
 All Jobs at cyberunity AG →
 
@@ -148,7 +148,7 @@ IT Unbefristeter Arbeitsvertrag
 
 Kirchberg
 
-3w
+1mo
 
 Senior Network Engineer
 SwissPeak Partners GmbH
@@ -156,7 +156,7 @@ Infrastructure & DevOps Experienced Fulltime Permanent
 
 Zurich
 
-1d
+3d
 
 Network Engineer (w/m/d) 80-100%
 p3b AG
@@ -164,21 +164,13 @@ IT Unbefristeter Arbeitsvertrag
 
 Bern
 
-3w
+4w
 
 Senior Network & Firewall Engineer (Check Point)
 Coopers Group AG
 Remote Software Development Befristeter Arbeitsvertrag Contract
 
 Baden
-
-3w
-
-Network Developer
-Share
-Network Engineering Full Time
-
-Remote
 
 1mo
 
@@ -188,7 +180,7 @@ Consulting Engineering Unbefristeter Arbeitsvertrag
 
 Sempach
 
-3w
+1mo
 
 Senior System Engineer mit Fokus Datacenter, Network & Firewall (m/w/d)
 itesys AG
@@ -196,7 +188,7 @@ System and Network Administration Unbefristeter Arbeitsvertrag Berufserfahren
 
 Frauenfeld
 
-1w
+2w
 
 PO
 Network Customer Support Engineer
@@ -205,7 +197,15 @@ Customer Success Full Time
 
 Zürich
 
-3w
+1mo
+
+Junior System Engineer
+HEAD IT Solutions
+IT Unbefristeter Arbeitsvertrag Berufserfahren
+
+Emmen
+
+1mo
 
 Footer
 
@@ -227,28 +227,28 @@ Coopers Group AG Jobs
 Adaptyv Jobs
 Harmattan Ai Jobs
 Destinusgroup Jobs
-BucherInvest AG Jobs
-Bjak Jobs
 Oviva Jobs
+BucherInvest AG Jobs
 Sonarsource Jobs
 Excellent Go4 Jobs
-ionq Jobs
-SwissPeak Partners GmbH Jobs
+Wavestone Germany AG Jobs
+Actcareers Jobs
 cyberunity AG Jobs
+SwissPeak Partners GmbH Jobs
 Salonkee Jobs
 cross-ING AG Jobs
-Kandou Ai Jobs
-Camunda Jobs
+PROSTAFF Schweiz GmbH Jobs
+coni+partner AG Jobs
+IQ Plus AG Jobs
+Rivia Jobs
 Anybotics Jobs
 BLP Digital AG Jobs
-IQ Plus AG Jobs
-Wavestone Germany AG Jobs
 p3b AG Jobs
 PureGym AG Jobs
-Enactintelligence Jobs
-databricks Jobs
-coni+partner AG Jobs
-Pertemps ERP Jobs
 Nebius Jobs
-DeepJudge Jobs
-Rivia Jobs
+Enactintelligence Jobs
+Laelaps Jobs
+databricks Jobs
+Pertemps ERP Jobs
+Callista Group AG Jobs
+Eh Energy Jobs

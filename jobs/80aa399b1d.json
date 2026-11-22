@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Stripe",
+ "dedupe_key": "stripesoftwareengineernewgrad",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: in-office start 2027-05 is on or after your in-office date (2027-05)",
+   "ok: startup at Late stage (publicly stated)"
+  ],
+  "remote": false,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-22T02:17:29Z",
+ "history": [],
+ "id": "80aa399b1d",
+ "location": "Bangalore",
+ "location_scope": "india",
+ "posted_at": "2026-10-28",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, New Grad",
+ "track": "backend",
+ "updated_at": "2026-11-22T02:18:03Z",
+ "url": "https://stripe.com/jobs/search?gh_jid=8130876",
+ "work_mode": null
+}

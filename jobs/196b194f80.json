@@ -3,21 +3,19 @@
  "company": "Twilio",
  "dedupe_key": "twiliosoftwareengineerl1",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: asks for up to 2 years (- 1-2 years experience writing production-grade code in a modern programming language.)"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-16T07:44:33Z",
  "history": [],
  "id": "196b194f80",
+ "jd_failures": 1,
  "location": "Remote - India",
  "location_scope": "india",
  "posted_at": "2026-11-16",
@@ -32,7 +30,7 @@
  "tier": "mass",
  "title": "Software Engineer (L1)",
  "track": "backend",
- "updated_at": "2026-11-20T02:17:47Z",
+ "updated_at": "2026-11-22T02:18:23Z",
  "url": "https://job-boards.greenhouse.io/twilio/jobs/8319442",
  "work_mode": "remote"
 }

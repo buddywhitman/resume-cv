@@ -11,19 +11,24 @@ Sign in
 Join now
 Embedded Engineer
 HR Yaar  Mumbai, Maharashtra, India
-3 days ago   Over 200 applicants
+1 week ago   Over 200 applicants
   
 
 See who HR Yaar has hired for this role
 
 Apply
 Save
+Use AI to assess how you fit
+
+Get AI-powered advice on this job and more exclusive features.
+
+Am I a good fit for this job?
+Tailor my resume
 
 Direct message the job poster from HR Yaar
 
 Sarah Tribhuwan
 Sarah Tribhuwan
-Hiring senior professionals in pharma - Let’s connect! Executive Search | L&D | Research
 
 Title: Embedded Engineer - Hardware & IoT Integration
 
@@ -105,8 +110,10 @@ IT System Custom Software Development and Software Development
 Referrals increase your chances of interviewing at HR Yaar by 2x
 
 See who you know
-Get notified when a new job is posted.
-Set alert
+
+Get notified about new Embedded Engineer jobs in Mumbai, Maharashtra, India.
+
+Sign in to create job alert
 Jobs
 Embedded Design Engineer jobs
 Embedded Engineer
@@ -115,47 +122,61 @@ Embedded C Firmware Developer
 Embedded C Firmware Developer
 Capgemini Engineering
 Navi Mumbai, Maharashtra, India
-1 week ago
-Embedded Firmware Engineer
-Embedded Firmware Engineer
-Praan
-Mumbai, Maharashtra, India
-1 month ago
+2 weeks ago
+Embedded C Firmware Developer
+Embedded C Firmware Developer
+Capgemini
+Navi Mumbai, Maharashtra, India
+2 weeks ago
 Embedded Developer
 Embedded Developer
 Larsen & Toubro
 Kurla, Maharashtra, India
 1 month ago
-Embedded Systems Engineer
-Embedded Systems Engineer
-Praan
-Mumbai, Maharashtra, India
-4 months ago
+Embedded System Engineer
+Embedded System Engineer
+RYMO
+Navi Mumbai, Maharashtra, India
+1 month ago
 Embedded Systems Development Engineer
 Embedded Systems Development Engineer
 Akademika Lab Solutions
 Mumbai, Maharashtra, India
-3 months ago
-Senior Engineer - Embedded (Junior & Mid-Level)
-Senior Engineer - Embedded (Junior & Mid-Level)
-Legrand
-Thane, Maharashtra, India
-2 months ago
+4 months ago
+Firmware Engineering (High Tech) - Experienced Professional
+Firmware Engineering (High Tech) - Experienced Professional
+Schneider Electric
+Mumbai, Maharashtra, India
+1 month ago
 Show more jobs like this 
 People also viewed
+Swarm Drone Developer
+Swarm Drone Developer
+
+IIT Bombay
+
+Mumbai, Maharashtra, India
+1 day ago
 Senior Hardware Design Engineer
 Senior Hardware Design Engineer
 
 Ubiqedge
 
 Mumbai, Maharashtra, India
-3 weeks ago
+13 hours ago
 Lead I - Embedded Software
 Lead I - Embedded Software
 
 UST
 
 Mumbai, Maharashtra, India
+2 weeks ago
+Electrical Developer
+Electrical Developer
+
+Siemens
+
+Thane, Maharashtra, India
 1 week ago
 Senior Automation Tester
 Senior Automation Tester
@@ -164,55 +185,41 @@ Legrand
 
 Thane, Maharashtra, India
 2 months ago
-Service Engineeer
-Service Engineeer
+Manager - R&D Embedded System
+Manager - R&D Embedded System
 
-Kled Iot Sensing Pvt.Ltd.
+Schneider Electric
 
-Bhiwandi, Maharashtra, India
+Mumbai, Maharashtra, India
+2 weeks ago
+Manager - R&D Embedded System
+Manager - R&D Embedded System
+
+Schneider Electric
+
+Mumbai, Maharashtra, India
+2 weeks ago
+Senior Engineer I, Electronics Hardware Design
+Senior Engineer I, Electronics Hardware Design
+
+Schneider Electric
+
+Mumbai, Maharashtra, India
+1 week ago
+Senior Manager - R&D Embedded System (Hardware)
+Senior Manager - R&D Embedded System (Hardware)
+
+Schneider Electric
+
+Mumbai, Maharashtra, India
 3 months ago
-FPGA Design Engineer
-FPGA Design Engineer
+PCB Design Engineer
+PCB Design Engineer
 
-Baker Hughes
+Miko
 
 Mumbai Metropolitan Region
-1 week ago
-Embedded Wireless Protocol Engineer
-Embedded Wireless Protocol Engineer
-
-UNIDEL
-
-Mumbai, Maharashtra, India
-5 months ago
-Embedded Hardware Engineer
-Embedded Hardware Engineer
-
-Praan
-
-Mumbai, Maharashtra, India
-8 months ago
-Manager - R&D Embedded System
-Manager - R&D Embedded System
-
-Schneider Electric
-
-Mumbai, Maharashtra, India
-1 week ago
-Manager - R&D Embedded System
-Manager - R&D Embedded System
-
-Schneider Electric
-
-Mumbai, Maharashtra, India
-1 week ago
-Senior Manager - R&D Embedded Systems
-Senior Manager - R&D Embedded Systems
-
-Schneider Electric
-
-Mumbai, Maharashtra, India
-1 month ago
+7 months ago
 Similar Searches
 Embedded Design Engineer jobs
 831 open jobs
@@ -253,11 +260,3 @@ Brand Policy
 Guest Controls
 Community Guidelines
 Language
-Sign in to see who you already know at HR Yaar
-Sign in with Email
-
-or
-
-New to LinkedIn? Join now
-
-By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.

@@ -87,5 +87,3 @@ Mactores provides equal opportunities in all employment practices. We don't disc
  
  
 Note: Please answer as many questions as possible with this application to accelerate the hiring process.
-
-

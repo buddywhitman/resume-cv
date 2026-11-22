@@ -16,7 +16,7 @@
  "first_seen": "2026-11-15T02:15:27Z",
  "history": [],
  "id": "de26630320",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Munich, Germany",
  "location_scope": "abroad",
  "posted_at": "2026-10-26",
@@ -28,11 +28,11 @@
  "role_type": "new_grad",
  "score": 64,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Junior Engine Control System & Monitoring Engineer",
  "track": "embedded",
- "updated_at": "2026-11-20T02:17:47Z",
+ "updated_at": "2026-11-22T02:18:22Z",
  "url": "https://jobs.ashbyhq.com/the-exploration-company/42ff933d-1440-4963-bb8f-4614c5d3907d",
  "work_mode": null
 }

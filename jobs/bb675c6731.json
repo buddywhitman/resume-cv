@@ -10,8 +10,7 @@
   ],
   "reasons": [
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (1–2 years of relevant experience in software development, AI/ML engineering, or Generative)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "unknown"
@@ -43,7 +42,7 @@
  "tier": "mass",
  "title": "AI/ML Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-20T02:17:47Z",
+ "updated_at": "2026-11-22T02:18:21Z",
  "url": "https://in.linkedin.com/jobs/view/ai-ml-engineer-at-ecoratings-4489204109",
  "visa_likelihood": 0.165,
  "work_mode": "unspecified",

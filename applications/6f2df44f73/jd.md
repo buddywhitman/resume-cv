@@ -11,19 +11,11 @@ Sign in
 Join now
 Articleship Assistant
 CAclubindia  Bengaluru, Karnataka, India
-7 hours ago   Be among the first 25 applicants
+1 week ago   Be among the first 25 applicants
   
 
 See who CAclubindia has hired for this role
 
-Apply 
-Save
-Use AI to assess how you fit
-
-Get AI-powered advice on this job and more exclusive features.
-
-Am I a good fit for this job?
-Tailor my resume
 B Thejas and Associates
 
 Bengaluru, Karnataka
@@ -118,35 +110,47 @@ View Company Profile
 
 Share this
 
-19 October 2026
+ARTICLESHIP 16 November 2026
 
-Accountants/Articles (Freshers/Experienced)
+Audit Executives
 
-ADY & CO.
+Loonker Godawat And Company
 
-New Delhi
+Bengaluru
 
-Graduate (Any)
+B.Com
 
 View Details
 
-Featured ARTICLESHIP 31 October 2026
+13 November 2026
 
-CA Articleship
+Accountant
 
-apricus india
+New Mobile India
 
-Navi Mumbai
+Muzaffarpur
+
+B.Com
+
+View Details
+
+ARTICLESHIP 07 November 2026
+
+Article Assisstant
+
+DPV & Associates
+
+Chennai
 
 CA Inter
 
 View Details
 
-ARTICLESHIP 23 October 2026
+ARTICLESHIP 22 October 2026
 
-Articled Trainee
+Articleship intern
 
-J Y & CO
+Srinath Manikanta
 
 Hyderabad
 
@@ -154,95 +158,11 @@ CA Inter
 
 View Details
 
-ARTICLESHIP 29 October 2026
+Featured ARTICLESHIP 28 October 2026
 
-Article Assistant (CA Inter / CMA Inter) - Thrissur
+CA- Inter and Articles
 
-Varma Raja & Associates
-
-Thrissur
-
-CA Inter
-
-View Details
-
-ARTICLESHIP 20 October 2026
-
-CA ARTICLE
-
-AMKN & CO
-
-Noida
-
-CA Inter
-
-View Details
-
-10 November 2026
-
-FP&A Executive
-
-Gujarat Guardian
-
-Ankleshwar
-
-CA Final
-
-View Details
-
-ARTICLESHIP 14 November 2026
-
-Articleship Assistant
-
-B Thejas and Associates
-
-Bengaluru
-
-CA Foundation
-
-View Details
-
-ARTICLESHIP 23 October 2026
-
-CA Articleship / Article Assistant
-
-M N Rao & Associates LLP
-
-Vijayawada
-
-CA Inter
-
-View Details
-
-19 October 2026
-
-Accountants/Articles (Freshers/Experienced)
-
-ADY & CO.
-
-New Delhi
-
-Graduate (Any)
-
-View Details
-
-Featured ARTICLESHIP 31 October 2026
-
-CA Articleship
-
-apricus india
-
-Navi Mumbai
-
-CA Inter
-
-View Details
-
-ARTICLESHIP 23 October 2026
-
-Articled Trainee
-
-J Y & CO
+N N V Satish & Co.,
 
 Hyderabad
 
@@ -250,87 +170,159 @@ CA Inter
 
 View Details
 
-ARTICLESHIP 29 October 2026
+16 November 2026
 
-Article Assistant (CA Inter / CMA Inter) - Thrissur
+Assistant Article
 
-Varma Raja & Associates
-
-Thrissur
-
-CA Inter
-
-View Details
-
-ARTICLESHIP 20 October 2026
-
-CA ARTICLE
-
-AMKN & CO
-
-Noida
-
-CA Inter
-
-View Details
-
-10 November 2026
-
-FP&A Executive
-
-Gujarat Guardian
-
-Ankleshwar
-
-CA Final
-
-View Details
-
-ARTICLESHIP 14 November 2026
-
-Articleship Assistant
-
-B Thejas and Associates
+ZAK & Co. Chartered Accountants
 
 Bengaluru
 
-CA Foundation
-
-View Details
-
-ARTICLESHIP 23 October 2026
-
-CA Articleship / Article Assistant
-
-M N Rao & Associates LLP
-
-Vijayawada
-
 CA Inter
 
 View Details
 
-19 October 2026
+28 October 2026
 
-Accountants/Articles (Freshers/Experienced)
+Assistant Director/ Associate Director-Finance & Accounting
 
-ADY & CO.
+Krea University
+
+Chennai
+
+CA
+
+View Details
+
+31 October 2026
+
+Accountants
+
+sankaran and krishnan
 
 New Delhi
 
-Graduate (Any)
+B.Com
 
 View Details
 
-Featured ARTICLESHIP 31 October 2026
+ARTICLESHIP 16 November 2026
 
-CA Articleship
+Audit Executives
 
-apricus india
+Loonker Godawat And Company
 
-Navi Mumbai
+Bengaluru
+
+B.Com
+
+View Details
+
+13 November 2026
+
+Accountant
+
+New Mobile India
+
+Muzaffarpur
+
+B.Com
+
+View Details
+
+ARTICLESHIP 07 November 2026
+
+Article Assisstant
+
+DPV & Associates
+
+Chennai
 
 CA Inter
+
+View Details
+
+ARTICLESHIP 22 October 2026
+
+Articleship intern
+
+Srinath Manikanta
+
+Hyderabad
+
+CA Inter
+
+View Details
+
+Featured ARTICLESHIP 28 October 2026
+
+CA- Inter and Articles
+
+N N V Satish & Co.,
+
+Hyderabad
+
+CA Inter
+
+View Details
+
+16 November 2026
+
+Assistant Article
+
+ZAK & Co. Chartered Accountants
+
+Bengaluru
+
+CA Inter
+
+View Details
+
+28 October 2026
+
+Assistant Director/ Associate Director-Finance & Accounting
+
+Krea University
+
+Chennai
+
+CA
+
+View Details
+
+31 October 2026
+
+Accountants
+
+sankaran and krishnan
+
+New Delhi
+
+B.Com
+
+View Details
+
+ARTICLESHIP 16 November 2026
+
+Audit Executives
+
+Loonker Godawat And Company
+
+Bengaluru
+
+B.Com
+
+View Details
+
+13 November 2026
+
+Accountant
+
+New Mobile India
+
+Muzaffarpur
+
+B.Com
 
 View Details
 Show more 
@@ -345,114 +337,111 @@ Education Administration Programs
 Referrals increase your chances of interviewing at CAclubindia by 2x
 
 See who you know
-
-Get notified about new Assistant jobs in Bengaluru, Karnataka, India.
-
-Sign in to create job alert
+Get notified when a new job is posted.
+Set alert
 Jobs
 Marketing Research Executive jobs
 Articleship Assistant
 Similar jobs
 Articled Assistant
-R Karthik & Co.
+Articled Assistant
+SRPC & Co LLP
+Bengaluru, Karnataka, India
+1 day ago
+Articled Assistant
+Articled Assistant
+K Kotresh & Co.
+Bengaluru, Karnataka, India
+5 days ago
+Article Trainee
+Article Trainee
+VPJ & Associates
+Bengaluru, Karnataka, India
+4 days ago
+Articled Assistant
+Articled Assistant
+SSJNB & Co
 Bengaluru, Karnataka, India
 1 week ago
 Articled Assistant
-Articled Assistant
-Suman Lokesh & Associates
-Bengaluru, Karnataka, India
-1 week ago
-Articled Assistant
-Articled Assistant
-V. Singhi & Associates
-Bangalore Urban, Karnataka, India
-2 days ago
+Jagadeesh Gowrinaidu and Associates
+Bangalore Urban district, India
+5 days ago
 Article Assistant
-Article Assistant
-M O J & Associates
+Siva Krishna and co
 Bengaluru, Karnataka, India
-16 hours ago
-Article Assistant
-Article Assistant
-CAclubindia
-Bengaluru, Karnataka, India
-7 hours ago
-Paid Assistants/Articled Assistants
-Paid Assistants/Articled Assistants
-PKF SRIDHAR & SANTHANAM LLP
-Bengaluru, Karnataka, India
-2 weeks ago
+3 days ago
 Show more jobs like this 
 People also viewed
-CA Article Assistant
+Article Trainee (CA)
+Article Trainee (CA)
 
-Goel Ankur and Co., Chartered Accountants
-
-Bengaluru, Karnataka, India
-1 week ago
-CA Articled Assistants
-CA Articled Assistants
-
-Pranav & Mahesh, Chartered Accountants
-
-Bengaluru, Karnataka, India
-3 weeks ago
-CA Article Trainee
-CA Article Trainee
-
-Sambhav Mehta & Co
-
-Bengaluru, Karnataka, India
-3 weeks ago
-Order to Cash Operations New Associate
-Order to Cash Operations New Associate
-
-Accenture in India
-
-Bengaluru, Karnataka, India
-3 weeks ago
-CA Articleship
-CA Articleship
-
-The Founders Finance
-
-Bengaluru, Karnataka, India
-1 week ago
-Associate Admin
-Associate Admin
-
-ITC Limited
-
-Bengaluru, Karnataka, India
-1 month ago
-CA Articleship
-CA Articleship
-
-K Manjunath & Associates
+S M Kataria & Co
 
 Bengaluru, Karnataka, India
 1 day ago
-Customer Service Associate
-Customer Service Associate
+Hiring Articles under ICAI Regulations and Semi / Qualified CA's
+
+SSB & Associates, Chartered Accountants
+
+Bengaluru, Karnataka, India
+2 days ago
+CA / CMA Paid Assistant - Audit & Accounts
+CA / CMA Paid Assistant - Audit & Accounts
+
+CA Riya Thawani & Company
+
+Bengaluru, Karnataka, India
+14 hours ago
+Associate 2
+Associate 2
+
+KPMG India
+
+Bengaluru, Karnataka, India
+2 days ago
+Apprentice
+Apprentice
+
+State Street
+
+Bengaluru, Karnataka, India
+1 day ago
+Industrial Trainee
+Industrial Trainee
+
+Navi
+
+Bengaluru, Karnataka, India
+5 days ago
+Record to Report Ops New Associate
+Record to Report Ops New Associate
 
 Accenture in India
 
 Bengaluru, Karnataka, India
-1 week ago
-🌟 Career Opportunities at MUV & Co | Articleship CA/CMA/ACCA
-🌟 Career Opportunities at MUV & Co | Articleship CA/CMA/ACCA
+1 month ago
+CA Industrial Trainees
+CA Industrial Trainees
 
-MUV & Co Chartered Accountants
+Wipro
 
 Bengaluru, Karnataka, India
 3 weeks ago
-Process Assistant, OB
-Process Assistant, OB
+Record to Report Ops Associate
+Record to Report Ops Associate
 
-Amazon
+Accenture in India
 
 Bengaluru, Karnataka, India
-1 week ago
+2 days ago
+Trainee - Marcom, Sales and Delivery Services
+Trainee - Marcom, Sales and Delivery Services
+
+Siemens
+
+Bangalore Urban, Karnataka, India
+3 weeks ago
 Similar Searches
 Marketing Research Executive jobs
 2,334 open jobs
@@ -493,11 +482,3 @@ Brand Policy
 Guest Controls
 Community Guidelines
 Language
-Sign in to see who you already know at CAclubindia
-Sign in with Email
-
-or
-
-New to LinkedIn? Join now
-
-By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.
