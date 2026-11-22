@@ -634,6 +634,13 @@
   "source": "posting text: \"raised over $2b\"",
   "stage": "Series A or later (states $2000M raised)"
  },
+ "Ocient": {
+  "checked": "2026-11-22",
+  "kind": "startup",
+  "raised_musd": 100.0,
+  "source": "https://aiagentstore.ai/ai-agent-news/topic/startups/2026-11-10/detailed",
+  "stage": "Series C"
+ },
  "Offerzen": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -695,6 +702,13 @@
   "kind": "established",
   "source": "posting text: \"nyse: p\"",
   "stage": "Public"
+ },
+ "RapidCanvas": {
+  "checked": "2026-11-22",
+  "kind": "startup",
+  "raised_musd": 29.0,
+  "source": "https://tech-insider.org/rapidcanvas-29-million-series-b-ai-agents-2026/",
+  "stage": "Series B"
  },
  "Realm": {
   "checked": "2026-11-18",

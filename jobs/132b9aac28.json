@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Blitzy",
+ "dedupe_key": "blitzyforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 10+ years (- 10+ years of software engineering experience with a track record of shipping production ); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-22T02:19:30Z",
+ "history": [],
+ "id": "132b9aac28",
+ "location": "India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 72,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-22T02:19:30Z",
+ "url": "https://jobs.ashbyhq.com/blitzy/595eaf74-0388-470c-8efd-6f1cac5c2688",
+ "work_mode": null
+}

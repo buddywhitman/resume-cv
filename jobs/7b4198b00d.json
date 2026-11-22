@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "EnCharge AI",
+ "dedupe_key": "enchargeairesearchengineeraimodels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (- 5+ years of experience in ML research, applied ML, or ML systems); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-22T02:19:30Z",
+ "history": [],
+ "id": "7b4198b00d",
+ "location": "India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 67,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Engineer, AI Models",
+ "track": "research",
+ "updated_at": "2026-11-22T02:19:30Z",
+ "url": "https://job-boards.greenhouse.io/enchargeai36/jobs/4252539009",
+ "work_mode": null
+}
