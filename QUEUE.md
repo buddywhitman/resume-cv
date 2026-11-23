@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-23 15:11 UTC. 159 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-23 19:25 UTC. 162 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (10)
 
@@ -27,7 +27,7 @@ Updated 2026-11-23 15:11 UTC. 159 ready · 0 applied · 10 held. Open the résum
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Zscaler | Software Development Engineer - Java + Distributed Systems | Hyderabad, IND | [apply](https://job-boards.greenhouse.io/zscaler/jobs/5261571007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7cb41b44ff/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7cb41b44ff/answers.json) | `7cb41b44ff` |
 
-## Mass tier (144)
+## Mass tier (147)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -54,6 +54,7 @@ Updated 2026-11-23 15:11 UTC. 159 ready · 0 applied · 10 held. Open the résum
 | 77 | Ema | AI Resident UK/EMEA | United Kingdom (Remote) | [apply](https://jobs.ashbyhq.com/ema/c6ec72b0-dce1-422c-895f-9f22c4762a76) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/860f03de46/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/860f03de46/answers.json) | `860f03de46` |
 | 76 | Constructor | FullStack Engineer - Prospect Data Solutions | Remote | [apply](https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/600936c004/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/600936c004/answers.json) | `600936c004` |
 | 76 | Barclays | Full Stack Engineer | Pune, Gera Commerzone SEZ | [apply](https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays/job/Pune-Gera-Commerzone-SEZ/Application-Developer_JR-0000116600-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/802317c279/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/802317c279/answers.json) | `802317c279` |
+| 76 | Matrice AI | Full-Stack Engineer (React / Go - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=fullstack-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ec06591123/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ec06591123/answers.json) | `ec06591123` |
 | 76 | Clera | Product Engineer | remote | [apply](https://jobs.ashbyhq.com/Clera/b18c581a-ed4e-4544-af94-6dddfe49b6bf) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/594b02980a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/594b02980a/answers.json) | `594b02980a` |
 | 76 | AB InBev | AI Engineer  | Remote | [apply](https://job-boards.greenhouse.io/abinbev/jobs/8868234002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a36d5d70f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a36d5d70f0/answers.json) | `a36d5d70f0` |
 | 76 | Elastic | Agentic AI Engineer | Bangalore, India | [apply](https://jobs.elastic.co/jobs?gh_jid=8247206&gh_jid=8247206) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9a1dc3bda8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9a1dc3bda8/answers.json) | `9a1dc3bda8` |
@@ -107,6 +108,7 @@ Updated 2026-11-23 15:11 UTC. 159 ready · 0 applied · 10 held. Open the résum
 | 67 | Sezzle | Junior Software Engineer with Accounting Experience (Mexico) | Mexico, Remote (contractor) | [apply](https://job-boards.greenhouse.io/sezzle/jobs/7598107003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d38f2d5fc7/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d38f2d5fc7/answers.json) | `d38f2d5fc7` |
 | 67 | Sezzle | Junior Software Engineer with Accounting Experience (LATAM) | Colombia, Remote (contractor) | [apply](https://job-boards.greenhouse.io/sezzle/jobs/6668068003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2e5eea3544/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2e5eea3544/answers.json) | `2e5eea3544` |
 | 67 | Smartsheet | Software Engineer I (Remote Eligible)  |  -REMOTE, USA- | [apply](https://job-boards.greenhouse.io/smartsheet/jobs/8347710) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/07ec658232/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/07ec658232/answers.json) | `07ec658232` |
+| 66 | Matrice AI | ML Engineer (Computer Vision - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=ml-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8db09e8c88/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8db09e8c88/answers.json) | `8db09e8c88` |
 | 66 | Future plc | Applied AI Engineer | Remote  | [apply](https://job-boards.greenhouse.io/future/jobs/4745515005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3acf4a5b20/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3acf4a5b20/answers.json) | `3acf4a5b20` |
 | 66 | Bree | Machine Learning Engineer, Underwriting | Remote | [apply](https://jobs.ashbyhq.com/bree/f33dd42a-6a68-495d-baa6-2830ca9e5834) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e51b6c33e6/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e51b6c33e6/answers.json) | `e51b6c33e6` |
 | 66 | Crowe | Junior Software Engineer 1 | Hyderabad, India | [apply](https://crowe.wd12.myworkdayjobs.com/en-US/external_careers/job/Hyderabad-Telangana-India/Junior-Software-Engineer-1_R-52653) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1c98f09efd/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1c98f09efd/answers.json) | `1c98f09efd` |
@@ -120,6 +122,7 @@ Updated 2026-11-23 15:11 UTC. 159 ready · 0 applied · 10 held. Open the résum
 | 64 | Loft Orbital | Onboard Software Engineer - Deployment & Runtime Environments | Toulouse, Occitanie | [apply](https://jobs.lever.co/loftorbital/ffebe65c-8691-4e8f-99b0-7a865c6b5764) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ba4265e5a3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ba4265e5a3/answers.json) | `ba4265e5a3` |
 | 64 | Black Duck Software | Software Engineer- SDET 1 | Bangalore | [apply](https://job-boards.greenhouse.io/blackduck/jobs/4965228008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a689ede2a1/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a689ede2a1/answers.json) | `a689ede2a1` |
 | 64 | Commvault | Software Engineer (Python)- Product Development & Automation | Bangalore, India; Hyderbad, India | [apply](https://job-boards.greenhouse.io/commvault/jobs/5459809008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/51187dbffd/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/51187dbffd/answers.json) | `51187dbffd` |
+| 64 | Matrice AI | Software Engineer (Go - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=go-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/de7e5f1e08/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/de7e5f1e08/answers.json) | `de7e5f1e08` |
 | 64 | N-able | Software Engineer - Java | Bengaluru, India | [apply](https://globalcareers-n-able.icims.com/jobs/21090/job) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ad06121675/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ad06121675/answers.json) | `ad06121675` |
 | 64 | Hevo Data | Associate SDE | Bangalore, India | [apply](https://jobs.lever.co/hevodata/4eccaf98-ba19-42ea-b040-e0976d4dadfe) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fabc3fd46d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fabc3fd46d/answers.json) | `fabc3fd46d` |
 | 64 | Constructor | BackEnd Engineer: Experiments | Remote | [apply](https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/46bcdc7454/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/46bcdc7454/answers.json) | `46bcdc7454` |
@@ -180,9 +183,9 @@ Updated 2026-11-23 15:11 UTC. 159 ready · 0 applied · 10 held. Open the résum
 
 ```
 {
- "skipped": 1389,
+ "skipped": 1386,
  "overflow": 151,
- "tailored": 159,
+ "tailored": 162,
  "needs_check": 46,
  "held": 10,
  "closed": 28,
