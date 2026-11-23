@@ -97,5 +97,3 @@ CIN7 is a leader in one of the most exciting software verticals right now, and w
 At CIN7, we make great products available to everyone. Every month, millions of sales orders flow through our platform reducing the cost, effort and time for product sellers so they can quickly get products to customers and build their brands without worrying about their operations. We pride ourselves on providing Inventory Management and Supply Chain software to help medium-large product businesses thrive in a highly competitive, digital world. CIN7 centrally manages inventory across multiple locations and channels, connecting 500+ systems to support receiving, selling and shipping stock.
 
 We value diversity at Cin7, and bring people into the heart of everything we do.  We hire, recruit, and promote without regard to race, color, religion, sex, sexual orientation, gender identity or expression, national origin, pregnancy or maternity, veteran status or any other status protected by applicable law. We understand the importance of creating a safe and comfortable work environment and encourage individualism and authenticity in every member of our team.
-
-

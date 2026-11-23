@@ -39,7 +39,9 @@ Requirements
 
 - Experience in Selenium UI automation 
 
-- Excellent team collaboration and effective communication skills
+- Excellent team collaboration and effective communication skills 
+
+- Hands-on knowledge and experience with AI tools such as Claude and Gemini
 Nice to Have
 - Experience working in the life sciences and healthcare industry 
 
@@ -64,5 +66,3 @@ Perks & Benefits
 Veeva’s headquarters is located in the San Francisco Bay Area with offices in more than 15 countries around the world.
  
 Veeva is an equal opportunity employer. All qualified applicants will receive consideration for employment without regard to race, color, sex, sexual orientation, gender identity or expression, religion, national origin or ancestry, age, disability, marital status, pregnancy, protected veteran status, protected genetic information, political affiliation, or any other characteristics protected by local laws, regulations, or ordinances.
-
-
