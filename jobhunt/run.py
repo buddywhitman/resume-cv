@@ -76,7 +76,14 @@ def scout(packets, do_sync):
     t0 = time.time()
     out = {}
     tracker.init()
-    tracker._g("pull", "-q", "--rebase", "origin", "jobhunt-state")
+    tracker._g("pull", "-q", "--rebase", "--autostash", "origin", "jobhunt-state")
+    try:                                           # "I applied" clicks from the Apply Queue artifact (files in applied-inbox/)
+        import applied_sync
+        a = applied_sync.run()
+        if a["applied"] or a["undone"]:
+            out["applied_from_page"] = {"applied": a["applied"], "undone": a["undone"]}
+    except Exception as e:
+        out["applied_from_page"] = "failed: %s" % str(e)[:80]
     urls, _ = inbox_urls()
     if urls:
         r = tracker.intake(urls, "manual")
