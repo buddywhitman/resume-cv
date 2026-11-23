@@ -15,7 +15,7 @@
  "first_seen": "2026-11-18T02:14:55Z",
  "history": [],
  "id": "55d30c21fc",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Berlin, DE | Germany (REMOTE) | Stuttgart, DE",
  "location_scope": "remote",
  "posted_at": "2026-10-15",
@@ -26,11 +26,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "DevOps / DevSecOps Engineer",
  "track": "platform",
- "updated_at": "2026-11-23T02:15:25Z",
+ "updated_at": "2026-11-23T02:16:11Z",
  "url": "https://job-boards.greenhouse.io/wongdoody/jobs/7702676003",
  "work_mode": "remote"
 }

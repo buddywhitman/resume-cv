@@ -367,6 +367,13 @@
   "source": "https://gevernova.com/news/press-releases/ge-vernova-completes-spin-off-begins-trading-new-york-stock-exchange",
   "stage": "Public"
  },
+ "General Compute": {
+  "checked": "2026-11-23",
+  "kind": "startup",
+  "raised_musd": 100.0,
+  "source": "https://theaiinsider.tech/2026/10/28/general-compute-secures-100m-series-a-for-inference-focused-neocloud-at-800m-valuation/",
+  "stage": "Series A"
+ },
  "Genesis AI": {
   "checked": "2026-11-19",
   "kind": "startup",
@@ -852,6 +859,13 @@
   "kind": "established",
   "source": "posting text: \"founded in 1998\"",
   "stage": "Established"
+ },
+ "Trajectory": {
+  "checked": "2026-11-23",
+  "kind": "startup",
+  "raised_musd": 40.0,
+  "source": "https://dealroom.co/news/144435-trajectory-raises-40m-series-a-at-300m-valuation/",
+  "stage": "Series A"
  },
  "Traversal": {
   "checked": "2026-11-19",

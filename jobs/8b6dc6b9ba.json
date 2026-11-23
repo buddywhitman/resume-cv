@@ -16,7 +16,7 @@
  "first_seen": "2026-11-17T14:22:15Z",
  "history": [],
  "id": "8b6dc6b9ba",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Paris",
  "location_scope": "abroad",
  "posted_at": "2026-11-13",
@@ -28,11 +28,11 @@
  "role_type": "internship",
  "score": 64,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "DevOps / Infrastructure Engineer - Internship",
  "track": "platform",
- "updated_at": "2026-11-23T02:15:24Z",
+ "updated_at": "2026-11-23T02:16:11Z",
  "url": "https://jobs.ashbyhq.com/bitstack/a4608666-34f1-4aa2-b7a5-7f209a01762b",
  "work_mode": "hybrid"
 }

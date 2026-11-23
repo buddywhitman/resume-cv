@@ -1,0 +1,24 @@
+{
+ "ats": "generic",
+ "company": "Cloudanix Com",
+ "dedupe_key": "cloudanixcomsoftwareengineerpython",
+ "first_seen": "2026-11-23T02:15:59Z",
+ "history": [],
+ "id": "f8012badcd",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 49,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Software Engineer - Python",
+ "track": "backend",
+ "updated_at": "2026-11-23T02:15:59Z",
+ "url": "https://jobs.gem.com/cloudanix-com/am9icG9zdDpwjwFMD39F8BLIA3hWVa4x",
+ "work_mode": null
+}
