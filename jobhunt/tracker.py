@@ -632,6 +632,7 @@ def main():
     p = sub.add_parser("stage", help="record a company's funding stage (looked up once, kept on the state branch)")
     p.add_argument("company"); p.add_argument("--stage"); p.add_argument("--kind", choices=["startup", "established"]); p.add_argument("--source")
     p.add_argument("--raised", type=float, help="total funding on public record, USD millions"); p.add_argument("--india", action="store_true", help="Indian company (lower funding threshold)")
+    p.add_argument("--pay_lpa", type=float, help="pay the owner has been told about (LPA); a startup at or above the floor passes on pay. Use with --source \"owner: heard from X\"")
     p = sub.add_parser("elig", help="explain the eligibility verdict for one role"); p.add_argument("id")
     a = ap.parse_args()
 
@@ -658,10 +659,12 @@ def main():
         print(json.dumps(res, ensure_ascii=False))
         return
     if a.cmd == "stage":
-        rec = eligibility.learn_stage(a.company, a.stage, a.kind, a.source, a.raised, a.india or None)
+        rec = eligibility.learn_stage(a.company, a.stage, a.kind, a.source, a.raised, a.india or None, a.pay_lpa)
         n = 0
         for j in all_jobs():
-            if j.get("status") == "needs_check" and "stage" in ((j.get("elig") or {}).get("needs") or []) and eligibility._norm(j.get("company")) == eligibility._norm(a.company):
+            same = eligibility._norm(j.get("company")) == eligibility._norm(a.company)
+            if same and (j.get("status") == "needs_check" and "stage" in ((j.get("elig") or {}).get("needs") or [])
+                         or a.pay_lpa and j.get("status") == "skipped" and not j.get("applied_at")):
                 p = jd_path(j["id"])
                 gate(j, open(p, encoding="utf-8").read() if os.path.exists(p) else None)
                 save(j)

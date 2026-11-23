@@ -123,7 +123,7 @@ def stage_table():
     return _stage_cache
 
 
-def learn_stage(company, stage=None, kind=None, source=None, raised_musd=None, india=None):
+def learn_stage(company, stage=None, kind=None, source=None, raised_musd=None, india=None, pay_lpa=None):
     """Record a company's funding stage on the state branch so it is looked up once, ever."""
     state = os.environ.get("JOBHUNT_STATE") or os.path.join(kb.ROOT, ".jobhunt-state")
     p = os.path.join(state, "companies.json")
@@ -131,7 +131,11 @@ def learn_stage(company, stage=None, kind=None, source=None, raised_musd=None, i
         d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     except ValueError:
         d = {}
-    d[company] = {k: v for k, v in {"stage": stage, "kind": kind, "source": source, "raised_musd": raised_musd, "india": india, "checked": dt.date.today().isoformat()}.items() if v}
+    new = {k: v for k, v in {"stage": stage, "kind": kind, "source": source, "raised_musd": raised_musd, "india": india, "pay_lpa": pay_lpa,
+                             "checked": dt.date.today().isoformat()}.items() if v}
+    if pay_lpa and not (stage or kind or raised_musd):      # an owner-reported pay figure adds to what is on file, it does not replace it
+        new = dict(d.get(company) or {}, **new)
+    d[company] = new
     os.makedirs(state, exist_ok=True)
     with open(p + ".tmp", "w", encoding="utf-8") as f:
         json.dump(d, f, indent=1, sort_keys=True, ensure_ascii=False)
@@ -255,6 +259,10 @@ def company_gate(job, text):
         raised = got[0] if got else None
     if raised and float(raised) >= need_m:
         return "ok", "funding of about $%gM on record (threshold $%gM for %s companies): pay at or above the floor is inferred" % (float(raised), need_m, "Indian" if india_co else "other"), None
+    owner_pay = job.get("pay_lpa") or (rec or {}).get("pay_lpa")      # pay the owner has been told about, recorded with `tracker.py stage --pay_lpa`
+    if owner_pay and float(owner_pay) >= floor:
+        return "ok", "owner-reported pay of about %g LPA (%s), at or above the %g LPA floor: a seed-stage company passes on pay" % (
+            float(owner_pay), (rec or {}).get("source") or "owner", floor), None
     pay = comp_lpa(text or "", intern=job.get("role_type") == "internship") if text else None
     if pay and pay["lpa"] >= floor:
         return "ok", "posting states pay of about %.1f LPA (%s), at or above the %g LPA floor" % (pay["lpa"], pay["raw"], floor), None
@@ -577,6 +585,8 @@ def selftest():
         ("unknown startup, 6 LPA", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "Salary: INR 6,00,000 per annum.", "unknown"),
         ("Indian startup, Rs 40 crore raised", dict(base, company="Tiny Unknown Labs"), "We raised Rs 40 crore led by Peak XV. 2027 new grad class.", "ok"),
         ("Indian startup, $1M raised", dict(base, company="Tiny Unknown Labs"), "We raised $1M in pre-seed funding. 2027 new grad class.", "no"),
+        ("seed startup, owner-reported 15 LPA", dict(base, company="Tiny Seed Labs", stage="Seed", pay_lpa=15, location="Remote", work_mode="remote"), "Build vision models with us.", "ok"),
+        ("seed startup, no pay", dict(base, company="Tiny Seed Labs", stage="Seed", location="Remote", work_mode="remote"), "Build vision models with us.", "no"),
         ("foreign startup, $4M raised", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "We raised $4M from investors.", "no"),
         ("foreign startup, $8M raised", dict(base, company="Tiny Unknown Labs", location="Remote", work_mode="remote"), "We raised $8M from investors.", "ok"),
         ("2026 batch only", dict(base), "Eligibility: 2025 and 2026 batch graduates.", "no"),

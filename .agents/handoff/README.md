@@ -15,6 +15,7 @@ Any agent, cloud or local, can resume the owner's job hunt from files alone. Rea
 - **Experience: reject any posting that asks for 3 or more years. A range is judged by its top number: "2-5 years", "1-3 years", "3+" are out; "0-1", "0-2", "1-2" and a plain "2 years" pass** (owner, 2026-11-16).
   The posting's own words decide; Employed's `yoe_min` is only an estimate and only counts when there is no readable posting text.
 - Startups need a publicly stated Series A+ (or raise >= $3M India / $5M elsewhere, or stated pay >= 12 LPA).
+  Seed-stage companies are fine when they pay: if the owner has been told the pay (e.g. "15 LPA+") but the posting does not say, record it with `tracker.py stage "<Company>" --pay_lpa 15 --source "owner: told ..."` (owner, 2026-11-23); it counts as stated pay and re-gates that company's skipped roles.
 **Résumé and answers** (`career-kb/`, `jobhunt/tailor.py`, `jobhunt/forms.py`):
 - Every fact comes from `career-kb/` (ledger, bullets, answers). Never use a metric graded `U`. `risky` claims only on a page a person reviews.
 - A bullet must make sense on its own: follow-on bullets carry a `standalone` wording in `bullets.yaml`; `report.json → context_warnings` must be empty; read `resume.txt` as a screener would.
