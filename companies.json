@@ -546,6 +546,12 @@
   "source": "posting text: \"nyse: mrsh\"",
   "stage": "Public"
  },
+ "Matrice AI": {
+  "checked": "2026-11-23",
+  "kind": "startup",
+  "source": "https://www.businesswire.com/news/home/20250729370321/en/Matrice.ai-Accelerates-Mission-to-Industrialize-Real-Time-Vision-AI-with-Strategic-Funding-Led-by-Voltage-Park",
+  "stage": "Seed"
+ },
  "MeltPlan": {
   "checked": "2026-11-16",
   "kind": "startup",

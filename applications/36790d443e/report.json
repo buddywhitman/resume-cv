@@ -1,0 +1,183 @@
+{
+ "title": "Forward Deployed Engineer",
+ "company": "Finn",
+ "tracks": [
+  "forward-deployed",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "SQL",
+   "Computer Vision",
+   "Node.js",
+   "REST APIs",
+   "AWS",
+   "agents",
+   "REST",
+   "Testing",
+   "Integration Testing"
+  ],
+  "on_page": [
+   "Python",
+   "SQL",
+   "Computer Vision",
+   "Node.js",
+   "REST APIs",
+   "AWS",
+   "agents",
+   "REST",
+   "Testing",
+   "Integration Testing"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Swift",
+   "Prompt Engineering"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.833
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.07",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.21",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-teachafy",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "deployed",
+   "remote",
+   "data",
+   "platform",
+   "analytics",
+   "code",
+   "pipeline",
+   "service",
+   "operations",
+   "vision"
+  ],
+  "in_kb_not_on_page": [
+   "data pipeline",
+   "hiring",
+   "time",
+   "trust",
+   "developers",
+   "shipping",
+   "location",
+   "companies",
+   "intelligence",
+   "sponsorship",
+   "space",
+   "hours",
+   "policy"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "forward deployed",
+   "bangalore urban remote",
+   "voice agents automate",
+   "maldives time",
+   "human-like conversations",
+   "finn no-code",
+   "finn bangalore urban",
+   "calls with human-like",
+   "automate business calls",
+   "agents automate business"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

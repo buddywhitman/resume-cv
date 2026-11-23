@@ -1,36 +1,47 @@
 {
  "ats": "generic",
- "company": "Wellfound",
- "dedupe_key": "wellfoundforwarddeployedengineeratfinnbangaloreurbanremoteworkfromhome",
+ "company": "Finn",
+ "coverage": 1.0,
+ "dedupe_key": "finnforwarddeployedengineer",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: on-site abroad with no stated visa sponsorship",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: asks for 1 year(s) or fewer",
+   "ok: posting states pay of about 60.0 LPA (60l), at or above the 12 LPA floor"
   ],
-  "remote": false,
-  "verdict": "no"
+  "remote": true,
+  "verdict": "ok"
  },
- "first_seen": "2026-11-23T14:26:10Z",
- "history": [],
+ "first_seen": "2026-11-23T15:08:05Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-23T15:08:22Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "36790d443e",
- "location": "",
- "location_scope": "abroad",
+ "jd_match": 0.833,
+ "location": "Bangalore Urban (Remote)",
+ "packet": "applications/36790d443e",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
   "seniority None, yoe_min None (+16)",
-  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+  "location: remote, open to India (+20)"
  ],
- "score": 64,
- "source": "web",
- "status": "skipped",
- "tier": "skip",
- "tier_before_gate": "mass",
- "title": "Forward Deployed Engineer at Finn • Bangalore Urban • Remote (Work from Home)",
+ "score": 79,
+ "source": "manual",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-23T14:26:10Z",
+ "updated_at": "2026-11-23T15:08:22Z",
  "url": "https://wellfound.com/jobs/4637063-forward-deployed-engineer",
  "work_mode": null
 }

@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-23 14:25 UTC. 158 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-23 15:10 UTC. 159 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (10)
 
@@ -27,7 +27,7 @@ Updated 2026-11-23 14:25 UTC. 158 ready · 0 applied · 10 held. Open the résum
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Zscaler | Software Development Engineer - Java + Distributed Systems | Hyderabad, IND | [apply](https://job-boards.greenhouse.io/zscaler/jobs/5261571007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7cb41b44ff/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7cb41b44ff/answers.json) | `7cb41b44ff` |
 
-## Mass tier (143)
+## Mass tier (144)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -41,6 +41,7 @@ Updated 2026-11-23 14:25 UTC. 158 ready · 0 applied · 10 held. Open the résum
 | 79 | StarTree | Software Engineer SRE | India | [apply](https://job-boards.greenhouse.io/startree/jobs/6147925004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a39709741e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a39709741e/answers.json) | `a39709741e` |
 | 79 | Canonical | Junior Ubuntu Software Engineer | Home based - Worldwide | [apply](https://job-boards.greenhouse.io/canonical/jobs/6707669) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/59489850b8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/59489850b8/answers.json) | `59489850b8` |
 | 79 | Supabase | Performance Engineer - Benchmarking | Remote, Global | [apply](https://jobs.ashbyhq.com/supabase/11beb619-0c25-4b11-9818-3f18e278c65b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/dc59975345/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/answers.json) | `dc59975345` |
+| 79 | Finn | Forward Deployed Engineer | Bangalore Urban (Remote) | [apply](https://wellfound.com/jobs/4637063-forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/36790d443e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/36790d443e/answers.json) | `36790d443e` |
 | 79 | Pure Storage | MTS - Performance Engineering | Bangalore, India | [apply](https://job-boards.greenhouse.io/purestorage/jobs/8242551) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6eac9e1898/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6eac9e1898/answers.json) | `6eac9e1898` |
 | 79 | Gushwork | Forward Deployed Engineer | Bengaluru | [apply](https://jobs.lever.co/gushwork/bf544796-090e-47fd-b05d-79b0b5339f92) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b30cd96acd/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b30cd96acd/answers.json) | `b30cd96acd` |
 | 79 | SS&C | Generative AI Developer / Engineer/Analyst | Remote - Karnataka | [apply](https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e18f2bff54/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e18f2bff54/answers.json) | `e18f2bff54` |
@@ -179,9 +180,9 @@ Updated 2026-11-23 14:25 UTC. 158 ready · 0 applied · 10 held. Open the résum
 
 ```
 {
- "skipped": 1386,
+ "skipped": 1389,
  "overflow": 151,
- "tailored": 158,
+ "tailored": 159,
  "needs_check": 46,
  "held": 10,
  "closed": 28,

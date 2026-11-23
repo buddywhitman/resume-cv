@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "Matrice AI",
+ "company_kind": "startup",
+ "dedupe_key": "matriceaimlengineercomputervisionalllevels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-23T15:08:23Z",
+ "history": [],
+ "id": "8db09e8c88",
+ "location": "India (Remote)",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 66,
+ "source": "manual",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "ML Engineer (Computer Vision - All Levels)",
+ "track": "ai-eng",
+ "updated_at": "2026-11-23T15:10:00Z",
+ "url": "https://matrice.ai/careers/job?id=ml-engineer",
+ "work_mode": "remote"
+}
