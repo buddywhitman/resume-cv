@@ -1,0 +1,61 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                                                           Full-Stack Engineer
+                  Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in
+Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack.
+EXPERIENCE
+Chief Technology Officer                                                                                             Nov 2025 - Present
+Guaq AI                                                                                                                    Bengaluru, IN
+   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+   integrations, with 92% re-verified live each week.
+   Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
+   Prisma/Postgres (65 models) with BullMQ and 471 API tests.
+   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+Electronics Head                                                                                                    Sep 2023 - Aug 2026
+Team SolarMobil, MIT Manipal                                                                                                 Manipal, IN
+   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
+   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+   Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99,
+   under 5% of the 1 Hz telemetry cycle.
+Software Engineer                                                                                                     Jan 2026 - Jul 2026
+Fettle                                                                                                                     Hyderabad, IN
+   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+   with S3 uploads, bookings, notifications and HR analytics.
+   Built a three-persona Android app (patients, admins, field staff) for diagnostic-test booking in Kotlin/Jetpack Compose with Room,
+   MVVM, Razorpay/UPI checkout and an order-fulfilment pipeline.
+AI Engineer                                                                                                          Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                              Bengaluru, IN
+   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
+   WhatsApp agents over Frappe.
+   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+SKILLS
+Languages: Go, TypeScript, Python, C++, Bash, C, LaTeX, SQL, Verilog
+Infra & Cloud: Git, Linux, CI/CD, Docker, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Practices: compliance, unit testing, Agile, architecture decision records, mentoring
+Frontend: React, Core Web Vitals, Tailwind CSS
+ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, vLLM, CLIP
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
+  twice)
+

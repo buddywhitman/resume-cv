@@ -2,21 +2,34 @@
  "ats": "generic",
  "company": "Matrice AI",
  "company_kind": "startup",
+ "coverage": 1.0,
  "dedupe_key": "matriceaisoftwareengineergoalllevels",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: owner-reported pay of about 15 LPA (owner: told 15 LPA+ (2026-11-23), not stated in the posting), at or above the 12 LPA floor: a seed-stage company passes on pay"
   ],
   "remote": true,
-  "verdict": "no"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-23T15:08:28Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-23T19:24:26Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "de7e5f1e08",
+ "jd_match": 0.833,
  "location": "India (Remote)",
+ "packet": "applications/de7e5f1e08",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
@@ -24,12 +37,12 @@
  ],
  "score": 64,
  "source": "manual",
- "status": "skipped",
- "tier": "skip",
+ "status": "tailored",
+ "tier": "mass",
  "tier_before_gate": "mass",
  "title": "Software Engineer (Go - All Levels)",
  "track": "backend",
- "updated_at": "2026-11-23T15:10:00Z",
+ "updated_at": "2026-11-23T19:24:26Z",
  "url": "https://matrice.ai/careers/job?id=go-engineer",
  "work_mode": "remote"
 }

@@ -2,21 +2,34 @@
  "ats": "generic",
  "company": "Matrice AI",
  "company_kind": "startup",
+ "coverage": 1.0,
  "dedupe_key": "matriceaifullstackengineerreactgoalllevels",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: owner-reported pay of about 15 LPA (owner: told 15 LPA+ (2026-11-23), not stated in the posting), at or above the 12 LPA floor: a seed-stage company passes on pay"
   ],
   "remote": true,
-  "verdict": "no"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-23T15:08:34Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-23T19:24:14Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "ec06591123",
+ "jd_match": 0.714,
  "location": "India (Remote)",
+ "packet": "applications/ec06591123",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
   "seniority None, yoe_min None (+16)",
@@ -24,12 +37,12 @@
  ],
  "score": 76,
  "source": "manual",
- "status": "skipped",
- "tier": "skip",
+ "status": "tailored",
+ "tier": "mass",
  "tier_before_gate": "mass",
  "title": "Full-Stack Engineer (React / Go - All Levels)",
  "track": "full-stack",
- "updated_at": "2026-11-23T15:10:00Z",
+ "updated_at": "2026-11-23T19:24:14Z",
  "url": "https://matrice.ai/careers/job?id=fullstack-engineer",
  "work_mode": "remote"
 }
