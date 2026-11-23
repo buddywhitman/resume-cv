@@ -43,3 +43,4 @@ Each line is a candidate for scraper/targets.json.
 - Traversal · `ashby:traversal` · not in the catalogue
 - Luminal · `ashby:luminal` · not in the catalogue
 - Stellar Cyber · `workable:stellar-cyber` · not in the catalogue
+- Volga Partners · `workable:volga-partners` · not in the catalogue
