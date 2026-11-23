@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Mistral AI",
+ "dedupe_key": "mistralaisoftwareengineerinference",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-23T14:20:57Z",
+ "history": [],
+ "id": "0027e86e7c",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-06-30",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Mistral AI (+15)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Software Engineer, Inference",
+ "track": "ml-infra",
+ "updated_at": "2026-11-23T14:21:45Z",
+ "url": "https://jobs.ashbyhq.com/mistral.ai/75ea432f-765f-4481-b138-29e832a61c39",
+ "work_mode": null
+}

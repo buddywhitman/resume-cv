@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "New Relic",
+ "dedupe_key": "newrelicsoftwareengineer1",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-23T14:23:48Z",
+ "history": [],
+ "id": "5f86655ac9",
+ "location": "Hyderabad, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-05",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 66,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer 1",
+ "track": "backend",
+ "updated_at": "2026-11-23T14:25:40Z",
+ "url": "https://job-boards.greenhouse.io/newrelic/jobs/5467941008",
+ "work_mode": null
+}
