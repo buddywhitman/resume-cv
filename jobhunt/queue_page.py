@@ -36,7 +36,8 @@ def rows():
             "resume": os.path.exists(os.path.join(d, "resume.pdf")),
             "outreach": open(os.path.join(d, "outreach.md"), encoding="utf-8").read() if os.path.exists(os.path.join(d, "outreach.md")) else "",
             "research": os.path.exists(os.path.join(d, "research.md")),
-            "sent": j.get("outreach_sent") or "", "deadline": j.get("deadline") or "", "deep": bool(j.get("deep_ready")),
+            "sent": j.get("outreach_sent") or "", "referral": j.get("referral_outreach") or "", "gmail": bool(j.get("gmail_tracking")),
+            "applied_at": (j.get("applied_at") or "")[:10], "deadline": j.get("deadline") or "", "deep": bool(j.get("deep_ready")),
         })
     out.sort(key=lambda r: (r["status"] not in READY, r["deadline"] or "9999", bool(not r["outreach"]), r["tier"] != "deep", -r["score"]))
     return out
@@ -92,20 +93,28 @@ pre{white-space:pre-wrap;font-family:var(--body);font-size:.86rem;margin:8px 0 0
 JS = """
 const D=__DATA__;const $=s=>document.querySelector(s);let f='ready',q='';let mine={};
 try{mine=JSON.parse(localStorage.getItem('applied')||'{}')}catch(e){}
+let mcp=null;if(window.claude&&claude.use){claude.use('mcp').then(m=>{mcp=m;draw()},()=>{})}
+async function record(r,action){const at=new Date().toISOString();
+ if(!mcp)return'local';
+ try{await mcp.callTool('github','create_or_update_file',{owner:'buddywhitman',repo:'resume-cv',branch:'jobhunt-state',
+  path:'applied-inbox/'+at.replace(/[:.]/g,'-')+'-'+r.id+'-'+action+'.json',message:action+' '+r.id+' ('+r.company+')',
+  content:JSON.stringify({id:r.id,action:action,at:at,company:r.company,title:r.title},null,1)});return'repo'}
+ catch(e){return'error '+((e&&e.code)||'')}}
 function copy(t,b){navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select and copy'})}
 function draw(){const L=$('#list');L.textContent='';let n=0;
  for(const r of D.rows){const done=r.done||mine[r.id];
   if(f==='ready'&&done)continue;if(f==='outreach'&&!r.outreach)continue;if(f==='deep'&&r.tier!=='deep')continue;if(f==='remote'&&!/remote/i.test(r.location+r.note))continue;if(f==='done'&&!done)continue;
   if(q&&!(r.company+' '+r.title+' '+r.location+' '+r.track).toLowerCase().includes(q))continue;n++;
   const el=document.createElement('div');el.className='job'+(done?' done':'');
-  const chips=[r.deadline?'DEADLINE '+r.deadline:'',r.deep?'deep-prepared':'',r.tier,r.track,r.contractor?'contractor':'',r.verdict==='stretch'?'stretch':'',r.match?Math.round(r.match*100)+'% keywords':''].filter(Boolean);
+  const chips=[r.deadline?'DEADLINE '+r.deadline:'',r.deep?'deep-prepared':'',r.tier,r.track,r.contractor?'contractor':'',r.verdict==='stretch'?'stretch':'',r.match?Math.round(r.match*100)+'% keywords':'',done?(r.gmail||mine[r.id]==='repo'?'Gmail tracking on':'Gmail tracking after sync'):'',done&&r.referral?'referral outreach: '+r.referral:'',done&&r.applied_at?'applied '+r.applied_at:''].filter(Boolean);
   el.innerHTML=`<div class="top"><span class="sc">${r.score}</span><span class="co"></span><span class="ti"></span></div>
   <div class="meta"></div><div class="act"><a class="go" target="_blank" rel="noopener">Open posting</a><a target="_blank" rel="noopener" class="cv">Résumé PDF</a><a target="_blank" rel="noopener" class="an">Form answers</a><button class="ap"></button><button class="tell">Copy "applied" note</button></div>`;
   el.querySelector('.co').textContent=r.company;el.querySelector('.ti').textContent=r.title;
   const m=el.querySelector('.meta');m.textContent=[r.location,r.posted&&('posted '+r.posted),r.note].filter(Boolean).join(' · ')+' ';
   for(const c of chips){const s=document.createElement('span');s.className='chip'+((c==='stretch'||c.startsWith('DEADLINE'))?' w':'');s.textContent=c;m.append(s,' ')}
   el.querySelector('.go').href=r.url;el.querySelector('.cv').href=r.cv;el.querySelector('.an').href=r.answers;
-  const ap=el.querySelector('.ap');ap.textContent=mine[r.id]?'Undo applied':'I applied';ap.onclick=()=>{if(mine[r.id])delete mine[r.id];else mine[r.id]=1;try{localStorage.setItem('applied',JSON.stringify(mine))}catch(e){}draw()};
+  const ap=el.querySelector('.ap');ap.textContent=mine[r.id]?'Undo applied':'I applied';if(mine[r.id]&&mine[r.id]!=='repo'&&mine[r.id]!==1)ap.title='Saved in this browser only ('+mine[r.id]+'). Press Copy applied note and paste it into the Job Hunt session.';ap.onclick=async()=>{const undo=!!mine[r.id];ap.disabled=true;ap.textContent='Saving...';const res=await record(r,undo?'undo':'applied');
+   if(undo)delete mine[r.id];else mine[r.id]=res;try{localStorage.setItem('applied',JSON.stringify(mine))}catch(e){}draw()};
   el.querySelector('.tell').onclick=e=>copy('applied '+r.id+' ('+r.company+', '+r.title+')',e.target);
   if(r.outreach){const d=document.createElement('details');d.innerHTML='<summary>Outreach messages and send order</summary><div class="act" style="margin-top:6px"><button>Copy all</button><a target="_blank" rel="noopener">Research notes</a></div><pre></pre>';
    d.querySelector('pre').textContent=r.outreach;d.querySelector('button').onclick=e=>copy(r.outreach,e.target);d.querySelector('a').href=r.research;el.append(d)}
@@ -118,7 +127,7 @@ $('#q').oninput=e=>{q=e.target.value.toLowerCase();draw()};draw();
 
 def page(rs, stats):
     data = {"rows": [{**{k: r[k] for k in ("id", "company", "title", "location", "tier", "score", "track", "match", "url", "posted", "verdict",
-                                             "note", "contractor", "outreach", "deadline", "deep")},
+                                             "note", "contractor", "outreach", "deadline", "deep", "referral", "gmail", "applied_at", "status")},
                       "done": r["status"] in DONE, "cv": link(r["id"], "resume.pdf", True), "answers": link(r["id"], "answers.json"),
                       "research": link(r["id"], "research.md")} for r in rs if r["status"] in READY + DONE]}
     by = stats.get("by_status") or {}
@@ -128,13 +137,13 @@ def page(rs, stats):
 <style>%s</style><div class="wrap">
 <div><h1>Apply queue</h1><p>%d roles ready with a tailored résumé · %d eligible and waiting for a packet · %d need a funding check · updated %s</p></div>
 <div class="how">
-<div><b>Apply</b>Open posting, upload the résumé PDF, paste from Form answers. Press "I applied", then paste the copied note into the Job Hunt session so the tracker knows.</div>
+<div><b>Apply</b>Open posting, upload the résumé PDF, paste from Form answers. Press "I applied": it records the click on the repository (needs the GitHub connector allowed once), the role leaves this list on the next refresh and moves to "Following up" (Gmail reply tracking, referral outreach). If it says saved in this browser only, paste the copied note into the Job Hunt session.</div>
 <div><b>Hands-off apply</b>In the Claude desktop app on your computer, open this repository and say <code>/jobhunt-apply</code>. It fills forms in your signed-in browser.</div>
 <div><b>Add roles</b>Paste links or whole job descriptions into the Job Hunt session and say <code>tailor these</code>. Each gets a résumé and appears here.</div>
 <div><b>Outreach</b>Roles marked "Outreach" have research, named contacts and messages. Send the first note, apply the next day.</div>
 </div>
 <div class="bar"><input id="q" type="search" placeholder="Filter by company, role or place" aria-label="Filter">
-<button data-f="ready" aria-pressed="true">To apply</button><button data-f="outreach" aria-pressed="false">With outreach</button><button data-f="deep" aria-pressed="false">Deep tier</button><button data-f="remote" aria-pressed="false">Remote</button><button data-f="done" aria-pressed="false">Applied</button><span id="n" class="meta"></span></div>
+<button data-f="ready" aria-pressed="true">To apply</button><button data-f="outreach" aria-pressed="false">With outreach</button><button data-f="deep" aria-pressed="false">Deep tier</button><button data-f="remote" aria-pressed="false">Remote</button><button data-f="done" aria-pressed="false">Following up</button><span id="n" class="meta"></span></div>
 <div class="list" id="list"></div></div>
 <script>%s</script>""" % (CSS, ready, by.get("scored", 0), by.get("needs_check", 0), dt.datetime.utcnow().strftime("%d %b %Y %H:%M UTC"),
                          JS.replace("__DATA__", json.dumps(data).replace("</", "<\\/")))

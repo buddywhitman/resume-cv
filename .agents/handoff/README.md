@@ -38,7 +38,7 @@ Edit packets on the state branch (`.jobhunt-state/applications/<id>/`), not the 
 
 ## The GUI
 The owner manages the queue in the **Apply Queue** artifact (https://claude.ai/artifact/T6ZuuDN6r3wkJ54NEtyvrU): a static page built from `.jobhunt-state/queue.html` by `jobhunt/queue_page.py`.
-It has no live data link; "I applied" marks live in the owner's browser. It is current only as of the last publish, so republish it (Artifact tool, same url) after every scout or deep batch.
+Pressing "I applied" writes `applied-inbox/<time>-<id>-applied.json` to the `jobhunt-state` branch through the viewer's GitHub connector (allowed once); `jobhunt/applied_sync.py` (run by `run.py scout` and the inbox routine) then sets `status=applied`, `gmail_tracking=true`, `referral_outreach=pending|none|sent`, and the role moves from "To apply" to "Following up" on the next publish. If the connector is not allowed the click stays in the browser and the copied note must be pasted into a session. Otherwise it has no live data link; "I applied" marks live in the owner's browser. It is current only as of the last publish, so republish it (Artifact tool, same url) after every scout or deep batch.
 
 ## Resume in 60 seconds
 ```bash

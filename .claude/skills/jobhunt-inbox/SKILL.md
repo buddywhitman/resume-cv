@@ -9,7 +9,7 @@ Needs Gmail tools that can search and read mail (and create drafts). If they are
 the user enables them for the Gmail connector at claude.ai/customize/connectors.
 
 ## Steps
-1. `python jobhunt/tracker.py init`. Load applied roles: `python jobhunt/tracker.py list --status applied --limit 300` (also `acknowledged`, `assessment`, `interview`).
+1. `python jobhunt/tracker.py init`, then `python jobhunt/applied_sync.py` (turns "I applied" clicks from the Apply Queue artifact, saved as files in `applied-inbox/`, into `status=applied`, `gmail_tracking=true` and `referral_outreach=pending|none|sent`). Load applied roles: `python jobhunt/tracker.py list --status applied --limit 300` (also `acknowledged`, `assessment`, `interview`).
 2. Search mail from the last 3 days (7 on the first run): messages from ATS senders (greenhouse, lever, ashby, workday, smartrecruiters, icims, myworkday),
    from the domains of companies in the tracker, replies in outreach threads, and subjects containing application, interview, assessment, coding challenge,
    next steps, offer, unfortunately, update on your application.
@@ -24,7 +24,8 @@ the user enables them for the Gmail connector at claude.ai/customize/connectors.
    | question from recruiter (visa, start date, pay) | note on the job | draft a reply from `career-kb/answers.yaml` only; if the answer is not there, alert instead of drafting |
    | reply to outreach | `outreach_reply=<date>` | alert; draft a short reply that proposes a call and attaches nothing |
    Use `python jobhunt/tracker.py set <id> key=value …`.
-4. **Follow-ups due.** For roles with `outreach.md` whose first message was sent ≥ 5 days ago with no reply and no follow-up yet, create a Gmail draft of the
+4. **Referral outreach for applied roles.** For roles with `referral_outreach=pending`, tell the user the first outreach message is still unsent (company, role, contact, file link) and draft the first email as a Gmail draft; set `referral_outreach=drafted`. Then:
+4b. **Follow-ups due.** For roles with `outreach.md` whose first message was sent ≥ 5 days ago with no reply and no follow-up yet, create a Gmail draft of the
    follow-up from that file and set `followup_drafted=<date>`. One follow-up per contact, ever.
 5. **Ghosted.** Applied ≥ 30 days ago with nothing but an acknowledgement → `status=ghosted`.
 6. Label handled threads with the labels in `jobhunt/config.yaml` → `inbox.labels` if a labelling tool exists.
