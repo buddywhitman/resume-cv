@@ -1,0 +1,36 @@
+{
+ "ats": "lever",
+ "company": "Collabora",
+ "dedupe_key": "collaboraembeddedlinuxconsultantengineerremoteanywhere",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-24T02:18:29Z",
+ "history": [],
+ "id": "be53a8b95a",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 70,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Embedded Linux Consultant Engineer (Remote/Anywhere)",
+ "track": "embedded",
+ "updated_at": "2026-11-24T02:18:37Z",
+ "url": "https://jobs.lever.co/collabora/1d10fee4-5504-4abb-a623-276c926aad03",
+ "work_mode": "remote"
+}
