@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "MasterBorn",
+ "dedupe_key": "masterbornjuniorbackenddeveloperpython",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-11-24T14:18:29Z",
+ "history": [],
+ "id": "ab2a51f9ad",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Junior Backend Developer (Python)",
+ "track": "backend",
+ "updated_at": "2026-11-24T14:19:44Z",
+ "url": "https://jobs.lever.co/masterborn-2/d283927e-859f-438d-a75b-04fa1e1b78be",
+ "work_mode": "remote"
+}

@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "MasterBorn",
+ "dedupe_key": "masterbornmiddlebackenddevelopernodejs",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: asks for up to 2 years (- 2+ years of commercial backend experience with Node.js, in which you've taken a feature )"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-11-24T14:18:29Z",
+ "history": [],
+ "id": "e4dd0120ad",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Middle Backend Developer (Node.js)",
+ "track": "backend",
+ "updated_at": "2026-11-24T14:19:44Z",
+ "url": "https://jobs.lever.co/masterborn-2/7145dd89-1fd6-4300-896d-08b84340c56b",
+ "work_mode": "remote"
+}

@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "Sezzle",
+ "dedupe_key": "sezzlesoftwareengineerintern",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'peru' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-24T14:18:28Z",
+ "history": [],
+ "id": "ff899f754e",
+ "location": "Peru",
+ "location_scope": "abroad",
+ "posted_at": "2026-08-19",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "internship",
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer Intern ",
+ "track": "backend",
+ "updated_at": "2026-11-24T14:19:44Z",
+ "url": "https://job-boards.greenhouse.io/sezzle/jobs/7906408003",
+ "work_mode": null
+}

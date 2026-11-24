@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-24 02:19 UTC. 162 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-24 14:19 UTC. 164 ready · 0 applied · 10 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (10)
 
@@ -27,7 +27,7 @@ Updated 2026-11-24 02:19 UTC. 162 ready · 0 applied · 10 held. Open the résum
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Zscaler | Software Development Engineer - Java + Distributed Systems | Hyderabad, IND | [apply](https://job-boards.greenhouse.io/zscaler/jobs/5261571007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7cb41b44ff/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7cb41b44ff/answers.json) | `7cb41b44ff` |
 
-## Mass tier (147)
+## Mass tier (149)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -82,6 +82,7 @@ Updated 2026-11-24 02:19 UTC. 162 ready · 0 applied · 10 held. Open the résum
 | 72 | Crowe Capabilities Center – India | Junior AI Platform Engineer | Greater Hyderabad Area | [apply](https://in.linkedin.com/jobs/view/junior-ai-platform-engineer-at-crowe-capabilities-center-%E2%80%93-india-4490300205) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1a8e4cf1d5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a8e4cf1d5/answers.json) | `1a8e4cf1d5` |
 | 71 | GE HealthCare | Embedded Software Engineer (m/f/d) | Munster | [apply](https://gehc.wd5.myworkdayjobs.com/en-US/gehc_externalsite/job/Munster/Embedded-Software-Engineer--m-f-d-_R4048326-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b04d86c2fe/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b04d86c2fe/answers.json) | `b04d86c2fe` |
 | 71 | ClickHouse | Data Platform Engineer | The Netherlands (Remote) | [apply](https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0f3cdb26e3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0f3cdb26e3/answers.json) | `0f3cdb26e3` |
+| 70 | Collabora | Embedded Linux Consultant Engineer (Remote/Anywhere) | Remote | [apply](https://jobs.lever.co/collabora/1d10fee4-5504-4abb-a623-276c926aad03) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/be53a8b95a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/be53a8b95a/answers.json) | `be53a8b95a` |
 | 70 | GitLab | Intermediate Backend Engineer , Security Factory | Bangalore, India | [apply](https://job-boards.greenhouse.io/gitlab/jobs/8890971002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e5da86e347/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e5da86e347/answers.json) | `e5da86e347` |
 | 70 | Toradex | DevOps Engineer | Bengaluru, Karnataka, India | [apply](https://job-boards.greenhouse.io/toradex/jobs/7797417003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a77332c340/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a77332c340/answers.json) | `a77332c340` |
 | 70 | GitLab | Site Reliability Engineer, Cells Infrastructure | Bangalore, India | [apply](https://job-boards.greenhouse.io/gitlab/jobs/8867756002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/182c934d02/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/182c934d02/answers.json) | `182c934d02` |
@@ -135,6 +136,7 @@ Updated 2026-11-24 02:19 UTC. 162 ready · 0 applied · 10 held. Open the résum
 | 64 | Clera | Forward Deployed Research Engineer | Singapore | [apply](https://jobs.ashbyhq.com/Clera/b58482e6-b6c4-4072-8efa-9d7e8186a181) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/984e039c79/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/984e039c79/answers.json) | `984e039c79` |
 | 64 | n8n | Forward Deployed Engineer - EMEA | Berlin Office | [apply](https://jobs.ashbyhq.com/n8n/c9fc97fa-a473-4133-b3cb-502785649ecd) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/bff8aeca6f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/bff8aeca6f/answers.json) | `bff8aeca6f` |
 | 64 | CloudSEK | SDE - 3 - Frontend | Bengaluru, Karnataka, India | [apply](https://job-boards.greenhouse.io/cloudsek/jobs/6139513004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0bea60448c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0bea60448c/answers.json) | `0bea60448c` |
+| 64 | StarTree | Software Engineer, Data Platform | India (Remote) | [apply](https://job-boards.greenhouse.io/startree/jobs/6142775004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e661c587a0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e661c587a0/answers.json) | `e661c587a0` |
 | 64 | Hevo Data | SDE I | Bangalore, India | [apply](https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/aad750ec05/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/aad750ec05/answers.json) | `aad750ec05` |
 | 63 | NK Securities Research | Low Latency FPGA Developer  | Gurugram, Haryana, India | [apply](https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519817101) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/06e4d90e36/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/06e4d90e36/answers.json) | `06e4d90e36` |
 | 63 | DeepIntent | Site Reliability Engineer | Pune, India  | [apply](https://job-boards.greenhouse.io/deepintent/jobs/6204899004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3aad9136fb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3aad9136fb/answers.json) | `3aad9136fb` |
@@ -185,8 +187,8 @@ Updated 2026-11-24 02:19 UTC. 162 ready · 0 applied · 10 held. Open the résum
 {
  "skipped": 1386,
  "overflow": 151,
- "tailored": 162,
- "needs_check": 47,
+ "tailored": 164,
+ "needs_check": 50,
  "held": 10,
  "closed": 28,
  "scored": 19,
