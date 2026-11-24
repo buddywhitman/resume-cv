@@ -115,20 +115,20 @@
    "embedded",
    "job",
    "infrastructure",
-   "engine",
-   "strategy"
+   "engine"
   ],
   "in_kb_not_on_page": [
-   "hackathon",
    "every minutes",
    "routing",
-   "availability",
    "edge",
-   "shape"
+   "availability",
+   "closed"
   ],
   "repeated_in_jd_not_in_kb": [
    "register now",
-   "hewlett packard enterprise"
+   "hewlett packard enterprise",
+   "tata crucible",
+   "quiz quizzes"
   ]
  },
  "gate": {

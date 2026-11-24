@@ -116,27 +116,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -174,8 +174,8 @@
   ],
   "in_kb_not_on_page": [
    "end to end",
-   "code reviews",
    "react typescript",
+   "code reviews",
    "meta"
   ],
   "repeated_in_jd_not_in_kb": [

@@ -21,9 +21,19 @@
    "at": "2026-11-17T14:23:39Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:52:01Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:07:58Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 7cb41b44ff`",
  "id": "7cb41b44ff",
  "jd_match": 0.81,
  "location": "Hyderabad, IND",
@@ -38,11 +48,11 @@
  ],
  "score": 72,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "deep",
  "title": "Software Development Engineer - Java + Distributed Systems",
  "track": "backend",
- "updated_at": "2026-11-17T14:23:39Z",
+ "updated_at": "2026-11-24T16:07:58Z",
  "url": "https://job-boards.greenhouse.io/zscaler/jobs/5261571007",
  "work_mode": null
 }

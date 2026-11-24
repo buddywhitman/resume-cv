@@ -46,9 +46,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.17",
+   "id": "exp-guaq.07",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -76,9 +76,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -125,10 +125,10 @@
    "sql"
   ],
   "in_kb_not_on_page": [
-   "layer",
    "order book",
-   "acquisition",
-   "series"
+   "layer",
+   "series",
+   "acquisition"
   ],
   "repeated_in_jd_not_in_kb": [
    "quant research intern",

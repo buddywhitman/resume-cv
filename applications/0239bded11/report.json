@@ -70,33 +70,33 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.05",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.07",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-teachafy.01",
-   "entry": "exp-teachafy",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
    "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
+   "entry": "exp-dcpr",
    "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
    "status": "ship"
   },
   {
@@ -145,13 +145,13 @@
    "zero"
   ],
   "in_kb_not_on_page": [
-   "identity",
-   "apps",
-   "access",
-   "script",
    "policy",
-   "saas",
+   "access",
+   "apps",
+   "identity",
+   "script",
    "device",
+   "saas",
    "trust",
    "code"
   ],

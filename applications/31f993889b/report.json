@@ -40,18 +40,6 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.17",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.19",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-guaq.08",
    "entry": "exp-guaq",
    "grade": "V",
@@ -77,8 +65,20 @@
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {

@@ -36,9 +36,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.16",
+   "id": "exp-guaq.33",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -60,9 +60,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -108,18 +108,24 @@
   ],
   "in_kb_not_on_page": [
    "account",
+   "clinical",
    "health",
-   "excel",
-   "clinical"
+   "excel"
   ],
   "repeated_in_jd_not_in_kb": [
+   "research associate analytical",
    "position requires",
    "united states",
+   "type full time",
+   "time type full",
    "standard operating procedures",
-   "research associate analytical",
+   "remote type in-person",
    "protein peptide",
+   "posted days ago",
    "instrument calibration",
+   "full time posted",
    "fast-paced environment",
+   "clinical diagnostics",
    "calibration and maintenance",
    "additional duties"
   ]

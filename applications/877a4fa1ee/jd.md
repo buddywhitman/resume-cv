@@ -20,11 +20,15 @@ Experienced Roles
 Open Position
 HPC Operations Engineer
 Location
-Sydney and Mumbai
+Sydney or Mumbai
 Job Type
 Full-time - Experienced
 
+ 
+
 Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.
+
+Trading Infrastructure is a global organization of Engineers who architect, build and maintain our world-class infrastructure. From colo design/implementation, to optimizing our exchange connectivity, to building world class low latent Wide Area Networks, we leverage research and automation to consistently adapt and innovate our infrastructure to scale and drive our trading and evolving business.
 
 Our global High Performance Computing Team is looking to add an HPC Operations Engineer in our Sydney and Mumbai offices. The scale of our computing environments provides unique challenges in providing good performance and reliability. Several systems including compute, scheduling, networks, and large-scale data storage must integrate seamlessly to support data pipelines and quantitative research. We are looking for an adaptable hands-on individual, passionate about the details and nuances of managing Linux HPC environments at scale, and eager to tackle complex and unpredictable operational work as their primary job function.
 
@@ -48,7 +52,7 @@ Work a maintenance window of either Friday evening or Saturday morning on a rota
 Other duties as assigned or needed
 Skills You'll Need:
 A desire for operational work as primary job function
-2+ years of professional experience with Linux systems
+At least 2 years of professional experience with Linux systems
 High performance computing (HPC), including parallel filesystems (e.g., Lustre, GPFS), batch systems (e.g., Slurm, Grid Engine), and high-performance network interconnects experience is a plus, but not required
 High proficiency with at least one programming/scripting language (e.g., Go, Python, C) and ability to learn additional languages quickly
 Ability to perform root cause analysis
@@ -59,9 +63,6 @@ Strong sense of urgency
 Willingness to perform regular operational maintenance work during evenings and weekends and as needed
 Ability to work effectively in a busy, open floor plan office environment
 Reliable and predictable availability
-
- 
-
 Beware Of Scams
 
 Emails from our team will always come from @jumptrading.com. We’ll never ask for banking details or payment. If you’re unsure whether a message is legitimate, feel free to reach out at recruitingsecurity@jumptrading.com, we’re happy to confirm.

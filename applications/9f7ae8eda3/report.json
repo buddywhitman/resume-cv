@@ -90,9 +90,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-teachafy.07",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -127,13 +127,12 @@
  "jd_terms": {
   "shared_on_page": [
    "react typescript",
+   "cut",
    "typescript",
    "next.js",
    "webgl"
   ],
-  "in_kb_not_on_page": [
-   "cut"
-  ],
+  "in_kb_not_on_page": [],
   "repeated_in_jd_not_in_kb": [
    "job titles",
    "full-stack engineer frontend",

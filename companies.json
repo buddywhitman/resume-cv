@@ -60,6 +60,12 @@
   "source": "posting text: \"valued at $15 billion\"",
   "stage": "Late stage"
  },
+ "Ares Management": {
+  "checked": "2026-11-24",
+  "kind": "established",
+  "source": "posting text: \"nyse: ares\"",
+  "stage": "Public"
+ },
  "Astera Labs": {
   "checked": "2026-11-14",
   "kind": "established",

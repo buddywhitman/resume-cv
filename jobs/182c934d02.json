@@ -20,9 +20,19 @@
    "at": "2026-11-14T05:48:15Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:53:07Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:07Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 182c934d02`",
  "id": "182c934d02",
  "jd_match": 0.81,
  "location": "Bangalore, India",
@@ -36,11 +46,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Site Reliability Engineer, Cells Infrastructure",
  "track": "platform",
- "updated_at": "2026-11-16T12:28:46Z",
+ "updated_at": "2026-11-24T16:08:07Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8867756002",
  "work_mode": null
 }

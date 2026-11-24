@@ -8,8 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (1-2 years experience in software quality engineering.)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -42,7 +41,7 @@
  "tier": "mass",
  "title": "Junior Software Development Engineer in Test - Retail Engineering - IS&T",
  "track": null,
- "updated_at": "2026-11-16T12:28:17Z",
+ "updated_at": "2026-11-24T16:03:24Z",
  "url": "https://jobs.apple.com/en-us/details/200682312-0321",
  "work_mode": "unspecified",
  "yoe_min": 0

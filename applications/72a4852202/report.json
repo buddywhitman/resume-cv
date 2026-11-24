@@ -90,6 +90,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
@@ -108,19 +114,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -164,13 +164,13 @@
    "typescript"
   ],
   "in_kb_not_on_page": [
-   "real users",
-   "end to end",
    "react typescript",
+   "end to end",
    "crm",
-   "saas",
+   "real users",
    "senior",
-   "grafana"
+   "grafana",
+   "saas"
   ],
   "repeated_in_jd_not_in_kb": [
    "patients faster",

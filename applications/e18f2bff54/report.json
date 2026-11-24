@@ -60,32 +60,32 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
    "grade": "V",
    "status": "ship"
   },
@@ -118,9 +118,11 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "policy"
+  ],
   "repeated_in_jd_not_in_kb": [
-   "currently unavailable"
+   "search for jobs"
   ]
  },
  "gate": {

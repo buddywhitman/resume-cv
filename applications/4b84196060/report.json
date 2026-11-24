@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.972,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "SSO",
@@ -60,6 +60,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -72,19 +78,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.05",
-   "entry": "exp-fettle",
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -125,43 +125,44 @@
    "security",
    "access",
    "compliance",
+   "architecture",
+   "service",
    "data",
+   "records",
    "server",
    "first"
   ],
   "in_kb_not_on_page": [
-   "migration",
-   "power",
-   "marketplace",
-   "identity",
-   "service",
-   "microsoft",
    "digital",
-   "architecture",
    "time",
+   "migration",
+   "identity",
+   "power",
+   "microsoft",
+   "marketplace",
    "saas",
-   "jira",
+   "online",
    "boards",
-   "records",
-   "loop",
-   "online"
+   "date",
+   "jira",
+   "loop"
   ],
   "repeated_in_jd_not_in_kb": [
-   "digital workplace",
    "specialist platform",
-   "spaces permissions groups",
    "atlassian confluence cloud",
    "tech ops associate",
+   "digital workplace",
+   "spaces permissions groups",
+   "platform engineer atlassian",
+   "confluence cloud tech",
+   "cloud tech ops",
    "microsoft entra",
    "hands-on platform",
    "confluence data center",
    "vendor and business",
    "translate them",
    "testing cutover",
-   "supportability cost",
-   "sso saml scim",
-   "service management",
-   "secure supportable"
+   "supportability cost"
   ]
  },
  "gate": {

@@ -99,7 +99,7 @@ What we offer
 
  - Workspace Budget: Remote workspace budget and access to co-working spaces.
 
- - Annual Retreat: Annual retreat to build connections and inspire ideas (this year we’re headed to Alicante, Spain!).
+ - Annual Summit: We get together every year to build connections and inspire ideas, most recently in Alicante.
 
  - Tech Equipment: Latest tech equipment (MacBook, monitors, headphones).
 

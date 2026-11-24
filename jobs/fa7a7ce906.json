@@ -22,9 +22,19 @@
    "at": "2026-11-14T17:11:47Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:04:15Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:42Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet fa7a7ce906`",
  "id": "fa7a7ce906",
  "jd_match": 0.909,
  "location": "Remote - United States",
@@ -38,11 +48,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Front End Software Engineer, Consumer Engineering",
  "track": "backend",
- "updated_at": "2026-11-16T12:38:01Z",
+ "updated_at": "2026-11-24T16:08:42Z",
  "url": "https://job-boards.greenhouse.io/reddit/jobs/8147559",
  "work_mode": "remote"
 }

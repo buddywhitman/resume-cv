@@ -21,9 +21,19 @@
    "at": "2026-11-15T02:26:31Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:51:45Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:07:55Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 6145db9dc2`",
  "id": "6145db9dc2",
  "jd_match": 0.75,
  "location": "MX-Mexico-Remote",
@@ -37,11 +47,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Solutions Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T12:31:38Z",
+ "updated_at": "2026-11-24T16:07:55Z",
  "url": "https://jobs.ashbyhq.com/snowflake/da8298e6-c9e1-4d12-8af2-2405ba766602",
  "work_mode": "remote"
 }

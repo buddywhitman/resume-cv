@@ -62,27 +62,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.02",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.05",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -121,6 +121,7 @@
  "jd_terms": {
   "shared_on_page": [
    "management",
+   "account",
    "english",
    "dns",
    "web",
@@ -129,7 +130,6 @@
   ],
   "in_kb_not_on_page": [
    "public",
-   "account",
    "crm",
    "directory"
   ],

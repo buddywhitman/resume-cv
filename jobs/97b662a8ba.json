@@ -8,8 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (listing estimate)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -59,7 +58,7 @@
  "tier_before_gate": "mass",
  "title": "IT Developer - LLM Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:33:33Z",
+ "updated_at": "2026-11-24T15:49:29Z",
  "url": "https://medtronic.wd1.myworkdayjobs.com/en-US/MedtronicCareers/job/Nanakramguda-Hyderabad-India/IT-Developer---LLM-Engineer_R80661-1",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

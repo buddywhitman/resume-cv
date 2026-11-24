@@ -74,27 +74,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-fettle.09",
+   "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -105,6 +99,12 @@
   },
   {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -135,9 +135,9 @@
    "english"
   ],
   "in_kb_not_on_page": [
-   "member",
    "research",
-   "hours"
+   "hours",
+   "member"
   ],
   "repeated_in_jd_not_in_kb": [
    "federated learning",

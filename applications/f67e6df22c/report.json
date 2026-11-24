@@ -47,9 +47,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
+   "id": "exp-guaq.07",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -77,9 +77,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.19",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -121,14 +121,14 @@
    "vision",
    "engine",
    "python",
-   "pytorch",
-   "ocr"
+   "pytorch"
   ],
   "in_kb_not_on_page": [
+   "generative",
    "machine",
    "object detection",
    "models",
-   "generative"
+   "ocr"
   ],
   "repeated_in_jd_not_in_kb": [
    "scientist computer vision",

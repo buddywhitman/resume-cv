@@ -7,7 +7,7 @@
   "platform"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -80,13 +80,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -111,12 +111,6 @@
   },
   {
    "id": "oss.02",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.06",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -145,10 +139,10 @@
   ],
   "in_kb_not_on_page": [
    "earth",
-   "container",
    "code reviews",
-   "validation",
+   "container",
    "paid",
+   "validation",
    "time"
   ],
   "repeated_in_jd_not_in_kb": [

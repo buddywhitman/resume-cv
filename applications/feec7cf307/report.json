@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -104,25 +104,25 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -171,11 +171,11 @@
    "automated tests",
    "code review",
    "jmeter",
-   "consumer",
-   "copilot",
    "github",
-   "cursor",
-   "generative"
+   "consumer",
+   "generative",
+   "copilot",
+   "cursor"
   ],
   "repeated_in_jd_not_in_kb": [
    "many more perks",

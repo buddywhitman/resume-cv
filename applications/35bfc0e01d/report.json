@@ -54,27 +54,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.02",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.02",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -117,22 +117,22 @@
    "matching",
    "deployed",
    "reports",
-   "scoring"
+   "scoring",
+   "entry"
   ],
   "in_kb_not_on_page": [
+   "revenue",
    "payments",
+   "policy",
    "payment",
    "portal",
-   "revenue",
-   "policy",
-   "onboarding",
+   "suite",
    "demo",
    "events",
-   "coding",
    "analysis",
-   "entry",
-   "ledger",
-   "suite"
+   "onboarding",
+   "coding",
+   "ledger"
   ],
   "repeated_in_jd_not_in_kb": [
    "management cash",

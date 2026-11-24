@@ -63,12 +63,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
    "grade": "A",
@@ -87,9 +81,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {

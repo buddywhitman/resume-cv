@@ -12,50 +12,50 @@ OPEN SOURCE
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 EXPERIENCE
-Chief Technology Officer                                                                                            Nov 2025 - Present
-Guaq AI                                                                                                                  Bengaluru, IN
-   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
-   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
-   copies, and Tailscale-only admin access.
-   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
-   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
-   the next cron tick without a restart.
-   Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
-   0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
-Software Engineer                                                                                                   Jan 2026 - Jul 2026
+Chief Technology Officer                                                                                             Jul 2026 - Present
+Guaq AI                                                                                                                   Bengaluru, IN
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+  Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
+  and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
+  the next cron tick without a restart.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
-   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-AI Engineer                                                                                                        Jul 2025 - Dec 2025
-Teachafy Labs                                                                                                            Bengaluru, IN
-   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
-   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
-   Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
-   3-replica benchmark.
-Data Engineer                                                                                                      Jul 2024 - Dec 2024
-DCPR AI                                                                                                                  Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-   and per-page fault isolation.
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
+  escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
+Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                             Bengaluru, IN
+  Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+  → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+  Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
+  last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
+Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
+DCPR AI                                                                                                                   Bengaluru, IN
+  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
   Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
   node) and verified it end to end with GPU device-buffer MPI tests.
 SKILLS
-ML / AI: GPU, PyTorch, latency, agentic, evals, evaluation, experimentation, inference, OpenAI API, SGLang
+ML / AI: GPU, PyTorch, inference, latency, agentic, evals, evaluation, experimentation, OpenAI API, SGLang
 Backend & Data: distributed systems, PostgreSQL, Redis, FastAPI, OAuth 2.0/2.1, REST APIs, web scraping, Celery
 Infra & Cloud: observability, CI/CD, Docker, Linux, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
 Embedded & Hardware: CAN, ESP32, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee, room
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 

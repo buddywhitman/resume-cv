@@ -98,25 +98,25 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-teachafy.07",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.05",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.02",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"

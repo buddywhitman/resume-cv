@@ -82,13 +82,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -135,6 +135,7 @@
  "jd_terms": {
   "shared_on_page": [
    "data",
+   "account",
    "react",
    "agents",
    "jest",
@@ -143,10 +144,10 @@
   ],
   "in_kb_not_on_page": [
    "code reviews",
-   "automated tests",
-   "account",
-   "user",
    "sales",
+   "user",
+   "automated tests",
+   "junior",
    "tooling",
    "recruitment",
    "node"

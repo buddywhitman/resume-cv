@@ -7,7 +7,7 @@
   "ml-infra"
  ],
  "pages": 1,
- "fill": 0.993,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "C++",
@@ -56,6 +56,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.02",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -74,38 +80,32 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-guaq.19",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "proj-homelab.03",
-   "entry": "proj-homelab",
    "grade": "V",
    "status": "ship"
   },
@@ -136,17 +136,17 @@
    "infrastructure",
    "payments",
    "saas",
+   "target",
+   "suite",
    "delivery",
    "pipeline",
    "app"
   ],
   "in_kb_not_on_page": [
-   "financial",
    "revenue",
-   "billing",
    "data pipeline",
-   "target",
-   "suite",
+   "financial",
+   "billing",
    "marketplace"
   ],
   "repeated_in_jd_not_in_kb": [

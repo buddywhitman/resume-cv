@@ -7,7 +7,7 @@
   "backend"
  ],
  "pages": 1,
- "fill": 0.993,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -100,8 +100,8 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
@@ -113,12 +113,6 @@
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.06",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -141,38 +135,42 @@
  "jd_terms": {
   "shared_on_page": [
    "embedded",
+   "global",
    "control",
+   "sponsorship",
    "api",
    "python",
    "typescript",
    "llm",
-   "anthropic"
+   "anthropic",
+   "data"
   ],
   "in_kb_not_on_page": [
+   "full",
    "models",
    "vision",
-   "account",
-   "dates",
-   "large",
    "volunteer",
-   "platform"
+   "platform",
+   "dates",
+   "account",
+   "large"
   ],
   "repeated_in_jd_not_in_kb": [
+   "type full time",
+   "time type full",
+   "specialist agentic ide",
+   "posted days ago",
+   "mossville illinois time",
    "level extensive",
+   "illinois time type",
+   "full time posted",
    "technical solutions",
    "developer tools",
+   "week relocation",
    "troubleshooting approaches",
    "tools and techniques",
    "technical troubleshooting",
-   "technical competence",
-   "technical challenges",
-   "subject matter",
-   "specialist agentic ide",
-   "resolve technical issues",
-   "ide extensions",
-   "hardware electrical controls",
-   "embedded c++",
-   "code opencode"
+   "technical competence"
   ]
  },
  "gate": {

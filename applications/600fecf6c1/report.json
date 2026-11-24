@@ -60,9 +60,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.17",
+   "id": "exp-guaq.01",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -72,27 +72,27 @@
    "status": "ship"
   },
   {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-dcpr.05",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.07",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.17",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {

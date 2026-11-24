@@ -62,27 +62,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-dcpr",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.03",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -126,8 +126,8 @@
    "cursor"
   ],
   "in_kb_not_on_page": [
-   "end to end",
    "code",
+   "end to end",
    "paid"
   ],
   "repeated_in_jd_not_in_kb": [

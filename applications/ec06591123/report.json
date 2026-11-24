@@ -81,13 +81,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -135,9 +135,9 @@
    "api"
   ],
   "in_kb_not_on_page": [
-   "vision",
    "code reviews",
    "demo",
+   "vision",
    "query"
   ],
   "repeated_in_jd_not_in_kb": [

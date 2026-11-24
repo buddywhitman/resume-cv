@@ -22,9 +22,19 @@
    "at": "2026-11-14T05:53:34Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:00:27Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:23Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 984e039c79`",
  "id": "984e039c79",
  "jd_match": 0.9,
  "location": "Singapore",
@@ -38,11 +48,11 @@
  ],
  "score": 64,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Forward Deployed Research Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T12:33:39Z",
+ "updated_at": "2026-11-24T16:08:23Z",
  "url": "https://jobs.ashbyhq.com/Clera/b58482e6-b6c4-4072-8efa-9d7e8186a181",
  "work_mode": null
 }

@@ -6,34 +6,34 @@ Frontend-leaning full-stack engineer: built a real-time WebGL dashboard in React
 every Core Web Vital in Google's good band on a 616K-posting feed (INP 120 ms), and solo-shipped Employed from waitlisted beta to
 public launch.
 EXPERIENCE
-Chief Technology Officer                                                                                             Nov 2025 - Present
+Chief Technology Officer                                                                                             Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
-   Kept every Core Web Vital in Google’s “good” band for real users (p75 LCP 1.97 s, INP 120 ms, CLS 0.06) with Lighthouse accessibility
-   98, while serving a 616K-posting feed.
-   Took Employed from a 4-month waitlisted beta to public launch (7 Oct 2026): 806 visitors, 188 sign-ups and 127 completed
-   onboardings in the first 19 days, with 29 users starting a paid checkout.
-   Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
-   Prisma/Postgres (65 models) with BullMQ and 471 API tests.
-   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-   integrations, with 92% re-verified live each week.
-Electronics Head                                                                                                   Sep 2023 - Aug 2026
+  Kept every Core Web Vital in Google’s “good” band for real users (p75 LCP 1.97 s, INP 120 ms, CLS 0.06) with Lighthouse accessibility
+  98, while serving a 616K-posting feed.
+  Took Employed from a 4-month waitlisted beta to public launch (7 Oct 2026): 806 visitors, 188 sign-ups and 127 completed
+  onboardings in the first 19 days, with 29 users starting a paid checkout.
+  Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
+  Prisma/Postgres (65 models) with BullMQ and 471 API tests.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+Systems Head                                                                                                      Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                Manipal, IN
-   Built the driver instrument cluster on STM32H750 with TouchGFX (Figma-first UI) and moved frame transfer to DMA2D, cutting
-   display idle time by 100+ ms versus blocking writes; shipped on 2 race cars.
-   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
-   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
-Software Engineer                                                                                                    Jan 2026 - Jul 2026
-Fettle                                                                                                                    Hyderabad, IN
-   Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
-   GitHub Actions build-and-deploy.
-   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-   with S3 uploads, bookings, notifications and HR analytics.
-AI Engineer                                                                                                         Jul 2025 - Dec 2025
+  Built the driver instrument cluster on STM32H750 with TouchGFX (Figma-first UI) and moved frame transfer to DMA2D, cutting
+  display idle time by 100+ ms versus blocking writes; shipped on 2 race cars.
+  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
+  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Fettle                                                                                                                   Hyderabad, IN
+  Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
+  GitHub Actions build-and-deploy.
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                             Bengaluru, IN
-   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
-   WhatsApp agents over Frappe.
+  Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
+  3-replica benchmark.
 PROJECTS
 Counselling booking app (freelance)
   Delivered a counselling booking app for a mental-health startup (student intake, emotion check-in, counsellor scheduling, payments,
@@ -42,19 +42,19 @@ OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
 SKILLS
-ML / AI: agents, experimentation, speech, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM, RAG
+ML / AI: agents, experimentation, speech, OpenAI API, AI agents, LiveKit Agents, vLLM, CLIP, LLM evaluation
 Practices: open source, testing, unit testing, Agile, architecture decision records, mentoring
 Infra & Cloud: monitoring, CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Languages: TypeScript, Python, Bash, C, C++, LaTeX, SQL, Verilog
 Frontend: React, Core Web Vitals, Tailwind CSS
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 

@@ -7,20 +7,14 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.972,
+ "fill": 0.975,
  "keywords": {
-  "jd_keywords_evidenced": [
-   "customer-facing",
-   "security"
-  ],
-  "on_page": [
-   "customer-facing",
-   "security"
-  ],
+  "jd_keywords_evidenced": [],
+  "on_page": [],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
   "coverage": 1.0,
-  "jd_match": 1.0
+  "jd_match": null
  },
  "bullets": [
   {
@@ -66,19 +60,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
-   "entry": "exp-fettle",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -112,20 +100,17 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "digital",
    "platform",
-   "data",
-   "dates"
+   "global",
+   "data"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "full"
+  ],
   "repeated_in_jd_not_in_kb": [
-   "mwm digital",
-   "digital connectivity",
-   "platform engineer mwm",
-   "edge devices",
-   "customer-facing digital",
-   "connectivity digital platform",
-   "connectivity architecture"
+   "search for jobs",
+   "performance and targeting",
+   "functional performance"
   ]
  },
  "gate": {

@@ -86,13 +86,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -133,13 +133,14 @@
  "jd_terms": {
   "shared_on_page": [
    "founding",
-   "pdfs",
    "python",
    "react",
    "postgres",
    "aws"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "pdfs"
+  ],
   "repeated_in_jd_not_in_kb": [
    "founding engineer remote",
    "buildq founding"

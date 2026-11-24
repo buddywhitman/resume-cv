@@ -80,15 +80,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.17",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.02",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -139,11 +139,11 @@
    "aws"
   ],
   "in_kb_not_on_page": [
-   "storage",
    "database",
+   "storage",
    "edge",
-   "vector",
-   "global"
+   "global",
+   "vector"
   ],
   "repeated_in_jd_not_in_kb": [
    "performance engineer performance",

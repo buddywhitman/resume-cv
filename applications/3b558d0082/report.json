@@ -84,8 +84,8 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
    "grade": "A",
    "status": "ship"
   },
@@ -131,19 +131,19 @@
    "counter"
   ],
   "in_kb_not_on_page": [
-   "full",
    "policy",
+   "full",
    "ats",
-   "jira",
-   "removal",
-   "scanner",
-   "matters",
-   "service",
-   "templates",
-   "market",
-   "confluence",
    "ppp",
-   "chatgpt"
+   "market",
+   "scanner",
+   "jira",
+   "matters",
+   "templates",
+   "service",
+   "chatgpt",
+   "removal",
+   "confluence"
   ],
   "repeated_in_jd_not_in_kb": [
    "tool qualification",

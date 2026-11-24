@@ -101,27 +101,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -158,7 +158,9 @@
    "job",
    "delivery",
    "python",
+   "global",
    "agile",
+   "api",
    "react",
    "sql",
    "postgresql",
@@ -166,16 +168,15 @@
    "docker"
   ],
   "in_kb_not_on_page": [
-   "global",
    "sprint planning",
    "code reviews",
-   "generative",
-   "api",
-   "operations",
+   "policy",
+   "typescript",
    "json",
+   "operations",
+   "generative",
    "trust",
-   "microsoft",
-   "typescript"
+   "microsoft"
   ],
   "repeated_in_jd_not_in_kb": [
    "user stories",

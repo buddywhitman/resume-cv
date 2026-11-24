@@ -97,13 +97,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -159,11 +159,11 @@
    "typescript",
    "python",
    "aws",
-   "docker"
+   "docker",
+   "machine"
   ],
   "in_kb_not_on_page": [
    "code reviews",
-   "machine",
    "meta"
   ],
   "repeated_in_jd_not_in_kb": [

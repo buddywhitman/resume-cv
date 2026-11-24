@@ -88,21 +88,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.03",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -137,6 +137,7 @@
    "code review",
    "platform",
    "code",
+   "google",
    "claude",
    "gemini",
    "cli",
@@ -144,11 +145,10 @@
   ],
   "in_kb_not_on_page": [
    "paid",
-   "ceo",
-   "google",
    "time",
-   "field",
+   "ceo",
    "sota",
+   "field",
    "health"
   ],
   "repeated_in_jd_not_in_kb": [

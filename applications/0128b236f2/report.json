@@ -54,25 +54,25 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.05",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.05",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -113,15 +113,15 @@
  "jd_terms": {
   "shared_on_page": [
    "core",
+   "page",
    "job",
-   "platform"
+   "platform",
+   "meta"
   ],
   "in_kb_not_on_page": [
    "time",
    "google",
    "microsoft",
-   "page",
-   "meta",
    "jazzhr"
   ],
   "repeated_in_jd_not_in_kb": [

@@ -20,9 +20,19 @@
    "at": "2026-11-15T14:20:19Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:05:51Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:51Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 63c90121ca`",
  "id": "63c90121ca",
  "jd_match": 0.625,
  "location": "India",
@@ -36,11 +46,11 @@
  ],
  "score": 57,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-16T12:31:43Z",
+ "updated_at": "2026-11-24T16:08:51Z",
  "url": "https://job-boards.greenhouse.io/singlestore/jobs/8212128",
  "work_mode": null
 }

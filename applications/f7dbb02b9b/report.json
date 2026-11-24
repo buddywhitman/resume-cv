@@ -66,25 +66,25 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.04",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -131,22 +131,21 @@
    "app"
   ],
   "in_kb_not_on_page": [
-   "data pipeline",
    "finance",
-   "marketplace",
-   "strategy"
+   "data pipeline",
+   "strategy",
+   "marketplace"
   ],
   "repeated_in_jd_not_in_kb": [
-   "abuse investigator security",
    "solutions architect",
+   "abuse investigator security",
+   "united states",
    "solutions program manager",
    "program manager finance",
    "manager finance controllership",
-   "united states",
    "south san francisco",
    "professional services",
-   "please reach",
-   "investigator security dublin"
+   "please reach"
   ]
  },
  "gate": {

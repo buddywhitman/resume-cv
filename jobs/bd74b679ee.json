@@ -24,7 +24,7 @@
  ],
  "hold_reason": "",
  "id": "bd74b679ee",
- "jd_match": 0.84,
+ "jd_match": 0.846,
  "location": "Amsterdam, Netherlands; Remote - Europe; Remote - United States",
  "location_scope": "remote",
  "packet": "applications/bd74b679ee",
@@ -40,7 +40,7 @@
  "tier": "mass",
  "title": "ML Infrastructure Engineer",
  "track": "ml-infra",
- "updated_at": "2026-11-16T12:36:05Z",
+ "updated_at": "2026-11-24T15:50:31Z",
  "url": "https://careers.nebius.com?gh_jid=4864833101",
  "work_mode": "remote"
 }

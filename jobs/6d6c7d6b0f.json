@@ -22,9 +22,19 @@
    "at": "2026-11-14T17:11:33Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:03:33Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:38Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 6d6c7d6b0f`",
  "id": "6d6c7d6b0f",
  "jd_match": 0.857,
  "location": "Paris",
@@ -38,11 +48,11 @@
  ],
  "score": 59,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Research Engineer (Evals)",
  "track": "research",
- "updated_at": "2026-11-16T12:32:03Z",
+ "updated_at": "2026-11-24T16:08:38Z",
  "url": "https://jobs.ashbyhq.com/whitecircle/07d24ec8-117f-4849-8dd5-2c2bc2cfbb40",
  "work_mode": "hybrid"
 }

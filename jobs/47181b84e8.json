@@ -5,14 +5,15 @@
  "dedupe_key": "samsarafirmwareengineer",
  "elig": {
   "checked_with_jd": true,
-  "contractor_route": true,
+  "contractor_route": false,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'austin      seattle  san francisco  ca  ' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for up to 2 years (2+ years building firmware for resource-constrained systems, on products that shipped to r)"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
   ],
   "remote": true,
-  "verdict": "stretch"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-14T17:10:00Z",
  "gate": "PASS",
@@ -30,7 +31,7 @@
  ],
  "hold_reason": "",
  "id": "47181b84e8",
- "jd_match": 0.941,
+ "jd_match": 0.875,
  "location": "Remote - Austin; Remote - Seattle; San Francisco, CA, United States",
  "location_scope": "remote",
  "packet": "applications/47181b84e8",
@@ -47,7 +48,7 @@
  "tier_before_gate": "mass",
  "title": "Firmware Engineer ",
  "track": "embedded",
- "updated_at": "2026-11-16T12:30:51Z",
+ "updated_at": "2026-11-24T15:58:43Z",
  "url": "https://www.samsara.com/company/careers/roles/8359978?gh_jid=8359978",
  "work_mode": "remote"
 }

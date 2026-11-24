@@ -7,7 +7,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -75,27 +75,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -106,6 +100,12 @@
   },
   {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -134,15 +134,15 @@
    "rag"
   ],
   "in_kb_not_on_page": [
-   "every minutes",
-   "hackathon",
    "call routing",
-   "shape",
+   "every minutes",
    "edge",
-   "strategy"
+   "closed"
   ],
   "repeated_in_jd_not_in_kb": [
-   "register now"
+   "register now",
+   "tata crucible",
+   "quiz quizzes"
   ]
  },
  "gate": {

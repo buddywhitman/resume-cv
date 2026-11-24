@@ -3,10 +3,10 @@ Nebius · Remote - Europe
 https://careers.nebius.com?gh_jid=4976988101
 
 Skip to main content
+Free onsite certification for Agentic AI and AI Cloud technologies, and exclusive merch during GTC DC, December 2–3. Register for free →
+Get $25 in AI Cloud credits through the AI Builder Program and get more compute with spot PVM pricing. Claim credits →
 Compare live spot Preemptible VM GPU prices and recent trends across regions
 Kickstart your career with our Early Talent Program. Apply now!
-Compare live spot Preemptible VM GPU prices and recent trends across regions
-Nebius Rated Platinum in SemiAnalysis ClusterMAX™ 3.0
 Products
 Solutions
 Why Nebius

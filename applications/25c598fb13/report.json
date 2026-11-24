@@ -92,27 +92,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.02",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.16",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -147,6 +147,7 @@
    "platform",
    "code",
    "changes",
+   "search",
    "api",
    "kubernetes",
    "mcp",
@@ -154,7 +155,6 @@
    "cpu"
   ],
   "in_kb_not_on_page": [
-   "search",
    "batch",
    "saas"
   ],

@@ -5,35 +5,33 @@
 AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+
 agent marketplaces, WhatsApp agents over ERPs for 17+ institutions, and open-source contributions to vLLM and SGLang.
 EXPERIENCE
-Chief Technology Officer                                                                                              Nov 2025 - Present
+Chief Technology Officer                                                                                               Jul 2026 - Present
 Guaq AI                                                                                                                     Bengaluru, IN
-   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-   integrations, with 92% re-verified live each week.
-   Designed a consent-first attendee data marketplace under DPDP/GDPR: k-anonymous (k ≥ 50) segments, opt-in declared-interest
-   leads, a consent ledger, and revenue sharing that pays attendees when their data is sold.
-   Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
-   costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
-   six camera angles.
-Software Engineer                                                                                                      Jan 2026 - Jul 2026
-Fettle                                                                                                                      Hyderabad, IN
-   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
-   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-   with S3 uploads, bookings, notifications and HR analytics.
-   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
-   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-AI Engineer                                                                                                           Jul 2025 - Dec 2025
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Designed a consent-first attendee data marketplace under DPDP/GDPR: k-anonymous (k ≥ 50) segments, opt-in declared-interest
+  leads, a consent ledger, and revenue sharing that pays attendees when their data is sold.
+  Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
+  costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
+  six camera angles.
+Founding Engineer                                                                                                    Jan 2026 - Jun 2026
+Fettle                                                                                                                     Hyderabad, IN
+  Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
+  Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+  Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
+  whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
+  Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which
+  enabled automated 24 h / 1 h reminder calls.
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
-   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
-   WhatsApp agents over Frappe.
-   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
-   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
-Data Engineer                                                                                                         Jul 2024 - Dec 2024
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-   and per-page fault isolation.
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -41,20 +39,22 @@ HFT engine (C++20)
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
 Practices: GDPR, security, Testing, compliance, unit testing, Agile, architecture decision records, mentoring
-ML / AI: PyTorch, scikit-learn, LiveKit Agents, OpenAI API, AI agents, Model Context Protocol (MCP), vLLM
+ML / AI: PyTorch, scikit-learn, LiveKit Agents, AI agents, Model Context Protocol (MCP), OpenAI API, SGLang
 Infra & Cloud: Git, Linux, CI/CD, Docker, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
-Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery, Django, BigQuery
+Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Django, BigQuery, Celery
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 

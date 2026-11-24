@@ -58,33 +58,33 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.05",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.03",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.07",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.03",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.04",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -116,6 +116,7 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "every minutes",
    "job",
    "google",
    "gemini",
@@ -123,15 +124,13 @@
    "agent"
   ],
   "in_kb_not_on_page": [
-   "every minutes",
-   "hackathon",
-   "shape",
-   "edge",
-   "strategy"
+   "edge"
   ],
   "repeated_in_jd_not_in_kb": [
    "register now",
-   "gemini enterprise"
+   "gemini enterprise",
+   "tata crucible",
+   "quiz quizzes"
   ]
  },
  "gate": {

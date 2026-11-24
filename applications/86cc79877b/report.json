@@ -96,27 +96,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -158,14 +158,14 @@
    "llm"
   ],
   "in_kb_not_on_page": [
-   "head",
-   "budget",
-   "crm",
-   "data pipeline",
-   "rate limits",
    "events",
    "code",
+   "budget",
+   "rate limits",
+   "head",
    "sales",
+   "data pipeline",
+   "crm",
    "soc",
    "vcs"
   ],

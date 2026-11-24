@@ -142,19 +142,25 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "claude",
    "english",
+   "claude",
    "agile",
    "github",
    "controllers"
   ],
   "in_kb_not_on_page": [
-   "copilot",
-   "attributes"
+   "consent",
+   "attributes",
+   "policy",
+   "copilot"
   ],
   "repeated_in_jd_not_in_kb": [
    "precision health",
+   "patient care",
+   "medical technology",
    "job description",
+   "intelligent devices",
+   "healthcare careers",
    "fastlab and tracerlab",
    "embedded firmware"
   ]

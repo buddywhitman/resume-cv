@@ -90,21 +90,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.02",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.02",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {

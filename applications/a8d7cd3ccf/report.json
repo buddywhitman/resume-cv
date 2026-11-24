@@ -54,13 +54,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.05",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -109,15 +109,15 @@
    "full",
    "stack",
    "core",
+   "page",
    "job",
    "google"
   ],
   "in_kb_not_on_page": [
    "time",
-   "page",
+   "meta",
    "microsoft",
-   "jazzhr",
-   "meta"
+   "jazzhr"
   ],
   "repeated_in_jd_not_in_kb": [
    "true vet solutions",

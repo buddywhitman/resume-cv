@@ -27,9 +27,19 @@
    "at": "2026-11-16T12:21:54Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:59:22Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:19Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet ad06121675`",
  "id": "ad06121675",
  "jd_match": 1.0,
  "location": "Bengaluru, India",
@@ -43,12 +53,12 @@
  "role_type": "mid",
  "score": 64,
  "source": "employed",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "tier_before_gate": "mass",
  "title": "Software Engineer - Java",
  "track": "backend",
- "updated_at": "2026-11-16T12:35:04Z",
+ "updated_at": "2026-11-24T16:08:19Z",
  "url": "https://globalcareers-n-able.icims.com/jobs/21090/job",
  "work_mode": "unspecified",
  "yoe_min": 2

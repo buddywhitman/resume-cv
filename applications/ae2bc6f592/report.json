@@ -70,9 +70,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -121,12 +121,13 @@
    "pytorch",
    "parallel",
    "cuda",
-   "pipeline",
    "gpu",
    "mpi",
    "linux"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "pipeline"
+  ],
   "repeated_in_jd_not_in_kb": [
    "utilization across massive",
    "training stability",

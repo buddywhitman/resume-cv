@@ -9,7 +9,8 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (listing estimate)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -31,7 +32,7 @@
  ],
  "hold_reason": "",
  "id": "3cd3fe51ef",
- "jd_match": 0.867,
+ "jd_match": 1.0,
  "location": "Uniops Bangalore Centre",
  "location_scope": "india",
  "packet": "applications/3cd3fe51ef",
@@ -55,7 +56,7 @@
  "tier": "mass",
  "title": "Gemini Agent Platform AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:30:13Z",
+ "updated_at": "2026-11-24T16:02:32Z",
  "url": "https://unilever.wd3.myworkdayjobs.com/en-US/Unilever_Experienced_Professionals/job/Uniops-Bangalore-Centre/Gemini-Agent-Platform-AI-Engineer_R-1190647-1",
  "visa_likelihood": 0.0,
  "visa_supported": false,

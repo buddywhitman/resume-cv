@@ -17,7 +17,7 @@ Quest Defense Systems &#038; Solutions, Inc. is hiring a remote Embedded Softwar
 Quest Defense Systems &#038; Solutions, Inc.
 USA
 $110,000 - $145,000/yr
-1 day ago • 11/13/2026
+11 days ago • 11/13/2026
 Continue to source listing
 
 This link points to the original source listing.

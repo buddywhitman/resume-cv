@@ -27,6 +27,11 @@
    "at": "2026-11-16T12:18:02Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:49:00Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
  "hold_reason": "",
@@ -59,7 +64,7 @@
  "tier": "mass",
  "title": "Full Stack Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-16T12:32:59Z",
+ "updated_at": "2026-11-24T16:07:34Z",
  "url": "https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays/job/Pune-Gera-Commerzone-SEZ/Application-Developer_JR-0000116600-1",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

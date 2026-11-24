@@ -21,9 +21,19 @@
    "at": "2026-11-14T17:12:21Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:06:13Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:09:02Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 1187dbbe93`",
  "id": "1187dbbe93",
  "jd_match": 0.737,
  "location": "Barcelona, Berlin",
@@ -37,11 +47,11 @@
  ],
  "score": 55,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Site Reliability Engineer - Data Platform",
  "track": "platform",
- "updated_at": "2026-11-16T12:28:35Z",
+ "updated_at": "2026-11-24T16:09:02Z",
  "url": "https://n26.com/en-eu/careers/positions/8378357?gh_jid=8378357",
  "work_mode": null
 }

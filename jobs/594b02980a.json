@@ -23,9 +23,19 @@
    "at": "2026-11-14T05:47:20Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:49:06Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:07:37Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 594b02980a`",
  "id": "594b02980a",
  "jd_match": 0.8,
  "location": "remote",
@@ -39,11 +49,11 @@
  ],
  "score": 76,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Product Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-16T12:31:17Z",
+ "updated_at": "2026-11-24T16:07:37Z",
  "url": "https://jobs.ashbyhq.com/Clera/b18c581a-ed4e-4544-af94-6dddfe49b6bf",
  "work_mode": "remote"
 }

@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.973,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -49,12 +49,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.16",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
    "grade": "A",
@@ -85,9 +79,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-guaq.16",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -134,9 +128,9 @@
   ],
   "in_kb_not_on_page": [
    "models",
+   "large",
    "service",
-   "roi",
-   "large"
+   "roi"
   ],
   "repeated_in_jd_not_in_kb": [
    "tokyo japan",

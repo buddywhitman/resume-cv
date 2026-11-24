@@ -20,9 +20,19 @@
    "at": "2026-11-14T05:46:58Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:47:32Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:07:23Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 6eac9e1898`",
  "id": "6eac9e1898",
  "jd_match": 1.0,
  "location": "Bangalore, India",
@@ -36,11 +46,11 @@
  ],
  "score": 79,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "MTS - Performance Engineering",
  "track": "ml-infra",
- "updated_at": "2026-11-16T12:32:16Z",
+ "updated_at": "2026-11-24T16:07:23Z",
  "url": "https://job-boards.greenhouse.io/purestorage/jobs/8242551",
  "work_mode": null
 }

@@ -84,9 +84,11 @@ Who we are
 
  The estimated pay ranges for this role are as follows:
 
-- Based in Colorado, Hawaii, Illinois, Maryland, Massachusetts, Minnesota, Vermont or Washington D.C. : $128,560 - $160,700 
+- Based in Colorado, Hawaii, Illinois, Maryland (outside of the DC area), Massachusetts, Minnesota, or Vermont: $131,440 - $164,300 
 
-- Based in New York, New Jersey, Washington State, or California (outside of the San Francisco Bay area): $136,000 - $170,000. 
+- Based in New York (outside of the NYC area), New Jersey (outside of the NYC area), Washington State (outside of the Seattle area), Washington D.C., Washington D.C. area, Maryland, or California (outside of the San Francisco Bay area): $139,200 - $174,000 
+
+- Based in California (within the San Francisco Bay area), New York (within the NYC area), New Jersey (within the NYC area), or Washington State (within the Seattle area): $154,640 - $193,300 
 
 - This role may be eligible to participate in Twilio’s equity plan and corporate bonus plan. All roles are generally eligible for the following benefits: health care insurance, 401(k) retirement account, paid sick time, paid personal time off, paid parental leave. 
  
@@ -95,18 +97,18 @@ Who we are
  Application deadline information 
 
  Applications for this role are intended to be accepted until November 13, 2026 but may change based on business needs. 
+ . 
+
  Twilio thinks big. Do you? 
 
  We like to solve problems, take initiative, pitch in when needed, and are always up for trying new things. That's why we seek out colleagues who embody our values — something we call Twilio Magic . Additionally, we empower employees to build positive change in their communities by supporting their volunteering and donation efforts.
 
  So, if you're ready to unleash your full potential, do your best work, and be the best version of yourself, apply now! If this role isn't what you're looking for, please consider other open positions. 
-
  . 
 
  Stay alert to recruitment fraud 
 
  We care about your safety. Scammers sometimes impersonate Twilio recruiters through fake job postings, emails, websites, or messages. Please ensure you are engaging with an official @ twilio.com email address. We will never ask for payment, gift cards, cryptocurrency, or banking information during the recruiting process. We do not make job offers without a formal interview process or conduct interviews exclusively through text-based messaging apps.
-
  . 
 
  Twilio is proud to be an equal opportunity employer. We do not discriminate based upon race, religion, color, national origin, sex (including pregnancy, childbirth, reproductive health decisions, or related medical conditions), sexual orientation, gender identity, gender expression, age, status as a protected veteran, status as an individual with a disability, genetic information, political views or activity, or other applicable legally protected characteristics. We also consider qualified applicants with criminal histories, consistent with applicable federal, state and local law. Qualified applicants with arrest or conviction records will be considered for employment in accordance with the Los Angeles County Fair Chance Ordinance for Employers and the California Fair Chance Act. Additionally, Twilio participates in the E-Verify program in certain locations, as required by law.

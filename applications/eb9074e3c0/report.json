@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.991,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -22,6 +22,7 @@
    "LLM",
    "LLMs",
    "agents",
+   "Agentic",
    "evaluation",
    "inference",
    "model serving",
@@ -46,6 +47,7 @@
    "LLM",
    "LLMs",
    "agents",
+   "Agentic",
    "evaluation",
    "inference",
    "model serving",
@@ -68,7 +70,7 @@
    "memory management"
   ],
   "coverage": 1.0,
-  "jd_match": 0.759
+  "jd_match": 0.767
  },
  "bullets": [
   {
@@ -102,27 +104,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "proj-homelab.01",
-   "entry": "proj-homelab",
-   "grade": "A",
    "status": "ship"
   },
   {
@@ -166,28 +168,28 @@
    "cuda"
   ],
   "in_kb_not_on_page": [
-   "factory",
    "nvidia",
+   "factory",
    "policy",
-   "lab",
-   "early"
+   "early",
+   "lab"
   ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed",
    "deployed engineer physical",
    "types pdf doc",
    "txt rtf maximum",
-   "trends across regions",
    "token factory",
    "simulation synthetic data",
    "serverless and token",
    "rtf maximum size",
    "remote europe",
-   "recent trends",
-   "prices and recent",
    "policy opens",
    "pdf doc docx",
-   "nebius nebius"
+   "nebius nebius",
+   "model serving",
+   "model servers",
+   "file types pdf"
   ]
  },
  "gate": {

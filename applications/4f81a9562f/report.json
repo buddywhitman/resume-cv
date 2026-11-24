@@ -56,7 +56,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
+   "id": "exp-guaq.29",
    "entry": "exp-guaq",
    "grade": "R",
    "status": "ship"
@@ -80,21 +80,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.05",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -137,19 +137,21 @@
    "intelligence"
   ],
   "repeated_in_jd_not_in_kb": [
-   "machine learning",
    "washington state",
    "washington d.c",
-   "san francisco",
+   "machine learning",
+   "seattle area",
+   "san francisco bay",
    "please note",
-   "maryland massachusetts minnesota",
-   "illinois maryland massachusetts",
+   "massachusetts minnesota",
    "hiring process",
    "hawaii illinois maryland",
+   "francisco bay area",
    "fair chance",
    "diverse experiences",
    "data into structured",
-   "colorado hawaii illinois"
+   "colorado hawaii illinois",
+   "area washington"
   ]
  },
  "gate": {

@@ -20,9 +20,19 @@
    "at": "2026-11-14T17:11:59Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:04:36Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:45Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet d077a38a83`",
  "id": "d077a38a83",
  "jd_match": 0.882,
  "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
@@ -36,11 +46,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Software Engineer - Infrastructure",
  "track": "backend",
- "updated_at": "2026-11-16T12:36:48Z",
+ "updated_at": "2026-11-24T16:08:45Z",
  "url": "https://job-boards.greenhouse.io/mercury/jobs/6150432004",
  "work_mode": "remote"
 }

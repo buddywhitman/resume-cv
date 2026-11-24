@@ -11,8 +11,8 @@ PUBLICATIONS, PATENTS & HONOURS
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 RESEARCH
 Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference
   First-authored an AISTATS 2027 submission on causal inference under latent Markov confounding: identified "phantom causal
@@ -28,7 +28,7 @@ OPEN SOURCE
   Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
   scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 EXPERIENCE
 Chief Technology Officer                                                                                             Jul 2026 - Present

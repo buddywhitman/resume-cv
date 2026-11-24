@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.988,
+ "fill": 0.977,
  "keywords": {
   "jd_keywords_evidenced": [
    "Linux",
@@ -58,12 +58,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.14",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
@@ -82,19 +76,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -102,6 +90,12 @@
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
    "grade": "V",
    "status": "ship"
   },
@@ -128,15 +122,15 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "growth",
+   "storage",
+   "account",
+   "infrastructure",
    "networking",
    "architecture",
    "linux"
   ],
   "in_kb_not_on_page": [
-   "storage",
-   "account",
-   "infrastructure"
+   "growth"
   ],
   "repeated_in_jd_not_in_kb": [
    "pure storage",

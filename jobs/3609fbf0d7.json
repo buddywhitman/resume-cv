@@ -22,9 +22,19 @@
    "at": "2026-11-15T02:26:12Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:50:16Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:07:48Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 3609fbf0d7`",
  "id": "3609fbf0d7",
  "jd_match": 0.824,
  "location": "Remote",
@@ -39,11 +49,11 @@
  "role_type": "internship",
  "score": 73,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "Software Engineering Internship Program (2027)",
  "track": "backend",
- "updated_at": "2026-11-16T12:29:46Z",
+ "updated_at": "2026-11-24T16:07:48Z",
  "url": "https://job-boards.greenhouse.io/wikimedia/jobs/8268853",
  "work_mode": "remote"
 }

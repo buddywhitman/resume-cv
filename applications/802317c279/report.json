@@ -89,13 +89,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -108,6 +102,12 @@
   },
   {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -132,6 +132,7 @@
    "full",
    "stack",
    "data",
+   "service",
    "sql",
    "jira",
    "claude"
@@ -139,7 +140,6 @@
   "in_kb_not_on_page": [
    "code reviews",
    "object",
-   "service",
    "payments"
   ],
   "repeated_in_jd_not_in_kb": [

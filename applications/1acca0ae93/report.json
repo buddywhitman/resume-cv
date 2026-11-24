@@ -7,7 +7,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.986,
+ "fill": 0.973,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -51,18 +51,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.17",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.19",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
    "grade": "A",
@@ -81,9 +69,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -102,6 +96,12 @@
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
    "status": "ship"
   }
  ],
@@ -130,9 +130,9 @@
    "english"
   ],
   "in_kb_not_on_page": [
-   "protection",
    "vision",
-   "policy"
+   "policy",
+   "protection"
   ],
   "repeated_in_jd_not_in_kb": [
    "research engineer full-time",

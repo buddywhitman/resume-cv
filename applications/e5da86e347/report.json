@@ -88,21 +88,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.04",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -141,22 +141,22 @@
    "code",
    "open",
    "docker",
-   "full-time"
+   "employees"
   ],
   "in_kb_not_on_page": [
-   "time",
-   "media",
-   "time zones",
    "policy",
-   "recruitment",
-   "law",
    "analysis",
-   "acquisition",
-   "employees",
-   "member",
+   "media",
+   "law",
+   "time zones",
+   "time",
+   "recruitment",
    "plan",
+   "member",
+   "hiring",
+   "acquisition",
    "paid",
-   "hiring"
+   "full-time"
   ],
   "repeated_in_jd_not_in_kb": [
    "intermediate backend",

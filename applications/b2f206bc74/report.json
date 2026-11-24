@@ -73,27 +73,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-teachafy.01",
-   "entry": "exp-teachafy",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.18",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -106,6 +100,12 @@
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
    "status": "ship"
   }
  ],
@@ -126,8 +126,10 @@
  "jd_terms": {
   "shared_on_page": [
    "machine",
+   "global",
    "analysis",
    "python",
+   "location",
    "production",
    "integrated",
    "control",
@@ -135,32 +137,31 @@
    "management"
   ],
   "in_kb_not_on_page": [
-   "end to end",
-   "research",
    "digital",
-   "location",
+   "research",
+   "end to end",
    "github",
-   "copilot",
-   "head",
    "parallel",
-   "level"
+   "level",
+   "head",
+   "copilot"
   ],
   "repeated_in_jd_not_in_kb": [
    "manufacturing processes",
+   "simulation machine learning",
+   "modeling simulation machine",
+   "office apac psc",
+   "hyderabad office apac",
+   "apac psc gdop",
    "virtual qualification",
    "twins for virtual",
    "trusted brands",
    "surrogate models",
-   "simulation machine learning",
    "r000161635 job",
    "processes and data",
    "practical experience and/or",
    "physical data",
-   "office apac psc",
-   "modeling simulation machine",
-   "job description",
-   "hyderabad office apac",
-   "first principles"
+   "job description"
   ]
  },
  "gate": {

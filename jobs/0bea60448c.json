@@ -20,9 +20,19 @@
    "at": "2026-11-15T02:27:33Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:00:35Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:26Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 0bea60448c`",
  "id": "0bea60448c",
  "jd_match": 0.952,
  "location": "Bengaluru, Karnataka, India",
@@ -36,11 +46,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "SDE - 3 - Frontend",
  "track": "backend",
- "updated_at": "2026-11-16T12:28:12Z",
+ "updated_at": "2026-11-24T16:08:26Z",
  "url": "https://job-boards.greenhouse.io/cloudsek/jobs/6139513004",
  "work_mode": null
 }

@@ -1,38 +1,37 @@
-                                                        Pulkit Kumar
+                                                       Pulkit Kumar
 +91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
-                                                 Applied AI Engineer · evaluation · LLM
-                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+                                                Applied AI Engineer · evaluation · LLM
+                  Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
 AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+
 agent marketplaces, WhatsApp agents over ERPs for 17+ institutions, and open-source contributions to vLLM and SGLang.
 EXPERIENCE
-Chief Technology Officer                                                                                               Nov 2025 - Present
+Chief Technology Officer                                                                                                Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
-   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-   integrations, with 92% re-verified live each week.
-   Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks,
-   KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B leads to the founder.
-   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
-   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
-Software Engineer                                                                                                       Jan 2026 - Jul 2026
-Fettle                                                                                                                       Hyderabad, IN
-   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
-   ups via the Meta WABA templates).
-   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-   with S3 uploads, bookings, notifications and HR analytics.
-AI Engineer                                                                                                            Jul 2025 - Dec 2025
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks,
+  KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B leads to the founder.
+  Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+  export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+Founding Engineer                                                                                                     Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
-   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
-   WhatsApp agents over Frappe.
-   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
-   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
-Data Engineer                                                                                                          Jul 2024 - Dec 2024
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-   and per-page fault isolation.
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -43,8 +42,8 @@ OPEN SOURCE
   Contributed to Microsoft's Vidur LLM-serving simulator: DeepSeek-V3/Mixtral MoE models and a disaggregated prefill/decode
   scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.
 SKILLS
-ML / AI: AI agents, LLM, agents, latency, LLMs, LangGraph, evals, evaluation, experimentation, OpenAI API
-Backend & Data: webhooks, async, caching, rest, Redis, web scraping, FastAPI, OAuth 2.0/2.1, PostgreSQL, Celery
+ML / AI: AI agents, LLM, evaluation, latency, LLMs, LangGraph, agents, evals, experimentation, OpenAI API
+Backend & Data: webhooks, async, caching, rest, web scraping, FastAPI, OAuth 2.0/2.1, PostgreSQL, Redis, Django
 Infra & Cloud: AWS, OpenTelemetry, monitoring, observability, Linux, CI/CD, Docker, Git, Cloudflare, GCP
 Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
 Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
@@ -53,9 +52,9 @@ PUBLICATIONS, PATENTS & HONOURS
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 

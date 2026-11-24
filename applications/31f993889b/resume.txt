@@ -7,35 +7,35 @@ Research engineer for evals and data: benchmarked retrieval on 2,010 auto-genera
 0.888 ceiling), invalidated my own 1.59-Sharpe result with a label-shuffle null test, and validated a causal-inference law within 2% across
 a 4,900-run factorial experiment.
 RESEARCH
-Undergraduate Researcher, causal inference
+Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference
   Validated the closed-form bias law from my causal-inference paper against a 4,900-run factorial experiment (within 2%) and a real-
   data-calibrated semi-synthetic benchmark across four Indian megacities' air-quality networks.
   Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked
   against result files in CI, and one-command reproduction.
 EXPERIENCE
-Chief Technology Officer                                                                                                   Nov 2025 - Present
+Chief Technology Officer                                                                                                   Jul 2026 - Present
 Guaq AI                                                                                                                         Bengaluru, IN
-   Built an evaluation benchmark of 2,010 auto-generated, corpus-grounded synthetic queries (P@5 0.817 against a 0.888 ceiling, R@5
-   0.913) with weight ablations, a backbone comparison and latency profiling.
-   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
-   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
-   compositional test queries from 0.60 to 1.00.
-   Designed deterministic, auditable classification for seniority, eligibility (visa tri-state, work mode, education, clearance) and location
-   scope, and fixed classes of mislabels across 600K rows (e.g. 25.6K senior roles typed as internships).
-   Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is
-   marked degraded and fed into an audited auto-repair loop. It caught a silent ATS migration at a Fortune-50 employer.
-Software Engineer                                                                                                          Jan 2026 - Jul 2026
-Fettle                                                                                                                          Hyderabad, IN
-   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
-   ups via the Meta WABA templates).
-AI Engineer                                                                                                               Jul 2025 - Dec 2025
+  Designed deterministic, auditable classification for seniority, eligibility (visa tri-state, work mode, education, clearance) and location
+  scope, and fixed classes of mislabels across 600K rows (e.g. 25.6K senior roles typed as internships).
+  Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is
+  marked degraded and fed into an audited auto-repair loop. It caught a silent ATS migration at a Fortune-50 employer.
+Founding Engineer                                                                                                        Jan 2026 - Jun 2026
+Fettle                                                                                                                         Hyderabad, IN
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+Machine Learning Engineer                                                                                                Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                   Bengaluru, IN
-   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
-   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
-Data Engineer                                                                                                             Jul 2024 - Dec 2024
+  Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
+  last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
+  Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
+  → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+Forward Deployed Engineer                                                                                                Jul 2024 - Dec 2024
 DCPR AI                                                                                                                         Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+  Built an evaluation benchmark of 2,010 auto-generated, corpus-grounded synthetic queries (P@5 0.817 against a 0.888 ceiling, R@5
+  0.913) with weight ablations, a backbone comparison and latency profiling.
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
 PROJECTS
 Market OS (quant research platform)
  Built a walk-forward alpha research stack (PLS supervised-latent features, HMM regimes, XGBoost, purged and embargoed splits,
@@ -48,13 +48,13 @@ Languages: Python, LaTeX, Bash, C, C++, SQL, TypeScript, Verilog
 Embedded & Hardware: CAN, ESP32, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 

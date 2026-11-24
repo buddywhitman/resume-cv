@@ -20,9 +20,19 @@
    "at": "2026-11-14T12:17:59Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T16:01:41Z",
+   "from": "tailored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-24T16:08:32Z",
+   "from": "tailored",
+   "to": "held"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 4b7e161613`",
  "id": "4b7e161613",
  "jd_match": 1.0,
  "location": "India",
@@ -36,11 +46,11 @@
  ],
  "score": 63,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "held",
  "tier": "mass",
  "title": "SOC Analyst",
  "track": "embedded",
- "updated_at": "2026-11-16T12:30:56Z",
+ "updated_at": "2026-11-24T16:08:32Z",
  "url": "https://job-boards.greenhouse.io/bitgo/jobs/8527761002",
  "work_mode": null
 }

@@ -78,27 +78,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -140,12 +140,22 @@
    "gpu"
   ],
   "in_kb_not_on_page": [
+   "code reviews",
    "code review",
-   "code reviews"
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
+   "type full time",
+   "time type full",
+   "remote type hybrid",
+   "india time type",
+   "full time posted",
+   "bangalore india time",
+   "posted days ago",
    "secure coding",
-   "personal identifying"
+   "personal identifying",
+   "depth and breadth",
+   "create meaningful solutions"
   ]
  },
  "gate": {

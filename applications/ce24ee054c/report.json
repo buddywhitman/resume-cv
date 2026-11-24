@@ -54,18 +54,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.17",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
    "grade": "A",
@@ -84,9 +72,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -105,6 +99,12 @@
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
    "status": "ship"
   }
  ],
@@ -131,8 +131,8 @@
    "head"
   ],
   "in_kb_not_on_page": [
-   "series",
-   "ceo"
+   "ceo",
+   "series"
   ],
   "repeated_in_jd_not_in_kb": [
    "model training"

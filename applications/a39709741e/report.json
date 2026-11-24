@@ -89,13 +89,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -138,10 +138,10 @@
   ],
   "in_kb_not_on_page": [
    "companies",
-   "series",
-   "size",
+   "startup",
    "target",
-   "startup"
+   "size",
+   "series"
   ],
   "repeated_in_jd_not_in_kb": [
    "services namespaces configmaps",
