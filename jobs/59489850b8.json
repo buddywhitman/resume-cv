@@ -22,6 +22,11 @@
    "at": "2026-11-14T05:46:52Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-24T15:37:56Z",
+   "from": "tailored",
+   "to": "overflow"
   }
  ],
  "hold_reason": "",
@@ -39,11 +44,11 @@
  "role_type": "new_grad",
  "score": 79,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "overflow",
  "tier": "mass",
  "title": "Junior Ubuntu Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-16T12:31:14Z",
+ "updated_at": "2026-11-24T15:37:56Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/6707669",
  "work_mode": "remote"
 }

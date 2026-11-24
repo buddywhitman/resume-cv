@@ -1,0 +1,182 @@
+{
+ "title": "Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu",
+ "company": "Canonical",
+ "tracks": [
+  "backend",
+  "platform",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.99,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "JavaScript",
+   "Java",
+   "Bash",
+   "Linux",
+   "Raspberry Pi",
+   "Kubernetes",
+   "kernel",
+   "firmware",
+   "RISC-V",
+   "documentation",
+   "Open Source",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "JavaScript",
+   "Java",
+   "Bash",
+   "Linux",
+   "Raspberry Pi",
+   "Kubernetes",
+   "kernel",
+   "firmware",
+   "RISC-V",
+   "documentation",
+   "Open Source",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Rust",
+   "Golang",
+   "compilers"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.824
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.06",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-teachafy",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "raspberry pi",
+   "open",
+   "source",
+   "linux",
+   "python",
+   "raspberry",
+   "kubernetes",
+   "indian",
+   "english"
+  ],
+  "in_kb_not_on_page": [
+   "indian ocean",
+   "code reviews",
+   "central",
+   "member",
+   "ocean"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "source and linux",
+   "school and university",
+   "rust c/c++",
+   "public cloud",
+   "outstanding results",
+   "open source stack",
+   "open source community",
+   "linux distribution",
+   "linux canonical ubuntu"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
