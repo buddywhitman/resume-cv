@@ -1,24 +1,35 @@
 {
  "ats": "lever",
  "company": "Collabora",
+ "coverage": 1.0,
  "dedupe_key": "collaboraembeddedlinuxconsultantengineerremoteanywhere",
  "elig": {
   "checked_with_jd": true,
   "contractor_route": false,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
   ],
   "remote": true,
-  "verdict": "unknown"
+  "verdict": "ok"
  },
  "first_seen": "2026-11-24T02:18:29Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-24T02:19:17Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "be53a8b95a",
+ "jd_match": 0.75,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/be53a8b95a",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
   "seniority None, yoe_min None (+16)",
@@ -26,11 +37,11 @@
  ],
  "score": 70,
  "source": "web",
- "status": "needs_check",
+ "status": "tailored",
  "tier": "mass",
  "title": "Embedded Linux Consultant Engineer (Remote/Anywhere)",
  "track": "embedded",
- "updated_at": "2026-11-24T02:18:37Z",
+ "updated_at": "2026-11-24T02:19:17Z",
  "url": "https://jobs.lever.co/collabora/1d10fee4-5504-4abb-a623-276c926aad03",
  "work_mode": "remote"
 }
