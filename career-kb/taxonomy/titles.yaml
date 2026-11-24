@@ -43,12 +43,12 @@ entries:
   # official = what the employer's records say (forms and BGV). allowed = functions the bullets prove.
   # level: intern | student-lead | founder | volunteer | research. A level is riskier to upgraded.
   exp-fettle:
-    official: "CONFIRM: your offer-letter title (résumés used 'Software Development Engineer (AI)' ×11, 'Software Engineer (Platform)' ×7, 'Software Engineering Intern (Platform)' ×3)"
-    level: intern
+    official: "Founding Engineer"   # profile PDF 2026-11-24 (authoritative)
+    level: founder
     allowed: [swe, backend, ai_eng, ml_infra, platform, full_stack, forward_deployed]
     specializations: ["Voice AI", "Platform", "AI", "Inference", "Backend"]
     examples: ["Software Development Engineer Intern (Voice AI)", "AI Engineer Intern", "Backend Engineer Intern (Platform)", "ML Infrastructure Engineer Intern"]
-    risky_variants: ["Founding Engineer (unless Fettle confirms it in writing)", "Senior", "Lead"]
+    risky_variants: ["Senior", "Lead"]
   exp-guaq:
     official: "Co-Founder (& CTO)"
     level: founder
@@ -56,35 +56,35 @@ entries:
     examples: ["Co-Founder & CTO", "Co-Founder (Engineering)", "Founding Engineer, Co-Founder"]
     rule: "Keep 'Co-Founder' visible; add the function only after it ('Co-Founder & CTO · AI Engineering'). Founder titles help at startups. At big tech and quant firms, also add a plain function line under the title: 'Built: <one_liner>'."
   exp-teachafy:
-    official: "CONFIRM (résumés: 'ML Engineer' ×11, 'Machine Learning Engineer' ×5, 'AI Engineering Intern' ×2)"
-    level: intern
+    official: "Machine Learning Engineer"   # profile PDF 2026-11-24
+    level: engineer
     allowed: [ml_eng, ai_eng, backend, data_eng, forward_deployed, swe, platform]
     specializations: ["Document AI", "Agents", "Platform"]
     examples: ["Machine Learning Engineer Intern", "Applied AI Engineer Intern", "Data Engineer Intern (Document AI)"]
   exp-dcpr:
-    official: "CONFIRM (résumés: 'Software Engineer' ×9, 'Data Engineering Intern' ×8)"
-    level: intern
-    allowed: [data_eng, swe, backend, platform, ml_eng]
+    official: "Forward Deployed Engineer"   # profile PDF 2026-11-24
+    level: engineer
+    allowed: [forward_deployed, ai_eng, data_eng, swe, backend, platform, ml_eng]
     examples: ["Data Engineer Intern", "Software Engineer Intern (Data Platform)", "Backend Engineer Intern"]
   exp-solarmobil:
-    official: "Electronics Head"
+    official: "Systems Head"   # profile PDF 2026-11-24; the team also records Electronics Head (Aug 2025)
     level: student-lead
     allowed: [embedded, controls, hardware, research, ml_eng]
     examples: ["Electronics Head (Embedded Firmware & Controls)", "Electronics Head, Embedded Systems", "Electronics Head (Race Strategy & Controls)"]
     rule: "'Electronics Head' always stays; the function goes in parentheses. It's a team lead role, so risky: 'Engineer' alone."
   exp-coreel:
-    official: "Digital Design Engineering Intern"
-    level: intern
+    official: "Digital Design Engineer"   # profile PDF 2026-11-24
+    level: engineer
     allowed: [hardware, embedded]
     examples: ["Digital Design Engineer Intern (RTL & FPGA)", "FPGA Engineer Intern", "RTL Design Intern"]
   exp-krop:
-    official: "Embedded Software Engineering Intern"
-    level: intern
+    official: "Embedded Software Engineer"   # profile PDF 2026-11-24
+    level: engineer
     allowed: [embedded, ml_eng]
     examples: ["Embedded Software Engineer Intern", "Embedded / Perception Engineer Intern"]
   exp-symbionic:
-    official: "CONFIRM (résumés: 'System Engineer' ×6, 'Embedded Software Engineer' ×4)"
-    level: intern
+    official: "Firmware Engineer"   # profile PDF 2026-11-24
+    level: engineer
     allowed: [embedded, ml_eng, hardware]
     examples: ["Embedded Software Engineer Intern (EMG/EEG)", "Embedded AI Engineer Intern"]
   exp-mttn:

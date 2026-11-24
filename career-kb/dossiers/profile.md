@@ -14,7 +14,7 @@ location: India (Manipal / Bengaluru / Hyderabad)
 education:
   school: Manipal Institute of Technology (MAHE), Manipal
   degree: B.Tech, Electrical & Electronics Engineering
-  dates: Aug 2023 - Jul 2027 (expected)
+  dates: Jul 2023 - Jul 2027 (expected)
   minor: Minor in Data Science (MAHE × Johns Hopkins BSPH)
 availability: remote (internship or full-time) from Jan 2027; on-site/hybrid/relocation new-grad from Jun 2027 (BLR > HYD > Pune; abroad with sponsorship)
 phone: +91 90030 37804
@@ -96,3 +96,34 @@ St. Francis De Sales Public School, Bengaluru: ISC (Computer Science), 2017-2023
 | Systems | lock-free queues, memory ordering, AF_XDP/eBPF, perf, RDTSC |
 | Telephony / messaging | SIP, RTP, Vobiz, Asterisk, WhatsApp Business API (Meta + Vobiz BSP), Twilio (migrated off) |
 | Payments | Razorpay, Stripe, Cashfree, PayU, Dodo, PayPal, UPI intents |
+
+## Authoritative timeline (LinkedIn Profile.pdf, owner upload 2026-11-24)
+
+This table overrides every earlier date or title in the KB (ledger `entries` carries the same values).
+
+| Role | Org | Dates |
+|---|---|---|
+| Chief Technology Officer | Guaq AI | Jul 2026 - Present |
+| Undergraduate Research Assistant | Manipal Institute of Technology | Jun 2025 - Present |
+| Systems Head | SolarMobil Manipal | Sep 2023 - Aug 2026 |
+| Founding Engineer | Fettle | Jan 2026 - Jun 2026 |
+| Machine Learning Engineer | Teachafy Labs | Jul 2025 - Dec 2025 (OCR/translation pipeline, fashion-house design tool) |
+| Firmware Engineer | Symbionic | Apr 2025 - Jun 2025 |
+| Founding Engineer | Foodswipe | Jan 2025 - Jun 2025 |
+| Undergraduate Research Assistant | Manipal Academy of Higher Education (Directorate General of International Relations) | Dec 2024 - Apr 2025 (satellite imagery, Indian Ocean Region) |
+| Forward Deployed Engineer | DCPR AI | Jul 2024 - Dec 2024 (RAG, n8n rewrite, Frappe/WhatsApp HR, CLIP fix) |
+| Embedded Software Engineer | Krop AI (Mangaluru) | Sep 2024 - Nov 2024 |
+| Digital Design Engineer | CoreEL Technologies (Bengaluru) | Apr 2024 - Jun 2024 |
+| Founder's Office | The Kraftr Culture (Manipal) | Aug 2023 - Jan 2024 |
+| Founding Engineer | Project fATE (Bengaluru) | Jun 2021 - Dec 2021 |
+| Student Researcher | SP Robotic Works (Bengaluru) | Jun 2018 - May 2019 |
+
+Education: B.Tech EEE, MIT Manipal, Jul 2023 - Jul 2027; St. Francis De Sales Public School, High School Diploma (Computer Science), Jun 2017 - May 2023; Primrose Schools Chennai, 2010 - 2017.
+Not on the profile (kept in the KB, but not authoritative): MTTN (Sep-Nov 2024), Student Council Dev Team Lead (Dec 2024 - Oct 2025), freelance web, hackathon committees, MOSS, Open Horizon Robotics.
+
+Certifications as listed (names only; the PDF has no issue dates, credential ids or verification links): ISC2 Systems Security Certified Practitioner (SSCP); Snowflake Certified Data Engineer; AWS Cloud Solutions Architect; Claude Certified Architect (CCAR-F); Microsoft Certified Power BI Architect.
+Honours listed: Best Engineering Design & Fastest Acceleration; Finalist (Top 30 out of 13K+); Best Paper Award; Fr. Peter Mermier Scholarship; IAESTE India Nomination.
+Languages listed: Hindi and English (native/bilingual), Kannada (limited working), Tamil, Italian, German, Russian, French, Spanish (elementary).
+Profile contact: pulkitindia5@gmail.com (forms keep using pulkit.talks@gmail.com, per the handoff README).
+Profile summary lines (owner-stated, grade A): SGLang parallel speculative drafting, fused Triton kernel, 3.15x faster than the PyTorch baseline; vLLM v1 scheduler P99 TTFT 21% (991 -> 779 ms); 3 patents notified; 3 peer-reviewed publications accepted (Springer Nature, IEEE VTC) plus an AISTATS submission.
+Guaq AI figures as printed on the profile (owner-stated, grade A; the ledger's measured values stay canonical until re-measured): 700K+ postings from 30K+ ATS boards, ~90%+ re-verified weekly, 23% visitor to sign-up and 68% sign-up to onboarded post-launch, 620 monthly npm CLI downloads, test suite 5.6x to 2,683 tests, listed by Claude, ChatGPT, Cursor and Antigravity.
