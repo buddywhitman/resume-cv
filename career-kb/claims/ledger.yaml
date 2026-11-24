@@ -22,33 +22,34 @@
 # keys: risky_variants = phrasings that public evidence contradicts (same caveat as risky)
 
 schema_version: 1
-as_of: 2026-10-26
+as_of: 2026-11-24
+profile_authority: "LinkedIn profile export (Profile.pdf, owner upload 2026-11-24) is AUTHORITATIVE for titles, dates, employers and role attribution; it overrides every earlier date or title below. Metrics keep their own grades."
 
 # ═════════════════════════ 1. DATES, TITLES, ORG NAMES ═════════════════════════
 # Rule: one canonical title and date range per entry, everywhere (résumé, LinkedIn, forms).
 # `title_variants` are allowed alternates for targeting. Each must be honest for that role.
 entries:
   fettle:
-    canonical: {title: "Software Engineer", dates: "Jan 2026 - Jul 2026", location: "Hyderabad, IN (hybrid)"}
-    title_variants: ["Software Development Engineer (AI)", "AI Engineer", "Software Engineer (Platform)", "Founding Engineer", "Software Development Engineer 1"]
+    canonical: {title: "Founding Engineer", dates: "Jan 2026 - Jun 2026", location: "Hyderabad, IN (hybrid)"}   # PDF 2026-11-24 (was Software Engineer, to Jul 2026)
+    title_variants: ["Software Development Engineer (AI)", "AI Engineer", "Software Engineer (Platform)", "Software Engineer", "Software Development Engineer 1"]
 
   teachafy:
-    canonical: {title: "AI Engineer (titles: taxonomy/titles.yaml)", dates: "Jul 2025 - Dec 2025", location: "Bengaluru, IN"}
+    canonical: {title: "Machine Learning Engineer", dates: "Jul 2025 - Dec 2025", location: "Bengaluru, IN"}   # PDF 2026-11-24 (was AI Engineer)
     title_variants: ["Machine Learning Engineer", "Founding Engineer", "Forward Deployed Engineer", "Software Engineer", "Software Development Engineer 1"]
 
   dcpr:
-    canonical: {title: "Data Engineer (titles: taxonomy/titles.yaml)", dates: "Jul 2024 - Dec 2024", location: "Bengaluru, IN"}
+    canonical: {title: "Forward Deployed Engineer", dates: "Jul 2024 - Dec 2024", location: "Bengaluru, IN"}   # PDF 2026-11-24 (was Data Engineer)
     title_variants: ["AI Engineer", "Software Engineer", "Founding Engineer", "Machine Learning Engineer", "Forward Deployed Engineer", "Software Development Engineer 1", "Data Scientist"]
 
   guaq_ai:
-    canonical: {title: "Chief Technology Officer", dates: "Nov 2025 - Present", location: "Bengaluru, IN"}
+    canonical: {title: "Chief Technology Officer", dates: "Jul 2026 - Present", location: "Bengaluru, IN"}   # PDF 2026-11-24 (was Nov 2025 - Present)
     title_variants: ["Co-Founder & CTO", "Director of Engineering", "Founding Engineer"]
 
   solarmobil:
-    canonical: {title: "Electronics Head", dates: "Sep 2023 - Aug 2026", location: "Manipal, IN", org: "Team SolarMobil, MIT Manipal (solar electric-vehicle racing team)"}
+    canonical: {title: "Systems Head", dates: "Sep 2023 - Aug 2026", location: "Manipal, IN", org: "Team SolarMobil, MIT Manipal (solar electric-vehicle racing team)"}
     progression: {junior_member: "2024-01-14", strategy_data_eng: "2024-07 (joined Strategy to run its data engineering, visualization and optimization)", senior_member: "2024-10-02", nominated_head: "2025-04-17", electronics_head: "2025-08-10"}
     subtitle_ok: "Junior → Senior Member → Electronics Head (Aug 2025)"
-    title_variants: ["Firmware Engineer", "System Engineer", "Embedded Software Engineer", "Electronics Head - BMS, Embedded Firmware, Controls & Autonomy", "Data Engineer", "Controls Engineer", "DL Engineer"]
+    title_variants: ["Electronics Head", "Firmware Engineer", "System Engineer", "Embedded Software Engineer", "Electronics Head - BMS, Embedded Firmware, Controls & Autonomy", "Data Engineer", "Controls Engineer", "DL Engineer"]
     grade: A
     source: "Industrial Training Report (MIT Manipal SoEE, Aug 2026), Weekly Activity Report (114 weeks), training presentation"
     team: "~40-member, multi-year student team (risky: '~40-member subsystem')"
@@ -58,25 +59,35 @@ entries:
     title_variants: ["Technical Lead", "Software Engineer", "Staff Software Engineer"]
     status: ship   # 15 of 19 résumé mentions
 
+  ura_mit:
+    canonical: {title: "Undergraduate Research Assistant", dates: "Jun 2025 - Present", org: "Manipal Institute of Technology", location: "Manipal, IN"}
+    source: "LinkedIn Profile.pdf 2026-11-24"
+    covers: "Scientific Reports co-authorship, multi-bed vital-signs monitor (Kasturba Medical College pilot), AISTATS first-author causal inference, solar-team PINN/LSTM digital twin, 3 provisional patents"
+
+  ura_mahe_dgir:
+    canonical: {title: "Undergraduate Research Assistant", dates: "Dec 2024 - Apr 2025", org: "Manipal Academy of Higher Education (Directorate General of International Relations)", location: "Manipal, IN"}
+    source: "LinkedIn Profile.pdf 2026-11-24"
+    covers: "satellite imagery analysis of naval and coastal infrastructure across the Indian Ocean Region (Sentinel, PlanetScope, TorchGeo, PostGIS, YOLOv8) for a strategic-affairs think tank's policy white paper"
+
   mttn:
     canonical: {title: "Software Engineer", dates: "Sep 2024 - Nov 2024", org: "MTTN (Manipal The Talk Network), Manipal's largest student organization"}
     title_variants: ["Software Engineer", "Software Development Engineer 1)", "Software Developer"]
 
   coreel:
-    canonical: {title: "Digital Design Engineering Intern", dates: "Apr 2024 - Jun 2024", org: "CoreEL Technologies", location: "Bengaluru, IN"}
+    canonical: {title: "Digital Design Engineer", dates: "Apr 2024 - Jun 2024", org: "CoreEL Technologies", location: "Bengaluru, IN"}
     title_variants: ["Digital Design Engineer (Internship)", "Digital Design Engineering Intern", "FPGA Intern"]
     status: ship
 
   krop_ai:
-    canonical: {title: "Firmware Engineer", dates: "Sep 2024 - Nov 2024", org: "Krop AI", location: "Manipal, IN"}
+    canonical: {title: "Embedded Software Engineer", dates: "Sep 2024 - Nov 2024", org: "Krop AI", location: "Mangaluru, IN"}   # PDF 2026-11-24
     title_variants: ["Founding Engineer", "System Engineer", "Embedded Software Engineer", "Edge AI Engineer", "Embedded Engineer", "Controls Engineer", "DL Engineer"]
 
   symbionic:
-    canonical: {title: "Embedded Software Engineer Intern (titles.yaml)", dates: "Apr 2025 - Jun 2025", org: "Symbionic", location: "Chennai, IN"}
+    canonical: {title: "Firmware Engineer", dates: "Apr 2025 - Jun 2025", org: "Symbionic", location: "Chennai, IN"}
     title_variants: ["System Engineer", "Firmware Engineer Intern", "Embedded Software Engineering Intern"]
 
   kraftr:
-    canonical: {title: "Founder's Office Intern", dates: "Jul 2023 - Dec 2023", org: "Kraftr Global Lifestyle (sustainable fashion)", location: "Bengaluru, IN"}
+    canonical: {title: "Founder's Office", dates: "Aug 2023 - Jan 2024", org: "The Kraftr Culture (sustainable fashion)", location: "Manipal, IN"}   # PDF 2026-11-24
     note: ["VCs engaged: 30+ (GS .tex)", "enterprise clients: 6+", "post-money valuation: USD 4M+", "$100K+ term sheet"]
 
   freelance_web:
@@ -93,15 +104,15 @@ entries:
     status: ship
 
   project_fate:
-    canonical: {title: "CTO", dates: "Feb 2022 - Aug 2022", org: "Project fAte - Food for Good (non-profit, stray-animal food redistribution)", location: "Bengaluru, IN"}
+    canonical: {title: "Founding Engineer", dates: "Jun 2021 - Dec 2021", org: "Project fAte - Food for Good (non-profit, stray-animal food redistribution)", location: "Bengaluru, IN"}
     status: ship
 
   foodswipe_nestai:
-    canonical: {title: "CTO", dates: "Jan 2025 - Jun 2025", org: "FoodSwipe / NeST.AI (student ventures)"}
+    canonical: {title: "Founding Engineer", dates: "Jan 2025 - Jun 2025", org: "Foodswipe", location: "Bengaluru, IN"}
     status: stretch
 
   sp_robotics:
-    canonical: {title: "Student Trainee", dates: "Jul 2019 - Dec 2019", org: "SP Robotics Works"}
+    canonical: {title: "Student Researcher", dates: "Jun 2018 - May 2019", org: "SP Robotic Works", location: "Bengaluru, IN"}
     status: ship
 
   hackathon_2024:
@@ -123,9 +134,12 @@ overlaps:
     roles: [Teachafy, Student Council, SolarMobil, Manipal Hackathon]
     answer: "Teachafy was the full-time internship; the rest were leadership and advisory roles in student orgs."
     rule: "Riskier to show more than 3 concurrent entries on one page."
-  - window: "Jan 2026 - Jul 2026"
-    roles: [Fettle, Guaq AI, SolarMobil, Research]
-    answer: "Fettle was the internship; Guaq is my company with co-founders; research is passion."
+  - window: "Jan 2026 - Jun 2026"
+    roles: [Fettle, SolarMobil, Manipal research assistantship]
+    answer: "Fettle was a founding-engineer role; SolarMobil is my university team (Systems Head); the research assistantship is part-time."
+  - window: "Jul 2026 - Aug 2026"
+    roles: [Guaq AI, SolarMobil, Manipal research assistantship]
+    answer: "Guaq is my company (CTO); SolarMobil handover; research assistantship part-time."
 
 # ═════════════════════════ 2. METRICS ═════════════════════════
 metrics:
@@ -162,12 +176,12 @@ metrics:
     grade: A
     status: ship
   pipeline_attribution:
-    canonical: "Shared system across sister companies: BUILT at DCPR AI (Jul-Dec 2024; 50TB+ output); USED, MAINTAINED, IMPROVED and PUBLISHED at Teachafy Labs (Jul-Dec 2025: v1 → v2, PyPI, Redis locks, K8s HPA, Drive backend, benchmark-found fixes)"
+    canonical: "PROFILE (authoritative, 2026-11-24): the distributed OCR + translation pipeline (50TB+ output, K8s HPA, PyPI, Redis locks, benchmark-found fixes) is TEACHAFY LABS work (ML Engineer, Jul-Dec 2025). DCPR AI (Forward Deployed Engineer, Jul-Dec 2024) holds: RAG for legal/zoning documents (~98% citation accuracy, ~60% shorter compliance timelines), the n8n -> page-parallel Python workers (6.5x; 2.61x at 3 replicas), the Frappe <-> Supabase sync, the WhatsApp HR agent, geofenced attendance and the Frappe/ERPNext app, and the CLIP bag-of-concepts fix (0.60 -> 1.00 discrimination, R@5 0.913, 2,010 queries, ~32 ms)."
     grade: A
     status: ship
     split:
-      exp-dcpr: ["original pipeline design and build", "50TB+ output", "page-parallel OCR + translation", "crash-resume, DLQ"]
-      exp-teachafy: ["productized and published to PyPI (3 releases)", "v2: distributed Redis locks, K8s HPA autoscaling, Drive backend", "6.5x vs the n8n workflow; 2.61x scaling at 3 replicas", "benchmark-found regression fixes"]
+      exp-teachafy: ["distributed OCR + translation pipeline, 50TB+ output", "crash-resume, DLQ, per-page fault isolation", "K8s HPA autoscaling, global rate limiter, ELK", "published to PyPI", "lock/lint regression fixes (-17% Gemini calls, -16% duplicate uploads)", "generative design tool for a luxury fashion house (FLUX ControlNet, Next.js + Supabase)"]
+      exp-dcpr: ["RAG for legal and zoning documents", "n8n -> page-parallel Python workers, 6.5x, 2.61x at 3 replicas, exactly-once", "Frappe <-> Supabase two-way sync", "WhatsApp channel unification and HR agent (Google ADK)", "geofenced attendance / Frappe-ERPNext HRMS app", "CLIP bag-of-concepts fix"]
     rules:
       - "On one résumé, each fact appears under ONE employer only (use the split above)."
       - "If both entries are on the page, add the descriptor 'sister company; internal transfer' to Teachafy so it doesn't read as double-claiming."
@@ -409,7 +423,7 @@ metrics:
     grade: A
     status: ship
   certifications_rule:
-    canonical: "CCA-F and AWS certifications: trailing line only, only on agentic-AI variants; CCA-F rarely on embedded/automotive variants"
+    canonical: "CCAR-F and AWS certifications: trailing line only, only on agentic-AI variants; CCAR-F rarely on embedded/automotive variants (profile spells it CCAR-F)"
     status: ship
 
   # ── Research ──
@@ -436,9 +450,9 @@ metrics:
     todo: "Author position, acceptance date and DOI are not on file: do not state them."
     risky_variants: ["'published' (it is accepted)", "a volume, year or DOI", "'first author' (position not on file)"]
   linkedin_certifications:
-    canonical: "ISC2 SSCP; Snowflake Certified Data Engineer; AWS Cloud Solutions Architect; Claude Certified Architect (CCA-F); Microsoft Certified Power BI"
+    canonical: "ISC2 Systems Security Certified Practitioner (SSCP); Snowflake Certified Data Engineer; AWS Cloud Solutions Architect; Claude Certified Architect (CCAR-F); Microsoft Certified Power BI Architect"
     status: ship-labelled
-    source: "LinkedIn export 2026-11-14 (self-listed; certificate ids and dates not on file)."
+    source: "LinkedIn Profile.pdf 2026-11-24 (names exactly as listed there; the PDF carries NO issue dates, credential ids or verification links, so those are still not on file)."
     rules: ["trailing line only, per certifications_rule", "SSCP only on security/platform pages, Snowflake only on data pages", "check the exact certificate name before writing it: LinkedIn shows 'Power BI Architect' and 'AWS Cloud Solutions Architect', which are not official certificate names"]
   linkedin_honours:
     canonical: "Best Paper Award; Fr. Peter Mermier Scholarship"
@@ -532,7 +546,7 @@ metrics:
     status: ship
     risky_variants: ["'fetching me two job offers as a tenth grader'", "'The FPGA came with a pre-installed wake word model' (the project is ESP32; the FPGA mention contradicts it)"]
   vibecon:
-    canonical: "8th of 13K+ teams, Emergent x YC VibeCon 2025"
+    canonical: "Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025"   # LinkedIn profile 2026-11-24; earlier KB said 8th place: use the profile wording unless 8th is confirmed
     grade: A
     status: ship
     seen: ["'VibeCon (YCombinator) India Finalist'"]

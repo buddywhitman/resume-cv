@@ -82,17 +82,17 @@ entries:
   section: experience
   org: Teachafy Labs
   descriptor: "HR/edtech automation startup; sister company of DCPR AI (internal transfer)"
-  nameable: false
+  nameable: true          # the OCR pipeline is a public PyPI package under your name (profile 2026-11-24 files it here)
   title: {ledger: entries.teachafy}
   location: "Bengaluru, IN"
-  one_liner: "WhatsApp HR agent on Google ADK over Frappe HRMS, geofenced clock-in, and a two-way Frappe <-> Supabase sync service."
-  components: [teachafy-whatsapp-hr, teachafy-sync, pdf-pipeline]   # pipeline: the Teachafy-era productization (ledger pipeline_attribution)
-  tracks: [ai-eng, backend, forward-deployed, data-eng, full-stack]
-  industries: [hrtech, edtech, saas, ai_ml]
+  one_liner: "Distributed OCR + translation pipeline (published on PyPI) that produced 50TB+ of output on Kubernetes with crash-resume and fault isolation; plus a generative design tool for a luxury fashion house."
+  components: [pdf-pipeline, vizbag]   # PROFILE 2026-11-24: OCR pipeline and the fashion-house design tool are Teachafy work (ledger pipeline_attribution)
+  tracks: [ai-eng, ml-eng, backend, data-eng, platform, full-stack]
+  industries: [edtech, govtech, saas, ai_ml]
   company_fit: [early_startup, scaleup, consulting_services]
   signals: [production, customer, ownership]
-  claims: [teachafy_hours]
-  weight: 7
+  claims: [dcpr_volume, dcpr_scaling]
+  weight: 9
   recency: 2025-12
   dossier: [dossiers/teachafy.md]
   status: stretch
@@ -101,21 +101,21 @@ entries:
   type: experience
   section: experience
   org: DCPR AI
-  descriptor: "document-AI startup for real-estate regulatory compliance"
-  nameable: true          # the pipeline is a public PyPI package under your name
+  descriptor: "document-AI and HR-automation startup for real-estate regulatory compliance"
+  nameable: true
   title: {ledger: entries.dcpr}
   location: "Bengaluru, IN"
-  one_liner: "Distributed OCR + translation pipeline (published on PyPI) that produced 50TB+ of output: 6.5x the throughput of the n8n flow it replaced, near-linear scaling across replicas."
-  components: [pdf-pipeline]
-  tracks: [data-eng, backend, platform, ml-infra, ai-eng]
-  industries: [proptech, regtech, ai_ml, govtech]
+  one_liner: "RAG over legal and zoning documents (~98% citation accuracy), an n8n -> page-parallel Python rewrite (6.5x, near-linear across replicas), a Frappe <-> Supabase sync, a WhatsApp HR agent with geofenced attendance, and a CLIP retrieval fix (0.60 -> 1.00 discrimination)."
+  components: [teachafy-whatsapp-hr, teachafy-sync, fashion-retrieval]   # PROFILE 2026-11-24 attribution
+  tracks: [forward-deployed, ai-eng, backend, data-eng, ml-eng]
+  industries: [proptech, regtech, hrtech, ai_ml, govtech]
   company_fit: [early_startup, scaleup, big_tech, consulting_services]
-  signals: [scale, rigor, ownership, production, honesty]
-  claims: [dcpr_volume, dcpr_turnaround, dcpr_scaling, dcpr_rag]
-  weight: 9
-  recency: 2025-09
+  signals: [scale, rigor, ownership, production, customer]
+  claims: [dcpr_turnaround, dcpr_scaling, dcpr_rag, teachafy_hours]
+  weight: 8
+  recency: 2024-12
   dossier: [dossiers/dcpr-pdf-pipeline.md, progression.md]
-  status: stretch   # dates
+  status: ship   # title, dates and attribution from the profile PDF (2026-11-24)
 
 - id: exp-solarmobil
   type: experience
@@ -124,7 +124,7 @@ entries:
   descriptor: "MIT Manipal's solar electric-vehicle racing team (~40 members)"
   nameable: true
   title: {ledger: entries.solarmobil}
-  subtitle: "Junior → Senior Member → Electronics Head (Aug 2025)"
+  subtitle: "Junior → Senior Member → Electronics Head (Aug 2025); profile title: Systems Head"
   location: "Manipal, IN"
   one_liner: "Electronics Head: STM32H7/FreeRTOS GLV electronics with 40+ CAN sensor drivers, custom BMS, 4 km XBee telemetry, the Strategy subsystem's data pipeline and MPC, vendor deals; IEEE VTC 2026, 2 patents from this work, 8 awards."
   components: [solarmobil-glv, solarmobil-firmware, solarmobil-bms, solar-telemetry-dashboard, solar-strategy-desk, solarmobil-leadership]
@@ -371,7 +371,7 @@ entries:
 - id: res-or-dml
   type: research
   section: research
-  title: "Undergraduate Researcher, causal inference"
+  title: "Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference"
   one_liner: "Double ML under latent Markov confounding (AISTATS 2027 submission): closed-form bias matches a 4,900-run simulation within 2%."
   components: [or-dml-aistats]
   tracks: [research, ml-eng, quant-research, data-science]
@@ -387,7 +387,7 @@ entries:
 - id: res-biofeedback
   type: research
   section: research
-  title: "Undergraduate Research Assistant, biomedical signal processing (Dr. C. R. Srinivasan)"
+  title: "Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): biomedical signal processing"
   one_liner: "Co-authored Scientific Reports (Q1, 2026): emotion-adaptive biofeedback with an MCU-optimized Pan-Tompkins R-R detector and an IMU-based respiration metric; built the ESP32 vitals platform and the journal data package (N=30)."
   components: [ecg-vitals-monitor]
   tracks: [biomedical, embedded, research, ml-eng, dsp]
@@ -420,15 +420,15 @@ entries:
 - id: res-geospatial
   type: research
   section: research
-  title: "Research Assistant, geospatial computer vision (Dr. Amrita Jash)"
-  one_liner: "Satellite-imagery analysis of naval and coastal infrastructure across the Indian Ocean Region (GEE, OpenCV, geopandas) for a strategic-affairs think tank's policy white paper."
+  title: "Undergraduate Research Assistant, Manipal Academy of Higher Education, Directorate General of International Relations (Dec 2024 - Apr 2025): geospatial computer vision"
+  one_liner: "Satellite-imagery analysis of naval and coastal infrastructure across the Indian Ocean Region (Sentinel, PlanetScope, TorchGeo, PostGIS, YOLOv8) for a strategic-affairs think tank's policy white paper."
   tracks: [ml-eng, data-science, research]
   industries: [defence_aerospace, govtech, research]
   company_fit: [research_lab, govt_psu, consulting_services]
   signals: [research]
   weight: 3
-  recency: 2025-06
-  status: ship
+  recency: 2025-04
+  status: ship   # dates from the profile PDF 2026-11-24
 
 - id: res-thermoelectric
   type: research
@@ -675,8 +675,8 @@ entries:
   section: education
   facts: {ref: dossiers/profile.md}
   degree: "B.Tech, Electrical & Electronics Engineering, Manipal Institute of Technology (MAHE)"
-  dates: "Aug 2023 - Jul 2027 (expected)"
-  school_prior: "St. Francis De Sales Public School, Bengaluru: ISC (Computer Science), 2017-2023"
+  dates: "Jul 2023 - Jul 2027 (expected)"
+  school_prior: "St. Francis De Sales Public School: High School Diploma, Computer Science, Jun 2017 - May 2023 (ISC). Primrose Schools Chennai: Middle School, Science, 2010 - 2017."
   coursework_options: ["Computer Architecture", "Digital Signal Processing", "Control Systems", "Linear Algebra", "Multivariable Calculus", "Statistics & Probability", "Communication Systems", "Problem Solving using Computers"]
   minor: {ledger: metrics.minor_data_science}   # "Minor in Data Science (MAHE × Johns Hopkins BSPH)"
   online_certs:
@@ -693,6 +693,7 @@ entries:
     - "Kumar, P., Koreboina, V. Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing. IEEE VTC 2026 (accepted)."
     - "Srinivasan, C.R., Kumar, P., Meenatchi Sundaram, S. Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation. Scientific Reports (Springer Nature), 2026. doi:10.1038/s41598-026-46105-9"
     - "Reliable Causal Estimation under Latent Markov Confounding. AISTATS 2027 (CORE A), submitted. (Also the thesis for the MAHE × JHU BSPH data-science minor.)"
+    - "Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study. Applied Psychophysiology and Biofeedback (Springer Nature), accepted (position, date, DOI not on file)."
   status: ship
 
 - id: cred-patents
@@ -710,8 +711,10 @@ entries:
   section: honours
   items:
     - "Best Engineering Design & Fastest Acceleration, ESVC 2025 (Team SolarMobil)"
-    - "8th of 13K+ teams, Emergent x YC VibeCon 2025"
-    - "IAESTE internship nomination (Lumiphase AG, Germany)"
+    - "Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025"   # profile PDF 2026-11-24; earlier KB said 8th place
+    - "Best Paper Award (venue not on file: confirm before use)"
+    - "Fr. Peter Mermier Scholarship"
+    - "IAESTE India nomination (Lumiphase AG, Germany)"
     - "2nd prize, intercollegiate science fair (2020)"
     - "National robotics competition awards (2019): CONFIRM names"
   status: stretch

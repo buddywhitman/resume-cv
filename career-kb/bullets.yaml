@@ -100,7 +100,7 @@ bullets:
   nameable: true
   source: dossiers/biomedical-research.md#4. Bullets
 - id: exp-dcpr.01
-  entry: exp-dcpr
+  entry: exp-teachafy
   component: pdf-pipeline
   status: ship
   grade: V
@@ -128,12 +128,12 @@ bullets:
   - redis
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
-  employer_default: exp-dcpr
+  employer_default: exp-teachafy
   employers_allowed:
   - exp-dcpr
   - exp-teachafy
 - id: exp-dcpr.02
-  entry: exp-dcpr
+  entry: exp-teachafy
   component: pdf-pipeline
   status: ship
   grade: V
@@ -164,7 +164,7 @@ bullets:
   - exp-dcpr
   - exp-teachafy
 - id: exp-dcpr.03
-  entry: exp-dcpr
+  entry: exp-teachafy
   component: pdf-pipeline
   status: ship
   grade: V
@@ -220,12 +220,12 @@ bullets:
   - redis
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
-  employer_default: exp-teachafy
+  employer_default: exp-dcpr
   employers_allowed:
   - exp-dcpr
   - exp-teachafy
 - id: exp-dcpr.05
-  entry: exp-dcpr
+  entry: exp-teachafy
   component: pdf-pipeline
   status: ship
   grade: V
@@ -255,7 +255,7 @@ bullets:
   - exp-dcpr
   - exp-teachafy
 - id: exp-dcpr.06
-  entry: exp-dcpr
+  entry: exp-teachafy
   component: pdf-pipeline
   status: ship
   grade: V
@@ -277,7 +277,7 @@ bullets:
   skills: []
   nameable: true
   source: dossiers/dcpr-pdf-pipeline.md#6. Bullet bank
-  employer_default: exp-dcpr
+  employer_default: exp-teachafy
   employers_allowed:
   - exp-dcpr
   - exp-teachafy
@@ -657,7 +657,7 @@ bullets:
   nameable: true
   source: dossiers/employed.md#18. Progression (first → last commit), see `../progression.m
 - id: exp-guaq.16
-  entry: exp-guaq
+  entry: exp-dcpr
   component: fashion-retrieval
   status: ship
   grade: R
@@ -686,7 +686,7 @@ bullets:
   nameable: true
   source: dossiers/fashion-retrieval.md#6. Bullet bank
 - id: exp-guaq.17
-  entry: exp-guaq
+  entry: exp-dcpr
   component: fashion-retrieval
   status: ship
   grade: R
@@ -715,7 +715,7 @@ bullets:
   nameable: true
   source: dossiers/fashion-retrieval.md#6. Bullet bank
 - id: exp-guaq.18
-  entry: exp-guaq
+  entry: exp-dcpr
   component: fashion-retrieval
   status: ship
   grade: R
@@ -740,7 +740,7 @@ bullets:
   nameable: true
   source: dossiers/fashion-retrieval.md#6. Bullet bank
 - id: exp-guaq.19
-  entry: exp-guaq
+  entry: exp-dcpr
   component: fashion-retrieval
   status: ship
   grade: R
@@ -2404,7 +2404,7 @@ bullets:
   variant_group: vg3
   source: dossiers/solarmobil.md#B. STM32H750 driver-display firmware (`solarmobil/stm32h750b
 - id: exp-teachafy.01
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy
   status: ship
   grade: R
@@ -2427,7 +2427,7 @@ bullets:
   nameable: false
   source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
 - id: exp-teachafy.02
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy
   status: ship
   grade: R
@@ -2454,7 +2454,7 @@ bullets:
   nameable: false
   source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
 - id: exp-teachafy.03
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy
   status: ship
   grade: R
@@ -2478,7 +2478,7 @@ bullets:
   nameable: false
   source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
 - id: exp-teachafy.04
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy
   status: ship
   grade: R
@@ -2499,7 +2499,7 @@ bullets:
   nameable: false
   source: dossiers/teachafy.md#3. Bullet bank (never name Teachafy repos)
 - id: exp-teachafy.05
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy
   status: ship
   grade: R
@@ -2926,7 +2926,7 @@ bullets:
   nameable: true
   source: claims/derived.yaml
 - id: exp-teachafy.06
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy
   status: ship
   grade: A
@@ -3228,7 +3228,7 @@ bullets:
   source: claims/derived.yaml projections (2026-10-26)
   label_rule: keep the word "estimated" and be ready to state the assumption (derived.yaml projections)
 - id: exp-teachafy.08
-  entry: exp-teachafy
+  entry: exp-dcpr
   component: teachafy-whatsapp-hr
   status: ship-labelled
   grade: P
