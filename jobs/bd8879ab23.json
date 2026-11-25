@@ -1,0 +1,53 @@
+{
+ "ats": "generic",
+ "company": "Microsoft",
+ "contacts": 0,
+ "coverage": 1.0,
+ "dedupe_key": "microsoftcareerssoftwareengineeringic2",
+ "deep_ready": true,
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (Master's Degree in Computer Science or related technical field with proven experience codi)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-25T23:20:04Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-25T23:20:20Z",
+   "from": "skipped",
+   "to": "scored"
+  },
+  {
+   "at": "2026-11-25T23:20:26Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "bd8879ab23",
+ "jd_match": 0.875,
+ "location": "India, Telangana, Hyderabad",
+ "location_scope": "abroad",
+ "packet": "applications/bd8879ab23",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 49,
+ "source": "web",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Software Engineering IC2",
+ "track": "backend",
+ "updated_at": "2026-11-25T23:24:16Z",
+ "url": "https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com&hl=en",
+ "work_mode": null
+}
