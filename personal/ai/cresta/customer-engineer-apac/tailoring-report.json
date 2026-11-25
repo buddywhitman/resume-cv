@@ -1,13 +1,35 @@
 {
  "title": "Customer Engineer, APAC",
  "company": "Cresta",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Customer Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Customer Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -50,6 +72,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.34",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -68,33 +96,33 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-fettle.02",
+   "entry": "exp-fettle",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.01",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-dcpr",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -137,8 +165,8 @@
   ],
   "in_kb_not_on_page": [
    "time zones",
-   "google",
-   "ceo"
+   "ceo",
+   "google"
   ],
   "repeated_in_jd_not_in_kb": [
    "contact center",

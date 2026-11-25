@@ -77,5 +77,3 @@ For over 20 years, Smartsheet has empowered teams to manage work seamlessly and 
  Smartsheet is an Equal Opportunity (EEO) employer committed to fostering an inclusive environment with the best employees. It is our policy to provide equal employment opportunities to all qualified applicants in accordance with applicable laws in the US, UK, Australia, Germany, Costa Rica, Japan, Bulgaria, India, and Singapore. All qualified applicants will receive consideration without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, age, protected veteran or disabled status, or genetic information. 
 
  If there are preparations we can make to help ensure you have a comfortable and positive interview experience, please let us know.
-
- #LI-Remote

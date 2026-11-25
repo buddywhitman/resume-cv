@@ -1,0 +1,175 @@
+{
+ "title": "ML Engineer (Computer Vision - All Levels)",
+ "company": "Matrice AI",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (ML Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "ML Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PyTorch",
+   "TensorRT",
+   "transformers",
+   "Computer Vision",
+   "Docker",
+   "Linux",
+   "Git",
+   "evaluation",
+   "inference",
+   "compliance"
+  ],
+  "on_page": [
+   "Python",
+   "PyTorch",
+   "TensorRT",
+   "transformers",
+   "Computer Vision",
+   "Docker",
+   "Linux",
+   "Git",
+   "evaluation",
+   "inference",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "ONNX"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.917
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.27",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "tested python",
+   "vision",
+   "python",
+   "first",
+   "linux"
+  ],
+  "in_kb_not_on_page": [
+   "app",
+   "demo"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "vision all levels",
+   "platform applications industries",
+   "onnx tensorrt",
+   "india remote",
+   "detection segmentation",
+   "camera feeds",
+   "applications industries enterprise"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

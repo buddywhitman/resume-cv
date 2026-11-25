@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Software Engineer (Python)- Product Development & Automation](../../personal/software/commvault/software-engineer-python-product-development-aut/README.md) · tailored · mass
+- [Software Engineer (Python)- Product Development & Automation](../../personal/software/commvault/software-engineer-python-product-development-aut/README.md) · held · mass

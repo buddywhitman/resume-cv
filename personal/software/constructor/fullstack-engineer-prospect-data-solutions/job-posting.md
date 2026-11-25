@@ -7,11 +7,15 @@ ABOUT YOU
 You have a knack for solving intricate Software Development problems. You're driven by the idea of writing code that simplifies life for millions of users globally. You're committed to continuous learning and enjoy tackling new challenges. Pair programming, code reviews, and collaborative brainstorming with a team are activities you find fulfilling. You're eager to work alongside developers, prospective customers, account executives, product managers, data scientists, and data analysts. You're a disciplined professional who consistently delivers high-quality code that you take full ownership of, communicates technical solutions with clarity and empathy, and takes the initiative to streamline processes for your team and yourself.
 
 
+
+
 ABOUT US
 
 Constructor is the next-generation platform for search and discovery in ecommerce, built on a unique GPT-based architecture made specifically for commerce. Constructor's AI-first solutions make it easier for shoppers to discover products they want to buy and for ecommerce teams to deliver highly personalized experiences, from search, to recommendations, to AI Shopping Agents and everything in between. Optimizing specifically for ecommerce metrics like revenue, conversion rate and profit, Constructor generates consistent $10M+ lifts for some of the biggest brands in ecommerce, such as Sephora, Petco, Under Armour, home24, Birkenstock and The Very Group. Constructor is a U.S. based company that has been in the market since 2019. It was founded by Eli Finkelshteyn and Dan McCormick who still lead the company today.
 
 We’re a passionate team who love solving problems and want to make our customers’ and coworkers’ lives better. We value empathy, openness, curiosity, continuous improvement, and are excited by metrics that matter. We believe that empowering everyone in a company to do what they think is best can lead to great things.
+
+
 
 
 ABOUT THE POSITION
@@ -47,6 +51,8 @@ In this role, you will:
 This role is ideal for  any  Software Engineer passionate about search technology, customer-focused solutions, and collaborative development.
 
 
+
+
 REQUIREMENTS
 
  - A minimum of four years of professional experience or relevant academic experience
@@ -74,6 +80,8 @@ REQUIREMENTS
  - Nice to have - TypeScript, Next.js, Tailwind, Storybook, Python and web scraping experience
 
 
+
+
 BENEFITS
 
  - 🏝️ Unlimited vacation time - we strongly encourage all of our employees take at least 3 weeks per year
@@ -90,9 +98,20 @@ BENEFITS
 
  - 🧠 Work with smart people who will help you grow and make a meaningful impact
 
- - 💵 This position has a base salary range between $80k and $120k USD. The offer varies on many factors including job related knowledge, skills, experience, and interview results.
-
  - 🎉 Regular team offsites to connect and collaborate
+
+
+
+
+COMPENSATION
+
+The base salary for this role starts at $80K+ USD for Mid-level and $90K+ USD for Senior. Your starting salary will depend on your experience, skills, and the level we align on during the interview process.
+
+ 
+
+🎯 Experience level: We actively recruit Mid-level Engineers and above to support high productivity in our remote-first environment. We are not currently hiring for entry-level or Junior Engineer positions.
+
+
 
 
 DIVERSITY, EQUITY, AND INCLUSION AT CONSTRUCTOR

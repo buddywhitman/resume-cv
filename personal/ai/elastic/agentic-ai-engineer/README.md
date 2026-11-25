@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.elastic.co/jobs?gh_jid=8247206&gh_jid=8247206
 - Location: Bangalore, India (india)
-- Status: **tailored** · tier mass · score 76 · eligibility stretch
+- Status: **held** · tier mass · score 76 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `9a1dc3bda8` (state branch `jobhunt-state`, `applications/9a1dc3bda8/`)
+- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 9a1dc3bda8`
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

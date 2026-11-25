@@ -1,6 +1,23 @@
 {
  "title": "Full Stack Java and Angular Developer",
  "company": "Citi",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Java and Angular Developer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Java and Angular Developer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -64,18 +81,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.13",
-   "entry": "exp-solarmobil",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.12",
-   "entry": "exp-solarmobil",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -94,13 +99,19 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-fettle.09",
+   "entry": "exp-fettle",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -108,6 +119,12 @@
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
    "grade": "V",
    "status": "ship"
   },
@@ -147,31 +164,29 @@
    "web",
    "jira",
    "accessibility",
-   "aws"
+   "aws",
+   "interface"
   ],
   "in_kb_not_on_page": [
    "script",
-   "services",
    "spring boot",
-   "policy",
-   "user",
+   "services",
    "unit tests",
-   "interface",
-   "jmeter",
-   "boot",
+   "policy",
    "spring",
-   "email",
    "financial",
-   "e2e"
+   "boot",
+   "e2e",
+   "jmeter"
   ],
   "repeated_in_jd_not_in_kb": [
    "tamil nadu india",
    "chennai tamil nadu",
    "jobs open jobs",
    "india chennai tamil",
-   "nadu india month",
-   "india month ago",
-   "month ago custom",
+   "nadu india months",
+   "india months ago",
+   "months ago custom",
    "developer jobs open",
    "java and angular",
    "full stack java",

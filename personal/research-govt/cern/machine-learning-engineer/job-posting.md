@@ -8,7 +8,7 @@ Hacker Newsnew | past | comments | ask | show | jobs | submit	login
 
 	
 	
-lyluo 1 day ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
+lyluo 11 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
 
 
 CERN | Machine Learning Engineer | Geneva, Switzerland | HYBRID | Full-time, 3-year contract | From CHF 9,236/month, tax-free

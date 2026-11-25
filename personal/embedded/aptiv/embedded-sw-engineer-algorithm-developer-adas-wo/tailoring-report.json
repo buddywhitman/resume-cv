@@ -1,6 +1,28 @@
 {
  "title": "Embedded SW Engineer- Algorithm Developer ADAS – Work Time - 6 PM to 3 AM",
  "company": "Aptiv",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-coreel": {
+   "shown": "Digital Design Engineer",
+   "official": "Digital Design Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
@@ -137,16 +159,25 @@
    "sensor fusion",
    "trust",
    "fusion",
+   "think",
    "object",
-   "think"
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
    "algorithm developer adas",
    "adas work time",
+   "type full time",
+   "time type full",
+   "posted days ago",
+   "india time type",
+   "full time posted",
+   "bangalore india time",
    "zero vehicle",
    "winning culture",
+   "lead engineer embedded",
    "innovative solutions",
-   "feature function"
+   "feature function",
+   "ago technical lead"
   ]
  },
  "gate": {

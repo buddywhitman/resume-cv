@@ -1,13 +1,35 @@
 {
  "title": "Applied Scientist",
  "company": "Upstart",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Applied Scientist)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-fettle": {
+   "shown": "Applied Scientist",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "ml-eng",
   "ai-eng",
   "quant-research"
  ],
  "pages": 1,
- "fill": 0.979,
+ "fill": 0.994,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -49,15 +71,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-guaq.07",
    "entry": "exp-guaq",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -79,9 +101,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.19",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -116,24 +138,19 @@
   "shared_on_page": [
    "data",
    "pytorch",
-   "sql",
-   "indian"
+   "sql"
   ],
   "in_kb_not_on_page": [
-   "plan",
-   "order",
-   "department",
    "machine",
-   "account"
+   "plan",
+   "account",
+   "department"
   ],
   "repeated_in_jd_not_in_kb": [
-   "active duty",
-   "u.s military ground",
-   "military ground naval",
-   "air service",
+   "scientist applied scientist",
    "medical dental vision",
    "machine learning models",
-   "hiring process",
+   "applied scientist applied",
    "affordable credit",
    "wellness resources",
    "vary depending",
@@ -141,7 +158,10 @@
    "upstart your base",
    "upstart uses compensation",
    "upstart provides employees",
-   "upstart careers"
+   "united states remote",
+   "training your recruiter",
+   "total compensation package",
+   "target bonuses"
   ]
  },
  "gate": {

@@ -1,13 +1,35 @@
 {
  "title": "Product Specialist / Platform Engineer, Atlassian Confluence Cloud, Tech & Ops, Associate",
  "company": "BlackRock",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Product Specialist / Platform Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Product Specialist / Platform Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.972,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "SSO",
@@ -60,6 +82,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -72,19 +100,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.05",
-   "entry": "exp-fettle",
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -125,43 +147,44 @@
    "security",
    "access",
    "compliance",
+   "architecture",
+   "service",
    "data",
+   "records",
    "server",
    "first"
   ],
   "in_kb_not_on_page": [
+   "microsoft",
+   "time",
    "migration",
    "power",
+   "saas",
    "marketplace",
    "identity",
-   "service",
-   "microsoft",
    "digital",
-   "architecture",
-   "time",
-   "saas",
-   "jira",
    "boards",
-   "records",
    "loop",
-   "online"
+   "online",
+   "jira",
+   "date"
   ],
   "repeated_in_jd_not_in_kb": [
-   "digital workplace",
    "specialist platform",
-   "spaces permissions groups",
    "atlassian confluence cloud",
    "tech ops associate",
+   "digital workplace",
+   "spaces permissions groups",
+   "platform engineer atlassian",
+   "confluence cloud tech",
+   "cloud tech ops",
    "microsoft entra",
    "hands-on platform",
    "confluence data center",
    "vendor and business",
    "translate them",
    "testing cutover",
-   "supportability cost",
-   "sso saml scim",
-   "service management",
-   "secure supportable"
+   "supportability cost"
   ]
  },
  "gate": {

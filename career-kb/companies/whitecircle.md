@@ -5,4 +5,4 @@
 ## Roles worked
 
 - [ML Research Engineer](../../personal/research-govt/whitecircle/ml-research-engineer/README.md) · tailored · mass
-- [Research Engineer (Evals)](../../personal/research-govt/whitecircle/research-engineer-evals/README.md) · tailored · mass
+- [Research Engineer (Evals)](../../personal/research-govt/whitecircle/research-engineer-evals/README.md) · held · mass

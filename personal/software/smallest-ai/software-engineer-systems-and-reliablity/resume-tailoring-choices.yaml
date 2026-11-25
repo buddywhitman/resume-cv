@@ -1,0 +1,6 @@
+# Deep-tier override for Smallest AI · Software Engineer - Systems and Reliability (Bengaluru). Facts and numbers are from career-kb only.
+headline: "Software Engineer - Systems and Reliability · real-time voice, concurrency, on-call"
+summary: "Backend and reliability engineer: took a hospital voice agent from ~4 s to under 800 ms first response on self-hosted LiveKit, led its outage post-mortem (CPU down 30%), wrote crash-safe Redis call concurrency, and runs a 616K-posting index in production with 2,690 tests and CI rollback."
+sections: [experience, open_source, projects, skills, education, publications]
+pin_bullets: [exp-fettle.14, exp-fettle.13, exp-fettle.20, exp-guaq.13, exp-guaq.01, oss.01]
+extra_keywords: ["SLO", "on-call", "incident response", "postmortems", "Kubernetes", "Redis", "Postgres", "Python", "TypeScript", "CI", "rollbacks"]

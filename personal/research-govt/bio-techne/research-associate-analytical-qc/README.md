@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 68 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `e7c88b020d` (state branch `jobhunt-state`, `applications/e7c88b020d/`)
-- Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- Position requires a B.S. degree in Biochemistry, Chemistry, Biology, or a related field,)
+- Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (Position requires a B.S. degree in Biochemistry, Chemistry, Biology, or a related field, a)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

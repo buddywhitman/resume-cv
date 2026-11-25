@@ -1,56 +1,60 @@
 {
  "title": "Firmware Engineer ",
  "company": "Samsara",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Firmware Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.974,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
-   "Python",
-   "Bash",
-   "AWS",
-   "Linux",
-   "FreeRTOS",
-   "CAN",
-   "Embedded Linux",
-   "react",
+   "CI/CD",
+   "Application Security",
    "Agents",
-   "Monitoring",
-   "kernel",
+   "Agentic",
    "Firmware",
-   "embedded",
-   "testing",
    "Security",
    "Compliance"
   ],
   "on_page": [
-   "Python",
-   "Bash",
-   "AWS",
-   "Linux",
-   "FreeRTOS",
-   "CAN",
-   "Embedded Linux",
-   "react",
+   "CI/CD",
+   "Application Security",
    "Agents",
-   "Monitoring",
-   "kernel",
+   "Agentic",
    "Firmware",
-   "embedded",
-   "testing",
    "Security",
    "Compliance"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
-   "Golang"
+   "SRE"
   ],
   "coverage": 1.0,
-  "jd_match": 0.941
+  "jd_match": 0.875
  },
  "bullets": [
   {
@@ -60,9 +64,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.42",
+   "id": "exp-guaq.35",
    "entry": "exp-guaq",
-   "grade": "V",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -72,13 +76,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.03",
+   "id": "exp-solarmobil.12",
    "entry": "exp-solarmobil",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.06",
+   "id": "exp-solarmobil.03",
    "entry": "exp-solarmobil",
    "grade": "R",
    "status": "ship"
@@ -96,15 +100,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-coreel.01",
-   "entry": "exp-coreel",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-coreel.02",
-   "entry": "exp-coreel",
-   "grade": "A",
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -114,7 +112,19 @@
    "status": "ship"
   },
   {
+   "id": "proj-market-os.02",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -138,57 +148,67 @@
   "shared_on_page": [
    "firmware",
    "remote",
-   "operations",
-   "platform",
+   "data",
+   "analytics",
+   "service",
+   "finance",
    "management",
-   "gps",
-   "video",
-   "i2c",
-   "tracking",
+   "government",
+   "account",
+   "market",
+   "core",
    "security",
-   "vehicle",
-   "aws",
-   "soc",
-   "freertos",
-   "linux",
-   "bash",
    "agents",
-   "education"
+   "platform",
+   "b2b",
+   "strategy",
+   "video",
+   "education",
+   "signals"
   ],
   "in_kb_not_on_page": [
-   "terms",
-   "apps",
-   "end to end",
-   "connected",
-   "marketplace",
-   "code",
-   "service",
-   "services",
-   "driver",
-   "detection",
+   "operations",
+   "integration",
+   "infrastructure",
    "policy",
+   "field",
+   "digital",
+   "public",
+   "marketplace",
+   "sales",
+   "services",
+   "terms",
+   "trial",
+   "billing",
+   "financial",
+   "tracking",
+   "planning",
+   "senior",
+   "supply",
+   "bilingual",
+   "detection",
+   "validation",
+   "maps",
    "portal",
-   "google",
-   "signals",
-   "developers",
-   "protection"
+   "federal",
+   "inside"
   ],
   "repeated_in_jd_not_in_kb": [
-   "united states",
-   "seattle san francisco",
-   "remote seattle san",
-   "remote austin remote",
-   "global economy",
-   "austin remote seattle",
-   "physical operations",
-   "firmware engineer remote",
-   "website terms",
-   "unproven hardware",
-   "tracking asset",
-   "total rewards",
-   "spi i2c uart",
-   "safety efficiency",
-   "operations that power"
+   "account development representative",
+   "executive mid market",
+   "remote chicago remote",
+   "georgia united states",
+   "atlanta georgia united",
+   "united states account",
+   "enterprise account executive",
+   "remote houston remote",
+   "phoenix arizona united",
+   "arizona united states",
+   "remote dallas remote",
+   "core enterprise account",
+   "phoenix phoenix arizona",
+   "major account executive",
+   "united states remote"
   ]
  },
  "gate": {

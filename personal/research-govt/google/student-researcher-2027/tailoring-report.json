@@ -1,19 +1,40 @@
 {
  "title": "Student Researcher, 2027",
  "company": "Google",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-council": {
+   "shown": "Dev Team Lead",
+   "official": "Dev Team Lead",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",
   "quant-research"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
    "C++",
    "JavaScript",
-   "RTL",
    "Java",
    "Go",
    "speculative decoding",
@@ -22,14 +43,13 @@
    "causal inference",
    "Computer Vision",
    "LLM",
-   "inference",
-   "CPU"
+   "Agentic",
+   "inference"
   ],
   "on_page": [
    "Python",
    "C++",
    "JavaScript",
-   "RTL",
    "Java",
    "Go",
    "speculative decoding",
@@ -38,8 +58,8 @@
    "causal inference",
    "Computer Vision",
    "LLM",
-   "inference",
-   "CPU"
+   "Agentic",
+   "inference"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
@@ -60,20 +80,20 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.20",
+   "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "id": "exp-council.01",
+   "entry": "exp-council",
+   "grade": "A",
    "status": "ship"
   },
   {
-   "id": "proj-market-os.01",
-   "entry": "proj-market-os",
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
    "grade": "V",
    "status": "ship"
   },
@@ -129,57 +149,56 @@
    "causal inference",
    "speculative decoding",
    "student",
-   "english",
+   "search",
+   "management",
    "data",
+   "infrastructure",
+   "english",
    "research",
    "python",
-   "management",
-   "performance",
-   "test",
-   "education",
+   "live",
    "gemini",
    "vision",
    "llm"
   ],
   "in_kb_not_on_page": [
-   "machine",
-   "infrastructure",
    "operations",
    "staff",
-   "academic",
-   "search",
    "google",
-   "policy",
-   "generative",
-   "government",
-   "manufacturing",
-   "sales",
-   "deployed",
-   "site",
-   "connected",
-   "public",
-   "intelligence",
+   "machine",
+   "global",
    "human",
-   "acquisition",
-   "strategy",
-   "analytics"
+   "manufacturing",
+   "discovery",
+   "delivery",
+   "generative",
+   "sales",
+   "intelligence",
+   "performance",
+   "test",
+   "custom",
+   "health",
+   "regulatory",
+   "large",
+   "robots",
+   "planning"
   ],
   "repeated_in_jd_not_in_kb": [
    "student researcher",
-   "remote eligible",
    "mountain view",
+   "san francisco",
    "utilize the latest",
+   "technical program manager",
    "sustainability optimizing algorithms",
    "solutions for real-world",
    "society and improve",
    "skilled software developers",
    "shaping the future",
    "serve creating",
+   "senior staff",
    "scientific advancement",
-   "san francisco",
-   "rights workplace discrimination",
-   "research scientists whether",
-   "research projects"
+   "rolling basis.remote",
+   "rights workplace discrimination"
   ]
  },
  "gate": {

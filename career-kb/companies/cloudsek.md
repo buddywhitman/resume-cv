@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [SDE - 3 - Frontend](../../personal/software/cloudsek/sde-3-frontend/README.md) · tailored · mass
+- [SDE - 3 - Frontend](../../personal/software/cloudsek/sde-3-frontend/README.md) · held · mass

@@ -42,7 +42,7 @@ THINGS WE CARE ABOUT
 
 WHO WE'RE LOOKING FOR
 
-We’re looking for people (in the US - Pacific timezone)  that like deep ownership of production systems, people that are not afraid of working with stateful infrastructure and love working in AWS, VMs, automation, and making messy systems reliable.
+We’re looking for people (in the US/Canada - GMT -8 to GMT -6)  that like deep ownership of production systems, people that are not afraid of working with stateful infrastructure and love working in AWS, VMs, automation, and making messy systems reliable.
 
 In general we seek SRE’s who are:
 
