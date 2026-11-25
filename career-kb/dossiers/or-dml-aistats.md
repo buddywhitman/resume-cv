@@ -130,3 +130,9 @@ Python, NumPy, SciPy, scikit-learn, statsmodels, LaTeX.
 
 ## 9. Progression
 Mar → Oct 2026: result files 0 → 136, generated manuscript numbers 0 → 247, Python modules 24 → 188 (V); the reliability-rule finding (ε/λ ρ 0.995 → 0.52) emerged from that expansion.
+
+## Status update (2026-11-25, owner)
+Review round done; now in the **author-rebuttal round**, overall recommendation **borderline accept**. Implications for the application packs:
+- Wording stays "under review at AISTATS 2027" (résumés, cover letters, form answers, outreach). Do not quote the recommendation or scores: reviews are confidential and a borderline is not a decision.
+- The rebuttal is the highest-leverage work this week: answer each reviewer's concern with an experiment or a proof sketch, using the existing 4,900-run harness, rather than rhetoric. Applications that cite the paper (Google Student Researcher, the research-track roles) depend on the same artefacts.
+- When the decision lands, the `on_accept` / `on_reject` steps in ledger `aistats_venue` say what to change.

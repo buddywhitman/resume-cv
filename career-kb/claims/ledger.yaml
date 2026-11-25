@@ -225,6 +225,7 @@ metrics:
     status: ship
     source: "you, 2026-10-26"
     history: ["~$8K MRR within the first 6 months (Notion DB)", "$25K MRR by Oct 2026 (~11 months after the Nov 2025 founding)"]
+    conflict_2026_11_25: "The profile PDF dates the CTO role Jul 2026 - Present; the history above counts from a Nov 2025 founding ('~11 months'). Until the owner says which start applies to the company, do not print a duration with the MRR or growth figures."
     forms: ["$25K MRR (B2B, ex-Employed)", "~$300K annualized B2B run-rate", "~3x MRR growth in ~5 months ($8K → $25K)"]
     clients: "6+ named clients visible in repos (hospitality, real estate, education, government, finance, retail); give the current paying count if asked"
     retired: ["'~₹10K MRR, 15+ enterprise clients' (Sep 2026 reference; superseded)"]
@@ -423,7 +424,7 @@ metrics:
     grade: A
     status: ship
   certifications_rule:
-    canonical: "CCAR-F and AWS certifications: trailing line only, only on agentic-AI variants; CCAR-F rarely on embedded/automotive variants (profile spells it CCAR-F)"
+    canonical: "certifications: trailing line only; the Claude Foundations badge on agentic-AI variants; the Coursera Specializations only where the topic matches (security, data, cloud, BI) and always labelled Specialization (see certifications.rules)"
     status: ship
 
   # ── Research ──
@@ -437,6 +438,12 @@ metrics:
     canonical: "AISTATS 2027 (CORE A conference), submitted / under review"
     status: ship
     rules: ["'submitted' or 'under review' until accepted; risky: 'accepted'", "OK to write 'CORE A' after AISTATS on research CVs"]
+    process_2026_11_25: "Review round is over; the paper is in the author-rebuttal round with a borderline-accept overall recommendation (owner, 2026-11-25). A borderline score is not a decision."
+    wording_now: ["'under review at AISTATS 2027' (unchanged everywhere)", "if a host asks in conversation: 'in the rebuttal round'"]
+    never_write: ["'accepted', 'likely accepted', 'borderline accept', or any reviewer score or comment (reviews are confidential, and it reads as presuming the outcome)", "a link to the repo or a preprint while the double-blind review is open (res-or-dml cautions)"]
+    on_accept: "Flip this entry and `jobhunt/config.yaml` credentials to 'accepted'; re-tailor packets (`tracker.py packet <id>`); send one short update to every contact already messaged (Google: Shanmugam first); add the camera-ready/venue line."
+    on_reject: "Keep 'submitted to AISTATS 2027' only until the notification; then drop the AISTATS venue and write 'preprint/under submission elsewhere' only once true. Do not claim the venue."
+    decision_date: "CHECK the AISTATS 2027 author notification date on the conference site; not on file"
   scirep_date:
     canonical: "Scientific Reports 16, 15327 (2026), Springer Nature, open access; 2nd of 3 authors (Srinivasan, Kumar, Meenatchi Sundaram); received 22 Jan, accepted 24 Mar, published 1 Apr 2026; doi:10.1038/s41598-026-46105-9"
     title: "Technical validation of a multimodal emotion-adaptive biofeedback system for autonomic regulation using guided breathing"
@@ -449,11 +456,26 @@ metrics:
     source: "(you, 2026-11-14) journal and acceptance; title from your LinkedIn export of 2026-11-14. Not on ORCID yet."
     todo: "Author position, acceptance date and DOI are not on file: do not state them."
     risky_variants: ["'published' (it is accepted)", "a volume, year or DOI", "'first author' (position not on file)"]
+  certifications:
+    canonical: "Claude Certified Architect - Foundations (Anthropic, issued 2026-07-19, expires 2027-07-19); plus four Coursera Specializations completed Apr-Oct 2026 (AWS Cloud Solutions Architect, ISC2 Systems Security Certified Practitioner (SSCP) training, Snowflake Data Engineering, Microsoft Power BI Developer and Architect)"
+    status: ship
+    grade: V   # each credential page was opened on 2026-11-25; dates are the issuer's own (Coursera grantedAt, Credly issuedOn)
+    source: "owner-supplied links, 2026-11-25"
+    items:
+      - {name: "Claude Certified Architect - Foundations", issuer: "Anthropic", kind: "vendor credential (Credly badge)", issued: "2026-07-19", expires: "2027-07-19", url: "https://www.credly.com/badges/e8210bb6-f17a-4a20-95cc-1ca7604ef752/public_url", profile_wording: "Claude Certified Architect (CCAR-F)", safe_wording: "Claude Certified Architect - Foundations (Anthropic, 2026)"}
+      - {name: "AWS Cloud Solutions Architect", issuer: "AWS, on Coursera", kind: "Coursera Specialization (training certificate)", issued: "2026-04-28", verify_code: "UQMFCM0DSZHS", url: "https://www.coursera.org/account/accomplishments/specialization/UQMFCM0DSZHS", safe_wording: "AWS Cloud Solutions Architect Specialization (Coursera, 2026)"}
+      - {name: "ISC2 Systems Security Certified Practitioner (SSCP)", issuer: "ISC2, on Coursera", kind: "Coursera Specialization (exam-prep training; NOT the ISC2 SSCP certification)", issued: "2026-04-30", verify_code: "ZXO2V1L61QUI", url: "https://www.coursera.org/account/accomplishments/specialization/ZXO2V1L61QUI", safe_wording: "ISC2 SSCP Specialization (Coursera, 2026)"}
+      - {name: "Snowflake Data Engineering", issuer: "Snowflake, on Coursera", kind: "Coursera Specialization (training certificate)", issued: "2026-04-30", verify_code: "RC4G8MNN2EXT", url: "https://www.coursera.org/account/accomplishments/specialization/RC4G8MNN2EXT", safe_wording: "Snowflake Data Engineering Specialization (Coursera, 2026)"}
+      - {name: "Microsoft Power BI Developer and Architect", issuer: "Microsoft, on Coursera", kind: "Coursera Specialization (training certificate)", issued: "2026-10-11", verify_code: "IBC8YK6ARHZ5", url: "https://www.coursera.org/account/accomplishments/specialization/IBC8YK6ARHZ5", safe_wording: "Microsoft Power BI Developer and Architect Specialization (Coursera, 2026)"}
+    rules:
+      - "Print the safe_wording, never the LinkedIn wording. The LinkedIn profile lists 'ISC2 Systems Security Certified Practitioner (SSCP)', 'Snowflake Certified Data Engineer', 'Microsoft Certified Power BI Architect' and 'AWS Cloud Solutions Architect' as certifications, but three are Coursera Specializations and none is the exam-based vendor certification (SSCP needs the ISC2 exam and work experience; SnowPro, PL-300 and AWS Certified Solutions Architect are separate exams). Writing 'SSCP certified', 'Snowflake certified' or 'AWS certified' is checkable in 30 s and would be false."
+      - "The Anthropic credential is a real vendor badge: use 'Foundations' (the badge name); the profile's 'CCAR-F' is not the badge's title."
+      - "Trailing certifications line only, agentic-AI / platform / data variants (see certifications_rule); the Claude badge expires 2027-07-19."
+      - "Forms that ask 'certifications': give the safe_wording and the verification URL."
   linkedin_certifications:
-    canonical: "ISC2 Systems Security Certified Practitioner (SSCP); Snowflake Certified Data Engineer; AWS Cloud Solutions Architect; Claude Certified Architect (CCAR-F); Microsoft Certified Power BI Architect"
-    status: ship-labelled
-    source: "LinkedIn Profile.pdf 2026-11-24 (names exactly as listed there; the PDF carries NO issue dates, credential ids or verification links, so those are still not on file)."
-    rules: ["trailing line only, per certifications_rule", "SSCP only on security/platform pages, Snowflake only on data pages", "check the exact certificate name before writing it: LinkedIn shows 'Power BI Architect' and 'AWS Cloud Solutions Architect', which are not official certificate names"]
+    status: superseded
+    superseded_by: certifications
+    note: "LinkedIn wording overstated three Coursera Specializations as certifications; see certifications.rules."
   linkedin_honours:
     canonical: "Best Paper Award; Fr. Peter Mermier Scholarship"
     status: risky

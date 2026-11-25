@@ -40,6 +40,57 @@ def ledger():
 
 
 @functools.lru_cache(maxsize=None)
+def titles():
+    return _load("taxonomy/titles.yaml")
+
+
+_SENIORITY = re.compile(r"\b(senior|sr\.?|staff|principal|lead|head|director|manager|vp|distinguished|associate director|junior|jr\.?|graduate|new[- ]grad(?:uate)?|entry[- ]level|university|early career|campus|fresher|trainee)\b|\b(?:i{1,3}|iv|[1-4])\b$", re.I)
+
+
+def jd_function_phrase(jd_title):
+    """The role words of a posting title, with company, team, location, level and seniority removed: 'Senior Machine Learning Engineer, Inference (Remote)' -> 'Machine Learning Engineer'."""
+    t = re.sub(r"[\(\[].*?[\)\]]", " ", jd_title or "")
+    t = re.split(r"\s[-\u2013\u2014|:@]\s|,|\sat\s|\sfor\s", t)[0]
+    prev = None
+    while prev != t:                                   # strip qualifiers from either end until stable
+        prev = t
+        t = _SENIORITY.sub(" ", t)
+    t = re.sub(r"\s+", " ", t).strip(" -/&")
+    return t
+
+
+def jd_function(jd_title):
+    low = (jd_title or "").lower()
+    best, best_len = None, 0
+    for fn, pats in (titles().get("jd_title_to_function") or {}).items():
+        for p in pats:
+            if p in low and len(p) > best_len:       # the most specific pattern wins ("embedded software" over "software engineer")
+                best, best_len = fn, len(p)
+    return best
+
+
+def display_title(eid, jd_title, canonical):
+    """The title shown on a tailored resume: the posting's own role words wherever the entry's allowed functions cover them
+    (titles.yaml), inside the envelope: no seniority words, no change of employer, dates or team-lead level. Founder/lead roles keep
+    their title and add the function in parentheses. The official title stays in the ledger and on application forms.
+    -> (title shown, official title, reason)"""
+    spec = (titles().get("entries") or {}).get(eid) or {}
+    if not jd_title or re.search(r"\bintern(ship)?\b|apprentice|trainee", jd_title, re.I):
+        return canonical, canonical, "unchanged"
+    fn = jd_function(jd_title)
+    phrase = jd_function_phrase(jd_title)
+    if not fn or fn not in (spec.get("allowed") or []) or len(phrase) < 6:
+        return canonical, canonical, "function not covered by this entry"
+    if re.search(r"\bfounding\b", phrase, re.I) and spec.get("level") != "founder":
+        phrase = re.sub(r"\bfounding\b\s*", "", phrase, flags=re.I).strip()
+    if phrase.lower() == (canonical or "").lower():
+        return canonical, canonical, "already the posting's title"
+    if spec.get("level") in ("student-lead", "lead", "founder-exec"):
+        return "%s (%s)" % (canonical, phrase), canonical, "function added in parentheses (lead role keeps its title)"
+    return phrase, canonical, "mirrors the posting's role words"
+
+
+@functools.lru_cache(maxsize=None)
 def derived():
     return _load("claims/derived.yaml")
 
@@ -311,3 +362,32 @@ def jd_terms(jd):
 def term_hits(text, terms):
     norm = " " + " ".join(_tokens(text)) + " "
     return [t for t in terms if " " + t + " " in norm]
+
+
+def selftest():
+    """python jobhunt/kb.py --selftest : the title-mirroring envelope."""
+    cases = [
+        ("exp-fettle", "Senior Machine Learning Engineer, Inference (Remote)", "Machine Learning Engineer"),
+        ("exp-fettle", "Embedded Software Engineer", "Embedded Software Engineer"),
+        ("exp-fettle", "Research Intern", "Founding Engineer"),            # internships: never mirrored
+        ("exp-guaq", "Software Engineer - Backend", "Chief Technology Officer (Software Engineer)"),
+        ("exp-solarmobil", "Forward Deployed Engineer", "Systems Head"),   # function not covered: unchanged
+        ("exp-coreel", "Software Engineer", "Digital Design Engineer"),
+        ("exp-dcpr", "Founding Full Stack Engineer", "Full Stack Engineer"),  # 'Founding' only on founder-level entries
+        ("exp-fate", "Founding Full Stack Engineer", "Founding Full Stack Engineer"),
+    ]
+    bad = 0
+    for eid, jd, want in cases:
+        got = display_title(eid, jd, entry_facts(eid)["title"])[0]
+        ok = got == want
+        bad += not ok
+        print("%s %-14s %-52s -> %s%s" % ("PASS" if ok else "FAIL", eid, jd, got, "" if ok else "  (want %s)" % want))
+    assert jd_function_phrase("Senior Staff Software Engineer II, Infra | Bengaluru") == "Software Engineer"
+    print("kb selftest:", "all passed" if not bad else "%d failed" % bad)
+    return bad
+
+
+if __name__ == "__main__":
+    import sys
+    if "--selftest" in sys.argv:
+        sys.exit(1 if selftest() else 0)
