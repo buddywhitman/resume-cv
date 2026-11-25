@@ -690,7 +690,7 @@ entries:
   type: credential
   section: publications
   items: {ledger: claims.certifications.items}   # print each item's safe_wording only
-  note: "Trailing line only. Labels matter: three of the five are Coursera Specializations, not exam certifications (ledger certifications.rules)."
+  note: "Trailing line only. Labels matter: four of the five are Coursera Professional Certificates, not exam certifications (ledger certifications.rules)."
   status: ship-labelled
   include_only_for: [agentic-ai, security, data-eng, cloud]
 

@@ -89,6 +89,9 @@ targeting:
   per_company_open_cap: {deep: 3, mass: 2}  # best-scoring roles per company; the rest wait as `overflow`
 
 # ───────────── Tiers ─────────────
+# Résumé titles that mirror the posting (kb.display_title): at most this many experience entries per page; the rest keep their profile title.
+title_mirror_max: 2
+
 tiers:
   deep:                                     # team research + referral hunt + personalised outreach + hand-polished résumé
     when: "company is in targets.yaml, OR fit score >= 85 at a Series A+ AI company"
@@ -106,7 +109,7 @@ summaries:
   research: "Undergraduate researcher with 2 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026), an AISTATS 2027 submission on causal inference, and open-source contributions to LLM inference systems (vLLM, SGLang, Microsoft Vidur)."
   forward-deployed: "Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's products), automated ~5,000 hours/week of ERP work over WhatsApp for 17+ institutions, and co-founded an AI studio at $25K MRR."
   full-stack: "Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack."
-  founding-eng: "Co-founder and CTO who builds 0 → 1: grew Guaq AI's B2B side to $25K MRR (ex-Employed) and solo-built Employed, a live index of 616K+ job postings from 14K employer boards (2,690 tests, MCP server in 10+ agent marketplaces)."
+  founding-eng: "Co-founder and CTO who builds 0 → 1: grew Guaq AI's B2B side to $25K MRR (ex-Employed) in about 3 months and solo-built Employed, a live index of 616K+ job postings from 14K employer boards (2,690 tests, MCP server in 10+ agent marketplaces)."
   ai-eng: "AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+ agent marketplaces, WhatsApp agents over ERPs for 17+ institutions, and open-source contributions to vLLM and SGLang."
   backend: "Backend engineer: built a 616K-posting job index over 14K employer boards (2,690 tests, feed 22x faster on an in-memory engine), a 50TB+ distributed OCR pipeline (6.5x throughput), and hospital voice-AI telephony serving 20K+ users."
   platform: "Platform engineer: run a 24/7 ingestion system over 14K employer boards with CI of 1,957 tests in 25 s, scaled a distributed OCR pipeline 2.61x on 3 replicas with exactly-once delivery, and self-hosted a LiveKit/SIP voice stack on a 4 GB host."

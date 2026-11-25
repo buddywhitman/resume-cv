@@ -55,6 +55,7 @@ entries:
     allowed: [swe, backend, full_stack, ai_eng, ml_eng, ml_infra, data_eng, platform, product, forward_deployed]
     examples: ["Co-Founder & CTO", "Co-Founder (Engineering)", "Founding Engineer, Co-Founder"]
     rule: "Keep 'Co-Founder' visible; add the function only after it ('Co-Founder & CTO · AI Engineering'). Founder titles help at startups. At big tech and quant firms, also add a plain function line under the title: 'Built: <one_liner>'."
+    leadership_matches: ["founding engineer", "co-founder", "cofounder", "engineering lead", "tech lead", "technical lead", "technical product manager", "technical program manager", "tpm", "head of engineering"]   # owner 2026-11-25: CTO is interchangeable with these
   exp-teachafy:
     official: "Machine Learning Engineer"   # profile PDF 2026-11-24
     level: engineer
@@ -72,6 +73,7 @@ entries:
     allowed: [embedded, controls, hardware, research, ml_eng, swe, platform]
     examples: ["Electronics Head (Embedded Firmware & Controls)", "Electronics Head, Embedded Systems", "Electronics Head (Race Strategy & Controls)"]
     rule: "'Electronics Head' always stays; the function goes in parentheses. It's a team lead role, so risky: 'Engineer' alone."
+    leadership_matches: ["electronics head", "electronics lead", "hardware lead", "systems lead", "systems architect", "embedded architect", "hardware architect", "electronics architect", "technical program manager", "technical lead", "tech lead", "tpm"]   # owner 2026-11-25: Systems Head is interchangeable with these
   exp-coreel:
     official: "Digital Design Engineer"   # profile PDF 2026-11-24
     level: engineer
@@ -133,7 +135,7 @@ headline:
   pattern: "{JD title verbatim} · {top 2 domain words from the JD that the KB evidences}"
 
 mirroring_rules:
-  - "OWNER POLICY (2026-11-25): display titles are tailored for exact keyword match. A Founding Engineer / ML Engineer / Forward Deployed Engineer / Firmware Engineer role may show the posting's own role words (SWE, MLE, AI Engineer, ...) when `allowed` covers the function; kb.display_title() does it. No seniority words, no change of employer, dates or lead level; lead roles (CTO, Systems Head) keep their title with the function in parentheses. The official title stays in the ledger, on forms and in report.json."
+  - "OWNER POLICY (2026-11-25, extended): CTO also shows as Co-Founder, Founding Engineer, Engineering Lead, Technical Product/Program Manager (leadership_matches); Systems Head also shows as Electronics Head/Lead, Systems/Embedded/Hardware Architect, Technical Program Manager. At most `title_mirror_max` (config, 2) entries per page are mirrored; the rest keep their profile title. Display titles are tailored for exact keyword match. A Founding Engineer / ML Engineer / Forward Deployed Engineer / Firmware Engineer role may show the posting's own role words (SWE, MLE, AI Engineer, ...) when `allowed` covers the function; kb.display_title() does it. No seniority words, no change of employer, dates or lead level; lead roles (CTO, Systems Head) keep their title with the function in parentheses. The official title stays in the ledger, on forms and in report.json."
   - "Copy the JD's title string exactly (casing, abbreviation, word order) when it maps to an allowed function."
   - "Mirror the JD's team/focus noun in the specialization: '(Inference)', '(Voice AI)', '(Data Platform)'."
   - "Riskier to change the level, the employer or the dates. Riskier to add 'Senior', 'Lead', 'Head', 'Founding' or 'Staff' unless `official` contains it."
