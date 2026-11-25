@@ -1,4 +1,4 @@
-# Software Engineer - Fullstack (AI x Greentech) (m/f/d)
+# Product Engineer - Full-Stack (AI x Greentech) (m/d/f)
 Reonic · Augsburg
 https://jobs.ashbyhq.com/reonic/834ee8ab-5665-4307-8832-52eb7f6b253e
 
@@ -19,6 +19,8 @@ What makes this role different
  - You’ll feel the speed: idea → code → live → feedback
 
  - No endless planning cycles. No hiding behind process.
+
+ - AI-assisted development is encouraged: we mostly use Anthropic's Claude, and we also have Codex subscriptions you can use.
 
 Just building, shipping, improving.
 

@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabappliedaiengineerenterpriseai",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-25T02:16:14Z",
+ "history": [],
+ "id": "f464cd02e1",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-23",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 66,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Applied AI Engineer, Enterprise AI",
+ "track": "ai-eng",
+ "updated_at": "2026-11-25T02:17:44Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8940982002",
+ "work_mode": null
+}

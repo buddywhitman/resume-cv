@@ -3,20 +3,19 @@
  "company": "Smartsheet",
  "dedupe_key": "smartsheetsoftwareengineerremoteeligibleinbulgaria",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-15T02:14:40Z",
  "history": [],
  "id": "d55dcd81aa",
+ "jd_failures": 1,
  "location": "-REMOTE, BULGARIA-",
  "location_scope": "remote",
  "posted_at": "2024-11-01",
@@ -31,7 +30,7 @@
  "tier": "mass",
  "title": "Software Engineer  (Remote Eligible in Bulgaria)",
  "track": "backend",
- "updated_at": "2026-11-24T16:09:28Z",
+ "updated_at": "2026-11-25T02:18:05Z",
  "url": "https://job-boards.greenhouse.io/smartsheet/jobs/6366648",
  "work_mode": "remote"
 }
