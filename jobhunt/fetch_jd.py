@@ -59,6 +59,9 @@ def detect(url):
         return ("workable_jobs", (m.group(1),)) if m else ("generic", None)
     if "zohorecruit." in host or re.search(r"^/jobs/Careers/\d+", path):
         return ("zoho_recruit", None)      # description is rendered into the page: read through the browser below
+    if host.endswith("careers.microsoft.com"):   # Microsoft's Eightfold site: /careers/job/<id> or ?pid=<id>
+        m = re.search(r"/job/(\d+)", url) or re.search(r"[?&]pid=(\d+)", url)
+        return ("microsoft", (m.group(1),)) if m else ("generic", None)
     return ("generic", None)
 
 
@@ -105,6 +108,11 @@ def fetch(url):
                        text=strip("\n".join(j.get(k) or "" for k in ("description", "requirementsSection", "benefitsSection"))))
             if j.get("state") not in (None, "published"):
                 out["closed"] = True
+        elif ats == "microsoft":          # the page is a JS app; its public API serves the posting as JSON
+            j = json.loads(get("https://apply.careers.microsoft.com/api/apply/v2/jobs/%s?domain=microsoft.com" % key[0]))
+            out.update(title=j.get("posting_name") or j.get("name", ""), company="Microsoft",
+                       location="; ".join(j.get("locations") or [j.get("location") or ""]),
+                       text=strip(j.get("job_description") or ""))
     except Exception as e:  # fall through to the browser
         out["api_error"] = str(e)[:200]
         if ats in ("greenhouse", "lever", "ashby", "smartrecruiters") and re.search(r"\b(404|410)\b", str(e)):
