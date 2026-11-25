@@ -1,6 +1,28 @@
 {
  "title": "Connectivity & Digital Platform Engineer (MWM Digital)",
  "company": "Caterpillar",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Connectivity & Digital Platform Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Connectivity & Digital Platform Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Connectivity & Digital Platform Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Connectivity & Digital Platform Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",

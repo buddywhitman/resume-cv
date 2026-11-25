@@ -1,6 +1,28 @@
 {
  "title": "Analyst - Full Stack Developer - Credit Technology",
  "company": "Ares Management",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Analyst)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Analyst",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -148,8 +170,8 @@
    "hiring"
   ],
   "in_kb_not_on_page": [
-   "real estate",
    "code reviews",
+   "real estate",
    "react typescript",
    "policy"
   ],

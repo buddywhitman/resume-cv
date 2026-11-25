@@ -1,6 +1,28 @@
 {
  "title": "Associate SDE",
  "company": "Hevo Data",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Associate SDE)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Associate SDE",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Associate SDE",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Associate SDE",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -142,9 +164,9 @@
   ],
   "in_kb_not_on_page": [
    "data pipeline",
+   "saas",
    "series",
-   "json",
-   "saas"
+   "json"
   ],
   "repeated_in_jd_not_in_kb": [
    "associate sde",

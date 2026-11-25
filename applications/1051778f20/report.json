@@ -1,6 +1,28 @@
 {
  "title": "AI Solutions Engineer",
  "company": "Bolna",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (AI Solutions Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "AI Solutions Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "AI Solutions Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "AI Solutions Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",

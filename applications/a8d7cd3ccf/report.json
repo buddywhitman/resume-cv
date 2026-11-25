@@ -1,6 +1,23 @@
 {
  "title": "Full Stack Application/Software Engineer",
  "company": "True Vet Solutions",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Application/Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Application/Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Full Stack Application/Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -115,9 +132,9 @@
   ],
   "in_kb_not_on_page": [
    "time",
+   "jazzhr",
    "meta",
-   "microsoft",
-   "jazzhr"
+   "microsoft"
   ],
   "repeated_in_jd_not_in_kb": [
    "true vet solutions",

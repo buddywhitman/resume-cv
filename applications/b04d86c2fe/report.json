@@ -1,6 +1,28 @@
 {
  "title": "Embedded Software Engineer (m/f/d)",
  "company": "GE HealthCare",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Embedded Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Embedded Software Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Embedded Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-coreel": {
+   "shown": "Digital Design Engineer",
+   "official": "Digital Design Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
@@ -149,8 +171,8 @@
    "controllers"
   ],
   "in_kb_not_on_page": [
-   "consent",
    "attributes",
+   "consent",
    "policy",
    "copilot"
   ],

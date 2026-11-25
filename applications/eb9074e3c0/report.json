@@ -1,6 +1,28 @@
 {
  "title": "Forward Deployed Engineer, Physical AI Infrastructure",
  "company": "Nebius",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "ml-infra",
   "forward-deployed",
@@ -168,8 +190,8 @@
    "cuda"
   ],
   "in_kb_not_on_page": [
-   "nvidia",
    "factory",
+   "nvidia",
    "policy",
    "early",
    "lab"

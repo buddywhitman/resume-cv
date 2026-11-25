@@ -11,7 +11,7 @@ Guaq AI                                                                         
   integrations, with 92% re-verified live each week.
   Grew Guaq AI's B2B side to $25K MRR (~$300K annualized run-rate) within 11 months of founding, about 3x in 5 months, across
   clients in hospitality, real estate, education, government, finance and retail.
-Systems Head                                                                                                     Sep 2023 - Aug 2026
+Systems Head (Firmware Engineer)                                                                                 Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                               Manipal, IN
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.

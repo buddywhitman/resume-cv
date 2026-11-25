@@ -1,6 +1,28 @@
 {
  "title": "Full-Stack Engineer (Backend Leaning) - Platform Engineering",
  "company": "ElevenLabs",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full-Stack Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Full-Stack Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Full-Stack Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Full-Stack Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "full-stack",

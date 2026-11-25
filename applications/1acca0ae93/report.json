@@ -1,6 +1,28 @@
 {
  "title": "Campus ML Research Engineer (Full-Time)",
  "company": "Jump Trading",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (ML Research Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (ML Research Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "ML Research Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "ML Research Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",
@@ -130,9 +152,9 @@
    "english"
   ],
   "in_kb_not_on_page": [
+   "protection",
    "vision",
-   "policy",
-   "protection"
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
    "research engineer full-time",

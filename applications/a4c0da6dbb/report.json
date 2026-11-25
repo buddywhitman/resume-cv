@@ -1,6 +1,28 @@
 {
  "title": "Software Engineer I (Bangalore, India)",
  "company": "AiPrise",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer I)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Engineer I",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Engineer I",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Engineer I",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -173,9 +195,9 @@
    "typescript"
   ],
   "in_kb_not_on_page": [
+   "code reviews",
    "end to end",
    "react typescript",
-   "code reviews",
    "meta"
   ],
   "repeated_in_jd_not_in_kb": [

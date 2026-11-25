@@ -1,6 +1,28 @@
 {
  "title": "Software Engineer - Intern",
  "company": "Realm",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "unchanged"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "unchanged"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "unchanged"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "unchanged"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -149,8 +171,8 @@
   ],
   "in_kb_not_on_page": [
    "senior",
-   "junior",
-   "ceo"
+   "ceo",
+   "junior"
   ],
   "repeated_in_jd_not_in_kb": [
    "production mines",

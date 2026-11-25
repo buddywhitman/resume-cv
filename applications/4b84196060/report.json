@@ -1,6 +1,28 @@
 {
  "title": "Product Specialist / Platform Engineer, Atlassian Confluence Cloud, Tech & Ops, Associate",
  "company": "BlackRock",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Product Specialist / Platform Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Product Specialist / Platform Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Product Specialist / Platform Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Product Specialist / Platform Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
@@ -133,19 +155,19 @@
    "first"
   ],
   "in_kb_not_on_page": [
-   "digital",
-   "time",
-   "migration",
-   "identity",
-   "power",
    "microsoft",
-   "marketplace",
+   "digital",
+   "power",
    "saas",
+   "marketplace",
+   "time",
+   "identity",
+   "migration",
    "online",
-   "boards",
    "date",
+   "loop",
    "jira",
-   "loop"
+   "boards"
   ],
   "repeated_in_jd_not_in_kb": [
    "specialist platform",

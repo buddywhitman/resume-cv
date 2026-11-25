@@ -1,6 +1,28 @@
 {
  "title": "Field Deployment Engineer, Northern Europe",
  "company": "Axon",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Field Deployment Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Field Deployment Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Field Deployment Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Field Deployment Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -130,8 +152,8 @@
   ],
   "in_kb_not_on_page": [
    "public",
-   "crm",
-   "directory"
+   "directory",
+   "crm"
   ],
   "repeated_in_jd_not_in_kb": [
    "protect life",

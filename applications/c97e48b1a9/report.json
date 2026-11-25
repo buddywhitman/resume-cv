@@ -1,6 +1,28 @@
 {
  "title": "Applied Scientist",
  "company": "Upstart",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Applied Scientist)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Applied Scientist)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Applied Scientist",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Applied Scientist",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ml-eng",
   "ai-eng",

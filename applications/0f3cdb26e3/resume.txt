@@ -6,7 +6,7 @@ Platform engineer who runs his own production: a 616K-posting job index on a sel
 cron-driven ops, self-hosted CI runner, 1,957 tests in 25 s), a distributed OCR pipeline scaled 2.61x on 3 replicas, and a LiveKit/SIP voice
 stack on a 4 GB host.
 EXPERIENCE
-Chief Technology Officer                                                                                                Jul 2026 - Present
+Chief Technology Officer (Data Platform Engineer)                                                                       Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
@@ -19,7 +19,7 @@ Guaq AI                                                                         
   the next cron tick without a restart.
   Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
   self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
-Founding Engineer                                                                                                     Jan 2026 - Jun 2026
+Data Platform Engineer                                                                                                Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
@@ -27,11 +27,11 @@ Fettle                                                                          
   each new hospital into a config change instead of a code change.
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
+Data Platform Engineer                                                                                                Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
+Data Platform Engineer                                                                                                Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.

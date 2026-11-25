@@ -1,6 +1,23 @@
 {
  "title": "Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)",
  "company": "AiPrise",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -159,12 +176,12 @@
    "typescript",
    "python",
    "aws",
-   "docker",
-   "machine"
+   "docker"
   ],
   "in_kb_not_on_page": [
    "code reviews",
-   "meta"
+   "meta",
+   "machine"
   ],
   "repeated_in_jd_not_in_kb": [
    "stack frontend focused",

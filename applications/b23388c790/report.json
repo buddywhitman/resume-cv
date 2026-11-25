@@ -1,6 +1,28 @@
 {
  "title": "Cloud AI Engineer",
  "company": "Google",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Cloud AI Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Cloud AI Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Cloud AI Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Cloud AI Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",

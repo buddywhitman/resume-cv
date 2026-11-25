@@ -1,6 +1,28 @@
 {
  "title": "Embedded_C++ Developer_EBH",
  "company": "Bosch India (RBEI)",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-coreel": {
+   "shown": "Digital Design Engineer",
+   "official": "Digital Design Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
@@ -138,9 +160,9 @@
   ],
   "in_kb_not_on_page": [
    "global",
+   "static",
    "code",
-   "validation",
-   "static"
+   "validation"
   ],
   "repeated_in_jd_not_in_kb": [
    "embedded c++ developer",

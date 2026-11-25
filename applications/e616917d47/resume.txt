@@ -5,7 +5,7 @@
 AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+
 agent marketplaces, WhatsApp agents over ERPs for 17+ institutions, and open-source contributions to vLLM and SGLang.
 EXPERIENCE
-Chief Technology Officer                                                                                               Jul 2026 - Present
+Chief Technology Officer (Machine Learning Engineer)                                                                   Jul 2026 - Present
 Guaq AI                                                                                                                     Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
@@ -14,7 +14,7 @@ Guaq AI                                                                         
   Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
   costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
   six camera angles.
-Founding Engineer                                                                                                    Jan 2026 - Jun 2026
+Machine Learning Engineer                                                                                            Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
@@ -28,7 +28,7 @@ Machine Learning Engineer                                                       
 Teachafy Labs                                                                                                               Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
+Machine Learning Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
   shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.

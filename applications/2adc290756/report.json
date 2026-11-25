@@ -1,6 +1,28 @@
 {
  "title": "Student Researcher, 2027",
  "company": "Google",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",
@@ -140,26 +162,26 @@
   ],
   "in_kb_not_on_page": [
    "google",
-   "staff",
-   "search",
+   "global",
+   "operations",
    "machine",
    "infrastructure",
-   "operations",
-   "global",
-   "generative",
-   "custom",
-   "health",
-   "large",
-   "delivery",
-   "intelligence",
-   "manufacturing",
-   "human",
-   "performance",
-   "sales",
-   "discovery",
-   "regulatory",
+   "search",
+   "staff",
+   "planning",
    "robots",
-   "planning"
+   "generative",
+   "delivery",
+   "discovery",
+   "manufacturing",
+   "health",
+   "sales",
+   "human",
+   "custom",
+   "regulatory",
+   "intelligence",
+   "large",
+   "performance"
   ],
   "repeated_in_jd_not_in_kb": [
    "student researcher",

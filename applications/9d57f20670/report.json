@@ -1,6 +1,28 @@
 {
  "title": "Customer Engineer, APAC",
  "company": "Cresta",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Customer Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Customer Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Customer Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Customer Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -143,8 +165,8 @@
   ],
   "in_kb_not_on_page": [
    "time zones",
-   "ceo",
-   "google"
+   "google",
+   "ceo"
   ],
   "repeated_in_jd_not_in_kb": [
    "contact center",

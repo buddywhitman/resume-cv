@@ -1,6 +1,28 @@
 {
  "title": "Gemini Agent Platform AI Engineer",
  "company": "Unilever",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Gemini Agent Platform AI Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Gemini Agent Platform AI Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Gemini Agent Platform AI Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Gemini Agent Platform AI Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",

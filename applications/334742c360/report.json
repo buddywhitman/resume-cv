@@ -1,6 +1,28 @@
 {
  "title": "Forward Deployed Engineer, Professional Services",
  "company": "Cloudflare",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "already the posting's title"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -134,10 +156,10 @@
    "account"
   ],
   "in_kb_not_on_page": [
+   "sales",
    "data is sold",
    "code",
    "infrastructure",
-   "sales",
    "location",
    "depth",
    "cdn"

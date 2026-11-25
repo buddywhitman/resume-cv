@@ -1,6 +1,28 @@
 {
  "title": "Associate Test Systems Engineer – Controls",
  "company": "GE Vernova",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -143,10 +165,10 @@
    "automated test",
    "manufacturing",
    "policy",
-   "services",
    "materials",
+   "quality",
    "supply",
-   "quality"
+   "services"
   ],
   "repeated_in_jd_not_in_kb": [
    "jobs open jobs",

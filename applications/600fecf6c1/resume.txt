@@ -12,7 +12,7 @@ OPEN SOURCE
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 EXPERIENCE
-Chief Technology Officer                                                                                             Jul 2026 - Present
+Chief Technology Officer (Research Engineer)                                                                         Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
@@ -22,19 +22,19 @@ Guaq AI                                                                         
   the next cron tick without a restart.
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Research Engineer                                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
   escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
-Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
+Research Engineer                                                                                                  Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                             Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
-Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
+Research Engineer                                                                                                  Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
   Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
   0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.

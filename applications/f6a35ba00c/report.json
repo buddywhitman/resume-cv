@@ -1,6 +1,23 @@
 {
  "title": "Solutions Engineering",
  "company": "CynLr",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Solutions Engineering)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Solutions Engineering",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Solutions Engineering",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",

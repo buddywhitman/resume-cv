@@ -1,6 +1,28 @@
 {
  "title": "Junior Software Development Engineer in Test - Retail Engineering - IS&T",
  "company": "Apple",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Development Engineer in Test)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Development Engineer in Test",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Development Engineer in Test",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Development Engineer in Test",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "ai-eng",
@@ -148,13 +170,13 @@
    "records"
   ],
   "in_kb_not_on_page": [
-   "healthcare",
    "app",
+   "healthcare",
    "quality",
+   "reservations",
    "card",
    "services",
-   "hours",
-   "reservations"
+   "hours"
   ],
   "repeated_in_jd_not_in_kb": [
    "apple store",

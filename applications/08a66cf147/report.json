@@ -1,6 +1,28 @@
 {
  "title": "Applied AI Research Engineer",
  "company": "Enterpret",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Applied AI Research Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Applied AI Research Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Applied AI Research Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Applied AI Research Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",

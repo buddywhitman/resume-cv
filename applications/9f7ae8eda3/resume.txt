@@ -6,7 +6,7 @@ Frontend-leaning full-stack engineer: built a real-time WebGL dashboard in React
 every Core Web Vital in Google's good band on a 616K-posting feed (INP 120 ms), and solo-shipped Employed from waitlisted beta to
 public launch.
 EXPERIENCE
-Chief Technology Officer                                                                                             Jul 2026 - Present
+Chief Technology Officer (Full-Stack Engineer)                                                                       Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
   Kept every Core Web Vital in Google’s “good” band for real users (p75 LCP 1.97 s, INP 120 ms, CLS 0.06) with Lighthouse accessibility
   98, while serving a 616K-posting feed.
@@ -22,7 +22,7 @@ Team SolarMobil, MIT Manipal                                                    
   display idle time by 100+ ms versus blocking writes; shipped on 2 race cars.
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
-Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Full-Stack Engineer                                                                                                Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
   Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
   GitHub Actions build-and-deploy.

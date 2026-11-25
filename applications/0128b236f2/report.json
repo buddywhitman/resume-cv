@@ -1,6 +1,28 @@
 {
  "title": "Platform/Software Engineer",
  "company": "True Vet Solutions",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Platform/Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Platform/Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Platform/Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Platform/Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -120,9 +142,9 @@
   ],
   "in_kb_not_on_page": [
    "time",
-   "google",
    "microsoft",
-   "jazzhr"
+   "jazzhr",
+   "google"
   ],
   "repeated_in_jd_not_in_kb": [
    "true vet solutions",

@@ -1,6 +1,28 @@
 {
  "title": "Applied AI Engineer",
  "company": "Future plc",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Applied AI Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Applied AI Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Applied AI Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Applied AI Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
@@ -156,10 +178,10 @@
   ],
   "in_kb_not_on_page": [
    "real users",
-   "monthly",
-   "quality scoring",
    "time",
-   "coverage"
+   "coverage",
+   "quality scoring",
+   "monthly"
   ],
   "repeated_in_jd_not_in_kb": [
    "time off flexible",

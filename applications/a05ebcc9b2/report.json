@@ -1,6 +1,28 @@
 {
  "title": "Specialist",
  "company": "Infineon Technologies",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -130,13 +152,13 @@
    "health"
   ],
   "in_kb_not_on_page": [
-   "user",
-   "policy",
-   "services",
-   "code reviews",
    "manufacturing",
-   "clinical",
-   "email"
+   "code reviews",
+   "user",
+   "services",
+   "policy",
+   "email",
+   "clinical"
   ],
   "repeated_in_jd_not_in_kb": [
    "bengaluru karnataka india",

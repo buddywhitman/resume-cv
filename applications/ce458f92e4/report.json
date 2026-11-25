@@ -1,6 +1,28 @@
 {
  "title": "Software Engineer",
  "company": "Warp",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -147,9 +169,9 @@
    "paid",
    "time",
    "ceo",
-   "sota",
+   "health",
    "field",
-   "health"
+   "sota"
   ],
   "repeated_in_jd_not_in_kb": [
    "warp factories",

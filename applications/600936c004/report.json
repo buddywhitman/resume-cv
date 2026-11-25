@@ -1,6 +1,23 @@
 {
  "title": "FullStack Engineer - Prospect Data Solutions",
  "company": "Constructor",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -144,13 +161,13 @@
   ],
   "in_kb_not_on_page": [
    "code reviews",
+   "automated tests",
    "sales",
    "user",
-   "automated tests",
-   "junior",
    "tooling",
+   "node",
    "recruitment",
-   "node"
+   "junior"
   ],
   "repeated_in_jd_not_in_kb": [
    "account executives",

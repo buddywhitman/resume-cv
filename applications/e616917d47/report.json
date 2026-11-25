@@ -1,6 +1,28 @@
 {
  "title": "Machine Learning Engineer (TE-DPS-AIM-2026-223-LD)",
  "company": "CERN",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Machine Learning Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Machine Learning Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "already the posting's title"
+  },
+  "exp-dcpr": {
+   "shown": "Machine Learning Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
@@ -135,8 +157,8 @@
    "english"
   ],
   "in_kb_not_on_page": [
-   "research",
    "hours",
+   "research",
    "member"
   ],
   "repeated_in_jd_not_in_kb": [

@@ -3,7 +3,7 @@
                                                            Founding Engineer
   Bengaluru, India (IST, UTC+5:30) · Available immediately, remote from India as a contractor through my own company (no visa or sponsorship
                                                                      needed).
-Co-founder and CTO who builds 0 → 1: grew Guaq AI's B2B side to $25K MRR in 11 months and solo-built Employed, a live index of
+Co-founder and CTO who builds 0 → 1: grew Guaq AI's B2B side to $25K MRR (ex-Employed) and solo-built Employed, a live index of
 616K+ job postings from 14K employer boards (2,690 tests, MCP server in 10+ agent marketplaces).
 EXPERIENCE
 Chief Technology Officer                                                                                                Jul 2026 - Present

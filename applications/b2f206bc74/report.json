@@ -1,6 +1,28 @@
 {
  "title": "Modeling & Simulation Machine Learning Engineer",
  "company": "P&G - Procter & Gamble",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Modeling & Simulation Machine Learning Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Modeling & Simulation Machine Learning Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Modeling & Simulation Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Modeling & Simulation Machine Learning Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
@@ -137,14 +159,14 @@
    "management"
   ],
   "in_kb_not_on_page": [
-   "digital",
    "research",
+   "digital",
    "end to end",
    "github",
-   "parallel",
+   "copilot",
    "level",
    "head",
-   "copilot"
+   "parallel"
   ],
   "repeated_in_jd_not_in_kb": [
    "manufacturing processes",

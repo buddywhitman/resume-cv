@@ -5,7 +5,7 @@
 Founder-engineer who ships whole products: solo-built Employed from waitlisted beta to launch (188 sign-ups, 127 onboardings in 19 days),
 and built WhatsApp agents over ERPs used by 17+ institutions, automating ~5,000 hours/week.
 EXPERIENCE
-Chief Technology Officer                                                                                                 Jul 2026 - Present
+Chief Technology Officer (Full Stack Software Engineer)                                                                  Jul 2026 - Present
 Guaq AI                                                                                                                       Bengaluru, IN
   Took Employed from a 4-month waitlisted beta to public launch (7 Oct 2026): 806 visitors, 188 sign-ups and 127 completed onboardings
   in the first 19 days, with 29 users starting a paid checkout.
@@ -15,17 +15,17 @@ Guaq AI                                                                         
   integrations, with 92% re-verified live each week.
   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a result
   widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly downloads.
-Founding Engineer                                                                                                     Jan 2026 - Jun 2026
+Founding Full Stack Software Engineer                                                                                 Jan 2026 - Jun 2026
 Fettle                                                                                                                       Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting first-
   response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with GitHub
   Actions build-and-deploy.
-Machine Learning Engineer                                                                                              Jul 2025 - Dec 2025
+Full Stack Software Engineer                                                                                           Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                 Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries and
   per-page fault isolation.
-Forward Deployed Engineer                                                                                              Jul 2024 - Dec 2024
+Full Stack Software Engineer                                                                                           Jul 2024 - Dec 2024
 DCPR AI                                                                                                                       Bengaluru, IN
   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with WhatsApp
   agents over Frappe.

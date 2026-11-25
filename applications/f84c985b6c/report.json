@@ -1,6 +1,28 @@
 {
  "title": "Founding Full Stack Software Engineer, Consulting",
  "company": "OpenAI",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Full Stack Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Full Stack Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Full Stack Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "founding-eng",
   "full-stack",
@@ -114,8 +136,8 @@
    "chatgpt"
   ],
   "in_kb_not_on_page": [
-   "policy",
    "end to end",
+   "policy",
    "employers"
   ],
   "repeated_in_jd_not_in_kb": [

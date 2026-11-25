@@ -1,6 +1,28 @@
 {
  "title": "Research Engineer / Scientist, Data & Evals",
  "company": "Harvey",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Research Engineer / Scientist)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Research Engineer / Scientist",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Research Engineer / Scientist",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Research Engineer / Scientist",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",

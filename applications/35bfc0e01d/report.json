@@ -1,6 +1,28 @@
 {
  "title": "Forward Deployed Engineer (AP)",
  "company": "HighRadius",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "already the posting's title"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -121,18 +143,18 @@
    "entry"
   ],
   "in_kb_not_on_page": [
-   "revenue",
+   "portal",
+   "payment",
    "payments",
    "policy",
-   "payment",
-   "portal",
-   "suite",
-   "demo",
-   "events",
-   "analysis",
-   "onboarding",
+   "revenue",
    "coding",
-   "ledger"
+   "ledger",
+   "events",
+   "demo",
+   "onboarding",
+   "suite",
+   "analysis"
   ],
   "repeated_in_jd_not_in_kb": [
    "management cash",

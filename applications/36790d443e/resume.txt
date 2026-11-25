@@ -5,7 +5,7 @@
 Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's
 products), automated ~5,000 hours/week of ERP work over WhatsApp for 17+ institutions, and co-founded an AI studio at $25K MRR.
 EXPERIENCE
-Chief Technology Officer                                                                                                Jul 2026 - Present
+Chief Technology Officer (Forward Deployed Engineer)                                                                    Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
@@ -13,7 +13,7 @@ Guaq AI                                                                         
   s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
   Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
   Prisma/Postgres (65 models) with BullMQ and 471 API tests.
-Founding Engineer                                                                                                     Jan 2026 - Jun 2026
+Forward Deployed Engineer                                                                                             Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
@@ -23,7 +23,7 @@ Fettle                                                                          
   each new hospital into a config change instead of a code change.
   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
   ups via the Meta WABA templates).
-Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
+Forward Deployed Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.

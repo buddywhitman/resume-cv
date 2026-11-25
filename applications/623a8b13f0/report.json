@@ -1,6 +1,28 @@
 {
  "title": "Security Infrastructure Engineer",
  "company": "Tailscale",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Security Infrastructure Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Security Infrastructure Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Security Infrastructure Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Security Infrastructure Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",

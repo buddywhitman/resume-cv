@@ -12,7 +12,7 @@ Guaq AI                                                                         
   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
   copies, and Tailscale-only admin access.
-Systems Head                                                                                                        Sep 2023 - Aug 2026
+Systems Head (ASIC Validation Engineer)                                                                             Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                  Manipal, IN
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
@@ -26,7 +26,7 @@ Fettle                                                                          
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-Digital Design Engineer                                                                                              Apr 2024 - Jun 2024
+ASIC Validation Engineer                                                                                             Apr 2024 - Jun 2024
 CoreEL Technologies                                                                                                         Bengaluru, IN
   Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
   (Vivado/Vitis), closing timing with the UVM verification team.

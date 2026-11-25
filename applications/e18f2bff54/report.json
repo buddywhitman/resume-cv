@@ -1,6 +1,23 @@
 {
  "title": "Generative AI Developer / Engineer/Analyst",
  "company": "SS&C",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Generative AI Developer / Engineer/Analyst)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Generative AI Developer / Engineer/Analyst",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Generative AI Developer / Engineer/Analyst",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",

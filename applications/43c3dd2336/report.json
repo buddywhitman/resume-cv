@@ -1,6 +1,28 @@
 {
  "title": "Embedded Software Engineering Specialist - Agentic IDE",
  "company": "Caterpillar",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Embedded Software Engineering Specialist)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Embedded Software Engineering Specialist)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Embedded Software Engineering Specialist",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Embedded Software Engineering Specialist",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
@@ -147,13 +169,13 @@
   ],
   "in_kb_not_on_page": [
    "full",
-   "models",
    "vision",
-   "volunteer",
+   "models",
+   "large",
    "platform",
-   "dates",
    "account",
-   "large"
+   "dates",
+   "volunteer"
   ],
   "repeated_in_jd_not_in_kb": [
    "type full time",

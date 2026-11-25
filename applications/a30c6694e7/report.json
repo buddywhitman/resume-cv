@@ -1,6 +1,28 @@
 {
  "title": "Forward Deployed Builder",
  "company": "Ema",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Forward Deployed Builder)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Forward Deployed Builder",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Forward Deployed Builder",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Builder",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",

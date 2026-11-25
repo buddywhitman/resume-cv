@@ -1,6 +1,28 @@
 {
  "title": "AI Engineer- AI Native Engineering",
  "company": "Mercedes-Benz Group",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (AI Engineer- AI Native Engineering)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "AI Engineer- AI Native Engineering",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "AI Engineer- AI Native Engineering",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "AI Engineer- AI Native Engineering",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
@@ -169,9 +191,9 @@
   ],
   "in_kb_not_on_page": [
    "code reviews",
-   "semantic",
-   "location",
    "json",
+   "location",
+   "semantic",
    "policy",
    "account",
    "research"

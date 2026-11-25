@@ -1,6 +1,28 @@
 {
  "title": "Software Engineer, Vulnerability Management",
  "company": "Stripe",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -133,8 +155,8 @@
   "in_kb_not_on_page": [
    "finance",
    "data pipeline",
-   "strategy",
-   "marketplace"
+   "marketplace",
+   "strategy"
   ],
   "repeated_in_jd_not_in_kb": [
    "solutions architect",

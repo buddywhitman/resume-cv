@@ -1,6 +1,28 @@
 {
  "title": "Platform Engineer - Commercial Services Tools",
  "company": "Veeva Systems",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Platform Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Platform Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Platform Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Platform Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
@@ -164,13 +186,13 @@
    "typescript"
   ],
   "in_kb_not_on_page": [
-   "react typescript",
-   "end to end",
    "crm",
    "real users",
-   "senior",
+   "end to end",
+   "react typescript",
+   "saas",
    "grafana",
-   "saas"
+   "senior"
   ],
   "repeated_in_jd_not_in_kb": [
    "patients faster",

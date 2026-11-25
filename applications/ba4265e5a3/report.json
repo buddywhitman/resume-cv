@@ -1,6 +1,28 @@
 {
  "title": "Onboard Software Engineer - Deployment & Runtime Environments",
  "company": "Loft Orbital",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Onboard Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Onboard Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Onboard Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Onboard Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ml-infra",
   "backend",
@@ -138,11 +160,11 @@
    "python"
   ],
   "in_kb_not_on_page": [
-   "earth",
    "code reviews",
+   "earth",
    "container",
-   "paid",
    "validation",
+   "paid",
    "time"
   ],
   "repeated_in_jd_not_in_kb": [

@@ -1,6 +1,28 @@
 {
  "title": "Site Reliability Engineer",
  "company": "DeepIntent",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Site Reliability Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Site Reliability Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Site Reliability Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Site Reliability Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
@@ -153,8 +175,8 @@
   "in_kb_not_on_page": [
    "data sources",
    "grafana",
-   "google",
-   "consumer"
+   "consumer",
+   "google"
   ],
   "repeated_in_jd_not_in_kb": [
    "site reliability",

@@ -1,6 +1,28 @@
 {
  "title": "Software Development Engineer (Build & DevOps)",
  "company": "Esri",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Development Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Development Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Development Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Development Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
@@ -146,13 +168,13 @@
   "in_kb_not_on_page": [
    "arcgis",
    "open",
-   "google",
    "level",
+   "events",
+   "grafana",
+   "telemetry",
    "microsoft",
    "category",
-   "grafana",
-   "events",
-   "telemetry"
+   "google"
   ],
   "repeated_in_jd_not_in_kb": [
    "arcgis enterprise",

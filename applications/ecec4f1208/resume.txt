@@ -5,12 +5,12 @@
 Embedded engineer and Electronics Head of a solar race-car team: STM32H7/FreeRTOS ECU with 40+ CAN sensor drivers, custom BMS,
 4 km sub-GHz telemetry; 2 patents from this work, IEEE VTC 2026 first author, 8 competition awards.
 EXPERIENCE
-Chief Technology Officer                                                                                                 Jul 2026 - Present
+Chief Technology Officer (MS/EHS: Embedded Software Engineer _2026)                                                      Jul 2026 - Present
 Guaq AI                                                                                                                       Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
   Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
-Systems Head                                                                                                          Sep 2023 - Aug 2026
+Systems Head (MS/EHS: Embedded Software Engineer _2026)                                                               Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                    Manipal, IN
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
@@ -20,7 +20,7 @@ Team SolarMobil, MIT Manipal                                                    
   upstream by FastBit Embedded Systems.
   Built a sub-1 GHz XBee 900HP telemetry link from the car to the escort vehicle (bit stuffing, CRC) holding a reliable 1 Hz stream over 4
   km unobstructed, into InfluxDB and Grafana.
-Founding Engineer                                                                                                      Jan 2026 - Jun 2026
+MS/EHS: Embedded Software Engineer _2026                                                                               Jan 2026 - Jun 2026
 Fettle                                                                                                                       Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.

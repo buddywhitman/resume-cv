@@ -1,6 +1,28 @@
 {
  "title": "IT Solutions Engineer - Google Cloud",
  "company": "N26",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (IT Solutions Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "IT Solutions Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "IT Solutions Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "IT Solutions Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -145,15 +167,15 @@
    "zero"
   ],
   "in_kb_not_on_page": [
-   "policy",
    "access",
-   "apps",
+   "policy",
    "identity",
    "script",
-   "device",
+   "apps",
    "saas",
    "trust",
-   "code"
+   "code",
+   "device"
   ],
   "repeated_in_jd_not_in_kb": [
    "chrome enterprise",

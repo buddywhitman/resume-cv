@@ -5,7 +5,7 @@
 Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in
 Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack.
 EXPERIENCE
-Chief Technology Officer                                                                                            Jul 2026 - Present
+Chief Technology Officer (Full Stack Engineer)                                                                      Jul 2026 - Present
 Guaq AI                                                                                                                  Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
@@ -19,7 +19,7 @@ Team SolarMobil, MIT Manipal                                                    
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
   Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99,
   under 5% of the 1 Hz telemetry cycle.
-Founding Engineer                                                                                                 Jan 2026 - Jun 2026
+Full Stack Engineer                                                                                               Jan 2026 - Jun 2026
 Fettle                                                                                                                  Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.

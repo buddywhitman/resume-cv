@@ -26,12 +26,12 @@ OPEN SOURCE
   Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative
   decoding, scheduler preemption, MoE serving simulation, GPU kernels).
 EXPERIENCE
-Chief Technology Officer                                                                                              Jul 2026 - Present
+Chief Technology Officer (Applied AI Research Engineer)                                                               Jul 2026 - Present
 Guaq AI                                                                                                                    Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
   Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
-Systems Head                                                                                                      Sep 2023 - Aug 2026
+Systems Head (Applied AI Research Engineer)                                                                       Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                 Manipal, IN
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
@@ -39,11 +39,11 @@ Team SolarMobil, MIT Manipal                                                    
   under 5% of the 1 Hz telemetry cycle.
   Estimated rolling and aero drag (Crr, CdA) online with a physics-informed LSTM digital twin, gated by EKF innovation residuals so bad
   telemetry can't corrupt the car model.
-Founding Engineer                                                                                                   Jan 2026 - Jun 2026
+Applied AI Research Engineer                                                                                        Jan 2026 - Jun 2026
 Fettle                                                                                                                    Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-Forward Deployed Engineer                                                                                           Jul 2024 - Dec 2024
+Applied AI Research Engineer                                                                                        Jul 2024 - Dec 2024
 DCPR AI                                                                                                                    Bengaluru, IN
   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five

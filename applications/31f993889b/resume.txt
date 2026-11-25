@@ -13,23 +13,23 @@ Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Pr
   Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked
   against result files in CI, and one-command reproduction.
 EXPERIENCE
-Chief Technology Officer                                                                                                   Jul 2026 - Present
+Chief Technology Officer (Research Engineer / Scientist)                                                                   Jul 2026 - Present
 Guaq AI                                                                                                                         Bengaluru, IN
   Designed deterministic, auditable classification for seniority, eligibility (visa tri-state, work mode, education, clearance) and location
   scope, and fixed classes of mislabels across 600K rows (e.g. 25.6K senior roles typed as internships).
   Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is
   marked degraded and fed into an audited auto-repair loop. It caught a silent ATS migration at a Fortune-50 employer.
-Founding Engineer                                                                                                        Jan 2026 - Jun 2026
+Research Engineer / Scientist                                                                                            Jan 2026 - Jun 2026
 Fettle                                                                                                                         Hyderabad, IN
   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
   ups via the Meta WABA templates).
-Machine Learning Engineer                                                                                                Jul 2025 - Dec 2025
+Research Engineer / Scientist                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                   Bengaluru, IN
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-Forward Deployed Engineer                                                                                                Jul 2024 - Dec 2024
+Research Engineer / Scientist                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                         Bengaluru, IN
   Built an evaluation benchmark of 2,010 auto-generated, corpus-grounded synthetic queries (P@5 0.817 against a 0.888 ceiling, R@5
   0.913) with weight ablations, a backbone comparison and latency profiling.

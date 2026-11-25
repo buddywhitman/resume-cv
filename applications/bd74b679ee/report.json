@@ -1,6 +1,28 @@
 {
  "title": "ML Infrastructure Engineer",
  "company": "Nebius",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (ML Infrastructure Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "ML Infrastructure Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "ML Infrastructure Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "ML Infrastructure Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ml-infra",
   "platform",
@@ -162,8 +184,8 @@
    "aws"
   ],
   "in_kb_not_on_page": [
-   "vllm sglang",
    "policy",
+   "vllm sglang",
    "early"
   ],
   "repeated_in_jd_not_in_kb": [

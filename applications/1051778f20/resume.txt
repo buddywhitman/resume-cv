@@ -5,33 +5,33 @@
 Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's
 products), automated ~5,000 hours/week of ERP work over WhatsApp for 17+ institutions, and co-founded an AI studio at $25K MRR.
 EXPERIENCE
-Chief Technology Officer                                                                                               Jul 2026 - Present
-Guaq AI                                                                                                                     Bengaluru, IN
-  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-  integrations, with 92% re-verified live each week.
-  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
-  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
-  downloads.
-  Delivered AI systems and sites for clients in fashion retail, bag manufacturing, aquaculture D2C, chartered accountancy and
-  education.
-Founding Engineer                                                                                                    Jan 2026 - Jun 2026
-Fettle                                                                                                                     Hyderabad, IN
-  Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
-  Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-  Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
-  which gave Fettle control over latency, recordings, languages and per-minute cost.
-  Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
-  whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
-Teachafy Labs                                                                                                               Bengaluru, IN
-  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-  and per-page fault isolation.
-Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
-DCPR AI                                                                                                                     Bengaluru, IN
-  Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
-  WhatsApp agents over Frappe.
-  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
-  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
+Chief Technology Officer (AI Solutions Engineer)                                                                        Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
+   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+   integrations, with 92% re-verified live each week.
+   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+   result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+   downloads.
+   Delivered AI systems and sites for clients in fashion retail, bag manufacturing, aquaculture D2C, chartered accountancy and
+   education.
+AI Solutions Engineer                                                                                                 Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
+   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
+   Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
+   which gave Fettle control over latency, recordings, languages and per-minute cost.
+   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
+   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
+AI Solutions Engineer                                                                                                 Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                                Bengaluru, IN
+   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+   and per-page fault isolation.
+AI Solutions Engineer                                                                                                 Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
+   WhatsApp agents over Frappe.
+   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+   shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.

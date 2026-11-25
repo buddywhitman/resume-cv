@@ -1,6 +1,28 @@
 {
  "title": "Software Developer Platform",
  "company": "NK Securities Research",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Developer Platform)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Developer Platform",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Software Developer Platform",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Developer Platform",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
@@ -150,8 +172,8 @@
   ],
   "in_kb_not_on_page": [
    "research",
-   "code",
-   "frequency"
+   "frequency",
+   "code"
   ],
   "repeated_in_jd_not_in_kb": [
    "developer platform",

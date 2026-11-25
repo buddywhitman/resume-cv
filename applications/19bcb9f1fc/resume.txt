@@ -20,16 +20,16 @@ Self-hosted Linux infrastructure (homelab)
   Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
   node) and verified it end to end with GPU device-buffer MPI tests.
 EXPERIENCE
-Chief Technology Officer                                                                                             Jul 2026 - Present
+Chief Technology Officer (Software Engineer)                                                                         Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
   the next cron tick without a restart.
-Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Software Engineer                                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
+Software Engineer                                                                                                  Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                             Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
@@ -37,7 +37,7 @@ Teachafy Labs                                                                   
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
   Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
   3-replica benchmark.
-Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
+Software Engineer                                                                                                  Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.

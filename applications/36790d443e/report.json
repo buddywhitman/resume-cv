@@ -1,6 +1,28 @@
 {
  "title": "Forward Deployed Engineer",
  "company": "Finn",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "already the posting's title"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -149,19 +171,19 @@
    "vision"
   ],
   "in_kb_not_on_page": [
-   "trust",
    "time",
    "hiring",
+   "trust",
    "data pipeline",
-   "intelligence",
-   "developers",
-   "shipping",
-   "policy",
-   "space",
-   "hours",
-   "companies",
    "location",
-   "sponsorship"
+   "intelligence",
+   "sponsorship",
+   "developers",
+   "policy",
+   "companies",
+   "shipping",
+   "hours",
+   "space"
   ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed",

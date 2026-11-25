@@ -1,6 +1,28 @@
 {
  "title": "ASIC Validation Engineer",
  "company": "Qualcomm",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (ASIC Validation Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-coreel": {
+   "shown": "ASIC Validation Engineer",
+   "official": "Digital Design Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",

@@ -1,6 +1,28 @@
 {
  "title": "DeFi Quant Research Intern (Digital Assets Market Making) - Brussels  ",
  "company": "Keyrock",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "unchanged"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "unchanged"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "unchanged"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "unchanged"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",

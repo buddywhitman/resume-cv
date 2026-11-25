@@ -5,7 +5,7 @@
 Backend engineer: built a 616K-posting job index over 14K employer boards (2,690 tests, feed 22x faster on an in-memory engine), a
 50TB+ distributed OCR pipeline (6.5x throughput), and hospital voice-AI telephony serving 20K+ users.
 EXPERIENCE
-Chief Technology Officer                                                                                               Jul 2026 - Present
+Chief Technology Officer (Software Engineer)                                                                           Jul 2026 - Present
 Guaq AI                                                                                                                     Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
@@ -15,7 +15,7 @@ Guaq AI                                                                         
   Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
   Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is
   marked degraded and fed into an audited auto-repair loop. It caught a silent ATS migration at a Fortune-50 employer.
-Founding Engineer                                                                                                    Jan 2026 - Jun 2026
+Software Engineer                                                                                                    Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
@@ -23,13 +23,13 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
+Software Engineer                                                                                                    Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
+Software Engineer                                                                                                    Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.

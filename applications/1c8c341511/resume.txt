@@ -5,7 +5,7 @@
 Backend-leaning full-stack engineer who has shipped billing end to end: six-currency-band pricing where only the payment webhook can
 change a plan, HMAC-verified Razorpay checkout, and atomic Redis Lua reservations that prevent overselling during burst drops.
 EXPERIENCE
-Chief Technology Officer                                                                                               Jul 2026 - Present
+Chief Technology Officer (Full-Stack Engineer)                                                                         Jul 2026 - Present
 Guaq AI                                                                                                                     Bengaluru, IN
   Built billing in six currency bands where only the payment webhook can change a plan and the charged price follows the card's billing
   country, closing a query-string PPP loophole.
@@ -15,7 +15,7 @@ Guaq AI                                                                         
   nothing with rollback) plus a DB re-check, with Razorpay signature-verified payments behind a four-provider adapter.
   Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks,
   KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B leads to the founder.
-Founding Engineer                                                                                                    Jan 2026 - Jun 2026
+Full-Stack Engineer                                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
   agent webhooks), running in Docker in CI.
@@ -29,7 +29,7 @@ Teachafy Labs                                                                   
   3-replica benchmark.
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
-Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
+Full-Stack Engineer                                                                                                  Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
   modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.

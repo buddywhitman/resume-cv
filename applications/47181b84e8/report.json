@@ -1,6 +1,28 @@
 {
  "title": "Firmware Engineer ",
  "company": "Samsara",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Firmware Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
@@ -145,31 +167,31 @@
    "signals"
   ],
   "in_kb_not_on_page": [
-   "marketplace",
-   "supply",
+   "planning",
    "billing",
+   "services",
    "operations",
    "financial",
+   "trial",
    "digital",
    "sales",
-   "terms",
-   "services",
-   "policy",
-   "planning",
-   "field",
-   "integration",
-   "public",
    "infrastructure",
    "tracking",
-   "trial",
+   "field",
+   "terms",
+   "marketplace",
+   "integration",
    "senior",
-   "maps",
+   "policy",
+   "supply",
+   "public",
    "assistant",
+   "detection",
+   "maps",
    "apps",
-   "protection",
-   "inside",
-   "developers",
-   "validation"
+   "bilingual",
+   "revenue",
+   "inside"
   ],
   "repeated_in_jd_not_in_kb": [
    "account development representative",

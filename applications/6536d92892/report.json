@@ -1,6 +1,28 @@
 {
  "title": "Infrastructure Operations Engineer / SRE",
  "company": "Tenstorrent",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Infrastructure Operations Engineer / SRE)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Infrastructure Operations Engineer / SRE",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Infrastructure Operations Engineer / SRE",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Infrastructure Operations Engineer / SRE",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
