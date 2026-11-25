@@ -5,15 +5,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "first_seen": "2026-11-18T02:14:54Z",
  "history": [],
@@ -28,11 +25,11 @@
  ],
  "score": 79,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "scored",
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-25T14:22:17Z",
+ "updated_at": "2026-11-25T14:23:08Z",
  "url": "https://job-boards.greenhouse.io/hackerrank/jobs/7461142",
  "work_mode": null
 }

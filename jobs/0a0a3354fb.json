@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Applied Intuition",
+ "dedupe_key": "appliedintuitionembeddedsoftwareengineernewgrad2027",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-25T14:22:52Z",
+ "history": [],
+ "id": "0a0a3354fb",
+ "location": "Sunnyvale",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Embedded Software Engineer - New Grad (2027)",
+ "track": "embedded",
+ "updated_at": "2026-11-25T14:22:52Z",
+ "url": "https://jobs.ashbyhq.com/applied/6971d533-1536-448b-96b8-544ad5383f44",
+ "work_mode": null
+}
