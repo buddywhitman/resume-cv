@@ -1,4 +1,4 @@
-# Applied Scientist -
+# Applied Scientist - United States
 Upstart · United States | Remote
 https://careers.upstart.com/jobs?gh_jid=8360595
 
@@ -10,6 +10,7 @@ ABOUT UPSTART
 Applied Scientist
 Applied Scientist
  1139
+ Remote - United States, United States
  Machine Learning Department
 
 About Upstart
@@ -107,117 +108,16 @@ https://www.upstart.com/candidate_privacy_policy
 
 APPLY NOW!
 
-Sign up for job alerts!
-First Name (required)
-Last Name (required)
-Email (required)
-Job Alert
-Finalize your job alert by selecting criteria from the dropdowns below. You can select multiple options from each dropdown by returning to the combobox and re-entering the list of options. Submit at the end to create your job alert.
-Categories
-Machine Learning Department
-Locations
-SUBMIT
 Similar Jobs
 Senior Applied Scientist
+Applied Scientist Intern
 Staff Data Scientist
-Staff Applied Scientist
 
 Current Upstart employee?
 
 CLICK HERE
 
 Ready to Apply?
-First Name (required)
-Last Name (required)
-Phone Number (required)
-Email (required)
-Resume (required)
-Accepted formats: PDF, DOC, DOCX, RTF, ODT, XML, DOT, PNG, GIF, JPG, JPEG, ZIP
-What is your current location? Please note we are unable to hire candidates based in Quebec at this time. (required)
-United States
-Canada (outside of Quebec)
-Location Preference (required)
-
-As a digital-first company, we are providing our employees with the opportunity to work remotely across the US and/or from one of our physical office locations.
-
-Please select from the list below your primary work location preference(s).  Primary work location is defined as where you will spend more than 50% of your time working. Before making your selection(s), please check to make sure that the location is listed as an option in the job’s description above. Multiple selections can be made if multiple locations are available. Remote is considered a location. 
-
- Burlingame, CA
- Columbus, OH
- Austin, TX
- New York City, NY
- Remote
-Do you need, or will you need in the future, any immigration-related support or sponsorship from the Company in order to begin or continue employment with the Company? This includes support (such as J-1, F-1 CPT letter or STEM OPT Training Plan), visa sponsorship for employment (H-1B, H-1B1, E-3, O-1, or TN), and any EAD holders that will need longer term employment authorization (temporary work visa or permanent residency). (required)
-Yes
-No
-Before applying, how familiar are you with Upstart? (required)
-I was already familiar with Upstart
-I had heard of Upstart, but didn’t know much
-I learned about Upstart through this job posting or from a recruiter
-Before applying, how did you hear about Upstart? (required)
-A recruiter contacted me (email)
-A recruiter contacted me (LinkedIn message)
-Referred by a current Upstart employee
-Referred by someone outside Upstart (friend or former coworker)
-LinkedIn job post
-LinkedIn company page
-Upstart careers website
-Upstart blog or content
-Indeed
-Built In
-Hired
-Another job site
-Instagram
-X (Twitter)
-TikTok
-YouTube
-News article or press coverage
-General online search
-I use Upstart as a customer or partner
-Other
-Have you been employed by Upstart before? (required)
-Yes
-No
-LinkedIn Profile
-Website
-Location (required)
-
-If you believe you belong to any of the categories of protected veterans listed below, please indicate by making the appropriate selection. As a government contractor subject to the Vietnam Era Veterans' Readjustment Assistance Act (VEVRAA), we request this information in order to measure the effectiveness of the outreach and positive recruitment efforts we undertake pursuant to VEVRAA. Classification of protected categories is as follows:
-
-A "disabled veteran" is one of the following: a veteran of the U.S. military, ground, naval or air service who is entitled to compensation (or who but for the receipt of military retired pay would be entitled to compensation) under laws administered by the Secretary of Veterans Affairs; or a person who was discharged or released from active duty because of a service-connected disability.
-
-A "recently separated veteran" means any veteran during the three-year period beginning on the date of such veteran's discharge or release from active duty in the U.S. military, ground, naval, or air service.
-
-An "active duty wartime or campaign badge veteran" means a veteran who served on active duty in the U.S. military, ground, naval or air service during a war, or in a campaign or expedition for which a campaign badge has been authorized under the laws administered by the Department of Defense.
-
-An "Armed forces service medal veteran" means a veteran who, while serving on active duty in the U.S. military, ground, naval or air service, participated in a United States military operation for which an Armed Forces service medal was awarded pursuant to Executive Order 12985.
-
-Veteran Status (required)
-I don't wish to answer
-I identify as one or more of the classifications of a protected veteran
-I am not a protected veteran
-Voluntary Self-Identification
-
-
-
-For government reporting purposes, we ask candidates to respond to the below self-identification survey. Completion of the form is entirely voluntary. Whatever your decision, it will not be considered in the hiring process or thereafter. Any information that you do provide will be recorded and maintained in a confidential file.
-
-As set forth in Upstart’s Equal Employment Opportunity policy, we do not discriminate on the basis of any protected group status under any applicable law.
-
-Race (required)
-Decline To Self Identify
-Two or More Races
-Native Hawaiian or Other Pacific Islander
-White
-Hispanic or Latino
-Black or African American
-Asian
-American Indian or Alaskan Native
-Gender (required)
-Decline To Self Identify
-Female
-Male
-APPLY
 OUR STORY
 LEADERSHIP
 CAREERS
@@ -239,6 +139,3 @@ DEBT CONSOLIDATION
 UPSTART LOGIN
 
 Copyright © 2012 - 2026 Upstart Network, Inc. All rights reserved. 2950 S. Delaware Street, San Mateo, CA 94403
-
-   
-Please choose the location(s)

@@ -26,23 +26,17 @@
   "is_cs_related": "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
  },
  "work_authorization": {
-  "how": "Independent contractor through my Indian private limited company (invoices in USD/EUR), or through the employer's employer of record. No visa, no sponsorship, no local payroll.",
-  "form_answers": {
-   "Are you legally authorized to work in <country>?": "No (answer truthfully). Where a text box exists add: 'Based in India; available as a contractor through my own company, so no visa or sponsorship is involved.'",
-   "Will you now or in the future require sponsorship?": "No, for a remote engagement from India. Yes, only if the role requires relocating.",
-   "Where are you located?": "Bengaluru, India"
-  },
-  "one_liner": "I work remotely from India as a contractor through my own company, so there is no visa or sponsorship to arrange.",
-  "note": "A posting that makes local work authorisation a condition will reject the truthful 'No' automatically: reach a person first (jobhunt/outreach.md), then apply."
+  "note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"
  },
  "availability": {
   "what": [
-   "remote role at a company abroad, engaged as a contractor through my Indian private limited company, or through the employer's EOR"
+   "remote full-time / new-grad / entry-level / founding engineer, India or abroad",
+   "remote internship that ends before May 2027"
   ],
   "from": "2026-12",
-  "line": "Available immediately, working remotely from India as a contractor through my own company; no visa or sponsorship is needed."
+  "line": "Available immediately for remote roles."
  },
- "availability_line": "Available immediately, remote from India as a contractor through my own company (no visa or sponsorship needed).",
+ "availability_line": "Available immediately for remote roles (4+ h overlap with EU / US-East).",
  "form_mapping": {
   "earliest start date (remote)": "Immediately",
   "earliest start date (on-site / relocation)": "May 2027",

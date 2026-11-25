@@ -1,13 +1,30 @@
 {
  "title": "IT Developer - LLM Engineer",
  "company": "Medtronic",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (IT Developer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "IT Developer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "LLM"
@@ -40,6 +57,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.34",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -58,26 +81,14 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
@@ -88,7 +99,19 @@
    "status": "ship"
   },
   {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -110,9 +133,11 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "full"
+  ],
   "repeated_in_jd_not_in_kb": [
-   "currently unavailable"
+   "search for jobs"
   ]
  },
  "gate": {

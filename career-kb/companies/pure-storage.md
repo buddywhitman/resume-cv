@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [MTS - Performance Engineering](../../personal/software/pure-storage/mts-performance-engineering/README.md) · tailored · mass
+- [MTS - Performance Engineering](../../personal/software/pure-storage/mts-performance-engineering/README.md) · held · mass
 - [Systems Engineer](../../personal/software/pure-storage/systems-engineer/README.md) · tailored · mass

@@ -1,6 +1,28 @@
 {
  "title": "Embedded Software Engineer (m/f/d)",
  "company": "GE HealthCare",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Embedded Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Embedded Software Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-coreel": {
+   "shown": "Digital Design Engineer",
+   "official": "Digital Design Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "embedded",
   "vlsi-fpga",
@@ -142,19 +164,25 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "claude",
    "english",
+   "claude",
    "agile",
    "github",
    "controllers"
   ],
   "in_kb_not_on_page": [
    "copilot",
-   "attributes"
+   "policy",
+   "attributes",
+   "consent"
   ],
   "repeated_in_jd_not_in_kb": [
    "precision health",
+   "patient care",
+   "medical technology",
    "job description",
+   "intelligent devices",
+   "healthcare careers",
    "fastlab and tracerlab",
    "embedded firmware"
   ]

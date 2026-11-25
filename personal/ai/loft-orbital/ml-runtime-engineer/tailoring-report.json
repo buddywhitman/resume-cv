@@ -1,13 +1,30 @@
 {
  "title": "ML Runtime Engineer",
  "company": "Loft Orbital",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "ml-infra",
   "ai-eng",
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.978,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -67,12 +84,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.13",
-   "entry": "exp-solarmobil",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -91,9 +102,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.17",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -118,6 +135,12 @@
    "id": "oss.07",
    "entry": "oss",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
    "status": "ship"
   }
  ],
@@ -149,8 +172,8 @@
   "in_kb_not_on_page": [
    "space",
    "paid",
-   "earth",
-   "time"
+   "time",
+   "earth"
   ],
   "repeated_in_jd_not_in_kb": [
    "model compilation",

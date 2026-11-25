@@ -1,6 +1,28 @@
 {
  "title": "IT Solutions Engineer - Google Cloud",
  "company": "N26",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-fettle": {
+   "shown": "IT Solutions Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "IT Solutions Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "forward-deployed",
   "ai-eng",
@@ -70,33 +92,33 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.05",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.07",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-teachafy.01",
-   "entry": "exp-teachafy",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
    "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
+   "entry": "exp-dcpr",
    "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
    "status": "ship"
   },
   {
@@ -145,14 +167,14 @@
    "zero"
   ],
   "in_kb_not_on_page": [
-   "identity",
    "apps",
+   "identity",
+   "policy",
    "access",
    "script",
-   "policy",
+   "trust",
    "saas",
    "device",
-   "trust",
    "code"
   ],
   "repeated_in_jd_not_in_kb": [

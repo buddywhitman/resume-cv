@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Solutions Engineer](../../personal/software/snowflake/solutions-engineer/README.md) · tailored · mass
+- [Solutions Engineer](../../personal/software/snowflake/solutions-engineer/README.md) · held · mass

@@ -1,6 +1,28 @@
 {
  "title": "Full Stack Engineer",
  "company": "Barclays",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -89,13 +111,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -108,6 +124,12 @@
   },
   {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -132,6 +154,7 @@
    "full",
    "stack",
    "data",
+   "service",
    "sql",
    "jira",
    "claude"
@@ -139,7 +162,6 @@
   "in_kb_not_on_page": [
    "code reviews",
    "object",
-   "service",
    "payments"
   ],
   "repeated_in_jd_not_in_kb": [

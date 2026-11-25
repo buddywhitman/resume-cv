@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/cloudsek/jobs/6139513004
 - Location: Bengaluru, Karnataka, India (india)
-- Status: **tailored** · tier mass · score 64 · eligibility stretch
+- Status: **held** · tier mass · score 64 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `0bea60448c` (state branch `jobhunt-state`, `applications/0bea60448c/`)
+- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 0bea60448c`
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

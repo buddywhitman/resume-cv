@@ -1,13 +1,30 @@
 {
  "title": "Founding Engineer",
  "company": "BuildQ",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Founding Engineer",
+   "official": "Chief Technology Officer",
+   "why": "leadership alias: the posting's own title for a role the entry covers"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "founding-eng",
   "full-stack",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -50,19 +67,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.35",
-   "entry": "exp-guaq",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-guaq.33",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -86,13 +91,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -100,6 +105,12 @@
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
    "grade": "V",
    "status": "ship"
   },
@@ -132,14 +143,15 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "founding",
-   "pdfs",
+   "cto",
    "python",
    "react",
    "postgres",
    "aws"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "pdfs"
+  ],
   "repeated_in_jd_not_in_kb": [
    "founding engineer remote",
    "buildq founding"

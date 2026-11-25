@@ -60,6 +60,8 @@ Then take a role under "Deep tier still to prepare" **that has a real KB match**
 
 ## Pull requests (owner, 2026-11-19)
 Always merge a PR yourself once CI/CD passes; fix any breakage first (root cause, never skip or disable a test). Mark a draft ready, check it is mergeable and green, then merge (squash for docs and small fixes). Never merge `jobhunt-state` into `main`; the vault branch is merged only when the owner asks.
+**Owner, 2026-11-25: the owner checks for files on `main`.** After any change, bring the regenerated mirror (`personal/`, `career-kb/companies/`, `STATE.md`) and the new log entry to `main` through a PR and merge it; do not leave them on `jobhunt-log-NNNN` or `jobhunt-vault` branches alone. `jobhunt-state` itself still never merges into `main`.
+The master academic CV lives in `career-kb/cv/` (`node career-kb/cv/build.js`).
 
 ## Standing instructions from the owner (2026-11-15)
 - **Prepare everything possible in advance without asking**: deep-prep every eligible deep-tier role (deadline first, then score), research, people, résumé override, form answers, outreach, one-page notes. The owner approved this work wholesale.

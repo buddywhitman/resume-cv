@@ -1,6 +1,6 @@
 # Ares Management
 
-- Stage: not on file (?)
+- Stage: Public (established) · source: posting text: "nyse: ares" (checked 2026-11-24)
 
 ## Roles worked
 

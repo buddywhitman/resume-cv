@@ -1,6 +1,28 @@
 {
  "title": "Platform Engineer - Commercial Services Tools",
  "company": "Veeva Systems",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Platform Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Platform Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "platform",
   "backend",
@@ -90,6 +112,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
@@ -108,19 +136,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -164,13 +186,13 @@
    "typescript"
   ],
   "in_kb_not_on_page": [
+   "crm",
    "real users",
    "end to end",
    "react typescript",
-   "crm",
-   "saas",
+   "grafana",
    "senior",
-   "grafana"
+   "saas"
   ],
   "repeated_in_jd_not_in_kb": [
    "patients faster",

@@ -4,4 +4,5 @@
 
 ## Roles worked
 
+- [Software Engineer ](../../personal/software/rubrik/software-engineer/README.md) · held · mass
 - [Software Engineer - IAM](../../personal/software/rubrik/software-engineer-iam/README.md) · held · mass

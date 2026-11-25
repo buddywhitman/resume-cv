@@ -30,14 +30,17 @@ HANDOFF = os.path.join(ROOT, ".agents", "handoff")
 LIVE = {"tailored", "held", "applied", "acknowledged", "assessment", "interview", "offer", "rejected"}
 COPY = ["resume.pdf", "resume.txt", "answers.json", "answers_custom.json", "research.md", "outreach.md",
         "overrides.yaml", "questions.json", "report.json", "jd.md"]
-COPY_GLOB = re.compile(r"^note_.*\.md$")
+# Hand-written packet files: one-page notes, cover letters, CVs/notes as PDFs, extra outreach rounds.
+COPY_GLOB = re.compile(r"^(note_.*\.md|cover-letter.*\.(md|txt)|Pulkit_Kumar_.*\.pdf|outreach-.+\.md)$")
 COPY += ["form-answers.json"]
 # The state branch keeps the tools' own file names; the mirror under personal/ uses names a person can read at a glance.
 HUMAN = {"resume.txt": "resume-text-as-an-ats-reads-it.txt", "answers.json": "identity-and-availability-answers.json",
          "answers_custom.json": "written-answers-drafted-for-this-role.json", "form-answers.json": "form-answers.json",
          "research.md": "company-and-team-research.md", "outreach.md": "outreach-messages-and-send-order.md",
          "overrides.yaml": "resume-tailoring-choices.yaml", "questions.json": "application-form-questions.json",
-         "report.json": "tailoring-report.json", "jd.md": "job-posting.md"}
+         "report.json": "tailoring-report.json", "jd.md": "job-posting.md",
+         # a hand-written update file must not overwrite the mirror of outreach.md, which already takes this name
+         "outreach-messages-and-send-order.md": "outreach-update-after-replies.md"}
 
 
 def human_name(name, j):

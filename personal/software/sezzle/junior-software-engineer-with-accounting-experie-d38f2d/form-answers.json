@@ -1,0 +1,239 @@
+{
+ "summary": {
+  "ready": 11,
+  "review": 2,
+  "hold": 7
+ },
+ "holds": [
+  "Do you have an eligible work authorization to work in Mexico?",
+  "Do you have a Bachelor's in computer science or equivalent related experience?",
+  "Do you have previous experience as an accountant or financial analyst?",
+  "What is your English level?"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Preferred First Name",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "Do you have an eligible work authorization to work in Mexico?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "What city are you located in?",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Bengaluru, Karnataka, India",
+   "status": "ready",
+   "source": "identity.location"
+  },
+  {
+   "question": "What is your monthly GROSS salary expectation (in US Dollars)?",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Give a range only when forced. Prefer 'open, aligned with the band for the level'. Use market-strategy.md for current bands per market and company type.",
+   "status": "review",
+   "source": "compensation (give a range only when forced; check market-strategy.md)"
+  },
+  {
+   "question": "Do you have a Bachelor's in computer science or equivalent related experience?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "What year did you graduate with a Bachelor's degree?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Earlier than 2024",
+    "2025",
+    "2026",
+    "Not yet graduated"
+   ],
+   "answer": "Bachelor of Technology (B.Tech), Electrical and Electronics Engineering; Minor in Data Science, MAHE × Johns Hopkins Bloomberg School of Public Health",
+   "status": "ready",
+   "source": "education"
+  },
+  {
+   "question": "Which university did you graduate from? (Bachelor's)",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Manipal Institute of Technology, Manipal Academy of Higher Education (MAHE)",
+   "status": "ready",
+   "source": "education"
+  },
+  {
+   "question": "Please upload a copy of your transcripts.",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "What was your undergraduate GPA?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "0-09",
+    "10-19",
+    "20-29",
+    "30-39",
+    "40-49",
+    "50-59",
+    "60-69",
+    "70 - 79",
+    "80 - 89",
+    "90 - 99",
+    "100",
+    "NA"
+   ],
+   "answer": "rarely on the résumé (your rule). If a form makes it mandatory, answer 6.95",
+   "status": "review",
+   "source": "education.cgpa (rarely given; only when a form makes it mandatory)"
+  },
+  {
+   "question": "How did you hear about this opportunity?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Company Website",
+    "LinkedIn",
+    "Indeed",
+    "Glassdoor",
+    "Referral from a Friend or Colleague",
+    "TikTok",
+    "Facebook",
+    "Instagram",
+    "Other"
+   ],
+   "answer": "Company careers page",
+   "status": "ready",
+   "source": "how_did_you_hear"
+  },
+  {
+   "question": "Do you have previous experience as an accountant or financial analyst?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "What is your English level?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "A1 – Beginner: I can use basic everyday phrases if the other person speaks slowly and clearly.",
+    "A2 – Elementary: I can communicate in simple, routine exchanges on familiar topics.",
+    "B1 – Intermediate: I can understand the main points on familiar topics and describe experiences and plans.",
+    "B2 – Upper Intermediate: I can speak fluently enough to talk with native speakers without strain, including about technical topics in my field.",
+    "C1 – Advanced: I can express myself fluently and spontaneously for social, academic and professional purposes.",
+    "C2 – Proficient: I can understand virtually everything and express myself precisely, even in complex situations."
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Linkedin Profile ",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Optional additional documents to support your application\n",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

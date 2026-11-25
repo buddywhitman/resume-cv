@@ -1,6 +1,23 @@
 {
  "title": "Full Stack Application/Software Engineer",
  "company": "True Vet Solutions",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Application/Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Application/Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
@@ -54,13 +71,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.05",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -109,14 +126,14 @@
    "full",
    "stack",
    "core",
+   "page",
    "job",
    "google"
   ],
   "in_kb_not_on_page": [
    "time",
-   "page",
-   "microsoft",
    "jazzhr",
+   "microsoft",
    "meta"
   ],
   "repeated_in_jd_not_in_kb": [

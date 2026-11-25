@@ -6,34 +6,34 @@
 AI engineer shipping LLM systems to production: a trilingual hospital voice agent (<800 ms first response), a remote MCP server in 10+
 agent marketplaces, WhatsApp agents over ERPs for 17+ institutions, and open-source contributions to vLLM and SGLang.
 EXPERIENCE
-Chief Technology Officer                                                                                               Nov 2025 - Present
+Chief Technology Officer (Machine Learning Engineer)                                                                    Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
-   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-   integrations, with 92% re-verified live each week.
-   Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
-   costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
-   six camera angles.
-   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
-   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
-   compositional test queries from 0.60 to 1.00.
-Software Engineer                                                                                                       Jan 2026 - Jul 2026
-Fettle                                                                                                                       Hyderabad, IN
-   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
-   ups via the Meta WABA templates).
-   Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
-   which gave Fettle control over latency, recordings, languages and per-minute cost.
-AI Engineer                                                                                                            Jul 2025 - Dec 2025
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
+  costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
+  six camera angles.
+  Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+  export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+Machine Learning Engineer                                                                                             Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+  Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
+  which gave Fettle control over latency, recordings, languages and per-minute cost.
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
-   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
-   WhatsApp agents over Frappe.
-Data Engineer                                                                                                          Jul 2024 - Dec 2024
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-   and per-page fault isolation.
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
+  Fixed recurring identity bugs across WhatsApp, Twilio and Frappe by standardizing phone handling (last-10 for ERP lookups, E.164 for
+  messaging) and working within Meta's 24-hour template rules.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -42,8 +42,8 @@ OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
 SKILLS
-ML / AI: LLM, agents, embeddings, evaluation, OpenAI API, AI agents, LiveKit Agents, vLLM, CLIP, LangGraph
-Backend & Data: Twilio, distributed systems, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping
+ML / AI: LLM, embeddings, evaluation, agents, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM
+Backend & Data: Twilio, distributed systems, web scraping, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, Redis
 Infra & Cloud: observability, structured logging, Linux, CI/CD, Docker, Git, AWS, Cloudflare, GCP
 Languages: Python, Go, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
 Practices: debugging, unit testing, Agile, architecture decision records, mentoring
@@ -52,9 +52,9 @@ PUBLICATIONS, PATENTS & HONOURS
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 

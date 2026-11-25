@@ -1,0 +1,284 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Total years of work experience",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "< 1",
+   "1-3 years",
+   "3-5 years",
+   "5-10 years",
+   "10+ years"
+  ]
+ },
+ {
+  "label": "Current company name, if you are currently employed somewhere",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Current Location",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Notice Period",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "0-30 days",
+   "31-60 days",
+   "61-90 days",
+   "Currently serving or immediately available"
+  ]
+ },
+ {
+  "label": "Current Annual CTC (With Break-up)",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Expected Annual CTC",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "College Name",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "IIT Bombay",
+   "IIT Delhi",
+   "IIT Madras",
+   "IIT Kanpur",
+   "IIT Kharagpur",
+   "IIT Roorkee",
+   "IIT Guwahati",
+   "IIT Hyderabad",
+   "IIT (BHU) Varanasi",
+   "IIT Dhanbad",
+   "IIT Ropar",
+   "IIT Gandhinagar",
+   "IIT Patna",
+   "IIT Indore",
+   "IIT Mandi",
+   "IIT Jodhpur",
+   "IIT Bhubaneswar",
+   "IIT Tirupati",
+   "IIT Palakkad",
+   "IIT Jammu",
+   "IIT Dharwad",
+   "IIT Goa",
+   "IIT Bhilai",
+   "IIIT Allahabad",
+   "IIIT Gwalior",
+   "IIIT Hyderabad",
+   "IIIT Jabalpur",
+   "IIIT Kancheepuram",
+   "IIIT Kurnool",
+   "IIIT Lucknow",
+   "IIIT Guwahati",
+   "IIIT Kota",
+   "IIIT Nagpur",
+   "IIIT Pune",
+   "IIIT Sri City",
+   "IIIT Una",
+   "IIIT Kottayam",
+   "IIIT Dharwad",
+   "IIIT Bhopal",
+   "IIIT Trichy",
+   "IIIT Surat",
+   "IIIT Ranchi",
+   "IIIT Bhagalpur",
+   "IIIT Raichur",
+   "IIIT Manipur",
+   "IIIT Agartala",
+   "IIIT Vadodara",
+   "IIIT Sonepat",
+   "IIIT Design and Manufacturing",
+   "NIT Trichy",
+   "NIT Surathkal",
+   "NIT Rourkela",
+   "NIT Warangal",
+   "NIT Calicut",
+   "NIT Kurukshetra",
+   "NIT Durgapur",
+   "NIT Allahabad",
+   "NIT Nagpur",
+   "NIT Jamshedpur",
+   "NIT Jaipur",
+   "NIT Silchar",
+   "NIT Hamirpur",
+   "NIT Patna",
+   "NIT Raipur",
+   "NIT Srinagar",
+   "NIT Goa",
+   "NIT Manipur",
+   "NIT Meghalaya",
+   "NIT Mizoram",
+   "NIT Nagaland",
+   "NIT Puducherry",
+   "NIT Sikkim",
+   "NIT Arunachal Pradesh",
+   "NIT Uttarakhand",
+   "NIT Agartala",
+   "NIT Delhi",
+   "NIT Andhra Pradesh",
+   "NIT Bhopal",
+   "NIT Yupia",
+   "BITS Pilani",
+   "BITS Goa",
+   "BITS Hyderabad",
+   "VIT Vellore",
+   "DTU",
+   "IIM Ahmedabad",
+   "IIM Bangalore",
+   "IIM Calcutta",
+   "IIM Lucknow",
+   "IIM Kozhikode",
+   "IIM Indore",
+   "IIM Udaipur",
+   "IIM Trichy",
+   "IIM Raipur",
+   "IIM Rohtak",
+   "IIM Kashipur",
+   "IIM Ranchi",
+   "Others"
+  ]
+ },
+ {
+  "label": "If you selected 'Others' in the college list, please mention the name of your college.",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Graduation Completion Year",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Graduation Branch",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Computer Science Engineering",
+   "Electrical Engineering",
+   "Electrical and Electronics Engineering",
+   "Electronics and Communication Engineering",
+   "Mathematics & Computing Engineering",
+   "Other"
+  ]
+ },
+ {
+  "label": "CGPA in Under graduation Degree (Please convert it to a 10 point scale)",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "< 7",
+   "7-7.49",
+   "7.5-7.99",
+   "8.0-8.49",
+   "8.5-8.99",
+   "9.0-9.49",
+   "9.5-10"
+  ]
+ },
+ {
+  "label": "JEE Advanced Rank",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "1-100",
+   "101-200",
+   "201-500",
+   "500-1000",
+   "1000-3000",
+   "3000+",
+   "N/A"
+  ]
+ },
+ {
+  "label": "JEE Mains Rank",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "1-100",
+   "101-200",
+   "201-500",
+   "500-1000",
+   "1000-3000",
+   "3000+",
+   "N/A"
+  ]
+ },
+ {
+  "label": "Codeforces Rating/ Ranking",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "<1700",
+   "1700-1900",
+   "1900-2099",
+   "2100-2199",
+   "2200-2399",
+   "2400-2599",
+   "2600+",
+   "N/A"
+  ]
+ },
+ {
+  "label": "Codechef Rating/ Ranking",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "≤ 3 star",
+   "4 star",
+   "5 star",
+   "6 star",
+   "≥ 7 star",
+   "N/A"
+  ]
+ },
+ {
+  "label": "LinkedIn URL",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

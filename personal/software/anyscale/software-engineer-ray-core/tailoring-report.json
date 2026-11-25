@@ -1,13 +1,35 @@
 {
  "title": "Software Engineer, Ray Core",
  "company": "Anyscale",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-teachafy": {
+   "shown": "Software Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.992,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -47,15 +69,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -71,13 +93,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"

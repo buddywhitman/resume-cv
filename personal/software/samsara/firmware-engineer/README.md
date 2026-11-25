@@ -2,10 +2,10 @@
 
 - Posting: https://www.samsara.com/company/careers/roles/8359978?gh_jid=8359978
 - Location: Remote - Austin; Remote - Seattle; San Francisco, CA, United States (remote)
-- Status: **tailored** · tier mass · score 64 · eligibility stretch
+- Status: **tailored** · tier mass · score 64 · eligibility ok
 - Deep prepared: no
 - Tracker id: `47181b84e8` (state branch `jobhunt-state`, `applications/47181b84e8/`)
-- Eligibility reasons: stretch: remote listed for 'austin      seattle  san francisco  ca  ' with no residency or authorisation requirement: apply as a contractor through your Indian company; stretch: asks for up to 2 years (2+ years building firmware for resource-constrained systems, on products that shipped to r)
+- Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: established employer (established): the startup funding rule does not apply
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

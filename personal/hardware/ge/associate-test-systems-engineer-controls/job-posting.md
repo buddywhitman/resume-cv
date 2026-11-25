@@ -11,7 +11,7 @@ Sign in
 Join now
 Associate Test Systems Engineer – Controls
 GE Vernova  Greater Hyderabad Area
-1 day ago  114 applicants
+1 week ago  114 applicants
   
 
 See who GE Vernova has hired for this role
@@ -80,12 +80,12 @@ Test Engineer
 Test Engineer
 Emerson
 Hyderabad, Telangana, India
-1 week ago
-Associate Engineer(Systems verification and Validation,1-3 years exp)
-Associate Engineer(Systems verification and Validation,1-3 years exp)
-Collins Aerospace
-Greater Hyderabad Area
-2 days ago
+2 weeks ago
+NPI & Test Automation Engineer
+NPI & Test Automation Engineer
+Exicom
+Hyderabad, Telangana, India
+4 days ago
 GNC Test Engineer
 GNC Test Engineer
 AST SpaceMobile
@@ -95,12 +95,12 @@ Engineer - Controls Platform NPI
 Engineer - Controls Platform NPI
 GE Vernova
 Greater Hyderabad Area
-1 day ago
+1 week ago
 Validation Engineer
 Validation Engineer
 GE Vernova
 Greater Hyderabad Area
-1 day ago
+1 week ago
 UAV Engineer
 UAV Engineer
 Marut Drones
@@ -108,6 +108,27 @@ Hyderabad, Telangana, India
 1 month ago
 Show more jobs like this 
 People also viewed
+Embedded Systems Engineer
+Embedded Systems Engineer
+
+Ayr Energy
+
+Hyderabad, Telangana, India
+5 months ago
+Controls Engineer, Controls Deployment & Service India
+Controls Engineer, Controls Deployment & Service India
+
+Amazon Web Services (AWS)
+
+Hyderabad, Telangana, India
+2 weeks ago
+ELV Engineer - Testing & Commissioning
+ELV Engineer - Testing & Commissioning
+
+Vrinda Global
+
+Hyderabad, Telangana, India
+1 day ago
 System Integration Test Engineer
 System Integration Test Engineer
 
@@ -115,48 +136,27 @@ Grid Dynamics
 
 Hyderabad, Telangana, India
 9 months ago
-R&D Member of Technical Staff-II, Product Test
-R&D Member of Technical Staff-II, Product Test
-
-AVEVA
-
-Hyderabad, Telangana, India
-1 week ago
-QA ENGINEER - HARDWARE + MOBILE IoT
-QA ENGINEER - HARDWARE + MOBILE IoT
-
-Quin
-
-Hyderabad, Telangana, India
-1 year ago
-Associate Staff Engineer / Senior Engineer, System Verification
-Associate Staff Engineer / Senior Engineer, System Verification
-
-Shure India
-
-Greater Hyderabad Area
-2 weeks ago
-QA and Triage Specialist - DoorDash Dot
-QA and Triage Specialist - DoorDash Dot
-
-DoorDash
-
-Hyderabad, Telangana, India
-1 week ago
-Senior Associate SIT Engineer
-Senior Associate SIT Engineer
-
-Hubbell Incorporated
-
-Hyderabad, Telangana, India
-12 hours ago
-Engineer 1 - Embedded SW Quality Test
-Engineer 1 - Embedded SW Quality Test
+Electrical Controls Engineer
+Electrical Controls Engineer
 
 GE Vernova
 
 Greater Hyderabad Area
-1 day ago
+4 days ago
+Engineer - Platform NPI
+Engineer - Platform NPI
+
+GE Vernova
+
+Greater Hyderabad Area
+1 week ago
+Engineer - Platform NPI
+Engineer - Platform NPI
+
+GE Vernova
+
+Greater Hyderabad Area
+1 week ago
 Controls - HMI Screens
 Controls - HMI Screens
 
@@ -164,20 +164,20 @@ Quest Global
 
 Hyderabad, Telangana, India
 2 months ago
+Controls - HMI Screens
+Controls - HMI Screens
+
+Quest Global
+
+Hyderabad, Telangana, India
+1 week ago
 Controls ITO Engineer
 Controls ITO Engineer
 
 Quest Global
 
 Hyderabad, Telangana, India
-2 weeks ago
-Associate II - Semiconductor S/W Product Development
-Associate II - Semiconductor S/W Product Development
-
-UST
-
-Hyderabad, Telangana, India
-2 weeks ago
+3 weeks ago
 Similar Searches
 Software System Analyst jobs
 74 open jobs
@@ -218,11 +218,3 @@ Brand Policy
 Guest Controls
 Community Guidelines
 Language
-Sign in to see who you already know at GE Vernova
-Sign in with Email
-
-or
-
-New to LinkedIn? Join now
-
-By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.

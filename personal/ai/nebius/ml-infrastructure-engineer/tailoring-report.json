@@ -1,13 +1,35 @@
 {
  "title": "ML Infrastructure Engineer",
  "company": "Nebius",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (ML Infrastructure Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "ML Infrastructure Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "ml-infra",
   "platform",
   "backend"
  ],
  "pages": 1,
- "fill": 0.974,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -23,6 +45,7 @@
    "perf",
    "profiling",
    "LLM",
+   "Agentic",
    "inference",
    "batching",
    "GPU",
@@ -46,6 +69,7 @@
    "perf",
    "profiling",
    "LLM",
+   "Agentic",
    "inference",
    "batching",
    "GPU",
@@ -63,7 +87,7 @@
    "Azure"
   ],
   "coverage": 1.0,
-  "jd_match": 0.84
+  "jd_match": 0.846
  },
  "bullets": [
   {
@@ -97,13 +121,19 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -112,12 +142,6 @@
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "proj-homelab.01",
-   "entry": "proj-homelab",
-   "grade": "A",
    "status": "ship"
   },
   {
@@ -168,18 +192,18 @@
    "visualise performance metrics",
    "types pdf doc",
    "txt rtf maximum",
-   "trends across regions",
    "rtf maximum size",
    "remote united states",
    "remote europe remote",
-   "recent trends",
-   "prices and recent",
    "policy opens",
    "pdf doc docx",
    "netherlands remote europe",
    "nebius nebius",
    "machine learning",
-   "live spot preemptible"
+   "gpu platforms",
+   "gpu performance",
+   "first name",
+   "file types pdf"
   ]
  },
  "gate": {
