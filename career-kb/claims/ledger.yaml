@@ -55,7 +55,7 @@ entries:
     team: "~40-member, multi-year student team (risky: '~40-member subsystem')"
     
   student_council:
-    canonical: {title: "Dev Team Lead", dates: "Dec 2024 - Oct 2025", location: "Manipal, IN"}
+    canonical: {title: "Dev Team Lead", dates: "Dec 2024 - Nov 2025", location: "Manipal, IN"}   # LinkedIn volunteering, owner screenshot 2026-11-25
     title_variants: ["Technical Lead", "Software Engineer", "Staff Software Engineer"]
     status: ship   # 15 of 19 résumé mentions
 
@@ -70,7 +70,7 @@ entries:
     covers: "satellite imagery analysis of naval and coastal infrastructure across the Indian Ocean Region (Sentinel, PlanetScope, TorchGeo, PostGIS, YOLOv8) for a strategic-affairs think tank's policy white paper"
 
   mttn:
-    canonical: {title: "Software Engineer", dates: "Sep 2024 - Nov 2024", org: "MTTN (Manipal The Talk Network), Manipal's largest student organization"}
+    canonical: {title: "Sub Head of Web & Development", dates: "Sep 2024 - Aug 2025", org: "MTTN (Manipal The Talk Network), Manipal's largest student organization"}   # LinkedIn volunteering 2026-11-25 supersedes Software Engineer, Sep-Nov 2024
     title_variants: ["Software Engineer", "Software Development Engineer 1)", "Software Developer"]
 
   coreel:
@@ -100,7 +100,7 @@ entries:
     canonical: {title: "Corporate Liaison", org: "Open Horizon Robotics", dates: "CONFIRM"}
     claims: "$35K+ cash/in-kind sponsorships, 18+ partnerships, 52% YoY growth, 218% collaborator increase"
   moss:
-    canonical: {title: "Hardware Lead", org: "MOSS, MIT Manipal (confirm the full name)", dates: "2023-24"}
+    canonical: {title: "Head of Hardware", org: "Manipal Open Source Society (MOSS)", dates: "Aug 2024 - Jul 2025"}   # LinkedIn volunteering 2026-11-25
     status: ship
 
   project_fate:
@@ -116,7 +116,7 @@ entries:
     status: ship
 
   hackathon_2024:
-    canonical: {title: "Organizing Committee (Software Engineer - Backend), Manipal Hackathon 2024 (M#)", dates: "Oct 2024", org: "Manipal Hackathon 2024"}
+    canonical: {title: "Core Committee, TechTatva (MIT Manipal); built the Manipal Hackathon 2024 portals", dates: "Nov 2024 - Oct 2025", org: "TechTatva, MIT Manipal"}   # LinkedIn volunteering 2026-11-25: 300+ teams, 15K+ peak daily active sessions
     status: ship
 
   hackathon_2025:
@@ -477,10 +477,18 @@ metrics:
     superseded_by: certifications
     note: "LinkedIn wording overstated three Coursera Specializations as certifications; see certifications.rules."
   linkedin_honours:
-    canonical: "Best Paper Award; Fr. Peter Mermier Scholarship"
-    status: risky
-    source: "LinkedIn export 2026-11-14: names only, no event, year or issuer on file."
-    todo: "Owner to give event and year for each; until then keep off unattended pages."
+    canonical: "Best Paper Award, Junior Social Scientist Conference (Christ University), Aug 2022; Fr. Peter Mermier Scholarship, St. Francis De Sales Public School, Sep 2021"
+    status: ship
+    grade: A
+    source: "LinkedIn honours screenshot, owner 2026-11-25 (issuer and date for each)."
+    items:
+      - {name: "Finalist (top 30 of 13K+)", issuer: "VibeCon (Y Combinator & Emergent)", date: "Apr 2026", associated: "Fettle"}
+      - {name: "IAESTE India Nomination", issuer: "IAESTE", date: "Apr 2025", note: "nominated from a nationwide pool for an offer from Lumiphase AG, Germany"}
+      - {name: "Best Engineering Design & Fastest Acceleration", issuer: "Electric Solar Vehicle Challenge (ISIE India)", date: "Mar 2025", associated: "SolarMobil Manipal"}
+      - {name: "Best Paper Award", issuer: "Junior Social Scientist Conference (Christ University)", date: "Aug 2022", associated: "school"}
+      - {name: "Fr. Peter Mermier Scholarship", issuer: "St. Francis De Sales Public School", date: "Sep 2021"}
+      - {name: "Merit Plus", issuer: "Spell Bee International", date: "Mar 2016"}
+    note: "Best Engineering Design in 2026 as well: bullet exp-solarmobil (team won 8 awards across ESVC 2025 and 2026). The event's own name is Electric Solar Vehicle Challenge (ISIE India)."
   scirep_results:
     canonical: "QRS F1 99.2% (Se 99.4%, +P 99.1%); HR ρc 0.996, ICC 0.99; respiration MAE 0.62 BPM; GSR r 0.94; adaptive session: RR reduction d = 2.1, RMSSD increase d = 1.8"
     grade: R
@@ -568,7 +576,7 @@ metrics:
     status: ship
     risky_variants: ["'fetching me two job offers as a tenth grader'", "'The FPGA came with a pre-installed wake word model' (the project is ESP32; the FPGA mention contradicts it)"]
   vibecon:
-    canonical: "Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025"   # LinkedIn profile 2026-11-24; earlier KB said 8th place: use the profile wording unless 8th is confirmed
+    canonical: "Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon, Apr 2026"   # LinkedIn honours 2026-11-25: issued Apr 2026, associated with Fettle (earlier KB said 2025)   # LinkedIn profile 2026-11-24; earlier KB said 8th place: use the profile wording unless 8th is confirmed
     grade: A
     status: ship
     seen: ["'VibeCon (YCombinator) India Finalist'"]
@@ -588,3 +596,31 @@ extra_skills:
   - {skill: "Intel VTune / Valgrind massif", status: ship}
   - {skill: "Kafka / Spark / HDFS / Zookeeper", status: ship, note: "See digital_twin_stack"}
   - {skill: "Riva, RASA, TinyLlama, Yocto (hologram)", status: ship, note: "No hologram repo found; grade A"}
+
+# Owner's LinkedIn screenshots, 2026-11-25 (volunteering, organisations, publications, patents). Grade A (owner-stated).
+linkedin_2026_11_25:
+  volunteering:
+    - {title: "Shaper", org: "Global Shapers Community (World Economic Forum), Bangalore Hub", dates: "Nov 2026 - Present"}
+    - {title: "Working Group Member (RISC-V, PyTorch)", org: "The Linux Foundation", dates: "Sep 2026 - Present"}
+    - {title: "Crew Member", org: "TEDxMAHE", dates: "Jul 2025 - Dec 2025", what: "organised TEDxMAHE 2025"}
+    - {title: "Head of Hardware", org: "Manipal Open Source Society", dates: "Aug 2024 - Jul 2025", what: "led OpenLANE / SkyWater SKY130 RTL-to-GDSII workshops for 300+ participants"}
+    - {title: "Sub Head of Web & Development", org: "Manipal The Talk Network (MTTN)", dates: "Sep 2024 - Aug 2025"}
+    - {title: "Dev Team Lead", org: "Student Council, MIT Manipal", dates: "Dec 2024 - Nov 2025", what: "also introduced code reviews and Agile sprints across the student council dev teams of the university's other major institutes"}
+    - {title: "Core Committee", org: "TechTatva, MIT Manipal", dates: "Nov 2024 - Oct 2025", what: "Manipal Hackathon 2024 portals: 300+ teams, 15K+ peak daily active sessions, FCP -68%; mentored Manipal Hackathon 2025 junior developers"}
+    - {title: "Sub Head of Development", org: "Google Developer Student Clubs, MIT Manipal", dates: "Aug 2023 - Jul 2024"}
+    - {title: "Youth Volunteer", org: "United Nations Volunteers (V-Force)", dates: "May 2020 - Apr 2021", what: "countered organised online misinformation during the pandemic with verified public-health guidance"}
+    - {title: "Cadet", org: "National Cadet Corps (1 Karnataka Battalion, Karnataka & Goa Directorate)", dates: "Jun 2018 - May 2020", what: "'A' Certificate with Alpha grade (highest) in the written and field evaluations; camps at ETI Air Force Station Jalahalli and the Parachute Regiment Training Centre; Pre-IGC camps toward RDC 2020"}
+  memberships:
+    - {org: "IEEE", role: "Student Member", since: "Oct 2023"}
+    - {org: "ACM", role: "Student Member", since: "Aug 2023"}
+    - {org: "Institution of Engineers (India)", role: "Student Member (SMIE)", since: "Jul 2023"}
+    - {org: "IAESTE", role: "Student Member", since: "Jul 2023"}
+  publications:
+    scirep: "Scientific Reports, published 1 Apr 2026"
+    vtc: "IEEE Vehicular Technology Conference, Nice, France, 23 Mar 2026"
+    apb: "accepted, due for publication in Applied Psychophysiology and Biofeedback"
+    causal_paper_linkedin_text: "LinkedIn says 'Due for publication in an A* conference in 2027'. Never copy that: the paper is under review (not accepted) and AISTATS is CORE A, not A*. CV wording: 'under double-blind review'."
+  patents:
+    - {app: "202541064383", filed: "2025-07-05", what: "race-engineering dashboard for EVs: sensor fusion and GIS analysis, stochastic models over weather, irradiance and elevation recommending speed and SoC, over a long-range lossless telemetry architecture; scalable to commercial fleet monitoring"}
+    - {app: "202541050036", filed: "2025-05-24", what: "EV instrument cluster reducing driver cognitive load and power consumption, observed in solar racing"}
+    - {app: "202541079610", filed: "2025-08-22", what: "automated solar-panel cleaning: microcontroller control unit, ultrasonic edge and obstacle detection, motorised drive units and a torque-motor soft-bristle rotating brush"}

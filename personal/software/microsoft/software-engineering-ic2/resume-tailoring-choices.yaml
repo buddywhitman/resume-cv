@@ -1,0 +1,11 @@
+# Deep-tier override: Microsoft · Software Engineering IC2 (Fabric Platform / Microsoft IQ, Hyderabad). Facts and numbers from career-kb only.
+headline: "Software Engineer · LLM applications, RAG and semantic search"
+summary: "Built RAG over legal and zoning documents at ~98% page-level citation accuracy, a semantic image search benchmarked on 2,010 queries (R@5 0.913, ~30 ms), and LLM document pipelines that produced 50TB+ with crash-resume; shipped an OAuth 2.1 MCP server listed for Copilot."
+availability: "Remote immediately; in-office in Hyderabad from May 2027 (graduating July 2027)."
+track: ai-eng
+sections: [experience, projects, open_source, skills, education, publications]
+pin_entries: [exp-guaq, exp-dcpr, exp-teachafy, exp-fettle, proj-powerbi]
+# First bullet of each entry answers a JD line: agentic tooling (Guaq), semantic search (DCPR), LLM reliability (Teachafy), LLM structured output (Fettle), semantic model (Power BI / Fabric).
+pin_bullets: [exp-guaq.09, exp-guaq.01, exp-dcpr.30, exp-guaq.16, exp-guaq.17, exp-guaq.19, exp-dcpr.06, exp-dcpr.05, exp-dcpr.01, exp-fettle.17, exp-fettle.01, proj-powerbi.01]
+drop_entries: [proj-hft, proj-market-os]
+extra_keywords: ["RAG", "retrieval-augmented generation", "semantic search", "large language models", "LLM", "agents", "MCP", "GitHub Copilot", "Power BI", "Python", "C++", "reliability", "evaluation"]

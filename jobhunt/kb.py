@@ -55,6 +55,8 @@ def jd_function_phrase(jd_title):
     while prev != t:                                   # strip qualifiers from either end until stable
         prev = t
         t = _SENIORITY.sub(" ", t)
+    t = re.sub(r"\s+\b(?:IC|L|E|P|SDE|SWE)[- ]?\d{1,2}\b$", "", t.strip(), flags=re.I)   # level codes ("Software Engineering IC2")
+    t = re.sub(r"\b(software|hardware|machine learning|data|ml) engineering$", r"\1 Engineer", t.strip(), flags=re.I)
     t = re.sub(r"\s+", " ", t).strip(" -/&")
     return t
 
@@ -65,6 +67,8 @@ def jd_role_phrase(jd_title):
     t = re.split(r"\s[-\u2013\u2014|:@]\s|,|\sat\s|\sfor\s", t)[0]
     t = re.sub(r"\b(senior|sr\.?|staff|principal|junior|jr\.?|associate|graduate|entry[- ]level)\b", " ", t, flags=re.I)
     t = re.sub(r"\s+\b(?:i{1,3}|iv|[1-4])\b$", "", t.strip(), flags=re.I)
+    t = re.sub(r"\s+\b(?:IC|L|E|P|SDE|SWE)[- ]?\d{1,2}\b$", "", t.strip(), flags=re.I)   # level codes: "Software Engineering IC2", "SWE L4"
+    t = re.sub(r"\b(software|hardware|machine learning|data|ml) engineering$", r"\1 Engineer", t.strip(), flags=re.I)  # a discipline used as a job title
     return re.sub(r"\s+", " ", t).strip(" -/&")
 
 
@@ -383,6 +387,7 @@ def selftest():
     cases = [
         ("exp-fettle", "Senior Machine Learning Engineer, Inference (Remote)", "Machine Learning Engineer"),
         ("exp-fettle", "Embedded Software Engineer", "Embedded Software Engineer"),
+        ("exp-fettle", "Software Engineering IC2", "Software Engineer"),   # Microsoft level code and discipline-as-title (2026-11-25)
         ("exp-fettle", "Research Intern", "Founding Engineer"),            # internships: never mirrored
         ("exp-guaq", "Software Engineer - Backend", "Chief Technology Officer (Software Engineer)"),
         ("exp-solarmobil", "Forward Deployed Engineer", "Systems Head"),   # function not covered: unchanged

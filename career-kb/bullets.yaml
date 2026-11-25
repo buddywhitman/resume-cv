@@ -281,6 +281,31 @@ bullets:
   employers_allowed:
   - exp-dcpr
   - exp-teachafy
+- id: exp-dcpr.30
+  entry: exp-dcpr
+  component: dcpr-rag
+  status: ship
+  grade: A
+  tracks:
+  - ai-eng
+  - backend
+  - forward-deployed
+  industries:
+  - proptech
+  - legaltech
+  - ai_ml
+  length: 2-line
+  text: Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by ~60%.
+  claims:
+  - pipeline_attribution
+  numbers:
+  - ~98%
+  - ~60%
+  skills:
+  - rag
+  nameable: true
+  source: "LinkedIn Profile.pdf 2026-11-24 (DCPR AI); ledger pipeline_attribution"
+  employer_default: exp-dcpr
 - id: exp-guaq.01
   entry: exp-guaq
   component: employed
@@ -1711,14 +1736,14 @@ bullets:
   - events
   - education
   length: 1-line
-  text: Built and ran the registration and project-management portals for Manipal Hackathon 2024 (100+ teams) through 35K+ peak DAU, cutting FCP 68% with code splitting and CDN edge caching.
-  short: Built and ran Manipal Hackathon 2024’s portals (100+ teams) through 35K+ peak DAU; FCP -68%.
+  text: Built and ran the registration and project-management portals for Manipal Hackathon 2024 (300+ teams) through 15K+ peak daily active sessions, cutting FCP 68% with code splitting and CDN edge caching.
+  short: Built and ran Manipal Hackathon 2024’s portals (300+ teams) through 15K+ peak daily active sessions; FCP -68%.
   claims:
   - hackathon_2024_portals
   numbers:
   - '2024'
-  - 100+
-  - 35K+
+  - 300+
+  - 15K+
   - 68%
   skills:
   - cloudflare
