@@ -15,7 +15,7 @@
  "first_seen": "2026-11-15T02:14:40Z",
  "history": [],
  "id": "d55dcd81aa",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "-REMOTE, BULGARIA-",
  "location_scope": "remote",
  "posted_at": "2024-11-01",
@@ -26,11 +26,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer  (Remote Eligible in Bulgaria)",
  "track": "backend",
- "updated_at": "2026-11-25T02:18:05Z",
+ "updated_at": "2026-11-25T02:19:14Z",
  "url": "https://job-boards.greenhouse.io/smartsheet/jobs/6366648",
  "work_mode": "remote"
 }
