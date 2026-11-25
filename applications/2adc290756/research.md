@@ -32,3 +32,6 @@ Sources: https://yourstory.com/ai-story/five-years-of-research-in-seconds-google
 3. If anyone replies "send the note": `note_speculative_decoding.md` / `note_causal.md` are ready (one page each).
 
 people_todo: LinkedIn people search: company "Google DeepMind", location Bengaluru, school "Manipal Institute of Technology" (alumni note, only if a host contact goes unanswered by day 7).
+
+## More Google India hosts (2026-11-25)
+Pradeep Shenoy (DeepMind India, efficient foundation models, routing), Dheeraj Nagaraj (MLO, theoretical ML), Varun Gulshan (Earth observation science; India location unconfirmed). Drafts: `outreach-more-hosts-2026-11-25.md`. Sources: research.google/teams/india-research-lab, sites.google.com/site/pshenoyuw, research.google/people.
