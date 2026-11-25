@@ -59,6 +59,15 @@ def jd_function_phrase(jd_title):
     return t
 
 
+def jd_role_phrase(jd_title):
+    """Like jd_function_phrase but keeps Lead / Manager / Head / Architect (only for entries whose leadership aliases match the posting)."""
+    t = re.sub(r"[\(\[].*?[\)\]]", " ", jd_title or "")
+    t = re.split(r"\s[-\u2013\u2014|:@]\s|,|\sat\s|\sfor\s", t)[0]
+    t = re.sub(r"\b(senior|sr\.?|staff|principal|junior|jr\.?|associate|graduate|entry[- ]level)\b", " ", t, flags=re.I)
+    t = re.sub(r"\s+\b(?:i{1,3}|iv|[1-4])\b$", "", t.strip(), flags=re.I)
+    return re.sub(r"\s+", " ", t).strip(" -/&")
+
+
 def jd_function(jd_title):
     low = (jd_title or "").lower()
     best, best_len = None, 0
@@ -77,6 +86,11 @@ def display_title(eid, jd_title, canonical):
     spec = (titles().get("entries") or {}).get(eid) or {}
     if not jd_title or re.search(r"\bintern(ship)?\b|apprentice|trainee", jd_title, re.I):
         return canonical, canonical, "unchanged"
+    low = jd_title.lower()
+    if any(a in low for a in (spec.get("leadership_matches") or [])):      # e.g. CTO <-> Founding Engineer / Engineering Lead / Technical Program Manager
+        phrase = jd_role_phrase(jd_title)
+        if 6 <= len(phrase) <= 60 and phrase.lower() != (canonical or "").lower():
+            return phrase, canonical, "leadership alias: the posting's own title for a role the entry covers"
     fn = jd_function(jd_title)
     phrase = jd_function_phrase(jd_title)
     if not fn or fn not in (spec.get("allowed") or []) or len(phrase) < 6:
@@ -375,6 +389,14 @@ def selftest():
         ("exp-coreel", "Software Engineer", "Digital Design Engineer"),
         ("exp-dcpr", "Founding Full Stack Engineer", "Full Stack Engineer"),  # 'Founding' only on founder-level entries
         ("exp-fate", "Founding Full Stack Engineer", "Founding Full Stack Engineer"),
+        ("exp-guaq", "Founding Engineer", "Founding Engineer"),
+        ("exp-guaq", "Engineering Lead, Platform", "Engineering Lead"),
+        ("exp-guaq", "Technical Program Manager - AI", "Technical Program Manager"),
+        ("exp-guaq", "Senior Staff Technical Product Manager", "Technical Product Manager"),
+        ("exp-solarmobil", "Electronics Lead", "Electronics Lead"),
+        ("exp-solarmobil", "Systems Architect, Embedded", "Systems Architect"),
+        ("exp-solarmobil", "Technical Program Manager", "Technical Program Manager"),
+        ("exp-solarmobil", "Software Engineer", "Systems Head (Software Engineer)"),
     ]
     bad = 0
     for eid, jd, want in cases:

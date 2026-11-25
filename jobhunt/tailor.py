@@ -197,6 +197,7 @@ def choose(args, ov):
     exp = exp[: cfg["max_experience_entries"]]
     proj = sorted([e for e in pool if entries[e].get("section") == "projects"], key=lambda e: -entry_score(e))[: cfg["max_projects"]]
     res_n = 2 if tracks_ranked[0] in RESEARCHY else (1 if any(t in RESEARCHY for t in tracks_ranked[1:2]) else 0)
+    res_n = max(res_n, min(3, len([e for e in ov.get("pin_entries", []) if e in pool and entries[e].get("section") == "research"])))   # pinned research entries always get a slot
     res = sorted([e for e in pool if entries[e].get("section") == "research"], key=lambda e: -entry_score(e))[:res_n]
     exp = drop_concurrent(exp, entry_score, cfg["max_concurrent_visible"])
     oss = ["oss"] if "oss" in pool else []
@@ -336,9 +337,19 @@ def build_html(model, args, ov, rows):
     for sec in model["order"]:
         if sec == "experience" and model["sections"]["experience"]:
             parts.append("<h2>Experience</h2>")
+            cands = []
+            for it in model["sections"]["experience"]:
+                f0 = kb.entry_facts(it["eid"])
+                sh, off, why = kb.display_title(it["eid"], args.title, f0["title"])
+                if sh != off:
+                    cands.append((-(it.get("score") or 0), it["eid"]))
+            cap = int((kb.config().get("title_mirror_max") or 2))
+            allowed_mirror = {eid for _, eid in sorted(cands)[:cap]}      # the most relevant entries only; the rest keep their profile title
             for it in model["sections"]["experience"]:
                 f = kb.entry_facts(it["eid"])
                 shown, official, why = kb.display_title(it["eid"], args.title, f["title"])
+                if shown != official and it["eid"] not in allowed_mirror:
+                    shown, why = official, "profile title kept (mirror cap of %d reached)" % cap
                 model.setdefault("titles_shown", {})[it["eid"]] = {"shown": shown, "official": official, "why": why}
                 f = dict(f, title=shown)
                 parts.append('<div class="item"><div class="row"><span class="l t">%s</span><span class="r">%s</span></div>'

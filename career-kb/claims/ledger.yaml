@@ -220,13 +220,13 @@ metrics:
 
   # ── Guaq ──
   guaq_mrr:
-    canonical: "$25K MRR on the B2B agency side (excluding Employed), Oct 2026"
+    canonical: "$25K MRR on the B2B agency side (excluding Employed) within ~3 months of the Jul 2026 start (Oct 2026)"
     grade: A
     status: ship
     source: "you, 2026-10-26"
-    history: ["~$8K MRR within the first 6 months (Notion DB)", "$25K MRR by Oct 2026 (~11 months after the Nov 2025 founding)"]
-    conflict_2026_11_25: "The profile PDF dates the CTO role Jul 2026 - Present; the history above counts from a Nov 2025 founding ('~11 months'). Until the owner says which start applies to the company, do not print a duration with the MRR or growth figures."
-    forms: ["$25K MRR (B2B, ex-Employed)", "~$300K annualized B2B run-rate", "~3x MRR growth in ~5 months ($8K → $25K)"]
+    history: ["$25K MRR by Oct 2026, about 3 months after the Jul 2026 start (owner, 2026-11-25: Jul 2026 is the correct start; durations count from it)"]
+    retired_durations: ["'~11 months after the Nov 2025 founding'", "'~$8K MRR within the first 6 months'", "'~3x MRR growth in ~5 months ($8K -> $25K)'"]   # counted from the old Nov 2025 start; do not print
+    forms: ["$25K MRR (B2B, ex-Employed) in ~3 months", "~$300K annualized B2B run-rate", "$25K MRR within ~3 months of starting (Jul to Oct 2026)"]
     clients: "6+ named clients visible in repos (hospitality, real estate, education, government, finance, retail); give the current paying count if asked"
     retired: ["'~₹10K MRR, 15+ enterprise clients' (Sep 2026 reference; superseded)"]
     note: "Always say 'B2B' or 'agency' next to the number so it isn't read as Employed revenue. Know the month-by-month curve and the top-3 client share for founder interviews."
@@ -457,18 +457,18 @@ metrics:
     todo: "Author position, acceptance date and DOI are not on file: do not state them."
     risky_variants: ["'published' (it is accepted)", "a volume, year or DOI", "'first author' (position not on file)"]
   certifications:
-    canonical: "Claude Certified Architect - Foundations (Anthropic, issued 2026-07-19, expires 2027-07-19); plus four Coursera Specializations completed Apr-Oct 2026 (AWS Cloud Solutions Architect, ISC2 Systems Security Certified Practitioner (SSCP) training, Snowflake Data Engineering, Microsoft Power BI Developer and Architect)"
+    canonical: "Claude Certified Architect - Foundations (Anthropic, issued 2026-07-19, expires 2027-07-19); plus four Coursera Professional Certificates completed Apr-Oct 2026 (AWS Cloud Solutions Architect, ISC2 Systems Security Certified Practitioner (SSCP) training, Snowflake Data Engineering, Microsoft Power BI Developer and Architect)"
     status: ship
     grade: V   # each credential page was opened on 2026-11-25; dates are the issuer's own (Coursera grantedAt, Credly issuedOn)
     source: "owner-supplied links, 2026-11-25"
     items:
       - {name: "Claude Certified Architect - Foundations", issuer: "Anthropic", kind: "vendor credential (Credly badge)", issued: "2026-07-19", expires: "2027-07-19", url: "https://www.credly.com/badges/e8210bb6-f17a-4a20-95cc-1ca7604ef752/public_url", profile_wording: "Claude Certified Architect (CCAR-F)", safe_wording: "Claude Certified Architect - Foundations (Anthropic, 2026)"}
-      - {name: "AWS Cloud Solutions Architect", issuer: "AWS, on Coursera", kind: "Coursera Specialization (training certificate)", issued: "2026-04-28", verify_code: "UQMFCM0DSZHS", url: "https://www.coursera.org/account/accomplishments/specialization/UQMFCM0DSZHS", safe_wording: "AWS Cloud Solutions Architect Specialization (Coursera, 2026)"}
-      - {name: "ISC2 Systems Security Certified Practitioner (SSCP)", issuer: "ISC2, on Coursera", kind: "Coursera Specialization (exam-prep training; NOT the ISC2 SSCP certification)", issued: "2026-04-30", verify_code: "ZXO2V1L61QUI", url: "https://www.coursera.org/account/accomplishments/specialization/ZXO2V1L61QUI", safe_wording: "ISC2 SSCP Specialization (Coursera, 2026)"}
-      - {name: "Snowflake Data Engineering", issuer: "Snowflake, on Coursera", kind: "Coursera Specialization (training certificate)", issued: "2026-04-30", verify_code: "RC4G8MNN2EXT", url: "https://www.coursera.org/account/accomplishments/specialization/RC4G8MNN2EXT", safe_wording: "Snowflake Data Engineering Specialization (Coursera, 2026)"}
-      - {name: "Microsoft Power BI Developer and Architect", issuer: "Microsoft, on Coursera", kind: "Coursera Specialization (training certificate)", issued: "2026-10-11", verify_code: "IBC8YK6ARHZ5", url: "https://www.coursera.org/account/accomplishments/specialization/IBC8YK6ARHZ5", safe_wording: "Microsoft Power BI Developer and Architect Specialization (Coursera, 2026)"}
+      - {name: "AWS Cloud Solutions Architect", issuer: "AWS, on Coursera", kind: "Coursera Professional Certificate (multi-course, quizzes and capstone; the certificate page says Professional Certificate)", issued: "2026-04-28", verify_code: "UQMFCM0DSZHS", url: "https://www.coursera.org/account/accomplishments/specialization/UQMFCM0DSZHS", safe_wording: "AWS Cloud Solutions Architect Professional Certificate (Coursera, 2026)"}
+      - {name: "ISC2 Systems Security Certified Practitioner (SSCP)", issuer: "ISC2, on Coursera", kind: "Coursera Professional Certificate (the page itself says it prepares for, and is not, the SSCP certification)", issued: "2026-04-30", verify_code: "ZXO2V1L61QUI", url: "https://www.coursera.org/account/accomplishments/specialization/ZXO2V1L61QUI", safe_wording: "ISC2 SSCP Professional Certificate (Coursera, 2026)"}
+      - {name: "Snowflake Data Engineering", issuer: "Snowflake, on Coursera", kind: "Coursera Professional Certificate (three courses with hands-on exercises)", issued: "2026-04-30", verify_code: "RC4G8MNN2EXT", url: "https://www.coursera.org/account/accomplishments/specialization/RC4G8MNN2EXT", safe_wording: "Snowflake Data Engineering Professional Certificate (Coursera, 2026)"}
+      - {name: "Microsoft Power BI Developer and Architect", issuer: "Microsoft, on Coursera", kind: "Coursera Professional Certificate (multi-course)", issued: "2026-10-11", verify_code: "IBC8YK6ARHZ5", url: "https://www.coursera.org/account/accomplishments/specialization/IBC8YK6ARHZ5", safe_wording: "Microsoft Power BI Developer and Architect Professional Certificate (Coursera, 2026)"}
     rules:
-      - "Print the safe_wording, never the LinkedIn wording. The LinkedIn profile lists 'ISC2 Systems Security Certified Practitioner (SSCP)', 'Snowflake Certified Data Engineer', 'Microsoft Certified Power BI Architect' and 'AWS Cloud Solutions Architect' as certifications, but three are Coursera Specializations and none is the exam-based vendor certification (SSCP needs the ISC2 exam and work experience; SnowPro, PL-300 and AWS Certified Solutions Architect are separate exams). Writing 'SSCP certified', 'Snowflake certified' or 'AWS certified' is checkable in 30 s and would be false."
+      - "Print the safe_wording, never the LinkedIn wording. The LinkedIn profile lists 'ISC2 Systems Security Certified Practitioner (SSCP)', 'Snowflake Certified Data Engineer', 'Microsoft Certified Power BI Architect' and 'AWS Cloud Solutions Architect' as certifications, but all four are Coursera Professional Certificates (course series with quizzes and a capstone; the URL path says specialization, the certificate says Professional Certificate) and none is the exam-based vendor certification (SSCP needs the ISC2 exam and work experience; SnowPro, PL-300 and AWS Certified Solutions Architect are separate exams). Writing 'SSCP certified', 'Snowflake certified' or 'AWS certified' is checkable in 30 s and would be false."
       - "The Anthropic credential is a real vendor badge: use 'Foundations' (the badge name); the profile's 'CCAR-F' is not the badge's title."
       - "Trailing certifications line only, agentic-AI / platform / data variants (see certifications_rule); the Claude badge expires 2027-07-19."
       - "Forms that ask 'certifications': give the safe_wording and the verification URL."
