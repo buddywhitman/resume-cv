@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Qonto",
+ "dedupe_key": "qontogobackendengineerinternalsystems",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: asks for up to 2 years ([DATA RETENTION] By applying, you agree that Qonto processes your personal data to assess )"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-25T14:19:12Z",
+ "history": [],
+ "id": "9bcbe146c6",
+ "location": "London, UK",
+ "location_scope": "abroad",
+ "posted_at": "2026-11-25",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 58,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Go Backend Engineer - Internal Systems",
+ "track": "backend",
+ "updated_at": "2026-11-25T14:22:17Z",
+ "url": "https://jobs.ashbyhq.com/qonto/1c527138-c252-417d-92cb-a9793857ca10",
+ "work_mode": "hybrid"
+}
