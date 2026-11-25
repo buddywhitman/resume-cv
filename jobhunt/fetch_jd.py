@@ -54,6 +54,9 @@ def detect(url):
     if "smartrecruiters.com" in host:
         m = re.search(r"^/([^/]+)/(\d+)", path)
         return ("smartrecruiters", m.groups()) if m else ("generic", None)
+    if host == "jobs.workable.com":
+        m = re.search(r"^/view/([A-Za-z0-9]+)", path)
+        return ("workable_jobs", (m.group(1),)) if m else ("generic", None)
     if "zohorecruit." in host or re.search(r"^/jobs/Careers/\d+", path):
         return ("zoho_recruit", None)      # description is rendered into the page: read through the browser below
     return ("generic", None)
@@ -94,6 +97,14 @@ def fetch(url):
             out.update(title=j.get("name", ""), company=(j.get("company") or {}).get("name", key[0]),
                        location=(j.get("location") or {}).get("fullLocation", ""),
                        text="\n\n".join("%s\n%s" % (v.get("title", ""), strip(v.get("text"))) for v in secs.values() if isinstance(v, dict)))
+        elif ats == "workable_jobs":      # jobs.workable.com is a JS app, but its public API serves the posting (apply.workable.com's own API rate-limits)
+            j = json.loads(get("https://jobs.workable.com/api/v1/jobs/%s" % key[0]))
+            loc = j.get("location") or {}
+            out.update(title=j.get("title", ""), company=(j.get("company") or {}).get("title", "") if isinstance(j.get("company"), dict) else "",
+                       location=", ".join(x for x in (loc.get("city"), loc.get("subregion"), loc.get("countryName")) if x) + (" (remote)" if j.get("workplace") == "remote" else ""),
+                       text=strip("\n".join(j.get(k) or "" for k in ("description", "requirementsSection", "benefitsSection"))))
+            if j.get("state") not in (None, "published"):
+                out["closed"] = True
     except Exception as e:  # fall through to the browser
         out["api_error"] = str(e)[:200]
         if ats in ("greenhouse", "lever", "ashby", "smartrecruiters") and re.search(r"\b(404|410)\b", str(e)):

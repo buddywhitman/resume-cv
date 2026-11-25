@@ -45,31 +45,31 @@ entries:
   exp-fettle:
     official: "Founding Engineer"   # profile PDF 2026-11-24 (authoritative)
     level: founder
-    allowed: [swe, backend, ai_eng, ml_infra, platform, full_stack, forward_deployed]
+    allowed: [swe, backend, full_stack, ai_eng, ml_eng, ml_infra, platform, data_eng, forward_deployed]
     specializations: ["Voice AI", "Platform", "AI", "Inference", "Backend"]
     examples: ["Software Development Engineer Intern (Voice AI)", "AI Engineer Intern", "Backend Engineer Intern (Platform)", "ML Infrastructure Engineer Intern"]
     risky_variants: ["Senior", "Lead"]
   exp-guaq:
     official: "Co-Founder (& CTO)"
-    level: founder
-    allowed: [swe, backend, full_stack, ai_eng, ml_eng, data_eng, platform, product, forward_deployed]
+    level: founder-exec
+    allowed: [swe, backend, full_stack, ai_eng, ml_eng, ml_infra, data_eng, platform, product, forward_deployed]
     examples: ["Co-Founder & CTO", "Co-Founder (Engineering)", "Founding Engineer, Co-Founder"]
     rule: "Keep 'Co-Founder' visible; add the function only after it ('Co-Founder & CTO · AI Engineering'). Founder titles help at startups. At big tech and quant firms, also add a plain function line under the title: 'Built: <one_liner>'."
   exp-teachafy:
     official: "Machine Learning Engineer"   # profile PDF 2026-11-24
     level: engineer
-    allowed: [ml_eng, ai_eng, backend, data_eng, forward_deployed, swe, platform]
+    allowed: [ml_eng, ai_eng, ml_infra, data_eng, backend, swe, platform, forward_deployed, research]
     specializations: ["Document AI", "Agents", "Platform"]
     examples: ["Machine Learning Engineer Intern", "Applied AI Engineer Intern", "Data Engineer Intern (Document AI)"]
   exp-dcpr:
     official: "Forward Deployed Engineer"   # profile PDF 2026-11-24
     level: engineer
-    allowed: [forward_deployed, ai_eng, data_eng, swe, backend, platform, ml_eng]
+    allowed: [forward_deployed, ai_eng, ml_eng, data_eng, swe, backend, full_stack, platform]
     examples: ["Data Engineer Intern", "Software Engineer Intern (Data Platform)", "Backend Engineer Intern"]
   exp-solarmobil:
     official: "Systems Head"   # profile PDF 2026-11-24; the team also records Electronics Head (Aug 2025)
     level: student-lead
-    allowed: [embedded, controls, hardware, research, ml_eng]
+    allowed: [embedded, controls, hardware, research, ml_eng, swe, platform]
     examples: ["Electronics Head (Embedded Firmware & Controls)", "Electronics Head, Embedded Systems", "Electronics Head (Race Strategy & Controls)"]
     rule: "'Electronics Head' always stays; the function goes in parentheses. It's a team lead role, so risky: 'Engineer' alone."
   exp-coreel:
@@ -80,12 +80,12 @@ entries:
   exp-krop:
     official: "Embedded Software Engineer"   # profile PDF 2026-11-24
     level: engineer
-    allowed: [embedded, ml_eng]
+    allowed: [embedded, ml_eng, swe]
     examples: ["Embedded Software Engineer Intern", "Embedded / Perception Engineer Intern"]
   exp-symbionic:
     official: "Firmware Engineer"   # profile PDF 2026-11-24
     level: engineer
-    allowed: [embedded, ml_eng, hardware]
+    allowed: [embedded, ml_eng, hardware, swe]
     examples: ["Embedded Software Engineer Intern (EMG/EEG)", "Embedded AI Engineer Intern"]
   exp-mttn:
     official: "Software Engineer"
@@ -105,6 +105,24 @@ entries:
     official: "Core Committee, Manipal Hackathon 2025 (M#)"
     allowed: [leadership]
     examples: ["Technical Mentor, Manipal Hackathon 2025 Organising Committee"]
+  exp-fate:
+    official: "Founding Engineer"   # profile PDF 2026-11-24
+    level: founder
+    allowed: [swe, full_stack, backend, forward_deployed]
+    examples: ["Software Engineer", "Full Stack Engineer"]
+  exp-foodswipe:
+    official: "Founding Engineer"   # profile PDF 2026-11-24
+    level: founder
+    allowed: [swe, full_stack, backend, ml_eng, ai_eng]
+    examples: ["Machine Learning Engineer", "Software Engineer"]
+  exp-kraftr:
+    official: "Founder's Office"
+    level: student-lead
+    allowed: [product]
+  exp-sp-robotics:
+    official: "Student Researcher"
+    level: research
+    allowed: [embedded, research]
   oss:
     official: "Open-Source Contributor"
     allowed: [ml_infra, swe, research]
@@ -115,6 +133,7 @@ headline:
   pattern: "{JD title verbatim} · {top 2 domain words from the JD that the KB evidences}"
 
 mirroring_rules:
+  - "OWNER POLICY (2026-11-25): display titles are tailored for exact keyword match. A Founding Engineer / ML Engineer / Forward Deployed Engineer / Firmware Engineer role may show the posting's own role words (SWE, MLE, AI Engineer, ...) when `allowed` covers the function; kb.display_title() does it. No seniority words, no change of employer, dates or lead level; lead roles (CTO, Systems Head) keep their title with the function in parentheses. The official title stays in the ledger, on forms and in report.json."
   - "Copy the JD's title string exactly (casing, abbreviation, word order) when it maps to an allowed function."
   - "Mirror the JD's team/focus noun in the specialization: '(Inference)', '(Voice AI)', '(Data Platform)'."
   - "Riskier to change the level, the employer or the dates. Riskier to add 'Senior', 'Lead', 'Head', 'Founding' or 'Staff' unless `official` contains it."

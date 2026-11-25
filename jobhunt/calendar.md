@@ -14,3 +14,6 @@ anything with a deadline inside 21 days goes at the top of its report; on the 1s
 
 When one opens: `python jobhunt/tracker.py add --url <official url> --title … --company … --company_kind established`, then
 `tracker.py set <id> tier=deep deadline=<date>` and run the deep routine for it the same day.
+
+## Decisions pending that change application wording
+- **AISTATS 2027** (first author): author-rebuttal round, borderline accept (owner, 2026-11-25). Find the notification date on the conference site and add it here. On accept or reject follow `career-kb/claims/ledger.yaml → aistats_venue.on_accept / on_reject` and re-tailor.

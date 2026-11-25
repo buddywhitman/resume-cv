@@ -338,6 +338,9 @@ def build_html(model, args, ov, rows):
             parts.append("<h2>Experience</h2>")
             for it in model["sections"]["experience"]:
                 f = kb.entry_facts(it["eid"])
+                shown, official, why = kb.display_title(it["eid"], args.title, f["title"])
+                model.setdefault("titles_shown", {})[it["eid"]] = {"shown": shown, "official": official, "why": why}
+                f = dict(f, title=shown)
                 parts.append('<div class="item"><div class="row"><span class="l t">%s</span><span class="r">%s</span></div>'
                              '<div class="row"><span class="l o">%s</span><span class="r o">%s</span></div>%s</div>'
                              % (html.escape(f["title"] or ""), html.escape(f["dates"] or ""), html.escape(f["org"] or ""),
@@ -514,7 +517,7 @@ def main():
             for sec, i, j, b in count_bullets(model)]
     shared_on_page = sorted(kb.term_hits(page_text, model["terms"]), key=lambda t: -model["terms"][t])
     shared_off_page = sorted(set(model["terms"]) - set(shared_on_page), key=lambda t: -model["terms"][t])
-    report = {"title": args.title, "company": args.company, "tracks": model["tracks"], "pages": m["pages"], "fill": m["fill"],
+    report = {"title": args.title, "company": args.company, "titles_shown": model.get("titles_shown") or {}, "tracks": model["tracks"], "pages": m["pages"], "fill": m["fill"],
               "keywords": cov, "bullets": used, "claims_allowed": model["allowed"], "section_order": model["order"], "context_warnings": context_warnings(model),
               "jd_terms": {"shared_on_page": shared_on_page[:40],
                            "in_kb_not_on_page": shared_off_page[:25],      # the deep-tier agent can pin a bullet that carries these
