@@ -1,0 +1,59 @@
+{
+ "ats": "generic",
+ "company": "CrewAI",
+ "contacts": 2,
+ "coverage": 1.0,
+ "dedupe_key": "crewaiforwarddeployedengineerbangalore",
+ "deep_ready": true,
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series A (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-25T07:09:16Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-25T07:09:23Z",
+   "from": "scored",
+   "to": "held"
+  },
+  {
+   "at": "2026-11-25T07:09:45Z",
+   "from": "held",
+   "to": "scored"
+  },
+  {
+   "at": "2026-11-25T07:09:51Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "8ed560c06f",
+ "jd_match": 1.0,
+ "location": "Bengaluru, India (Remote)",
+ "location_scope": "india",
+ "packet": "applications/8ed560c06f",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "manual",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Forward Deployed Engineer (Bangalore)",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-25T07:10:43Z",
+ "url": "https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai",
+ "work_mode": "remote"
+}

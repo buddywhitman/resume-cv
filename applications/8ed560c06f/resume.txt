@@ -1,0 +1,61 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                             Forward Deployed Engineer · AI agents, multi-agent systems, Python
+                  Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+Forward deployed engineer for AI agents: put a trilingual voice agent into a 38-doctor hospital, built a Google ADK WhatsApp HR agent
+over Frappe (~5,000 hours/week automated, 17+ institutions), and shipped a remote MCP server with OAuth 2.1 used from Claude and
+ChatGPT.
+EXPERIENCE
+Chief Technology Officer (Forward Deployed Engineer)                                                                    Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+Forward Deployed Engineer                                                                                             Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Deployed and ran the agent for a multi-specialty hospital: onboarded a 38-doctor, ~20-department directory, Excel patient ingestion
+  with immutable upload batches for campaign targeting, and on-site debugging of live calls via journald and Redis.
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+Forward Deployed Engineer                                                                                             Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                                Bengaluru, IN
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+  Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
+  API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+  Unified a company's WhatsApp channel behind one webhook that routes attendance messages to deterministic handlers and
+  everything else to a Gemini-based HR agent (Google ADK).
+  Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with
+  WhatsApp agents over Frappe.
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+SKILLS
+ML / AI: AI agents, LLM, agents, LLMs, RAG, agentic, OpenAI API, LiveKit Agents, vLLM, CLIP, LLM evaluation
+Practices: customer-facing, documentation, security, unit testing, Agile, architecture decision records
+Languages: Python, SQL, C++, Bash, C, LaTeX, TypeScript, Verilog
+Backend & Data: data pipelines, OAuth 2.0/2.1, Redis, FastAPI, PostgreSQL, REST APIs, web scraping, BigQuery
+Infra & Cloud: Linux, CI/CD, Docker, Git, AWS, Kubernetes (K8s), Cloudflare, GCP, Sentry
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+
