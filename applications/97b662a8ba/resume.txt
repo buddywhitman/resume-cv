@@ -23,7 +23,7 @@ Fettle                                                                          
    whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
    Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
    ups via the Meta WABA templates).
-IT Developer                                                                                                           Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                              Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                 Bengaluru, IN
    Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
    and per-page fault isolation.

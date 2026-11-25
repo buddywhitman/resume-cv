@@ -27,7 +27,7 @@ Machine Learning Engineer                                                       
 Teachafy Labs                                                                                                                Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Machine Learning Engineer                                                                                             Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
   shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.

@@ -21,11 +21,11 @@ Fettle                                                                          
   ups via the Meta WABA templates).
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Applied AI Engineer                                                                                                   Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Applied AI Engineer                                                                                                   Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five

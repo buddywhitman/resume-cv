@@ -20,13 +20,13 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Solutions Engineer                                                                                                   Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
   OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Solutions Engineer                                                                                                   Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
   modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.

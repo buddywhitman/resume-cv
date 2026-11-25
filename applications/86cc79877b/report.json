@@ -13,14 +13,14 @@
    "why": "mirrors the posting's role words"
   },
   "exp-teachafy": {
-   "shown": "Backend Engineer",
+   "shown": "Machine Learning Engineer",
    "official": "Machine Learning Engineer",
-   "why": "mirrors the posting's role words"
+   "why": "profile title kept (mirror cap of 2 reached)"
   },
   "exp-dcpr": {
-   "shown": "Backend Engineer",
+   "shown": "Forward Deployed Engineer",
    "official": "Forward Deployed Engineer",
-   "why": "mirrors the posting's role words"
+   "why": "profile title kept (mirror cap of 2 reached)"
   }
  },
  "tracks": [
@@ -180,16 +180,16 @@
    "llm"
   ],
   "in_kb_not_on_page": [
+   "events",
+   "sales",
    "head",
+   "budget",
    "data pipeline",
    "crm",
-   "events",
-   "rate limits",
    "code",
-   "budget",
-   "sales",
-   "vcs",
-   "soc"
+   "rate limits",
+   "soc",
+   "vcs"
   ],
   "repeated_in_jd_not_in_kb": [
    "data pipelines",

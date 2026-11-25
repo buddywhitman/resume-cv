@@ -19,11 +19,11 @@ Guaq AI                                                                         
   scope, and fixed classes of mislabels across 600K rows (e.g. 25.6K senior roles typed as internships).
   Added drift detection: a source that still runs but changed meaning (dominant apply host changed, or yield below 40% of its max) is
   marked degraded and fed into an audited auto-repair loop. It caught a silent ATS migration at a Fortune-50 employer.
-Research Engineer / Scientist                                                                                            Jan 2026 - Jun 2026
+Founding Engineer                                                                                                        Jan 2026 - Jun 2026
 Fettle                                                                                                                         Hyderabad, IN
   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
   ups via the Meta WABA templates).
-Research Engineer / Scientist                                                                                            Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                                Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                   Bengaluru, IN
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.

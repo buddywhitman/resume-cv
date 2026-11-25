@@ -21,7 +21,7 @@ Fettle                                                                          
   cancellation warm-up, which removed clipped first audio and OOM crashes.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-Cloud AI Engineer                                                                                                    Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
@@ -29,7 +29,7 @@ Teachafy Labs                                                                   
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
   3-replica benchmark.
-Cloud AI Engineer                                                                                                    Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Unified a company's WhatsApp channel behind one webhook that routes attendance messages to deterministic handlers and
   everything else to a Gemini-based HR agent (Google ADK).

@@ -26,7 +26,7 @@ OPEN SOURCE
   Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative
   decoding, scheduler preemption, MoE serving simulation, GPU kernels).
 EXPERIENCE
-Chief Technology Officer (ML Research Engineer)                                                                      Jul 2026 - Present
+Chief Technology Officer                                                                                             Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
@@ -42,7 +42,7 @@ Fettle                                                                          
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
   Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
   escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
-ML Research Engineer                                                                                               Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
   Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
   0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.

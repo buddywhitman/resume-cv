@@ -22,13 +22,13 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Deployed and ran the agent for a multi-specialty hospital: onboarded a 38-doctor, ~20-department directory, Excel patient ingestion
   with immutable upload batches for campaign targeting, and on-site debugging of live calls via journald and Redis.
-Software Development Engineer in Test                                                                                 Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
   OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
-Software Development Engineer in Test                                                                                 Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
   shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.

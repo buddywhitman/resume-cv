@@ -20,13 +20,13 @@ Fettle                                                                          
   MVVM, Razorpay/UPI checkout and an order-fulfilment pipeline.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-Software Engineer                                                                                                    Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
-Software Engineer                                                                                                    Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Wrote a Frappe/ERPNext app that pushes upcoming shifts, assigned employees and geofences to the attendance service every 5
   minutes, across multiple companies.

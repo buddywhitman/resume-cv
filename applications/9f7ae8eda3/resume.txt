@@ -20,20 +20,20 @@ Systems Head                                                                    
 Team SolarMobil, MIT Manipal                                                                                                Manipal, IN
   Built the driver instrument cluster on STM32H750 with TouchGFX (Figma-first UI) and moved frame transfer to DMA2D, cutting
   display idle time by 100+ ms versus blocking writes; shipped on 2 race cars.
-  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
-  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
 Full-Stack Engineer                                                                                                Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
   Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
   GitHub Actions build-and-deploy.
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-  with S3 uploads, bookings, notifications and HR analytics.
 Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                             Bengaluru, IN
   Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
   3-replica benchmark.
+RESEARCH
+Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): biomedical signal processing
+  Built a real-time multi-axis SciChart.js (WebGL) dashboard in React 19/TypeScript that renders a 250 Hz ECG stream with FIFO
+  sweeping series alongside respiration, GSR and HRV panels.
 PROJECTS
 Counselling booking app (freelance)
   Delivered a counselling booking app for a mental-health startup (student intake, emotion check-in, counsellor scheduling, payments,

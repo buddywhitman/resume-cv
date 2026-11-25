@@ -171,9 +171,9 @@
   ],
   "in_kb_not_on_page": [
    "space",
-   "earth",
    "paid",
-   "time"
+   "time",
+   "earth"
   ],
   "repeated_in_jd_not_in_kb": [
    "model compilation",

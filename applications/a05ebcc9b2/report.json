@@ -154,11 +154,11 @@
   "in_kb_not_on_page": [
    "manufacturing",
    "code reviews",
-   "user",
-   "services",
    "policy",
-   "email",
-   "clinical"
+   "services",
+   "user",
+   "clinical",
+   "email"
   ],
   "repeated_in_jd_not_in_kb": [
    "bengaluru karnataka india",

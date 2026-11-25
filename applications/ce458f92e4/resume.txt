@@ -24,13 +24,13 @@ Fettle                                                                          
   agent webhooks), running in Docker in CI.
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Software Engineer                                                                                                    Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
   OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-Software Engineer                                                                                                    Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Unified a company's WhatsApp channel behind one webhook that routes attendance messages to deterministic handlers and
   everything else to a Gemini-based HR agent (Google ADK).

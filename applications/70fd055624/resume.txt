@@ -24,11 +24,11 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-Software Engineer                                                                                                     Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
-Software Engineer                                                                                                     Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.

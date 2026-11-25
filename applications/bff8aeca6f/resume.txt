@@ -21,7 +21,7 @@ Fettle                                                                          
   with S3 uploads, bookings, notifications and HR analytics.
   Deployed and ran the agent for a multi-specialty hospital: onboarded a 38-doctor, ~20-department directory, Excel patient ingestion
   with immutable upload batches for campaign targeting, and on-site debugging of live calls via journald and Redis.
-Forward Deployed Engineer                                                                                            Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.

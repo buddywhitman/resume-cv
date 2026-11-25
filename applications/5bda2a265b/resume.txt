@@ -21,13 +21,13 @@ Fettle                                                                          
    stabilizing a 4 GB host.
    Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
    whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-Field Deployment Engineer                                                                                             Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
    Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
    and per-page fault isolation.
    Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
    OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
-Field Deployment Engineer                                                                                             Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
    Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
    shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.

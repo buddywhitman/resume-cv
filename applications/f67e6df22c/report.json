@@ -146,10 +146,10 @@
    "pytorch"
   ],
   "in_kb_not_on_page": [
-   "generative",
    "object detection",
-   "models",
    "machine",
+   "models",
+   "generative",
    "ocr"
   ],
   "repeated_in_jd_not_in_kb": [

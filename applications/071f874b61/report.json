@@ -154,8 +154,8 @@
   "in_kb_not_on_page": [
    "renders",
    "series",
-   "dns",
-   "saas"
+   "saas",
+   "dns"
   ],
   "repeated_in_jd_not_in_kb": [
    "workloads then scale",

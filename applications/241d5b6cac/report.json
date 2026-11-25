@@ -155,12 +155,12 @@
    "energy"
   ],
   "in_kb_not_on_page": [
-   "fusion",
    "planning",
    "sensor fusion",
    "trust",
-   "object",
+   "fusion",
    "think",
+   "object",
    "policy"
   ],
   "repeated_in_jd_not_in_kb": [

@@ -23,7 +23,7 @@ Fettle                                                                          
   with S3 uploads, bookings, notifications and HR analytics.
   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
   agent webhooks), running in Docker in CI.
-Software Engineer                                                                                                    Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
   OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.

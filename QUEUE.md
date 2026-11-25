@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-11-25 02:19 UTC. 138 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-25 07:26 UTC. 139 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (10)
+## Reach out first, then apply (research and messages written) (11)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Updated 2026-11-25 02:19 UTC. 138 ready · 0 applied · 35 held. Open the résum
 | 89 | Harvey | Research Engineer / Scientist, Data & Evals | Remote | [apply](https://jobs.ashbyhq.com/harvey/6c87b165-99ad-484e-b34b-1cf2ab0c92d5) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/31f993889b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/research.md) | `31f993889b` |
 | 79 | Anyscale | Software Engineer, Ray Core | Bengaluru, Karnataka | [apply](https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/19bcb9f1fc/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/research.md) | `19bcb9f1fc` |
 | 79 | Smallest AI | Software Engineer - Systems and Reliablity | Bengaluru | [apply](https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/70fd055624/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/research.md) | `70fd055624` |
+| 79 | CrewAI | Forward Deployed Engineer (Bangalore) | Bengaluru, India (Remote) | [apply](https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8ed560c06f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/research.md) | `8ed560c06f` |
 | 70 | Rox-Data-Corp | Backend Platform Engineer (BLR) | Bengaluru | [apply](https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/121f3427c2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/research.md) | `121f3427c2` |
 
 ## Deep tier (no outreach written yet) (4)
@@ -161,7 +162,7 @@ Updated 2026-11-25 02:19 UTC. 138 ready · 0 applied · 35 held. Open the résum
 {
  "skipped": 1386,
  "overflow": 153,
- "tailored": 138,
+ "tailored": 139,
  "held": 35,
  "needs_check": 50,
  "closed": 29,

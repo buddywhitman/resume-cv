@@ -19,7 +19,7 @@ Self-hosted Linux infrastructure (homelab)
   Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
   hosted multi-agent coding stack.
 EXPERIENCE
-Chief Technology Officer (Full Stack Machine Learning Engineer)                                                         Jul 2026 - Present
+Chief Technology Officer                                                                                                Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.

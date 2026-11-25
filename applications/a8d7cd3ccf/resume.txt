@@ -22,7 +22,7 @@ Fettle                                                                          
   with S3 uploads, bookings, notifications and HR analytics.
   Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which
   enabled automated 24 h / 1 h reminder calls.
-Full Stack Application/Software Engineer                                                                           Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                             Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.

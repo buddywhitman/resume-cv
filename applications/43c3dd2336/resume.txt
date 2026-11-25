@@ -20,13 +20,13 @@ Team SolarMobil, MIT Manipal                                                    
   of the 1 Hz telemetry cycle.
   Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted
   upstream by FastBit Embedded Systems.
-Embedded Software Engineering Specialist                                                                                Jan 2026 - Jun 2026
+Founding Engineer                                                                                                       Jan 2026 - Jun 2026
 Fettle                                                                                                                        Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting first-
   response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-ups
   via the Meta WABA templates).
-Embedded Software Engineering Specialist                                                                                Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                               Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                  Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global API
   rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.

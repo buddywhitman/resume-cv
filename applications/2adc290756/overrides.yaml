@@ -2,11 +2,11 @@
 # Host-matching matters more than the screen: lead with the two research threads a Google DeepMind India host would pick up
 # (LLM inference / speculative decoding; causal estimation under latent confounding).
 headline: "Student Researcher, 2027 · LLM inference systems and causal inference"
-summary: "Undergraduate researcher in LLM inference and causal inference: vLLM scheduler change cutting P99 TTFT 21% (991 → 779 ms), a fused Triton speculative-drafting kernel for SGLang (1.6-3.2x), and a first-author AISTATS 2027 submission validated within 2% over 4,900 runs. Minor in Data Science (MAHE × Johns Hopkins)."
+summary: "Undergraduate research assistant (MIT Manipal since Jun 2025; MAHE Dec 2024 - Apr 2025) in LLM inference and causal inference: vLLM scheduler change cutting P99 TTFT 21% (991 → 779 ms), a fused Triton drafting kernel for SGLang (1.6-3.2x), and a first-author AISTATS 2027 submission validated within 2% over 4,900 runs."
 track: research
 sections: [publications, research, open_source, education, experience, projects, skills]
-pin_entries: [res-or-dml, oss, res-biofeedback]
-pin_bullets: [res-or-dml.01, res-or-dml.02, res-or-dml.03, oss.01, oss.02, oss.04, res-biofeedback.04, exp-guaq.01, exp-guaq.17, exp-guaq.19, proj-market-os.01, exp-dcpr.05]
+pin_entries: [res-or-dml, oss, res-biofeedback, res-geospatial, exp-sp-robotics]
+pin_bullets: [res-or-dml.01, res-or-dml.02, res-or-dml.03, oss.01, oss.02, oss.04, res-biofeedback.04, exp-guaq.01, exp-guaq.17, exp-guaq.19, proj-market-os.01, res-geospatial.01, exp-sp-robotics.01, exp-dcpr.05]
 drop_bullets: [exp-solarmobil.08, exp-dcpr.01]   # the IEEE paper is already listed under Publications
-drop_entries: [proj-hft, exp-teachafy]
+drop_entries: [proj-hft, exp-teachafy, proj-market-os, exp-dcpr]
 extra_keywords: ["Machine Learning", "Deep Learning", "Natural Language", "causal inference", "speculative decoding", "LLM inference", "Python", "C++", "research"]

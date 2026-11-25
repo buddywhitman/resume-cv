@@ -165,10 +165,10 @@
    "automated test",
    "manufacturing",
    "policy",
-   "materials",
-   "quality",
    "supply",
-   "services"
+   "services",
+   "quality",
+   "materials"
   ],
   "repeated_in_jd_not_in_kb": [
    "jobs open jobs",

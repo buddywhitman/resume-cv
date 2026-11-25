@@ -20,12 +20,12 @@ Self-hosted Linux infrastructure (homelab)
   Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
   node) and verified it end to end with GPU device-buffer MPI tests.
 EXPERIENCE
-Chief Technology Officer (Software Engineer)                                                                         Jul 2026 - Present
+Chief Technology Officer                                                                                             Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
   the next cron tick without a restart.
-Software Engineer                                                                                                  Jan 2026 - Jun 2026
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.

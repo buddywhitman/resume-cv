@@ -29,7 +29,7 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.987,
  "keywords": {
   "jd_keywords_evidenced": [
    "TypeScript",
@@ -88,12 +88,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.13",
-   "entry": "exp-solarmobil",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.18",
    "entry": "exp-fettle",
    "grade": "R",
@@ -106,12 +100,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-teachafy.07",
    "entry": "exp-teachafy",
    "grade": "V",
@@ -121,6 +109,12 @@
    "id": "proj-counsellor.01",
    "entry": "proj-counsellor",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "res-biofeedback.07",
+   "entry": "res-biofeedback",
+   "grade": "V",
    "status": "ship"
   },
   {

@@ -3,9 +3,9 @@
                                                | orcid.org/0000-0003-4078-1780
                             Student Researcher, 2027 · LLM inference systems and causal inference
                   Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
-Undergraduate researcher in LLM inference and causal inference: vLLM scheduler change cutting P99 TTFT 21% (991 → 779 ms), a fused
-Triton speculative-drafting kernel for SGLang (1.6-3.2x), and a first-author AISTATS 2027 submission validated within 2% over 4,900 runs.
-Minor in Data Science (MAHE × Johns Hopkins).
+Undergraduate research assistant (MIT Manipal since Jun 2025; MAHE Dec 2024 - Apr 2025) in LLM inference and causal inference:
+vLLM scheduler change cutting P99 TTFT 21% (991 → 779 ms), a fused Triton drafting kernel for SGLang (1.6-3.2x), and a first-author
+AISTATS 2027 submission validated within 2% over 4,900 runs.
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
@@ -43,19 +43,18 @@ Founding Engineer                                                               
 Fettle                                                                                                                   Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
-DCPR AI                                                                                                                   Bengaluru, IN
-  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
-  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
+Dev Team Lead                                                                                                     Dec 2024 - Oct 2025
+Student Council, MIT Manipal                                                                                                Manipal, IN
+  Led the Student Council dev team building distributed ticketing for MAHE’s cultural fest on AWS ECS/Fargate with autoscaling,
+  sustaining 10× burst loads at 99.99% uptime during peak booking windows, validated with JMeter at 100K+ requests/hour.
 PROJECTS
-Market OS (quant research platform)
- Built a walk-forward alpha research stack (PLS supervised-latent features, HMM regimes, XGBoost, purged and embargoed splits,
- Monte Carlo expectancy) and invalidated my own 1.59-Sharpe result with a label-shuffle null test (67% retained under random
- labels), then made "beats its own null" a hard gate.
+Self-hosted Linux infrastructure (homelab)
+  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
+  systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
 ML / AI: Gemini, LLM, causal inference, inference, speculative decoding, Agentic, Computer Vision, LLM inference
 Languages: Python, C++, Go, Java, JavaScript, Bash, C, LaTeX, SQL, Verilog
 Backend & Data: FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, Redis, web scraping, BigQuery, Celery, Django
-Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Infra & Cloud: Docker, Linux, CI/CD, Git, AWS, Kubernetes (K8s), Cloudflare, GCP, Sentry
 Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 

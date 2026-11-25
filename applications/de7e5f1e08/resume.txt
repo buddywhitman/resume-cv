@@ -23,13 +23,13 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
   agent webhooks), running in Docker in CI.
-Software Engineer                                                                                                    Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
-Software Engineer                                                                                                    Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
   modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.

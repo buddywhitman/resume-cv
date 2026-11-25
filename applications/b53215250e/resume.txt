@@ -20,13 +20,13 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Deployed and ran the agent for a multi-specialty hospital: onboarded a 38-doctor, ~20-department directory, Excel patient ingestion
   with immutable upload batches for campaign targeting, and on-site debugging of live calls via journald and Redis.
-Software Engineer                                                                                                     Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
-Software Engineer                                                                                                     Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.

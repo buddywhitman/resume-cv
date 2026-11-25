@@ -39,11 +39,11 @@ Team SolarMobil, MIT Manipal                                                    
   under 5% of the 1 Hz telemetry cycle.
   Estimated rolling and aero drag (Crr, CdA) online with a physics-informed LSTM digital twin, gated by EKF innovation residuals so bad
   telemetry can't corrupt the car model.
-Applied AI Research Engineer                                                                                        Jan 2026 - Jun 2026
+Founding Engineer                                                                                                   Jan 2026 - Jun 2026
 Fettle                                                                                                                    Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-Applied AI Research Engineer                                                                                        Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                           Jul 2024 - Dec 2024
 DCPR AI                                                                                                                    Bengaluru, IN
   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five

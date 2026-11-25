@@ -22,7 +22,7 @@ Guaq AI                                                                         
   the next cron tick without a restart.
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-Research Engineer                                                                                                  Jan 2026 - Jun 2026
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                   Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
@@ -34,7 +34,7 @@ Teachafy Labs                                                                   
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
-Research Engineer                                                                                                  Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
   Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
   0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.

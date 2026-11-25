@@ -9,8 +9,8 @@ Chief Technology Officer                                                        
 Guaq AI                                                                                                                  Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-  Grew Guaq AI's B2B side to $25K MRR (~$300K annualized run-rate) within 11 months of founding, about 3x in 5 months, across
-  clients in hospitality, real estate, education, government, finance and retail.
+  Grew Guaq AI's B2B side to $25K MRR (~$300K annualized run-rate) within about 3 months of starting as CTO (Jul to Oct 2026),
+  across clients in hospitality, real estate, education, government, finance and retail.
 Systems Head (Firmware Engineer)                                                                                 Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                               Manipal, IN
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers

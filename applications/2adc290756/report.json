@@ -17,9 +17,9 @@
    "official": "Founding Engineer",
    "why": "function not covered by this entry"
   },
-  "exp-dcpr": {
-   "shown": "Forward Deployed Engineer",
-   "official": "Forward Deployed Engineer",
+  "exp-council": {
+   "shown": "Dev Team Lead",
+   "official": "Dev Team Lead",
    "why": "function not covered by this entry"
   }
  },
@@ -29,7 +29,7 @@
   "quant-research"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -86,14 +86,14 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.17",
-   "entry": "exp-dcpr",
-   "grade": "R",
+   "id": "exp-council.01",
+   "entry": "exp-council",
+   "grade": "A",
    "status": "ship"
   },
   {
-   "id": "proj-market-os.01",
-   "entry": "proj-market-os",
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
    "grade": "V",
    "status": "ship"
   },
@@ -149,39 +149,39 @@
    "causal inference",
    "speculative decoding",
    "student",
+   "search",
    "management",
    "data",
+   "infrastructure",
    "english",
    "research",
    "python",
    "live",
-   "test",
    "gemini",
    "vision",
    "llm"
   ],
   "in_kb_not_on_page": [
-   "google",
-   "global",
    "operations",
-   "machine",
-   "infrastructure",
-   "search",
    "staff",
-   "planning",
-   "robots",
-   "generative",
-   "delivery",
-   "discovery",
-   "manufacturing",
-   "health",
-   "sales",
+   "google",
+   "machine",
+   "global",
    "human",
-   "custom",
-   "regulatory",
+   "manufacturing",
+   "discovery",
+   "delivery",
+   "generative",
+   "sales",
    "intelligence",
+   "performance",
+   "test",
+   "custom",
+   "health",
+   "regulatory",
    "large",
-   "performance"
+   "robots",
+   "planning"
   ],
   "repeated_in_jd_not_in_kb": [
    "student researcher",

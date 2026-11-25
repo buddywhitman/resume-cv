@@ -19,7 +19,7 @@ Fettle                                                                          
   enabled automated 24 h / 1 h reminder calls.
   Ran a trilingual voice agent reliably on a 4 GB host by capping live calls with crash-safe Redis TTL locks and tuning SIP and echo-
   cancellation warm-up, which removed clipped first audio and OOM crashes.
-Gemini Agent Platform AI Engineer                                                                                  Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                             Bengaluru, IN
   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
@@ -27,7 +27,7 @@ Teachafy Labs                                                                   
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Gemini Agent Platform AI Engineer                                                                                  Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
   Unified a company's WhatsApp channel behind one webhook that routes attendance messages to deterministic handlers and
   everything else to a Gemini-based HR agent (Google ADK).

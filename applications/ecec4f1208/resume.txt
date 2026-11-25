@@ -20,7 +20,7 @@ Team SolarMobil, MIT Manipal                                                    
   upstream by FastBit Embedded Systems.
   Built a sub-1 GHz XBee 900HP telemetry link from the car to the escort vehicle (bit stuffing, CRC) holding a reliable 1 Hz stream over 4
   km unobstructed, into InfluxDB and Grafana.
-MS/EHS: Embedded Software Engineer _2026                                                                               Jan 2026 - Jun 2026
+Founding Engineer                                                                                                      Jan 2026 - Jun 2026
 Fettle                                                                                                                       Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.

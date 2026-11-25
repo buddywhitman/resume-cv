@@ -3,9 +3,9 @@
  "company": "Whitecircle",
  "titles_shown": {
   "exp-guaq": {
-   "shown": "Chief Technology Officer (ML Research Engineer)",
+   "shown": "Chief Technology Officer",
    "official": "Chief Technology Officer",
-   "why": "function added in parentheses (lead role keeps its title)"
+   "why": "profile title kept (mirror cap of 2 reached)"
   },
   "exp-solarmobil": {
    "shown": "Systems Head (ML Research Engineer)",
@@ -13,9 +13,9 @@
    "why": "function added in parentheses (lead role keeps its title)"
   },
   "exp-fettle": {
-   "shown": "ML Research Engineer",
+   "shown": "Founding Engineer",
    "official": "Founding Engineer",
-   "why": "mirrors the posting's role words"
+   "why": "profile title kept (mirror cap of 2 reached)"
   },
   "exp-dcpr": {
    "shown": "ML Research Engineer",

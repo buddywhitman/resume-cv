@@ -21,13 +21,13 @@ Fettle                                                                          
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
   Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which
   enabled automated 24 h / 1 h reminder calls.
-Platform/Software Engineer                                                                                           Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
   Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
-Platform/Software Engineer                                                                                           Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Fixed recurring identity bugs across WhatsApp, Twilio and Frappe by standardizing phone handling (last-10 for ERP lookups, E.164 for
   messaging) and working within Meta's 24-hour template rules.

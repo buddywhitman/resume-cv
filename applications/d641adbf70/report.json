@@ -3,9 +3,9 @@
  "company": "BuildQ",
  "titles_shown": {
   "exp-guaq": {
-   "shown": "Chief Technology Officer",
+   "shown": "Founding Engineer",
    "official": "Chief Technology Officer",
-   "why": "function not covered by this entry"
+   "why": "leadership alias: the posting's own title for a role the entry covers"
   },
   "exp-fettle": {
    "shown": "Founding Engineer",
@@ -24,7 +24,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -67,19 +67,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.35",
-   "entry": "exp-guaq",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-guaq.33",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -121,6 +109,12 @@
    "status": "ship"
   },
   {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
@@ -149,7 +143,7 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "founding",
+   "cto",
    "python",
    "react",
    "postgres",

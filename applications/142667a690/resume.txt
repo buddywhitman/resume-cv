@@ -22,13 +22,13 @@ Fettle                                                                          
   code fork.
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Software Engineer                                                                                                 Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                         Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                            Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
   Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
   OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
-Software Engineer                                                                                                 Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                         Jul 2024 - Dec 2024
 DCPR AI                                                                                                                  Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.

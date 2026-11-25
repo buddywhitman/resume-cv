@@ -21,11 +21,11 @@ Fettle                                                                          
   response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with GitHub
   Actions build-and-deploy.
-Full Stack Software Engineer                                                                                           Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                              Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                 Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries and
   per-page fault isolation.
-Full Stack Software Engineer                                                                                           Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                              Jul 2024 - Dec 2024
 DCPR AI                                                                                                                       Bengaluru, IN
   Automated ~5,000 hours/week of manual HR and ERP work (≈125 full-time equivalents) across 17+ institutional clients with WhatsApp
   agents over Frappe.

@@ -27,7 +27,7 @@ Machine Learning Engineer                                                       
 Teachafy Labs                                                                                                                Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Machine Learning Engineer                                                                                             Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five

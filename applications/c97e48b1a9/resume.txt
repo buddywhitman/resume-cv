@@ -14,7 +14,7 @@ Guaq AI                                                                         
   0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
-Systems Head (Applied Scientist)                                                                                     Sep 2023 - Aug 2026
+Systems Head                                                                                                         Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                   Manipal, IN
   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
@@ -24,7 +24,7 @@ Fettle                                                                          
   response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-Applied Scientist                                                                                                     Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five

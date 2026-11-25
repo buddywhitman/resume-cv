@@ -160,9 +160,9 @@
   ],
   "in_kb_not_on_page": [
    "global",
-   "static",
+   "validation",
    "code",
-   "validation"
+   "static"
   ],
   "repeated_in_jd_not_in_kb": [
    "embedded c++ developer",

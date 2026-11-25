@@ -22,13 +22,13 @@ Fettle                                                                          
   Designed Fettle's multi-tenant FastAPI backend, merging four healthcare products onto one PostgreSQL schema (38 tables, 69
   indexes) with JWT-derived column tenancy, async SQLAlchemy 2.0 and Alembic. A new hospital became a config row instead of a
   code fork.
-Software Engineer                                                                                                   Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                           Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                              Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.
-Software Engineer                                                                                                   Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                           Jul 2024 - Dec 2024
 DCPR AI                                                                                                                    Bengaluru, IN
   Fixed recurring identity bugs across WhatsApp, Twilio and Frappe by standardizing phone handling (last-10 for ERP lookups, E.164 for
   messaging) and working within Meta's 24-hour template rules.

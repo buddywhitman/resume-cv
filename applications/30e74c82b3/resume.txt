@@ -20,7 +20,7 @@ Team SolarMobil, MIT Manipal                                                    
   under 5% of the 1 Hz telemetry cycle.
   Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted
   upstream by FastBit Embedded Systems.
-Embedded Software Engineer                                                                                           Jan 2026 - Jun 2026
+Founding Engineer                                                                                                    Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.

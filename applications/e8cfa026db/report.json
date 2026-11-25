@@ -156,11 +156,11 @@
    "aws"
   ],
   "in_kb_not_on_page": [
-   "database",
    "storage",
+   "database",
    "vector",
-   "global",
-   "edge"
+   "edge",
+   "global"
   ],
   "repeated_in_jd_not_in_kb": [
    "performance engineer performance",

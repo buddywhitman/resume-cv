@@ -21,7 +21,7 @@ Fettle                                                                          
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
   ups via the Meta WABA templates).
-Forward Deployed Engineer                                                                                             Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
   and per-page fault isolation.

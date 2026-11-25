@@ -22,11 +22,11 @@ Fettle                                                                          
    ups via the Meta WABA templates).
    Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
    whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-AI Engineer                                                                                                            Jul 2025 - Dec 2025
+Machine Learning Engineer                                                                                              Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                 Bengaluru, IN
    Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
    and per-page fault isolation.
-AI Engineer                                                                                                            Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                              Jul 2024 - Dec 2024
 DCPR AI                                                                                                                       Bengaluru, IN
    Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
    shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.

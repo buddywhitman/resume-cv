@@ -13,9 +13,9 @@
    "why": "mirrors the posting's role words"
   },
   "exp-teachafy": {
-   "shown": "Forward Deployed Engineer",
+   "shown": "Machine Learning Engineer",
    "official": "Machine Learning Engineer",
-   "why": "mirrors the posting's role words"
+   "why": "profile title kept (mirror cap of 2 reached)"
   },
   "exp-dcpr": {
    "shown": "Forward Deployed Engineer",
@@ -190,11 +190,11 @@
    "cuda"
   ],
   "in_kb_not_on_page": [
-   "factory",
    "nvidia",
    "policy",
-   "early",
-   "lab"
+   "factory",
+   "lab",
+   "early"
   ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed",

@@ -20,7 +20,7 @@ Team SolarMobil, MIT Manipal                                                    
   TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
   Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99,
   under 5% of the 1 Hz telemetry cycle.
-Embedded Software Engineer                                                                                           Jan 2026 - Jun 2026
+Founding Engineer                                                                                                    Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
