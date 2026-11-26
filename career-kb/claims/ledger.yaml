@@ -624,3 +624,10 @@ linkedin_2026_11_25:
     - {app: "202541064383", filed: "2025-07-05", what: "race-engineering dashboard for EVs: sensor fusion and GIS analysis, stochastic models over weather, irradiance and elevation recommending speed and SoC, over a long-range lossless telemetry architecture; scalable to commercial fleet monitoring"}
     - {app: "202541050036", filed: "2025-05-24", what: "EV instrument cluster reducing driver cognitive load and power consumption, observed in solar racing"}
     - {app: "202541079610", filed: "2025-08-22", what: "automated solar-panel cleaning: microcontroller control unit, ultrasonic edge and obstacle detection, motorised drive units and a torque-motor soft-bristle rotating brush"}
+
+# LinkedIn Profile.pdf (Guaq AI, "B2B inference optimization consulting"): owner-stated, no evidence on file yet.
+linkedin_post_training_claim:
+  seen: "delivered multiple successful async VeRL/miles GRPO rollouts for synthetic & semi-synthetic data"
+  status: risky
+  grade: A
+  todo: "Owner to give model, task, reward, scale and a repo or report. Until then keep it off CVs; it would decide the FoSSE RL track (2026-11-26)."

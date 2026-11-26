@@ -78,7 +78,7 @@
 | [Meltplan](meltplan.md) |  | 1 | 0 |
 | [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 1 | 0 |
-| [Microsoft](microsoft.md) |  | 1 | 1 |
+| [Microsoft](microsoft.md) |  | 2 | 2 |
 | [N-able](n-able.md) | Public | 1 | 0 |
 | [N26](n26.md) |  | 2 | 0 |
 | [n8n](n8n.md) | Raised $5200M | 1 | 0 |
