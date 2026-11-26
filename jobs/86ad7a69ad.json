@@ -1,0 +1,35 @@
+{
+ "ats": "lever",
+ "company": "Hevo Data",
+ "dedupe_key": "hevodataassociatesdepune",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full time",
+ "first_seen": "2026-11-26T14:17:18Z",
+ "history": [],
+ "id": "86ad7a69ad",
+ "location": "Pune, Maharashtra",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:lever",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Associate SDE- Pune",
+ "track": "backend",
+ "updated_at": "2026-11-26T14:17:40Z",
+ "url": "https://jobs.lever.co/hevodata/21fbe701-e71b-4f45-b865-a497a62a6482",
+ "work_mode": null
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalsystemsoftwareengineergccllvmcompilertoolingandecosystem",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-26T14:15:28Z",
+ "history": [],
+ "id": "20b7173d68",
+ "location": "Home Based - Americas",
+ "location_scope": "abroad",
+ "posted_at": "2026-02-12",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "System Software Engineer - GCC/LLVM compiler, tooling, and ecosystem",
+ "track": "ml-infra",
+ "updated_at": "2026-11-26T14:17:27Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/7612825",
+ "work_mode": null
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "Elastic",
+ "dedupe_key": "elasticseniorsoftwareengineerqueryenginedatabaseinternalselasticsearch",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-26T14:16:40Z",
+ "history": [],
+ "id": "6b98ccac26",
+ "location": "United States",
+ "location_scope": "abroad",
+ "posted_at": "2026-03-17",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Senior Software Engineer - Query Engine, Database Internals - Elasticsearch",
+ "track": "backend",
+ "updated_at": "2026-11-26T14:17:27Z",
+ "url": "https://jobs.elastic.co/jobs?gh_jid=7723819&gh_jid=7723819",
+ "work_mode": null
+}

@@ -66,6 +66,12 @@
   "source": "posting text: \"nyse: ares\"",
   "stage": "Public"
  },
+ "Artefact": {
+  "checked": "2026-11-26",
+  "kind": "established",
+  "source": "posting text: \"1,800 employees\"",
+  "stage": "Established"
+ },
  "Astera Labs": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -77,6 +83,12 @@
   "kind": "startup",
   "source": "posting text: \"raised over $1.2 billion\"",
   "stage": "Series A or later (states $1200M raised)"
+ },
+ "Auctane": {
+  "checked": "2026-11-26",
+  "kind": "startup",
+  "source": "posting text: \"$200 billion worth — to recipients around\"",
+  "stage": "Raised $200000M"
  },
  "Axon": {
   "checked": "2026-11-15",
@@ -100,6 +112,12 @@
   "checked": "2026-11-15",
   "kind": "established",
   "source": "posting text: \"nyse: blnd\"",
+  "stage": "Public"
+ },
+ "Block": {
+  "checked": "2026-11-26",
+  "kind": "established",
+  "source": "posting text: \"nyse: xyz\"",
   "stage": "Public"
  },
  "Bolna AI": {

@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalkernelbuildautomationengineerubuntulinux",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'home based   emea' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-26T14:15:27Z",
+ "history": [],
+ "id": "50d3c29b11",
+ "location": "Home based - EMEA",
+ "location_scope": "abroad",
+ "posted_at": "2025-10-16",
+ "reasons": [
+  "role family: OS / Linux kernel / low-level systems (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Kernel Build Automation Engineer - Ubuntu Linux",
+ "track": "embedded",
+ "updated_at": "2026-11-26T14:17:27Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/7334725",
+ "work_mode": null
+}

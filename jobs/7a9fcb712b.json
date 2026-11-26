@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "Anybotics",
+ "dedupe_key": "anyboticsfielddeploymenttechnicianindustrialroboticsremote",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'san francisco  california' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "Employee, full time (100%)",
+ "first_seen": "2026-11-26T14:15:02Z",
+ "history": [],
+ "id": "7a9fcb712b",
+ "location": "San Francisco, California",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Field Deployment Technician, Industrial Robotics (Remote)",
+ "track": "embedded",
+ "updated_at": "2026-11-26T14:17:40Z",
+ "url": "https://jobs.lever.co/anybotics/21610dea-72a2-4771-8fb9-0d9c00b7b3dd",
+ "work_mode": "hybrid"
+}

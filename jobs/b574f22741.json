@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalsoftwareengineerpythoncloudgraduatelevel",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-26T14:15:28Z",
+ "history": [],
+ "id": "b574f22741",
+ "location": "Home Based - Americas",
+ "location_scope": "abroad",
+ "posted_at": "2021-06-28",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer - Python - Cloud - graduate level",
+ "track": "backend",
+ "updated_at": "2026-11-26T14:17:27Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/3257589",
+ "work_mode": null
+}
