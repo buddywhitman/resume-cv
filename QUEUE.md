@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-25 23:25 UTC. 140 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-26 02:17 UTC. 142 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (12)
 
@@ -28,7 +28,7 @@ Updated 2026-11-25 23:25 UTC. 140 ready · 0 applied · 35 held. Open the résum
 | 79 | Tailscale | Security Infrastructure Engineer | Remote (Canada) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4726152005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/623a8b13f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/623a8b13f0/answers.json) | `623a8b13f0` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 
-## Mass tier (124)
+## Mass tier (126)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Updated 2026-11-25 23:25 UTC. 140 ready · 0 applied · 35 held. Open the résum
 | 79 | Enterpret | Applied AI Research Engineer | Bengaluru | [apply](https://job-boards.greenhouse.io/enterpret/jobs/7580532003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/08a66cf147/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/08a66cf147/answers.json) | `08a66cf147` |
 | 79 | Supabase | Performance Engineer - Performance Analysis & Tuning | Remote, Global | [apply](https://jobs.ashbyhq.com/supabase/98ef6a11-9898-4960-9931-1264285849f3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e8cfa026db/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e8cfa026db/answers.json) | `e8cfa026db` |
 | 79 | Realm | Forward Deployed Engineer | Remote | [apply](https://jobs.ashbyhq.com/realmalliance/0a111fba-b589-423b-809d-7b8afe848afc) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5ac66d2d3c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5ac66d2d3c/answers.json) | `5ac66d2d3c` |
+| 79 | HackerRank Careers | Forward Deployed Engineer | Hybrid in Bengaluru, India | [apply](https://job-boards.greenhouse.io/hackerrank/jobs/7461142) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/cc3fc41aa5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/cc3fc41aa5/answers.json) | `cc3fc41aa5` |
 | 77 | True Vet Solutions | Full Stack Application/Software Engineer | Remote | [apply](https://truevetsolutions.applytojob.com/apply/xXfmez8MJ5/Full-Stack-ApplicationSoftware-Engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a8d7cd3ccf/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a8d7cd3ccf/answers.json) | `a8d7cd3ccf` |
 | 77 | Ema | AI Resident UK/EMEA | United Kingdom (Remote) | [apply](https://jobs.ashbyhq.com/ema/c6ec72b0-dce1-422c-895f-9f22c4762a76) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/860f03de46/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/860f03de46/answers.json) | `860f03de46` |
 | 76 | Constructor | FullStack Engineer - Prospect Data Solutions | Remote | [apply](https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/600936c004/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/600936c004/answers.json) | `600936c004` |
@@ -112,6 +113,7 @@ Updated 2026-11-25 23:25 UTC. 140 ready · 0 applied · 35 held. Open the résum
 | 64 | Voleon | Site Reliability Engineer | Remote, United States (contractor) | [apply](https://jobs.ashbyhq.com/voleon/2528194e-34a3-49c1-b477-59ab978efb82) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9f4a30fa64/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f4a30fa64/answers.json) | `9f4a30fa64` |
 | 64 | Loft Orbital | Onboard Software Engineer - Deployment & Runtime Environments | Toulouse, Occitanie | [apply](https://jobs.lever.co/loftorbital/ffebe65c-8691-4e8f-99b0-7a865c6b5764) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ba4265e5a3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ba4265e5a3/answers.json) | `ba4265e5a3` |
 | 64 | Black Duck Software | Software Engineer- SDET 1 | Bangalore | [apply](https://job-boards.greenhouse.io/blackduck/jobs/4965228008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a689ede2a1/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a689ede2a1/answers.json) | `a689ede2a1` |
+| 64 | Masabi | Systems Engineer (Remote - Contractor) | India - remote | [apply](https://jobs.ashbyhq.com/masabi/fca8ebee-2309-4e75-8e7e-65ada7eeaf51) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6980bc6d84/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6980bc6d84/answers.json) | `6980bc6d84` |
 | 64 | Matrice AI | Software Engineer (Go - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=go-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/de7e5f1e08/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/de7e5f1e08/answers.json) | `de7e5f1e08` |
 | 64 | Hevo Data | Associate SDE | Bangalore, India | [apply](https://jobs.lever.co/hevodata/4eccaf98-ba19-42ea-b040-e0976d4dadfe) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fabc3fd46d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fabc3fd46d/answers.json) | `fabc3fd46d` |
 | 64 | Constructor | BackEnd Engineer: Experiments | Remote | [apply](https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/46bcdc7454/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/46bcdc7454/answers.json) | `46bcdc7454` |
@@ -161,13 +163,13 @@ Updated 2026-11-25 23:25 UTC. 140 ready · 0 applied · 35 held. Open the résum
 
 ```
 {
- "skipped": 1387,
+ "skipped": 1388,
  "overflow": 153,
- "tailored": 140,
+ "tailored": 142,
  "held": 35,
- "needs_check": 51,
+ "needs_check": 55,
  "closed": 29,
- "scored": 22,
+ "scored": 20,
  "watch": 2
 }
 ```

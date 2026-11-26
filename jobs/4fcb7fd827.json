@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "SPAN",
+ "dedupe_key": "spandevicesoftwareengineerfirmware",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-26T02:16:22Z",
+ "history": [],
+ "id": "4fcb7fd827",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-11-25",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Device - Software Engineer (Firmware)",
+ "track": "embedded",
+ "updated_at": "2026-11-26T02:16:55Z",
+ "url": "https://jobs.ashbyhq.com/span/49e95a7b-944e-4b4c-8a25-2187c092a75d",
+ "work_mode": null
+}

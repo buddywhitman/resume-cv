@@ -968,6 +968,12 @@
   "source": "posting text: \"1700+ employees\"",
   "stage": "Established"
  },
+ "Zip": {
+  "checked": "2026-11-26",
+  "kind": "startup",
+  "source": "posting text: \"raised $371 million\"",
+  "stage": "Raised $371M"
+ },
  "Zscaler": {
   "checked": "2026-11-15",
   "kind": "established",

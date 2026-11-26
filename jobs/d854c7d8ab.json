@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "RunPod",
+ "dedupe_key": "runpodsoftwareengineerfullstackmultiplelevels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-26T02:13:54Z",
+ "history": [],
+ "id": "d854c7d8ab",
+ "location": "Remote - USA",
+ "location_scope": "remote",
+ "posted_at": "2026-11-25",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)",
+  "deep target: RunPod (+15)"
+ ],
+ "score": 85,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Software Engineer (Full-Stack) - Multiple Levels ",
+ "track": "full-stack",
+ "updated_at": "2026-11-26T02:13:54Z",
+ "url": "https://jobs.ashbyhq.com/runpod/d7c53f7a-ce66-4ecb-91f6-75b1565d4d62",
+ "work_mode": "remote"
+}

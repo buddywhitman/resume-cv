@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Masabi",
+ "coverage": 1.0,
  "dedupe_key": "masabisystemsengineerremotecontractor",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-25T14:22:51Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-26T02:17:07Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "6980bc6d84",
+ "jd_match": 0.95,
  "location": "India - remote",
  "location_scope": "india",
+ "packet": "applications/6980bc6d84",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
@@ -26,11 +37,11 @@
  ],
  "score": 64,
  "source": "web",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Systems Engineer (Remote - Contractor)",
  "track": "backend",
- "updated_at": "2026-11-25T14:23:07Z",
+ "updated_at": "2026-11-26T02:17:07Z",
  "url": "https://jobs.ashbyhq.com/masabi/fca8ebee-2309-4e75-8e7e-65ada7eeaf51",
  "work_mode": "remote"
 }

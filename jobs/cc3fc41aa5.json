@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "HackerRank Careers",
+ "coverage": 1.0,
  "dedupe_key": "hackerrankcareersforwarddeployedengineer",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-18T02:14:54Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-26T02:17:01Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "cc3fc41aa5",
+ "jd_match": 0.75,
  "location": "Hybrid in Bengaluru, India",
  "location_scope": "india",
+ "packet": "applications/cc3fc41aa5",
  "posted_at": "2025-12-18",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -25,11 +36,11 @@
  ],
  "score": 79,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-25T14:23:08Z",
+ "updated_at": "2026-11-26T02:17:01Z",
  "url": "https://job-boards.greenhouse.io/hackerrank/jobs/7461142",
  "work_mode": null
 }
