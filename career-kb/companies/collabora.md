@@ -4,4 +4,5 @@
 
 ## Roles worked
 
+- [Linux Kernel Consultant (Remote/Anywhere)](../../personal/embedded/collabora/linux-kernel-consultant-remote-anywhere/README.md) · tailored · mass
 - [Embedded Linux Consultant Engineer (Remote/Anywhere)](../../personal/embedded/collabora/embedded-linux-consultant-engineer-remote-anywhe/README.md) · tailored · mass
