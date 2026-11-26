@@ -58,6 +58,7 @@
 | [Google](google.md) |  | 2 | 1 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [Gushwork](gushwork.md) | Seed | 1 | 0 |
+| [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
 | [Harvey](harvey.md) |  | 3 | 2 |
 | [Hevo Data](hevo-data.md) |  | 2 | 0 |
 | [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
@@ -71,6 +72,7 @@
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
 | [Luma AI](luma-ai.md) | Series C | 2 | 0 |
+| [Masabi](masabi.md) | Series B | 1 | 0 |
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
 | [Meltplan](meltplan.md) |  | 1 | 0 |

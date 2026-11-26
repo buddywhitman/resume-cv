@@ -413,7 +413,7 @@ def check(job, text=None):
     mode = (job.get("work_mode") or job.get("work_arrangement") or "").lower()
     intern = job.get("role_type") == "internship" or bool(re.search(r"\bintern(s|ship|ships)?\b|working student|co-?op\b|trainee", (job.get("title") or "").lower()))
     india = scope == "india" or bool(INDIA.search(loc))
-    says_remote = bool(re.search(r"\bremote\b|anywhere|worldwide|distributed|work from home|\bwfh\b", loc, re.I)) or scope == "remote" or (mode == "remote" and not loc.strip())
+    says_remote = bool(re.search(r"\bremote\b|anywhere|worldwide|distributed|work from home|\bwfh\b|home[- ]based", loc, re.I)) or scope == "remote" or (mode == "remote" and not loc.strip())
     if text and not says_remote and re.search(r"(fully|100%|completely) remote|remote[- ]first|this (is a|role is) remote|work(ing)? remotely|location\W{1,6}remote|mode\W{1,6}remote", low) \
             and not re.search(r"(not|isn't|is not) (a )?remote|on-?site|in[- ]office|in[- ]person|hybrid|\d days? (a|per) week", low):
         says_remote = True
@@ -569,6 +569,7 @@ def selftest():
         ("remote US, contractors welcome", dict(base, location="Remote - US", work_mode="remote", role_type=None), "This is a contract role; we engage contractors through Deel.", "ok"),
         ("remote, no sponsorship wording", dict(base, location="Remote", work_mode="remote", role_type=None), "We are unable to sponsor visas for this role.", "ok"),
         ("remote worldwide", dict(base, location="Remote", work_mode="remote"), "We hire anywhere in the world.", "ok"),
+        ("home based APAC is remote (Canonical)", dict(base, company="Canonical", location="Home Based - APAC", role_type=None), "Work from home anywhere in the Asia-Pacific region.", "ok"),
         ("5+ years in ML systems", dict(base, role_type=None), "Requirements\n5+ years in ML systems.\nLevel: Senior", "no"),
         ("2+ years passes as a stretch", dict(base, role_type=None, location="Remote", work_mode="remote"), "You have 2+ years of experience building backend systems.", "stretch"),
         ("a 'Bonus if ...' list item does not make later requirements optional (LangChain)", dict(base, tier="deep", role_type=None, location="Remote", work_mode="remote"), "Requirements\n - Bonus if familiar with LangChain\n - Minimum experience of 3+ years in a similar technical role", "no"),
