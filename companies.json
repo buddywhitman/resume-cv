@@ -153,6 +153,20 @@
   "source": "posting text: \"since 1992\"",
   "stage": "Established"
  },
+ "Bswiftindia": {
+  "checked": "2026-11-26",
+  "kind": "established",
+  "source": "posting text: \"since 1996\"",
+  "stage": "Established"
+ },
+ "CARPL.ai": {
+  "checked": "2026-11-26",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 10.0,
+  "source": "https://india.entrepreneur.com/business-news/carpl-ai-raises-usd-10-mn-led-by-ifc",
+  "stage": "Series A"
+ },
  "CERN": {
   "checked": "2026-11-15",
   "kind": "established",

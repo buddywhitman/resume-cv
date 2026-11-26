@@ -46,3 +46,6 @@ Each line is a candidate for scraper/targets.json.
 - Volga Partners · `workable:volga-partners` · not in the catalogue
 - Masabi · `ashby:masabi` · not in the catalogue
 - Matterlabs · `lever:matterlabs` · not in the catalogue
+- Dscout · `greenhouse:dscout` · not in the catalogue
+- Bswiftindia · `greenhouse:bswiftindia` · not in the catalogue
+- Speechify · `greenhouse:speechify` · not in the catalogue

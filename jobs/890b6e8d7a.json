@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "Telnyx",
+ "dedupe_key": "telnyxforwarddeployedengineerindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 3+ years (• 3+ years building and shipping production software — you've written code that real users); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-26T14:18:37Z",
+ "history": [],
+ "id": "890b6e8d7a",
+ "location": "Bangalore, Karnataka, India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer, India",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-26T14:18:37Z",
+ "url": "https://job-boards.greenhouse.io/telnyx54/jobs/7992730003",
+ "work_mode": null
+}

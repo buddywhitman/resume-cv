@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Dscout",
+ "dedupe_key": "dscoutairesearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'san francisco  ca' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-26T14:18:38Z",
+ "history": [],
+ "id": "0906af1195",
+ "location": "San Francisco, CA",
+ "location_scope": "abroad",
+ "posted_at": "2026-10-29",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 59,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "mass",
+ "title": "AI Research Engineer",
+ "track": "research",
+ "updated_at": "2026-11-26T14:18:38Z",
+ "url": "https://job-boards.greenhouse.io/dscout/jobs/4472409009",
+ "work_mode": null
+}
