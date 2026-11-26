@@ -1,0 +1,59 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "coverage": 1.0,
+ "dedupe_key": "canonicalubuntulinuxkernelengineerbiosfirmware",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-11-26T02:17:42Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-26T02:18:10Z",
+   "from": "skipped",
+   "to": "scored"
+  },
+  {
+   "at": "2026-11-26T02:18:17Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-26T02:18:28Z",
+   "from": "tailored",
+   "to": "overflow"
+  }
+ ],
+ "hold_reason": "",
+ "id": "c1e70c5eaf",
+ "jd_match": 1.0,
+ "location": "Home Based - APAC",
+ "location_scope": "abroad",
+ "note": "passes the gate after the home-based fix (2026-11-26); behind the 2-per-company cap: Canonical already has 2c483fdf20 and 3442bef92d ready",
+ "packet": "applications/c1e70c5eaf",
+ "reasons": [
+  "role family: OS / Linux kernel / low-level systems (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "overflow",
+ "tier": "mass",
+ "tier_before_gate": "mass",
+ "title": "Ubuntu Linux Kernel Engineer - BIOS/Firmware",
+ "track": "embedded",
+ "updated_at": "2026-11-26T02:18:28Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/6076942",
+ "work_mode": null
+}
