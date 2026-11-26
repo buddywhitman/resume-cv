@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pulkit Kumar - CV</title><link rel="stylesheet" href="cv.css"></head><body>
+<h1>PULKIT KUMAR</h1>
+<div class="contact">Webpage: buddywhitman.vercel.app &#9674; GitHub: github.com/buddywhitman &#9674; ORCID: 0000-0003-4078-1780 &#9674; Email: <span class="m">pulkit.talks@gmail.com</span> &#9674; +91 90030 37804 &#9674; Bengaluru</div>
+
+<h2>Research Interests</h2>
+<div class="in">
+<p>AI for software engineering on large, real codebases: LLM agents grounded by program analysis, and the evaluation that tells whether their changes can be trusted.</p>
+<p>Reliable measurement of learned systems: null tests, factorial experiments and bias laws for estimators that look confident when they should not be.</p>
+<p>LLM systems: speculative decoding, scheduling and serving simulation, the infrastructure behind rollouts and evaluation at scale.</p>
+</div>
+
+<h2>Education</h2>
+<div class="in">
+<div class="row"><b>Manipal Institute of Technology (MAHE), Manipal</b><span class="d">Jul 2023 - Jul 2027 (expected)</span></div>
+<div class="sub">B.Tech, Electrical &amp; Electronics Engineering; Minor in Data Science (MAHE &times; Johns Hopkins Bloomberg School of Public Health)</div>
+</div>
+
+<h2>Contributions to Large Open-Source Codebases</h2>
+<div class="in"><ol>
+<li><b>vLLM</b> (#44794, open, in review): sub-chunk prefill preemption in the v1 scheduler using CUDA events, with a starvation bound found while benchmarking. P99 time-to-first-token &minus;21% (991 to 779 ms), mean &minus;8.5% on Qwen3-1.7B, no added host syncs; 21 tests.</li>
+<li><b>SGLang</b>: P-EAGLE parallel speculative drafting, a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x over the PyTorch reference). Separately, diagnosed a checkpoint-convention mismatch that collapsed speculative accept length from ~4 to ~1.1 and ported a gated fix with 8 regression tests.</li>
+<li><b>FINOS PyLegend</b> (#311, open): Time, Variant and Binary primitive types threaded through the library's full type chain; 20 tests, mypy --strict clean.</li>
+<li><b>Microsoft Vidur</b> (#80, open): DeepSeek-V3 and Mixtral MoE models and a disaggregated prefill/decode scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.</li>
+<li><b>JPMorgan QOKit</b> (#139, open) and <b>Anthropic Python SDK</b> (#1663, open): on-the-fly Ising-energy evaluation inside a CUDA kernel (4.9x at 18 qubits); a linear-time streaming path replacing a quadratic one.</li>
+</ol></div>
+
+<h2>Research Experience</h2>
+<div class="in">
+<div class="ent"><div class="row"><b>Undergraduate Research Assistant - Manipal Institute of Technology</b><span class="d">Jun 2025 - Present</span></div>
+<ul>
+<li>First author, causal estimation under latent Markov confounding: showed that the standard reliability check for regime-aware double ML passes when it should not ("phantom causal resolution"), derived exact bias laws and a Neyman-orthogonal estimator, and matched the closed form against a 4,900-run factorial experiment within 2%.</li>
+<li>Built the study as a reproducible pipeline: purged and embargoed cross-fitting, HAC inference, and every number in the paper regenerated from result files and checked in CI.</li>
+<li>Co-authored a Scientific Reports (2026) validation of an emotion-adaptive biofeedback system against reference-grade instruments (QRS detection F1 99.2%); built its ESP32 signal-processing platform.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Undergraduate Research Assistant - Manipal Academy of Higher Education</b><span class="d">Dec 2024 - Apr 2025</span></div>
+<ul><li>Satellite-imagery analysis of Indian Ocean Region infrastructure (Sentinel, PlanetScope, TorchGeo, YOLOv8) for a think tank's policy white paper.</li></ul></div>
+</div>
+
+<h2>Publications</h2>
+<div class="in"><ol>
+<li>C.R. Srinivasan, <b>P. Kumar</b>, S. Meenatchi Sundaram, "Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation Using Guided Breathing", <i>Scientific Reports</i> 16, 15327, 2026.</li>
+<li><b>P. Kumar</b>, V. Koreboina, "Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing", <i>IEEE VTC</i>, Nice, 2026.</li>
+<li>"Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study", <i>Applied Psychophysiology and Biofeedback</i>, accepted.</li>
+<li><b>P. Kumar</b> (first author), "Reliable Causal Estimation under Latent Markov Confounding", under double-blind review.</li>
+</ol>
+<p>Three Indian provisional patents (2025), co-inventor: EV adaptive interface, long-range EV telemetry, robotic solar-panel cleaning.</p></div>
+
+<h2>Engineering Experience (selected)</h2>
+<div class="in">
+<div class="ent"><div class="row"><b>Chief Technology Officer - Guaq AI, Bengaluru</b><span class="d">Jul 2026 - Present</span></div>
+<ul>
+<li>Authored 94% of a 615-commit, ~179K-line codebase behind Employed, a live index of 616K job postings, with 2,690 automated tests and 30 architecture decision records.</li>
+<li>Ended a recurring stale-file production bug with a deploy manifest derived by walking imports through the AST; built CI as a parallel DAG (1,957 unit tests in 25 s).</li>
+<li>Designed deterministic, auditable classification over 600K rows and fixed whole classes of mislabels (e.g. 25.6K senior roles typed as internships).</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Founding Engineer - Fettle, Hyderabad</b><span class="d">Jan 2026 - Jun 2026</span></div>
+<ul><li>Consolidated four products onto one multi-tenant backend (38 tables, 195 tests) with an idempotent migration of 15 legacy models; took a hospital voice agent's first response from ~4 s to under 800 ms.</li></ul></div>
+<div class="ent"><div class="row"><b>Machine Learning Engineer - Teachafy Labs, Bengaluru</b><span class="d">Jul 2025 - Dec 2025</span></div>
+<ul><li>Benchmarked every release of an LLM document pipeline (50TB+ output) against real documents; caught a lint-induced regression that read every multi-page PDF as its last page and a lock bug duplicating ~20% of model calls, and pinned both with AST-level regression tests.</li></ul></div>
+<div class="ent"><div class="row"><b>Forward Deployed Engineer - DCPR AI, Bengaluru</b><span class="d">Jul 2024 - Dec 2024</span></div>
+<ul><li>Built RAG over legal and zoning documents citing the exact page at ~98% accuracy, and evaluated a semantic search on 2,010 corpus-grounded queries (R@5 0.913) with ablations.</li></ul></div>
+<div class="ent"><div class="row"><b>Digital Design Engineer - CoreEL Technologies, Bengaluru</b><span class="d">Apr 2024 - Jun 2024</span></div>
+<ul><li>Designed Verilog RTL for CAN and I2C controllers from microarchitecture specifications and brought them up on a Zynq-7000 FPGA with the UVM verification team.</li></ul></div>
+</div>
+
+<h2>Selected Projects</h2>
+<div class="in">
+<p><b>Low-latency matching engine:</b> zero-copy FIX 4.2 parser (8.3M msg/s), a byte-streaming Verilog FIX parser FSM verified with Verilator, and an allocation-free order book (27 ns match p99); 540 test assertions.</p>
+<p><b>RV32I core:</b> single-cycle RISC-V core in Verilog (decode, control, ALU, branch, load/store alignment) with a waveform-driven testbench.</p>
+<p><b>Quantitative research platform:</b> invalidated my own 1.59-Sharpe result with a label-shuffle null test, then made "beats its own null" a hard gate with 84 executable hygiene tests.</p>
+</div>
+
+<h2>Honours and Service</h2>
+<div class="in">
+<p>Finalist (top 30 of 13K+ teams), VibeCon (Y Combinator &amp; Emergent), 2026 &#9674; Best Engineering Design, Electric Solar Vehicle Challenge (ISIE India), 2025 and 2026 &#9674; IAESTE India nomination, 2025 &#9674; Linux Foundation working group member (RISC-V, PyTorch), 2026 &#9674; Head of Hardware, Manipal Open Source Society: RTL-to-GDSII workshops for 300+ participants.</p>
+</div>
+
+<h2>Skills</h2>
+<div class="in"><p>Python, C++20, C, Go, Java, TypeScript, SQL, Verilog, Bash &#9674; vLLM, SGLang, Triton, CUDA &#9674; ASTs and parsers, mypy, pytest, GitHub Actions, Docker, Kubernetes, SLURM/MPI &#9674; double ML, HMMs, experimental design.</p></div>
+
+<h2>Availability</h2>
+<div class="in"><p>Graduating July 2027; can start in Bangalore from then (remote collaboration possible before).</p></div>
+</body></html>
