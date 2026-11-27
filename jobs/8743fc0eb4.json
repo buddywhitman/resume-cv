@@ -1,0 +1,23 @@
+{
+ "ats": "generic",
+ "company": "SimForge",
+ "company_kind": "startup",
+ "dedupe_key": "simforgeseniormachinelearningengineer",
+ "first_seen": "2026-11-27T15:55:42Z",
+ "history": [],
+ "id": "8743fc0eb4",
+ "location": "Panaji, Goa, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "manual",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Senior Machine Learning Engineer",
+ "track": null,
+ "updated_at": "2026-11-27T15:55:42Z",
+ "url": "https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33",
+ "work_mode": null
+}

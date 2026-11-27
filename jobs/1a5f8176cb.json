@@ -1,0 +1,50 @@
+{
+ "ats": "generic",
+ "company": "SimForge",
+ "company_kind": "startup",
+ "contacts": 3,
+ "coverage": 1.0,
+ "dedupe_key": "simforgefullstackengineer",
+ "deep_ready": true,
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-27T15:55:37Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-27T15:55:54Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "1a5f8176cb",
+ "jd_match": 1.0,
+ "location": "Panaji, Goa, India",
+ "location_scope": "india",
+ "note": "owner-reported ~50 LPA unverified: public Goa postings show Rs 2.85-3 LPA junior; ask the band first. Gate stretch (in-office, no start date, no public funding)",
+ "packet": "applications/1a5f8176cb",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)",
+  "deep target: SimForge (+15)"
+ ],
+ "score": 84,
+ "source": "manual",
+ "status": "tailored",
+ "tier": "deep",
+ "title": "Full Stack Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-11-27T15:57:14Z",
+ "url": "https://freehire.me/jobs/full-stack-engineer-simforge-vvcbjv5b",
+ "work_mode": null
+}

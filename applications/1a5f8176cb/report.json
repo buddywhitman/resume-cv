@@ -1,0 +1,180 @@
+{
+ "title": "Full Stack Engineer",
+ "company": "SimForge",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 1,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "Node.js",
+   "Playwright",
+   "React",
+   "Three.js",
+   "Playwright",
+   "agents",
+   "agentic",
+   "Claude",
+   "monitoring",
+   "prototyping",
+   "debugging"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "Node.js",
+   "Playwright",
+   "React",
+   "Three.js",
+   "Playwright",
+   "agents",
+   "agentic",
+   "Claude",
+   "monitoring",
+   "prototyping",
+   "debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.18",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.02",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "res-biofeedback.07",
+   "entry": "res-biofeedback",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-geospatial.01",
+   "entry": "res-geospatial",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "experience",
+  "research",
+  "projects",
+  "skills",
+  "education",
+  "publications",
+  "open_source"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "stack",
+   "typescript",
+   "react",
+   "next.js",
+   "python",
+   "webgl",
+   "claude",
+   "playwright"
+  ],
+  "in_kb_not_on_page": [
+   "automated tests",
+   "human-in-the-loop review",
+   "code"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "typescript react next.js",
+   "simcloud and simscene",
+   "react next.js node.js",
+   "next.js node.js python",
+   "job submission simulation",
+   "geospatial data",
+   "full stack",
+   "data visualisation",
+   "backend apis"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

@@ -940,6 +940,12 @@
   "source": "posting text: \". sigma announced its $80m in series e financing in may 2026. the round was led by princev\"",
   "stage": "Series E"
  },
+ "SimForge": {
+  "checked": "2026-11-27",
+  "kind": "startup",
+  "pay_lpa": 50.0,
+  "source": "owner: told ~50 LPA for mid-level roles in Goa (2026-11-27); no public funding round found (Tracxn none, F4 lists seed)"
+ },
  "Simplismart": {
   "checked": "2026-11-27",
   "india": true,
