@@ -31,6 +31,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import math
+import random
 import re
 import urllib.parse
 import urllib.request
@@ -1141,6 +1142,149 @@ def visa_series(conn, companies: Optional[list] = None, country: str = "", days:
     for r in rows:
         r["stated_yes_pct"] = round(100.0 * (r["stated_yes"] or 0) / r["roles"], 2) if r["roles"] else None
     return {"country": country, "series": rows}
+
+
+# --------------------------------------------------------------------------------------
+# Visa structural breaks (#78 item 6): did the stated-sponsorship share shift, and when?
+# --------------------------------------------------------------------------------------
+VISA_PANEL_START = "2026-10-15"   # by_visa / by_country_visa accrue from this snapshot
+BREAK_MIN_SEG = 7                 # days each side of a candidate break (one weekly cycle)
+BREAK_REPS = 499                  # bootstrap replications for a p-value
+
+
+def _sup_f(y: list, ks) -> tuple:
+    """(F, k, mean before, mean after) for the best single mean shift among indices ks."""
+    n = len(y)
+    ybar = sum(y) / n
+    ssr0 = sum((v - ybar) ** 2 for v in y)
+    pre = [0.0]
+    for v in y:
+        pre.append(pre[-1] + v)
+    best = (-1.0, ks[0], ybar, ybar)
+    for k in ks:
+        a, b = pre[k] / k, (pre[n] - pre[k]) / (n - k)
+        gain = k * (a - ybar) ** 2 + (n - k) * (b - ybar) ** 2
+        ssr1 = ssr0 - gain
+        f = gain / (ssr1 / (n - 2)) if ssr1 > 1e-12 else float("inf")
+        if f > best[0]:
+            best = (f, k, a, b)
+    return best
+
+
+def mean_shift_break(y: list, at: Optional[int] = None, reps: int = BREAK_REPS) -> Optional[dict]:
+    """The single most likely level shift in y (sup-F over trimmed dates), or the Chow test
+    at index `at`, with a p-value from an AR(1) sieve bootstrap under 'no break'.
+
+    Daily panel shares are strongly autocorrelated (a posting stays up for weeks). Textbook
+    critical values, even with a Newey-West variance, call most persistent wiggles a break
+    at n of about 45 (14 of 20 in tests/test_visa_breaks.py); simulating the null from the
+    series' own persistence does not. None when the series is too short to test."""
+    n = len(y)
+    lo = max(BREAK_MIN_SEG, int(math.ceil(0.15 * n)))
+    if n < 2 * lo:
+        return None
+    if at is not None and not lo <= at <= n - lo:
+        return None
+    ks = [at] if at is not None else list(range(lo, n - lo + 1))
+    f, k, before, after = _sup_f(y, ks)
+    ybar = sum(y) / n
+    e = [v - ybar for v in y]
+    den = sum(v * v for v in e[:-1])
+    rho = max(-0.98, min(0.98, sum(e[t] * e[t - 1] for t in range(1, n)) / den)) if den else 0.0
+    innov = [e[t] - rho * e[t - 1] for t in range(1, n)]
+    mu = sum(innov) / len(innov)
+    innov = [v - mu for v in innov]
+    rng = random.Random(n * 1000003 + int(abs(ybar) * 1000))   # deterministic per series
+    hits = 0
+    for _ in range(reps):
+        x, sim = 0.0, []
+        for t in range(n + 50):
+            x = rho * x + innov[rng.randrange(len(innov))]
+            if t >= 50:
+                sim.append(x)
+        if _sup_f(sim, ks)[0] >= f:
+            hits += 1
+    p = (hits + 1) / (reps + 1)
+    sig = "1%" if p <= 0.01 else "5%" if p <= 0.05 else "10%" if p <= 0.10 else None
+    return {"index": k, "f_stat": round(f, 2), "p_value": round(p, 3), "rho": round(rho, 2),
+            "before": round(before, 3), "after": round(after, 3),
+            "shift_pp": round(after - before, 3), "significance": sig}
+
+
+def visa_breaks(conn, country: str = "", companies: Optional[list] = None, days: int = 120,
+                min_roles: int = 200, at: str = "", limit: int = 40) -> dict:
+    """Structural breaks in the STATED sponsorship share, per country (or one country, or
+    the market when country='*'). Same-store: only employers observed on at least 90% of
+    the window's days, minus boards we added or repaired inside it, so a new board cannot
+    read as a policy shift. Stated only (by_visa / by_country_visa); inferred likelihood is
+    never mixed in. `at=YYYY-MM-DD` tests a known policy date instead of searching."""
+    days = _days(days, 120)
+    min_roles = max(1, int(min_roles or 200))
+    with conn.cursor() as cur:
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        d1 = cur.fetchone()[0]
+        if not d1:
+            return {"as_of": None, "rows": []}
+        d0 = max(d1 - _dt.timedelta(days=days), _dt.date.fromisoformat(VISA_PANEL_START))
+        cur.execute("SELECT COUNT(DISTINCT snapshot_date) FROM company_daily "
+                    "WHERE snapshot_date BETWEEN %s AND %s;", (d0, d1))
+        ndays = cur.fetchone()[0] or 0
+        co_filter = "AND company = ANY(%(cos)s)" if companies else ""
+        cur.execute(f"""
+            SELECT company FROM company_daily
+            WHERE snapshot_date BETWEEN %(d0)s AND %(d1)s AND by_visa IS NOT NULL {co_filter}
+            GROUP BY company HAVING COUNT(*) FILTER (WHERE observed) >= 0.9 * %(n)s;
+        """, {"d0": d0, "d1": d1, "n": ndays, "cos": companies or []})
+        stable = [r[0] for r in cur.fetchall()]
+    excl = set(_new_board_companies(conn, d0, d1))
+    stable = [c for c in stable if c not in excl]
+    p = {"d0": d0, "d1": d1, "cos": stable, "c": country}
+    with conn.cursor() as cur:
+        if country == "*":
+            cur.execute("""
+                SELECT '*' AS k, snapshot_date AS d,
+                       SUM(COALESCE((by_visa ->> 'stated_yes')::int, 0)) AS yes, SUM(open_roles) AS roles
+                FROM company_daily
+                WHERE snapshot_date BETWEEN %(d0)s AND %(d1)s AND observed AND company = ANY(%(cos)s)
+                GROUP BY 1, 2 ORDER BY 1, 2;""", p)
+        else:
+            one = "AND r.key = %(c)s" if country else ""
+            cur.execute(f"""
+                SELECT r.key AS k, c.snapshot_date AS d,
+                       SUM(COALESCE((c.by_country_visa ->> r.key)::int, 0)) AS yes,
+                       SUM(r.value::int) AS roles
+                FROM company_daily c, jsonb_each_text(c.by_country) r
+                WHERE c.snapshot_date BETWEEN %(d0)s AND %(d1)s AND c.observed
+                  AND c.by_country_visa IS NOT NULL AND c.company = ANY(%(cos)s) {one}
+                GROUP BY 1, 2 ORDER BY 1, 2;""", p)
+        raw = cur.fetchall()
+    series: dict = {}
+    for k, d, yes, roles in raw:
+        series.setdefault(k, []).append((d, yes or 0, roles or 0))
+    at_d = _dt.date.fromisoformat(at) if at else None
+    rows = []
+    for k, pts in series.items():
+        if len(pts) < 2 or sum(r for _, _, r in pts) / len(pts) < min_roles:
+            continue
+        y = [100.0 * yes / roles if roles else 0.0 for _, yes, roles in pts]
+        idx = next((i for i, (d, _, _) in enumerate(pts) if d >= at_d), None) if at_d else None
+        if at_d and idx is None:
+            continue
+        b = mean_shift_break(y, idx)
+        if not b:
+            continue
+        b["break_date"] = pts[b.pop("index")][0].isoformat()
+        rows.append({"country": k, "days": len(pts),
+                     "avg_roles": round(sum(r for _, _, r in pts) / len(pts)), **b})
+    rows.sort(key=lambda r: (r["p_value"], -r["f_stat"]))
+    return {"as_of": d1.isoformat(), "since": d0.isoformat(), "stable_employers": len(stable),
+            "excluded_new_boards": len(excl), "test": "chow" if at else "sup_f",
+            "at": at or None, "rows": rows[:max(1, min(int(limit or 40), 200))],
+            "note": "Share of open roles whose posting STATES sponsorship, same-store. One mean "
+                    "shift per series (sup-F over dates at least a week from either end, or the "
+                    "F test at a fixed date); p-value from an AR(1) sieve bootstrap, because the "
+                    "daily share is persistent. A tagger change would also shift the share: "
+                    "check break dates against tagging_breaks before reading one as policy."}
 
 
 # --------------------------------------------------------------------------------------

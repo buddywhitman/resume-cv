@@ -478,6 +478,17 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
 - **Data**: everything over time reads `company_daily` (one row per company per day, written by
   `market_panel.write_daily_snapshot`), never a per-click scan of `jobs`. Since 2026-10-15 the
   snapshot also stores `by_visa` and `by_country_visa` (stated sponsorship only).
+- **Visa structural breaks (#78 item 6)**: `intel.visa_breaks` (`/api/intel/visa_breaks`,
+  `/v1/intel/visa_breaks`, MCP `hiring_intel endpoint=visa_breaks`, Visa tab "Shifts in stated
+  sponsorship"). Per country (or `country=*` for the market) it reads the stated-sponsorship share
+  from `by_country_visa` / `by_country` over a same-store panel: employers observed on at least 90%
+  of the window's days, minus boards added or repaired inside it. One mean shift per series: sup-F
+  over dates at least `BREAK_MIN_SEG` (7) days from either end, or the F test at `at=YYYY-MM-DD`
+  (a known policy date). The p-value comes from an AR(1) sieve bootstrap (499 draws, seeded per
+  series) because the daily share is persistent: Andrews critical values with a Newey-West variance
+  flagged 14 of 20 pure AR(1) series as breaks at n=45 (`tests/test_visa_breaks.py` keeps that
+  guard). Stated only; inferred likelihood never enters. A tagger change also shifts the share, so
+  read a break date against `tagging_breaks` and the retag days before calling it policy.
 - **Same-store index**: a day's change counts only companies observed on both days, then chains.
   Two coverage events are left out of the chain and out of Movers by default, because they are
   our reading changing, not the employer hiring: the day a company's careers board first produced
