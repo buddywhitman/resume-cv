@@ -1,0 +1,56 @@
+{
+ "ats": "eightfold",
+ "company": "Infineon",
+ "contacts": 3,
+ "coverage": 1.0,
+ "dedupe_key": "infineonyounggraduatetrainee",
+ "deep_ready": true,
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "stretch: asks for up to 2 years (- Total Work Experience: 0-2 Years)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-27T16:02:50Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-27T16:03:35Z",
+   "from": "skipped",
+   "to": "scored"
+  },
+  {
+   "at": "2026-11-27T16:03:40Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "619918298c",
+ "jd_match": 0.929,
+ "location": "Bangalore BTP",
+ "location_scope": "india",
+ "note": "owner asked for this role (2026-11-27). Gate said no: read 'Trainee' in the title as an in-office internship. Posting: Join as Graduate, Duration Temporary, 0-2 years, onsite Bangalore BTP. Forced with --force; duration and conversion to permanent are unknown (ask Swati Gupta)",
+ "packet": "applications/619918298c",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 59,
+ "source": "web",
+ "status": "tailored",
+ "tier": "deep",
+ "tier_before_gate": "mass",
+ "title": "Young Graduate Trainee",
+ "track": null,
+ "updated_at": "2026-11-27T16:05:30Z",
+ "url": "https://jobs.infineon.com/careers/job/563808972429077",
+ "work_mode": null
+}
