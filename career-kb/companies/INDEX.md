@@ -65,6 +65,7 @@
 | [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
 | [ICEYE](iceye.md) | Established | 1 | 0 |
+| [Infineon](infineon.md) |  | 1 | 1 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
 | [Infosys](infosys.md) | Public | 1 | 0 |
 | [ION Group](ion-group.md) | Established | 1 | 0 |

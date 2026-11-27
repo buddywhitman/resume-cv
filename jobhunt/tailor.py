@@ -192,7 +192,7 @@ def choose(args, ov):
         n = cfg["bullets_per_entry"]
         return n["lead"] if (eid in lead or rank == 0) else (n["support"] if (eid in support or rank < 3) else n["minor"])
 
-    pool = [eid for eid in by_entry if entries[eid].get("status") != "dormant"]
+    pool = [eid for eid in by_entry if entries[eid].get("status") != "dormant" or eid in ov.get("pin_entries", [])]   # an override may pin a dormant entry back onto the page
     exp = sorted([e for e in pool if entries[e].get("section") == "experience"], key=lambda e: -entry_score(e))
     exp = exp[: cfg["max_experience_entries"]]
     proj = sorted([e for e in pool if entries[e].get("section") == "projects"], key=lambda e: -entry_score(e))[: cfg["max_projects"]]
