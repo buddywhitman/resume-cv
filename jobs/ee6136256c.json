@@ -1,0 +1,22 @@
+{
+ "ats": "greenhouse",
+ "company": "FirstPrinciples",
+ "dedupe_key": "firstprinciplesmemberoftechnicalstaffresearch",
+ "first_seen": "2026-11-27T14:18:47Z",
+ "history": [],
+ "id": "ee6136256c",
+ "location": "Anywhere - Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Member of Technical Staff, Research",
+ "track": null,
+ "updated_at": "2026-11-27T14:18:47Z",
+ "url": "https://job-boards.greenhouse.io/firstprinciples/jobs/4676579008",
+ "work_mode": "remote"
+}

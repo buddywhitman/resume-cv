@@ -270,6 +270,14 @@
   "source": "https://www.insightpartners.com/ideas/behind-the-investment-crewai/ (Series A led by Insight Partners, Oct 2024; about $18M total)",
   "stage": "Series A"
  },
+ "Deccan AI": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 25.0,
+  "source": "https://india.entrepreneur.com/news-and-trends/deccan-ai-bags-usd-25-mn-in-series-a-round-led-by-a91/503689",
+  "stage": "Series A"
+ },
  "DeepInfra": {
   "checked": "2026-11-22",
   "kind": "startup",
@@ -894,6 +902,13 @@
   "source": "posting text: \"e requests. we closed a $100m series a in june 2026. we're at an inflection point for ai i\"",
   "stage": "Series A"
  },
+ "S2.dev": {
+  "checked": "2026-11-27",
+  "kind": "startup",
+  "raised_musd": 3.85,
+  "source": "https://cdn.dealstreetasia.com/stories/s2-dev-pulse-armatrix-473919",
+  "stage": "Seed"
+ },
  "SE3": {
   "checked": "2026-11-17",
   "kind": "startup",
@@ -924,6 +939,14 @@
   "kind": "startup",
   "source": "posting text: \". sigma announced its $80m in series e financing in may 2026. the round was led by princev\"",
   "stage": "Series E"
+ },
+ "Simplismart": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 14.0,
+  "source": "https://analyticsindiamag.com/ai-news/bengaluru-ai-startup-simplismart-raises-14-mn-in-nvidia-backed-round",
+  "stage": "Series B"
  },
  "Slate": {
   "checked": "2026-11-18",
@@ -1004,6 +1027,14 @@
   "kind": "startup",
   "source": "posting text: \"$350m+ in lifetime benefits secured\"",
   "stage": "Raised $350M"
+ },
+ "Turiyam.ai": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 4.0,
+  "source": "https://inc42.com/?p=550881",
+  "stage": "Pre-seed"
  },
  "Warp": {
   "checked": "2026-11-15",
