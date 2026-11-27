@@ -1,13 +1,35 @@
 {
  "title": "Analyst - Full Stack Developer - Credit Technology",
  "company": "Ares Management",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Analyst)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Analyst",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
   "data-analyst"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "TypeScript",
@@ -96,12 +118,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
    "grade": "V",
@@ -114,13 +130,13 @@
    "status": "ship"
   },
   {
-   "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
+   "id": "proj-market-os.02",
+   "entry": "proj-market-os",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "oss.02",
+   "id": "oss.01",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -150,28 +166,31 @@
    "react",
    "typescript",
    "kubernetes",
-   "head"
+   "head",
+   "hiring"
   ],
   "in_kb_not_on_page": [
+   "real estate",
+   "code reviews",
    "react typescript",
-   "code reviews"
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
+   "ares management",
+   "stack developer credit",
+   "full stack developer",
+   "developer credit technology",
+   "analyst full stack",
    "investment workflows",
    "credit investment",
    "technology solutions",
-   "stack developer credit",
    "source control ci/cd",
    "services investment management",
    "relational and non-relational",
    "platforms reporting",
    "non-relational database",
-   "managers business analysts",
-   "investment technology stakeholders",
-   "investment management credit",
-   "incorporate feedback",
-   "full stack developer",
-   "financial services investment"
+   "mumbai india",
+   "managers business analysts"
   ]
  },
  "gate": {

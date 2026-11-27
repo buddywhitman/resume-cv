@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Product Engineer](../../personal/software/clera/product-engineer/README.md) · tailored · mass
-- [Forward Deployed Research Engineer](../../personal/software/clera/forward-deployed-research-engineer/README.md) · tailored · mass
+- [Product Engineer](../../personal/software/clera/product-engineer/README.md) · held · mass
+- [Forward Deployed Research Engineer](../../personal/software/clera/forward-deployed-research-engineer/README.md) · held · mass

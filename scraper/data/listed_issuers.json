@@ -5636,7 +5636,7 @@
   {
    "canonical": "tomtom",
    "name": "Tomtom",
-   "ticker": "TOM",
+   "ticker": "TOM2",
    "exchange": "AMS",
    "country": "NL",
    "parent": null,
@@ -6360,6 +6360,7 @@
   }
  ],
  "rejected": {
+  "Tata Motors": "demerged 2025-10: PV listing is TMPV, the CV company TMCV took the name Tata Motors Limited; a bare posting can be either",
   "ASM International": "asminternational.org is the materials society",
   "Air India": "'Air India' and 'Air Canada' both normalise to 'air'",
   "Alibaba": "source is a product page",

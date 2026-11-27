@@ -1,6 +1,28 @@
 {
  "title": "Research Scientist / Engineer – Training Infrastructure",
  "company": "Luma AI",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",
@@ -70,9 +92,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -121,12 +143,13 @@
    "pytorch",
    "parallel",
    "cuda",
-   "pipeline",
    "gpu",
    "mpi",
    "linux"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "pipeline"
+  ],
   "repeated_in_jd_not_in_kb": [
    "utilization across massive",
    "training stability",

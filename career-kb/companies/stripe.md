@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Backend Engineer, Core Technology](../../personal/software/stripe/backend-engineer-core-technology/README.md) · tailored · mass
-- [Backend Engineer, Developer & End-user Experience Platform](../../personal/software/stripe/backend-engineer-developer-end-user-experience-p/README.md) · tailored · mass
+- [Software Engineer, Metronome Infrastructure](../../personal/software/stripe/software-engineer-metronome-infrastructure/README.md) · tailored · mass
+- [Software Engineer, Vulnerability Management](../../personal/software/stripe/software-engineer-vulnerability-management/README.md) · tailored · mass

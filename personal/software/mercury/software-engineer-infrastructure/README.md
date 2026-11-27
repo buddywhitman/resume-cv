@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/mercury/jobs/6150432004
 - Location: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **held** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `d077a38a83` (state branch `jobhunt-state`, `applications/d077a38a83/`)
+- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet d077a38a83`
 - Eligibility reasons: stretch: asks for up to 2 years (- You have demonstrated ability in technical writing, with at least 2 years of experience )
 
 ## What is in this folder

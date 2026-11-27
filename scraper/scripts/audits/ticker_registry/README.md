@@ -84,5 +84,8 @@ founding year for every mapped listed issuer. Sources: Yahoo Finance quote and p
 `yfinance` (FX to USD the same day), Wikidata P571 inception matched on exchange + ticker (the
 exchange Wikidata items were checked by label on 2026-11-15; VIE has none, so no founding years
 there). Run monthly: `pip install yfinance && python build_size.py`. A symbol the source cannot
-quote (delisted, renamed: LTIM, TATAMOTORS, ZOMATO, ROG.SW, TOM.AS, 9613.T on 2026-11-15) is
-printed and left out; fix the registry row rather than the size file.
+quote is printed and left out; fix the registry row rather than the size file. The 2026-11-15
+misses were fixed on 2026-11-27: renames LTIM -> LTM and ZOMATO -> ETERNAL, the Tata Motors demerger
+(TMPV / TMCV; a bare "Tata Motors" posting is now rejected as ambiguous), NTT Data's delisting (its
+hiring rolls up to parent NTT, 9432.T), TomTom's real Euronext code TOM2, and Roche, which is not
+delisted: Yahoo only stopped quoting ROG.SW, so `YAHOO_ALIAS` reads RO.SW for the size file.

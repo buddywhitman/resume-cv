@@ -1,13 +1,35 @@
 {
  "title": "Software Engineer- SDET 1",
  "company": "Black Duck Software",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer- SDET)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Engineer- SDET",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "TypeScript",
@@ -81,25 +103,25 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -112,12 +134,6 @@
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -139,15 +155,15 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "test",
    "analysis",
    "agile"
   ],
   "in_kb_not_on_page": [
-   "test",
    "quality",
-   "confluence",
+   "jira",
    "planning",
-   "jira"
+   "confluence"
   ],
   "repeated_in_jd_not_in_kb": [
    "black duck",

@@ -1,6 +1,23 @@
 {
  "title": "Performance Engineer - Performance Analysis & Tuning",
  "company": "Supabase",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Performance Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Performance Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "ml-infra",
   "ai-eng",
@@ -80,15 +97,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.17",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-teachafy.02",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -141,8 +158,8 @@
   "in_kb_not_on_page": [
    "storage",
    "database",
-   "edge",
    "vector",
+   "edge",
    "global"
   ],
   "repeated_in_jd_not_in_kb": [

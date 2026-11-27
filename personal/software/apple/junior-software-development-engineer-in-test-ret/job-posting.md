@@ -43,7 +43,7 @@ Description
 Apple’s IS&T team is looking for a Software Quality Engineer to contribute to design, analysis and certification of our applications. We are looking for someone who is equally passionate about quality and using lightweight processes to consistently achieve it. The role would also involve interacting with multi-functional engineering and product teams to test features, perform root cause analysis, and drive the quality of customer's experience.
 Minimum Qualifications
 Bachelor's degree in Computer Science, Engineering, or a related technical field, or equivalent practical experience.
-1-2 years experience in software quality engineering.
+1+ years experience in software quality engineering.
 Strong programming skills in at least one language such as Java, JavaScript/TypeScript, or Python.
 Experience with modern test automation frameworks such as Playwright/Selenium, Appium.
 Experience in testing Web, API, iOS/iPad OS native applications

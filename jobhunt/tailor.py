@@ -8,7 +8,7 @@ Writes resume.html, resume.pdf, resume.txt (what an ATS parser sees), answers.js
 (track, keyword coverage, gaps, bullets used, gate verdict). Exit code 0 = gate passed, 2 = held.
 
 overrides.yaml (optional, written by the deep-tier agent after research):
-    headline: "..."            summary: "..."            track: ml-infra
+    headline: "..."            summary: "..."            track: ml-infra          availability: "..."
     pin_bullets: [id, ...]     drop_bullets: [id, ...]   rewrite: {bullet_id: "new text"}
     pin_entries: [id, ...]     drop_entries: [id, ...]   extra_keywords: [..]
     sections: [open_source, experience, projects, skills, education, publications]   # section order for this posting
@@ -325,7 +325,7 @@ def build_html(model, args, ov, rows):
     parts = ['<div id="page">', "<h1>%s</h1>" % html.escape(prof["name"]),
              '<div class="contact">%s | <a href="mailto:%s">%s</a> | %s</div>' % (html.escape(prof["phone"]), prof["email"], prof["email"], links),
              '<div class="headline">%s</div>' % html.escape(headline),
-             '<div class="avail">%s · %s</div>' % (html.escape(prof["location_line"]), html.escape(prof["availability"][avail_key]))]
+             '<div class="avail">%s · %s</div>' % (html.escape(prof["location_line"]), html.escape(ov.get("availability") or prof["availability"][avail_key]))]   # override: a city other than the default
     fam_summary = (cfg.get("summaries_by_family") or {}).get(kb.role_family(args.title) or "")
     summary = ov.get("summary") or ((fam_summary or cfg.get("summaries", {}).get(model["tracks"][0]) or track.get("summary")) if rc.get("summary") else None)
     if summary:

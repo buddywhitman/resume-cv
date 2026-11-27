@@ -5,10 +5,11 @@
 | [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
+| [Appier](appier.md) | Established | 1 | 0 |
 | [Apple](apple.md) |  | 1 | 0 |
 | [Applied Intuition](applied-intuition.md) | Late stage | 1 | 0 |
 | [Aptiv](aptiv.md) |  | 1 | 0 |
-| [Ares Management](ares-management.md) |  | 1 | 0 |
+| [Ares Management](ares-management.md) | Public | 1 | 0 |
 | [Axon](axon.md) | Public | 1 | 0 |
 | [Barclays](barclays.md) |  | 1 | 0 |
 | [Bio-Techne](bio-techne.md) |  | 1 | 0 |
@@ -17,6 +18,7 @@
 | [BlackRock](blackrock.md) |  | 1 | 0 |
 | [Bolna](bolna.md) |  | 1 | 0 |
 | [Bosch India (RBEI)](bosch-india-rbei.md) |  | 2 | 0 |
+| [Bree](bree.md) | Raised $2M | 1 | 0 |
 | [BuildQ](buildq.md) |  | 1 | 0 |
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
@@ -30,21 +32,26 @@
 | [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [CloudSEK](cloudsek.md) | Series A | 1 | 0 |
 | [Coinbase](coinbase.md) |  | 2 | 0 |
+| [Collabora](collabora.md) | Established | 2 | 0 |
+| [Commure](commure.md) |  | 1 | 0 |
 | [Commvault](commvault.md) | Public | 1 | 0 |
 | [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
+| [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [Crowe](crowe.md) |  | 1 | 0 |
-| [Crowe Capabilities Center – India](crowe-capabilities-center-india.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
+| [Demandbase](demandbase.md) |  | 1 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
 | [Dropbox](dropbox.md) | Public | 1 | 0 |
+| [Dscout](dscout.md) |  | 1 | 0 |
 | [Elastic](elastic.md) |  | 1 | 0 |
 | [ElevenLabs](elevenlabs.md) |  | 3 | 3 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
+| [Finn](finn.md) |  | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
@@ -52,25 +59,37 @@
 | [Google](google.md) |  | 2 | 1 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [Gushwork](gushwork.md) | Seed | 1 | 0 |
+| [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
 | [Harvey](harvey.md) |  | 3 | 2 |
-| [Hevo Data](hevo-data.md) |  | 1 | 0 |
+| [Hevo Data](hevo-data.md) |  | 2 | 0 |
 | [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
+| [ICEYE](iceye.md) | Established | 1 | 0 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
 | [Infosys](infosys.md) | Public | 1 | 0 |
+| [ION Group](ion-group.md) | Established | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 2 | 0 |
+| [Keyrock](keyrock.md) | Series C | 1 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
 | [Luma AI](luma-ai.md) | Series C | 2 | 0 |
+| [Masabi](masabi.md) | Series B | 1 | 0 |
+| [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
+| [Meltplan](meltplan.md) |  | 1 | 0 |
+| [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 1 | 0 |
+| [Microsoft](microsoft.md) |  | 2 | 2 |
 | [N-able](n-able.md) | Public | 1 | 0 |
 | [N26](n26.md) |  | 2 | 0 |
+| [n8n](n8n.md) | Raised $5200M | 1 | 0 |
 | [Nebius](nebius.md) | Public | 2 | 0 |
 | [New Era Technology](new-era-technology.md) |  | 1 | 0 |
+| [NK Securities Research](nk-securities-research.md) | Established | 2 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
 | [OpenAI](openai.md) |  | 2 | 1 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
+| [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
@@ -78,27 +97,33 @@
 | [Qualcomm](qualcomm.md) |  | 1 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 1 | 0 |
-| [Ramp](ramp.md) |  | 1 | 0 |
+| [Ramp](ramp.md) |  | 2 | 0 |
+| [Realm](realm.md) | Public | 2 | 0 |
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
-| [Rubrik](rubrik.md) | Public | 1 | 0 |
+| [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
+| [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
+| [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
+| [Sezzle](sezzle.md) |  | 2 | 0 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Sitemate](sitemate.md) |  | 1 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |
+| [Smallest AI](smallest-ai.md) | Series A | 1 | 1 |
 | [Smartsheet](smartsheet.md) |  | 1 | 0 |
 | [Snowflake](snowflake.md) |  | 1 | 0 |
 | [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
 | [SS&C](ss-c.md) |  | 1 | 0 |
-| [StarTree](startree.md) | Series B | 1 | 0 |
+| [StarTree](startree.md) | Series B | 2 | 0 |
+| [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tailscale](tailscale.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toradex](toradex.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
-| [Twilio](twilio.md) |  | 1 | 0 |
+| [Twilio](twilio.md) |  | 2 | 0 |
 | [Unilever](unilever.md) |  | 1 | 0 |
 | [Upstart](upstart.md) |  | 1 | 0 |
 | [Veeva Systems](veeva-systems.md) |  | 1 | 0 |
@@ -108,3 +133,4 @@
 | [Whitecircle](whitecircle.md) | Series A | 2 | 0 |
 | [Wikimedia Foundation](wikimedia-foundation.md) |  | 1 | 0 |
 | [Working Nomads](working-nomads.md) |  | 1 | 0 |
+| [Zscaler](zscaler.md) | Public | 1 | 0 |

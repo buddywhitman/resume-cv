@@ -2,6 +2,9 @@
 Google · India (remote eligible)
 https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher
 
+google.com/about/careers/applications uses cookies from Google to deliver and enhance the quality of its services and to analyze traffic. Learn more
+
+OK, got it
 Careers
 Skip navigation links
 home
@@ -32,88 +35,88 @@ Job Details
 arrow_back
 Back to jobs search
 Jobs Search Results
-Senior Director, Product Management, Chrome Developer and Ecosystem
+Program Manager III, Spares Management, Data Center Equipment
+
+Leesburg, VA, USA; Lithia Springs, GA, USA; +22 more
+
+Staff Machine Learning Engineer, YouTube Live Discovery
 
 Mountain View, CA, USA
 
-Electrical Manufacturing Engineer, Platforms Infrastructure Engineering
+Account Manager, Large Customer Sales
+
+Bangkok, Thailand
+
+Director, Regulatory Affairs, Global Investigations and Enforcement Competition
+
+Mountain View, CA, USA
+
+Staff Software Engineer, AI/ML GenAI, Google Cloud AI
 
 Sunnyvale, CA, USA
 
-Senior Hardware Performance Test Engineer, Engineering Labs, Platforms
+Staff UX Designer, Agentic Design and Development
 
-Sunnyvale, CA, USA
+Mountain View, CA, USA; San Francisco, CA, USA
+
+Staff Software Systems Engineer, Companion Robots, DeepMind
+
+San Francisco, CA, USA
+
+Software Engineer III, Infrastructure, Google Cloud Platforms
+
+Raleigh, NC, USA; Durham, NC, USA
+
+Senior Technical Program Manager, Demand to Delivery Planning, ISM
+
+Sunnyvale, CA, USA; Austin, TX, USA; +1 more
 
 Senior Staff Software Engineer, Generative AI, Search Intelligence
 
 Mountain View, CA, USA
 
-Central Government Academic Engagement Representative, Google for Education (Japanese, English)
+Product Deployment Engineer, Measurement, gTech Ads Spain and Portugal (Spanish, English)
 
-Tokyo, Japan
+Madrid, Spain
 
 Staff Software Engineer, Infrastructure, Google Cloud Runtimes
 
 Kirkland, WA, USA; Sunnyvale, CA, USA
 
+Software Engineer, Health Frontier
+
+Mountain View, CA, USA
+
+Senior Director, Product Management, Chrome Developer and Ecosystem
+
+Mountain View, CA, USA
+
+Senior Research Data Scientist, Ads Insight and Measurement
+
+Mountain View, CA, USA; New York, NY, USA
+
+Senior Hardware Performance Test Engineer, Engineering Labs, Platforms
+
+Sunnyvale, CA, USA
+
+Product Deployment Engineer, gTech Ads, Search
+
+New York, NY, USA; Atlanta, GA, USA; +4 more
+
+Electrical Manufacturing Engineer, Platforms Infrastructure Engineering
+
+Sunnyvale, CA, USA
+
 Group Product Manager, Gemini for Google Cloud Operations
 
 Sunnyvale, CA, USA; San Francisco, CA, USA
 
-Senior Forward Deployed Engineer, GenAI, YouTube
-
-Bengaluru, Karnataka, India
-
-Senior Product Manager, Search
+Senior Staff Technical Program Manager, Custom Silicon
 
 Mountain View, CA, USA
 
-Product Deployment Engineer, gTech Ads, Search, Shopping
-
-New York, NY, USA; Atlanta, GA, USA; +4 more
-
-Content Specialist, Brands as Creators, YouTube
-
-Los Angeles, CA, USA; San Bruno, CA, USA
-
-Manager, YouTube Business Public Policy
-
-Washington D.C., DC, USA
-
-Strategic Negotiator, Data Center Site Acquisition and Development
-
-New York, NY, USA
-
-CPU RTL Design Lead
-
-Austin, TX, USA
-
-Program Manager, Commercial Governance, Analytics and Invoicing
-
-Texas, USA | Remote eligible
-
-Logistics Operations Manager
-
-New Albany, OH, USA
-
-Manager, AI and Infrastructure Strategic Initiatives (Mandarin, English)
-
-Taipei, Taiwan
-
-Communications Manager, Technical Infrastructure, EMEA
-
-London, UK; Helsinki, Finland; +1 more
-
-Business Data Scientist, AI Foundations
-
-San Jose, CA, USA
-
-Group Connected Marketing and Sales Strategy and Operations Manager
-
-Sunnyvale, CA, USA; San Francisco, CA, USA
-
-Showing 1 to 20 of 3150 rows
-1‑20 of 3150
+Showing 1 to 20 of 2970 rows
+1‑20 of 2970
 navigate_next
 Go to next page
 Student Researcher, 2027
@@ -184,3 +187,6 @@ Privacyopen_in_new
 Applicant & Candidate Privacyopen_in_new
 Termsopen_in_new
 helpHelpopen_in_new
+language
+English
+Info Please complete your application before December 4th, 2026. We encourage you to apply as early as possible as we review applications on a rolling basis.Remote location: India.

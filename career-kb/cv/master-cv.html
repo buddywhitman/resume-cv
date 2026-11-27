@@ -1,0 +1,194 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pulkit Kumar - Curriculum Vitae</title><link rel="stylesheet" href="cv.css"></head><body>
+<h1>PULKIT KUMAR</h1>
+<div class="contact">Webpage: buddywhitman.vercel.app &#9674; GitHub: github.com/buddywhitman &#9674; LinkedIn: linkedin.com/in/buddywhitman &#9674; ORCID: 0000-0003-4078-1780<br>Email: <span class="m">pulkit.talks@gmail.com</span> &#9674; +91 90030 37804 &#9674; Bengaluru, India</div>
+
+<h2>Research Interests</h2>
+<div class="in">
+<p>Efficient LLM inference and serving: speculative decoding, request scheduling and preemption, disaggregated prefill/decode, mixture-of-experts serving, GPU kernels.</p>
+<p>Causal inference and reliable estimation under latent structure: double machine learning, latent Markov regimes, dependent time series.</p>
+<p>Physiological signal processing and safety-critical embedded systems: real-time biosignal DSP, model-predictive control, physics-informed estimation.</p>
+</div>
+
+<h2>Education</h2>
+<div class="in">
+<div class="row"><b>Manipal Institute of Technology (MAHE), Manipal, India</b><span class="d">Jul 2023 - Jul 2027 (expected)</span></div>
+<div class="sub">B.Tech in Electrical &amp; Electronics Engineering</div>
+<div class="sub">Minor in Data Science, MAHE jointly with Johns Hopkins Bloomberg School of Public Health</div>
+<p>Minor thesis: reliable causal estimation under latent Markov confounding.</p>
+<div class="row"><b>St. Francis De Sales Public School, Bengaluru</b><span class="d">Jun 2017 - May 2023</span></div>
+<div class="sub">Indian School Certificate (ISC), Computer Science</div>
+<div class="row"><b>Primrose Schools, Chennai</b><span class="d">2010 - 2017</span></div>
+</div>
+
+<h2>Research Experience</h2>
+<div class="in">
+<div class="ent"><div class="row"><b>Undergraduate Research Assistant - Manipal Institute of Technology</b><span class="d">Jun 2025 - Present</span></div>
+<div class="sub">Causal inference; biomedical signal processing; physics-informed control</div>
+<ul>
+<li>First author of a manuscript on causal inference under latent Markov confounding (under review). Identified "phantom causal resolution": error in an inferred state inflates &lambda;<sub>min</sub>, so the usual reliability check passes when it should not. Derived exact bias laws and a posterior-adjusted, Neyman-orthogonal regime-aware double-ML estimator.</li>
+<li>Validated the closed-form bias law against a 4,900-run factorial experiment (within 2%) and a real-data-calibrated semi-synthetic benchmark across four Indian megacities' air-quality networks.</li>
+<li>Showed why regime posteriors help as features but hurt as weights, and that the standard "confident posterior + well-conditioned Jacobian" trust rule is miscalibrated.</li>
+<li>Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked against result files in CI, one-command reproduction.</li>
+<li>Co-authored a Scientific Reports (2026) paper validating an emotion-adaptive biofeedback system against reference-grade instruments: QRS detection F1 99.2%, heart-rate concordance 0.996, respiration MAE 0.62 breaths/min.</li>
+<li>Built the ESP32 vital-signs platform (ECG 250 Hz, respiration 100 Hz, GSR 10 Hz) with on-device Pan-Tompkins QRS detection (adaptive threshold, 200 ms refractory), 30+ HRV metrics, calibration tooling and a WebGL live dashboard; closed the loop with a facial-emotion CNN driving an adaptive breathing pacer (feasibility session: respiration-rate reduction d = 2.1, RMSSD increase d = 1.8).</li>
+<li>Estimated rolling and aerodynamic drag (C<sub>rr</sub>, C<sub>d</sub>A) online with a physics-informed LSTM digital twin gated by EKF innovation residuals, for the solar-race energy-management work published at IEEE VTC 2026.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Undergraduate Research Assistant - Manipal Academy of Higher Education</b><span class="d">Dec 2024 - Apr 2025</span></div>
+<div class="sub">Directorate General of International Relations; geospatial computer vision</div>
+<ul><li>Analysed large-scale satellite imagery of naval and coastal infrastructure across the Indian Ocean Region (Sentinel, PlanetScope, TorchGeo, PostGIS, YOLOv8) for a strategic-affairs think tank's policy white paper.</li></ul></div>
+<div class="ent"><div class="row"><b>Student Researcher - SP Robotic Works, Bengaluru</b><span class="d">Jun 2018 - May 2019</span></div>
+<ul><li>Built biped, rover and octapod robots on Raspberry Pi, Arduino and ESP32 with HC-05, RF, LoRa and Zigbee control links, and wrote a custom Cortex-A53 bootloader for the Raspberry Pi 3B+. Podium finishes in two of three events at the all-India Robo Expo, 2019.</li></ul></div>
+</div>
+
+<h2>Publications</h2>
+<div class="in">
+<p><b>Peer-reviewed journal</b></p>
+<ol>
+<li>C.R. Srinivasan, <b>P. Kumar</b>, S. Meenatchi Sundaram, "Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation Using Guided Breathing", <i>Scientific Reports</i> 16, 15327 (Springer Nature), published 1 Apr 2026. doi:10.1038/s41598-026-46105-9.</li>
+<li>"Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study", <i>Applied Psychophysiology and Biofeedback</i> (Springer Nature), accepted, in press.</li>
+</ol>
+<p><b>Peer-reviewed conference</b></p>
+<ol start="3">
+<li><b>P. Kumar</b>, V. Koreboina, "Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing", <i>IEEE Vehicular Technology Conference (VTC)</i>, Nice, France, March 2026. First author.</li>
+</ol>
+<p><b>Under review</b></p>
+<ol start="4">
+<li><b>P. Kumar</b> (first author), "Reliable Causal Estimation under Latent Markov Confounding", under double-blind review.</li>
+</ol>
+</div>
+
+<h2>Patents (Indian provisional applications, co-inventor)</h2>
+<div class="in"><ol>
+<li>"A System and Method for Long-Range Telemetry and Observability for Solar Electric Vehicles", 202541064383, filed 5 Jul 2025. Race-engineering telemetry: sensor fusion and GIS analysis, with stochastic models over weather, irradiance and elevation recommending speed and state of charge over a long-range lossless link.</li>
+<li>"A System and Method for Adaptive Interface in Electric Vehicle Control and Monitoring Applications", 202541050036, filed 24 May 2025. An EV instrument cluster designed to reduce driver cognitive load and power consumption.</li>
+<li>"A System and Method for Automated Robotic Solar Panel Cleaning with Obstacle Detection and Removal", 202541079610, filed 22 Aug 2025. Microcontroller control with ultrasonic edge and obstacle detection, motorised drive and a rotating soft-bristle brush.</li>
+</ol></div>
+
+<h2>Open-Source Research Software</h2>
+<div class="in"><ol>
+<li><b>vLLM</b> (#44794, open, in review): FlowPrefill, sub-chunk prefill preemption in the v1 scheduler using CUDA events, with a starvation bound found during benchmarking. P99 time-to-first-token &minus;21% (991 to 779 ms) and mean TTFT &minus;8.5% on Qwen3-1.7B, with no added host syncs.</li>
+<li><b>SGLang</b>: P-EAGLE parallel speculative drafting, a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x faster than the PyTorch reference) plus host-sync-free dynamic speculation length. Also diagnosed a DSpark checkpoint-convention mismatch that collapsed speculative accept length from ~4 to ~1.1, with a gated fix and 8 regression tests.</li>
+<li><b>Microsoft Vidur</b> (#80, open): DeepSeek-V3 and Mixtral MoE models and a disaggregated prefill/decode scheduler modelling KV-transfer cost over NVLink, InfiniBand and PCIe.</li>
+<li><b>JPMorgan QOKit</b> (#139, open): on-the-fly Ising-energy evaluation inside the CUDA kernel (popcount parity), 4.9x faster at 18 qubits and up to 256 MB less VRAM at 26 qubits.</li>
+<li><b>Anthropic Python SDK</b> (#1663, open): a linear-time streaming drain path that defers text/JSON assembly to block end (fixes #1649).</li>
+<li><b>FINOS PyLegend</b> (#311, open): Time, Variant and Binary primitive types through the full type chain.</li>
+</ol></div>
+
+<h2>Professional Experience</h2>
+<div class="in">
+<div class="ent"><div class="row"><b>Chief Technology Officer - Guaq AI, Bengaluru</b><span class="d">Jul 2026 - Present</span></div>
+<ul>
+<li>Built and run Employed (jobs.guaqai.me), a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source integrations, with 92% re-verified live each week.</li>
+<li>Found that most of the early target list was fabricated (3,335 of 4,962 hosts did not resolve), rebuilt discovery to verify before writing, and grew verified coverage from 2.1K to 14.4K employers; grew the index ~14&times; in nine weeks while cutting feed latency 22&times;.</li>
+<li>Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow, ~540K rows): feed 2.2 s to 0.1 s, search 9 s to 0.04 s, with row-for-row parity on 18 persona audits.</li>
+<li>Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, OpenID discovery), distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly downloads.</li>
+<li>Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records; CI/CD as a parallel DAG (1,957 unit tests in 25 s).</li>
+<li>Built event-driven regulatory ingestion over the Federal Register, eCFR and 50+ US state agencies with LegalBERT topic classification (95%+), semantic diffing and human-in-the-loop review, under 15 minutes to insight.</li>
+<li>Grew the B2B side to $25K MRR within about three months of starting as CTO, across clients in hospitality, real estate, education, government, finance and retail.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Founding Engineer - Fettle, Hyderabad</b><span class="d">Jan 2026 - Jun 2026</span></div>
+<ul>
+<li>Took a hospital voice agent from a managed-platform prototype (Vapi + Twilio) to a self-hosted trilingual production stack (LiveKit SFU, SIP, Asterisk; Soniox STT, GPT-4o, Cartesia TTS) in four months: first response ~4 s to under 800 ms, CPU &minus;30% on a 4 GB host.</li>
+<li>Wrote crash-safe call concurrency with per-call Redis TTL locks, ending "stalled campaign" deadlocks; led the May 2026 outage post-mortem.</li>
+<li>Consolidated four healthcare products onto one multi-tenant FastAPI/PostgreSQL backend (38 tables, 69 indexes, 195 tests), so a new hospital is a configuration change rather than a code fork.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Machine Learning Engineer - Teachafy Labs, Bengaluru</b><span class="d">Jul 2025 - Dec 2025</span></div>
+<ul>
+<li>Built a distributed OCR and translation pipeline for bilingual government PDFs (page-parallel Gemini OCR to structured Markdown to re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues; deployed on Kubernetes with HPA autoscaling and published on PyPI.</li>
+<li>Benchmarked every release against real government circulars; found a regression that OCR'd every multi-page PDF as its last page and a lock bug that duplicated ~20% of model calls, and fixed both with AST-level regression tests.</li>
+<li>Built a generative design tool for a luxury fashion house: template-driven 3D variations with a bill of materials costed from live inventory, rendered through depth/normal-guided FLUX ControlNet across six camera angles.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Firmware Engineer - Symbionic</b><span class="d">Apr 2025 - Jun 2025</span></div>
+<ul><li>Built a DMA-backed multi-channel EMG/EEG acquisition pipeline on ESP32 with STFT features, feeding a TensorRT-optimised LSTM + transformer classifier on Jetson Orin (~95% accuracy, sub-second control latency, 30 W budget).</li></ul></div>
+<div class="ent"><div class="row"><b>Founding Engineer - Foodswipe, Bengaluru</b><span class="d">Jan 2025 - Jun 2025</span></div>
+<ul><li>Built a hybrid food recommendation system and kept every Core Web Vital in Google's "good" band for real users (p75 LCP 1.97 s, INP 120 ms, CLS 0.06).</li></ul></div>
+<div class="ent"><div class="row"><b>Embedded Software Engineer - Krop AI, Mangaluru</b><span class="d">Sep 2024 - Nov 2024</span></div>
+<ul><li>Wrote ESP32 DMA drivers for Atlas Scientific I2C sensing probes and a Jetson Nano crop-health vision model (93.47% test accuracy on field-collected plantation imagery).</li></ul></div>
+<div class="ent"><div class="row"><b>Forward Deployed Engineer - DCPR AI, Bengaluru</b><span class="d">Jul 2024 - Dec 2024</span></div>
+<ul>
+<li>Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant) that cites the exact document and page at ~98% accuracy, shortening compliance timelines for real-estate developers by ~60%.</li>
+<li>Replaced a sequential n8n workflow with page-parallel Python workers (6.5&times; throughput on the same corpus), scaling near-linearly across replicas (2.61&times; at 3) with exactly-once delivery under Redis or file locks.</li>
+<li>Built compositional fashion image search (per-garment CLIP crops, CIE Lab colour attributes, depth-verified layering) that took colour-swap discrimination from 0.60 to 1.00 at ~32 ms per query; benchmarked on 2,010 corpus-grounded queries (R@5 0.913) with ablations.</li>
+<li>Built a WhatsApp HR agent over Frappe (Google ADK) with geofenced attendance and a two-way Frappe-Supabase sync covered by 109 tests.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Digital Design Engineer - CoreEL Technologies, Bengaluru</b><span class="d">Apr 2024 - Jun 2024</span></div>
+<ul><li>Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specifications and brought them up on a Zynq-7000 FPGA (Vivado/Vitis), closing timing with the UVM verification team.</li></ul></div>
+<div class="ent"><div class="row"><b>Systems Head - Team SolarMobil, MIT Manipal</b><span class="d">Sep 2023 - Aug 2026</span></div>
+<ul>
+<li>Rose from Junior Member to Electronics Head of a ~40-member team in 19 months. Architected the car's low-voltage electronics around a central STM32H7 ECU on FreeRTOS with 40+ CAN sensor drivers across two vehicle generations.</li>
+<li>Built the real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT receding-horizon MPC (17 ms median, 42 ms p99 solve) on a Raspberry Pi 5 from live XBee telemetry (published at IEEE VTC 2026).</li>
+<li>Wrote the STM32H750 driver-display firmware (FreeRTOS, TouchGFX, QSPI boot); diagnosed a FreeRTOS-TouchGFX initialisation race whose fix was adopted upstream by FastBit Embedded Systems; designed a custom BMS architecture and a 4 km sub-GHz telemetry link.</li>
+<li>The team won 8 awards across ESVC 2025 and 2026, including Best Engineering Design both years.</li>
+</ul></div>
+<div class="ent"><div class="row"><b>Founder's Office - The Kraftr Culture, Manipal</b><span class="d">Aug 2023 - Jan 2024</span></div>
+<ul><li>Built investor decks and ran outreach to 30+ VCs and angels; shaped strategy with the CEO for a sustainable-fashion brand.</li></ul></div>
+<div class="ent"><div class="row"><b>Founding Engineer - Project fATE, Bengaluru</b><span class="d">Jun 2021 - Dec 2021</span></div>
+<ul><li>Led a volunteer team of teen developers across 8+ countries and 5+ time zones shipping a Flutter + Firebase + Maps app that redistributed 1,000+ kg of surplus food (500+ users).</li></ul></div>
+</div>
+
+<h2>Selected Projects</h2>
+<div class="in">
+<div class="ent"><div class="row"><b>Holographic computing interface (with Dr Kanthi M, Dept. of ECE, MIT Manipal)</b><span class="d">ongoing</span></div>
+<p>Gesture- and voice-controlled holographic interface on Jetson AGX Orin (custom Yocto image, Wayland IPC control, TensorRT/VPI inference on CSI-camera and I2S-microphone streams), targeting sub-250 ms end-to-end latency.</p></div>
+<div class="ent"><div class="row"><b>Low-latency matching engine (C++20, Verilog)</b></div>
+<p>Wait-free SPSC ingress and an allocation-free price-time order book: 15 ns SPSC p99, 27 ns match p99, 57M ops/s, measured with RDTSC and perf counters on a pinned core; zero-copy FIX parser (8.3M msg/s), AF_XDP/eBPF ingress and a byte-streaming Verilog FIX parser for Artix-7.</p></div>
+<div class="ent"><div class="row"><b>Quantitative research platform</b></div>
+<p>Walk-forward alpha research with purged and embargoed splits and HMM regimes; invalidated my own 1.59-Sharpe result with a label-shuffle null test (67% retained under random labels) and made "beats its own null" a hard gate, with 84 executable hygiene tests over a hash-verified point-in-time data lake of 29 sources.</p></div>
+<div class="ent"><div class="row"><b>GPU cluster and local inference</b></div>
+<p>Two-node SLURM + OpenMPI 5 cluster with CUDA-aware MPI, verified end to end with GPU device-buffer tests; serve a 35B-parameter mixture-of-experts model with llama.cpp on a single 8 GB GPU.</p></div>
+<div class="ent"><div class="row"><b>RV32I processor core (Verilog)</b></div>
+<p>Single-cycle RV32I core (decode, control, ALU, branch unit, load/store alignment, register file) verified with a waveform-driven testbench.</p></div>
+</div>
+
+<h2>Leadership, Teaching and Service</h2>
+<div class="in">
+<div class="row"><span><b>Shaper</b>, Global Shapers Community (World Economic Forum), Bangalore Hub</span><span class="d">Nov 2026 - Present</span></div>
+<div class="row"><span><b>Working Group Member</b> (RISC-V, PyTorch), The Linux Foundation</span><span class="d">Sep 2026 - Present</span></div>
+<div class="row"><span><b>Crew Member</b>, TEDxMAHE: organised TEDxMAHE 2025</span><span class="d">Jul 2025 - Dec 2025</span></div>
+<div class="row"><span><b>Dev Team Lead</b>, Student Council, MIT Manipal</span><span class="d">Dec 2024 - Nov 2025</span></div>
+<p class="note" style="margin-left:12pt">Led distributed ticketing for the university's cultural and technical festivals on AWS ECS/Fargate (10&times; burst loads, 99.99% uptime); introduced code reviews and sprints across the student-council dev teams of the university's major institutes.</p>
+<div class="row"><span><b>Core Committee</b>, TechTatva, MIT Manipal</span><span class="d">Nov 2024 - Oct 2025</span></div>
+<p class="note" style="margin-left:12pt">Built and ran the Manipal Hackathon 2024 portals (300+ teams, 15K+ peak daily active sessions); mentored junior developers through Manipal Hackathon 2025's build sprints.</p>
+<div class="row"><span><b>Sub Head of Web &amp; Development</b>, Manipal The Talk Network (MTTN)</span><span class="d">Sep 2024 - Aug 2025</span></div>
+<div class="row"><span><b>Head of Hardware</b>, Manipal Open Source Society: OpenLANE / SkyWater SKY130 RTL-to-GDSII workshops for 300+ participants</span><span class="d">Aug 2024 - Jul 2025</span></div>
+<div class="row"><span><b>Sub Head of Development</b>, Google Developer Student Clubs, MIT Manipal</span><span class="d">Aug 2023 - Jul 2024</span></div>
+<div class="row"><span><b>Mentor</b>, Team SolarMobil: recruitment task phase, STM32 and TouchGFX onboarding curricula, firmware reviews</span><span class="d"></span></div>
+<div class="row"><span><b>Youth Volunteer</b>, United Nations Volunteers (V-Force): countered pandemic misinformation with verified public-health guidance</span><span class="d">May 2020 - Apr 2021</span></div>
+<div class="row"><span><b>Cadet</b>, National Cadet Corps, 1 Karnataka Battalion: 'A' Certificate with Alpha grade</span><span class="d">Jun 2018 - May 2020</span></div>
+</div>
+
+<h2>Professional Memberships</h2>
+<div class="in"><p>IEEE Student Member (since Oct 2023); ACM Student Member (since Aug 2023); Institution of Engineers (India), Student Member (since Jul 2023); IAESTE (since Jul 2023).</p></div>
+
+<h2>Awards and Honours</h2>
+<div class="in">
+<div class="row"><span><b>Finalist</b> (top 30 of 13K+ teams), VibeCon (Y Combinator &amp; Emergent)</span><span class="d">Apr 2026</span></div>
+<div class="row"><span><b>Best Engineering Design</b>, Electric Solar Vehicle Challenge (ISIE India), Team SolarMobil; the team won 8 awards across 2025 and 2026</span><span class="d">2026</span></div>
+<div class="row"><span><b>IAESTE India Nomination</b>: nominated from a nationwide pool for an offer from Lumiphase AG, Germany</span><span class="d">Apr 2025</span></div>
+<div class="row"><span><b>Best Engineering Design</b> and <b>Fastest Acceleration</b>, Electric Solar Vehicle Challenge (ISIE India)</span><span class="d">Mar 2025</span></div>
+<div class="row"><span><b>Best Paper Award</b>, Junior Social Scientist Conference (Christ University)</span><span class="d">Aug 2022</span></div>
+<div class="row"><span><b>Fr. Peter Mermier Scholarship</b>, St. Francis De Sales Public School</span><span class="d">Sep 2021</span></div>
+<div class="row"><span>Podium finishes in two of three events, all-India Robo Expo</span><span class="d">2019</span></div>
+<div class="row"><span><b>Merit Plus</b>, Spell Bee International</span><span class="d">Mar 2016</span></div>
+</div>
+
+<h2>Certifications</h2>
+<div class="in">
+<p>Claude Certified Architect - Foundations (Anthropic, 2026). Coursera Professional Certificates (2026): AWS Cloud Solutions Architect; ISC2 Systems Security Certified Practitioner (SSCP); Snowflake Data Engineering; Microsoft Power BI Developer and Architect.</p>
+</div>
+
+<h2>Technical Skills</h2>
+<div class="in">
+<p><i>Languages:</i> Python, C++20, C, Go, Java, TypeScript/JavaScript, Kotlin, SQL, Verilog/SystemVerilog, Bash, LaTeX.</p>
+<p><i>ML and inference:</i> vLLM, SGLang, Triton kernels, CUDA, TensorRT, LLM serving simulation (Vidur), LiveKit voice agents, CLIP retrieval, diffusion with ControlNet, PINN/LSTM, XGBoost.</p>
+<p><i>Statistics:</i> double machine learning, hidden Markov models, HAC inference, purged cross-validation.</p>
+<p><i>Systems:</i> Linux, Docker, Kubernetes, SLURM/MPI, PostgreSQL, Redis, Celery, GitHub Actions, AWS, GCP.</p>
+<p><i>Embedded and hardware:</i> STM32, ESP32, NVIDIA Jetson, FreeRTOS, TouchGFX, CAN, Zynq-7000 FPGA (Vivado/Vitis), CasADi/IPOPT.</p>
+</div>
+
+<h2>Languages</h2>
+<div class="in"><p>English and Hindi (native or bilingual); Kannada (limited working); Tamil, French, German, Italian, Russian and Spanish (elementary).</p></div>
+
+<h2>References</h2>
+<div class="in"><p>Available on request.</p></div>
+</body></html>

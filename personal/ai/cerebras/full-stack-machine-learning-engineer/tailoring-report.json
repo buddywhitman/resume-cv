@@ -1,13 +1,30 @@
 {
  "title": "Full Stack Machine Learning Engineer",
  "company": "Cerebras",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Machine Learning Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Full Stack Machine Learning Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
  "tracks": [
   "ml-infra",
   "full-stack",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.989,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -71,21 +88,9 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.19",
-   "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-guaq.01",
    "entry": "exp-guaq",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.27",
-   "entry": "exp-guaq",
-   "grade": "R",
    "status": "ship"
   },
   {
@@ -107,7 +112,19 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"

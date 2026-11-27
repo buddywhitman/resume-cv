@@ -84,6 +84,8 @@ Compensation & benefits
 
  - All the hardware, subscriptions, tools, and services you need
 
+ - Quarterly sports allowance for the gym, classes, or whatever keeps you active
+
  - Team off-sites twice a year: we’ve recently been to the Alps, Saint-Tropez, and Marbella
 
 

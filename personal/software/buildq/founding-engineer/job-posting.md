@@ -8,7 +8,7 @@ Hacker Newsnew | past | comments | ask | show | jobs | submit	login
 
 	
 	
-dylan-buildq 8 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
+dylan-buildq 17 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
 
 
 BuildQ | Founding Engineer | REMOTE (PT to ET overlap preferred) | $130K - $150K + equity | Full-time | Seed | https://buildq.ai/careers/founding-engineer
@@ -20,12 +20,6 @@ We're looking for a Founding Engineer to join 2 of us on the engineering team. Y
 Stack: Rails, Python, React, TS, Postgres, AWS
 
 Email careers@buildq.ai with "HN Founding Engineer", anything you're proud to share that you've built, and any questions you may have.
-
-
-
-	
- help
-
 
 
 

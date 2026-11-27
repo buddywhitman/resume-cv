@@ -1,13 +1,35 @@
 {
  "title": "HPC Operations Engineer",
  "company": "Jump Trading",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "ml-infra",
   "ai-eng",
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -54,6 +76,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -72,15 +100,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -106,12 +128,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.06",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -130,6 +146,7 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "infrastructure",
    "linux",
    "slurm",
    "engine",
@@ -137,14 +154,15 @@
   ],
   "in_kb_not_on_page": [
    "performance",
+   "networks",
    "policy"
   ],
   "repeated_in_jd_not_in_kb": [
    "hpc operations",
-   "sydney and mumbai",
    "primary job function",
    "write code",
    "technology trading signals",
+   "sydney and mumbai",
    "research programs",
    "performance computing",
    "parallel filesystems",

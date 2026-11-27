@@ -576,6 +576,8 @@ def packet(jid, overrides=None, reviewed=False, force=False):
         job["elig"] = dict({k: e[k] for k in ("verdict", "reasons", "needs", "checked_with_jd")}, remote=e["facts"].get("remote"), contractor_route=e["facts"].get("contractor_route"))
         save(job)
     scope = (job.get("location_scope") or "").lower()
+    if not scope and re.search(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|gurugram|gurgaon|noida|delhi|kolkata|ahmedabad)\b", job.get("location") or "", re.I):
+        scope = "india"      # rows added by intake carry no scope; without this an Indian office printed the abroad (visa) availability line
     geo = "india" if scope == "india" else (scope if scope in ("us", "uk", "ca") else "remote")
     mode = "remote" if (job.get("work_mode") == "remote" or scope == "remote" or (job.get("elig") or {}).get("remote")) else "onsite"
     if (job.get("elig") or {}).get("contractor_route"):

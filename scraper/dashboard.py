@@ -578,14 +578,14 @@ def intel_api(conn, name: str, params: dict, ent: dict):
 INTEL_API_DOCS = {
     "tickers": "Every ticker we map, with open roles and same-store change. days",
     "entity": "Resolve one key to its employers. key=T:NVDA, S:Financials, I:Semiconductors",
-    "sectors": "Every group at level=sector|industry|cap_band|employee_band with open roles, "
+    "sectors": "Every group at level=sector|industry|cap_band|employee_band|funding_stage with open roles, "
                "same-store change and sourced/inferred counts. days, level",
     "series": "Daily same-store index for an entity, a dimension or the market. entity, days, "
               "dim=total|country|city|function|seniority|skill, key",
     "compare": "Up to eight entities on one axis, with their function mix. entity=T:NVDA,T:AMD, "
                "days, dim, key",
     "movers": "Largest same-store changes. kind, group=company|ticker|sector|industry|cap_band|"
-              "employee_band|market, days, key, "
+              "employee_band|funding_stage|market, days, key, "
               "min_base, limit, entity, include_coverage",
     "geography": "Where an entity or the market hires. entity, days, level=country|city",
     "visa": "Stated visa sponsorship share (stated only, never inferred). group, country, "

@@ -65,7 +65,7 @@ work_authorization: India. Others need sponsorship (see market-strategy.md)
 
 ## Honours
 - **Best Engineering Design & Fastest Acceleration, ESVC 2025** (Team SolarMobil).
-- 8th of 13K+ teams, Emergent × YC VibeCon 2025 (not a YC batch).
+- Finalist (top 30 of 13K+ teams), Emergent × YC VibeCon, Apr 2026 (not a YC batch; LinkedIn honours 2026-11-25).
 - IAESTE nomination (Lumiphase AG, Germany).
 - 2nd prize, intercollegiate science fair, 2020 (ESP32 voice assistant, in 10th grade).
 - National robotics competition awards, 2019 (confirm names).

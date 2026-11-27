@@ -13393,7 +13393,7 @@ function iaRenderSectors(){
   if (!IA.built.sectors) {
     IA.built.sectors = true;
     sec.innerHTML = "<div class='ia-head'><h3>Sectors and industries</h3><p class='sub'>Every employer we can classify, grouped by GICS sector or by industry, with same-store change. Listed issuers carry the sector their index constituent list gives (GICS, ICB or NSE); other employers get one only when their own name or role mix makes it plain, and those are counted separately as inferred. Click a row to compare it.</p></div>" +
-      "<div class='ia-controls'><label class='ia-f'><span>Level</span><select id='iaSeLevel'><option value='sector'>Sector</option><option value='industry'>Industry</option><option value='cap_band'>Market cap</option><option value='employee_band'>Employees</option></select></label>" +
+      "<div class='ia-controls'><label class='ia-f'><span>Level</span><select id='iaSeLevel'><option value='sector'>Sector</option><option value='industry'>Industry</option><option value='cap_band'>Market cap</option><option value='employee_band'>Employees</option><option value='funding_stage'>Funding stage (private)</option></select></label>" +
       "<label class='ia-f'><span>Window</span><select id='iaSeDays'><option>7</option><option>14</option><option>30</option><option>60</option><option>90</option></select></label>" +
       "<label class='ia-chk'><input type='checkbox' id='iaSeSourced'> Sourced classifications only</label></div>" +
       "<div class='card ia-card' data-iacard='sectors-index'><div class='sec-h'>Hiring index by sector (start = 100)</div><div id='iaSeChart'></div></div>" +
@@ -13408,7 +13408,7 @@ function iaRenderSectors(){
     iaGet("sectors", { days: days, level: level }, "sectors").then(function(d){
       var rows = (d.rows || []).filter(function(r){ return !sourced || r.sourced_companies > 0; });
       var cols = [
-        { key: "name", label: { industry: "Industry", cap_band: "Market cap", employee_band: "Employees" }[level] || "Sector", fmt: function(r){ return esc(r.name) + (level === "industry" && r.sector ? " <span class='ia-sub'>" + esc(r.sector) + "</span>" : ""); } },
+        { key: "name", label: { industry: "Industry", cap_band: "Market cap", employee_band: "Employees", funding_stage: "Funding stage" }[level] || "Sector", fmt: function(r){ return esc(r.name) + (level === "industry" && r.sector ? " <span class='ia-sub'>" + esc(r.sector) + "</span>" : ""); } },
         { key: "open_roles", label: "Open roles", num: true, fmt: function(r){ return iaFmt(r.open_roles); } },
         { key: "chg_7_pct", label: "7d", num: true, fmt: function(r){ return iaPct(r.chg_7_pct); } },
         { key: "chg_" + d.window_days + "_pct", label: d.window_days + "d", num: true, fmt: function(r){ return iaPct(r["chg_" + d.window_days + "_pct"]); } },
@@ -13736,7 +13736,7 @@ function iaRenderMovers(){
     IA.built.movers = true;
     sec.innerHTML = "<div class='ia-head'><h3>Movers</h3><p class='sub'>The largest same-store changes between two daily snapshots: which employers, tickers, countries, cities or functions suddenly hired more or less. Moves that come from a careers board we added or repaired are left out unless you ask for them.</p></div>" +
       "<div class='ia-controls'><label class='ia-f'><span>What moved</span><select id='iaMvKind'>" + IA_DIMS.map(function(d){ return "<option value='" + d[0] + "'>" + esc(d[1]) + "</option>"; }).join("") + "</select></label>" +
-      "<label class='ia-f'><span>Group by</span><select id='iaMvGroup'><option value='company'>Employer</option><option value='ticker'>Ticker</option><option value='sector'>Sector</option><option value='industry'>Industry</option><option value='cap_band'>Market-cap band</option><option value='employee_band'>Employee band</option><option value='market'>Whole market</option></select></label>" +
+      "<label class='ia-f'><span>Group by</span><select id='iaMvGroup'><option value='company'>Employer</option><option value='ticker'>Ticker</option><option value='sector'>Sector</option><option value='industry'>Industry</option><option value='cap_band'>Market-cap band</option><option value='employee_band'>Employee band</option><option value='funding_stage'>Funding stage (private)</option><option value='market'>Whole market</option></select></label>" +
       "<label class='ia-f'><span>Over</span><select id='iaMvDays'><option value='1'>1 day</option><option value='3'>3 days</option><option value='7'>7 days</option><option value='14'>14 days</option><option value='30'>30 days</option></select></label>" +
       "<label class='ia-f'><span>Only this value</span><input id='iaMvKey' placeholder='e.g. india' disabled></label>" +
       "<label class='ia-f'><span>Minimum roles</span><input id='iaMvMin' type='number' min='1' max='10000'></label>" +

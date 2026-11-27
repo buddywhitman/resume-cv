@@ -1,13 +1,35 @@
 {
  "title": "Forward Deployed Engineer, Physical AI Infrastructure",
  "company": "Nebius",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "ml-infra",
   "forward-deployed",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.991,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -22,6 +44,7 @@
    "LLM",
    "LLMs",
    "agents",
+   "Agentic",
    "evaluation",
    "inference",
    "model serving",
@@ -46,6 +69,7 @@
    "LLM",
    "LLMs",
    "agents",
+   "Agentic",
    "evaluation",
    "inference",
    "model serving",
@@ -68,7 +92,7 @@
    "memory management"
   ],
   "coverage": 1.0,
-  "jd_match": 0.759
+  "jd_match": 0.767
  },
  "bullets": [
   {
@@ -102,27 +126,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "proj-homelab.01",
-   "entry": "proj-homelab",
-   "grade": "A",
    "status": "ship"
   },
   {
@@ -166,9 +190,9 @@
    "cuda"
   ],
   "in_kb_not_on_page": [
-   "factory",
    "nvidia",
    "policy",
+   "factory",
    "lab",
    "early"
   ],
@@ -177,17 +201,17 @@
    "deployed engineer physical",
    "types pdf doc",
    "txt rtf maximum",
-   "trends across regions",
    "token factory",
    "simulation synthetic data",
    "serverless and token",
    "rtf maximum size",
    "remote europe",
-   "recent trends",
-   "prices and recent",
    "policy opens",
    "pdf doc docx",
-   "nebius nebius"
+   "nebius nebius",
+   "model serving",
+   "model servers",
+   "file types pdf"
   ]
  },
  "gate": {

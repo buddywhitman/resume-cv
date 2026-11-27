@@ -1,0 +1,6 @@
+# Deep-tier override for CrewAI · Forward Deployed Engineer (Bangalore, remote). Facts and numbers are from career-kb only.
+headline: "Forward Deployed Engineer · AI agents, multi-agent systems, Python"
+summary: "Forward deployed engineer for AI agents: put a trilingual voice agent into a 38-doctor hospital, built a Google ADK WhatsApp HR agent over Frappe (~5,000 hours/week automated, 17+ institutions), and shipped a remote MCP server with OAuth 2.1 used from Claude and ChatGPT."
+sections: [experience, open_source, projects, skills, education, publications]
+pin_bullets: [exp-fettle.19, exp-fettle.20, exp-teachafy.03, exp-teachafy.06, exp-dcpr.04, exp-guaq.09]
+extra_keywords: ["Python", "APIs", "RAG", "LLMs", "workflow orchestration", "multi-agent", "customer-facing", "enterprise"]

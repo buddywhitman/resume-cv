@@ -263,7 +263,9 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     # headcount IS the product, so posting volume is a far more direct revenue proxy
     # than it is for a product company.
     "infosys bpm":             ("INFY", "NSE", "IN", "infosys"),
-    "ltimindtree":             ("LTIM", "NSE", "IN", None),
+    # NSE symbol LTIM -> LTM from 2026-02-27; the company is LTM Limited from 2026-04-17.
+    "ltimindtree":             ("LTM", "NSE", "IN", None),
+    "ltm":                     ("LTM", "NSE", "IN", None),
     "l&t":                     ("LT", "NSE", "IN", None),
     "tech mahindra":           ("TECHM", "NSE", "IN", None),
     "mphasis":                 ("MPHASIS", "NSE", "IN", None),
@@ -275,7 +277,15 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "cyient":                  ("CYIENT", "NSE", "IN", None),
     "kpit":                    ("KPITTECH", "NSE", "IN", None),
     "tata elxsi":              ("TATAELXSI", "NSE", "IN", None),
-    "tata motors":             ("TATAMOTORS", "NSE", "IN", None),
+    # Demerged 2025-10-01. The old listing became Tata Motors Passenger Vehicles (TMPV,
+    # from 2025-10-24: PV, EV, JLR); the CV business listed separately as TMCV and took
+    # the name "Tata Motors Limited". A bare "Tata Motors" posting can be either company,
+    # so it gets no ticker (rejected in data/listed_issuers.json): one company's hiring on
+    # the other's position is worse than none.
+    "tata motors passenger vehicles": ("TMPV", "NSE", "IN", None),
+    "tata passenger electric mobility": ("TMPV", "NSE", "IN", "tata motors passenger vehicles"),
+    "jaguar land rover":       ("TMPV", "NSE", "IN", "tata motors passenger vehicles"),
+    "tata motors commercial vehicles": ("TMCV", "NSE", "IN", None),
     "tata steel":              ("TATASTEEL", "NSE", "IN", None),
     "tata power":              ("TATAPOWER", "NSE", "IN", None),
     "mahindra & mahindra":     ("M&M", "NSE", "IN", None),
@@ -303,8 +313,10 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "cipla":                   ("CIPLA", "NSE", "IN", None),
     "divis laboratories":      ("DIVISLAB", "NSE", "IN", None),
     "biocon":                  ("BIOCON", "NSE", "IN", None),
-    "larsen & toubro infotech": ("LTIM", "NSE", "IN", None),
-    "zomato":                  ("ZOMATO", "NSE", "IN", None),
+    "larsen & toubro infotech": ("LTM", "NSE", "IN", None),
+    # Zomato Ltd renamed Eternal Ltd in 2025; NSE symbol ZOMATO -> ETERNAL. Blinkit is wholly owned.
+    "zomato":                  ("ETERNAL", "NSE", "IN", None),
+    "blinkit":                 ("ETERNAL", "NSE", "IN", "zomato"),
     "swiggy":                  ("SWIGGY", "NSE", "IN", None),
     "paytm":                   ("PAYTM", "NSE", "IN", None),
     "policybazaar":            ("POLICYBZR", "NSE", "IN", None),
@@ -346,7 +358,10 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "kyndryl":                 ("KD", "NYSE", "US", None),
     "cigna":                   ("CI", "NYSE", "US", None),
     "valeo":                   ("FR", "EPA", "FR", None),
-    "ntt data":                ("9613", "TSE", "JP", None),
+    # NTT Data (9613) was taken private by its parent NTT (tender offer closed 2025-06-19,
+    # delisted from TSE Prime 2025-09-26). Its hiring now belongs to NTT, Inc. (9432).
+    "ntt":                     ("9432", "TSE", "JP", None),
+    "ntt data":                ("9432", "TSE", "JP", "ntt"),
 }
 
 # Variant -> canonical. Only strings a person has confirmed; never generated.
@@ -400,10 +415,12 @@ ALIASES: dict[str, str] = {
     "the cigna": "cigna",
     "cigna healthcare": "cigna",
     "dbs": "dbs bank",
-    "ntt": "ntt data",
     "jio": "jio platforms",
     "infosys limited": "infosys",
     "lti": "ltimindtree",
+    "ltm limited": "ltimindtree",
+    "eternal": "zomato",
+    "tml commercial vehicles": "tata motors commercial vehicles",
     "larsen & toubro infotech ": "ltimindtree",
     "dhl": "deutsche post dhl",
     "northrop": "northrop grumman",
@@ -670,6 +687,16 @@ ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS founded_year INTEGER;
 ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS size_as_of DATE;
 CREATE INDEX IF NOT EXISTS idx_company_entities_cap_band ON company_entities (cap_band)
     WHERE cap_band IS NOT NULL;
+-- Funding stage for unlisted employers (data/startup_funding.json, built by
+-- scripts/audits/ticker_registry/build_funding.py from a vendor export; funding_source
+-- names the vendor). NULL for listed issuers and for employers the vendor row was not
+-- verified against.
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_stage TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_last_round TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_last_round_on DATE;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_total_usd BIGINT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_source TEXT;
+ALTER TABLE company_entities ADD COLUMN IF NOT EXISTS funding_as_of DATE;
 """
 
 
@@ -703,6 +730,19 @@ def _load_size() -> dict:
 # {symbol: {market_cap_usd, cap_band, employees, employee_band, founded_year, ...}}
 SIZE: dict = _load_size()
 CAP_BANDS = ("mega", "large", "mid", "small", "micro", "nano")
+def _load_funding() -> tuple:
+    try:
+        doc = json.loads((Path(__file__).parent / "data" / "startup_funding.json")
+                         .read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}, None, None
+    return doc.get("companies", {}), doc.get("source"), doc.get("as_of")
+
+
+# {employer name, lower-cased exactly as the board writes it: {funding_stage, ...}}. Keyed
+# by the raw name, not normalize(): a generic name must not lend funding to a namesake.
+FUNDING, FUNDING_SOURCE, FUNDING_AS_OF = _load_funding()
+FUNDING_STAGES = ("Seed", "Early-stage venture", "Late-stage venture", "Private equity")
 EMPLOYEE_BANDS = ("10,001+", "5,001-10,000", "1,001-5,000", "501-1,000", "201-500", "51-200",
                   "11-50", "1-10")
 
@@ -790,7 +830,7 @@ def refresh(conn, limit: int = 0) -> dict:
         for co, dom, n in cur.fetchall():
             mix.setdefault(co, {})[dom or "unspecified"] = n
         stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0, "with_sector": 0,
-                 "with_size": 0}
+                 "with_size": 0, "with_funding": 0}
         for company, postings in rows:
             r = resolve(company)
             sector, industry, sector_source = sector_for(r, company, mix.get(company))
@@ -799,6 +839,9 @@ def refresh(conn, limit: int = 0) -> dict:
             z = SIZE.get(r["ticker"] or "", {})
             if z:
                 stats["with_size"] += 1
+            f = {} if r["ticker"] else FUNDING.get(company.strip().lower(), {})
+            if f:
+                stats["with_funding"] += 1
             if r["ticker"]:
                 stats["with_ticker"] += 1
             if r["method"] == "normalized_only":
@@ -807,8 +850,11 @@ def refresh(conn, limit: int = 0) -> dict:
                 INSERT INTO company_entities (raw_company, canonical, ticker, exchange,
                     country, parent, business_unit, method, postings, sector, industry,
                     sector_source, market_cap_usd, cap_band, employees, employee_band,
-                    founded_year, size_as_of, updated_at)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, NOW())
+                    founded_year, size_as_of, funding_stage, funding_last_round,
+                    funding_last_round_on, funding_total_usd, funding_source, funding_as_of,
+                    updated_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
+                        %s,%s,%s,%s,%s,%s, NOW())
                 ON CONFLICT (raw_company) DO UPDATE SET
                     canonical = CASE WHEN company_entities.reviewed_by IS NULL
                                      THEN EXCLUDED.canonical ELSE company_entities.canonical END,
@@ -845,10 +891,18 @@ def refresh(conn, limit: int = 0) -> dict:
                     market_cap_usd = EXCLUDED.market_cap_usd, cap_band = EXCLUDED.cap_band,
                     employees = EXCLUDED.employees, employee_band = EXCLUDED.employee_band,
                     founded_year = EXCLUDED.founded_year, size_as_of = EXCLUDED.size_as_of,
+                    funding_stage = EXCLUDED.funding_stage,
+                    funding_last_round = EXCLUDED.funding_last_round,
+                    funding_last_round_on = EXCLUDED.funding_last_round_on,
+                    funding_total_usd = EXCLUDED.funding_total_usd,
+                    funding_source = EXCLUDED.funding_source, funding_as_of = EXCLUDED.funding_as_of,
                     updated_at = NOW();
             """, (company, r["canonical"], r["ticker"], r["exchange"], r["country"],
                   r["parent"], r["business_unit"], r["method"], postings, sector, industry,
                   sector_source, z.get("market_cap_usd"), z.get("cap_band"), z.get("employees"),
-                  z.get("employee_band"), z.get("founded_year"), z.get("market_cap_as_of")))
+                  z.get("employee_band"), z.get("founded_year"), z.get("market_cap_as_of"),
+                  f.get("funding_stage"), f.get("last_round"), f.get("last_round_on"),
+                  f.get("funding_total_usd"), FUNDING_SOURCE if f else None,
+                  FUNDING_AS_OF if f else None))
     conn.commit()
     return stats

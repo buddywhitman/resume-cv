@@ -1,26 +1,52 @@
 {
  "title": "Associate Test Systems Engineer – Controls",
  "company": "GE Vernova",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "backend",
   "platform",
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "C++",
+   "AWS",
    "System Design",
    "embedded",
    "Accessibility",
+   "Testing",
    "Documentation"
   ],
   "on_page": [
    "C++",
+   "AWS",
    "System Design",
    "embedded",
    "Accessibility",
+   "Testing",
    "Documentation"
   ],
   "missing_with_evidence": [],
@@ -48,15 +74,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.20",
-   "entry": "exp-fettle",
-   "grade": "R",
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.08",
+   "id": "exp-fettle.20",
    "entry": "exp-fettle",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -66,25 +92,31 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
@@ -97,12 +129,6 @@
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -127,42 +153,39 @@
    "test",
    "control",
    "automated",
+   "global",
+   "energy",
    "platform",
    "integration",
-   "staff",
    "distributed",
-   "electronics"
+   "electronics",
+   "web"
   ],
   "in_kb_not_on_page": [
    "automated test",
-   "senior",
-   "quality",
    "manufacturing",
-   "validation",
-   "user",
    "policy",
-   "verification",
-   "global",
    "supply",
-   "email",
+   "services",
+   "quality",
    "materials"
   ],
   "repeated_in_jd_not_in_kb": [
    "jobs open jobs",
    "hyderabad telangana india",
-   "greater hyderabad area",
    "vernova greater hyderabad",
+   "greater hyderabad area",
+   "hyderabad area week",
    "associate test",
-   "area day ago",
+   "area week ago",
    "telangana india months",
-   "open jobs associate",
-   "india week ago",
    "india months ago",
-   "ago associate",
-   "verification and validation",
-   "validation years exp",
-   "user agreement",
-   "triage specialist doordash"
+   "global hyderabad telangana",
+   "controls hmi screens",
+   "telangana india weeks",
+   "quest global hyderabad",
+   "open jobs associate",
+   "india weeks ago"
   ]
  },
  "gate": {

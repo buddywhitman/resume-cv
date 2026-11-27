@@ -1,13 +1,35 @@
 {
  "title": "Junior Software Development Engineer in Test - Retail Engineering - IS&T",
  "company": "Apple",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Development Engineer in Test)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Development Engineer in Test",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "backend",
   "ai-eng",
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -86,27 +108,27 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -140,6 +162,7 @@
   "shared_on_page": [
    "test",
    "retail",
+   "account",
    "education",
    "government",
    "web",
@@ -148,13 +171,12 @@
   ],
   "in_kb_not_on_page": [
    "healthcare",
-   "account",
    "quality",
    "app",
-   "reservations",
+   "card",
    "hours",
    "services",
-   "card"
+   "reservations"
   ],
   "repeated_in_jd_not_in_kb": [
    "apple store",

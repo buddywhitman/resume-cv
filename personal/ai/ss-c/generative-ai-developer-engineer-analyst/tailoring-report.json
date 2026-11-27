@@ -1,6 +1,23 @@
 {
  "title": "Generative AI Developer / Engineer/Analyst",
  "company": "SS&C",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Generative AI Developer / Engineer/Analyst)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Generative AI Developer / Engineer/Analyst",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
@@ -60,32 +77,32 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
-   "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
    "grade": "V",
    "status": "ship"
   },
@@ -118,9 +135,11 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "policy"
+  ],
   "repeated_in_jd_not_in_kb": [
-   "currently unavailable"
+   "search for jobs"
   ]
  },
  "gate": {

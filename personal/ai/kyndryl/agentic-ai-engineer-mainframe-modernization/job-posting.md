@@ -1,204 +1,138 @@
-# Careers | Kyndryl
+# Agentic AI Engineer – Mainframe Modernization
 Kyndryl · Bangalore, Karnataka, India; Pune, Maharashtra, India
 https://kyndryl.wd5.myworkdayjobs.com/en-US/kyndrylprofessionalcareers/job/Bangalore-Karnataka-India/Agentic-AI-Engineer---Mainframe-Modernization_R-71697
 
 Skip to main content
-What we do
-Who we are
-Insights
-News
-Careers
-Investors
-(opens in a new window)
-|
-US - EN
-Consult an expert
-Save page to bookmarks
-0
-Open search
-Home
-/
-Careers
-Join Kyndryl and drive
-progress with purpose
-Search early career jobs
- 
-Search professional jobs
-Life at Kyndryl
-Early careers
-Join our teams
-Upload your resume
-FAQs
-Resources
-IT CONSULTING
-Explore opportunities on our growing Kyndryl Consult team.
-Learn more
+
+When you use this site, Kyndryl uses cookies and other tracking technologies ("Cookies"). In addition to Cookies which are necessary for the proper functioning of its website, subject to your preferences, Kyndryl and its authorized partners may also use Cookies to analyze and optimize the website functionality and to deliver content tailored to your interests. Set your preferences using the buttons below:
+
+Accept Cookies will keep your preferences set to "Non-required Cookies" which also includes "Analytics" and “LinkedIn” Cookies and enables Kyndryl and its authorized partners to collect statistics and to collect and use Cookie data to provide you a personalized web experience and more relevant ads on third party websites.
+Decline will set your Cookie preferences to "Required" and will prevent Kyndryl and its partners from collecting and using Cookie data to collect statistics and to provide you a personalized web experience and more relevant ads on third party websites.
+
+For more information about how Kyndryl collects, uses and shares your information please view the Kyndryl Privacy Statement.
+
+List of Cookies
+
+Kyndryl provides two types of Cookie functionality on the external career site:
+
+Required Cookies:
+
+Most of the cookies used on external career sites are required to allow the sites to function properly and to enable successful communication between the end user and the service.
+
+Session management cookies - User, device, and session ID cookies along with timestamp cookies for timing out sessions after inactivity. These cookies expire at the end of the session.
+Routing cookies - To forward requests for a single session to the same server for consistency of service. These cookies expire at the end of the session.
+Application Security Management (ASM) cookies - To help protect web applications and infrastructure from security attacks. These cookies expire at the end of the session. Non-Required Cookies:
+
+Kyndryl enables you to configure optional features on your external career site, which might use cookies that aren't classified as strictly required, for instance:
+
+Analytics cookies: These cookies are used to capture and remember user preferences in Kyndryl websites, enhance their usability, analyze site usage, and enable social interactions and site optimization.
+LinkedIn cookies: These cookies allow users to apply for open positions using their LinkedIn profile. LinkedIn will place cookies on the end user’s device if the “Apply with LinkedIn” feature is configured. As the exact type and duration of cookies used by LinkedIn might change from time to time, we encourage you to inquire directly with LinkedIn for the full details of the cookies associated with the “Apply with LinkedIn” functionality.
+Read Full Privacy Message
+Decline
+Accept Cookies
+Professional Careers at Kyndryl
+English
+Sign In
+Careers Home
+Search for Jobs
+Drop off your CV/Resume
+Agentic AI Engineer – Mainframe Modernization page is loaded
+Agentic AI Engineer – Mainframe Modernization
+Apply
+remote type
+Partially Remote
+locations
+Bangalore, Karnataka, India
+Pune, Maharashtra, India
+time type
+Full time
+posted on
+Posted 7 Days Ago
+job requisition id
+R-71697
+
+Who We Are
+
+At Kyndryl, we run and reimagine the mission-critical technology systems that drive advantage for the world’s leading businesses.  We are at the heart of progress; with proven expertise and a continuous flow of AI-powered insight, enabling smarter decisions, faster innovation, and a lasting competitive edge. For our people—Kyndryls—that means doing purposeful work that powers human progress. Join us and experience a flexible, supportive environment where your well-being is prioritized and your potential can thrive.
 
 
- 
+The Role
 
-EARLY CAREERS
-Jumpstart your career with purposeful work.
-Find out more
+Your Role 
 
-
- 
-
-LIFE AT KYNDRYL
-Thrive in a culture that prioritizes shared success.
-Learn more
-
-
- 
-
-Drive progress with purpose
-
-Join our growing teams
-Agentic AI
-
-We’re looking for engineers, researchers, and innovators who are passionate about real-world impact, open-source AI, and human-AI collaboration.
-
-Learn more
-IT consulting
-
-Kyndryl Consult is looking for early career professionals, industry experts, tech enthusiasts and relationship builders to help our customers navigate their complex transformation journeys.
-
-Learn more
-Cybersecurity 
-
-We’re looking for early career professionals and experts for our security operations, threat intelligence, incident prevention and response, and consulting teams.
-
-Learn more
-(opens in a new window)
-Mainframe
-
-Join our community of over 7,500 mainframe experts who help customers transform their traditional environments by defining and architecting their IT modernization journeys.
-
-Learn more
-Life at Kyndryl
-Find your path
-Do purposeful work that advances the vital systems for our customers.
-Join an inclusive culture
-Be a part of a purpose-driven culture committed to sustainable progress.
-Learn and thrive
-Develop in-demand tech skills in a flexible workplace that prioritizes well-being.
-Learn more about Life at Kyndryl
-Early careers
-Internships
-
-Gain valuable, career-defining experiences across various fields, including IT services and business, through Kyndryl's internship program. Our interns can engage in high-visibility projects, receive industry-leading training, and build professional networks. The program emphasizes continuous skills development, career growth, and essential professional competencies.
-
-Graduates
-
-Grow in an environment that supports you and your goals as you transition into the professional world. As an early graduate employee, you can access technical learning paths for in-demand skills and certifications, as well as core professional skills to start your career. You'll gain hands-on experience with customers to better prepare for future roles and create a pathway for growth and success within the company.
-
-Mentorships
-
-Build a strong professional foundation with the guidance of a mentor who can provide valuable advice, assist with goal setting, and help you establish your professional network as per your area of interest. Our mentorship program is designed to help Kyndryls navigate their roles, advance their career within the company, and build confidence.
-
-Learning opportunities
-
-Identify skills you want to develop and set goals for your growth. Our training portfolios offer Kyndryls job-specific programs and courses to increase their competencies. Through our user-friendly, integrated learning platform, employees can learn anytime and anywhere, accessing over 100,000 courses to propel their development journey.
-
-1
-2
-3
-4
-5
-Learn more about Early Careers
-
-People love working here
-
-Voted Top 100 Global Most Loved Workplace by Newsweek
+As an AI & Mainframe Modernization Engineer, you will drive client transformation engagements by deploying, configuring, integrating, and optimizing KAF and Agentic AI capabilities. You will design and build code-aware AI agents, multi-agent orchestration pipelines, Retrieval-Augmented Generation (RAG) workflows, and vector-based knowledge systems to accelerate legacy application discovery, reverse engineering, and cloud migration. Working closely with Mainframe SMEs, Architects, Cloud Engineers, and Transformation Leads, you will translate complex legacy environments, spanning COBOL, PL/I, JCL, CICS, IMS, and DB2—into implementation-ready architecture and engineering deliverables while enforcing rigorous quality, validation, and enterprise governance standards.
 
 
 
 
-Keep in touch
-Interested in future
-positions with Kyndryl?
 
-Sign up for job alerts
- 
-Upload your resume
+What You Will Do
 
-Find out more about
-Careers
-What does Kyndryl do?
 
-Kyndryl is the world’s largest IT infrastructure services provider, serving thousands of enterprise customers in more than 60 countries. Our business quite literally powers the vital systems that run banks, stock markets, airlines, automotive and healthcare companies, governments and more. What does this mean? It means we are a tech company that makes things possible so other companies can help people live their lives. That’s progress with purpose.
+KAF & Agentic AI Deployment: Deploy, configure, integrate, and optimize KAF and Agentic AI capabilities for client modernization engagements. Customize AI agents, workflows, orchestration pipelines, and prompt libraries to support client-specific transformation requirements, while developing reusable AI assets across programs and continuously monitoring and improving solution performance, accuracy, reliability, and scalability.
+Mainframe Modernization Support: Accelerate legacy application discovery and inventory analysis using AI-assisted techniques and support automated reverse engineering of COBOL, PL/I, JCL, CICS, IMS, DB2, and related technologies. Generate application documentation, business rules extraction, dependency maps, and architecture artifacts; assist modernization teams with code transformation, refactoring, and migration activities; and convert AI-generated outputs into implementation-ready architecture and engineering deliverables.
+AI Engineering & Automation: Design and develop code-aware AI agents for modernization workflows, build and optimize Retrieval-Augmented Generation (RAG) pipelines and vector-based knowledge systems, and integrate AI solutions with enterprise tools, repositories, and development pipelines. Develop automation for repetitive modernization activities (analysis, mapping, testing, and documentation generation) while improving prompt engineering, context engineering, and agent orchestration frameworks.
+Quality, Validation & Governance: Define evaluation frameworks, validation mechanisms, and guardrails for AI-generated outputs, and implement Human-in-the-Loop (HITL) workflows to ensure quality and accuracy. Validate generated code, test assets, migration outputs, and documentation while ensuring strict compliance with modernization governance standards and enterprise security requirements.
+Collaboration & Innovation: Work closely with Mainframe SMEs, Architects, Cloud Engineers, and Transformation Leads to identify recurring modernization challenges and convert them into reusable AI solutions. Contribute to the continuous improvement of KAF capabilities and modernization accelerators, and share best practices while mentoring modernization teams on AI-assisted delivery methods.
 
-Play video
 
-What is the application and hiring process at Kyndryl?
 
-The following steps will help you understand Kyndryl’s recruitment process.
 
-Kyndryl, Inc. is committed to providing equal employment opportunities for persons with disabilities, including reasonable accommodations, as required by law.
 
-If you would like to request an accommodation to complete the job application or at any time during your recruitment experience due to a disability or medical condition, send an email to KyndrylApplicantAccommodations@Kyndryl.com to request assistance (please note that this email is only for accommodation requests). A member of our team will contact you within 48 hours.
+Your Future at Kyndryl 
 
-Does Kyndryl offer flexible working opportunities?
+Every position at Kyndryl offers a way forward to grow your career. We have opportunities that you won’t find anywhere else, including hands-on experience, learning opportunities, and the chance to certify in all four major platforms. Whether you want to broaden your knowledge base or narrow your scope and specialize in a specific sector, you can find your opportunity here.
 
-Some jobs need to be in an office or customer locations, but many can be remote. Our global Flexible Workplace Policy helps Kyndryls achieve strong business results AND manage their work-life balance. The policy enables employees to have open dialogue and agree upon what work location works best for the role. And Kyndryl’s intelligent digital workplace technology empowers our people to collaborate and work from anywhere around the world.
 
-What learning opportunities will I have at Kyndryl?
+Who You Are
 
-Through our integrated learning platform, Kyndryls can learn anytime and anywhere – with access to more than 100,000 learning courses on a user-friendly, mobile interface to enhance their skills in pursuit of their development goals. Our training portfolios enable Kyndryls to choose job-specific development training programs and courses to increase their competencies. We also encourage Kyndryls and managers to set goals on learning and development as part of our performance management program. Managers can monitor their team’s course progress and discuss it during regular check-ins. Managers can also design and assign personalized learning paths to meet individual needs.
+You’re good at what you do and possess the required experience to prove it. However, equally as important, you have a growth mindset; keen to drive your own personal and professional development. You are customer-focused, someone who prioritizes customer success in their work. And finally, you’re open and borderless, naturally inclusive in how you work with others.
 
-What do you mean by “progress with purpose”?
 
-At Kyndryl, we drive meaningful progress that the world relies on, guided by purpose. We are committed to sustainable progress for our customers and supporting the communities where we work and live.
 
-When you join Kyndryl, you’ll be part of a culture that’s restless, empathetic, and devoted to shared success. You’ll drive progress with a purpose for the most well-known companies in every industry—advising, managing, and transforming their mission-critical systems. You’ll build high-value, in-demand skills and experiences for your career, working with the latest data, AI, security, and cloud technologies.
 
-Our learning platform will connect you with opportunities that match your skills and talents, all within a flexible work environment that promotes well-being and inclusivity and celebrates your unique contributions.
+Required Qualifications:
 
-Play video
 
-How does Kyndryl contribute to sustainability and social impact?
 
-We are committed to sustainable progress for our customers and supporting the communities where we work and live.
+8–12+ years of total software engineering experience, including 3+ years of hands-on experience designing, architecting, and deploying Gen AI, LLMs, or Agentic AI solutions into enterprise production environments.
+Strong experience developing automation and engineering workflows using Python, alongside working knowledge of source-code analysis, transformation, or developer productivity tools.
+AI & Agentic Engineering: Hands-on expertise in Generative AI (Gen AI), Large Language Models (LLMs), Agentic AI Frameworks, Multi-Agent Systems, Prompt Engineering, Context Engineering, and AI Workflow Orchestration.
+AI Knowledge Systems: Proven experience building Retrieval-Augmented Generation (RAG) solutions using Vector Databases, Semantic Search, Embedding Models, Knowledge Graphs, and Context Retrieval Systems.
+Development & Integration: Proficiency in Python, REST APIs, SDK Integration, Tool Integration, Workflow Automation, Git/GitHub, and CI/CD Pipelines.
+Software Engineering: Deep understanding of SDLC Processes, Dev SecOps, Source Code Analysis, Secure Development Practices, Test Automation, and Quality Engineering.
+Mainframe Modernization Knowledge: Strong familiarity with Legacy Application Discovery, Reverse Engineering, Code Understanding, Dependency Analysis, Modernization Patterns, and Legacy-to-Cloud Transformation.
 
-Visit our Kyndryl career pages
-IT consulting
 
-Explore opportunities on our growing Kyndryl Consult team.
 
-Learn more
-Early careers
+Preferred Qualifications: 
 
-Jumpstart your career with purposeful work in an inclusive culture.
 
-Find out more
-Life at Kyndryl
+Code-Aware & Legacy AI Modeling: Experience in Code-Aware Agent Development, Legacy Code Context Modeling, Mainframe Application Analysis, and Automated Code Transformation.
+Enterprise AI Platform & Orchestration: Hands-on background with Multi-Agent Orchestration Platforms, Enterprise AI Platform Engineering, and Tool and Platform Integration.
+AI Governance, Validation & Testing: Expertise in AI Evaluation Frameworks, LLM Guardrails and Governance, Generated Code Validation, Automated Test Generation, and Human-in-the-Loop (HITL) Workflows.
 
-Immerse yourself in a culture that prioritizes purpose.
 
-Learn more
+Being You
 
-Learn more about our EEO policy.
+The “Kyn” in Kyndryl means kinship, which represents the strong bonds we have with each other, our customers and our communities. We focus on ensuring all Kyndryls feel included and we welcome people of all cultures, backgrounds, and experiences. Even if you don’t meet every requirement, we encourage you to apply. We believe in growth, and we’re excited to see what you can bring. At Kyndryl, employee feedback has told us that our number one driver of employee engagement is belonging. That sense of belonging — being a valued, respected, trusted member of the team — is fundamental to our culture and fueling great experiences for our customers. This dedication to welcoming everyone into our company means that Kyndryl gives you the ability to thrive and contribute to our culture of empathy and shared success. That’s The Kyndryl Way.
 
-Learn more
-US - EN
 
-The Heart of Progress™
+What You Can Expect
 
-QUICK LINKS
-About us
-Careers
-Consulting services
-Contact us
-Industries
-Locations
-Technology services
-Privacy
-Terms
-Security
-Certifications
-Accessibility
-Sitemap
-Do not sell or share my personal information
-Cookie Preferences
+Your career with us isn’t just a job—it’s an adventure with purpose.  We offer a dynamic, hybrid-friendly culture that supports your well-being and empowers you to grow. Our Be Well programs are thoughtfully designed to support your financial, mental, physical, and social health—because we know that when you feel your best, you do your best. 
 
-© 2026 Kyndryl Inc. All rights reserved
+From your very first day, you’ll dive into impactful work that powers the systems our customers rely on every day. You won’t just contribute—you’ll make a difference, tackling meaningful projects that sharpen your skills and fuel your growth.
+
+We’re here to champion your journey. With powerful tools to chart your career path, personalized development goals aligned with your ambitions, and continuous feedback to keep you inspired and on track, you’ll have everything you need to thrive and evolve. You’ll develop in-demand skills to grow your career and achieve your ambitions with access to cutting-edge learning opportunities—from certifications with Microsoft, Google, and Amazon to coaching and hands-on experiences. And through it all, you’ll be part of a culture that values empathy, restless learning, and a devotion to shared success. 
+
+We want you to thrive here—and we’re committed to helping you do just that. Ready to make an impact? Join us and help shape what’s next.
+
+Get Referred! 
+
+If you know someone that works at Kyndryl, when asked ‘How Did You Hear About Us’ during the application process, select ‘Employee Referral’ and enter your contact's Kyndryl email address.
+
+Loading
+Follow Us
+Privacy Policy
+© 2026 Workday, Inc. All rights reserved.

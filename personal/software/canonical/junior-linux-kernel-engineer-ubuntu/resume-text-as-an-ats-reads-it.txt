@@ -6,32 +6,32 @@ Linux and low-level systems engineer: run a production SaaS on a self-hosted bar
 hosted CI runner), wrote an AF_XDP/eBPF ingress path and a C++20 matching engine at 27 ns p99, and STM32H7/FreeRTOS firmware
 with 40+ CAN sensor drivers.
 EXPERIENCE
-Chief Technology Officer                                                                                             Nov 2025 - Present
+Chief Technology Officer                                                                                             Jul 2026 - Present
 Guaq AI                                                                                                                   Bengaluru, IN
-   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
-   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
-   copies, and Tailscale-only admin access.
-   Wrote the server's operations layer as 10 cron-driven Bash scripts: health and data-freshness watchdogs that email on a change of
-   state, nightly pg_dump backups with boot-time catch-up, log rotation, CI-runner and backfill watchdogs, flock-guarded 8-hourly
-   scrapes, and an installer that refuses a crontab naming a missing script.
-   Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
-   and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
-   the next cron tick without a restart.
-Electronics Head                                                                                                   Sep 2023 - Aug 2026
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+  Wrote the server's operations layer as 10 cron-driven Bash scripts: health and data-freshness watchdogs that email on a change of
+  state, nightly pg_dump backups with boot-time catch-up, log rotation, CI-runner and backfill watchdogs, flock-guarded 8-hourly
+  scrapes, and an installer that refuses a crontab naming a missing script.
+  Traced a days-long drop in fresh data to deploys restarting the container mid-scrape (8 deploys in 24 hours, each truncating a run)
+  and moved scraping into its own worker container that deploys never touch, sharing a bind-mounted code directory so changes reach
+  the next cron tick without a restart.
+Systems Head                                                                                                      Sep 2023 - Aug 2026
 Team SolarMobil, MIT Manipal                                                                                                Manipal, IN
-   Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
-   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
-   Built the team's real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT
-   receding-horizon MPC under race regulations (5% SoC floor, 17:00 cutoff), running on a Raspberry Pi 5 from live XBee telemetry.
-   Published at IEEE VTC 2026.
-Software Engineer                                                                                                    Jan 2026 - Jul 2026
-Fettle                                                                                                                    Hyderabad, IN
-   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
-   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-Data Engineer                                                                                                       Jul 2024 - Dec 2024
-DCPR AI                                                                                                                   Bengaluru, IN
-   Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-   → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
+  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+  Built the team's real-time race strategy engine: a dynamic-programming energy envelope tracked by a 40-step CasADi/IPOPT
+  receding-horizon MPC under race regulations (5% SoC floor, 17:00 cutoff), running on a Raspberry Pi 5 from live XBee telemetry.
+  Published at IEEE VTC 2026.
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Fettle                                                                                                                   Hyderabad, IN
+  Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
+  Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
+Digital Design Engineer                                                                                            Apr 2024 - Jun 2024
+CoreEL Technologies                                                                                                       Bengaluru, IN
+  Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
+  (Vivado/Vitis), closing timing with the UVM verification team.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
   Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
@@ -46,16 +46,16 @@ SKILLS
 Practices: Security, debugging, open source, testing, unit testing, Agile, architecture decision records
 Systems: Kernel, RISC-V, device drivers, embedded, TCP/IP, lock-free data structures
 Infra & Cloud: Linux, git, CI/CD, Docker, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
-Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
-Embedded & Hardware: Raspberry Pi, ESP32, CAN, FreeRTOS, XBee, NVIDIA Jetson, STM32, TouchGFX, Vivado
+Languages: Python, Bash, Verilog, C, C++, LaTeX, SQL, TypeScript
+Embedded & Hardware: Raspberry Pi, ESP32, CAN, FreeRTOS, Vivado, XBee, NVIDIA Jetson, STM32, TouchGFX
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 

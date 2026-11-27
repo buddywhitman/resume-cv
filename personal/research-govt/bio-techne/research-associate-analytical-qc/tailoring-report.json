@@ -1,6 +1,28 @@
 {
  "title": "Research Associate, Analytical QC",
  "company": "Bio-Techne",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",
@@ -36,9 +58,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.16",
+   "id": "exp-guaq.33",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -60,9 +82,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -108,18 +130,24 @@
   ],
   "in_kb_not_on_page": [
    "account",
-   "health",
+   "clinical",
    "excel",
-   "clinical"
+   "health"
   ],
   "repeated_in_jd_not_in_kb": [
+   "research associate analytical",
    "position requires",
    "united states",
+   "type full time",
+   "time type full",
    "standard operating procedures",
-   "research associate analytical",
+   "remote type in-person",
    "protein peptide",
+   "posted days ago",
    "instrument calibration",
+   "full time posted",
    "fast-paced environment",
+   "clinical diagnostics",
    "calibration and maintenance",
    "additional duties"
   ]

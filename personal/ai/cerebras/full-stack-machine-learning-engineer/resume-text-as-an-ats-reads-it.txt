@@ -19,17 +19,11 @@ Self-hosted Linux infrastructure (homelab)
   Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
   hosted multi-agent coding stack.
 EXPERIENCE
-Chief Technology Officer                                                                                              Nov 2025 - Present
-Guaq AI                                                                                                                     Bengaluru, IN
-  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
-  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
-  compositional test queries from 0.60 to 1.00.
+Chief Technology Officer                                                                                                Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-  Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
-  costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
-  six camera angles.
-Software Engineer                                                                                                      Jan 2026 - Jul 2026
+Full Stack Machine Learning Engineer                                                                                  Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
@@ -37,25 +31,30 @@ Fettle                                                                          
   ups via the Meta WABA templates).
   Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
   escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
-Data Engineer                                                                                                         Jul 2024 - Dec 2024
-DCPR AI                                                                                                                     Bengaluru, IN
-  Built a distributed OCR and translation pipeline for bilingual government PDFs (GCS/Drive → page-parallel Gemini OCR → Markdown
-  → re-rendered PDF) that produced 50TB+ of output, with crash-resume, Redis distributed locks and dead-letter queues.
+Full Stack Machine Learning Engineer                                                                                  Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
+  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
 SKILLS
-ML / AI: CUDA, GPU, LLM, PyTorch, Triton, batching, embeddings, inference, latency, speculative decoding, KV cache, MoE, agentic,
-throughput
+ML / AI: CUDA, GPU, LLM, PyTorch, Triton, batching, embeddings, inference, latency, speculative decoding, throughput, KV cache, MoE,
+agentic
 Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
 Practices: debugging, open source, unit testing, Agile, architecture decision records, mentoring
 Systems: kernel, profiling, TCP/IP, lock-free data structures
-Backend & Data: caching, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery, BigQuery
+Backend & Data: caching, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, BigQuery, Celery
 EDUCATION
-Manipal Institute of Technology (MAHE), Manipal                                                           Aug 2023 - Jul 2027 (expected)
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · 8th of 13K+ teams, Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering Design
-  twice)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
 
