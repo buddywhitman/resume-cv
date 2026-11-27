@@ -1,0 +1,48 @@
+name: PersonaBench
+
+# The feed measured per persona (docs/personabench.md): leak of ineligible roles, recall of
+# eligible ones, ranking quality and interest inversions, for 270 grid personas plus the
+# hand-written ones. Weekly, and on demand before shipping a tagging or ranking change.
+#
+# Runs on the edge node because it reads the whole active index (no database credential in
+# GitHub). It is read-only, nice'd, and takes about a minute of CPU on the full index.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only personas whose id contains this"
+        default: ""
+
+concurrency:
+  group: personabench
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RELAY: /home/buddywhitman/guaq-ai/employed/scraper/relay
+
+jobs:
+  bench:
+    # Same gate as CI's deploy job: never queue for a runner that is known to be offline.
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 30
+    steps:
+      - name: Run PersonaBench (read-only)
+        run: |
+          mkdir -p "$RELAY/bench"
+          docker exec -w /app job-scraper-worker sh -c \
+            'nice -n 15 python -m personabench.run --out /app/relay/bench --only "${{ inputs.only }}"' \
+            > /dev/null
+          cp -r "$RELAY/bench" ./bench
+          cat bench/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: personabench-${{ github.run_number }}
+          path: bench/
+          retention-days: 90

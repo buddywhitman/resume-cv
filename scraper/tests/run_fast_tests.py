@@ -51,6 +51,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_routing_e2e",
 
     # DB & server-spawning integration suites (need DB schema / server port)
+    "test_phase0_storage_e2e",
     "test_blog_routes_e2e",
     "test_multi_domain_ingestion",
     "test_e2e_all_personas",

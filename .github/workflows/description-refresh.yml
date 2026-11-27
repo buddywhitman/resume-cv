@@ -1,0 +1,109 @@
+name: Description refresh (offloaded)
+
+# Re-reads stored postings with today's tagger and keeps their descriptions (Phase 0 of
+# EvidenceRank, docs/evidencerank.md). Replaces the edge node's always-on rb3.sh loop for the
+# network- and CPU-heavy part: GitHub-hosted runners fetch and re-derive, the edge node only
+# writes. Same "fetch in the cloud, write at home" shape as liveness-sweep.yml.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Rows this run"
+        default: "8000"
+      shards:
+        description: "Parallel fetch jobs (1-8)"
+        default: "4"
+      apply:
+        type: boolean
+        default: true
+
+concurrency:
+  group: description-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RELAY: /home/buddywhitman/guaq-ai/employed/scraper/relay
+
+jobs:
+  export:
+    # Same gate as CI's deploy job: never queue for a runner that is known to be offline.
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - run: |
+          mkdir -p "$RELAY"
+          docker exec job-scraper-worker sh -c 'rm -f /app/relay/refresh-*.jsonl' || true
+          touch /home/buddywhitman/ops/state/refresh-offloaded  # backfill_tick.sh stops the rb3 loop
+          docker exec -w /app job-scraper-worker python /app/refresh_postings.py \
+            --export /app/relay/refresh-rows.jsonl --limit "${{ inputs.limit || '8000' }}"
+          cp "$RELAY/refresh-rows.jsonl" ./refresh-rows.jsonl || : > refresh-rows.jsonl
+          wc -l refresh-rows.jsonl
+      - id: plan
+        run: |
+          n="${{ inputs.shards || '4' }}"
+          echo "shards=$(python3 -c "import json;print(json.dumps(list(range(max(1,min(8,int('$n')))))))")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refresh-rows
+          path: refresh-rows.jsonl
+          retention-days: 3
+
+  fetch:
+    needs: export
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.export.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+      - run: pip install -r scraper/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: refresh-rows
+      - name: Fetch and re-derive shard ${{ matrix.shard }}
+        working-directory: scraper
+        run: |
+          python refresh_postings.py --fetch ../refresh-rows.jsonl ../refresh-out-${{ matrix.shard }}.jsonl \
+            --shard "${{ matrix.shard }}/${{ strategy.job-total }}" --concurrency 10
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refresh-out-${{ matrix.shard }}
+          path: refresh-out-${{ matrix.shard }}.jsonl
+          retention-days: 3
+
+  ingest:
+    needs: fetch
+    if: always() && needs.fetch.result != 'cancelled' && needs.fetch.result != 'skipped' && vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: refresh-out-*
+          merge-multiple: true
+          path: out
+      - run: |
+          mkdir -p "$RELAY"
+          cp out/*.jsonl "$RELAY"/
+          FLAG=""
+          if [ "${{ github.event_name == 'schedule' || inputs.apply }}" = "true" ]; then FLAG="--apply"; fi
+          docker exec -w /app job-scraper-worker sh -c "python /app/refresh_postings.py --ingest /app/relay/refresh-out-*.jsonl $FLAG" \
+            | grep -v httpx | tee summary.txt
+          { echo '### Description refresh'; echo '```'; cat summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          docker exec job-scraper-worker sh -c 'rm -f /app/relay/refresh-*.jsonl' || true

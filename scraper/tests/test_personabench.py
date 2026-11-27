@@ -1,0 +1,109 @@
+"""PersonaBench: grid, oracle and metrics (no database)."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from personabench import grid as G, metrics as M, oracle as O  # noqa: E402
+
+STUDENT = {"stage": "in_college", "education_status": "pursuing", "exp": [0, 1], "education": "bachelors",
+           "categories": ["engineering/software"], "cities": ["bengaluru"], "location_countries": ["in"],
+           "work_auth": {"in": ["citizen"]}, "field_of_study": "cs"}
+MID = {"stage": "professional", "education_status": "completed", "exp": [4, 8], "education": "masters",
+       "categories": ["data_ai/data"], "location_countries": ["us"], "work_auth": {"us": ["citizen"]},
+       "field_of_study": "statistics"}
+
+
+def row(**kw):
+    base = dict(id=1, title="Software Engineer Intern", role_type="internship", yoe_min=0,
+                education_req="bachelors", inferred_signals=[], category_path="engineering/software",
+                location_scopes=["india"], location_scope="india", location="Bengaluru, India",
+                visa_supported=None, visa_likelihood=None, hires_globally=None, work_arrangement="on_site")
+    base.update(kw)
+    return base
+
+
+class TestGrid(unittest.TestCase):
+    def test_size_and_shape(self):
+        g = G.build()
+        self.assertEqual(len(g), 15 * 6 * 3)
+        for spec in g.values():
+            p = spec["profile"]
+            for k in ("categories", "exp", "education", "work_auth", "location_countries", "field_of_study"):
+                self.assertIn(k, p)
+
+    def test_abroad_variant_needs_sponsorship(self):
+        p = G.build()["engineering:mid:abroad"]["profile"]
+        self.assertTrue(any("need_sponsorship" in v for v in p["work_auth"].values()))
+
+
+class TestOracle(unittest.TestCase):
+    def test_student_and_intern(self):
+        self.assertEqual(O.judge(row(), STUDENT)[0], "eligible")
+        self.assertEqual(O.judge(row(title="Senior Software Engineer", role_type="senior", yoe_min=5),
+                                 STUDENT)[0], "ineligible")
+
+    def test_guessed_level_never_excludes(self):
+        r = row(title="Software Engineer", role_type="mid", yoe_min=2, inferred_signals=["seniority", "experience"])
+        self.assertEqual(O.judge(r, STUDENT)[0], "eligible")
+
+    def test_stated_years_above_range(self):
+        r = row(title="Data Analyst", role_type="mid", yoe_min=10, category_path="data_ai/data",
+                location_scopes=["us"], location_scope="us")
+        self.assertEqual(O.judge(r, MID)[0], "ineligible")
+        self.assertEqual(O.judge(dict(r, yoe_min=9), MID)[0], "eligible")  # one year of stretch
+
+    def test_internship_for_professional(self):
+        self.assertEqual(O.judge(row(location_scopes=["us"], location_scope="us"), MID)[0], "ineligible")
+
+    def test_education_and_inferred_education(self):
+        r = row(education_req="phd", title="Research Intern")
+        self.assertEqual(O.judge(r, STUDENT)[0], "ineligible")
+        self.assertEqual(O.judge(dict(r, inferred_signals=["education"]), STUDENT)[0], "eligible")
+
+    def test_work_authorisation(self):
+        r = row(location_scopes=["us"], location_scope="us", location="New York")
+        self.assertEqual(O.judge(r, STUDENT)[0], "ineligible")
+        self.assertEqual(O.judge(dict(r, hires_globally=True), STUDENT)[0], "eligible")
+        abroad = dict(STUDENT, work_auth={"in": ["citizen"], "us": ["need_sponsorship"]})
+        self.assertEqual(O.judge(dict(r, visa_likelihood=0.6), abroad)[0], "eligible")
+        self.assertEqual(O.judge(dict(r, visa_supported=False, visa_likelihood=0.6), abroad)[0], "ineligible")
+
+    def test_strict_field_gate(self):
+        r = row(title="Staff Nurse", role_type="junior", category_path="healthcare/nursing", education_req="bachelors")
+        self.assertEqual(O.judge(r, dict(STUDENT, categories=["healthcare"]))[0], "eligible")  # their own pick
+        self.assertEqual(O.judge(r, STUDENT)[0], "ineligible")
+
+    def test_grade(self):
+        self.assertEqual(O.grade(row(), STUDENT), 2)
+        self.assertEqual(O.grade(row(location_scopes=["us"], location="NYC"), STUDENT), 1)
+        self.assertEqual(O.grade(row(category_path="hospitality/fnb"), STUDENT), 0)
+
+
+class TestMetrics(unittest.TestCase):
+    def test_leak_recall(self):
+        self.assertAlmostEqual(M.leak_at_k([1, 2, 3, 4], {2}, 4), 0.25)
+        self.assertAlmostEqual(M.eligible_recall([1, 2], {1, 2, 3, 4}), 0.5)
+        self.assertEqual(M.eligible_recall([], set()), 1.0)
+
+    def test_ndcg_and_inversions(self):
+        g = {1: 2, 2: 1, 3: 0}
+        self.assertAlmostEqual(M.ndcg_at_k([1, 2, 3], g, 3), 1.0)
+        self.assertLess(M.ndcg_at_k([3, 2, 1], g, 3), 1.0)
+        self.assertEqual(M.inversions_per_100([1, 2, 3], g), 0.0)
+        self.assertEqual(M.inversions_per_100([3, 2, 1], g), 100.0)
+        # A feed that omits the best row is penalised against the pool.
+        self.assertLess(M.ndcg_at_k([2, 3], g, 2, pool=[1, 2, 3]), 1.0)
+
+    def test_ece(self):
+        self.assertAlmostEqual(M.ece([0.9, 0.9], [True, True]), 0.1, places=6)
+        self.assertEqual(M.ece([], []), 0.0)
+
+    def test_passes(self):
+        good = {"leak@50": 0.0, "recall": 0.99, "ndcg@20": 0.9, "inversions": 1.0}
+        self.assertTrue(all(M.passes(good).values()))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,62 @@
+> Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md).
+
+# PersonaBench
+
+The feed measured per persona, not on average. An average hides a nursing graduate in Manchester
+getting a bad feed behind thousands of software engineers who are happy.
+
+## What it runs
+
+* **Grid** (`personabench/grid.py`): 15 field roots x 6 career stages (second-year student,
+  final year, new grad, 1-3, 4-8, 9-15 years) = 90 cells, each in three variants: at home,
+  wanting to work abroad with sponsorship, and having studied an unrelated field. 270 personas,
+  plus every hand-written persona in `tests/personas.py`. Home countries rotate across India,
+  US, UK, Germany, Singapore, UAE, Canada and Australia.
+* **Oracle** (`personabench/oracle.py`): a row-by-row eligibility judge written from the product
+  rules (ARCHITECTURE.md §8.1, dashboard.md "Who can realistically be considered"). It shares the
+  engine's gate *tables* but not its logic, so a disagreement is a bug in one of the two.
+  Gold labels override it.
+* **Metrics** (`personabench/metrics.py`):
+
+| metric | definition | target |
+|---|---|---:|
+| Leak@50 | share of the top 50 the persona cannot apply to | ≤ 0.2% |
+| Eligible recall | share of eligible rows (random sample of the index) the feed returns at all | ≥ 98% |
+| nDCG@20 | against grades (2 would apply today, 1 maybe, 0 no) | ≥ 0.85 |
+| Interest inversions | top-100 pairs ranked against their grade, per 100 pairs | ≤ 3 |
+| ECE | calibration of field probabilities (Phase 2) | ≤ 0.03 |
+
+Until gold labels exist the grade is a proxy (`oracle.grade`): picked field and named place = 2,
+same field family or same field elsewhere = 1.
+
+## Running it
+
+```bash
+python -m personabench.run --out bench_out              # DATABASE_URL from env/.env, read-only
+python -m personabench.run --only "nursing" --no-variants
+python -m personabench.run --baseline prev/report.json --fail-on-regression
+```
+
+Weekly and on demand: `.github/workflows/personabench.yml` (edge node, read-only, report in the
+job summary and as an artifact for 90 days). Use it before shipping any tagging or ranking change.
+
+## Gold labels
+
+`python -m personabench.sample --out packets.jsonl` writes, per persona, the top 25 of its feed,
+10 rows the oracle calls eligible that the feed leaves out or ranks low, and 5 it calls
+ineligible, each with the description from `job_descriptions`. Label them against
+`personabench/RUBRIC.md` and save to `personabench/labels/<date>-<who>.jsonl`.
+
+An LLM may be the first-pass annotator **offline only** (a scheduled cloud session reading the
+packets and writing a labels file for review). A person adjudicates every disagreement with the
+oracle and a 10% random sample. Human labels override LLM labels. Nothing in the product ever
+calls a model.
+
+## First run (synthetic, 2026-11-27)
+
+On a 4,000-row seeded database, the first run found the oracle missing three documented rules
+(soft field-of-study gates, people-manager titles for students, the 18-month new-grad horizon).
+After adding them, mean recall was 0.92 and Leak@50 0.002, with the remaining leaks all from
+`build_feed_relaxed`'s never-empty floor on a tiny index. That floor shows roles a persona
+cannot take below the ones they can, which the mission says should not happen at all. It is
+the first question for the production baseline.

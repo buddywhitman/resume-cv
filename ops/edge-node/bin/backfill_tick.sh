@@ -20,6 +20,14 @@ inside() { docker exec "$C" sh -c "$1" 2>/dev/null; }
 
 docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down"; exit 0; }
 
+# Offloaded to GitHub Actions (.github/workflows/description-refresh.yml touches this marker on
+# its first run): the fetching now happens on GitHub's runners and this box only ingests. Stop
+# the local loop so the two never read the same rows twice.
+if [ -f /home/buddywhitman/ops/state/refresh-offloaded ]; then
+  inside 'pkill -f "[r]b3.sh"' && log "stopped local backfill: offloaded to Actions"
+  exit 0
+fi
+
 # The pass keeps running during a scrape, at lower concurrency (see rb3.sh).
 
 if inside 'ps aux | grep -q "[r]b3.sh"'; then

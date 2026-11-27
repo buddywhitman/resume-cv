@@ -9947,7 +9947,33 @@ document.addEventListener("click", function(e){
 function doApply(id){
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return;
-  window.open(j.url, "_blank", "noopener");
+  // Taken-down check (docs/liveness.md). The tab is opened inside the click so no popup
+  // blocker fires, then pointed at the posting once the server says it is still up. A slow
+  // or failed check never blocks: after 3 s, or on any error, the person goes through.
+  var tab = window.open("", "_blank");
+  if (tab) { try { tab.opener = null; } catch (e) {} }
+  var went = false;
+  function go(){
+    if (went) return; went = true;
+    if (tab && !tab.closed) { tab.location.href = j.url; } else { window.open(j.url, "_blank", "noopener"); }
+  }
+  var timer = setTimeout(go, 3000);
+  fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
+    .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
+    .then(function(res){
+      if (went) return;
+      if (res && res.state === "closed") {
+        went = true; clearTimeout(timer);
+        if (tab && !tab.closed) tab.close();
+        toast(j.co + " has taken this role down, so it has been removed from your feed.");
+        var card = document.querySelector('.card[data-job="' + id + '"]');
+        if (card && card.parentNode) card.parentNode.removeChild(card);
+        return;
+      }
+      clearTimeout(timer); go();
+    })
+    .catch(function(){ clearTimeout(timer); go(); });
+  if (went) return;
   toast("Opened " + j.co + " career page in a new tab.");
   var ctx = applyContext(j);
   recordApply(id, ctx);
