@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "Veeva Systems",
+ "dedupe_key": "veevasystemsassociatesoftwareengineertestautomation",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-11-27T14:15:54Z",
+ "history": [],
+ "id": "8713901f52",
+ "location": "India - Hyderabad",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 66,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Associate Software Engineer - Test Automation",
+ "track": "backend",
+ "updated_at": "2026-11-27T14:18:04Z",
+ "url": "https://jobs.lever.co/veeva/d0704c83-8c0f-4545-8a40-eb48bcfec299",
+ "work_mode": null
+}
