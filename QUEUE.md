@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-11-27 14:19 UTC. 146 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-27 15:57 UTC. 147 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (13)
+## Reach out first, then apply (research and messages written) (14)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Updated 2026-11-27 14:19 UTC. 146 ready · 0 applied · 35 held. Open the résum
 | 91 | ElevenLabs | Full-Stack Engineer (Frontend Leaning) - Studio | Remote | [apply](https://jobs.ashbyhq.com/ElevenLabs/e6924f60-c8cc-42b3-9d05-2442ec30e12d) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9f7ae8eda3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f7ae8eda3/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f7ae8eda3/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f7ae8eda3/research.md) | `9f7ae8eda3` |
 | 91 | ElevenLabs | Full-Stack Engineer (Backend Leaning) - Payments Engineering | Remote | [apply](https://jobs.ashbyhq.com/ElevenLabs/e4e0450f-d139-4f8e-b210-2f326a680d90) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1c8c341511/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1c8c341511/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1c8c341511/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1c8c341511/research.md) | `1c8c341511` |
 | 89 | Harvey | Research Engineer / Scientist, Data & Evals | Remote | [apply](https://jobs.ashbyhq.com/harvey/6c87b165-99ad-484e-b34b-1cf2ab0c92d5) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/31f993889b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/31f993889b/research.md) | `31f993889b` |
+| 84 | SimForge | Full Stack Engineer | Panaji, Goa, India | [apply](https://freehire.me/jobs/full-stack-engineer-simforge-vvcbjv5b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1a5f8176cb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a5f8176cb/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a5f8176cb/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a5f8176cb/research.md) | `1a5f8176cb` |
 | 83 | Microsoft | Research Fellow | India, Karnataka, Bangalore | [apply](https://apply.careers.microsoft.com/careers/job/1970393556972317?domain=microsoft.com) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b39c6cfb7a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b39c6cfb7a/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b39c6cfb7a/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b39c6cfb7a/research.md) | `b39c6cfb7a` |
 | 79 | Anyscale | Software Engineer, Ray Core | Bengaluru, Karnataka | [apply](https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/19bcb9f1fc/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/research.md) | `19bcb9f1fc` |
 | 79 | Smallest AI | Software Engineer - Systems and Reliablity | Bengaluru | [apply](https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/70fd055624/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/research.md) | `70fd055624` |
@@ -167,9 +168,9 @@ Updated 2026-11-27 14:19 UTC. 146 ready · 0 applied · 35 held. Open the résum
 
 ```
 {
- "skipped": 1390,
+ "skipped": 1391,
  "overflow": 160,
- "tailored": 146,
+ "tailored": 147,
  "held": 35,
  "needs_check": 61,
  "closed": 29,
