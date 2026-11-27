@@ -2,22 +2,46 @@
  "ats": "generic",
  "company": "SimForge",
  "company_kind": "startup",
+ "contacts": 1,
+ "coverage": 1.0,
  "dedupe_key": "simforgeseniormachinelearningengineer",
+ "deep_ready": true,
  "first_seen": "2026-11-27T15:55:42Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-27T16:16:30Z",
+   "from": "skipped",
+   "to": "scored"
+  },
+  {
+   "at": "2026-11-27T16:16:40Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-11-27T16:17:44Z",
+   "from": "tailored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "inquiry only: gate no (4+ years, VLM/VLA fine-tuning); resume is for the Anika Naik email, not an application",
  "id": "8743fc0eb4",
+ "jd_match": 0.812,
  "location": "Panaji, Goa, India",
  "location_scope": "india",
+ "note": "owner asked for outreach prep (2026-11-27). Gate said no: posting asks ~4+ years and VLM/VLA fine-tuning; career-kb has neither. Packet forced only to attach an honest ML-flavoured resume to an inquiry email; not an application",
+ "packet": "applications/8743fc0eb4",
  "reasons": [
   "title outside target seniority/function"
  ],
  "score": 0,
  "source": "manual",
- "status": "skipped",
- "tier": "skip",
+ "status": "held",
+ "tier": "deep",
  "title": "Senior Machine Learning Engineer",
  "track": null,
- "updated_at": "2026-11-27T15:55:42Z",
+ "updated_at": "2026-11-27T16:17:44Z",
  "url": "https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33",
  "work_mode": null
 }

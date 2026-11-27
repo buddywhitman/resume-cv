@@ -37,6 +37,9 @@ Hi Anuj, one more data point: I closed a reported OAuth consent-phishing hole in
 **LinkedIn note (251 characters)**
 Hi Michael, Helios renders 1080p in 16 ms against CARLA's 74 ms. I build the product layer around heavy compute: a real-time WebGL dashboard in React/TypeScript and an MCP server and CLI. Applying for Full Stack Engineer, Goa. Could I ask 2 questions?
 
+## 2b. Anika Naik (anika.naik@simforge.ai, role unverified)
+One email only, to avoid two messages to the same person: the ML inquiry in packet `8743fc0eb4` already mentions the Full Stack application. Send the jobs@simforge.ai application first.
+
 ## 3. MIT Manipal alumnus on the Goa team (name from people_todo)
 **LinkedIn note (245 characters)**
 Hi <first name>, fellow MIT Manipal (EEE, 2027). I build data-heavy UIs: a WebGL dashboard streaming 250 Hz ECG, and a 616K-posting product with MCP and CLI. Applying to SimForge's Full Stack Engineer role in Goa. Could I ask how the team works?

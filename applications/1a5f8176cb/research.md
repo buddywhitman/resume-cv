@@ -13,6 +13,9 @@ Gate: **stretch**, on two things: in-office role with no stated start date (you 
 - You told me ~50 LPA for mid-level Goa roles. The posting states no pay. Public SimForge Goa postings show **Rs 2.85 LPA (3D Artist, 0-1 yr) and Rs 3 LPA (Mapping Analyst)**; the GIS Team Lead needs 5+ years; the Senior ML Engineer needs 4+ years. A 50 LPA figure for a Goa team of a few engineers and no public funding is unusual: it may be true for senior or equity-heavy roles, and it may not apply to this one.
 - Cheap check: ask the pay band and the level in the first reply or call, before any take-home. The gate passes this role only because of your reported figure; if the band is far lower, the funding rule (Series A+ or 12 LPA stated) would not hold, and I would re-gate.
 
+## Anika Naik (added 2026-11-27)
+anika.naik@simforge.ai: address supplied by the owner; I found nothing public on her, so her role is unverified. The ML-role inquiry email to her is in packet `8743fc0eb4`. Send the Full Stack application email to jobs@simforge.ai first, then that email.
+
 ## Which roles
 - **Full Stack Engineer** (this packet): ready.
 - **Senior Machine Learning Engineer** (VLM/VLA fine-tuning for AVs and robots, Panaji): asks for ~4+ years, PyTorch fine-tuning of VLMs, closed-loop evaluation. The gate rejects 3+ years, and your KB has no VLM or VLA work. I did not force it. If you want to pursue it anyway, that is an owner decision with a referral, not an application.
