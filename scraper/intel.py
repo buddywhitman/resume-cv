@@ -137,10 +137,11 @@ def resolve_entity(conn, key: str) -> dict:
             return {"key": key[:2].upper() + key[2:].strip(), "label": val, "ticker": None,
                     "canonical": val, "companies": sorted({r[0] for r in rows}),
                     "classification": by_src}
-        if key[:2].upper() in ("M:", "E:"):
+        if key[:2].upper() in ("M:", "E:", "F:"):
             # M:<market-cap band> (mega..nano), E:<employee band> (1-10 .. 10,001+): listed
-            # issuers only, from data/issuer_size.json.
-            col = "cap_band" if key[:2].upper() == "M:" else "employee_band"
+            # issuers only, from data/issuer_size.json. F:<funding stage> (Seed .. Private
+            # equity): unlisted employers verified in data/startup_funding.json.
+            col = {"M:": "cap_band", "E:": "employee_band"}.get(key[:2].upper(), "funding_stage")
             val = key[2:].strip()
             cur.execute(f"SELECT raw_company FROM company_entities WHERE lower({col}) = lower(%s);",
                         (val,))
@@ -251,7 +252,8 @@ def tickers(conn, days: int = 30) -> dict:
 
 # Grouping level -> entity-key prefix. Size bands come from a market-data source, so
 # their rows count as sourced.
-LEVEL_KEYS = {"sector": "S:", "industry": "I:", "cap_band": "M:", "employee_band": "E:"}
+LEVEL_KEYS = {"sector": "S:", "industry": "I:", "cap_band": "M:", "employee_band": "E:",
+              "funding_stage": "F:"}
 
 
 def sectors(conn, days: int = 30, level: str = "sector") -> dict:
@@ -926,9 +928,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     min_base = max(1, min(int(min_base or 10), 100000))
     limit = max(1, min(int(limit or 25), 200))
     col = _dim(kind)
-    if group not in ("company", "ticker", "sector", "industry", "cap_band", "employee_band", "market"):
+    if group not in ("company", "ticker", "sector", "industry", "cap_band", "employee_band",
+                     "funding_stage", "market"):
         raise ValueError("group must be company, ticker, sector, industry, cap_band, "
-                         "employee_band or market")
+                         "employee_band, funding_stage or market")
     if group == "market" and not col:
         raise ValueError("market movers need a dimension (country, city, function, ...)")
     with conn.cursor() as cur:
@@ -949,9 +952,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         gsel = {"company": "m.company AS g", "ticker": "e.ticker AS g",
                 "sector": "e.sector AS g", "industry": "e.industry AS g",
                 "cap_band": "e.cap_band AS g", "employee_band": "e.employee_band AS g",
-                "market": "'market' AS g"}["company" if per_company else group]
+                "funding_stage": "e.funding_stage AS g", "market": "'market' AS g"}["company" if per_company else group]
         gjoin = (f"JOIN company_entities e ON e.raw_company = m.company AND e.{group} IS NOT NULL"
-                 if group in ("ticker", "sector", "industry", "cap_band", "employee_band") else "")
+                 if group in ("ticker", "sector", "industry", "cap_band", "employee_band",
+                              "funding_stage") else "")
         if not col:
             sql = f"""
                 WITH a AS (SELECT company, open_roles n FROM company_daily

@@ -584,13 +584,29 @@ internally consistent; prefer them to differencing the index.
 founded_year/size_as_of`, filled by `entities.refresh` from `data/issuer_size.json` (built by
 `scripts/audits/ticker_registry/build_size.py`: Yahoo Finance quote for market cap converted to
 USD and full-time employees, Wikidata P571 inception matched on exchange + ticker for founding
-year; 707 of 710 symbols on 2026-11-15, re-run monthly). Bands: cap mega >= 200B, large
-10-200B, mid 2-10B, small 300M-2B, micro 50-300M, nano < 50M USD; employees 1-10 .. 10,001+.
-Listed issuers only: there is no licensed source for private funding stage or valuation yet
-(Crunchbase/PitchBook/Dealroom), so private employers carry NULL rather than a guess. Keys
+year; 711 of 711 symbols on 2026-11-27; monthly on the edge runner via
+`.github/workflows/issuer-size.yml`, which commits the file and deploys). Bands: cap mega >= 200B,
+large 10-200B, mid 2-10B, small 300M-2B, micro 50-300M, nano < 50M USD; employees 1-10 .. 10,001+.
+Listed issuers only. Keys
 `M:<cap band>` / `E:<employee band>`; `sectors(level=cap_band|employee_band)` and `movers`
 `group=cap_band|employee_band`; the Sectors tab and Movers expose both; `tickers()` and the
 `company_daily` / `entity_map` datasets carry the columns.
+
+**Funding stage, private employers (#78).** `company_entities.funding_stage/funding_last_round/
+funding_last_round_on/funding_total_usd/funding_source/funding_as_of`, filled by `entities.refresh`
+from `data/startup_funding.json` for employers with no ticker. Built by
+`scripts/audits/ticker_registry/build_funding.py` from vendor rows (Crunchbase through its MCP
+connector, or a Crunchbase CSV export; PitchBook/Dealroom exports once their columns are mapped). A
+vendor row is kept only when its site's registrable domain is exactly one target's own domain AND
+its name normalises to that target's name; subdomain/path hits (`x.substack.com`), name mismatches
+(our "Ada" vs the vendor's "Ada Health") and listed issuers go to REVIEW. The file is keyed by the
+employer's raw name, never by `normalize()`, so "Zip" or "Linear" cannot lend funding to a namesake.
+Stages: Seed, Early-stage venture, Late-stage venture, Private equity. No valuation: the vendor
+plan exposes none. 62 employers on 2026-11-27 (startup-ATS employers with their own domain).
+Key `F:<stage>`; `sectors(level=funding_stage)`, `movers group=funding_stage`; Sectors and Movers
+tabs. Kept OUT of the bulk datasets (`/v1/datasets`, R2) until the vendor licence allows
+redistribution; shown to organisation seats with the source named. Crunchbase plan limits: 100k
+data tokens a month, 15 rows a search, no paging: partition searches by stage and date.
 
 **Sectors and industries (#78).** `company_entities.sector/industry/sector_source`, written by
 `entities.refresh` (daily). Order: sourced (`data/issuer_sectors.json`, built by
