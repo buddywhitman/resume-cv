@@ -13,7 +13,7 @@ What I built: YOLO perception on a Jetson Orin under ROS2 and a 40-step MPC plan
 I am also applying for Full Stack Engineer. Is there a junior ML or robotics role, an internship or a contract project where this would fit? I can work remotely now and from Goa from May 2027. Résumé attached.
 
 Pulkit Kumar
-(about 117 words, within 120)
+(120 words)
 
 ## Follow-up, day 5 (about 45 words)
 Hi Anika, a short follow-up: I have closed a loop before, with a facial-emotion CNN driving an adaptive breathing pacer (not driving). If a one-page note on how I would evaluate a VLA in your simulator would help, I can write it.
