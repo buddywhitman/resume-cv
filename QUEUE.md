@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-27 02:20 UTC. 145 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-27 02:21 UTC. 146 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (13)
 
@@ -29,7 +29,7 @@ Updated 2026-11-27 02:20 UTC. 145 ready · 0 applied · 35 held. Open the résum
 | 79 | Tailscale | Security Infrastructure Engineer | Remote (Canada) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4726152005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/623a8b13f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/623a8b13f0/answers.json) | `623a8b13f0` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 
-## Mass tier (128)
+## Mass tier (129)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -119,6 +119,7 @@ Updated 2026-11-27 02:20 UTC. 145 ready · 0 applied · 35 held. Open the résum
 | 64 | Matrice AI | Software Engineer (Go - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=go-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/de7e5f1e08/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/de7e5f1e08/answers.json) | `de7e5f1e08` |
 | 64 | Hevo Data | Associate SDE | Bangalore, India | [apply](https://jobs.lever.co/hevodata/4eccaf98-ba19-42ea-b040-e0976d4dadfe) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fabc3fd46d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fabc3fd46d/answers.json) | `fabc3fd46d` |
 | 64 | Constructor | BackEnd Engineer: Experiments | Remote | [apply](https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/46bcdc7454/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/46bcdc7454/answers.json) | `46bcdc7454` |
+| 64 | Parspec | Software Engineer - 1 (Backend) | Hybrid - Bangalore, India | [apply](https://jobs.ashbyhq.com/parspec/33854703-7d89-4bf1-9a08-9555f22cd21b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/055b12ed85/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/055b12ed85/answers.json) | `055b12ed85` |
 | 64 | N26 | IT Solutions Engineer - Google Cloud | Berlin, Vienna, Barcelona | [apply](https://n26.com/en-eu/careers/positions/8138757?gh_jid=8138757) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0239bded11/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0239bded11/answers.json) | `0239bded11` |
 | 64 | Project44 | Software Engineer 2 | Bangalore | [apply](https://job-boards.greenhouse.io/project44/jobs/7771208) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/142667a690/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/142667a690/answers.json) | `142667a690` |
 | 64 | PostHog | Site Reliability Engineer (US - Pacific time) | Remote (US) (contractor) | [apply](https://jobs.ashbyhq.com/PostHog/1464036f-94d5-4dbd-aef8-fe99246a26d4) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/45ffd674be/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/45ffd674be/answers.json) | `45ffd674be` |
@@ -167,12 +168,12 @@ Updated 2026-11-27 02:20 UTC. 145 ready · 0 applied · 35 held. Open the résum
 ```
 {
  "skipped": 1389,
- "overflow": 162,
- "tailored": 145,
+ "overflow": 161,
+ "tailored": 146,
  "held": 35,
- "needs_check": 56,
+ "needs_check": 59,
  "closed": 29,
- "scored": 20,
+ "scored": 21,
  "watch": 2
 }
 ```
