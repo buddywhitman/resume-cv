@@ -263,7 +263,9 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     # headcount IS the product, so posting volume is a far more direct revenue proxy
     # than it is for a product company.
     "infosys bpm":             ("INFY", "NSE", "IN", "infosys"),
-    "ltimindtree":             ("LTIM", "NSE", "IN", None),
+    # NSE symbol LTIM -> LTM from 2026-02-27; the company is LTM Limited from 2026-04-17.
+    "ltimindtree":             ("LTM", "NSE", "IN", None),
+    "ltm":                     ("LTM", "NSE", "IN", None),
     "l&t":                     ("LT", "NSE", "IN", None),
     "tech mahindra":           ("TECHM", "NSE", "IN", None),
     "mphasis":                 ("MPHASIS", "NSE", "IN", None),
@@ -275,7 +277,15 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "cyient":                  ("CYIENT", "NSE", "IN", None),
     "kpit":                    ("KPITTECH", "NSE", "IN", None),
     "tata elxsi":              ("TATAELXSI", "NSE", "IN", None),
-    "tata motors":             ("TATAMOTORS", "NSE", "IN", None),
+    # Demerged 2025-10-01. The old listing became Tata Motors Passenger Vehicles (TMPV,
+    # from 2025-10-24: PV, EV, JLR); the CV business listed separately as TMCV and took
+    # the name "Tata Motors Limited". A bare "Tata Motors" posting can be either company,
+    # so it gets no ticker (rejected in data/listed_issuers.json): one company's hiring on
+    # the other's position is worse than none.
+    "tata motors passenger vehicles": ("TMPV", "NSE", "IN", None),
+    "tata passenger electric mobility": ("TMPV", "NSE", "IN", "tata motors passenger vehicles"),
+    "jaguar land rover":       ("TMPV", "NSE", "IN", "tata motors passenger vehicles"),
+    "tata motors commercial vehicles": ("TMCV", "NSE", "IN", None),
     "tata steel":              ("TATASTEEL", "NSE", "IN", None),
     "tata power":              ("TATAPOWER", "NSE", "IN", None),
     "mahindra & mahindra":     ("M&M", "NSE", "IN", None),
@@ -303,8 +313,10 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "cipla":                   ("CIPLA", "NSE", "IN", None),
     "divis laboratories":      ("DIVISLAB", "NSE", "IN", None),
     "biocon":                  ("BIOCON", "NSE", "IN", None),
-    "larsen & toubro infotech": ("LTIM", "NSE", "IN", None),
-    "zomato":                  ("ZOMATO", "NSE", "IN", None),
+    "larsen & toubro infotech": ("LTM", "NSE", "IN", None),
+    # Zomato Ltd renamed Eternal Ltd in 2025; NSE symbol ZOMATO -> ETERNAL. Blinkit is wholly owned.
+    "zomato":                  ("ETERNAL", "NSE", "IN", None),
+    "blinkit":                 ("ETERNAL", "NSE", "IN", "zomato"),
     "swiggy":                  ("SWIGGY", "NSE", "IN", None),
     "paytm":                   ("PAYTM", "NSE", "IN", None),
     "policybazaar":            ("POLICYBZR", "NSE", "IN", None),
@@ -346,7 +358,10 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "kyndryl":                 ("KD", "NYSE", "US", None),
     "cigna":                   ("CI", "NYSE", "US", None),
     "valeo":                   ("FR", "EPA", "FR", None),
-    "ntt data":                ("9613", "TSE", "JP", None),
+    # NTT Data (9613) was taken private by its parent NTT (tender offer closed 2025-06-19,
+    # delisted from TSE Prime 2025-09-26). Its hiring now belongs to NTT, Inc. (9432).
+    "ntt":                     ("9432", "TSE", "JP", None),
+    "ntt data":                ("9432", "TSE", "JP", "ntt"),
 }
 
 # Variant -> canonical. Only strings a person has confirmed; never generated.
@@ -400,10 +415,12 @@ ALIASES: dict[str, str] = {
     "the cigna": "cigna",
     "cigna healthcare": "cigna",
     "dbs": "dbs bank",
-    "ntt": "ntt data",
     "jio": "jio platforms",
     "infosys limited": "infosys",
     "lti": "ltimindtree",
+    "ltm limited": "ltimindtree",
+    "eternal": "zomato",
+    "tml commercial vehicles": "tata motors commercial vehicles",
     "larsen & toubro infotech ": "ltimindtree",
     "dhl": "deutsche post dhl",
     "northrop": "northrop grumman",

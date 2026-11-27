@@ -110,6 +110,7 @@ PICK = {
 TICKER_FIX = {
     ("NOV N", "SIX"): "NOVN", ("SRENH", "SIX"): "SREN", ("NSN", "HEL"): "NESTE",
     ("IPX", "EPA"): "IPS", ("ATOS", "EPA"): "ATO", ("VESTAS", "CPH"): "VWS",
+    ("TOM", "AMS"): "TOM2",   # TomTom trades as TOM2 on Euronext Amsterdam (checked 2026-11-27)
 }
 
 

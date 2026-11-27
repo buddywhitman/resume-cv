@@ -553,12 +553,12 @@ def quant_talent_market(conn, city: str = "", peers: Optional[list] = None) -> d
 def it_services_headcount_proxy(conn) -> list[dict]:
     """Indian IT services, where posting volume is an unusually direct revenue proxy.
 
-    For TCS/Infosys/Wipro/HCL/LTIM headcount IS the product - revenue is billed people -
+    For TCS/Infosys/Wipro/HCL/LTM headcount IS the product - revenue is billed people -
     so open positions track demand far more tightly than they do at a product company,
     where a role is an investment against a roadmap. Grouped by ticker so a firm's
     subsidiaries and regional arms count once.
     """
-    tickers = ["TCS", "INFY", "WIPRO", "HCLTECH", "LTIM", "TECHM", "MPHASIS",
+    tickers = ["TCS", "INFY", "WIPRO", "HCLTECH", "LTM", "TECHM", "MPHASIS",
                "COFORGE", "PERSISTENT", "BSOFT", "HEXT", "CYIENT", "ZENSARTECH"]
     with conn.cursor() as cur:
         cur.execute(f"""
@@ -694,12 +694,12 @@ def semiconductor_cycle(conn) -> dict:
 
 # NSE baskets a Mumbai desk actually trades.
 NSE_BASKETS = {
-    "it_services": ["TCS", "INFY", "WIPRO", "HCLTECH", "LTIM", "TECHM", "MPHASIS",
+    "it_services": ["TCS", "INFY", "WIPRO", "HCLTECH", "LTM", "TECHM", "MPHASIS",
                     "COFORGE", "PERSISTENT", "BSOFT", "HEXT", "CYIENT"],
     "banks":       ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "SBIN", "INDUSINDBK"],
-    "auto":        ["TATAMOTORS", "M&M", "MARUTI", "BAJAJ-AUTO"],
+    "auto":        ["TMPV", "TMCV", "M&M", "MARUTI", "BAJAJ-AUTO"],
     "pharma":      ["SUNPHARMA", "DRREDDY", "CIPLA", "DIVISLAB", "BIOCON"],
-    "new_economy": ["ZOMATO", "PAYTM", "POLICYBZR", "NYKAA", "SWIGGY"],
+    "new_economy": ["ETERNAL", "PAYTM", "POLICYBZR", "NYKAA", "SWIGGY"],
     "psu_defence": ["HAL", "BEL", "BHEL", "SAIL", "IOC", "ONGC", "NTPC", "COALINDIA"],
 }
 

@@ -13,7 +13,8 @@ Bands are the conventions analysts already filter on:
 
 Sources: Yahoo Finance quote (market cap, currency, full-time employees) and FX through
 yfinance; Wikidata inception (P571) matched by exchange + ticker (P414/P249) for the
-founding year. Manual audit tool (needs `pip install yfinance`); re-run monthly:
+founding year. Needs `pip install yfinance`. Runs monthly on the edge runner
+(.github/workflows/issuer-size.yml), which commits the file and deploys; by hand:
 
     python build_size.py [--limit N]
 """
@@ -46,6 +47,12 @@ WD_EXCHANGE = {"NYSE": ("Q13677",), "NASDAQ": ("Q82059",), "NSE": ("Q638740",),
                "WSE": ("Q59551",)}
 
 
+# Listings Yahoo quotes under another code. Roche's SIX listing is the non-voting
+# Genussschein ROG; Yahoo answers 404 for ROG.SW (2026-11-27) but quotes the bearer share
+# RO.SW, whose marketCap is the whole company's. Not a delisting: the registry keeps ROG.
+YAHOO_ALIAS = {"ROG.SW": "RO.SW"}
+
+
 def cap_band(usd):
     return next(b for lo, b in CAP_BANDS if usd >= lo) if usd is not None else None
 
@@ -55,6 +62,8 @@ def employee_band(n):
 
 
 def yahoo(sym: str, ticker: str, exchange: str) -> str:
+    if sym in YAHOO_ALIAS:
+        return YAHOO_ALIAS[sym]
     if exchange == "NSE":
         return ticker + ".NS"
     if sym.endswith(".US"):
@@ -125,6 +134,15 @@ def main(limit=None):
                        "founded_year": "Wikidata P571 (inception), matched on exchange + ticker"},
            "bands": {"cap_band": [b for _, b in CAP_BANDS], "employee_band": [b for _, b in EMP_BANDS]},
            "issuers": out}
+    # Scheduled monthly (.github/workflows/issuer-size.yml). A blocked or throttled source
+    # returns mostly nothing; never let that overwrite a good file with a near-empty one.
+    try:
+        before = len(json.loads(OUT.read_text(encoding="utf-8"))["issuers"])
+    except (OSError, ValueError, KeyError):
+        before = 0
+    if not limit and len(out) < 0.9 * before:
+        print(f"refusing to write: {len(out)} issuers now vs {before} in the current file")
+        sys.exit(1)
     OUT.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {len(out)} of {len(listings)} issuers; {len(misses)} without data")
     for m in misses[:40]:
