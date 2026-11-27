@@ -108,7 +108,7 @@
 | [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
-| [SimForge](simforge.md) |  | 1 | 1 |
+| [SimForge](simforge.md) |  | 2 | 2 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Sitemate](sitemate.md) |  | 1 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |

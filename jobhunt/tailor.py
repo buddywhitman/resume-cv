@@ -8,7 +8,7 @@ Writes resume.html, resume.pdf, resume.txt (what an ATS parser sees), answers.js
 (track, keyword coverage, gaps, bullets used, gate verdict). Exit code 0 = gate passed, 2 = held.
 
 overrides.yaml (optional, written by the deep-tier agent after research):
-    headline: "..."            summary: "..."            track: ml-infra          availability: "..."
+    headline: "..."            summary: "..."            track: ml-infra          availability: "..."      mirror_titles: false   # keep official titles
     pin_bullets: [id, ...]     drop_bullets: [id, ...]   rewrite: {bullet_id: "new text"}
     pin_entries: [id, ...]     drop_entries: [id, ...]   extra_keywords: [..]
     sections: [open_source, experience, projects, skills, education, publications]   # section order for this posting
@@ -343,7 +343,7 @@ def build_html(model, args, ov, rows):
                 sh, off, why = kb.display_title(it["eid"], args.title, f0["title"])
                 if sh != off:
                     cands.append((-(it.get("score") or 0), it["eid"]))
-            cap = int((kb.config().get("title_mirror_max") or 2))
+            cap = 0 if ov.get("mirror_titles") is False else int((kb.config().get("title_mirror_max") or 2))      # override mirror_titles: false keeps every official title
             allowed_mirror = {eid for _, eid in sorted(cands)[:cap]}      # the most relevant entries only; the rest keep their profile title
             for it in model["sections"]["experience"]:
                 f = kb.entry_facts(it["eid"])
