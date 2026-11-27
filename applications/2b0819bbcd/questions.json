@@ -1,0 +1,102 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How did you hear about Twilio?",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "Careers Website",
+   "LinkedIn",
+   "Twitter",
+   "Glassdoor",
+   "Indeed",
+   "Twilio Blog",
+   "Conference or Event",
+   "Content (e.g. videos, ads, billboards etc)",
+   "Other"
+  ]
+ },
+ {
+  "label": "Are you legally authorized to work in the country in which this role is located?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What is the source of your right to work where this role is listed?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Citizen or permanent resident where this role is listed",
+   "Citizen of a country with an unlimited right to work where this role is listed",
+   "Valid visa with permission to work with any employer where this role is listed",
+   "I do not currently have an unlimited right to work where this role is listed and will require sponsorship"
+  ]
+ },
+ {
+  "label": "By clicking the \"Acknowledge\" button, you acknowledge that Twilio processes data in accordance with the Twilio Applicant Privacy Policy.",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "Acknowledge"
+  ]
+ },
+ {
+  "label": "By checking this box, I confirm I have read, reviewed and understood the guidelines outlined in the Candidate AI Responsible Use Policy. I affirm that all the information and materials I submit throughout my application and candidacy will reflect my own work and experience.",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "Acknowledge"
+  ]
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "How many years of professional experience do you have developing applications using Python and TypeScript?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Which AWS services have you worked with in a production environment?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Have you designed, built, or deployed AI agents or agentic workflows in a production environment? If yes, briefly describe your experience.",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "AI for Devs — Where Are You? Check the highest level that describes how you work today",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "1. None",
+   "2. New to it but keen to learn",
+   "3. Copy/Paste Assistant: TL;DR: AI writes it, I paste it in. (e.g., generating unit tests, docstrings, or simple helper functions, saving 10-20% of time.)",
+   "4. Level 1.5 — Autocomplete + Occasional Help: TL;DR: I still type most of it, but AI fills the gaps. (e.g., relying on Copilot for autocompletion, using AI mainly for docs/boilerplate, typing ~50% of the code.)",
+   "5. Level 2 — File Dumper: TL;DR: I paste my code into ChatGPT to figure out what's wrong. (e.g., copying files/functions into chat windows for debugging/explanations, then manually pasting the reviewed answer back.)",
+   "6. Level 2.5 — Feature Outsourcer: TL;DR: I have AI write the feature, then paste it into my editor. (e.g., giving AI a ticket/description to write the full feature, then cleaning it up in the IDE.)",
+   "7. Level 3 — Agent User: TL;DR: I have agents ready to run and I know when to use them. (e.g., using configured coding agents for specific tasks like testing or refactoring, directing the agent and iterating.)",
+   "8. Level 3.5 — Agent Delegator: TL;DR: I hand a full task to Claude Code or Devin and review the result. (e.g., managing AI like a contractor, giving a full task description and reviewing the end-to-end output.)"
+  ]
+ },
+ {
+  "label": "Which agentic AI frameworks or tools have you worked with (e.g., LangGraph, CrewAI, AutoGen, Claude Code, Cursor)?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Have you built or maintained cloud-native infrastructure using Kubernetes, Docker, Terraform, or AWS CDK?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Have you implemented observability, monitoring, or evaluation frameworks for AI agents or LLM-powered applications? If yes, which tools did you use?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you have hands-on experience with Model Context Protocol (MCP), including building MCP servers or integrating tools with AI agents?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Please share a GitHub repository, portfolio, or project demonstrating your experience with AI agents, LLM infrastructure, or cloud-native engineering.",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

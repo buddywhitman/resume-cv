@@ -1,0 +1,169 @@
+{
+ "title": "AI Research Engineer",
+ "company": "Dscout",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (AI Research Engineer)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "AI Research Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "research",
+  "ml-eng",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.971,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Kotlin",
+   "Evals",
+   "React",
+   "room",
+   "LLM",
+   "Agents",
+   "agentic",
+   "evaluation",
+   "technical writing"
+  ],
+  "on_page": [
+   "Python",
+   "Kotlin",
+   "Evals",
+   "React",
+   "room",
+   "LLM",
+   "Agents",
+   "agentic",
+   "evaluation",
+   "technical writing"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Swift",
+   "SOC 2"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.833
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.01",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "education",
+  "publications",
+  "research",
+  "open_source",
+  "experience",
+  "skills",
+  "projects"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "python",
+   "head"
+  ],
+  "in_kb_not_on_page": [
+   "real users",
+   "meta",
+   "target",
+   "policy",
+   "soc"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "training evals",
+   "smart and driven",
+   "small senior",
+   "real context",
+   "paid parental leave",
+   "live customer programs",
+   "human judgment",
+   "human data",
+   "holidays weeks",
+   "forward deployed",
+   "flexible pto",
+   "expanding our smart",
+   "education stipend"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

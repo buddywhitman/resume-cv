@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Dscout",
+ "coverage": 1.0,
  "dedupe_key": "dscoutairesearchengineer",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-26T14:18:38Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-27T02:20:15Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "0906af1195",
+ "jd_match": 0.833,
  "location": "San Francisco, CA",
  "location_scope": "abroad",
+ "packet": "applications/0906af1195",
  "posted_at": "2026-10-29",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -25,11 +36,11 @@
  ],
  "score": 59,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "AI Research Engineer",
  "track": "research",
- "updated_at": "2026-11-26T14:18:38Z",
+ "updated_at": "2026-11-27T02:20:15Z",
  "url": "https://job-boards.greenhouse.io/dscout/jobs/4472409009",
  "work_mode": null
 }

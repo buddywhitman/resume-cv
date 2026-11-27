@@ -37,6 +37,8 @@ Our teams work closely with clients from strategy through execution. We value cu
 
  This role sits on our AI & SDLC Platform team, which supplies agent infrastructure and AI platform support to the delivery teams. Model Delivery owns the modeling backlog and its outcomes. You own the substrate that pipeline runs on: job orchestration, multi-model inference, evaluation hooks, observability and secure deployment. Your work takes the pipeline from an engineer-run prototype to a reliable, measured service. You apply the same infrastructure to replace parts of our internal software development process with AI-enabled workflows.
 
+ Work Location: This is a fully in-office role, requiring candidates to work onsite at our Miami office five (5) days per week.
+
  What You’ll Do
 
 - Design and implement orchestration for long-running agent pipelines on AWS: job orchestration, artifact and manifest generation, checkpointing, retries, and prompt and model versioning. 
