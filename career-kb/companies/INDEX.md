@@ -45,6 +45,7 @@
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
 | [Dropbox](dropbox.md) | Public | 1 | 0 |
+| [Dscout](dscout.md) |  | 1 | 0 |
 | [Elastic](elastic.md) |  | 1 | 0 |
 | [ElevenLabs](elevenlabs.md) |  | 3 | 3 |
 | [Ema](ema.md) |  | 2 | 0 |
@@ -88,6 +89,7 @@
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
 | [OpenAI](openai.md) |  | 2 | 1 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
+| [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
