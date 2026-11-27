@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Ema",
+ "dedupe_key": "emasoftwareengineerbackendindia",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 7+ years (- At least 7+ years of relevant work experience.); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-27T02:21:01Z",
+ "history": [],
+ "id": "f8994b4c71",
+ "location": "Bengaluru office",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer, Backend - India",
+ "track": "backend",
+ "updated_at": "2026-11-27T02:21:01Z",
+ "url": "https://jobs.ashbyhq.com/ema/eb62df31-0370-447f-8cc6-707e79cbc9fa",
+ "work_mode": null
+}

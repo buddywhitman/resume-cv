@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Wisdom Ai",
+ "dedupe_key": "wisdomaimachinelearningengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-27T02:21:01Z",
+ "history": [],
+ "id": "a0eff04ba8",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-09-22",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 66,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Machine Learning Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-11-27T02:21:24Z",
+ "url": "https://jobs.ashbyhq.com/Wisdom-AI/35029bbd-c8cd-448a-8491-65ea639dbea2",
+ "work_mode": null
+}

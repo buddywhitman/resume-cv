@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Wisdom Ai",
+ "dedupe_key": "wisdomaisoftwareengineerbackend",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-27T02:21:02Z",
+ "history": [],
+ "id": "991b0b9740",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-09-16",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer, Backend",
+ "track": "backend",
+ "updated_at": "2026-11-27T02:21:24Z",
+ "url": "https://jobs.ashbyhq.com/Wisdom-AI/38997748-01fd-4a16-84e9-a135fb056908",
+ "work_mode": null
+}

@@ -49,3 +49,5 @@ Each line is a candidate for scraper/targets.json.
 - Dscout · `greenhouse:dscout` · not in the catalogue
 - Bswiftindia · `greenhouse:bswiftindia` · not in the catalogue
 - Speechify · `greenhouse:speechify` · not in the catalogue
+- Appen 2 · `lever:appen-2` · not in the catalogue
+- Wisdom Ai · `ashby:Wisdom-AI` · not in the catalogue

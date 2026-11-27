@@ -528,6 +528,14 @@
   "source": "posting text: \"since 1989\"",
   "stage": "Established"
  },
+ "InPrime Finserv": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 12.0,
+  "source": "https://yourstory.com/2026/11/startup-news-and-updates-daily-roundup-november-19-2026",
+  "stage": "Series B"
+ },
  "Infosys": {
   "checked": "2026-11-16",
   "kind": "established",
@@ -565,6 +573,14 @@
   "raised_musd": 75.0,
   "source": "https://fintech.global/2026/11/13/over-600m-was-raised-across-14-deals-this-week",
   "stage": "Series B"
+ },
+ "Karta AI": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 3.0,
+  "source": "https://inc42.com/buzz/karta-ai-raises-3-mn-to-automate-inbound-calls-for-bfsi-players/",
+  "stage": "Seed"
  },
  "Keyrock": {
   "checked": "2026-11-17",
@@ -734,6 +750,22 @@
   "source": "posting text: \"valued at $2b\"",
   "stage": "Late stage"
  },
+ "OnFinance AI": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 4.2,
+  "source": "https://inc42.com/buzz/bfsi-focussed-ai-startup-onfinance-raises-4-2-mn",
+  "stage": "Pre-Series A"
+ },
+ "Oolka": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 14.0,
+  "source": "https://india.entrepreneur.com/business-news/fintech-startup-oolka-raises-inr-130-cr-in-series-a-led-by-accel-india",
+  "stage": "Series A"
+ },
  "Orakl Oncology": {
   "checked": "2026-11-17",
   "kind": "startup",
@@ -746,6 +778,21 @@
   "kind": "established",
   "source": "posting text: \"nyse: pd\"",
   "stage": "Public"
+ },
+ "Parspec": {
+  "checked": "2026-11-27",
+  "kind": "startup",
+  "raised_musd": 20.0,
+  "source": "https://builtin.com/articles/parspec-raises-20m-series-a-20250709",
+  "stage": "Series A"
+ },
+ "Pascal AI": {
+  "checked": "2026-11-27",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 3.1,
+  "source": "https://inc42.com/buzz/pascal-ai-raises-3-1-mn-from-kalaari-info-edge-ventures-to-automate-investment-research/",
+  "stage": "Seed"
  },
  "Payoneer": {
   "checked": "2026-11-14",
