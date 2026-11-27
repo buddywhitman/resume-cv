@@ -36,6 +36,11 @@ def strip(h):
     return re.sub(r"\n\s*\n\s*\n+", "\n\n", re.sub(r"[ \t\xa0]+", " ", h)).strip()
 
 
+# Eightfold-hosted career sites: host -> (API domain, company). Add a site here and its postings read like any ATS.
+EIGHTFOLD = {"apply.careers.microsoft.com": ("microsoft.com", "Microsoft"), "jobs.careers.microsoft.com": ("microsoft.com", "Microsoft"),
+             "careers.microsoft.com": ("microsoft.com", "Microsoft"), "jobs.infineon.com": ("infineon.com", "Infineon")}
+
+
 def detect(url):
     u = urllib.parse.urlparse(url)
     host, path = u.netloc.lower(), u.path
@@ -59,9 +64,9 @@ def detect(url):
         return ("workable_jobs", (m.group(1),)) if m else ("generic", None)
     if "zohorecruit." in host or re.search(r"^/jobs/Careers/\d+", path):
         return ("zoho_recruit", None)      # description is rendered into the page: read through the browser below
-    if host.endswith("careers.microsoft.com"):   # Microsoft's Eightfold site: /careers/job/<id> or ?pid=<id>
+    if host in EIGHTFOLD:   # Eightfold career sites (Microsoft, Infineon): /careers/job/<id> or ?pid=<id>
         m = re.search(r"/job/(\d+)", url) or re.search(r"[?&]pid=(\d+)", url)
-        return ("microsoft", (m.group(1),)) if m else ("generic", None)
+        return ("eightfold", (host, m.group(1))) if m else ("generic", None)
     return ("generic", None)
 
 
@@ -108,9 +113,10 @@ def fetch(url):
                        text=strip("\n".join(j.get(k) or "" for k in ("description", "requirementsSection", "benefitsSection"))))
             if j.get("state") not in (None, "published"):
                 out["closed"] = True
-        elif ats == "microsoft":          # the page is a JS app; its public API serves the posting as JSON
-            j = json.loads(get("https://apply.careers.microsoft.com/api/apply/v2/jobs/%s?domain=microsoft.com" % key[0]))
-            out.update(title=j.get("posting_name") or j.get("name", ""), company="Microsoft",
+        elif ats == "eightfold":          # the page is a JS app; its public API serves the posting as JSON
+            dom, company = EIGHTFOLD[key[0]]
+            j = json.loads(get("https://%s/api/apply/v2/jobs/%s?domain=%s" % (key[0], key[1], dom)))
+            out.update(title=j.get("posting_name") or j.get("name", ""), company=company,
                        location="; ".join(j.get("locations") or [j.get("location") or ""]),
                        text=strip(j.get("job_description") or ""))
     except Exception as e:  # fall through to the browser
