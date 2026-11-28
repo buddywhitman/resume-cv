@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "Meesho",
+ "dedupe_key": "meeshosoftwareengineeribackendkiranaclub",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full Time Employee",
+ "first_seen": "2026-11-28T14:16:50Z",
+ "history": [],
+ "id": "492e5b841c",
+ "location": "Bangalore, Karnataka",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer I - Backend  (Kirana Club)",
+ "track": "backend",
+ "updated_at": "2026-11-28T14:17:58Z",
+ "url": "https://jobs.lever.co/meesho/73db1822-f3de-4f9f-a2b3-944ea0b03702",
+ "work_mode": null
+}

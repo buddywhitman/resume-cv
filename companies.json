@@ -728,6 +728,12 @@
   "source": "posting text: \"nasdaq: ntsk\"",
   "stage": "Public"
  },
+ "Neuron7": {
+  "checked": "2026-11-28",
+  "kind": "startup",
+  "source": "posting text: \"— series b funded and trusted by top fortune 1000 brands — that transf\"",
+  "stage": "Series B"
+ },
  "New Grad": {
   "checked": "2026-11-14",
   "kind": "startup",
