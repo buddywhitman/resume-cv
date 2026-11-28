@@ -1,4 +1,12 @@
 {
+ "3ev Industries": {
+  "checked": "2026-11-28",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 13.0,
+  "source": "https://www.autocarpro.in/news/3ev-industries-raises-₹120-crore-series-a-funding-led-by-mahanagar-gas-limited-129919",
+  "stage": "Series A"
+ },
  "Aftershoot": {
   "checked": "2026-11-15",
   "kind": "startup",
@@ -327,6 +335,14 @@
   "kind": "startup",
   "source": "posting text: \"closed a $10.75m\"",
   "stage": "Raised $10.75M"
+ },
+ "E3 Electric.Ai": {
+  "checked": "2026-11-28",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 10.4,
+  "source": "https://yourstory.com/2026/07/e3-electricai-rs-100-cr-series-a-round-led-by-bluventure",
+  "stage": "Series A"
  },
  "EQ Bank": {
   "checked": "2026-11-17",

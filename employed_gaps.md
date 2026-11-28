@@ -54,3 +54,6 @@ Each line is a candidate for scraper/targets.json.
 - Weekday 1 · `workable:weekday-1` · not in the catalogue
 - Genmo · `ashby:genmo` · not in the catalogue
 - Reka · `ashby:reka` · not in the catalogue
+- Fuseenergy · `workable:fuseenergy` · not in the catalogue
+- Nus Enterprise · `workable:nus-enterprise` · not in the catalogue
+- V2 Ai · `workable:v2-ai` · not in the catalogue
