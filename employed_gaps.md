@@ -52,3 +52,5 @@ Each line is a candidate for scraper/targets.json.
 - Appen 2 · `lever:appen-2` · not in the catalogue
 - Wisdom Ai · `ashby:Wisdom-AI` · not in the catalogue
 - Weekday 1 · `workable:weekday-1` · not in the catalogue
+- Genmo · `ashby:genmo` · not in the catalogue
+- Reka · `ashby:reka` · not in the catalogue

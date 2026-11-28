@@ -506,10 +506,11 @@
   "stage": "Public"
  },
  "Humyn Labs": {
-  "checked": "2026-11-19",
+  "checked": "2026-11-28",
+  "india": true,
   "kind": "startup",
   "raised_musd": 47.0,
-  "source": "https://theaiinsider.tech/2026/11/18/indias-humyn-labs-raises-47m-in-series-a-funding-to-expand-physical-ai-training-and-deployment-services/",
+  "source": "https://yourstory.com/2026/11/physical-ai-startup-humyn-labs-raises-47-million-series-a",
   "stage": "Series A"
  },
  "ICEYE": {

@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Baseten",
+ "dedupe_key": "basetensoftwareengineergpukernels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-28T02:17:59Z",
+ "history": [],
+ "id": "480f2c385c",
+ "location": "San Francisco",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Baseten (+15)"
+ ],
+ "score": 79,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Software Engineer - GPU Kernels",
+ "track": "ml-infra",
+ "updated_at": "2026-11-28T02:17:59Z",
+ "url": "https://jobs.ashbyhq.com/baseten/ddb5bc98-6116-49a2-802e-1c05398663f1",
+ "work_mode": null
+}

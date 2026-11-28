@@ -15,7 +15,7 @@
  "first_seen": "2026-11-18T02:14:53Z",
  "history": [],
  "id": "6bc663f748",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Remote",
  "location_scope": "remote",
  "posted_at": "2026-09-10",
@@ -27,11 +27,11 @@
  "role_type": "internship",
  "score": 73,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "2027 Software Engineering Intern",
  "track": "backend",
- "updated_at": "2026-11-28T02:17:23Z",
+ "updated_at": "2026-11-28T02:18:07Z",
  "url": "https://job-boards.greenhouse.io/censysinternships/jobs/8795029002",
  "work_mode": "remote"
 }

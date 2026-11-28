@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "Canonical",
+ "dedupe_key": "canonicalubuntulinuxkerneltestengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: asks for 15+ years (Ubuntu is the most widely used Linux distribution in the world, delivering kernels across ); the limit is 2"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-28T02:17:59Z",
+ "history": [],
+ "id": "8bc8e04db9",
+ "location": "Home Based - APAC; Office Based - Beijing, China; Office Based - Taipei, Taiwan",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: OS / Linux kernel / low-level systems (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Ubuntu Linux Kernel Test Engineer",
+ "track": "embedded",
+ "updated_at": "2026-11-28T02:17:59Z",
+ "url": "https://job-boards.greenhouse.io/canonical/jobs/7965671",
+ "work_mode": null
+}
