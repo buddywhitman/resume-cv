@@ -6,6 +6,17 @@
  "coverage": 1.0,
  "dedupe_key": "simforgeseniormachinelearningengineer",
  "deep_ready": true,
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 4+ years (Around 4+ years of relevant experience in machine learning, computer vision, or robotics. ); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
  "first_seen": "2026-11-27T15:55:42Z",
  "gate": "PASS",
  "history": [
@@ -37,11 +48,12 @@
  ],
  "score": 0,
  "source": "manual",
- "status": "held",
- "tier": "deep",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "Senior Machine Learning Engineer",
  "track": null,
- "updated_at": "2026-11-27T16:17:44Z",
+ "updated_at": "2026-11-28T02:17:28Z",
  "url": "https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33",
  "work_mode": null
 }

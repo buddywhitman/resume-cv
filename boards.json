@@ -86,6 +86,7 @@
   "huggingface"
  ],
  "ibmresearch": null,
+ "infineon": null,
  "intel": null,
  "lambda": [
   "ashby",
@@ -169,6 +170,7 @@
   "ashby",
   "sierra"
  ],
+ "simforge": null,
  "simplismart": null,
  "smallestai": [
   "ashby",

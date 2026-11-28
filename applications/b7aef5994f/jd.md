@@ -13,6 +13,7 @@ How you'll make an impact:
 At Cin7, we are transforming the way businesses manage inventory, sales, and operations to make it cheaper, faster, and easier for businesses all over the world to get their products into their customers’ hands.
 We’re looking for a Junior Software Engineer to join our engineering team and grow with us. This role focuses on .NET development across .NET Framework, .NET, and ASP.NET MVC applications, with some frontend work using JavaScript, HTML, and CSS. You’ll work on our cloud-based SaaS inventory management software, learn from experienced engineers, and use AI tools to help you work faster and build stronger skills.
 This position requires that you reside in Ahmedabad or Pune, India.
+Applying for this role: Please apply through our careers page so your application is reviewed by our Talent Acquisition team. If you have a genuine connection to someone at Cin7 and they choose to refer you, that's welcome. Please don't send unsolicited connection requests or messages to employees asking for referrals, as this creates extra work for our team and may result in your application not being considered. 
 
 What you'll do:
 - 

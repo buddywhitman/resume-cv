@@ -3,20 +3,19 @@
  "company": "Censys Internships",
  "dedupe_key": "censysinternships2027softwareengineeringintern",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-18T02:14:53Z",
  "history": [],
  "id": "6bc663f748",
+ "jd_failures": 1,
  "location": "Remote",
  "location_scope": "remote",
  "posted_at": "2026-09-10",
@@ -32,7 +31,7 @@
  "tier": "mass",
  "title": "2027 Software Engineering Intern",
  "track": "backend",
- "updated_at": "2026-11-27T16:05:30Z",
+ "updated_at": "2026-11-28T02:17:23Z",
  "url": "https://job-boards.greenhouse.io/censysinternships/jobs/8795029002",
  "work_mode": "remote"
 }
