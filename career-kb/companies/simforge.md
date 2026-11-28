@@ -5,4 +5,3 @@
 ## Roles worked
 
 - [Full Stack Engineer](../../personal/software/simforge/full-stack-engineer/README.md) · tailored · deep · deep-prepared
-- [Senior Machine Learning Engineer](../../personal/software/simforge/senior-machine-learning-engineer/README.md) · held · deep · deep-prepared
