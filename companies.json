@@ -19,6 +19,14 @@
   "source": "posting text: \"nasdaq: bkng\"",
   "stage": "Public"
  },
+ "Agrani Labs": {
+  "checked": "2026-11-29",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 8.0,
+  "source": "https://yourstory.com/ai-story/semiconductor-startup-agrani-labs-raises-8m-in-seed-funding-round-led-by-peak-xv",
+  "stage": "Seed"
+ },
  "AiPrise": {
   "checked": "2026-11-15",
   "kind": "startup",
@@ -103,6 +111,14 @@
   "kind": "established",
   "source": "https://stockanalysis.com/stocks/axon/company/",
   "stage": "Public"
+ },
+ "Bharat Semi": {
+  "checked": "2026-11-29",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 24.0,
+  "source": "https://techcrunch.com/2026/11/15/indian-chip-startup-bharat-semi-lands-24m-seed-round-as-it-eyes-global-ai-sensor-market/",
+  "stage": "Seed"
  },
  "Bitgo": {
   "checked": "2026-11-14",
@@ -520,6 +536,14 @@
   "kind": "established",
   "source": "https://investors.hpe.com",
   "stage": "Public"
+ },
+ "HrdWyr": {
+  "checked": "2026-11-29",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 13.0,
+  "source": "https://inc42.com/buzz/semiconductor-startup-hrdwyr-raises-13-mn-to-build-ai-native-chips/",
+  "stage": "Series A"
  },
  "Humyn Labs": {
   "checked": "2026-11-28",

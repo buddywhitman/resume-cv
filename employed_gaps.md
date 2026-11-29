@@ -57,3 +57,6 @@ Each line is a candidate for scraper/targets.json.
 - Fuseenergy · `workable:fuseenergy` · not in the catalogue
 - Nus Enterprise · `workable:nus-enterprise` · not in the catalogue
 - V2 Ai · `workable:v2-ai` · not in the catalogue
+- Quillbot · `greenhouse:quillbot` · not in the catalogue
+- Cerebrassystems · `greenhouse:cerebrassystems` · not in the catalogue
+- Precisionmedicinegroup · `greenhouse:precisionmedicinegroup` · not in the catalogue

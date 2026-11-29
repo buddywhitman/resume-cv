@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "Precisionmedicinegroup",
+ "dedupe_key": "precisionmedicinegroupassociateresearchscientistrealworldevidence",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 0-2 years of relevant prior research experience, including research conducted for underg)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-29T02:18:28Z",
+ "history": [],
+ "id": "d4b7d18d48",
+ "location": "Remote, United States",
+ "location_scope": "remote",
+ "posted_at": "2026-08-17",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 68,
+ "source": "board:greenhouse",
+ "status": "scored",
+ "tier": "mass",
+ "title": "Associate Research Scientist, Real World Evidence",
+ "track": "research",
+ "updated_at": "2026-11-29T02:18:28Z",
+ "url": "https://job-boards.greenhouse.io/precisionmedicinegroup/jobs/6128935004",
+ "work_mode": "remote"
+}
