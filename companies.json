@@ -631,6 +631,12 @@
   "source": "https://inc42.com/buzz/karta-ai-raises-3-mn-to-automate-inbound-calls-for-bfsi-players/",
   "stage": "Seed"
  },
+ "Keplar": {
+  "checked": "2026-11-29",
+  "kind": "established",
+  "source": "posting text: \"lse: senior\"",
+  "stage": "Public"
+ },
  "Keyrock": {
   "checked": "2026-11-17",
   "kind": "startup",
@@ -948,6 +954,12 @@
   "kind": "startup",
   "source": "posting text: \"e requests. we closed a $100m series a in june 2026. we're at an inflection point for ai i\"",
   "stage": "Series A"
+ },
+ "Runna": {
+  "checked": "2026-11-29",
+  "kind": "startup",
+  "source": "posting text: \"closed a $6.5m\"",
+  "stage": "Raised $6.5M"
  },
  "S2.dev": {
   "checked": "2026-11-27",

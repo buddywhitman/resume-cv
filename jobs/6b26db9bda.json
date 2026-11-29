@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "G-P",
+ "dedupe_key": "gpsoftwareengineeringintern6monthplacementjanuaryjune2027",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-29T14:16:44Z",
+ "history": [],
+ "id": "6b26db9bda",
+ "location": "Ireland (Remote-First)",
+ "location_scope": "remote",
+ "posted_at": "2026-11-25",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for ireland    first: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "internship",
+ "score": 67,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineering Intern (6-Month Placement: January – June 2027)",
+ "track": "backend",
+ "updated_at": "2026-11-29T14:16:46Z",
+ "url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/8205550003",
+ "work_mode": "remote"
+}

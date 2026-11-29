@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Keplar",
+ "coverage": 1.0,
+ "dedupe_key": "keplarsoftwareengineerrecentgrad",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'waterloo  toronto' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-29T14:16:31Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-29T14:17:23Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "ebd0571f06",
+ "jd_match": 1.0,
+ "location": "Remote (Waterloo, Toronto)",
+ "location_scope": "remote",
+ "packet": "applications/ebd0571f06",
+ "posted_at": "2026-11-20",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for waterloo  toronto: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Recent Grad",
+ "track": "backend",
+ "updated_at": "2026-11-29T14:17:23Z",
+ "url": "https://jobs.ashbyhq.com/keplar/9da9bb8e-d7f1-4247-b6da-8392ebc852bd",
+ "work_mode": "remote"
+}

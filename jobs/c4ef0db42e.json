@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "G-P",
+ "coverage": 1.0,
+ "dedupe_key": "gpaiengineeri",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united kingdom    first' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 2+ years of Python and SQL in production)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-11-29T14:16:43Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-29T14:16:54Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "c4ef0db42e",
+ "jd_match": 0.929,
+ "location": "United Kingdom (Remote-First)",
+ "location_scope": "remote",
+ "packet": "applications/c4ef0db42e",
+ "posted_at": "2026-10-16",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for united kingdom    first: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "new_grad",
+ "score": 69,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": " AI Engineer I",
+ "track": "ai-eng",
+ "updated_at": "2026-11-29T14:16:54Z",
+ "url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/8034413003",
+ "work_mode": "remote"
+}

@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-29 02:18 UTC. 148 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-29 14:17 UTC. 152 ready · 0 applied · 35 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (15)
 
@@ -31,7 +31,7 @@ Updated 2026-11-29 02:18 UTC. 148 ready · 0 applied · 35 held. Open the résum
 | 79 | Tailscale | Security Infrastructure Engineer | Remote (Canada) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4726152005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/623a8b13f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/623a8b13f0/answers.json) | `623a8b13f0` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 
-## Mass tier (129)
+## Mass tier (133)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -90,8 +90,10 @@ Updated 2026-11-29 02:18 UTC. 148 ready · 0 applied · 35 held. Open the résum
 | 70 | Caterpillar | Connectivity & Digital Platform Engineer (MWM Digital) | Bangalore, Karnataka | [apply](https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Bangalore-Karnataka/Connectivity---Digital-Platform-Engineer--MWM-Digital-_R0000404253) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/00c2cfc22f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/00c2cfc22f/answers.json) | `00c2cfc22f` |
 | 69 | Quora | Machine Learning Engineer, New Grad - Quora (Remote) | Remote - Multiple Locations (contractor) | [apply](https://jobs.ashbyhq.com/quora/40659fe7-545e-4b08-b6d7-2567b18b9ed3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b0be61ccb9/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b0be61ccb9/answers.json) | `b0be61ccb9` |
 | 69 | Ares Management | Analyst - Full Stack Developer - Credit Technology | Mumbai, India | [apply](https://aresmgmt.wd1.myworkdayjobs.com/en-US/external/job/Mumbai-India/Analyst--Full-Stack-Developer--Credit-Technology-_R8709) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5ed44be598/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5ed44be598/answers.json) | `5ed44be598` |
+| 69 | G-P |  AI Engineer I | United Kingdom (Remote-First) (contractor) | [apply](https://job-boards.greenhouse.io/globalizationpartners/jobs/8034413003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c4ef0db42e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c4ef0db42e/answers.json) | `c4ef0db42e` |
 | 68 | Cresta | Customer Engineer, APAC | Australia (Remote) | [apply](https://job-boards.greenhouse.io/cresta/jobs/5389409008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9d57f20670/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9d57f20670/answers.json) | `9d57f20670` |
 | 68 | Luma AI | Research Scientist / Engineer – Training Infrastructure | Remote, EU (contractor) | [apply](https://jobs.ashbyhq.com/lumaai/d94b1360-710c-4f3b-93a8-e4ac51591e9a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ae2bc6f592/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ae2bc6f592/answers.json) | `ae2bc6f592` |
+| 68 | Precisionmedicinegroup | Associate Research Scientist, Real World Evidence | Remote, United States (contractor) | [apply](https://job-boards.greenhouse.io/precisionmedicinegroup/jobs/6128935004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d4b7d18d48/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4b7d18d48/answers.json) | `d4b7d18d48` |
 | 68 | Keyrock | DeFi Quant Research Intern (Digital Assets Market Making) - Brussels   | Brussels (contractor) | [apply](https://jobs.ashbyhq.com/Keyrock/4cae20e0-f315-4ccb-aa8e-df0e87969313) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1064e7ac3b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1064e7ac3b/answers.json) | `1064e7ac3b` |
 | 68 | Ramp | Research Engineer, Agentic Systems | Remote (US) (contractor) | [apply](https://jobs.ashbyhq.com/ramp/f90d32c1-7c10-4161-8913-075e1b423697) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/dfa4d7acf4/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dfa4d7acf4/answers.json) | `dfa4d7acf4` |
 | 68 | Ema | Forward Deployed Builder | United Kingdom (Remote) | [apply](https://jobs.ashbyhq.com/ema/b6114740-f6a9-4d98-8d2c-6c6017ba9417) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a30c6694e7/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a30c6694e7/answers.json) | `a30c6694e7` |
@@ -141,6 +143,7 @@ Updated 2026-11-29 02:18 UTC. 148 ready · 0 applied · 35 held. Open the résum
 | 61 | Unilever | Gemini Agent Platform AI Engineer | Uniops Bangalore Centre | [apply](https://unilever.wd3.myworkdayjobs.com/en-US/Unilever_Experienced_Professionals/job/Uniops-Bangalore-Centre/Gemini-Agent-Platform-AI-Engineer_R-1190647-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3cd3fe51ef/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3cd3fe51ef/answers.json) | `3cd3fe51ef` |
 | 60 | Twilio | Machine Learning Engineer 2 | Remote - US (contractor) | [apply](https://job-boards.greenhouse.io/twilio/jobs/8240487) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/4f81a9562f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/4f81a9562f/answers.json) | `4f81a9562f` |
 | 60 | Infineon Technologies | Specialist | Bengaluru, Karnataka, India | [apply](https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a05ebcc9b2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a05ebcc9b2/answers.json) | `a05ebcc9b2` |
+| 60 | G-P | Front End AI Engineer  | United States (Remote-First) (contractor) | [apply](https://job-boards.greenhouse.io/globalizationpartners/jobs/7979219003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ad11f1d547/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ad11f1d547/answers.json) | `ad11f1d547` |
 | 59 | Jump Trading | Campus ML Research Engineer (Full-Time) | London | [apply](https://www.jumptrading.com/hr/job?gh_jid=7977132) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1acca0ae93/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1acca0ae93/answers.json) | `1acca0ae93` |
 | 59 | Apple | Junior Software Development Engineer in Test - Retail Engineering - IS&T | Bengaluru, India | [apply](https://jobs.apple.com/en-us/details/200682312-0321) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0ee094eda5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0ee094eda5/answers.json) | `0ee094eda5` |
 | 59 | Whitecircle | ML Research Engineer | Paris | [apply](https://jobs.ashbyhq.com/whitecircle/49c8b015-2d99-4173-b9a7-b4a0a0316eff) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ce24ee054c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ce24ee054c/answers.json) | `ce24ee054c` |
@@ -153,6 +156,7 @@ Updated 2026-11-29 02:18 UTC. 148 ready · 0 applied · 35 held. Open the résum
 | 58 | Dremio | Software Engineer - Query Execution | Portugal - Remote (contractor) | [apply](https://www.dremio.com/careers/job-postings?gh_jid=8005826003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6f160d48cf/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6f160d48cf/answers.json) | `6f160d48cf` |
 | 58 | Stripe | Software Engineer, Vulnerability Management | US - Remote | [apply](https://stripe.com/jobs/search?gh_jid=8089353) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f7dbb02b9b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f7dbb02b9b/answers.json) | `f7dbb02b9b` |
 | 58 | Sentry | Software Engineer, New Grad (2027) | Vienna, Austria | [apply](https://jobs.ashbyhq.com/sentry/f345b525-b2e9-4dc1-bec1-85fb4c3b3cf2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/80429dff6e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/80429dff6e/answers.json) | `80429dff6e` |
+| 58 | Keplar | Software Engineer, Recent Grad | Remote (Waterloo, Toronto) (contractor) | [apply](https://jobs.ashbyhq.com/keplar/9da9bb8e-d7f1-4247-b6da-8392ebc852bd) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ebd0571f06/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ebd0571f06/answers.json) | `ebd0571f06` |
 | 58 | Reddit | Software Engineer, Ad Signals | Remote - United States | [apply](https://job-boards.greenhouse.io/reddit/jobs/8319655) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b141a5c13b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b141a5c13b/answers.json) | `b141a5c13b` |
 | 58 | Warp | Software Engineer | Remote within US and Canada (contractor) | [apply](https://job-boards.greenhouse.io/warp/jobs/4324888004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ce458f92e4/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ce458f92e4/answers.json) | `ce458f92e4` |
 | 57 | NK Securities Research | Software Developer Platform | Gurugram, Haryana, India | [apply](https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519747101) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7ff3de1e78/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7ff3de1e78/answers.json) | `7ff3de1e78` |
@@ -169,13 +173,13 @@ Updated 2026-11-29 02:18 UTC. 148 ready · 0 applied · 35 held. Open the résum
 
 ```
 {
- "skipped": 1393,
+ "skipped": 1394,
  "overflow": 161,
- "tailored": 148,
+ "tailored": 152,
  "held": 35,
- "needs_check": 61,
+ "needs_check": 68,
  "closed": 31,
- "scored": 23,
+ "scored": 21,
  "watch": 2
 }
 ```

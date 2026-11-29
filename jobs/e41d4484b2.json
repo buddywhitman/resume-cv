@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "SuperApp",
+ "dedupe_key": "superappsoftwareengineerfullstackearlycareers",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-29T14:16:37Z",
+ "history": [],
+ "id": "e41d4484b2",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-09-22",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 85,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer, Full-Stack (Early Careers)",
+ "track": "full-stack",
+ "updated_at": "2026-11-29T14:16:46Z",
+ "url": "https://job-boards.greenhouse.io/superapp/jobs/8829824002",
+ "work_mode": null
+}

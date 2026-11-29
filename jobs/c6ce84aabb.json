@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "SuperApp",
+ "dedupe_key": "superappsoftwareengineerbackendearlycareers",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: asks for up to 2 years (- Experience: You have 1 –2 years of professional software engineering experience in produ)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-11-29T14:16:37Z",
+ "history": [],
+ "id": "c6ce84aabb",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-10-01",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer, Backend (Early Careers)",
+ "track": "backend",
+ "updated_at": "2026-11-29T14:16:46Z",
+ "url": "https://job-boards.greenhouse.io/superapp/jobs/8859685002",
+ "work_mode": null
+}

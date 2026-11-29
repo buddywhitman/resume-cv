@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Precisionmedicinegroup",
+ "coverage": 1.0,
  "dedupe_key": "precisionmedicinegroupassociateresearchscientistrealworldevidence",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-29T02:18:28Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-11-29T14:17:02Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "d4b7d18d48",
+ "jd_match": 1.0,
  "location": "Remote, United States",
  "location_scope": "remote",
+ "packet": "applications/d4b7d18d48",
  "posted_at": "2026-08-17",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -26,11 +37,11 @@
  ],
  "score": 68,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Associate Research Scientist, Real World Evidence",
  "track": "research",
- "updated_at": "2026-11-29T02:18:28Z",
+ "updated_at": "2026-11-29T14:17:02Z",
  "url": "https://job-boards.greenhouse.io/precisionmedicinegroup/jobs/6128935004",
  "work_mode": "remote"
 }
