@@ -53,6 +53,7 @@
 | [Esri](esri.md) |  | 1 | 0 |
 | [Finn](finn.md) |  | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
+| [G-P](g-p.md) |  | 2 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
@@ -70,6 +71,7 @@
 | [Infosys](infosys.md) | Public | 1 | 0 |
 | [ION Group](ion-group.md) | Established | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 2 | 0 |
+| [Keplar](keplar.md) | Public | 1 | 0 |
 | [Keyrock](keyrock.md) | Series C | 1 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
@@ -93,6 +95,7 @@
 | [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
+| [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 2 | 0 |
 | [Qualcomm](qualcomm.md) |  | 1 | 0 |
