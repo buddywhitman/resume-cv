@@ -60,3 +60,6 @@ Each line is a candidate for scraper/targets.json.
 - Quillbot · `greenhouse:quillbot` · not in the catalogue
 - Cerebrassystems · `greenhouse:cerebrassystems` · not in the catalogue
 - Precisionmedicinegroup · `greenhouse:precisionmedicinegroup` · not in the catalogue
+- Swissborg · `lever:swissborg` · not in the catalogue
+- Pigment · `lever:pigment` · not in the catalogue
+- Portabl · `workable:portabl` · not in the catalogue

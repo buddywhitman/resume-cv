@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "company": "Palantir",
+ "dedupe_key": "palantirforwarddeployedsoftwareengineernewgradcommercial",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "watch: in-office from 2027-01; you are in-office from 2027-05 (remote until then)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-29T14:17:45Z",
+ "history": [],
+ "id": "68cb29370f",
+ "location": "Chicago, IL",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Software Engineer, New Grad - Commercial",
+ "track": "forward-deployed",
+ "updated_at": "2026-11-29T14:17:45Z",
+ "url": "https://jobs.lever.co/palantir/e500bcf3-19d8-4d3c-b340-4d76e4a55b40",
+ "work_mode": null
+}

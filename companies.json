@@ -7,6 +7,14 @@
   "source": "https://www.autocarpro.in/news/3ev-industries-raises-₹120-crore-series-a-funding-led-by-mahanagar-gas-limited-129919",
   "stage": "Series A"
  },
+ "ANSCER Robotics": {
+  "checked": "2026-11-29",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 5.4,
+  "source": "https://yourstory.com/2026/05/anscer-robotics-series-a-funding-round-led-by-ian-alpha-fund",
+  "stage": "Series A"
+ },
  "Aftershoot": {
   "checked": "2026-11-15",
   "kind": "startup",
@@ -151,6 +159,13 @@
   "raised_musd": 6.3,
   "source": "https://yourstory.com/ai-story/voice-ai-startup-bolna-raises-63m-led-by-general-catalyst",
   "stage": "Seed"
+ },
+ "Botsync": {
+  "checked": "2026-11-29",
+  "kind": "startup",
+  "raised_musd": 11.0,
+  "source": "https://yourstory.com/2026/11/botsync-raises-11m-to-expand-industrial-automation",
+  "stage": "Series A"
  },
  "Box": {
   "checked": "2026-11-17",
@@ -866,6 +881,12 @@
   "kind": "startup",
   "source": "posting text: \"seed funded\"",
   "stage": "Seed"
+ },
+ "Pigment": {
+  "checked": "2026-11-29",
+  "kind": "startup",
+  "source": "posting text: \"tober 2026, we raised a $250m series e at a $2.3b valuation, bringing our total funding to\"",
+  "stage": "Series E"
  },
  "Plume": {
   "checked": "2026-11-14",
