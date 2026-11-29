@@ -3,20 +3,19 @@
  "company": "New Relic",
  "dedupe_key": "newrelicsoftwareengineer1",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-23T14:23:48Z",
  "history": [],
  "id": "5f86655ac9",
+ "jd_failures": 1,
  "location": "Hyderabad, India",
  "location_scope": "india",
  "posted_at": "2026-11-05",
@@ -32,7 +31,7 @@
  "tier": "mass",
  "title": "Software Engineer 1",
  "track": "backend",
- "updated_at": "2026-11-28T14:18:36Z",
+ "updated_at": "2026-11-29T02:17:49Z",
  "url": "https://job-boards.greenhouse.io/newrelic/jobs/5467941008",
  "work_mode": null
 }
