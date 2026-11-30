@@ -39,6 +39,7 @@
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [Crowe](crowe.md) |  | 1 | 0 |
+| [Crowe Capabilities Center – India](crowe-capabilities-center-india.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Demandbase](demandbase.md) |  | 1 | 0 |
