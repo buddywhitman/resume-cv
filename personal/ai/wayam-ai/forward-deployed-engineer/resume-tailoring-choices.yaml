@@ -1,0 +1,11 @@
+# Owner-requested packet (2026-11-30): Wayam AI Forward Deployed Engineer. Gate says no (location unreadable, read as on-site abroad; no funding on file); forced at the owner's request. Facts from career-kb only.
+headline: "Forward deployed engineer · customer workflows, system integration, pilots to measured results"
+summary: "Engineer who ships AI systems for paying clients: a WhatsApp AI concierge and D2C storefront for an aquaculture brand, a generative design tool for a bag manufacturer, a trilingual voice agent run in production for a multi-specialty hospital, and a two-way ERP sync for 17+ institutional clients. Also built telemetry for a solar race car (energy)."
+availability: "Graduating July 2027; remote from Dec 2026, on-site and client travel from July 2027."
+track: forward-deployed
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-guaq, exp-fettle, exp-teachafy, exp-dcpr, exp-solarmobil]
+# First bullet of each entry answers a posting line: client delivery and scoping (Guaq client work), pilot to production with measured result (Fettle hospital), integration with customer systems (Teachafy Frappe sync), manufacturing client (bag manufacturer), energy (SolarMobil telemetry).
+pin_bullets: [exp-guaq.30, exp-guaq.20, exp-guaq.27, exp-guaq.29, exp-fettle.19, exp-fettle.20, exp-fettle.22, exp-teachafy.02, exp-teachafy.06, exp-dcpr.01]
+drop_entries: [proj-hft, proj-market-os, proj-homelab, oss]
+extra_keywords: ["forward deployed", "customer", "integration", "pilot", "stakeholders", "solutions engineering", "consulting", "manufacturing", "energy", "financial services", "scope", "scale"]

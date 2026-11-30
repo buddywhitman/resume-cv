@@ -136,6 +136,7 @@
 | [Voleon](voleon.md) |  | 1 | 0 |
 | [Waabi](waabi.md) |  | 2 | 0 |
 | [Warp](warp.md) | Series B | 1 | 0 |
+| [Wayam AI](wayam-ai.md) |  | 1 | 1 |
 | [Whitecircle](whitecircle.md) | Series A | 2 | 0 |
 | [Wikimedia Foundation](wikimedia-foundation.md) |  | 1 | 0 |
 | [Working Nomads](working-nomads.md) |  | 1 | 0 |
