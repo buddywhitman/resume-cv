@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Fellow Insights",
+ "dedupe_key": "fellowinsightssoftwareengineernewgrad20262027",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-30T02:19:37Z",
+ "history": [],
+ "id": "cc88a5646a",
+ "location": "Ottawa",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 58,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer - New Grad (2026-2027)",
+ "track": "backend",
+ "updated_at": "2026-11-30T02:19:37Z",
+ "url": "https://jobs.ashbyhq.com/fellowai/f932dda0-8ad0-45d6-a327-d2143b7d82aa",
+ "work_mode": null
+}

@@ -27,11 +27,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "scored",
  "tier": "mass",
  "title": "Senior Software Engineer - Query Engine, Database Internals - Elasticsearch",
  "track": "backend",
- "updated_at": "2026-11-30T02:17:51Z",
+ "updated_at": "2026-11-30T02:19:38Z",
  "url": "https://jobs.elastic.co/jobs?gh_jid=7723819&gh_jid=7723819",
  "work_mode": null
 }

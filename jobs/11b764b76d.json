@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Cloudraft",
+ "dedupe_key": "cloudraftplatformengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "no: asks for 5+ years (2-5 years of experience in SRE, Platform Engineering, or DevOps Engineer.); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-30T02:19:29Z",
+ "history": [],
+ "id": "11b764b76d",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Platform Engineer",
+ "track": "platform",
+ "updated_at": "2026-11-30T02:19:29Z",
+ "url": "https://jobs.gem.com/cloudraft/am9icG9zdDptch8P7iaNh7sNNWLtizvj",
+ "work_mode": null
+}

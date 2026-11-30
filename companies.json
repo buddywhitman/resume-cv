@@ -938,6 +938,14 @@
   "source": "posting text: \"raised an additional $100m in series c financing, bringing our total funding to $260m, to\"",
   "stage": "Series C"
  },
+ "Reo.Dev": {
+  "checked": "2026-11-30",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 11.3,
+  "source": "https://yourstory.com/2026/07/reodev-raises-113-million-series-a-elevation-capital",
+  "stage": "Series A"
+ },
  "Ringg AI": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -1063,6 +1071,12 @@
   "kind": "startup",
   "source": "posting text: \"zations. following our recent series e funding round, where we raised $200 million, our va\"",
   "stage": "Series E"
+ },
+ "Synthio Labs": {
+  "checked": "2026-11-30",
+  "kind": "startup",
+  "source": "posting text: \"raised our seed\"",
+  "stage": "Seed"
  },
  "Taktile": {
   "checked": "2026-11-17",
