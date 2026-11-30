@@ -1,4 +1,5 @@
 {
+ "applied_at": "2026-11-30T12:31:10Z",
  "ats": "generic",
  "company": "Google",
  "company_kind": "established",
@@ -21,18 +22,24 @@
  },
  "first_seen": "2026-11-14T05:43:35Z",
  "gate": "PASS",
+ "gmail_tracking": true,
  "history": [
   {
    "at": "2026-11-14T05:44:05Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-30T12:31:10Z",
+   "from": "tailored",
+   "to": "applied"
   }
  ],
  "hold_reason": "",
  "id": "2adc290756",
  "jd_match": 1.0,
  "location": "India (remote eligible)",
- "note": "Netrapalli replied: send note and CV; no relevant slots now",
+ "note": "applied: owner-reported 2026-11-30 (the Apply Queue click never reached the repo)",
  "outreach_reply": "2026-11-25",
  "packet": "applications/2adc290756",
  "reasons": [
@@ -40,14 +47,15 @@
   "seniority internship, yoe_min None (+25)",
   "location: remote, open to India (+20)"
  ],
+ "referral_outreach": "pending",
  "role_type": "internship",
  "score": 88,
  "source": "manual",
- "status": "tailored",
+ "status": "applied",
  "tier": "deep",
  "title": "Student Researcher, 2027",
  "track": "research",
- "updated_at": "2026-11-25T07:41:15Z",
+ "updated_at": "2026-11-30T12:31:10Z",
  "url": "https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher",
  "work_mode": "remote"
 }
