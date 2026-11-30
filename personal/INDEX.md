@@ -4,7 +4,7 @@ Sorted: deadline first, then deep tier, then fit score. Each folder holds the r√
 
 | Deadline | Company | Role | Tier | Status | Deep | Folder |
 |---|---|---|---|---|---|---|
-| 2026-12-04 | Google | [Student Researcher, 2027](https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher) | deep | tailored | yes | [student-researcher-2027](research-govt/google/student-researcher-2027) |
+| 2026-12-04 | Google | [Student Researcher, 2027](https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher) | deep | applied | yes | [student-researcher-2027](research-govt/google/student-researcher-2027) |
 |  | Harvey | [Research Engineer, Infrastructure](https://jobs.ashbyhq.com/harvey/9b63e15d-2d43-4c4a-94be-75908e942ea7) | deep | tailored | yes | [research-engineer-infrastructure](research-govt/harvey/research-engineer-infrastructure) |
 |  | Qualcomm India Private Limited | [Associate Engineer - WLAN Firmware](https://unstop.com/jobs/associate-engineer-wlan-firmware-qualcomm-india-private-limited-1793477) | deep | held |  | [associate-engineer-wlan-firmware](hardware/qualcomm/associate-engineer-wlan-firmware) |
 |  | OpenAI | [Founding Full Stack Software Engineer, Consulting](https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696) | deep | tailored | yes | [founding-full-stack-software-engineer-consulting](ai/openai/founding-full-stack-software-engineer-consulting) |

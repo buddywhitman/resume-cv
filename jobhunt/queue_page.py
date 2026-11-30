@@ -7,6 +7,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 
 import tracker
 
@@ -18,6 +19,17 @@ DONE = ("applied", "acknowledged", "assessment", "interview", "offer", "rejected
 
 def link(jid, name, raw=False):
     return "%s/%s/%s/applications/%s/%s" % (REPO, "raw" if raw else "blob", BRANCH, jid, name)
+
+
+def outreach_text(d):
+    """Every outreach*.md in the packet, not only outreach.md: later rounds (new hosts, send order, replies) live in sibling files, and the page showed stale notes without them.
+    One file: its text. Several: newest file first, each section headed by its file name."""
+    names = sorted([f for f in os.listdir(d) if re.match(r"^outreach.*\.md$", f)] if os.path.isdir(d) else [],
+                   key=lambda f: -os.path.getmtime(os.path.join(d, f)))
+    parts = [(f, open(os.path.join(d, f), encoding="utf-8").read().strip()) for f in names]
+    if len(parts) <= 1:
+        return parts[0][1] + "\n" if parts else ""
+    return "\n\n".join("===== %s =====\n%s" % (f, t) for f, t in parts) + "\n"
 
 
 def rows():
@@ -34,7 +46,7 @@ def rows():
             "verdict": e.get("verdict") or "", "note": "; ".join(e.get("reasons") or [])[:220],
             "contractor": bool(e.get("contractor_route")), "hold": j.get("hold_reason") or "",
             "resume": os.path.exists(os.path.join(d, "resume.pdf")),
-            "outreach": open(os.path.join(d, "outreach.md"), encoding="utf-8").read() if os.path.exists(os.path.join(d, "outreach.md")) else "",
+            "outreach": outreach_text(d),
             "research": os.path.exists(os.path.join(d, "research.md")),
             "sent": j.get("outreach_sent") or "", "referral": j.get("referral_outreach") or "", "gmail": bool(j.get("gmail_tracking")),
             "applied_at": (j.get("applied_at") or "")[:10], "deadline": j.get("deadline") or "", "deep": bool(j.get("deep_ready")),
@@ -93,12 +105,11 @@ pre{white-space:pre-wrap;font-family:var(--body);font-size:.86rem;margin:8px 0 0
 JS = """
 const D=__DATA__;const $=s=>document.querySelector(s);let f='ready',q='';let mine={};
 try{mine=JSON.parse(localStorage.getItem('applied')||'{}')}catch(e){}
-let mcp=null;if(window.claude&&claude.use){claude.use('mcp').then(m=>{mcp=m;draw()},()=>{})}
+let db=null;if(window.claude&&claude.use){claude.use('db').then(d=>{db=d;if(!db)return;
+ db.collection('applied').onSnapshot(sn=>{sn.docs.forEach(x=>{const v=x.data()||{};if(v.action==='applied')mine[x.id]='repo';else if(v.action==='undo'&&mine[x.id]==='repo')delete mine[x.id]});draw()},()=>{})},()=>{})}
 async function record(r,action){const at=new Date().toISOString();
- if(!mcp)return'local';
- try{await mcp.callTool('github','create_or_update_file',{owner:'buddywhitman',repo:'resume-cv',branch:'jobhunt-state',
-  path:'applied-inbox/'+at.replace(/[:.]/g,'-')+'-'+r.id+'-'+action+'.json',message:action+' '+r.id+' ('+r.company+')',
-  content:JSON.stringify({id:r.id,action:action,at:at,company:r.company,title:r.title},null,1)});return'repo'}
+ if(!db)return'local';
+ try{await db.doc('applied/'+r.id).set({id:r.id,action:action,at:at,company:r.company,title:r.title});return'repo'}
  catch(e){return'error '+((e&&e.code)||'')}}
 function copy(t,b){navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select and copy'})}
 function draw(){const L=$('#list');L.textContent='';let n=0;
@@ -137,7 +148,7 @@ def page(rs, stats):
 <style>%s</style><div class="wrap">
 <div><h1>Apply queue</h1><p>%d roles ready with a tailored résumé · %d eligible and waiting for a packet · %d need a funding check · updated %s</p></div>
 <div class="how">
-<div><b>Apply</b>Open posting, upload the résumé PDF, paste from Form answers. Press "I applied": it records the click on the repository (needs the GitHub connector allowed once), the role leaves this list on the next refresh and moves to "Following up" (Gmail reply tracking, referral outreach). If it says saved in this browser only, paste the copied note into the Job Hunt session.</div>
+<div><b>Apply</b>Open posting, upload the résumé PDF, paste from Form answers. Press "I applied": it saves the click in this page's shared store and Claude reads it on the next run, so it is not lost; the role leaves this list on the next refresh and moves to "Following up" (Gmail reply tracking, referral outreach). If it says saved in this browser only, paste the copied note into the Job Hunt session.</div>
 <div><b>Hands-off apply</b>In the Claude desktop app on your computer, open this repository and say <code>/jobhunt-apply</code>. It fills forms in your signed-in browser.</div>
 <div><b>Add roles</b>Paste links or whole job descriptions into the Job Hunt session and say <code>tailor these</code>. Each gets a résumé and appears here.</div>
 <div><b>Outreach</b>Roles marked "Outreach" have research, named contacts and messages. Send the first note, apply the next day.</div>
