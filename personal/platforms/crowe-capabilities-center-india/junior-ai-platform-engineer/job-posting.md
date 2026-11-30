@@ -11,7 +11,7 @@ Sign in
 Join now
 Junior AI Platform Engineer
 Crowe Capabilities Center – India  Greater Hyderabad Area
-2 days ago   Over 200 applicants
+2 weeks ago   Over 200 applicants
   
 
 See who Crowe Capabilities Center – India has hired for this role
@@ -26,7 +26,7 @@ Am I a good fit for this job?
 Tailor my resume
 Your Journey at Crowe Starts Here:
 
-At Crowe, you can build a meaningful and rewarding career. With real flexibility to balance work with life moments, you’re trusted to deliver results and make an impact. We embrace you for who you are, care for your well-being, and nurture your career. Everyone has equitable access to opportunities for career growth and leadership. Over our 80-year history, delivering excellent service through innovation has been a core part of our DNA across our audit, tax, and consulting groups. That’s why we continuously invest in innovative ideas, such as AI-enabled insights and technology-powered solutions, to enhance our services. Join us at Crowe and embark on a career where you can help shape the future of our industry.
+At Crowe, you can build a meaningful and rewarding career. With real flexibility to balance work with life moments, you’re trusted to deliver results and make an impact. We embrace you for who you are, care for your well-being, and nurture your career. Everyone has access to opportunities for career growth and leadership. Over our 80-plus-year history, delivering excellent service through innovation has been a core part of our DNA across our audit, tax, advisory, and consulting groups as well as our enabling services functions. That’s why we continually invest in innovation, such as AI-enabled insights and technology-powered solutions, to enhance our services. Join us at Crowe and embark on a career where you can help shape the future of our industry.
 
 Job Description:
 
@@ -163,36 +163,36 @@ Jobs
 Site Reliability Engineer jobs
 Junior AI Platform Engineer
 Similar jobs
+Applied AI Platform Engineer-DATA ENGINEER -Analyst
+Applied AI Platform Engineer-DATA ENGINEER -Analyst
+Deloitte
+Hyderabad, Telangana, India
+5 days ago
 AI/ML Engineer - DevOps
 AI/ML Engineer - DevOps
 Technoidentity
 Hyderabad, Telangana, India
-4 months ago
+5 months ago
+Software Engineer - AI & Data Platforms
+Software Engineer - AI & Data Platforms
+Apple
+Hyderabad, Telangana, India
+1 week ago
 Applied AI Platform Engineer-DATA ENGINEER - Software Specialist Engineer I
 Applied AI Platform Engineer-DATA ENGINEER - Software Specialist Engineer I
 Deloitte
 Hyderabad, Telangana, India
-2 weeks ago
-AI Engineer
-AI Engineer
-Teradata
+1 week ago
+AI ENGINEER L1
+AI ENGINEER L1
+Wipro
 Hyderabad, Telangana, India
-4 days ago
+6 days ago
 FDE - GenAI Engineer
 FDE - GenAI Engineer
 Firstsource
 Hyderabad, Telangana, India
-1 day ago
-ML Engineer I
-ML Engineer I
-UST
-Hyderabad, Telangana, India
-4 days ago
-Junior AI Engineer
-Junior AI Engineer
-Soothsayer Analytics
-Hyderabad, Telangana, India
-8 months ago
+2 weeks ago
 Show more jobs like this 
 People also viewed
 AI/ML Engineer
@@ -201,21 +201,63 @@ AI/ML Engineer
 The Citco Group Limited
 
 Hyderabad, Telangana, India
-2 weeks ago
+1 month ago
 Junior Full Stack Engineer (AI-Native)
 Junior Full Stack Engineer (AI-Native)
 
 HapiVet
 
 Hyderabad, Telangana, India
-2 weeks ago
-AI Engineer
-AI Engineer
+1 month ago
+Software Development Engineer
+Software Development Engineer
 
-Cognizant
+LiveRamp
+
+Serilingampalli, Telangana, India
+6 days ago
+AI/ML Engineer
+AI/ML Engineer
+
+Genesys
+
+Greater Hyderabad Area
+2 days ago
+Cloud Engineer
+Cloud Engineer
+
+Teradata
 
 Hyderabad, Telangana, India
-2 weeks ago
+1 week ago
+MLOps Engineer
+MLOps Engineer
+
+EAZYGURUS IT TRAINING
+
+Hyderabad, Telangana, India
+3 months ago
+AI Automation Engineer
+AI Automation Engineer
+
+LiveRamp
+
+Hyderabad, Telangana, India
+1 week ago
+AI/ML Engineer
+AI/ML Engineer
+
+Byteon Infotech
+
+Greater Hyderabad Area
+3 months ago
+ML Engineer
+ML Engineer
+
+Arrise Solutions (India) Pvt. Ltd.
+
+Hyderabad, Telangana, India
+1 month ago
 AI Integration Engineer
 AI Integration Engineer
 
@@ -223,48 +265,6 @@ P99SOFT
 
 Hyderabad, Telangana, India
 ₹1,000,000 - ₹1,500,000
-4 days ago
-Custom Software Engineer
-Custom Software Engineer
-
-Accenture in India
-
-Hyderabad, Telangana, India
-2 weeks ago
-Junior GPU Software Engineer
-Junior GPU Software Engineer
-
-Oxmiq Labs
-
-Hyderabad, Telangana, India
-3 weeks ago
-AI ENGINEER L1
-AI ENGINEER L1
-
-Wipro
-
-Hyderabad, Telangana, India
-1 week ago
-Applied AI Engineer II
-Applied AI Engineer II
-
-Microsoft
-
-Hyderabad, Telangana, India
-4 days ago
-Cloud Engineer
-Cloud Engineer
-
-Teradata
-
-Hyderabad, Telangana, India
-3 weeks ago
-AI Engineer - II
-AI Engineer - II
-
-Teradata
-
-Hyderabad, Telangana, India
 2 weeks ago
 Similar Searches
 Site Reliability Engineer jobs
@@ -306,3 +306,11 @@ Brand Policy
 Guest Controls
 Community Guidelines
 Language
+Sign in to see who you already know at Crowe Capabilities Center – India
+Sign in with Email
+
+or
+
+New to LinkedIn? Join now
+
+By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.

@@ -2,10 +2,9 @@
 
 - Posting: https://in.linkedin.com/jobs/view/junior-ai-platform-engineer-at-crowe-capabilities-center-%E2%80%93-india-4490300205
 - Location: Greater Hyderabad Area (unspecified)
-- Status: **scored** · tier mass · score 72 · eligibility stretch
+- Status: **tailored** · tier mass · score 72 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `1a8e4cf1d5` (state branch `jobhunt-state`, `applications/1a8e4cf1d5/`)
-- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 1a8e4cf1d5`
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (0 to 2 years of relevant experience, including internships, academic projects, or personal)
 
 ## What is in this folder
