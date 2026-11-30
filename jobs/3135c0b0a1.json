@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "Cutshort",
+ "dedupe_key": "cutshortlitmasaiishiringfoundingengineerfullstackaijobremoteonly",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "no: asks for 7+ years (Experience: 7+ Years); the limit is 2",
+   "watch: in-office and wants an immediate start; you are in-office from 2027-05"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-11-30T14:21:20Z",
+ "history": [],
+ "id": "3135c0b0a1",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "LITMAS AI is hiring Founding Engineer- Full Stack + AI job (Remote only)",
+ "track": "founding-eng",
+ "updated_at": "2026-11-30T14:21:21Z",
+ "url": "https://cutshort.io/job/Founding-Engineer-Full-Stack-AI-LITMAS-AI-okHlYQhU",
+ "work_mode": null
+}

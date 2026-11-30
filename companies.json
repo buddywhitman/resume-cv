@@ -309,6 +309,12 @@
   "source": "https://www.insightpartners.com/ideas/behind-the-investment-crewai/ (Series A led by Insight Partners, Oct 2024; about $18M total)",
   "stage": "Series A"
  },
+ "Cutshort": {
+  "checked": "2026-11-30",
+  "kind": "startup",
+  "source": "posting text: \"unicorn\"",
+  "stage": "Late stage"
+ },
  "Deccan AI": {
   "checked": "2026-11-27",
   "india": true,
@@ -639,11 +645,11 @@
   "stage": "Series B"
  },
  "Karta AI": {
-  "checked": "2026-11-27",
+  "checked": "2026-11-30",
   "india": true,
   "kind": "startup",
   "raised_musd": 3.0,
-  "source": "https://inc42.com/buzz/karta-ai-raises-3-mn-to-automate-inbound-calls-for-bfsi-players/",
+  "source": "https://india.entrepreneur.com/?p=101676",
   "stage": "Seed"
  },
  "Keplar": {
@@ -772,9 +778,11 @@
   "stage": "Established"
  },
  "Navana.ai": {
-  "checked": "2026-11-14",
+  "checked": "2026-11-30",
+  "india": true,
   "kind": "startup",
-  "source": "https://analyticsindiamag.com/ai-news/voice-ai-startup-navanaai-secures-40-crore-series-a-led-by-ronnie-screwvala",
+  "raised_musd": 4.2,
+  "source": "https://india.entrepreneur.com/business-news/voice-ai-startup-navana-ai-raises-inr-40-cr-series-a",
   "stage": "Series A"
  },
  "Nebius": {
@@ -947,8 +955,10 @@
   "stage": "Series A"
  },
  "Ringg AI": {
-  "checked": "2026-11-14",
+  "checked": "2026-11-30",
+  "india": true,
   "kind": "startup",
+  "raised_musd": 15.5,
   "source": "https://yourstory.com/2026/08/voice-ai-startup-ringg-ai-raises-10m-series-a-peak-xv-partners",
   "stage": "Series A"
  },
@@ -1052,6 +1062,14 @@
   "checked": "2026-11-12",
   "kind": "startup",
   "source": "https://smallest.ai/blog/series-a-funding-13m-next-generation-voice-ai",
+  "stage": "Series A"
+ },
+ "Smallest.ai": {
+  "checked": "2026-11-30",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 13.0,
+  "source": "https://inc42.com/?p=566678",
   "stage": "Series A"
  },
  "StarTree": {
