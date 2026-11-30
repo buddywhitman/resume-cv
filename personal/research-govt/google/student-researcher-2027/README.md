@@ -2,10 +2,10 @@
 
 - Posting: https://www.google.com/about/careers/applications/jobs/results/125423735539671750-student-researcher
 - Location: India (remote eligible) (remote)
-- Status: **tailored** · tier deep · score 88 · eligibility ok · **deadline 2026-12-04**
+- Status: **applied** · tier deep · score 88 · eligibility ok · **deadline 2026-12-04**
 - Deep prepared: yes · contacts: 3
 - Tracker id: `2adc290756` (state branch `jobhunt-state`, `applications/2adc290756/`)
-- Note: Netrapalli replied: send note and CV; no relevant slots now
+- Note: applied: owner-reported 2026-11-30 (the Apply Queue click never reached the repo)
 - Eligibility reasons: ok: India-based: no work authorisation issue; ok: remote internship before 2027-05; ok: established employer (established): the startup funding rule does not apply
 
 ## What is in this folder

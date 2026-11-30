@@ -1,0 +1,11 @@
+# Owner-requested packet (2026-11-30): recruiter InMail from York Solutions for client Target. Gate says no (asks 3-5 years); forced at the owner's request. Facts from career-kb only.
+headline: "Backend engineer · Python (FastAPI, Django), Java/Spring Boot, PostgreSQL, Redis, Docker, Kubernetes, CI/CD"
+summary: "Backend engineer who built a multi-tenant FastAPI/PostgreSQL platform (38 tables, 195 tests) for a healthcare startup, a Spring Boot API on Kubernetes with ELK monitoring for a student media org, and a distributed OCR pipeline on Kubernetes with HPA. Run a production job index on Docker Compose (Postgres, Redis) with a parallel CI/CD pipeline of 1,957 unit tests."
+availability: "Graduating July 2027; available to join full-time in Bengaluru from July 2027 (hybrid, on-site days fine)."
+track: backend
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-fettle, exp-guaq, exp-dcpr, exp-mttn, proj-hft]
+# Each posting line gets a first-bullet answer: Python/FastAPI/Postgres/JWT/tests (Fettle), Spring Boot + Kubernetes + ELK (MTTN), Kubernetes/HPA/queues/distributed (DCPR), CI/CD + Postgres + Redis + Docker + OAuth/API security (Guaq).
+pin_bullets: [exp-fettle.05, exp-fettle.08, exp-mttn.01, exp-dcpr.02, exp-dcpr.01, exp-guaq.13, exp-guaq.10, exp-guaq.41, exp-guaq.07, exp-guaq.37]
+drop_entries: [proj-market-os, exp-teachafy, proj-homelab, oss]
+extra_keywords: ["Java", "Python", "Spring Boot", "REST APIs", "microservices", "SQL", "NoSQL", "Docker", "Kubernetes", "CI/CD", "Git", "API security", "unit testing", "integration testing", "production troubleshooting", "distributed systems", "observability", "event-driven"]

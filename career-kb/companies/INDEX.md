@@ -111,7 +111,7 @@
 | [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
-| [SimForge](simforge.md) |  | 1 | 1 |
+| [SimForge](simforge.md) |  | 2 | 2 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Sitemate](sitemate.md) |  | 1 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |
@@ -138,4 +138,5 @@
 | [Whitecircle](whitecircle.md) | Series A | 2 | 0 |
 | [Wikimedia Foundation](wikimedia-foundation.md) |  | 1 | 0 |
 | [Working Nomads](working-nomads.md) |  | 1 | 0 |
+| [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |
 | [Zscaler](zscaler.md) | Public | 1 | 0 |

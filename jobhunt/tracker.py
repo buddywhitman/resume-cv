@@ -419,6 +419,7 @@ def check_pending(limit=200, recheck=False):
     """Read the description of every queued role not yet checked against it and apply the eligibility rules."""
     out = {"checked": 0, "ok": 0, "stretch": 0, "watch": 0, "no": 0, "unknown": 0, "unreadable": 0, "needs_stage": []}
     todo = [j for j in all_jobs() if j.get("status") in ("scored", "overflow", "needs_check", "watch", "tailored", "held")
+            and not j.get("forced")      # the owner asked for this role past a gate "no": a recheck must not undo it
             and (recheck or not (j.get("elig") or {}).get("checked_with_jd") or (j.get("elig") or {}).get("needs"))]
     for j in sorted(todo, key=lambda j: -(j.get("score") or 0))[:limit]:
         text, err = read_jd(j)
@@ -561,6 +562,9 @@ def packet(jid, overrides=None, reviewed=False, force=False):
     if text is None:
         set_fields(jid, ["status=held", "hold_reason=could not read the job description (%s)" % err])
         return False
+    if force:
+        job["forced"] = True
+        save(job)
     if not force:
         e = eligibility.check(job, text)
         allowed = (kb.config().get("eligibility") or {}).get("apply_verdicts", {}).get(job.get("tier") or "mass", ["ok", "stretch"])
