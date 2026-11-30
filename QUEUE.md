@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-11-30 14:20 UTC. 153 ready · 1 applied · 36 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-11-30 14:21 UTC. 153 ready · 1 applied · 36 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (15)
 
@@ -175,12 +175,12 @@ Updated 2026-11-30 14:20 UTC. 153 ready · 1 applied · 36 held. Open the résum
 ```
 {
  "skipped": 1397,
- "overflow": 166,
+ "overflow": 165,
  "tailored": 153,
  "held": 36,
  "needs_check": 67,
  "closed": 31,
- "scored": 21,
+ "scored": 22,
  "watch": 3,
  "applied": 1
 }
