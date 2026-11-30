@@ -27,11 +27,11 @@
  ],
  "score": 55,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "overflow",
  "tier": "mass",
  "title": "Site Reliability Engineer - Platform Reliability",
  "track": "platform",
- "updated_at": "2026-11-29T14:17:52Z",
+ "updated_at": "2026-11-30T02:17:51Z",
  "url": "https://jobs.elastic.co/jobs?gh_jid=8232032&gh_jid=8232032",
  "work_mode": null
 }

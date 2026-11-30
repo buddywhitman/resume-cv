@@ -93,6 +93,3 @@ Nice to have:
 Meaningful projects, top-notch experts and value-driven workplace
 Sound good?
 Apply now!
-
-Compensation: Salary: PLN 6.000 - 10.000 + VAT (B2B); PLN 5.000 - 7.500 brutto (UZL)
-

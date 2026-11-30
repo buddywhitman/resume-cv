@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingengineerinference",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 308.0 LPA ($200,000 to $350,000 annually, depending on experie), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-30T02:16:35Z",
+ "history": [],
+ "id": "161ad70190",
+ "location": "remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-27",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Founding Engineer, Inference",
+ "track": "ml-infra",
+ "updated_at": "2026-11-30T02:17:51Z",
+ "url": "https://jobs.ashbyhq.com/Clera/e184cb2e-8a13-4335-a948-e9bbe6e8d78f",
+ "work_mode": "remote"
+}

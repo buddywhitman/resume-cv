@@ -99,6 +99,3 @@ Recruitment Process:
 Meaningful projects, top-notch experts and value-driven workplace
 Sound good?
 Apply now!
-
-Compensation: PLN 6.000 - 10.000 + VAT (B2B); PLN 6.000 - 8.300 brutto (UZL)
-

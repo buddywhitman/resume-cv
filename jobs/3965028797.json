@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "dedupe_key": "clerafoundingengineerspeechmodeltraining",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 308.0 LPA ($200,000 to $350,000 annually, depending on experie), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-30T02:16:32Z",
+ "history": [],
+ "id": "3965028797",
+ "location": "remote",
+ "location_scope": "remote",
+ "posted_at": "2026-11-27",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Founding Engineer, Speech Model Training",
+ "track": "founding-eng",
+ "updated_at": "2026-11-30T02:17:51Z",
+ "url": "https://jobs.ashbyhq.com/Clera/60c8b16f-e2ce-4ea7-b62f-2f3be1bc16bc",
+ "work_mode": "remote"
+}

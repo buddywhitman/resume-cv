@@ -91,6 +91,3 @@ Recruitment Process:
 - Technical interview with our Senior Specialists (1,5h) 
 
 - Decision and feedback 🥳
-
-Compensation: PLN 10.000 - 18.000 + VAT (B2B)
-

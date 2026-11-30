@@ -1,0 +1,147 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Are you legally authorized to work in Peru?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What city are you located in?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Are you currently pursuing a degree in Computer Science, Data Science, Artificial Intelligence or related discipline? ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What university are you currently pursuing your bachelor's degree? ",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Please list your current cumulative GPA. ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Below 9",
+   "9.0 - 9.9",
+   "10.0 - 10.9",
+   "11.0 - 11.9",
+   "12.0 - 12.9",
+   "13.0 - 13.9",
+   "14.0 - 14.9",
+   "15.0 - 15.9",
+   "16.0 - 16.9",
+   "17.0 - 17.9",
+   "18.0 - 18.9",
+   "19.0 - 19.9",
+   "20.0"
+  ]
+ },
+ {
+  "label": "Please upload a copy of your unofficial university transcripts.",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "What is your English level?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "A1",
+   "A2",
+   "B1",
+   "B2",
+   "C1",
+   "C2"
+  ]
+ },
+ {
+  "label": "What are your monthly pay expectations in USD?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How did you hear about this opportunity?\n\n\n",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Company Website",
+   "LinkedIn",
+   "Indeed",
+   "Glassdoor",
+   "Referral from a Friend or Colleague",
+   "TikTok",
+   "Facebook",
+   "Instagram",
+   "Laboratoria",
+   "Geek Girls Latam",
+   "University Career Fair",
+   "Other"
+  ]
+ },
+ {
+  "label": "Optional additional documents to support your application.\n",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Linkedin profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

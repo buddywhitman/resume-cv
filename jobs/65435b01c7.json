@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Clera",
+ "dedupe_key": "cleraresearchengineerprivacyandanonymization",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- A technical degree and at least 2 years building production data or machine learning sys)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-11-30T02:16:34Z",
+ "history": [],
+ "id": "65435b01c7",
+ "location": "Singapore",
+ "location_scope": "abroad",
+ "posted_at": "2026-11-26",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 59,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Research Engineer, Privacy and Anonymization",
+ "track": "research",
+ "updated_at": "2026-11-30T02:17:51Z",
+ "url": "https://jobs.ashbyhq.com/Clera/d905d8d7-569f-44a2-954f-a593d819fe33",
+ "work_mode": null
+}

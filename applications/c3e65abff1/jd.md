@@ -1,4 +1,4 @@
-# Product Engineer - Full-Stack (AI x Greentech) (m/d/f)
+# Software Engineer - Full-Stack (AI x Greentech) (m/d/f)
 Reonic · Augsburg
 https://jobs.ashbyhq.com/reonic/834ee8ab-5665-4307-8832-52eb7f6b253e
 

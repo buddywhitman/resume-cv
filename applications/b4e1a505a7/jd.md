@@ -8,6 +8,8 @@ Jobs
 Competitions
 Hiring Practice
 Mock Tests
+Skill Practice
+Speak AI
 Mock Interview
 Mentorship
 Prep Zone
@@ -23,6 +25,8 @@ Location
 Bangalore
 Number of Openings
 1
+Application Deadline
+27 Nov 26, 06:30 PM CUT
 Software Development
 Full Stack Development
 Eligibility
@@ -54,34 +58,33 @@ Raise a Complaint
 Report An Issue
 Job
 Software Engineer
-3
-Days Left
-Think you've got it?
-Prove it, register below.
-Quick Apply
+Closed
+You Just Missed!
+This opportunity isn’t taking new registrations anymore.
+Application Closed
 Already registered?
 Login
 Refer
 & Win
 Refer now
 Featured
+Tata Crucible Business Quiz 2026
+Quizzes
+Dream to be an IITian?
+Register Now!
 Women For Worth
 Register Now
 Mondelēz Maestros 2026 - Commercial Track
 Competition
-L’Oréal Brandstorm 2027
-REGISTER NOW!
-Dream to be an IITian?
+The Challenger
+Register Now
+YUKTA 2026: Unleash Your Inner Business Titan
 Register Now!
-ATLAS Hackathon 2026: Prompt to Product
-Competition
-Amp it Up by Amara Raja
-Explore Now
-Tata Crucible Business Quiz 2026
-Quizzes
 Tata Crucible Campus Quiz 2026
 Quizzes
-Delphique 2026
-Join Now
+L’Oréal Brandstorm 2027
+REGISTER NOW!
+ATLAS Hackathon 2026: Prompt to Product
+Competition
 Powered By
 Best Viewed in Chrome, Opera, Mozilla, EDGE & Safari.Copyright © 2026 FLIVE Consulting Pvt Ltd - All rights reserved.

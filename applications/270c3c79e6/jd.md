@@ -39,6 +39,8 @@ You will be expected to understand more than models and prompts. You will help d
 
 This role is ideal for an adaptable engineer who enjoys direct customer interaction, can move comfortably between discovery and delivery, and wants to see their work create immediate, measurable impact.
 
+ Work Location: This is a hybrid role, requiring candidates to work onsite at our New York office three (3) days per week.
+
  What You’ll Do
 
 - Partner directly with clients to understand their objectives, workflows, technical environments, data, and operational constraints. 
