@@ -1,0 +1,36 @@
+{
+ "ats": "greenhouse",
+ "company": "New Relic",
+ "dedupe_key": "newrelicsoftwareengineer2",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "watch: in-office from 2026-12; you are in-office from 2027-05 (remote until then)",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "watch"
+ },
+ "first_seen": "2026-11-30T14:18:46Z",
+ "history": [],
+ "id": "873355e33c",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-30",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "watch",
+ "tier": "mass",
+ "title": "Software Engineer 2",
+ "track": "backend",
+ "updated_at": "2026-11-30T14:18:46Z",
+ "url": "https://job-boards.greenhouse.io/newrelic/jobs/5395056008",
+ "work_mode": null
+}

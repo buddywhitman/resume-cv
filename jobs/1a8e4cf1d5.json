@@ -23,9 +23,14 @@
    "at": "2026-11-14T22:30:05Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-11-30T14:20:41Z",
+   "from": "scored",
+   "to": "tailored"
   }
  ],
- "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 1a8e4cf1d5`",
+ "hold_reason": "",
  "id": "1a8e4cf1d5",
  "jd_failures": 1,
  "jd_match": 0.828,
@@ -41,12 +46,12 @@
  "role_type": "junior",
  "score": 72,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "mass",
  "title": "Junior AI Platform Engineer",
  "track": "platform",
- "updated_at": "2026-11-30T02:19:50Z",
+ "updated_at": "2026-11-30T14:20:41Z",
  "url": "https://in.linkedin.com/jobs/view/junior-ai-platform-engineer-at-crowe-capabilities-center-%E2%80%93-india-4490300205",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",
