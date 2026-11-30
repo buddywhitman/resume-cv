@@ -2,7 +2,7 @@
 
 - Posting: https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33
 - Location: Panaji, Goa, India (india)
-- Status: **skipped** · tier skip · score 0 · eligibility no
+- Status: **held** · tier deep · score 0 · eligibility no
 - Deep prepared: yes · contacts: 1
 - Tracker id: `8743fc0eb4` (state branch `jobhunt-state`, `applications/8743fc0eb4/`)
 - Note: owner asked for outreach prep (2026-11-27). Gate said no: posting asks ~4+ years and VLM/VLA fine-tuning; career-kb has neither. Packet forced only to attach an honest ML-flavoured resume to an inquiry email; not an application
