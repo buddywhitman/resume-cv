@@ -8,6 +8,8 @@ experiments, an append-only log of every run, and the paper plans that read from
 measurements so far are six hand-picked probes (anecdotes, not evidence) and a synthetic benchmark
 run on 4,000 made-up postings (a smoke test). Every claim below is tagged with what backs it.
 
+**Methodology:** [METHODOLOGY.md](METHODOLOGY.md) is the single, append-only reference for how every number is produced (version M1). **Weekly labelling:** [labeling/ROUTINE.md](labeling/ROUTINE.md).
+
 ## Studies
 
 | # | Working title | Kind | Needs before it can be written | Plan |

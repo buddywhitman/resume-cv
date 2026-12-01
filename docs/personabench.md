@@ -60,3 +60,10 @@ After adding them, mean recall was 0.92 and Leak@50 0.002, with the remaining le
 `build_feed_relaxed`'s never-empty floor on a tiny index. That floor shows roles a persona
 cannot take below the ones they can, which the mission says should not happen at all. It is
 the first question for the production baseline.
+
+## Weekly labelling (600 packets)
+
+`python -m personabench.sample --out packets.jsonl --week 2026-W49` writes the week's rotating slice: 15 dev
+personas x 40 packets = 600. The persona split is frozen by hash (`grid.split_of`: 20% test, never used in the weekly
+routine). `ops/laptop/drain.py` produces the file weekly; the routine in `research/labeling/ROUTINE.md` labels it
+offline and humans adjudicate. Methodology: `research/METHODOLOGY.md`.

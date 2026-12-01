@@ -52,6 +52,11 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="")
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--week", default="", help="YYYY-Www: this week's rotating slice of personas "
+                    "(15 personas x 40 packets = 600). Default: every persona matching --only")
+    ap.add_argument("--per-run", type=int, default=15, help="personas in a weekly slice")
+    ap.add_argument("--split", choices=("dev", "test", "all"), default="dev",
+                    help="which side of the frozen persona split to draw from (default dev)")
     args = ap.parse_args(argv)
 
     import psycopg2
@@ -67,6 +72,12 @@ def main(argv=None):
     personas = G.with_handwritten(G.build())
     if args.only:
         personas = {k: v for k, v in personas.items() if args.only in k}
+    if args.split != "all":
+        personas = {k: v for k, v in personas.items() if G.split_of(k) == args.split}
+    if args.week:
+        year, wk = args.week.split("-W")
+        keep = G.week_slice(sorted(personas), int(year) * 53 + int(wk), args.per_run)
+        personas = {k: personas[k] for k in keep}
     rnd = random.Random(args.seed)
     pool = sample_ids(conn, 5000, args.seed)
     picks = {}

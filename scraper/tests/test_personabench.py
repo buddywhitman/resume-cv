@@ -107,3 +107,34 @@ class TestMetrics(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSplitAndRotation(unittest.TestCase):
+    def test_split_is_stable_and_about_a_fifth(self):
+        ids = list(G.build())
+        a = {i: G.split_of(i) for i in ids}
+        self.assertEqual(a, {i: G.split_of(i) for i in ids})
+        share = sum(1 for v in a.values() if v == "test") / len(a)
+        self.assertTrue(0.10 < share < 0.30, share)
+
+    def test_weekly_slice_is_600_packets_and_cycles_through_everyone(self):
+        dev = sorted(i for i in G.build() if G.split_of(i) == "dev")
+        weeks = -(-len(dev) // 15)
+        seen = set()
+        for w in range(weeks):
+            sl = G.week_slice(dev, w, 15)
+            self.assertEqual(len(sl), 15)
+            seen.update(sl)
+        self.assertEqual(seen, set(dev))
+        self.assertNotEqual(G.week_slice(dev, 0), G.week_slice(dev, 1))
+
+
+class TestLabelValidation(unittest.TestCase):
+    def test_validate(self):
+        from personabench import labels
+        ok = {"persona": "p", "job_id": 1, "eligible": True, "grade": 2, "by": "llm:m@r1"}
+        self.assertEqual(labels.validate(ok), [])
+        self.assertTrue(labels.validate({**ok, "grade": 3}))
+        self.assertTrue(labels.validate({**ok, "eligible": False, "grade": 1}))
+        self.assertTrue(labels.validate({**ok, "by": "robot"}))
+        self.assertTrue(labels.validate({"persona": "p"}))

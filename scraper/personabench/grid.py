@@ -95,3 +95,27 @@ def with_handwritten(grid: dict) -> dict:
     for name, spec in PERSONAS.items():
         out[f"hand:{name}"] = {"cell": ("hand", name), "variant": "hand", "profile": spec["profile"]}
     return out
+
+
+# --- dev/test split and weekly labelling rotation ------------------------------------------
+TEST_FRACTION_PERCENT = 20
+
+
+def split_of(persona_id: str) -> str:
+    """'test' for a fixed 20% of personas, chosen by a hash of the id so it never depends on
+    run order, grid size or anyone's judgement. Tune on dev, report on test, once
+    (research/README.md rule 3). Adding personas never moves an existing one."""
+    import hashlib
+    return "test" if int(hashlib.sha1(persona_id.encode()).hexdigest(), 16) % 100 < TEST_FRACTION_PERCENT else "dev"
+
+
+def week_slice(persona_ids: list, week_index: int, per_run: int = 15) -> list:
+    """The `per_run` personas to label in week `week_index`: a stable hash-ordered cycle, so
+    every persona is reached once per len/per_run weeks and consecutive weeks never repeat."""
+    import hashlib
+    order = sorted(persona_ids, key=lambda i: hashlib.sha1(("order:" + i).encode()).hexdigest())
+    n = len(order)
+    if n == 0:
+        return []
+    start = (week_index * per_run) % n
+    return [order[(start + k) % n] for k in range(min(per_run, n))]

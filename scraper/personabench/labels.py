@@ -34,3 +34,24 @@ def load(pattern: str = None) -> dict:
                     continue
                 out[key] = lab
     return out
+
+
+def validate(lab: dict) -> list:
+    """Problems with one label object (empty list = valid). Used by the labelling routine and CI."""
+    errs = []
+    for k in ("persona", "job_id", "eligible", "grade", "by"):
+        if k not in lab:
+            errs.append(f"missing {k}")
+    if errs:
+        return errs
+    if not isinstance(lab["eligible"], bool):
+        errs.append("eligible must be true/false")
+    if lab["grade"] not in (0, 1, 2):
+        errs.append("grade must be 0, 1 or 2")
+    if not isinstance(lab["job_id"], int):
+        errs.append("job_id must be an integer")
+    if not str(lab["by"]).startswith(("human:", "llm:")):
+        errs.append("by must start with human: or llm:")
+    if lab["eligible"] is False and lab["grade"] != 0:
+        errs.append("an ineligible role is grade 0")
+    return errs

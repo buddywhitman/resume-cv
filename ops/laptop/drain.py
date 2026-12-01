@@ -14,6 +14,7 @@ Steps, in priority order (each is resumable and safe to interrupt):
   1. liveness   `liveness.py sweep` over rows nothing has re-confirmed lately (taken-down roles)
   2. refresh    `refresh_postings.py` chunks: re-read stored postings, keep their descriptions
   3. bench      PersonaBench, at most weekly, appended to the research ledger
+  4. packets    this week's 600 labelling packets -> research/packets/YYYY-Www.jsonl (weekly)
 Nothing here writes outside the database except logs under ~/.employed-laptop/.
 
 Needs: this repository's scraper/ on the path, `pip install -r scraper/requirements.txt`, and
@@ -38,7 +39,7 @@ BENCH_EVERY_S = 7 * 86400
 LIVENESS_EVERY_S = 6 * 3600
 LOCK_STALE_S = 6 * 3600
 
-STEPS = ("liveness", "refresh", "bench")
+STEPS = ("liveness", "refresh", "bench", "packets")
 
 
 def load_state() -> dict:
@@ -87,7 +88,7 @@ def due(step: str, state: dict, now: float) -> bool:
     last = state.get(step, {}).get("at", 0)
     if step == "liveness":
         return now - last >= LIVENESS_EVERY_S
-    if step == "bench":
+    if step in ("bench", "packets"):
         return now - last >= BENCH_EVERY_S
     return True       # refresh: always, until its queue is empty
 
@@ -101,6 +102,11 @@ def commands(step: str, deadline: float) -> list[list[str]]:
         return [[py, "refresh_postings.py", "--apply", "--limit", "400", "--concurrency", "10"]]
     if step == "bench":
         return [[py, "-m", "personabench.run", "--out", str(STATE_DIR / "bench")]]
+    if step == "packets":
+        iso = dt.date.today().isocalendar()
+        out = ROOT / "research" / "packets" / f"{iso[0]}-W{iso[1]:02d}.jsonl"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        return [[py, "-m", "personabench.sample", "--out", str(out), "--week", f"{iso[0]}-W{iso[1]:02d}"]]
     return []
 
 
@@ -182,6 +188,8 @@ def main(argv=None) -> int:
             if res["ok"] and not res.get("timeout"):
                 state[step] = {"at": time.time(), **{k: v for k, v in res.items() if k != "ok"}}
                 save_state(state)
+        if "packets" in todo and state.get("packets"):
+            log("packets written: commit and push research/packets/ so the weekly labelling session can read them")
         log("drain done")
     finally:
         logf.close()
