@@ -10,3 +10,5 @@ Rules it follows (same as the rest of career-kb):
 - Certifications use the ledger `safe_wording` (Coursera Professional Certificates, not vendor exams).
 - Honours, leadership, memberships and patent descriptions come from the ledger (`linkedin_honours`, `linkedin_2026_11_25`). Professional experience is newest first by start date.
 Per application: cut to 2 pages, reorder Research Interests to the lab, keep this file as the superset.
+
+Letters of recommendation (reusable, no application-specific wording): `letters/` (see its README).

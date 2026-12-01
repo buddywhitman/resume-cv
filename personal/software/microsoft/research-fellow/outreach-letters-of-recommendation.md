@@ -1,11 +1,11 @@
 # Letters of recommendation: Microsoft Research India FoSSE, Research Fellow (job 200049575)
 
-The two letters are finished Word files, one per writer, for editing and letterhead. Nothing is sent by me.
-- `Pulkit_Kumar_LoR_Minor-Thesis-Guide_FoSSE.docx`: for the faculty guide of the data-science minor thesis, who is also a co-author of the paper.
-- `Pulkit_Kumar_LoR_Faculty-Mentor_FoSSE.docx`: for the faculty mentor who has followed you since 2023.
+The letters are reusable and have no Microsoft-specific wording. They live in `career-kb/cv/letters/` (finished Word files, one per writer, with a README). Nothing is sent by me.
+- `Pulkit_Kumar_LoR_Minor-Thesis-Guide.docx`: the faculty guide of the data-science minor thesis, also a co-author of the paper.
+- `Pulkit_Kumar_LoR_Faculty-Mentor.docx`: the faculty mentor who has followed you since 2023.
 
 ## How it works
-- Each writer emails their own letter (PDF on letterhead, or in the email body) to **fosse-hiring@microsoft.com**.
+- Each writer emails their own letter (the Word file on letterhead saved as PDF, or in the email body) to **fosse-hiring@microsoft.com**.
 - Subject line: **Letter of recommendation for Pulkit Kumar, Research Fellow (job 200049575)**
 - Give each writer the posting link and the FoSSE CV (`Pulkit_Kumar_CV_Microsoft_FoSSE_Research_Fellow.pdf`).
 
