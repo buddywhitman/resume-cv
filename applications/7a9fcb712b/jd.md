@@ -54,5 +54,3 @@ We offer you a very exciting and dynamic work environment, the opportunity to be
  
  
 Agency Policy: We are not currently partnering with external search firms or recruitment agencies. Any profiles or resumes submitted to ANYbotics employees without a prior written agreement will be considered public disclosure and the property of ANYbotics, involving no liability or fee for subsequent hiring.
-
-
