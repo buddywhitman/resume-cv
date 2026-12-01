@@ -1,0 +1,52 @@
+{
+ "ats": "lever",
+ "company": "Gauntlet",
+ "coverage": 1.0,
+ "dedupe_key": "gauntletresearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 171.6 LPA ($175,000 - $195,000 base plus additional on target), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-01T02:19:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-01T02:20:33Z",
+   "from": "scored",
+   "to": "tailored"
+  },
+  {
+   "at": "2026-12-01T02:21:12Z",
+   "from": "tailored",
+   "to": "skipped"
+  }
+ ],
+ "hold_reason": "not eligible: hiring reserved for people who can work in the contiguous US and Canada (JD line 94)",
+ "id": "5bc9322b54",
+ "jd_match": 0.8,
+ "location": "New York City / San Francisco / Los Angeles / Remote",
+ "location_scope": "remote",
+ "packet": "applications/5bc9322b54",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for new york city   san francisco : open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 68,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Research Engineer",
+ "track": "research",
+ "updated_at": "2026-12-01T02:21:12Z",
+ "url": "https://jobs.lever.co/gauntlet/2fe54b1d-0111-4df8-bb98-d3ae3821fc3c",
+ "work_mode": "remote"
+}

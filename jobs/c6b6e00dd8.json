@@ -1,0 +1,45 @@
+{
+ "ats": "lever",
+ "company": "Futureof Life",
+ "coverage": 1.0,
+ "dedupe_key": "futureoflifeaisafetyargumentationplatformresearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'authorized to work in the u.s' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-01T02:19:49Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-01T02:20:25Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "c6b6e00dd8",
+ "jd_match": 0.8,
+ "location": "Anywhere (Open Globally)",
+ "location_scope": "remote",
+ "packet": "applications/c6b6e00dd8",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 74,
+ "source": "web",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "AI Safety Argumentation Platform Research Engineer",
+ "track": "research",
+ "updated_at": "2026-12-01T02:20:25Z",
+ "url": "https://jobs.lever.co/futureof-life/916022e2-b817-4e70-b4c2-18cfb1660065",
+ "work_mode": "remote"
+}

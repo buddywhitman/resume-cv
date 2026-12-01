@@ -1,0 +1,37 @@
+{
+ "ats": "lever",
+ "company": "Futureof Life",
+ "dedupe_key": "futureofliferesearchengineernovelaiplatformsformultiscalealignment",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'authorized to work in the u.s' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-01T02:19:43Z",
+ "history": [],
+ "id": "4d44f9029c",
+ "location": "Anywhere (Open Globally)",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 74,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Research Engineer - Novel AI Platforms for Multiscale Alignment",
+ "track": "research",
+ "updated_at": "2026-12-01T02:21:38Z",
+ "url": "https://jobs.lever.co/futureof-life/759df9eb-5611-4a42-b92d-aa199c6f2a7d",
+ "work_mode": "remote"
+}

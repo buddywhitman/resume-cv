@@ -994,6 +994,14 @@
   "source": "posting text: \"e requests. we closed a $100m series a in june 2026. we're at an inflection point for ai i\"",
   "stage": "Series A"
  },
+ "Runable": {
+  "checked": "2026-12-01",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 21.0,
+  "source": "https://yourstory.com/2026/08/ai-agent-startup-runable-raises-21-million-in-series-a",
+  "stage": "Series A"
+ },
  "Runna": {
   "checked": "2026-11-29",
   "kind": "startup",
