@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-01 02:19 UTC. 157 ready · 1 applied · 36 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-01 02:21 UTC. 158 ready · 1 applied · 36 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (16)
 
@@ -32,7 +32,7 @@ Updated 2026-12-01 02:19 UTC. 157 ready · 1 applied · 36 held. Open the résum
 | 79 | Tailscale | Security Infrastructure Engineer | Remote (Canada) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4726152005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/623a8b13f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/623a8b13f0/answers.json) | `623a8b13f0` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 
-## Mass tier (137)
+## Mass tier (138)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -61,6 +61,7 @@ Updated 2026-12-01 02:19 UTC. 157 ready · 1 applied · 36 held. Open the résum
 | 76 | AB InBev | AI Engineer  | Remote | [apply](https://job-boards.greenhouse.io/abinbev/jobs/8868234002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a36d5d70f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a36d5d70f0/answers.json) | `a36d5d70f0` |
 | 75 | Medtronic | IT Developer - LLM Engineer | Nanakramguda, Hyderabad, India | [apply](https://medtronic.wd1.myworkdayjobs.com/en-US/MedtronicCareers/job/Nanakramguda-Hyderabad-India/IT-Developer---LLM-Engineer_R80661-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/97b662a8ba/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/97b662a8ba/answers.json) | `97b662a8ba` |
 | 74 | Hewlett Packard Enterprise | Firmware Developer (C/C++ - Security) | Bengaluru, Karnātaka, India | [apply](https://hpe.wd5.myworkdayjobs.com/en-US/jobsathpe/job/Bengaluru-Karntaka-India/Firmware-Developer--C-C-----Security-_1217550-3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/37c8890711/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/37c8890711/answers.json) | `37c8890711` |
+| 74 | Futureof Life | AI Safety Argumentation Platform Research Engineer | Anywhere (Open Globally) (contractor) | [apply](https://jobs.lever.co/futureof-life/916022e2-b817-4e70-b4c2-18cfb1660065) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c6b6e00dd8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c6b6e00dd8/answers.json) | `c6b6e00dd8` |
 | 74 | BlackRock | Product Specialist / Platform Engineer, Atlassian Confluence Cloud, Tech & Ops, Associate | Bengaluru, India | [apply](https://blackrock.wd1.myworkdayjobs.com/en-US/blackrock_professional/job/Bengaluru-India/Product-Specialist---Platform-Engineer--Atlassian-Confluence-Cloud--Tech---Ops--Associate_R267068-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/4b84196060/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/4b84196060/answers.json) | `4b84196060` |
 | 74 | Meltplan | AI Research Scientist -Computer Vision | Bengaluru, India | [apply](https://job-boards.greenhouse.io/meltplan/jobs/4245005009) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f67e6df22c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f67e6df22c/answers.json) | `f67e6df22c` |
 | 74 | NXP Semiconductors India | Firmware Engineer | Pune; Bangalore | [apply](https://nxp.wd3.myworkdayjobs.com/en-US/careers/job/Pune/Firmware-Engineer_R-10066152) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/41a9f910b2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/41a9f910b2/answers.json) | `41a9f910b2` |
@@ -179,10 +180,10 @@ Updated 2026-12-01 02:19 UTC. 157 ready · 1 applied · 36 held. Open the résum
 ```
 {
  "skipped": 1398,
- "overflow": 166,
- "tailored": 157,
+ "overflow": 165,
+ "tailored": 158,
  "held": 36,
- "needs_check": 67,
+ "needs_check": 68,
  "closed": 31,
  "scored": 21,
  "watch": 3,
