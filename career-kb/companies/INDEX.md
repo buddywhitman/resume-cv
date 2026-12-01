@@ -54,6 +54,7 @@
 | [Esri](esri.md) |  | 1 | 0 |
 | [Finn](finn.md) |  | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
+| [Futureof Life](futureof-life.md) |  | 1 | 0 |
 | [G-P](g-p.md) |  | 2 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
@@ -70,6 +71,7 @@
 | [Infineon](infineon.md) |  | 1 | 1 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
 | [Infosys](infosys.md) | Public | 1 | 0 |
+| [Instructure](instructure.md) |  | 1 | 0 |
 | [ION Group](ion-group.md) | Established | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 2 | 0 |
 | [Keplar](keplar.md) | Public | 1 | 0 |
@@ -81,6 +83,7 @@
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
 | [Meltplan](meltplan.md) |  | 1 | 0 |
+| [Mendix](mendix.md) |  | 1 | 0 |
 | [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 1 | 0 |
 | [Microsoft](microsoft.md) |  | 2 | 2 |
@@ -127,6 +130,7 @@
 | [Tailscale](tailscale.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
+| [Toast](toast.md) |  | 1 | 0 |
 | [Toradex](toradex.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
 | [Twilio](twilio.md) |  | 2 | 0 |
