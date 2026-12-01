@@ -438,9 +438,24 @@ CREATE TABLE IF NOT EXISTS job_liveness (
 CREATE INDEX IF NOT EXISTS idx_job_liveness_next ON job_liveness (next_check_at);
 """
 
+# Append-only log of every benchmark and sweep that could end up in a publication
+# (research_ledger.py, research/README.md). `payload` holds the whole entry as written to JSONL.
+RESEARCH_LEDGER_SQL = """
+CREATE TABLE IF NOT EXISTS research_ledger (
+    id        BIGSERIAL PRIMARY KEY,
+    at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    kind      TEXT NOT NULL,
+    git_sha   TEXT,
+    code_hash TEXT,
+    runner    TEXT,
+    payload   JSONB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_research_ledger_kind ON research_ledger (kind, at DESC);
+"""
+
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
-    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL
+    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
 )

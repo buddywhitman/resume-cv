@@ -312,6 +312,13 @@ def apply_results(conn, results: list, apply: bool) -> dict:
     for r in decided:
         stats[r["final"]] += 1
     closed = [r for r in decided if r["final"] == CLOSED]
+    reasons: dict = {}
+    for r in decided:
+        key = f'{r["final"]}:{r["final_reason"]}'
+        reasons[key] = reasons.get(key, 0) + 1
+    stats["by_reason"] = dict(sorted(reasons.items(), key=lambda kv: -kv[1])[:20])
+    stats["checked"] = len(decided)
+    stats["clicked_rows"] = sum(1 for r in decided if r.get("clicked"))
     if apply:
         with conn.cursor() as cur:
             for r in decided:
@@ -364,6 +371,17 @@ def _connect():
     return psycopg2.connect(os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts"))
 
 
+def _log_run(conn, stats: dict, applied: bool) -> None:
+    """One research-ledger entry per sweep (research/README.md): the raw material of the
+    staleness measurement study. Counts and reasons only, no row content."""
+    try:
+        import research_ledger
+        payload = {k: v for k, v in stats.items() if k != "sample_closed"}
+        research_ledger.append("liveness_sweep", {**payload, "applied": bool(applied)}, conn=conn)
+    except Exception:
+        pass
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -396,6 +414,7 @@ def main(argv=None):
     elif args.cmd == "apply":
         conn = _connect()
         stats = apply_results(conn, _read_jsonl(args.inp), args.apply)
+        _log_run(conn, stats, args.apply)
         print(("APPLIED " if args.apply else "DRY RUN ") + json.dumps(stats, default=str))
     elif args.cmd == "sweep":
         conn = _connect()
@@ -403,6 +422,7 @@ def main(argv=None):
         conn.commit()
         res = asyncio.run(probe_many(rows, args.concurrency))
         stats = apply_results(conn, res, args.apply)
+        _log_run(conn, stats, args.apply)
         print(("APPLIED " if args.apply else "DRY RUN ") + json.dumps(stats, default=str))
     return 0
 

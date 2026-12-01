@@ -20,9 +20,9 @@ inside() { docker exec "$C" sh -c "$1" 2>/dev/null; }
 
 docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down"; exit 0; }
 
-# Offloaded to GitHub Actions (.github/workflows/description-refresh.yml touches this marker on
-# its first run): the fetching now happens on GitHub's runners and this box only ingests. Stop
-# the local loop so the two never read the same rows twice.
+# Hand-over switch: `touch ~/ops/state/refresh-offloaded` once the laptop (ops/laptop/drain.py) is
+# doing the bulk re-read, so the two never read the same rows twice; remove the file to take it back.
+# The limited edge hardware is the wrong place for the bulk fetching once a stronger machine exists.
 if [ -f /home/buddywhitman/ops/state/refresh-offloaded ]; then
   inside 'pkill -f "[r]b3.sh"' && log "stopped local backfill: offloaded to Actions"
   exit 0

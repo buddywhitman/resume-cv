@@ -1,21 +1,21 @@
-name: Description refresh (offloaded)
+name: Description refresh (manual lever)
 
 # Re-reads stored postings with today's tagger and keeps their descriptions (Phase 0 of
-# EvidenceRank, docs/evidencerank.md). Replaces the edge node's always-on rb3.sh loop for the
-# network- and CPU-heavy part: GitHub-hosted runners fetch and re-derive, the edge node only
-# writes. Same "fetch in the cloud, write at home" shape as liveness-sweep.yml.
+# EvidenceRank, docs/evidencerank.md). NOT scheduled: at the Free plan's 2,000 hosted minutes a
+# month the bulk backfill (540k rows) does not fit, and new postings already get their
+# description at ingest. The bulk work runs on the laptop (`ops/laptop/drain.py`, free, resumable)
+# whenever it is online. This workflow is the manual lever for a bounded burst of hosted fetching.
+#
+#   export  [self-hosted, edge-node]  free: pending rows + the budget check
+#   fetch   ubuntu-latest, ONE job    hosted, capped at 15 minutes
+#   ingest  [self-hosted, edge-node]  free: writes the diffs and the descriptions
 
 on:
-  schedule:
-    - cron: "41 */6 * * *"
   workflow_dispatch:
     inputs:
       limit:
-        description: "Rows this run"
-        default: "8000"
-      shards:
-        description: "Parallel fetch jobs (1-8)"
-        default: "4"
+        description: "Rows (about 1,500 fit in the 15-minute cap)"
+        default: "1500"
       apply:
         type: boolean
         default: true
@@ -26,48 +26,50 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   RELAY: /home/buddywhitman/guaq-ai/employed/scraper/relay
 
 jobs:
   export:
-    # Same gate as CI's deploy job: never queue for a runner that is known to be offline.
     if: vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
     timeout-minutes: 15
     outputs:
-      shards: ${{ steps.plan.outputs.shards }}
+      rows: ${{ steps.count.outputs.rows }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/hosted_budget.py
+          sparse-checkout-cone-mode: false
+      - name: Refuse when the month cannot afford it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/hosted_budget.py --need 15 | tee budget.json
       - run: |
           mkdir -p "$RELAY"
           docker exec job-scraper-worker sh -c 'rm -f /app/relay/refresh-*.jsonl' || true
-          touch /home/buddywhitman/ops/state/refresh-offloaded  # backfill_tick.sh stops the rb3 loop
           docker exec -w /app job-scraper-worker python /app/refresh_postings.py \
-            --export /app/relay/refresh-rows.jsonl --limit "${{ inputs.limit || '8000' }}"
+            --export /app/relay/refresh-rows.jsonl --limit "${{ inputs.limit }}"
           cp "$RELAY/refresh-rows.jsonl" ./refresh-rows.jsonl || : > refresh-rows.jsonl
-          wc -l refresh-rows.jsonl
-      - id: plan
-        run: |
-          n="${{ inputs.shards || '4' }}"
-          echo "shards=$(python3 -c "import json;print(json.dumps(list(range(max(1,min(8,int('$n')))))))")" >> "$GITHUB_OUTPUT"
+      - id: count
+        run: echo "rows=$(wc -l < refresh-rows.jsonl)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: refresh-rows
           path: refresh-rows.jsonl
-          retention-days: 3
+          retention-days: 2
 
   fetch:
     needs: export
+    if: needs.export.outputs.rows != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ${{ fromJSON(needs.export.outputs.shards) }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -76,34 +78,30 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: refresh-rows
-      - name: Fetch and re-derive shard ${{ matrix.shard }}
+      - name: Fetch and re-derive (stops itself before the cap)
         working-directory: scraper
-        run: |
-          python refresh_postings.py --fetch ../refresh-rows.jsonl ../refresh-out-${{ matrix.shard }}.jsonl \
-            --shard "${{ matrix.shard }}/${{ strategy.job-total }}" --concurrency 10
+        run: timeout 13m python refresh_postings.py --fetch ../refresh-rows.jsonl ../refresh-out.jsonl --concurrency 12 || true
       - uses: actions/upload-artifact@v4
         with:
-          name: refresh-out-${{ matrix.shard }}
-          path: refresh-out-${{ matrix.shard }}.jsonl
-          retention-days: 3
+          name: refresh-out
+          path: refresh-out.jsonl
+          retention-days: 2
 
   ingest:
-    needs: fetch
-    if: always() && needs.fetch.result != 'cancelled' && needs.fetch.result != 'skipped' && vars.EDGE_RUNNER_ONLINE == 'true'
+    needs: [export, fetch]
+    if: always() && needs.fetch.result == 'success'
     runs-on: [self-hosted, edge-node]
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: refresh-out-*
-          merge-multiple: true
+          name: refresh-out
           path: out
       - run: |
-          mkdir -p "$RELAY"
-          cp out/*.jsonl "$RELAY"/
+          cp out/refresh-out.jsonl "$RELAY/refresh-out.jsonl"
           FLAG=""
-          if [ "${{ github.event_name == 'schedule' || inputs.apply }}" = "true" ]; then FLAG="--apply"; fi
-          docker exec -w /app job-scraper-worker sh -c "python /app/refresh_postings.py --ingest /app/relay/refresh-out-*.jsonl $FLAG" \
+          if [ "${{ inputs.apply }}" = "true" ]; then FLAG="--apply"; fi
+          docker exec -w /app job-scraper-worker sh -c "python /app/refresh_postings.py --ingest /app/relay/refresh-out.jsonl $FLAG" \
             | grep -v httpx | tee summary.txt
           { echo '### Description refresh'; echo '```'; cat summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           docker exec job-scraper-worker sh -c 'rm -f /app/relay/refresh-*.jsonl' || true

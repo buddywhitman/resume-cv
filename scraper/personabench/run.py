@@ -129,6 +129,30 @@ def _default_dsn() -> str:
     return os.environ.get("DATABASE_URL", "")
 
 
+def _log_run(args, report: dict) -> None:
+    """Append this run to the research ledger over a separate writable connection (the bench
+    connection is read-only). A failure here never fails the benchmark."""
+    try:
+        import psycopg2
+        import research_ledger
+        payload = {"summary": report["summary"], "personas": report["personas"], "cells": report["cells"],
+                   "cells_passing": report["cells_passing"], "index_rows": report["index_rows"],
+                   "sample": report["sample"], "gold_labels": report["gold_labels"], "seed": args.seed,
+                   "only": args.only, "variants": not args.no_variants, "seconds": report["seconds"],
+                   "leak_reasons": report["leak_reasons"][:10]}
+        conn = None
+        try:
+            conn = psycopg2.connect(args.dsn, connect_timeout=10)
+            conn.autocommit = True
+        except Exception:
+            conn = None
+        research_ledger.append("personabench", payload, conn=conn)
+        if conn is not None:
+            conn.close()
+    except Exception:
+        pass
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dsn", default=_default_dsn())
@@ -205,6 +229,7 @@ def main(argv=None):
     with open(os.path.join(args.out, "report.md"), "w") as f:
         f.write(to_markdown(report))
     print(to_markdown(report))
+    _log_run(args, report)
 
     if args.baseline and os.path.exists(args.baseline):
         base = json.load(open(args.baseline))["summary"]

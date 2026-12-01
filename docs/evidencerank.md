@@ -8,6 +8,8 @@ stated evidence may exclude, and ranking is lexicographic (eligibility, tier, gl
 freshness). Learning happens offline; production runs compiled, deterministic rules. No model or
 LLM call at ingest or request time.
 
+Publication plan, pre-registration and the experiment ledger: [research/README.md](../research/README.md).
+
 ## Phases
 
 | phase | what | status |

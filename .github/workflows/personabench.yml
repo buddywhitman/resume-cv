@@ -1,15 +1,14 @@
 name: PersonaBench
 
 # The feed measured per persona (docs/personabench.md): leak of ineligible roles, recall of
-# eligible ones, ranking quality and interest inversions, for 270 grid personas plus the
-# hand-written ones. Weekly, and on demand before shipping a tagging or ranking change.
-#
-# Runs on the edge node because it reads the whole active index (no database credential in
-# GitHub). It is read-only, nice'd, and takes about a minute of CPU on the full index.
+# eligible ones, ranking quality and interest inversions. Manual, and run weekly by the laptop
+# (`ops/laptop/drain.py`), not on a cron: the benchmark builds the whole feed index, which the
+# limited edge hardware should not do on a schedule, and the laptop is free. Use this lever on the
+# edge runner when the laptop is away and a tagging or ranking change needs its baseline.
+# Read-only; nice'd; no DB credential in GitHub; results go to the job summary, an artifact and
+# the research ledger.
 
 on:
-  schedule:
-    - cron: "23 5 * * 1"
   workflow_dispatch:
     inputs:
       only:
@@ -45,4 +44,4 @@ jobs:
         with:
           name: personabench-${{ github.run_number }}
           path: bench/
-          retention-days: 90
+          retention-days: 30

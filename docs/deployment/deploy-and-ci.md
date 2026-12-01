@@ -58,6 +58,8 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
 
 ## Actions minutes budget
 
+> **2026-12-01:** the new `Guaq-AI/employed` repository is on the Free plan (2,000 hosted minutes, not 3,000). Measured since the November trims: 635 min. Scheduled hosted work now runs under a governor and yields to CI; `browser-e2e` skips pushes that cannot change the UI. See [actions-offload.md](actions-offload.md). The October analysis below is kept for the history.
+
 The repo is private: 3,000 hosted minutes a month (self-hosted minutes are free). Measured
 2026-11-05 from every job's start and end time in October (hosted jobs bill per job, each
 rounded **up** to a whole minute; re-measure with `scripts/actions_usage.py`):

@@ -88,6 +88,7 @@ $Files = @(
     "account_deletion.py",
     "crawl_policy.py",
     "description_store.py",
+    "research_ledger.py",
     "liveness.py",
     "evidence/__init__.py",
     "evidence/atoms.py",
