@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the two reusable letters of recommendation (Word files) from the text below.
+"""Rebuild the three reusable letters of recommendation (Word files) from the text below.
 
     python3 career-kb/cv/letters/make_letters.py
 
@@ -30,6 +30,16 @@ FACULTY_MENTOR = [
     "Over that time he has taken on far more than the curriculum asks, and he has finished what he started. He led the electronics for the institute's solar race team, and the energy-management control paper that came out of that work was accepted at IEEE VTC 2026 with him as first author. He is second author on a 2026 Scientific Reports paper from his biomedical-signal research in the School of EEE, and he holds three Indian provisional patents with collaborators. He led the research for his data-science minor thesis on causal inference, which is described in a colleague's letter and is now under review as a paper with him as first author.",
     "Outside research he has carried real responsibility. On the student council's development team he introduced code reviews and Agile sprints, he built the portals for the institute's hackathon (300+ teams, 15,000+ peak daily active sessions), and he mentored younger students through the following year's build. Since July 2026 he has also run a software company as its CTO while continuing his degree.",
     "His degree is in electrical engineering, not computer science, so his software depth is self-built: he has submitted changes to open-source inference engines such as vLLM and SGLang, and he runs a production system of his own. The pattern across all of this is the same. He takes on work with real users and real deadlines, a race car, a hackathon, paying clients, and he ships it.",
+    "Pulkit graduates in July 2027 and is applying for the roles and programmes that follow. I recommend him strongly and would be glad to answer any question.",
+]
+
+
+SOLARMOBIL_ADVISOR = [
+    "I am writing in strong support of Pulkit Kumar. I am the faculty advisor to Team SolarMobil, MIT Manipal's solar electric-vehicle racing team of about 40 students, and I supervised Pulkit's work on the team throughout. I am also a co-author on his IEEE VTC 2026 paper.",
+    "Pulkit joined as a Junior Member and became Electronics Head in August 2025, 19 months later. As head he designed the team's annual recruitment task phase, wrote the onboarding curricula for the STM32 and TouchGFX tools, and reviewed his juniors' display and sensor-driver work. He took the electronics through a full end-to-end vehicle test before ESVC 2025, and the team won 8 awards across ESVC 2025 and 2026, including Best Engineering Design twice.",
+    "His engineering was substantive. He architected the car's low-voltage electronics around a central STM32H7 controller running FreeRTOS, with more than 40 CAN-based sensor drivers across two vehicle generations. He designed the custom battery-management architecture and built a telemetry link that held a reliable 1 Hz stream over 4 km from the car to the escort vehicle. He diagnosed a previously unreported FreeRTOS and TouchGFX initialization race that crashed the driver display, and the fix was adopted upstream by FastBit Embedded Systems. He also returned a battery-management system that had sat unused for about five years to service.",
+    "The research grew out of that work. Pulkit built the team's real-time race strategy engine, in which a receding-horizon controller solves a 40-step, 20 km horizon in a median of 17 ms and 42 ms at the 99th percentile, fast enough to run on a Raspberry Pi from live telemetry. It is the subject of \"Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing\", accepted at IEEE VTC 2026 with Pulkit as first author. He co-invented two Indian provisional patents from the team's work, on the adaptive driver interface and on long-range telemetry.",
+    "He also represented the team to outside partners: he negotiated a long-term 50% discount on racing solar charge controllers, an NVIDIA academic research sponsorship, a Solcast data sponsorship, and an NXP agreement for restricted battery-management documentation.",
     "Pulkit graduates in July 2027 and is applying for the roles and programmes that follow. I recommend him strongly and would be glad to answer any question.",
 ]
 
@@ -67,5 +77,6 @@ def build(path, paras):
 if __name__ == "__main__":
     build(os.path.join(HERE, "Pulkit_Kumar_LoR_Minor-Thesis-Guide.docx"), THESIS_GUIDE)
     build(os.path.join(HERE, "Pulkit_Kumar_LoR_Faculty-Mentor.docx"), FACULTY_MENTOR)
-    for name, p in (("thesis guide", THESIS_GUIDE), ("faculty mentor", FACULTY_MENTOR)):
+    build(os.path.join(HERE, "Pulkit_Kumar_LoR_SolarMobil-Faculty-Advisor.docx"), SOLARMOBIL_ADVISOR)
+    for name, p in (("thesis guide", THESIS_GUIDE), ("faculty mentor", FACULTY_MENTOR), ("solarmobil advisor", SOLARMOBIL_ADVISOR)):
         print(name, sum(len(x.split()) for x in p), "words")
