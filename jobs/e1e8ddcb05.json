@@ -1,0 +1,47 @@
+{
+ "ats": "lever",
+ "company": "Mendix",
+ "coverage": 1.0,
+ "dedupe_key": "mendixjuniorsoftwaredeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full-time",
+ "first_seen": "2026-12-01T02:17:42Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-01T02:19:12Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "e1e8ddcb05",
+ "jd_match": 1.0,
+ "location": "Rotterdam",
+ "location_scope": "abroad",
+ "packet": "applications/e1e8ddcb05",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 58,
+ "source": "board:lever",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Junior Software Developer",
+ "track": "backend",
+ "updated_at": "2026-12-01T02:19:12Z",
+ "url": "https://jobs.lever.co/mendix/7cbae919-1705-4737-9b0e-a942dd1451b3",
+ "work_mode": null
+}
