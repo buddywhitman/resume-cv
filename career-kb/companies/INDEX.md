@@ -34,7 +34,7 @@
 | [Coinbase](coinbase.md) |  | 2 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
-| [Commvault](commvault.md) | Public | 1 | 0 |
+| [Commvault](commvault.md) | Public | 2 | 0 |
 | [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
