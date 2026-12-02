@@ -1,4 +1,5 @@
 {
+ "applied_at": "2026-12-02T12:04:14.505Z",
  "ats": "generic",
  "company": "Microsoft",
  "contacts": 0,
@@ -18,6 +19,7 @@
  },
  "first_seen": "2026-11-25T23:20:04Z",
  "gate": "PASS",
+ "gmail_tracking": true,
  "history": [
   {
    "at": "2026-11-25T23:20:20Z",
@@ -28,6 +30,11 @@
    "at": "2026-11-25T23:20:26Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-02T14:22:33Z",
+   "from": "tailored",
+   "to": "applied"
   }
  ],
  "hold_reason": "",
@@ -41,13 +48,14 @@
   "seniority None, yoe_min None (+16)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
  ],
+ "referral_outreach": "pending",
  "score": 49,
  "source": "web",
- "status": "tailored",
+ "status": "applied",
  "tier": "deep",
  "title": "Software Engineering IC2",
  "track": "backend",
- "updated_at": "2026-11-25T23:24:16Z",
+ "updated_at": "2026-12-02T14:22:33Z",
  "url": "https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com&hl=en",
  "work_mode": null
 }

@@ -1,5 +1,5 @@
 {
- "ats": "generic",
+ "ats": "gem",
  "company": "Synthio Labs",
  "dedupe_key": "synthiolabsplatformengineer",
  "elig": {
@@ -7,32 +7,30 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: on-site abroad with no stated visa sponsorship",
    "no: asks for 3+ years (3+ years of experience in Platform Engineering, DevOps, SRE, Infrastructure, or a similar ); the limit is 2",
-   "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
   ],
-  "remote": false,
+  "remote": true,
   "verdict": "no"
  },
- "first_seen": "2026-11-30T02:19:36Z",
+ "first_seen": "2026-12-02T14:25:15Z",
  "history": [],
  "id": "e53b270985",
- "location": "",
- "location_scope": "abroad",
+ "location": "India - Remote (remote)",
+ "location_scope": "india",
  "reasons": [
   "role family: platform / infrastructure (+26)",
   "seniority None, yoe_min None (+16)",
-  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+  "location: remote, open to India (+20)"
  ],
- "score": 55,
+ "score": 70,
  "source": "web",
  "status": "skipped",
  "tier": "skip",
  "tier_before_gate": "mass",
  "title": "Platform Engineer",
  "track": "platform",
- "updated_at": "2026-11-30T02:19:36Z",
+ "updated_at": "2026-12-02T14:25:15Z",
  "url": "https://jobs.gem.com/synthio-labs/am9icG9zdDpSICIML4zwdCwOqUbA6aF7",
- "work_mode": null
+ "work_mode": "remote"
 }

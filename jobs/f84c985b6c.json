@@ -1,4 +1,5 @@
 {
+ "applied_at": "2026-12-02T12:04:01.642Z",
  "ats": "ashby",
  "category_path": "engineering/software",
  "company": "OpenAI",
@@ -21,6 +22,7 @@
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:23Z",
  "gate": "PASS",
+ "gmail_tracking": true,
  "history": [
   {
    "at": "2026-11-15T21:29:15Z",
@@ -31,6 +33,11 @@
    "at": "2026-11-16T12:19:41Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-02T14:22:33Z",
+   "from": "tailored",
+   "to": "applied"
   }
  ],
  "hold_reason": "",
@@ -46,15 +53,16 @@
   "location: remote, listed for san francisco: open through the contractor route unless the description closes it (+14)",
   "deep target: OpenAI (+15)"
  ],
+ "referral_outreach": "pending",
  "role_type": "founding_engineer",
  "score": 94,
  "source": "employed",
- "status": "tailored",
+ "status": "applied",
  "tech_stack": [],
  "tier": "deep",
  "title": "Founding Full Stack Software Engineer, Consulting",
  "track": "founding-eng",
- "updated_at": "2026-11-25T07:40:40Z",
+ "updated_at": "2026-12-02T14:22:33Z",
  "url": "https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696",
  "visa_likelihood": 0.55,
  "work_mode": "remote",

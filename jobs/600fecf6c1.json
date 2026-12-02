@@ -1,4 +1,5 @@
 {
+ "applied_at": "2026-12-02T12:04:00.015Z",
  "ats": "ashby",
  "company": "Harvey",
  "contacts": 2,
@@ -20,11 +21,17 @@
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:25Z",
  "gate": "PASS",
+ "gmail_tracking": true,
  "history": [
   {
    "at": "2026-11-12T07:01:14Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-02T14:22:33Z",
+   "from": "tailored",
+   "to": "applied"
   }
  ],
  "hold_reason": "",
@@ -40,13 +47,14 @@
   "location: remote, open to India (+20)",
   "deep target: Harvey (+15)"
  ],
+ "referral_outreach": "pending",
  "score": 94,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "applied",
  "tier": "deep",
  "title": "Research Engineer, Infrastructure",
  "track": "research",
- "updated_at": "2026-11-25T07:40:34Z",
+ "updated_at": "2026-12-02T14:22:33Z",
  "url": "https://jobs.ashbyhq.com/harvey/9b63e15d-2d43-4c4a-94be-75908e942ea7",
  "work_mode": "remote"
 }

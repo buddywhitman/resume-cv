@@ -1,0 +1,38 @@
+{
+ "ats": "gem",
+ "company": "Supersonik Ai",
+ "dedupe_key": "supersonikaiforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "no: asks for 3+ years (High-potential profiles with 1–3 years of experience who want to build, not just analyse.); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-02T14:25:15Z",
+ "history": [],
+ "id": "5703992156",
+ "location": "Barcelona, Spain",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-02T14:25:15Z",
+ "url": "https://jobs.gem.com/supersonik-ai/am9icG9zdDqzUJpQ6B08lZTgR90VL2d8",
+ "work_mode": null
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "gem",
+ "company": "Roe Ai",
+ "dedupe_key": "roeaiforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-02T14:25:14Z",
+ "history": [],
+ "id": "271e008ec9",
+ "location": "San Mateo, United States",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-02T14:25:14Z",
+ "url": "https://jobs.gem.com/roe-ai/am9icG9zdDqGOqArQ40IooCPI8uZZk4l",
+ "work_mode": null
+}

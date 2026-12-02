@@ -1,0 +1,36 @@
+{
+ "ats": "gem",
+ "company": "Synthio Labs",
+ "dedupe_key": "synthiolabssolutionsengineersai",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 3+ years (3+ years of experience across software engineering, solutions engineering, forward-deploye); the limit is 2",
+   "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-02T14:25:15Z",
+ "history": [],
+ "id": "4b375eb65e",
+ "location": "India - Remote (remote)",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Solutions Engineers, AI",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-02T14:25:15Z",
+ "url": "https://jobs.gem.com/synthio-labs/am9icG9zdDoGh1hS-lvgv_D-oRTSJExy",
+ "work_mode": "remote"
+}

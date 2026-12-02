@@ -1,0 +1,35 @@
+{
+ "ats": "gem",
+ "company": "Promptql",
+ "dedupe_key": "promptqlforwarddeployedanalystbangalore",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (5+ years of experience); the limit is 2"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-02T14:25:14Z",
+ "history": [],
+ "id": "9188d6b3e7",
+ "location": "Bengaluru, India; India - Remote (remote)",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Analyst, Bangalore",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-02T14:25:14Z",
+ "url": "https://jobs.gem.com/promptql/am9icG9zdDqFcCqALL3yOrMp6tFzI6t8",
+ "work_mode": "remote"
+}
