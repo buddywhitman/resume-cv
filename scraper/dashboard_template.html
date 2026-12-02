@@ -1579,6 +1579,9 @@ body.detail-open{overflow:hidden}
 @media (max-width:900px){
   #intelScreen.ia-shell{display:block;padding:14px !important}
   #intelScreen.ia-shell > #iaNav{display:none}
+  #view-org .nav{flex-wrap:wrap;row-gap:6px}
+  #iaPersonas{order:9;flex:1 1 100%}
+  .ia-tourbtn{order:8}
   #iaFilters{top:-14px}
   .ia-hb{grid-template-columns:minmax(70px,38%) minmax(0,1fr) auto}
   .ia-kpi b{font-size:22px}
@@ -13236,7 +13239,7 @@ function iaEntityInput(placeholder){
   wrap.clear = function(){ wrap.querySelector("input").value = ""; };
   return wrap;
 }
-function iaSec(tab){ return document.querySelector("#intelScreen [data-itab='" + tab + "']"); }
+function iaSec(tab){ return document.querySelector("#intelScreen > section[data-itab='" + tab + "']"); }
 
 // ---- Tabs ----------------------------------------------------------------------------------
 function iaShow(tab, opt){
@@ -13251,7 +13254,7 @@ function iaShow(tab, opt){
   document.querySelectorAll("#iaNav [data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === tab ? "true" : "false"); });
   document.querySelectorAll("#iaPersonas [data-p]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-p") === IA.persona)); });
   if ($("iaNavSel")) $("iaNavSel").value = tab;
-  document.querySelectorAll("#intelScreen > [data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
+  document.querySelectorAll("#intelScreen > section[data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
   try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
   iaBuildFilters();
   iaHashWrite(!opt.nopush && changed);
@@ -14201,6 +14204,7 @@ var IA_FKEYS = ["region", "function", "level", "education", "sector"];
 var IA_FLABEL = { region: "Region", "function": "Function", level: "Level", education: "Education", sector: "Sector" };
 var IA_LEVELS = [["entry", "Entry (intern, new grad, junior)"], ["mid", "Mid"], ["experienced", "Experienced (senior+)"]];
 IA.persona = "quant"; IA.f = {}; IA.tp = {}; IA.metaP = null;
+window.iaShow = iaShow; window.iaTour = iaTour; window.iaWizard = iaWizard;   // test and Settings hooks
 
 function iaTabLabel(id){ var t = IA_TABS.filter(function(x){ return x[0] === id; })[0]; return t ? t[1] : id; }
 function iaPersonaOf(tab){
@@ -14216,7 +14220,7 @@ function iaTabFilters(tab){
 function iaNice(s){
   s = String(s == null ? "" : s);
   if (/^[a-z]{2,3}$/.test(s)) return s.toUpperCase();
-  return s.replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim().replace(/(^|[\s\/(])([a-z])/g, function(m, a, b){ return a + b.toUpperCase(); });
+  return s.replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim().replace(/(^|[\s\/(])([a-z])/g, function(m, a, b){ return a + b.toUpperCase(); }).replace(/\b(Ai|Ml|It|Hr|Ui|Ux)\b/g, function(m){ return m.toUpperCase(); });
 }
 function iaRand(){ return Math.random().toString(36).slice(2, 8); }
 
@@ -14436,8 +14440,8 @@ function iaScatter(el, pts, o){
   var s = ["<svg class='ia-svg ia-sc' viewBox='0 0 " + W + " " + H + "' role='img' aria-label='" + esc(o.title || "Scatter") + "'>"];
   for (var i = 0; i <= 4; i++) {
     var gv = ylo + (yhi - ylo) * i / 4, gx = xlo + (xhi - xlo) * i / 4;
-    s.push("<line class='ia-grid' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + Y(gv).toFixed(1) + "' y2='" + Y(gv).toFixed(1) + "'/><text class='ia-ax' x='" + (ml - 6) + "' y='" + (Y(gv) + 4).toFixed(1) + "' text-anchor='end'>" + esc(o.yf ? o.yf(gv) : iaFmt(gv)) + "</text>");
-    s.push("<text class='ia-ax' x='" + X(gx).toFixed(1) + "' y='" + (H - mb + 16) + "' text-anchor='middle'>" + esc(o.xf ? o.xf(gx) : iaFmt(gx)) + "</text>");
+    s.push("<line class='ia-grid' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + Y(gv).toFixed(1) + "' y2='" + Y(gv).toFixed(1) + "'/><text class='ia-ax' x='" + (ml - 6) + "' y='" + (Y(gv) + 4).toFixed(1) + "' text-anchor='end'>" + esc(o.yf ? o.yf(gv) : iaFmt(Math.round(gv))) + "</text>");
+    s.push("<text class='ia-ax' x='" + X(gx).toFixed(1) + "' y='" + (H - mb + 16) + "' text-anchor='middle'>" + esc(o.xf ? o.xf(gx) : iaFmt(Math.round(gx))) + "</text>");
   }
   s.push("<text class='ia-ax' x='" + (ml + (W - ml - mr) / 2) + "' y='" + (H - 6) + "' text-anchor='middle'>" + esc(o.xl || "") + "</text>");
   s.push("<text class='ia-ax' transform='translate(12 " + (mt + (H - mt - mb) / 2) + ") rotate(-90)' text-anchor='middle'>" + esc(o.yl || "") + "</text>");
