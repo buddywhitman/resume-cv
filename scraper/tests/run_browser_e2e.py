@@ -22,6 +22,7 @@ SCRAPER_DIR = os.path.dirname(HERE)
 BROWSER_SUITES = [
     "test_ui_filters_e2e.py",
     "test_full_ui_e2e.py",
+    "test_apply_liveness_ui_e2e.py",
     "test_mobile_layout_e2e.py",
     "test_intel_workspace_e2e.py",
     "test_intel_personas_e2e.py",
