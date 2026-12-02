@@ -1477,8 +1477,14 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
+PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach",
+                   "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast",
+                   "vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
 TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
-        "settings")
+        "settings") + PERSONA_TAB_IDS
+PERSONAS = ("edu", "gov", "vc", "quant")
+PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",
+             "tickers")
 DEFAULT_SETTINGS = {
     "default_tab": "overview",
     "window_days": 30,
@@ -1540,6 +1546,36 @@ def clean_settings(doc: Any) -> dict:
         out["saved_views"] = views
     if isinstance(doc.get("hidden_cards"), list):
         out["hidden_cards"] = [_s(c, 40) for c in doc["hidden_cards"][:40]]
+    # Persona workspaces (labour_market.py). These keys appear only once the user has set them.
+    if doc.get("persona") in PERSONAS:
+        out["persona"] = doc["persona"]
+    if isinstance(doc.get("persona_prefs"), dict):
+        prefs = {}
+        for p_, d in doc["persona_prefs"].items():
+            if p_ not in PERSONAS or not isinstance(d, dict):
+                continue
+            pd = {}
+            for k in PREF_KEYS:
+                if isinstance(d.get(k), list):
+                    cap = 50 if k == "portfolio" else 30
+                    pd[k] = list(dict.fromkeys(x for x in (_s(v) for v in d[k][:cap * 2]) if x))[:cap]
+            prefs[p_] = pd
+        out["persona_prefs"] = prefs
+    if isinstance(doc.get("tours_done"), list):
+        out["tours_done"] = [p_ for p_ in dict.fromkeys(doc["tours_done"]) if p_ in PERSONAS]
+    if isinstance(doc.get("taught_skills"), list):
+        out["taught_skills"] = list(dict.fromkeys(x for x in (_s(v, 60).strip().lower() for v in
+                                                              doc["taught_skills"][:400]) if x))[:200]
+    if isinstance(doc.get("concepts"), list):
+        cs = []
+        for c in doc["concepts"][:60]:
+            if not isinstance(c, dict) or not _s(c.get("name"), 60).strip():
+                continue
+            kws = c.get("keywords") if isinstance(c.get("keywords"), list) else []
+            kws = list(dict.fromkeys(x for x in (_s(k, 60).strip().lower() for k in kws[:40]) if x))[:20]
+            if kws:
+                cs.append({"name": _s(c["name"], 60).strip(), "keywords": kws})
+        out["concepts"] = cs[:30]
     return out
 
 
