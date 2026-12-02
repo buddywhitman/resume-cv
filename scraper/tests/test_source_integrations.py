@@ -904,30 +904,29 @@ class TestMicrosoftPagination(unittest.TestCase):
         self.assertIn("break", block)
 
 
-class TestWorkdayRetriesOnceOnRateLimit(unittest.TestCase):
-    """A 429/403 used to give up on that page immediately - reasonable when a page has
-    never even been fetched, but wasteful for a large already-in-progress board:
-    nvidia.wd5.myworkdayjobs.com (2,000+ roles) is walked at WORKDAY_PAGE_CONCURRENCY=8
-    concurrent requests, which is exactly the shape of traffic a 429 exists to catch.
-    One retry, honouring Retry-After when given, capped at 10s so it can never eat the
-    whole per-target budget."""
+class TestWorkdayRetriesOnRateLimit(unittest.TestCase):
+    """A 429/403 used to give up on that page immediately; one retry was later not enough
+    when many tenants are walked from one IP in the same minute (2026-12-02: ~100 boards
+    degraded). Now WORKDAY_429_RETRIES growing waits, honouring Retry-After, capped at 20s
+    so it can never eat the whole per-target budget."""
 
-    def test_first_429_triggers_exactly_one_retry(self):
+    def test_429_retries_a_bounded_number_of_times(self):
         src = inspect.getsource(S.WorkdayScraper.scrape)
-        self.assertIn("if not _retried:", src)
-        self.assertIn("return await fetch_page(offset, _retried=True)", src)
+        self.assertIn("if _retried < WORKDAY_429_RETRIES:", src)
+        self.assertIn("return await fetch_page(offset, _retried=_retried + 1)", src)
+        self.assertEqual(S.WORKDAY_429_RETRIES, 3)
 
     def test_retry_after_header_is_honoured_but_capped(self):
         src = inspect.getsource(S.WorkdayScraper.scrape)
         self.assertIn('r.headers.get("Retry-After"', src)
-        self.assertIn("wait = min(wait, 10.0)", src)
+        self.assertIn("wait = min(wait, 20.0)", src)
 
-    def test_a_second_429_after_the_retry_gives_up_cleanly(self):
-        """Two consecutive 429s is a real block, not a blip - must not retry forever."""
+    def test_exhausted_retries_give_up_cleanly(self):
+        """A 429 that survives every retry is a real block, not a blip - must not loop."""
         src = inspect.getsource(S.WorkdayScraper.scrape)
-        i = src.index("if not _retried:")
-        after = src[src.index("return await fetch_page(offset, _retried=True)", i):]
-        self.assertIn("giving up on this page", after[:400])
+        i = src.index("if _retried < WORKDAY_429_RETRIES:")
+        after = src[src.index("return await fetch_page(offset, _retried=_retried + 1)", i):]
+        self.assertIn("giving up on this page", after[:500])
 
 
 class TestPlaywrightScrapersRetryOnceOnRateLimit(unittest.TestCase):
