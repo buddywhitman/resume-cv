@@ -22,18 +22,18 @@ SALES_PHONE_TEL = "+919945117488"
 SLUG = "hiring-intelligence"
 
 FACTS = {
-    "as_of": "2026-11-15",
-    "live_postings": 676_980,
-    "boards": 13_725,
-    "employers": 21_857,
-    "tickers": 698,
-    "ticker_share_pct": 53.5,
+    "as_of": "2026-12-02",
+    "live_postings": 682_152,
+    "boards": 13_853,
+    "employers": 21_927,
+    "tickers": 652,
+    "ticker_share_pct": 53.1,
     "location_scopes": 175,
-    "panel_days": 64,
+    "panel_days": 79,
     "panel_start": "2026-09-06",
-    "export_rows": 16_691,
-    "export_symbols": 318,
-    "sized_entities": 960,
+    "export_rows": 20_946,
+    "export_symbols": 328,
+    "sized_entities": 979,
     "sectors": 13,
     "industries": 169,
 }
