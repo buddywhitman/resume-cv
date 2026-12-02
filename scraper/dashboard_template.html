@@ -1501,7 +1501,7 @@ body.detail-open{overflow:hidden}
 .ia-sitem[aria-current="true"]{background:var(--lime-soft,#eaffb0);border-color:var(--line);color:var(--ink,var(--text))}
 :root[data-theme="dark"] .ia-sitem[aria-current="true"]{color:var(--text)}
 .ia-sitem:focus-visible,.ia-pbtn:focus-visible,.ia-dd summary:focus-visible,.ia-btn:focus-visible,.ia-card button:focus-visible{outline:2px solid var(--ia-s1,#2a78d6);outline-offset:2px}
-.ia-pbar{display:flex;gap:6px;flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:thin;align-items:center;padding:2px}
+.ia-pbar{display:flex;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin;align-items:center;padding:2px}
 .ia-pbtn{white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ia-pbtn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .ia-tourbtn{flex:none;white-space:nowrap}
@@ -1580,7 +1580,7 @@ body.detail-open{overflow:hidden}
   #intelScreen.ia-shell{display:block;padding:14px !important}
   #intelScreen.ia-shell > #iaNav{display:none}
   #view-org .nav{flex-wrap:wrap;row-gap:6px}
-  #iaPersonas{order:9;flex:1 1 100%}
+  #iaPersonas{order:9;flex:1 1 100%;flex-wrap:wrap;overflow-x:visible}
   .ia-tourbtn{order:8}
   #iaFilters{top:-14px}
   .ia-hb{grid-template-columns:minmax(70px,38%) minmax(0,1fr) auto}
@@ -14809,12 +14809,17 @@ function iaTour(persona, auto){
   }
   function place(){
     var s = steps[i], el = target(s), vw = window.innerWidth, vh = window.innerHeight, pw = pop.offsetWidth, ph = pop.offsetHeight;
+    // The analytics-consent banner sits above everything at the bottom (max z-index); keep
+    // the card above it, or its buttons are unclickable until the banner is answered.
+    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    if (cb && cb.getClientRects().length) vh = Math.max(ph + 24, cb.getBoundingClientRect().top - 4);   // fixed: offsetParent is null
     if (!el) { spot.style.display = "none"; pop.style.left = Math.max(12, (vw - pw) / 2) + "px"; pop.style.top = Math.max(12, (vh - ph) / 2) + "px"; return; }
     var r = el.getBoundingClientRect(), pad = 6;
     spot.style.display = "block";
     spot.style.left = (r.left - pad) + "px"; spot.style.top = (r.top - pad) + "px"; spot.style.width = (r.width + pad * 2) + "px"; spot.style.height = Math.min(r.height + pad * 2, vh) + "px";
     var below = r.bottom + 12 + ph < vh, top = below ? r.bottom + 12 : Math.max(12, r.top - ph - 12);
     if (!below && r.top - ph - 12 < 12) top = Math.max(12, vh - ph - 12);
+    top = Math.max(12, Math.min(top, vh - ph - 12));
     pop.style.top = top + "px"; pop.style.left = Math.max(12, Math.min(vw - pw - 12, r.left)) + "px";
   }
   function draw(){
