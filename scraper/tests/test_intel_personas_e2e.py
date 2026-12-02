@@ -49,10 +49,11 @@ async def new_page(browser, width=1280, scheme="light", persona=None):
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and ours(m.text) else None)
     page.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+    # Server-side state is the source of truth: reset (or seed) the bypass identity's settings.
+    r = await ctx.request.post(f"{BASE}/api/intel/settings", data={"clerk_id": "dev_admin", "settings": {"persona": persona, "tours_done": [persona]} if persona else {}})
+    assert r.ok, await r.text()
     if persona:
-        await page.add_init_script(
-            "localStorage.setItem('guaq.ia.wizskip','1');"
-            f"localStorage.setItem('guaq.ia.x', JSON.stringify({{persona:'{persona}', tours_done:['{persona}']}}));")
+        await page.add_init_script("localStorage.setItem('guaq.ia.wizskip','1');")
     return ctx, page, errors
 
 
@@ -125,6 +126,7 @@ async def main():
                 await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
                 for tab in tabs + TOOLS:
                     await page.click(f"#iaNav [data-itab='{tab}']")
+                    print('    ..', tab, flush=True)
                     await settle(page, tab)
                     over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                     assert over <= 2, f"{tab}: page overflows horizontally by {over}px"

@@ -14917,7 +14917,7 @@ iaTab("edu_home", function(sec){
     });
     iaLoad($("ehEd"), function(){ return lm("breakdown", { by: "education", level: "entry" }, "ed"); }, function(d){
       $("ehEd").innerHTML = iaBars(iaRows(d).map(function(r){ return { label: iaNice(iaG(r, ["key"])), value: r.roles, text: iaN(r.roles) + (r.share != null ? " · " + iaPc(r.share) : "") }; }), { empty: "No education data" }) +
-        "<p class='sub ia-small'>Roles that do not state a requirement appear as unknown; nothing is inferred.</p>";
+        "<p class='sub ia-small'>Roles that state no requirement are counted as unspecified; nothing is inferred.</p>";
     });
     var sk = lm("skills", { level: "entry", limit: 80 }, "sk");
     iaLoad($("ehUp"), function(){ return sk; }, function(d){
