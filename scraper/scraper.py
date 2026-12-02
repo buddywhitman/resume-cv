@@ -325,6 +325,9 @@ def _registrable(host: str) -> str:
     return ".".join(parts[-2:])
 
 
+SETTLED_MIN_JOBS = 10
+
+
 def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
                            jobs_found_max: int, apply_host: str, prev_apply_host: str
                            ) -> tuple[str, str]:
@@ -2135,13 +2138,25 @@ class DB:
         try:
             with self.conn.cursor() as cur:
                 cur.execute(
-                    "SELECT jobs_found_max, apply_host FROM target_health WHERE target_id = %s;",
+                    "SELECT jobs_found_max, apply_host, jobs_kept, degraded_reason "
+                    "FROM target_health WHERE target_id = %s;",
                     (target.get("id"),))
                 row = cur.fetchone()
                 prev_max, prev_host = (row[0] or 0, row[1] or "") if row else (0, "")
+                prev_kept, prev_reason = ((row[2] or 0, row[3] or "") if row and len(row) > 3 else (0, ""))
 
                 final_status, reason = classify_health_status(
                     status, jobs_found, jobs_kept, prev_max, apply_host, prev_host)
+                # A board that really shrank (year-end hiring freeze, an employer closing
+                # roles: roku 243 -> 88 matches Greenhouse's own API) stays "collapsed"
+                # against its all-time peak for ever. Once the count has held steady for
+                # two runs at a real list size, that is the new normal: re-baseline.
+                # Floor of 10 keeps the case this check exists for (a redirector or landing
+                # page returning one row) flagged.
+                if (final_status == "degraded" and reason.startswith("jobs_kept ")
+                        and jobs_kept >= SETTLED_MIN_JOBS and prev_reason.startswith("jobs_kept ")
+                        and abs(jobs_kept - prev_kept) <= max(2, prev_kept * 0.1)):
+                    final_status, reason, prev_max = "ok", "", 0
                 if status == "degraded" and not reason:
                     reason = error_message or "partial read"
 
