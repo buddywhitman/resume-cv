@@ -64,6 +64,9 @@ def detect(url):
         return ("workable_jobs", (m.group(1),)) if m else ("generic", None)
     if "zohorecruit." in host or re.search(r"^/jobs/Careers/\d+", path):
         return ("zoho_recruit", None)      # description is rendered into the page: read through the browser below
+    if host == "jobs.gem.com":   # Gem job boards: /<board>/<post id>; the page is a JS app, its public API serves the posting
+        m = re.search(r"^/([^/]+)/([A-Za-z0-9_-]{20,})", path)
+        return ("gem", m.groups()) if m else ("generic", None)
     if host in EIGHTFOLD:   # Eightfold career sites (Microsoft, Infineon): /careers/job/<id> or ?pid=<id>
         m = re.search(r"/job/(\d+)", url) or re.search(r"[?&]pid=(\d+)", url)
         return ("eightfold", (host, m.group(1))) if m else ("generic", None)
@@ -113,6 +116,13 @@ def fetch(url):
                        text=strip("\n".join(j.get(k) or "" for k in ("description", "requirementsSection", "benefitsSection"))))
             if j.get("state") not in (None, "published"):
                 out["closed"] = True
+        elif ats == "gem":                # api.gem.com/job_board/v0/<board>/job_posts/<id>: title, location, work type and plain text
+            j = json.loads(get("https://api.gem.com/job_board/v0/%s/job_posts/%s" % key))
+            places = [((o.get("location") or {}).get("name") or o.get("name") or "") for o in (j.get("offices") or [])]
+            names = [x for x in [(j.get("location") or {}).get("name", "")] + places if x]
+            loc = "; ".join(dict.fromkeys(names)) + (" (remote)" if j.get("location_type") == "remote" else "")
+            out.update(title=j.get("title", ""), company=key[0].replace("-", " ").title(), location=loc,
+                       text=strip("Location: %s\n%s" % (loc, j.get("content_plain") or j.get("content") or "")))
         elif ats == "eightfold":          # the page is a JS app; its public API serves the posting as JSON
             dom, company = EIGHTFOLD[key[0]]
             j = json.loads(get("https://%s/api/apply/v2/jobs/%s?domain=%s" % (key[0], key[1], dom)))

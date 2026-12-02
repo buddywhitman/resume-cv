@@ -2,7 +2,7 @@
 
 - Posting: https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696
 - Location: San Francisco (Remote) (remote)
-- Status: **tailored** · tier deep · score 94 · eligibility ok
+- Status: **applied** · tier deep · score 94 · eligibility ok
 - Deep prepared: yes
 - Tracker id: `f84c985b6c` (state branch `jobhunt-state`, `applications/f84c985b6c/`)
 - Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: startup at Late stage (publicly stated)
