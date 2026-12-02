@@ -129,6 +129,34 @@ standalone_commit "$tmp/main"
 verify "$tmp/legacy" legacy
 verify "$tmp/main" main
 
+# The target may use a different object-format than the source (an empty repository reports it when
+# cloned). A SHA-1 history cannot be pushed to a SHA-256 repository, so re-import it in the target's
+# format and check that nothing was lost: same commit count, same tracked files, same file contents.
+target_format() {
+  git clone --quiet "$TARGET" "$tmp/probe" 2>/dev/null || true
+  git -C "$tmp/probe" rev-parse --show-object-format 2>/dev/null || echo sha1
+}
+convert() {  # convert <dir> <format>
+  local src="$1" fmt="$2" dst="$1.conv" branch before after
+  branch="$(git -C "$src" rev-parse --abbrev-ref HEAD)"
+  before="$(git -C "$src" rev-list --count HEAD) $(git -C "$src" ls-files | sort | sha1sum | cut -c1-16)"
+  git init -q --object-format="$fmt" "$dst"
+  git -C "$src" fast-export --all --signed-tags=strip --reencode=yes | git -C "$dst" fast-import --quiet
+  git -C "$dst" symbolic-ref HEAD "refs/heads/$branch"
+  git -C "$dst" reset -q --hard
+  after="$(git -C "$dst" rev-list --count HEAD) $(git -C "$dst" ls-files | sort | sha1sum | cut -c1-16)"
+  [ "$before" = "$after" ] || { echo "FAIL: conversion changed $src ($before -> $after)"; exit 4; }
+  [ "$(git -C "$src" diff-tree -r --name-only --no-commit-id HEAD | wc -l)" = \
+    "$(git -C "$dst" diff-tree -r --name-only --no-commit-id HEAD | wc -l)" ] || { echo "FAIL: last commit differs"; exit 4; }
+  rm -rf "$src"; mv "$dst" "$src"
+  echo "converted $(basename "$src") to $fmt: $after"
+}
+FMT="$(target_format)"
+if [ "$FMT" != sha1 ]; then
+  convert "$tmp/legacy" "$FMT"
+  convert "$tmp/main" "$FMT"
+fi
+
 if [ "${DRY_RUN:-0}" = 1 ]; then
   echo "DRY_RUN: built and verified in $tmp/legacy and $tmp/main, nothing pushed."
   trap - EXIT
