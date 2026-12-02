@@ -82,12 +82,6 @@ Job Identification
 Posting Date
 11/13/2026, 02:19 PM
 APPLY NOW
-
-Similar Jobs
-
-Associate - Electrical (Metro)
-Noida, Uttar Pradesh, India and 2 more  Posted on 09/15/2026
-SEE MORE JOBS
 PRIVACY POLICY
 TERMS OF USE
 ANTI-SPAM COMMITMENT

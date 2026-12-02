@@ -1,0 +1,37 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Ultraviolette",
+ "dedupe_key": "ultraviolettebmsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full time",
+ "first_seen": "2026-12-02T14:16:17Z",
+ "history": [],
+ "id": "81c9bac7a3",
+ "location": "Bangalore North, India",
+ "location_scope": "india",
+ "posted_at": "",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Ultraviolette (+15)"
+ ],
+ "score": 85,
+ "source": "board:zoho_recruit",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "BMS Engineer",
+ "track": "embedded",
+ "updated_at": "2026-12-02T14:20:58Z",
+ "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009908010/BMS-Engineer",
+ "work_mode": null
+}

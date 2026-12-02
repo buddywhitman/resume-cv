@@ -1,0 +1,38 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Ultraviolette",
+ "dedupe_key": "ultravioletteelectricalengineerpowerelectronics",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (B.E./B.Tech/B.Sc or M.E./M.Tech/M.Sc in Electrical Engineering + 2 years or more of releva)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full time",
+ "first_seen": "2026-12-02T14:16:16Z",
+ "history": [],
+ "id": "7bb0067693",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "posted_at": "",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Ultraviolette (+15)"
+ ],
+ "score": 85,
+ "source": "board:zoho_recruit",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Electrical Engineer - Power Electronics",
+ "track": "embedded",
+ "updated_at": "2026-12-02T14:21:05Z",
+ "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009914057/Electrical-Engineer-Power-Electronics",
+ "work_mode": null
+}

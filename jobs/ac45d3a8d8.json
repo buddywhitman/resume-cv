@@ -3,22 +3,19 @@
  "company": "Twilio",
  "dedupe_key": "twiliosoftwareengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: remote listed for 'ireland' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for up to 2 years (- 0-2 years of work experience building highly scalable products.)"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-27T14:15:46Z",
  "history": [],
  "id": "ac45d3a8d8",
+ "jd_failures": 1,
  "location": "Remote - Ireland",
  "location_scope": "remote",
  "posted_at": "2026-11-26",
@@ -33,7 +30,7 @@
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-12-02T02:18:25Z",
+ "updated_at": "2026-12-02T14:22:09Z",
  "url": "https://job-boards.greenhouse.io/twilio/jobs/8258573",
  "work_mode": "remote"
 }
