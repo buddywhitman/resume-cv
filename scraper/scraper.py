@@ -2143,7 +2143,7 @@ class DB:
                     (target.get("id"),))
                 row = cur.fetchone()
                 prev_max, prev_host = (row[0] or 0, row[1] or "") if row else (0, "")
-                prev_kept, prev_reason = (row[2] or 0, row[3] or "") if row else (0, "")
+                prev_kept, prev_reason = ((row[2] or 0, row[3] or "") if row and len(row) > 3 else (0, ""))
 
                 final_status, reason = classify_health_status(
                     status, jobs_found, jobs_kept, prev_max, apply_host, prev_host)
