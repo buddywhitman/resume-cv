@@ -1462,7 +1462,7 @@ def lm_skills(ctx, conn, query):
         cnt = np.bincount(codes, minlength=len(sv)) if len(codes) else np.zeros(len(sv), dtype=np.int64)
         cooccur = []
         for i in np.argsort(-cnt, kind="stable")[:60]:
-            if i == fcode or cnt[i] < 5 or not st["roles"][i]:
+            if i == fcode or cnt[i] < min(5, min_roles) or not st["roles"][i]:
                 continue
             lift = (cnt[i] / len(rows_f)) / (st["roles"][i] / sel.total) if len(rows_f) and sel.total else None
             cooccur.append({"skill": sv[i], "co_roles": int(cnt[i]), "lift": _r(lift, 2)})
