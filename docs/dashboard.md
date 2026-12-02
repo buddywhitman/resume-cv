@@ -613,10 +613,11 @@ its name normalises to that target's name; subdomain/path hits (`x.substack.com`
 (our "Ada" vs the vendor's "Ada Health") and listed issuers go to REVIEW. The file is keyed by the
 employer's raw name, never by `normalize()`, so "Zip" or "Linear" cannot lend funding to a namesake.
 Stages: Seed, Early-stage venture, Late-stage venture, Private equity. No valuation: the vendor
-plan exposes none. 62 employers on 2026-11-27 (startup-ATS employers with their own domain).
+plan exposes none. 62 employers on 2026-11-27, 125 on 2026-12-02 (employers with their own unique domain).
 Key `F:<stage>`; `sectors(level=funding_stage)`, `movers group=funding_stage`; Sectors and Movers
-tabs. Kept OUT of the bulk datasets (`/v1/datasets`, R2) until the vendor licence allows
-redistribution; shown to organisation seats with the source named. Crunchbase plan limits: 100k
+tabs. The owner confirmed on 2026-12-02 that the Crunchbase licence allows display, API and
+redistribution, so the `company_daily` / `entity_map` datasets carry the funding columns too (with a
+Crunchbase attribution line in docs/datasets.md); shown to organisation seats with the source named. Crunchbase plan limits: 100k
 data tokens a month, 15 rows a search, no paging: partition searches by stage and date.
 
 **Sectors and industries (#78).** `company_entities.sector/industry/sector_source`, written by
