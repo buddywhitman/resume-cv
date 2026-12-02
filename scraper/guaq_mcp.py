@@ -236,7 +236,9 @@ TOOLS = [
                        "declines; group company, ticker, sector, industry, cap_band, employee_band "
                        "or market); sectors (every sector, industry, market-cap band or employee "
                        "band with change); geography; visa and visa_series (stated sponsorship "
-                       "only); skills (share-of-mentions momentum); skill_trends (emerging, "
+                       "only); visa_breaks (dated shifts in the stated sponsorship share per "
+                       "country, same-store, with a bootstrap p-value; at=YYYY-MM-DD tests a known "
+                       "date); skills (share-of-mentions momentum); skill_trends (emerging, "
                        "declining and new skills, or vendor share within a category); lifecycle "
                        "(days open, repost rate; needs entity); earnings (hiring before each "
                        "earnings report, next to the share move; descriptive only). Entity keys: "
@@ -248,7 +250,7 @@ TOOLS = [
             "properties": {
                 "endpoint": {"type": "string", "description": "Which view to fetch.",
                              "enum": ["tickers", "series", "compare", "movers", "sectors", "geography",
-                                      "visa", "visa_series", "skills", "skill_trends", "lifecycle",
+                                      "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle",
                                       "earnings", "entity"]},
                 "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
                            "employer name; comma-separated for compare."},
@@ -265,6 +267,8 @@ TOOLS = [
                              "data_platform, cloud, bi, crm; returns vendor share within it."},
                 "min_mentions": {"type": "integer", "description": "skill_trends: ignore thinner skills."},
                 "country": {"type": "string"},
+                "at": {"type": "string", "description": "visa_breaks: a date (YYYY-MM-DD) to test "
+                       "instead of searching for the break."},
                 "skills": {"type": "string", "description": "Comma-separated, e.g. python,rust."},
                 "limit": {"type": "integer"},
             },
