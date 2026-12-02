@@ -14374,17 +14374,28 @@ function iaKpis(items){
   }).join("") + "</div>";
 }
 // Load a block: skeleton, then render(data); a failure shows the message with a Retry button.
-function iaLoad(el, fetcher, render){
+function iaLoad(el, fetcher, render, tries){
   if (!el) return;
   var tok = el._tok = (el._tok || 0) + 1;
-  el.innerHTML = iaSkel();
+  tries = tries || 0;
+  el.innerHTML = tries ? "<div class='intel-note' role='status'>The index is warming up; retrying (" + tries + ")…</div>" + iaSkel(2) : iaSkel();
   function again(){ iaLoad(el, fetcher, render); }
   var p;
   try { p = fetcher(); } catch (e) { iaErr(el, e, again); return; }
   p.then(function(d){
     if (el._tok !== tok) return;
-    try { render(d); } catch (e) { if (window.console) console.warn("render", e); iaErr(el, new Error("Could not draw this view."), again); }
-  }).catch(function(e){ if (el._tok === tok) iaErr(el, e, again); });
+    try {
+      render(d);
+      // Filter values the server did not recognise are reported, never silently dropped.
+      var ig = [];
+      (Array.isArray(d) ? d : [d]).forEach(function(x){ if (x && x.ignored) Object.keys(x.ignored).forEach(function(k){ var t = k + ": " + [].concat(x.ignored[k]).join(", "); if (ig.indexOf(t) < 0) ig.push(t); }); });
+      if (ig.length) el.insertAdjacentHTML("beforeend", "<p class='sub ia-small ia-ign'>Ignored, not in the vocabulary: " + esc(ig.join("; ")) + ".</p>");
+    } catch (e) { if (window.console) console.warn("render", e); iaErr(el, new Error("Could not draw this view."), again); }
+  }).catch(function(e){
+    if (el._tok !== tok) return;
+    if (e && e.status === 503 && tries < 8) { setTimeout(function(){ if (el._tok === tok) iaLoad(el, fetcher, render, tries + 1); }, 4000); el.innerHTML = "<div class='intel-note' role='status'>The index is warming up; retrying…</div>" + iaSkel(2); return; }
+    iaErr(el, e, again);
+  });
 }
 function iaBars(rows, o){
   o = o || {};

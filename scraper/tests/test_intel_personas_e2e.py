@@ -57,7 +57,19 @@ async def new_page(browser, width=1280, scheme="light", persona=None):
     return ctx, page, errors
 
 
+def check_wiring():
+    """Every persona tab id is registered (nav label + renderer) in the template."""
+    tpl = (Path(__file__).parent.parent / "dashboard_template.html").read_text(encoding="utf-8")
+    for tabs in TABS.values():
+        for tab in tabs:
+            if tab.split("_")[0] in ("edu", "gov", "vc"):
+                assert f'["{tab}", "' in tpl, f"{tab}: missing from IA_EXT_TABS"
+                assert f'iaTab("{tab}"' in tpl, f"{tab}: no renderer registered"
+    print("  [OK] wiring: every persona tab id has a nav entry and a renderer")
+
+
 async def main():
+    check_wiring()
     env = os.environ.copy()
     env["ENABLE_DEV_BYPASS"] = "true"
     env.setdefault("ADMIN_EMAIL", "e2e-owner@test.local")
