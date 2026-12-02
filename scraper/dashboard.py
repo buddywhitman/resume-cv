@@ -6480,6 +6480,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(render_b2b_page())
+        elif path.rstrip("/").startswith("/hiring-intelligence/") and path.rstrip("/").split("/")[-1] in b2b_pages.AUDIENCES:
+            if path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", path.rstrip("/"))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._cache_public = 600
+            self.send_html(render_b2b_page(path.split("/")[-1]))
             return
 
         # Marketplace-facing pages: connector documentation and support. Public, like /docs.
@@ -11866,10 +11875,14 @@ _B2B_HEADER = re.sub(r"<button onclick=\"openClerkAuth\('sign-in'\)\".*?</button
                      _SITE_HEADER, count=1, flags=re.S)
 
 
-def render_b2b_page():
-    """/hiring-intelligence: the B2B page (b2b_pages.py), in the site shell, full width."""
-    title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
-    return _render_site_page(b2b_pages.SLUG, title, description, body, jsonld=ld,
+def render_b2b_page(audience=None):
+    """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
+    if audience:
+        title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
+    else:
+        title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
+    slug = b2b_pages.SLUG + ("/" + audience if audience else "")
+    return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
                              header=_B2B_HEADER)
 
@@ -12025,6 +12038,7 @@ def llms_txt() -> str:
 def llms_full_markdown() -> str:
     """Concatenate API docs and all published blog posts for agent ingestion."""
     parts = [docs_markdown()]
+    parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL))
     if BLOG_SLUGS:
         parts.append("\n\n---\n\n# Research & Blog Reports\n")
         for slug in BLOG_SLUGS:
@@ -12050,6 +12064,8 @@ def generate_sitemap_xml() -> str:
         + "<changefreq>daily</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
         "<changefreq>weekly</changefreq><priority>0.8</priority></url>",
+        *(f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence/{s}</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
+          "<changefreq>weekly</changefreq><priority>0.7</priority></url>" for s in b2b_pages.AUDIENCE_SLUGS),
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]
