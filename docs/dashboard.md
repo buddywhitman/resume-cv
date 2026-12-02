@@ -657,6 +657,38 @@ Upcoming reports show the same numbers as of today. It is descriptive: with a ha
 reports no z-score or significance is claimed. LMT has a calendar but no hiring row (its board
 gives us too few roles).
 
+### Persona analytics (`labour_market.py`, `/api/intel/lm_*`, 2026-12)
+
+Universities, government, investors and markets share one backend module. Spec:
+[b2b-personas.md](b2b-personas.md); the response contract the frontend builds on:
+[b2b-personas-api.md](b2b-personas-api.md). Sixteen endpoints (`lm_meta`, `lm_breakdown`,
+`lm_skills`, `lm_concepts`, `lm_curriculum`, `lm_employers`, `lm_flow`, `lm_region`, `lm_regions`,
+`lm_fdi`, `lm_clusters`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
+route through `dashboard._intel_compute` -> `labour_market.compute`, so they share `intel_cached`,
+`/v1/intel/lm_*` and the MCP `hiring_intel` tool with everything else.
+
+* **Live views never touch `jobs` per request.** `labour_market.Ctx` derives per-row dimensions
+  (country, resolved city, function, level, yoe bucket, employer attributes) once per FeedIndex
+  build (lazily, ~50 ms for 700k rows), and every answer is numpy group-bys over those columns
+  plus a skill inverted index. Warm answers on ~700k synthetic rows measured 10-300 ms (the
+  slowest: all concept presets at once and `lm_peers`).
+* **The only SQL**: `company_daily` for same-store growth (`growth_map`, reuses
+  `intel._new_board_companies`; a flagged employer gets `growth_flag`, never a number), one weekly
+  first-seen aggregate over `jobs` (`query_flow`, 26 weeks, aggregators and each careers board's
+  first 7 days left out, cached 12 h, also warmed by `_warm_intel_once`), salary medians (6 h) and
+  `company_entities` (1 h).
+* **Honesty rules.** `new_30d` is first seen by us, never posted-on, and skips an employer's first
+  week in our index (`Ctx.cofirst`, `GRACE_DAYS`). Sourced `hq` and inferred `home` are separate
+  objects with a `basis`. `listed` is `private` only when funding data says so. Unknown filter
+  values match nothing and are echoed in `ignored`. Forecasts (Holt damped trend, 80% interval) are
+  refused under 8 weeks of history, which is also what trial seats get (their `weeks` is clamped in
+  `cap_intel_query`; the 90-day portfolio window is withheld when the cap is below 90).
+* **Presets** (`CONCEPTS`, `PROGRAMMES`) use `taxonomy.SKILL_AREAS` spellings or title phrases; a
+  keyword the skill dictionary lacks (vllm, deepspeed) matches by title and `lm_concepts` reports
+  `via: none` when nothing matches at all. `tests/test_labour_market.py` pins them to real vocabulary.
+* Settings keys `persona`, `persona_prefs`, `tours_done`, `taught_skills`, `concepts` and the 16
+  persona tab ids are validated in `intel.clean_settings` / `intel.TABS`.
+
 ## B2B page and org tier enforcement (2026-11-16)
 - **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror `docs/gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
 - **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.

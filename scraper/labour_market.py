@@ -290,10 +290,11 @@ def _city_key(loc: str) -> Optional[str]:
     out = None
     if loc and loc.strip():
         try:
-            lab = city_resolver.label(loc)
+            r = city_resolver.resolve(loc)
+            lab = city_resolver.label(loc) if r["kind"] in ("city", "region") else None   # never guess a place
         except Exception:
             lab = None
-        if lab and "(country-wide)" not in lab and not _JUNK_CITY.match(lab):
+        if lab and not _JUNK_CITY.match(lab):
             out = lab
     if len(_CITY_MEMO) > 400000:
         _CITY_MEMO.clear()
@@ -303,8 +304,8 @@ def _city_key(loc: str) -> Optional[str]:
 
 def _segsum(flag: np.ndarray, bounds: np.ndarray) -> np.ndarray:
     """Sum of `flag` over each [bounds[i], bounds[i+1]) segment."""
-    cs = np.concatenate(([0], np.cumsum(flag, dtype=np.int64)))
-    return cs[bounds[1:]] - cs[bounds[:-1]]
+    cs = np.concatenate(([0], np.cumsum(flag, dtype=np.int32)))
+    return (cs[bounds[1:]] - cs[bounds[:-1]]).astype(np.int64)
 
 
 # ---------------------------------------------------------------------------------------
@@ -733,7 +734,11 @@ def top_counts(codes: np.ndarray, keys, k: int, minlength: Optional[int] = None)
     if not len(codes):
         return []
     cnt = np.bincount(codes, minlength=minlength or len(keys))
-    idx = np.argsort(-cnt, kind="stable")[:k]
+    if len(cnt) > 4 * k:
+        part = np.argpartition(-cnt, k)[:k]
+        idx = part[np.lexsort((part, -cnt[part]))]
+    else:
+        idx = np.argsort(-cnt, kind="stable")[:k]
     return [(keys[i], int(cnt[i])) for i in idx if cnt[i] > 0]
 
 
@@ -752,10 +757,14 @@ def csr_take(ctx, rows: np.ndarray):
 def skill_stats(ctx, mask: np.ndarray) -> dict:
     """Per-skill roles / new / entry / experienced over every skill, for rows in `mask`."""
     sk_rows, b = ctx.skills()
+    with ctx._lock:
+        fl = ctx._d.get("skill_flags")
+        if fl is None:
+            lv = ctx.lvl[sk_rows]
+            fl = ctx._d["skill_flags"] = (ctx.newrow[sk_rows], lv == 0, lv == 2)
     m = mask[sk_rows]
-    lv = ctx.lvl[sk_rows]
-    return {"roles": _segsum(m, b), "new": _segsum(m & ctx.newrow[sk_rows], b),
-            "entry": _segsum(m & (lv == 0), b), "exp": _segsum(m & (lv == 2), b)}
+    return {"roles": _segsum(m, b), "new": _segsum(m & fl[0], b),
+            "entry": _segsum(m & fl[1], b), "exp": _segsum(m & fl[2], b)}
 
 
 # ---------------------------------------------------------------------------------------
@@ -1135,7 +1144,14 @@ def metrics_for_rows(ctx, rows: np.ndarray, total: int) -> dict:
     if not len(rows):
         return {"roles": 0, "share": 0.0, "new_30d": 0, "entry_share": None, "experienced_share": None,
                 "visa_yes_share": None, "visa_stated": 0, "employers": 0}
-    a = agg(ctx, rows, np.zeros(len(rows), dtype=np.int64), 1)
+    ix = ctx.ix
+    lv = ctx.lvl[rows]
+    v = ix.visa[rows]
+    seen = np.zeros(ctx.C + 1, dtype=bool)
+    seen[ix.company[rows]] = True
+    a = {"roles": [len(rows)], "new": [int(ctx.newrow[rows].sum())], "entry": [int((lv == 0).sum())],
+         "exp": [int((lv == 2).sum())], "yes": [int((v == 1).sum())], "stated": [int((v >= 0).sum())],
+         "employers": [int(seen.sum())]}
     return metric_row(a, 0, total)
 
 
@@ -1279,11 +1295,13 @@ def theme_mask(ctx, kws: list):
 
 def kw_info(info: list, mask: np.ndarray) -> list:
     out = []
+    scratch = np.zeros(len(mask), dtype=bool)
     for i in info:
-        t = np.zeros(len(mask), dtype=bool)
-        t[i["_rs"]] = True
-        t[i["_rt"]] = True
-        out.append({"keyword": i["keyword"], "roles": int((t & mask).sum()), "via": i["via"]})
+        a = i["_rs"][mask[i["_rs"]]]
+        b = i["_rt"][mask[i["_rt"]]]
+        scratch[a] = True
+        out.append({"keyword": i["keyword"], "roles": int(len(a) + (~scratch[b]).sum()), "via": i["via"]})
+        scratch[a] = False
     return out
 
 
@@ -1462,7 +1480,7 @@ def lm_skills(ctx, conn, query):
         cnt = np.bincount(codes, minlength=len(sv)) if len(codes) else np.zeros(len(sv), dtype=np.int64)
         cooccur = []
         for i in np.argsort(-cnt, kind="stable")[:60]:
-            if i == fcode or cnt[i] < 5 or not st["roles"][i]:
+            if i == fcode or cnt[i] < min(5, min_roles) or not st["roles"][i]:
                 continue
             lift = (cnt[i] / len(rows_f)) / (st["roles"][i] / sel.total) if len(rows_f) and sel.total else None
             cooccur.append({"skill": sv[i], "co_roles": int(cnt[i]), "lift": _r(lift, 2)})
@@ -2054,25 +2072,34 @@ def talent_overlap(ctx, codes: list, limit: int) -> list:
     ix = ctx.ix
     sk_rows, b = ctx.skills()
     cc, ck = ctx.dim("city")
-    sk_code = np.repeat(np.arange(len(b) - 1), np.diff(b))
-    city = cc[sk_rows]
-    live = ctx.live()[sk_rows] & (city >= 0)
-    comp = ix.company[sk_rows].astype(np.int64)
-    pair = sk_code.astype(np.int64) * (len(ck) + 1) + city
+    NC = len(ck) + 1
+    live = ctx.live()
     mine_c = np.zeros(ctx.C + 1, dtype=bool)
     mine_c[codes] = True
-    mine = live & mine_c[comp]
-    mp = np.unique(pair[mine])
+    mrows = np.flatnonzero(live & mine_c[ix.company])
+    sc, owner = csr_take(ctx, mrows)
+    city_m = cc[mrows][owner]
+    ok = city_m >= 0
+    mp = np.unique(sc[ok] * NC + city_m[ok])
     if not len(mp):
         return []
-    cand = live & ~mine_c[comp]
-    idx = np.searchsorted(mp, pair[cand])
-    idx[idx >= len(mp)] = 0
-    hit = mp[idx] == pair[cand]
-    cco, cpair = comp[cand][hit], pair[cand][hit]
+    PM = int(len(ix.v_skill.values)) * NC + NC
+    co_all, pr_all = [], []
+    for s in np.unique(sc[ok]):
+        rows = sk_rows[b[s]:b[s + 1]]
+        rows = rows[live[rows] & ~mine_c[ix.company[rows]] & (cc[rows] >= 0)]
+        pair = int(s) * NC + cc[rows].astype(np.int64)
+        idx = np.searchsorted(mp, pair)
+        idx[idx >= len(mp)] = 0
+        hit = mp[idx] == pair
+        co_all.append(ix.company[rows][hit].astype(np.int64))
+        pr_all.append(pair[hit])
+    if not co_all:
+        return []
+    cco, cpair = np.concatenate(co_all), np.concatenate(pr_all)
     postings = np.bincount(cco, minlength=ctx.C + 1)
-    u = np.unique(cco * (int(pair.max()) + 1) + cpair)
-    shared = np.bincount(u // (int(pair.max()) + 1), minlength=ctx.C + 1)
+    u = np.unique(cco * PM + cpair)
+    shared = np.bincount(u // PM, minlength=ctx.C + 1)
     order = np.lexsort((-postings, -shared))[:limit]
     return [(int(c), int(shared[c]), int(postings[c])) for c in order if shared[c] > 0]
 

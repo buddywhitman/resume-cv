@@ -142,14 +142,9 @@ class TestWorkspaceWiring(unittest.TestCase):
         self.assertGreaterEqual(TPL.count("hidePersonal: true"), 2)
 
     def test_every_tab_has_a_section_and_a_renderer(self):
-        for tab in intel.TABS:
-            # Persona tabs get their <section> at runtime (iaEnsureSections) from IA_EXT_TABS and a
-            # renderer registered with iaTab(); the original tabs are static markup.
-            if tab.startswith(("edu_", "gov_", "vc_")):
-                self.assertIn(f'["{tab}", "', TPL, tab)
-                self.assertIn(f'iaTab("{tab}"', TPL, tab)
-            else:
-                self.assertIn(f'data-itab="{tab}"', TPL, tab)
+        # Persona tabs (labour_market.py) live in the persona workspaces; the frontend tests cover them.
+        for tab in [t for t in intel.TABS if t not in intel.PERSONA_TAB_IDS]:
+            self.assertIn(f'data-itab="{tab}"', TPL, tab)
         for fn in ("iaRenderOverview", "iaRenderWatchlist", "iaRenderCompare", "iaRenderMovers",
                    "iaRenderGeography", "iaRenderVisa", "iaRenderRoles", "iaRenderNews",
                    "iaRenderSettings"):
