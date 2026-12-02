@@ -1,0 +1,2333 @@
+"""Persona analytics (/api/intel/lm_*): labour-market views for universities, government,
+investors and markets, answered from the in-memory FeedIndex with numpy.
+
+Spec: docs/b2b-personas.md. Response contract: docs/b2b-personas-api.md.
+
+RULES (same as intel.py / docs/mission.md)
+  * Live-state views read the FeedIndex, never `jobs` per request. The only SQL is bounded and
+    cached: company_daily reads for same-store growth (intel._new_board_companies decides which
+    employers are left out), one weekly first-seen aggregate over `jobs` (12 h), salary medians
+    (6 h) and company_entities (1 h).
+  * `scraped_at` is when WE first saw a posting, never when it was posted. Roles that arrive
+    within 7 days of an employer's earliest role in our index are a board new to us, and never
+    count as new hiring.
+  * Sourced and inferred stay apart: `hq` is company_entities.country, `home` is the country
+    holding most of an employer's live postings and is always labelled inferred.
+  * Aggregator rows never appear in an employer-level view.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import math
+import re
+import threading
+import time
+from typing import Optional
+
+import numpy as np
+
+import city_resolver
+import feed_index
+
+NEW_DAYS = 30
+GRACE_DAYS = 7                  # a board's first week in our index is coverage, not hiring
+FLOW_WEEKS = 26
+FLOW_TTL = 12 * 3600
+SALARY_TTL = 6 * 3600
+ENT_TTL = 3600
+GROWTH_TTL = 1800
+MIN_SKILL_MENTIONS = 30         # skills in the weekly table
+LEVELS = ("entry", "mid", "experienced")
+YOE_KEYS = ("unknown", "0-1", "2-4", "5-9", "10+")
+ENTRY_RT = ("internship", "new_grad", "junior")
+EXPERIENCED_RT = ("senior", "lead_exec")
+NON_COUNTRY = {"~null~", "unspecified", "remote", "multiple", ""}
+ISO_TO_SCOPE = {"GB": "uk", "IN": "india"}
+COUNTRY_ALIASES = {"usa": "us", "united states": "us", "america": "us", "gb": "uk",
+                   "united kingdom": "uk", "britain": "uk", "uae": "ae", "in": "india",
+                   "deutschland": "de", "germany": "de", "singapore": "sg", "japan": "jp",
+                   "australia": "au", "canada": "ca", "ireland": "ie", "france": "fr"}
+COUNTRY_NAMES = {
+    "us": "United States", "india": "India", "uk": "United Kingdom", "de": "Germany",
+    "sg": "Singapore", "jp": "Japan", "au": "Australia", "ca": "Canada", "ie": "Ireland",
+    "fr": "France", "nl": "Netherlands", "ch": "Switzerland", "hk": "Hong Kong", "kr": "South Korea",
+    "cn": "China", "tw": "Taiwan", "vn": "Vietnam", "mx": "Mexico", "my": "Malaysia", "fi": "Finland",
+    "be": "Belgium", "il": "Israel", "sk": "Slovakia", "at": "Austria", "ae": "United Arab Emirates",
+    "ua": "Ukraine", "pl": "Poland", "es": "Spain", "qa": "Qatar", "br": "Brazil", "th": "Thailand",
+    "kw": "Kuwait", "se": "Sweden", "tr": "Turkey", "gr": "Greece", "it": "Italy", "ro": "Romania",
+    "hu": "Hungary", "nz": "New Zealand", "id": "Indonesia", "cr": "Costa Rica", "ar": "Argentina",
+    "ph": "Philippines", "lu": "Luxembourg", "no": "Norway", "ee": "Estonia", "sa": "Saudi Arabia",
+    "za": "South Africa", "pe": "Peru", "pt": "Portugal", "cy": "Cyprus", "dk": "Denmark",
+    "remote": "Remote", "multiple": "Multiple locations",
+}
+
+
+class NotReady(RuntimeError):
+    """The live index has not finished its first build."""
+
+
+# ---------------------------------------------------------------------------------------
+# Presets. Keywords are tagger skill names (lowercase, taxonomy.SKILL_AREAS spelling) or title
+# phrases. A keyword matches a role when it is one of its skills OR a whole word/phrase in its
+# title, so vendor names that the skill dictionary lacks (vllm, deepspeed) still count when a
+# title names them; lm_concepts reports per keyword which route found it (`via`).
+# ---------------------------------------------------------------------------------------
+CONCEPTS = [
+    ("llm_serving", "LLM serving & inference", "AI & data",
+     ["vllm", "tensorrt", "triton inference server", "inference optimization", "onnx", "model serving",
+      "llm inference", "tgi"]),
+    ("distributed_training", "Distributed training", "AI & data",
+     ["deepspeed", "fsdp", "megatron", "horovod", "distributed training", "nccl", "model parallelism"]),
+    ("rag_retrieval", "RAG & retrieval", "AI & data",
+     ["rag", "retrieval-augmented generation", "vector databases", "pinecone", "semantic search",
+      "langgraph", "embeddings", "elasticsearch"]),
+    ("mlops", "MLOps", "AI & data",
+     ["mlops", "mlflow", "kubeflow", "sagemaker", "vertex ai", "azure machine learning",
+      "feature engineering", "model evaluation"]),
+    ("genai_agents", "Generative AI & agents", "AI & data",
+     ["generative ai", "llm", "ai agents", "agent orchestration", "agentic workflows",
+      "prompt engineering", "fine-tuning", "model context protocol (mcp)", "openai api"]),
+    ("data_engineering", "Data engineering", "AI & data",
+     ["spark", "apache spark", "kafka", "airflow", "dbt", "snowflake", "data warehousing",
+      "etl pipelines", "apache flink", "delta lake", "data pipelines", "databricks"]),
+    ("cloud_native", "Cloud native", "Software",
+     ["kubernetes", "docker", "helm", "argocd", "gitops", "terraform", "service mesh", "istio",
+      "microservices", "infrastructure as code", "openshift"]),
+    ("cybersecurity", "Cybersecurity", "Software",
+     ["siem", "penetration testing", "threat hunting", "incident response", "application security",
+      "soc operations", "zero trust architecture", "devsecops", "cloud security", "vulnerability management"]),
+    ("embedded_firmware", "Embedded & firmware", "Hardware",
+     ["embedded c", "rtos", "freertos", "zephyr", "embedded linux", "yocto", "firmware", "stm32",
+      "arm cortex-m", "can bus"]),
+    ("vlsi_chip", "VLSI & chip design", "Hardware",
+     ["vlsi", "verilog", "systemverilog", "vhdl", "uvm", "rtl design", "physical design / place & route",
+      "static timing analysis (sta)", "dft (design for test)", "fpga", "soc design & integration"]),
+    ("ev_batteries", "EV & batteries", "Hardware",
+     ["battery management systems", "battery", "powertrain design", "power electronics",
+      "ev charger installation", "electric vehicle", "charging"]),
+    ("robotics", "Robotics", "Hardware",
+     ["robotics & mechatronics", "robotics", "ros", "slam", "opencv", "reinforcement learning"]),
+    ("quant_trading", "Quant & trading", "Finance",
+     ["algorithmic trading", "quantitative analysis", "quantitative research", "options pricing",
+      "derivatives pricing", "monte carlo simulation", "value at risk (var)", "market risk", "low latency"]),
+    ("accounting_audit", "Accounting & audit", "Finance",
+     ["audit", "internal audit", "statutory audit", "accounting (gaap/ifrs)", "accounting", "month-end close",
+      "general ledger", "accounts payable", "accounts receivable", "ifrs", "sox compliance", "tax compliance"]),
+    ("legal_compliance", "Legal & compliance", "Professional",
+     ["regulatory compliance", "contract drafting & review", "due diligence", "privacy law (gdpr)", "kyc",
+      "aml", "sanctions compliance", "company secretarial practice", "corporate governance"]),
+    ("nursing_clinical", "Nursing & clinical", "Health",
+     ["nursing care", "patient care", "patient assessment", "wound care", "iv cannulation", "bls", "acls",
+      "infection control", "critical/icu care", "nurse"]),
+    ("hospitality_ops", "Hospitality operations", "Hospitality",
+     ["front desk & guest services", "housekeeping operations", "food & beverage service",
+      "front office operations", "banquet operations", "property management systems (opera, pms)",
+      "revenue management", "guest relations"]),
+    ("mechanical_cad_cae", "Mechanical design (CAD/CAE)", "Engineering",
+     ["solidworks", "catia", "creo", "ansys", "gd&t", "fea", "cfd", "autocad", "siemens nx", "abaqus"]),
+    ("civil_construction", "Civil & construction", "Engineering",
+     ["revit", "bim", "primavera", "staad pro", "etabs", "structural analysis", "site supervision",
+      "quantity surveying", "autocad civil 3d", "construction planning"]),
+    ("sales_bd", "Sales & business development", "Commercial",
+     ["business development", "enterprise sales", "account management", "lead generation",
+      "pipeline management", "salesforce crm", "cold outreach", "solution selling", "inside sales"]),
+    ("supply_chain", "Supply chain", "Commercial",
+     ["demand planning", "s&op", "inventory optimisation", "warehouse management systems (wms)",
+      "freight forwarding", "strategic sourcing", "sap mm", "transportation management systems (tms)",
+      "last-mile delivery"]),
+]
+CONCEPT_BY_ID = {c[0]: c for c in CONCEPTS}
+
+PROGRAMMES = [
+    ("cse_it", "Computer Science & IT", ["engineering", "data_ai"],
+     ["python", "java", "c++", "javascript", "sql", "data structures and algorithms", "design patterns",
+      "rest api design", "linux administration", "docker", "aws", "react", "node.js", "unit testing"]),
+    ("ece", "Electronics & Communication (ECE)", ["engineering"],
+     ["embedded c", "verilog", "vhdl", "vlsi", "fpga", "signal processing", "circuit design", "pcb design",
+      "matlab", "rtos", "rf design", "arduino", "python"]),
+    ("eee", "Electrical & Electronics (EEE)", ["engineering", "trades"],
+     ["power systems", "plc / scada", "motor control", "power electronics", "autocad electrical",
+      "circuit design", "protection relays", "etap", "solar pv design", "matlab"]),
+    ("mechanical", "Mechanical Engineering", ["engineering"],
+     ["solidworks", "autocad", "catia", "ansys", "gd&t", "cfd", "fea", "thermodynamics", "cnc machining",
+      "six sigma", "lean manufacturing", "matlab", "3d printing", "hvac design"]),
+    ("civil", "Civil Engineering", ["engineering"],
+     ["autocad civil 3d", "staad pro", "etabs", "revit", "bim", "primavera", "surveying",
+      "structural analysis", "quantity estimation", "concrete design", "construction scheduling"]),
+    ("chemical", "Chemical Engineering", ["engineering", "operations"],
+     ["thermodynamics", "heat transfer", "fluid mechanics", "pumps and compressors", "gmp", "hplc",
+      "six sigma", "root cause analysis (8d/5-why)", "matlab", "pressure vessel design", "lean manufacturing"]),
+    ("data_ai", "Data Science & AI", ["data_ai", "engineering"],
+     ["python", "sql", "pandas", "numpy", "scikit-learn", "pytorch", "tensorflow", "statistics", "spark",
+      "tableau", "power bi", "nlp", "computer vision", "mlops", "llm"]),
+    ("mba", "MBA", ["business", "finance", "product", "operations"],
+     ["financial modelling", "market research", "strategic planning", "stakeholder management",
+      "product roadmapping", "go-to-market strategy", "crm (salesforce, hubspot)", "advanced excel",
+      "business case development", "change management", "project management"]),
+    ("bba_commerce", "BBA / Commerce", ["finance", "business"],
+     ["advanced excel", "accounting (gaap/ifrs)", "tally prime", "gst", "taxation", "financial reporting",
+      "budgeting and forecasting", "audit", "sap fico", "quickbooks", "business development"]),
+    ("law", "Law", ["legal"],
+     ["legal research", "contract drafting & review", "due diligence", "corporate law", "intellectual property",
+      "privacy law (gdpr)", "litigation support", "regulatory compliance", "legal writing", "westlaw",
+      "lexisnexis"]),
+    ("nursing", "Nursing", ["healthcare"],
+     ["nursing care", "patient care", "patient assessment", "bls", "acls", "infection control", "wound care",
+      "iv cannulation", "medication reconciliation", "electronic health records (ehr)", "care planning"]),
+    ("pharmacy", "Pharmacy & Life Sciences", ["healthcare"],
+     ["pharmacovigilance", "regulatory affairs", "gmp", "good clinical practice (gcp)", "clinical research",
+      "pharmacy dispensing", "quality assurance (gxp)", "medical writing", "drug discovery", "hplc"]),
+    ("hospitality", "Hospitality Management", ["hospitality"],
+     ["front desk & guest services", "food & beverage service", "housekeeping operations", "culinary skills",
+      "event planning & coordination", "property management systems (opera, pms)", "revenue management",
+      "haccp", "guest relations"]),
+    ("design", "Design", ["design", "media"],
+     ["figma", "adobe creative suite", "photoshop", "illustrator", "ui design", "user research",
+      "design systems", "wireframing", "prototyping", "typography", "motion graphics", "after effects"]),
+]
+PROGRAMME_BY_ID = {p[0]: p for p in PROGRAMMES}
+
+PERSONA_TABS = {
+    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach"],
+    "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
+    "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
+}
+LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 50, "regions": 8,
+          "concepts": 30, "keywords_per_concept": 20}
+
+FILTER_DIMS = ("country", "city", "function", "category", "seniority", "education", "yoe", "level",
+               "arrangement", "sector", "industry", "funding_stage", "listed", "hq", "cap_band",
+               "employee_band")
+BREAKDOWN_DIMS = FILTER_DIMS + ("skill", "company", "home", "ticker")
+
+
+# ---------------------------------------------------------------------------------------
+# small helpers
+# ---------------------------------------------------------------------------------------
+def _q1(query: dict, key: str, default: str = "") -> str:
+    return ((query.get(key) or [default])[0] or default).strip()
+
+
+def _list(query: dict, key: str) -> list:
+    out = []
+    for v in query.get(key) or []:
+        out += [x.strip() for x in str(v).split(",") if x.strip()]
+    return out
+
+
+def _int(v, default, lo, hi) -> int:
+    try:
+        n = int(float(v))
+    except (TypeError, ValueError):
+        n = default
+    return max(lo, min(n, hi))
+
+
+def _flt(v, default) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def _r(x, nd=4):
+    if x is None:
+        return None
+    x = float(x)
+    return None if math.isnan(x) or math.isinf(x) else round(x, nd)
+
+
+def _iso(ts) -> str:
+    return _dt.datetime.fromtimestamp(float(ts), _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _day(ts) -> str:
+    return _dt.datetime.fromtimestamp(float(ts), _dt.timezone.utc).strftime("%Y-%m-%d")
+
+
+def label_of(dim: str, key: str) -> str:
+    if dim in ("country", "hq", "home"):
+        return COUNTRY_NAMES.get(key, key.upper() if len(key) <= 3 else key.title())
+    if dim == "category":
+        return " / ".join(p.replace("_", " ").title() for p in key.split("/"))
+    if dim == "function" and key == "data_ai":
+        return "Data & AI"
+    if dim in ("function", "seniority", "education", "arrangement", "level", "listed"):
+        return key.replace("_", " ").title()
+    if dim == "yoe":
+        return {"unknown": "Not stated", "0-1": "0-1 years", "2-4": "2-4 years", "5-9": "5-9 years",
+                "10+": "10+ years"}.get(key, key)
+    if dim == "city":
+        return key.title()
+    if dim == "skill":
+        return key if any(c in key for c in "+#./") or len(key) <= 3 else key[:1].upper() + key[1:]
+    return key
+
+
+def _vocab_table(values, fn):
+    """Per-vocabulary-entry dim code table (+1 trailing slot = -1) and the dim's key list."""
+    keys, kidx = [], {}
+    tbl = np.full(len(values) + 1, -1, dtype=np.int32)
+    for i, v in enumerate(values):
+        k = fn(v)
+        if k is None:
+            continue
+        j = kidx.get(k)
+        if j is None:
+            j = kidx[k] = len(keys)
+            keys.append(k)
+        tbl[i] = j
+    return tbl, keys
+
+
+_CITY_MEMO: dict = {}
+_JUNK_CITY = re.compile(r"^(?:\d+\s+locations?|multiple|various|n/?a)")
+
+
+def _city_key(loc: str) -> Optional[str]:
+    if loc in _CITY_MEMO:
+        return _CITY_MEMO[loc]
+    out = None
+    if loc and loc.strip():
+        try:
+            lab = city_resolver.label(loc)
+        except Exception:
+            lab = None
+        if lab and "(country-wide)" not in lab and not _JUNK_CITY.match(lab):
+            out = lab
+    if len(_CITY_MEMO) > 400000:
+        _CITY_MEMO.clear()
+    _CITY_MEMO[loc] = out
+    return out
+
+
+def _segsum(flag: np.ndarray, bounds: np.ndarray) -> np.ndarray:
+    """Sum of `flag` over each [bounds[i], bounds[i+1]) segment."""
+    cs = np.concatenate(([0], np.cumsum(flag, dtype=np.int64)))
+    return cs[bounds[1:]] - cs[bounds[:-1]]
+
+
+# ---------------------------------------------------------------------------------------
+# employer attributes (company_entities), refreshed hourly
+# ---------------------------------------------------------------------------------------
+_ENT = {"at": 0.0, "rows": None, "lock": threading.Lock()}
+
+
+def _query_entities(conn) -> dict:
+    base = ("SELECT raw_company, sector, industry, ticker, country, cap_band, employee_band, {fund}, "
+            "market_cap_usd FROM company_entities WHERE sector IS NOT NULL OR industry IS NOT NULL "
+            "OR ticker IS NOT NULL OR country IS NOT NULL OR cap_band IS NOT NULL "
+            "OR employee_band IS NOT NULL{extra}")
+    for with_fund in (True, False):
+        sql = base.format(fund="funding_stage" if with_fund else "NULL::text AS funding_stage",
+                          extra=" OR funding_stage IS NOT NULL" if with_fund else "")
+        try:
+            with conn.cursor() as cur:
+                cur.execute(sql)
+                rows = cur.fetchall()
+            conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            if with_fund:
+                continue          # a database without funding_stage (older schema)
+            return {}
+        out = {}
+        for raw, sector, industry, ticker, country, cap, emp, fund, mcap in rows:
+            hq = None
+            if country:
+                c = str(country).strip().upper()
+                hq = ISO_TO_SCOPE.get(c, c.lower())
+            out[raw] = {"sector": sector or None, "industry": industry or None,
+                        "ticker": str(ticker).upper() if ticker else None, "hq": hq,
+                        "cap_band": cap or None, "employee_band": emp or None,
+                        "funding_stage": fund or None, "listed": bool(ticker) or bool(mcap) or bool(cap)}
+        return out
+    return {}
+
+
+def load_entities(conn, force: bool = False) -> dict:
+    with _ENT["lock"]:
+        if force or _ENT["rows"] is None or time.time() - _ENT["at"] > ENT_TTL:
+            try:
+                _ENT["rows"] = _query_entities(conn)
+                _ENT["at"] = time.time()
+            except Exception:
+                if _ENT["rows"] is None:
+                    raise
+        return _ENT["rows"]
+
+
+# ---------------------------------------------------------------------------------------
+# Ctx: derived per-row analytic columns for one FeedIndex build
+# ---------------------------------------------------------------------------------------
+class Ctx:
+    def __init__(self, ix, entities: Optional[dict] = None, now: Optional[float] = None):
+        self.ix = ix
+        self.now = float(now if now is not None else time.time())
+        self.n = int(ix.n)
+        self.ent = entities if entities is not None else {}
+        self.C = len(ix.v_company.values)
+        self._d: dict = {}
+        self._kw: dict = {}
+        self._lock = threading.RLock()
+        self.noagg = ix.agg == 0
+        self._levels()
+        self._first_seen()
+
+    def _levels(self):
+        ix = self.ix
+        rt = ix.rt
+        entry_t = ix.v_rt.mask(ENTRY_RT)[rt]
+        exp_t = ix.v_rt.mask(EXPERIENCED_RT)[rt]
+        yoe = ix.yoe.astype(np.int16)
+        senior_title = (ix.grade & 2) > 0
+        exp = exp_t | (~entry_t & (yoe >= 5))
+        ent = ~exp_t & (entry_t | (~exp & (yoe >= 0) & (yoe <= 1) & ~senior_title))
+        lvl = np.ones(self.n, dtype=np.int8)
+        lvl[ent] = 0
+        lvl[exp] = 2
+        self.lvl = lvl
+        yb = np.zeros(self.n, dtype=np.int8)
+        yb[(yoe >= 0) & (yoe <= 1)] = 1
+        yb[(yoe >= 2) & (yoe <= 4)] = 2
+        yb[(yoe >= 5) & (yoe <= 9)] = 3
+        yb[yoe >= 10] = 4
+        self.yb = yb
+
+    def _first_seen(self):
+        ix = self.ix
+        cof = np.full(self.C + 1, 2 ** 40, dtype=np.int64)
+        live = np.flatnonzero(ix.alive & self.noagg)
+        if len(live):
+            co = ix.company[live].astype(np.int64)
+            sc = ix.scraped[live].astype(np.int64)
+            order = np.argsort(co, kind="stable")
+            cs, ss = co[order], sc[order]
+            starts = np.flatnonzero(np.concatenate(([True], cs[1:] != cs[:-1])))
+            cof[cs[starts]] = np.minimum.reduceat(ss, starts)
+        self.cofirst = cof          # earliest live role per employer: when our reading of it began
+        scr = ix.scraped.astype(np.int64)
+        self.newrow = (scr >= self.now - NEW_DAYS * 86400) & (scr >= cof[ix.company] + GRACE_DAYS * 86400)
+
+    def set_entities(self, entities: dict):
+        with self._lock:
+            self.ent = entities
+            for k in list(self._d):
+                if k.startswith("co:") or k in ("sector", "industry", "funding_stage", "cap_band",
+                                                "employee_band", "hq", "ticker", "listed", "home") \
+                        or k.startswith("idx:"):
+                    self._d.pop(k, None)
+
+    def live(self, excl_agg: bool = True) -> np.ndarray:
+        return (self.ix.alive & self.noagg) if excl_agg else self.ix.alive.copy()
+
+    def co_attr(self, name: str):
+        """(table over company codes -> key index or -1, keys) for an employer attribute."""
+        k = "co:" + name
+        with self._lock:
+            hit = self._d.get(k)
+            if hit is not None:
+                return hit
+            vals = self.ix.v_company.values
+            if name == "home":
+                hit = self._home()
+            elif name == "listed":
+                def f(co):
+                    e = self.ent.get(co)
+                    if not e:
+                        return "unknown"
+                    if e.get("ticker") or e.get("listed"):
+                        return "listed"
+                    return "private" if e.get("funding_stage") else "unknown"
+                hit = _vocab_table(vals, f)
+            else:
+                hit = _vocab_table(vals, lambda co: (self.ent.get(co) or {}).get(name))
+            self._d[k] = hit
+            return hit
+
+    def _home(self):
+        ix = self.ix
+        S = len(ix.v_scope.values) + 1
+        ok = np.array([v not in NON_COUNTRY for v in ix.v_scope.values] + [False])
+        rows = np.flatnonzero(ix.alive & self.noagg)
+        rows = rows[ok[ix.scope[rows]]]
+        tbl = np.full(self.C + 1, -1, dtype=np.int32)
+        keys = [v for v in ix.v_scope.values if v not in NON_COUNTRY]
+        kmap = {v: i for i, v in enumerate(keys)}
+        if len(rows):
+            combo = ix.company[rows].astype(np.int64) * S + ix.scope[rows]
+            u, c = np.unique(combo, return_counts=True)
+            co, sc = u // S, u % S
+            order = np.lexsort((-c, co))
+            co, sc = co[order], sc[order]
+            first = np.concatenate(([True], co[1:] != co[:-1]))
+            for a, b in zip(co[first], sc[first]):
+                tbl[a] = kmap[ix.v_scope.values[b]]
+        return tbl, keys
+
+    def dim(self, name: str):
+        """(codes int array len n with -1 = no value, keys list)."""
+        with self._lock:
+            hit = self._d.get(name)
+            if hit is not None:
+                return hit
+            ix = self.ix
+            if name == "country":
+                t, keys = _vocab_table(ix.v_scope.values, lambda v: None if v in ("~null~", "unspecified") else v)
+                hit = (t[ix.scope], keys)
+            elif name == "city":
+                t, keys = _vocab_table(ix.v_loc.values, _city_key)
+                hit = (t[ix.loc], keys)
+            elif name in ("function", "category"):
+                def f(c):
+                    if c in (feed_index.NULL, ""):
+                        return None
+                    return c.split("/", 1)[0] if name == "function" else "/".join(c.split("/")[:2])
+                t, keys = _vocab_table(ix.v_cat.values, f)
+                hit = (t[ix.cat], keys)
+            elif name == "seniority":
+                t, keys = _vocab_table(ix.v_rt.values, lambda v: None if v == feed_index.NULL else v)
+                hit = (t[ix.rt], keys)
+            elif name == "education":
+                t, keys = _vocab_table(ix.v_edu.values, lambda v: None if v == feed_index.NULL else v)
+                hit = (t[ix.edu], keys)
+            elif name == "arrangement":
+                t, keys = _vocab_table(ix.v_arr.values, lambda v: v or None)
+                hit = (t[ix.arr], keys)
+            elif name == "yoe":
+                hit = (self.yb.astype(np.int32), list(YOE_KEYS))
+            elif name == "level":
+                hit = (self.lvl.astype(np.int32), list(LEVELS))
+            elif name == "company":
+                hit = (ix.company.astype(np.int32), ix.v_company.values)
+            elif name in ("sector", "industry", "funding_stage", "cap_band", "employee_band", "hq", "listed",
+                          "home", "ticker"):
+                t, keys = self.co_attr(name)
+                hit = (t[ix.company], keys)
+            else:
+                raise ValueError(f"Unknown dimension {name!r}")
+            self._d[name] = hit
+            return hit
+
+    def key_index(self, name: str) -> dict:
+        k = "idx:" + name
+        with self._lock:
+            hit = self._d.get(k)
+            if hit is None:
+                hit = self._d[k] = {v.lower(): i for i, v in enumerate(self.dim(name)[1])}
+            return hit
+
+    def skills(self):
+        """(sk_rows, bounds): rows naming each skill, concatenated in skill-code order."""
+        with self._lock:
+            hit = self._d.get("skills")
+            if hit is not None:
+                return hit
+            ix = self.ix
+            V = len(ix.v_skill.values)
+            codes = ix.skills_codes
+            lens = np.diff(ix.skills_ptr)
+            entry_row = np.repeat(np.arange(self.n, dtype=np.int32), lens)
+            kind = np.uint16 if V < 65000 else np.int32
+            order = np.argsort(codes.astype(kind), kind="stable")
+            sk_rows = entry_row[order]
+            bounds = np.concatenate(([0], np.cumsum(np.bincount(codes, minlength=V)))).astype(np.int64)
+            hit = self._d["skills"] = (sk_rows, bounds)
+            return hit
+
+    def skill_rows(self, skill: str) -> np.ndarray:
+        c = self.ix.v_skill.codes.get(skill.lower().strip())
+        if c is None:
+            return np.zeros(0, dtype=np.int32)
+        sk_rows, b = self.skills()
+        return sk_rows[b[c]:b[c + 1]]
+
+    def title_rows(self, kw: str) -> np.ndarray:
+        kw = kw.lower().strip()
+        if len(kw) < 3:
+            return np.zeros(0, dtype=np.int32)
+        tt = self.ix.title_table_for([kw])
+        return np.flatnonzero(tt[self.ix.title] > 0).astype(np.int32)
+
+    def kw_rows(self, kw: str):
+        """(rows via skill, rows via title) over every row, cached."""
+        kw = kw.lower().strip()
+        with self._lock:
+            hit = self._kw.get(kw)
+            if hit is None:
+                if len(self._kw) > 600:
+                    self._kw.clear()
+                hit = self._kw[kw] = (self.skill_rows(kw), self.title_rows(kw))
+            return hit
+
+    def company_codes(self, name: str) -> list:
+        """Raw company codes whose name equals `name`, case-insensitively."""
+        with self._lock:
+            m = self._d.get("co_lower")
+            if m is None:
+                m = {}
+                for i, v in enumerate(self.ix.v_company.values):
+                    m.setdefault(v.lower(), []).append(i)
+                self._d["co_lower"] = m
+            return m.get(name.strip().lower(), [])
+
+
+_CTX = {"key": None, "ctx": None}
+_CTX_LOCK = threading.Lock()
+
+
+def get_ctx(ix, conn=None, now=None) -> Ctx:
+    if ix is None:
+        raise NotReady("index_not_ready")
+    key = (id(ix), getattr(ix, "loaded_at", 0))
+    with _CTX_LOCK:
+        if _CTX["key"] != key:
+            ents = load_entities(conn) if conn is not None else {}
+            _CTX["ctx"], _CTX["key"] = Ctx(ix, ents, now), key
+        ctx = _CTX["ctx"]
+    if conn is not None and _ENT["rows"] is not None and ctx.ent is not _ENT["rows"]:
+        ctx.set_entities(_ENT["rows"])
+    return ctx
+
+
+# ---------------------------------------------------------------------------------------
+# Selection: the common filters
+# ---------------------------------------------------------------------------------------
+def _norm_values(dim: str, vals: list) -> list:
+    out = []
+    for v in vals:
+        v = v.strip().lower()
+        if dim == "country":
+            v = COUNTRY_ALIASES.get(v, v)
+        elif dim == "hq":
+            v = COUNTRY_ALIASES.get(v, ISO_TO_SCOPE.get(v.upper(), v))
+        elif dim == "level" and v == "all":
+            continue
+        if v == "*":
+            continue
+        out.append(v)
+    return out
+
+
+class Sel:
+    """A filtered set of live rows plus what was applied and what was ignored."""
+
+    def __init__(self, ctx, mask, applied, ignored):
+        self.ctx, self.mask, self.applied, self.ignored = ctx, mask, applied, ignored
+        self.rows = np.flatnonzero(mask)
+        self.total = int(len(self.rows))
+
+    def env(self, **extra) -> dict:
+        out = {"as_of": _iso(self.ctx.ix.loaded_at), "filters": self.applied}
+        if self.ignored:
+            out["ignored"] = self.ignored
+        out["total"] = self.total
+        out.update(extra)
+        return out
+
+
+def entity_codes(ctx, conn, key: str) -> list:
+    """Company codes for an entity key (T:/P:/S:/I:/M:/E:/F:/C: via company_entities) or a bare
+    employer name (case-insensitive exact match on the index's names)."""
+    key = key.strip()
+    if len(key) > 2 and key[1] == ":" and key[0].upper() in "TPSIMEFC":
+        import intel
+        names = intel.resolve_entity(conn, key)["companies"]
+        out = []
+        for nm in names:
+            c = ctx.ix.v_company.codes.get(nm)
+            if c is not None:
+                out.append(c)
+        return out
+    return list(ctx.company_codes(key))
+
+
+def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=()) -> Sel:
+    applied, ignored = {}, {}
+    excl = _q1(query, "exclude_aggregators", "1").lower() not in ("0", "false", "no")
+    mask = ctx.live(excl)
+    applied["exclude_aggregators"] = excl
+    for dim in FILTER_DIMS:
+        if dim in skip:
+            continue
+        raw = _list(query, dim)
+        if not raw and defaults and defaults.get(dim):
+            raw = list(defaults[dim])
+        vals = _norm_values(dim, raw)
+        if not vals:
+            continue
+        idx = ctx.key_index(dim)
+        hit = [idx[v] for v in vals if v in idx]
+        miss = [v for v in vals if v not in idx]
+        applied[dim] = vals
+        if miss:
+            ignored[dim] = miss
+        codes, keys = ctx.dim(dim)
+        ok = np.zeros(len(keys) + 1, dtype=bool)
+        if hit:
+            ok[hit] = True
+        mask &= ok[codes]
+    sk = [s.lower() for s in _list(query, "skill")]
+    if sk and "skill" not in skip:
+        rows = [ctx.skill_rows(s) for s in sk]
+        m = np.zeros(ctx.n, dtype=bool)
+        for r in rows:
+            m[r] = True
+        mask &= m
+        applied["skill"] = sk
+        miss = [s for s, r in zip(sk, rows) if not len(r)]
+        if miss:
+            ignored["skill"] = miss
+    ents = _list(query, "entity")
+    if ents and "entity" not in skip:
+        cods = []
+        for e in ents:
+            cods += entity_codes(ctx, conn, e)
+        ok = np.zeros(ctx.C + 1, dtype=bool)
+        ok[cods] = True
+        mask &= ok[ctx.ix.company]
+        applied["entity"] = ents
+    return Sel(ctx, mask, applied, ignored)
+
+
+# ---------------------------------------------------------------------------------------
+# Aggregation
+# ---------------------------------------------------------------------------------------
+def agg(ctx, rows: np.ndarray, g: np.ndarray, K: int) -> dict:
+    """Metrics per group. `g` are group codes for `rows` (negative = no group)."""
+    ok = g >= 0
+    if not ok.all():
+        rows, g = rows[ok], g[ok]
+    g = g.astype(np.int64)
+    ix = ctx.ix
+    lv = ctx.lvl[rows]
+    v = ix.visa[rows]
+    pair = np.unique(g * (ctx.C + 1) + ix.company[rows])
+    return {
+        "roles": np.bincount(g, minlength=K),
+        "new": np.bincount(g, weights=ctx.newrow[rows], minlength=K),
+        "entry": np.bincount(g, weights=(lv == 0), minlength=K),
+        "exp": np.bincount(g, weights=(lv == 2), minlength=K),
+        "yes": np.bincount(g, weights=(v == 1), minlength=K),
+        "stated": np.bincount(g, weights=(v >= 0), minlength=K),
+        "employers": np.bincount(pair // (ctx.C + 1), minlength=K),
+    }
+
+
+def metric_row(a: dict, i: int, total: int) -> dict:
+    n = int(a["roles"][i])
+    st = int(a["stated"][i])
+    return {"roles": n, "share": _r(n / total) if total else 0.0, "new_30d": int(a["new"][i]),
+            "entry_share": _r(a["entry"][i] / n) if n else None,
+            "experienced_share": _r(a["exp"][i] / n) if n else None,
+            "visa_yes_share": _r(a["yes"][i] / st) if st else None, "visa_stated": st,
+            "employers": int(a["employers"][i])}
+
+
+def top_counts(codes: np.ndarray, keys, k: int, minlength: Optional[int] = None) -> list:
+    """[(key, count)] for the k most frequent non-negative codes."""
+    codes = codes[codes >= 0]
+    if not len(codes):
+        return []
+    cnt = np.bincount(codes, minlength=minlength or len(keys))
+    idx = np.argsort(-cnt, kind="stable")[:k]
+    return [(keys[i], int(cnt[i])) for i in idx if cnt[i] > 0]
+
+
+def csr_take(ctx, rows: np.ndarray):
+    """(skill codes of the given rows concatenated, owner position of each)."""
+    ptr, codes = ctx.ix.skills_ptr, ctx.ix.skills_codes
+    lens = (ptr[rows + 1] - ptr[rows]).astype(np.int64)
+    tot = int(lens.sum())
+    if not tot:
+        return np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64)
+    offs = np.concatenate(([0], np.cumsum(lens)[:-1]))
+    pos = np.repeat(ptr[rows].astype(np.int64), lens) + (np.arange(tot) - np.repeat(offs, lens))
+    return codes[pos].astype(np.int64), np.repeat(np.arange(len(rows)), lens)
+
+
+def skill_stats(ctx, mask: np.ndarray) -> dict:
+    """Per-skill roles / new / entry / experienced over every skill, for rows in `mask`."""
+    sk_rows, b = ctx.skills()
+    m = mask[sk_rows]
+    lv = ctx.lvl[sk_rows]
+    return {"roles": _segsum(m, b), "new": _segsum(m & ctx.newrow[sk_rows], b),
+            "entry": _segsum(m & (lv == 0), b), "exp": _segsum(m & (lv == 2), b)}
+
+
+# ---------------------------------------------------------------------------------------
+# Same-store growth (company_daily, bounded), salary medians, both cached
+# ---------------------------------------------------------------------------------------
+_GROWTH: dict = {}
+_GROWTH_LOCK = threading.Lock()
+
+
+def growth_map(conn, days: int) -> dict:
+    with _GROWTH_LOCK:
+        hit = _GROWTH.get(days)
+        if hit and time.time() - hit["at"] < GROWTH_TTL:
+            return hit
+        import intel
+        with conn.cursor() as cur:
+            cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+            d1 = cur.fetchone()[0]
+            d0 = None
+            if d1:
+                cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date <= %s::date - %s;",
+                            (d1, days))
+                d0 = cur.fetchone()[0]
+            rows = []
+            if d0:
+                cur.execute("""SELECT a.company, b.open_roles, a.open_roles FROM company_daily a
+                               JOIN company_daily b USING (company)
+                               WHERE a.snapshot_date = %s AND b.snapshot_date = %s AND a.observed AND b.observed;""",
+                            (d1, d0))
+                rows = cur.fetchall()
+        excl = set(intel._new_board_companies(conn, d0, d1)) if d0 else set()
+        conn.commit()
+        hit = {"at": time.time(), "map": {c: (int(b or 0), int(a or 0)) for c, b, a in rows}, "excl": excl,
+               "as_of": d1.isoformat() if d1 else None, "since": d0.isoformat() if d0 else None, "days": days}
+        _GROWTH[days] = hit
+        return hit
+
+
+def growth_for(g: dict, names, min_base: int = 10):
+    """(fraction | None, flag | None) for the employer names, same-store, exclusions honoured."""
+    b = a = 0
+    seen = flagged = False
+    for nm in names:
+        if nm in g["excl"]:
+            flagged = True
+            continue
+        t = g["map"].get(nm)
+        if t:
+            b, a, seen = b + t[0], a + t[1], True
+    if not seen:
+        return None, ("new_board" if flagged else "unobserved")
+    if b < min_base:
+        return None, "thin_base"
+    return (a - b) / b, None
+
+
+def hist_cap(query: dict) -> int:
+    return _int(_q1(query, "_hist", "0"), 0, 0, 100000)
+
+
+def growth_window(conn, query: dict, days: int = 30) -> Optional[dict]:
+    """The growth map for `days`, or None when a trial seat's history cap forbids that window."""
+    cap = hist_cap(query)
+    if cap and days > cap:
+        return None
+    try:
+        return growth_map(conn, days)
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return None
+
+
+_SALARY = {"at": 0.0, "data": None}
+
+
+def salary_table(conn) -> dict:
+    """{scope: [{currency, period, median, n}]} over live roles that state pay, 6 h cache."""
+    if _SALARY["data"] is not None and time.time() - _SALARY["at"] < SALARY_TTL:
+        return _SALARY["data"]
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT LOWER(location_scope), salary_currency, salary_period, COUNT(*),
+                       percentile_cont(0.5) WITHIN GROUP
+                           (ORDER BY (salary_min + COALESCE(salary_max, salary_min)) / 2.0)
+                FROM jobs
+                WHERE is_active AND NOT COALESCE(is_aggregator, FALSE) AND salary_min > 0
+                  AND salary_currency IS NOT NULL AND salary_period IS NOT NULL AND location_scope IS NOT NULL
+                GROUP BY 1, 2, 3 HAVING COUNT(*) >= 5;""")
+            rows = cur.fetchall()
+        conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return _SALARY["data"] or {}
+    out: dict = {}
+    for sc, cur_, per, n, med in rows:
+        out.setdefault(sc, []).append({"currency": cur_, "period": per, "median": _r(med, 2), "n": int(n)})
+    for v in out.values():
+        v.sort(key=lambda x: -x["n"])
+    _SALARY.update(at=time.time(), data=out)
+    return out
+
+
+# ---------------------------------------------------------------------------------------
+# Weekly first-seen flow (SQL once per 12 h) and the Holt damped-trend forecast
+# ---------------------------------------------------------------------------------------
+_FLOW_LEVEL_SQL = """CASE WHEN LOWER(j.role_type) IN ('senior', 'lead_exec') THEN 'experienced'
+        WHEN LOWER(j.role_type) IN ('internship', 'new_grad', 'junior') THEN 'entry'
+        WHEN j.yoe_min >= 5 THEN 'experienced'
+        WHEN j.yoe_min BETWEEN 0 AND 1 AND NOT COALESCE(j.title ~* %(senior)s, FALSE) THEN 'entry'
+        ELSE 'mid' END"""
+# Postings first seen by us in the window, minus aggregators and minus the first 7 days of each
+# careers board (target_id): a board new to us is coverage, not hiring.
+_FLOW_BASE = """
+    FROM jobs j LEFT JOIN (SELECT target_id, MIN(scraped_at) AS m FROM jobs WHERE target_id IS NOT NULL
+                           GROUP BY target_id) t ON t.target_id = j.target_id
+    WHERE j.scraped_at >= %(start)s AND NOT COALESCE(j.is_aggregator, FALSE)
+"""
+_FLOW_KEEP = " AND (t.m IS NULL OR j.scraped_at >= t.m + interval '7 days')"
+
+
+class Flow:
+    """The weekly tables as numpy columns. `weeks` are Mondays, oldest first; the last one is the
+    week in progress (never plotted or forecast)."""
+
+    def __init__(self, weeks, main_rows, skill_rows, excluded=0, built_at=None):
+        self.weeks = list(weeks)
+        self.W = len(self.weeks)
+        self.excluded = int(excluded)
+        self.built_at = built_at or time.time()
+        widx = {w: i for i, w in enumerate(self.weeks)}
+        self.vocab = {k: [] for k in ("country", "function", "seniority", "education", "level")}
+        cols = {k: [] for k in self.vocab}
+        wk, n = [], []
+        for w, sc, root, rt, edu, lvl, cnt in main_rows:
+            if w not in widx:
+                continue
+            wk.append(widx[w])
+            n.append(cnt)
+            for k, v in zip(self.vocab, (sc or "", root or "", rt or "", edu or "", lvl or "")):
+                voc = self.vocab[k]
+                try:
+                    cols[k].append(voc.index(v))
+                except ValueError:
+                    voc.append(v)
+                    cols[k].append(len(voc) - 1)
+        self.wk = np.array(wk, dtype=np.int16)
+        self.n = np.array(n, dtype=np.int64)
+        self.cols = {k: np.array(v, dtype=np.int32) for k, v in cols.items()}
+        sv = {"country": [], "level": [], "skill": []}
+        sc_, lv_, sk_, swk, sn = [], [], [], [], []
+        for w, sc, lvl, skill, cnt in skill_rows:
+            if w not in widx:
+                continue
+            swk.append(widx[w])
+            sn.append(cnt)
+            for k, v, dst in (("country", sc or "", sc_), ("level", lvl or "", lv_), ("skill", skill, sk_)):
+                voc = sv[k]
+                try:
+                    dst.append(voc.index(v))
+                except ValueError:
+                    voc.append(v)
+                    dst.append(len(voc) - 1)
+        self.sv = sv
+        self.skwk = np.array(swk, dtype=np.int16)
+        self.skn = np.array(sn, dtype=np.int64)
+        self.skcol = {"country": np.array(sc_, dtype=np.int32), "level": np.array(lv_, dtype=np.int32),
+                      "skill": np.array(sk_, dtype=np.int32)}
+        self._mat: dict = {}
+
+    @property
+    def complete(self) -> int:
+        return self.W - 1
+
+    def _mask(self, filt: dict) -> np.ndarray:
+        m = np.ones(len(self.n), dtype=bool)
+        for dim, vals in filt.items():
+            voc = self.vocab[dim]
+            ok = np.array([v in vals for v in voc] + [False])
+            m &= ok[self.cols[dim]]
+        return m
+
+    def series(self, filt: dict, by: Optional[str] = None, keys=None, top: int = 6):
+        """[(key, weekly counts over all W weeks)]."""
+        m = self._mask(filt)
+        if by is None:
+            return [("total", np.bincount(self.wk[m], weights=self.n[m], minlength=self.W))]
+        voc = self.vocab[by]
+        col = self.cols[by][m]
+        tot = np.bincount(col, weights=self.n[m], minlength=len(voc))
+        order = [i for i in np.argsort(-tot, kind="stable") if tot[i] > 0 and voc[i] != ""]
+        if keys:
+            kl = {k.lower() for k in keys}
+            order = [i for i in order if voc[i].lower() in kl]
+        else:
+            order = order[:top]
+        out = []
+        for i in order:
+            mm = m & (self.cols[by] == i)
+            out.append((voc[i], np.bincount(self.wk[mm], weights=self.n[mm], minlength=self.W)))
+        return out
+
+    def skill_matrix(self, countries=(), levels=()):
+        """(matrix S x W of weekly mentions, skill -> row) under a country / level filter."""
+        key = (tuple(sorted(countries)), tuple(sorted(levels)))
+        hit = self._mat.get(key)
+        if hit is not None:
+            return hit
+        m = np.ones(len(self.skn), dtype=bool)
+        for dim, vals in (("country", countries), ("level", levels)):
+            if vals:
+                ok = np.array([v in vals for v in self.sv[dim]] + [False])
+                m &= ok[self.skcol[dim]]
+        S = len(self.sv["skill"])
+        flat = np.bincount(self.skcol["skill"][m].astype(np.int64) * self.W + self.skwk[m],
+                           weights=self.skn[m], minlength=S * self.W)
+        mat = flat.reshape(S, self.W)
+        hit = (mat, {s: i for i, s in enumerate(self.sv["skill"])})
+        if len(self._mat) > 20:
+            self._mat.clear()
+        self._mat[key] = hit
+        return hit
+
+    def growth_4w(self, vec) -> Optional[float]:
+        """Last 4 complete weeks vs the 4 before, as a fraction; None on a thin base."""
+        c = self.complete
+        if c < 8:
+            return None
+        prev, last = float(np.sum(vec[c - 8:c - 4])), float(np.sum(vec[c - 4:c]))
+        return None if prev < 10 else (last - prev) / prev
+
+
+def flow_weeks(today: Optional[_dt.date] = None) -> list:
+    t = today or _dt.datetime.now(_dt.timezone.utc).date()
+    monday = t - _dt.timedelta(days=t.weekday())
+    return [monday - _dt.timedelta(days=7 * (FLOW_WEEKS - i)) for i in range(FLOW_WEEKS + 1)]
+
+
+def query_flow(conn) -> Flow:
+    import feed_index as _fi
+    weeks = flow_weeks()
+    params = {"start": _dt.datetime.combine(weeks[0], _dt.time(), tzinfo=_dt.timezone.utc),
+              "senior": _fi.SENIOR_TITLE_SQL_FALLBACK}
+    lvl = _FLOW_LEVEL_SQL
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) " + _FLOW_BASE + " AND t.m IS NOT NULL AND j.scraped_at < t.m + interval '7 days';",
+                    params)
+        excluded = cur.fetchone()[0]
+        cur.execute(f"""
+            SELECT (date_trunc('week', j.scraped_at AT TIME ZONE 'UTC'))::date, LOWER(COALESCE(j.location_scope, '')),
+                   COALESCE(split_part(j.category_path, '/', 1), ''), LOWER(COALESCE(j.role_type, '')),
+                   LOWER(COALESCE(j.education_req, '')), {lvl}, COUNT(*)
+            {_FLOW_BASE} {_FLOW_KEEP} GROUP BY 1, 2, 3, 4, 5, 6;""", params)
+        main = cur.fetchall()
+        cur.execute(f"""
+            SELECT wk, sc, lv, skill, n FROM (
+              SELECT wk, sc, lv, skill, n, SUM(n) OVER (PARTITION BY skill) AS tot FROM (
+                SELECT (date_trunc('week', j.scraped_at AT TIME ZONE 'UTC'))::date AS wk,
+                       LOWER(COALESCE(j.location_scope, '')) AS sc, {lvl} AS lv, LOWER(s) AS skill, COUNT(*) AS n
+                FROM jobs j LEFT JOIN (SELECT target_id, MIN(scraped_at) AS m FROM jobs
+                                       WHERE target_id IS NOT NULL GROUP BY target_id) t ON t.target_id = j.target_id
+                CROSS JOIN LATERAL unnest(COALESCE(j.tech_stack, ARRAY[]::text[])) AS s
+                WHERE j.scraped_at >= %(start)s AND NOT COALESCE(j.is_aggregator, FALSE) {_FLOW_KEEP}
+                GROUP BY 1, 2, 3, 4) a) b
+            WHERE tot >= {MIN_SKILL_MENTIONS};""", params)
+        skills = cur.fetchall()
+    conn.commit()
+    return Flow(weeks, main, skills, excluded)
+
+
+_FLOW = {"at": 0.0, "flow": None}
+_FLOW_LOCK = threading.Lock()
+
+
+def get_flow(conn, force: bool = False) -> Flow:
+    with _FLOW_LOCK:
+        if force or _FLOW["flow"] is None or time.time() - _FLOW["at"] > FLOW_TTL:
+            try:
+                _FLOW["flow"], _FLOW["at"] = query_flow(conn), time.time()
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+                if _FLOW["flow"] is None:
+                    raise
+        return _FLOW["flow"]
+
+
+def flow_or_none(conn) -> Optional[Flow]:
+    try:
+        return get_flow(conn)
+    except Exception:
+        return None
+
+
+Z80 = 1.2815515655446004
+MIN_FORECAST_WEEKS = 8
+FORECAST_METHOD = ("Holt damped-trend exponential smoothing (additive trend, damped), "
+                   "80% interval from one-step residuals")
+
+
+def _holt_run(y, alpha, beta, phi):
+    n = len(y)
+    k = min(3, n - 1)
+    lvl, tr = y[0], (y[k] - y[0]) / k
+    sse = 0.0
+    for t in range(1, n):
+        pred = lvl + phi * tr
+        e = y[t] - pred
+        sse += e * e
+        new = pred + alpha * e
+        tr = phi * tr + alpha * beta * e
+        lvl = new
+    return sse, lvl, tr
+
+
+def holt_damped(values, horizon: int):
+    """Forecast dict, or (None, reason) when the history is too short."""
+    y = np.asarray(values, dtype=float)
+    nz = np.flatnonzero(y > 0)
+    y = y[nz[0]:] if len(nz) else y[:0]
+    if len(y) < MIN_FORECAST_WEEKS:
+        return None, f"needs at least {MIN_FORECAST_WEEKS} weeks of history, have {len(y)}"
+    best = None
+    for alpha in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8):
+        for beta in (0.05, 0.1, 0.2, 0.3, 0.5):
+            for phi in (0.8, 0.9, 0.95, 0.98):
+                sse, lvl, tr = _holt_run(y, alpha, beta, phi)
+                if best is None or sse < best[0]:
+                    best = (sse, alpha, beta, phi, lvl, tr)
+    sse, alpha, beta, phi, lvl, tr = best
+    n = len(y)
+    sigma = math.sqrt(sse / max(1, (n - 1) - 3))
+    point, lo, hi = [], [], []
+    ph = 0.0
+    acc = 0.0                     # sum of squared MA(infinity) weights c_j, j < h
+    for h in range(1, horizon + 1):
+        ph += phi ** h
+        p = lvl + ph * tr
+        sd = sigma * math.sqrt(1.0 + acc)
+        point.append(max(0.0, p))
+        lo.append(max(0.0, p - Z80 * sd))
+        hi.append(max(0.0, p + Z80 * sd))
+        pj = sum(phi ** i for i in range(1, h + 1))
+        acc += (alpha * (1 + beta * pj)) ** 2
+    return {"method": FORECAST_METHOD, "point": [_r(x, 1) for x in point], "lo": [_r(x, 1) for x in lo],
+            "hi": [_r(x, 1) for x in hi], "interval": 0.8,
+            "params": {"alpha": alpha, "beta": beta, "phi": phi}, "history_weeks": int(n),
+            "rmse": _r(math.sqrt(sse / max(1, n - 1)), 1)}, None
+
+
+# ---------------------------------------------------------------------------------------
+# Shared builders
+# ---------------------------------------------------------------------------------------
+METHOD_ROLES = ("Counts live roles in our index (aggregators excluded). new_30d is first seen by us in the "
+                "last 30 days, not posted-on, and leaves out an employer's first week in our index.")
+
+
+def by_group(rows: np.ndarray, g: np.ndarray, K: int):
+    """(rows sorted by group, bounds) so a group's rows are rows_sorted[b[k]:b[k+1]]."""
+    order = np.argsort(g, kind="stable")
+    cnt = np.bincount(g[g >= 0], minlength=K)
+    ok = g[order] >= 0
+    start = int((~ok).sum())
+    b = np.concatenate(([0], np.cumsum(cnt))) + start
+    return rows[order], b
+
+
+def metrics_for_rows(ctx, rows: np.ndarray, total: int) -> dict:
+    if not len(rows):
+        return {"roles": 0, "share": 0.0, "new_30d": 0, "entry_share": None, "experienced_share": None,
+                "visa_yes_share": None, "visa_stated": 0, "employers": 0}
+    a = agg(ctx, rows, np.zeros(len(rows), dtype=np.int64), 1)
+    return metric_row(a, 0, total)
+
+
+def _attr(ctx, name: str, c: int):
+    t, keys = ctx.co_attr(name)
+    j = int(t[c]) if c < len(t) else -1
+    return keys[j] if j >= 0 else None
+
+
+def hq_obj(ctx, c):
+    v = _attr(ctx, "hq", c)
+    return {"value": v, "basis": "sourced"}
+
+
+def home_obj(ctx, c):
+    return {"value": _attr(ctx, "home", c), "basis": "inferred_from_postings"}
+
+
+def employer_row(ctx, rows_c: np.ndarray, c: int, g30=None, min_base: int = 10) -> dict:
+    ix = ctx.ix
+    name = ix.v_company.values[c]
+    lv = ctx.lvl[rows_c]
+    fc, fk = ctx.dim("function")
+    cc, ck = ctx.dim("city")
+    row = {"company": name, "roles": int(len(rows_c)), "new_30d": int(ctx.newrow[rows_c].sum()),
+           "entry_roles": int((lv == 0).sum()), "experienced_roles": int((lv == 2).sum()),
+           "functions": [{"key": k, "roles": n} for k, n in top_counts(fc[rows_c], fk, 3)],
+           "cities": [{"key": k, "roles": n} for k, n in top_counts(cc[rows_c], ck, 3)],
+           "sector": _attr(ctx, "sector", c), "industry": _attr(ctx, "industry", c),
+           "ticker": _attr(ctx, "ticker", c), "listed": _attr(ctx, "listed", c),
+           "funding_stage": _attr(ctx, "funding_stage", c), "cap_band": _attr(ctx, "cap_band", c),
+           "employee_band": _attr(ctx, "employee_band", c), "hq": hq_obj(ctx, c), "home": home_obj(ctx, c)}
+    if g30 is not None:
+        gr, fl = growth_for(g30, [name], min_base)
+        row["growth_30d"], row["growth_flag"] = _r(gr), fl
+    return row
+
+
+def company_rows(ctx, sel: Sel):
+    """(rows sorted by company, bounds) over the selection, aggregators out."""
+    rows = sel.rows[ctx.noagg[sel.rows]]
+    return by_group(rows, ctx.ix.company[rows].astype(np.int64), ctx.C + 1)
+
+
+def co_roles(ctx) -> np.ndarray:
+    with ctx._lock:
+        hit = ctx._d.get("co_roles")
+        if hit is None:
+            live = np.flatnonzero(ctx.live())
+            hit = ctx._d["co_roles"] = np.bincount(ctx.ix.company[live], minlength=ctx.C + 1)
+        return hit
+
+
+def entrants(ctx, rows: np.ndarray, days: int = 90) -> list:
+    """[(company code, roles in `rows`, first seen ts)] for employers first appearing in `rows`
+    within `days` that were in the index before (a brand-new employer is a new board)."""
+    if not len(rows):
+        return []
+    co = ctx.ix.company[rows].astype(np.int64)
+    sc = ctx.ix.scraped[rows].astype(np.int64)
+    order = np.argsort(co, kind="stable")
+    cs, ss = co[order], sc[order]
+    starts = np.flatnonzero(np.concatenate(([True], cs[1:] != cs[:-1])))
+    first = np.minimum.reduceat(ss, starts)
+    cnt = np.diff(np.concatenate((starts, [len(cs)])))
+    comp = cs[starts]
+    ok = (first >= ctx.now - days * 86400) & (ctx.cofirst[comp] <= ctx.now - (days + GRACE_DAYS) * 86400)
+    out = [(int(c), int(n), int(f)) for c, n, f in zip(comp[ok], cnt[ok], first[ok])]
+    out.sort(key=lambda t: -t[1])
+    return out
+
+
+def _region_list(items, ctx=None) -> list:
+    out = []
+    for it in items:
+        kind, _, key = it.partition(":")
+        kind, key = kind.strip().lower(), key.strip().lower()
+        if kind not in ("country", "city") or not key:
+            raise ValueError(f"Region {it!r} must look like country:india or city:bengaluru.")
+        if kind == "country":
+            key = COUNTRY_ALIASES.get(key, key)
+        out.append((kind, key))
+    return out
+
+
+def region_query(query: dict, regions) -> dict:
+    """The query with country/city replaced by the given (kind, key) regions."""
+    q = {k: v for k, v in query.items() if k not in ("country", "city")}
+    for kind in ("country", "city"):
+        vals = [k for kd, k in regions if kd == kind]
+        if vals:
+            q[kind] = [",".join(vals)]
+    return q
+
+
+def region_obj(regions) -> dict:
+    if len(regions) == 1:
+        kind, key = regions[0]
+        return {"id": f"{kind}:{key}", "kind": kind, "key": key, "label": label_of(kind, key)}
+    return {"id": ",".join(f"{k}:{v}" for k, v in regions), "kind": "combined",
+            "key": ",".join(v for _, v in regions), "label": " + ".join(label_of(k, v) for k, v in regions)}
+
+
+def regions_from_query(query: dict) -> list:
+    out = [("country", COUNTRY_ALIASES.get(v.lower(), v.lower())) for v in _list(query, "country")]
+    out += [("city", v.lower()) for v in _list(query, "city")]
+    return out
+
+
+def theme_keywords(items: list) -> list:
+    """Keywords from a `kw` list: preset ids expand to their keywords."""
+    out = []
+    for it in items:
+        k = it.strip().lower()
+        if k in CONCEPT_BY_ID:
+            out += CONCEPT_BY_ID[k][3]
+        elif k:
+            out.append(k)
+    seen, res = set(), []
+    for k in out:
+        if k not in seen:
+            seen.add(k)
+            res.append(k)
+    return res[:60]
+
+
+def theme_mask(ctx, kws: list):
+    """(bool mask over rows, [{keyword, via, rows}])."""
+    live = ctx.live()
+    m = np.zeros(ctx.n, dtype=bool)
+    info = []
+    for kw in kws:
+        rs, rt = ctx.kw_rows(kw)
+        ns, nt = int(live[rs].sum()), int(live[rt].sum())
+        via = "skill+title" if ns and nt else "skill" if ns else "title" if nt else "none"
+        m[rs] = True
+        m[rt] = True
+        info.append({"keyword": kw, "via": via, "_rs": rs, "_rt": rt})
+    return m, info
+
+
+def kw_info(info: list, mask: np.ndarray) -> list:
+    out = []
+    for i in info:
+        t = np.zeros(len(mask), dtype=bool)
+        t[i["_rs"]] = True
+        t[i["_rt"]] = True
+        out.append({"keyword": i["keyword"], "roles": int((t & mask).sum()), "via": i["via"]})
+    return out
+
+
+def _flow_filters(query: dict, applied: dict) -> tuple:
+    countries = [v for v in applied.get("country", [])]
+    levels = [v for v in applied.get("level", [])]
+    return countries, levels
+
+
+def growth_fn(ctx, conn, sel: Sel):
+    """skill -> growth_4w from the weekly table, or None when the filters cannot be split there."""
+    flow = flow_or_none(conn)
+    if flow is None or set(sel.applied) - {"exclude_aggregators", "country", "level"}:
+        return lambda s: None
+    countries, levels = _flow_filters({}, sel.applied)
+    mat, idx = flow.skill_matrix(countries, levels)
+
+    def g(skill):
+        i = idx.get(skill)
+        return _r(flow.growth_4w(mat[i])) if i is not None else None
+    return g
+
+
+def skill_row(ctx, sel: Sel, code: int, growth) -> dict:
+    sk_rows, b = ctx.skills()
+    rows = sk_rows[b[code]:b[code + 1]]
+    rows = rows[sel.mask[rows]]
+    name = ctx.ix.v_skill.values[code]
+    m = metrics_for_rows(ctx, rows, sel.total)
+    co = ctx.ix.company[rows]
+    top = top_counts(co, ctx.ix.v_company.values, 3, ctx.C + 1) if len(rows) else []
+    return {"skill": name, **m, "growth_4w": growth(name), "top_companies": [{"company": k, "roles": n} for k, n in top]}
+
+
+def has_skill(ctx) -> np.ndarray:
+    with ctx._lock:
+        hit = ctx._d.get("has_skill")
+        if hit is None:
+            hit = ctx._d["has_skill"] = np.diff(ctx.ix.skills_ptr) > 0
+        return hit
+
+
+# ---------------------------------------------------------------------------------------
+# lm_meta
+# ---------------------------------------------------------------------------------------
+def lm_meta(ctx, conn, query):
+    rows = np.flatnonzero(ctx.live())
+    dims = {}
+    for dim, cap in (("country", None), ("city", 300), ("function", None), ("category", None),
+                     ("seniority", None), ("education", None), ("yoe", None), ("level", None),
+                     ("arrangement", None), ("sector", None), ("industry", 100), ("funding_stage", None),
+                     ("listed", None), ("hq", None), ("cap_band", None), ("employee_band", None)):
+        codes, keys = ctx.dim(dim)
+        c = codes[rows]
+        cnt = np.bincount(c[c >= 0], minlength=len(keys))
+        order = [i for i in np.argsort(-cnt, kind="stable") if cnt[i] > 0][:cap]
+        dims[dim] = [{"key": keys[i], "label": label_of(dim, keys[i]), "roles": int(cnt[i])} for i in order]
+    # the country each listed city mostly sits in
+    cc, ck = ctx.dim("city")
+    sc, sk = ctx.dim("country")
+    ok = (cc[rows] >= 0) & (sc[rows] >= 0)
+    if ok.any():
+        S = len(sk) + 1
+        u, n = np.unique(cc[rows][ok].astype(np.int64) * S + sc[rows][ok], return_counts=True)
+        best = {}
+        for k, cnt in zip(u, n):
+            city, country = int(k // S), int(k % S)
+            if city not in best or cnt > best[city][1]:
+                best[city] = (country, cnt)
+        for r in dims["city"]:
+            i = ctx.key_index("city").get(r["key"])
+            r["country"] = sk[best[i][0]] if i in best else None
+    st = skill_stats(ctx, ctx.live())
+    order = [i for i in np.argsort(-st["roles"], kind="stable")[:300] if st["roles"][i] > 0]
+    sv = ctx.ix.v_skill.values
+    dims["skill"] = [{"key": sv[i], "label": label_of("skill", sv[i]), "roles": int(st["roles"][i])} for i in order]
+    fl = _FLOW["flow"]
+    return {"as_of": _iso(ctx.ix.loaded_at), "roles": int(len(rows)),
+            "roles_incl_aggregators": int(ctx.ix.alive.sum()), "dims": dims,
+            "concepts": [{"id": i, "name": n, "group": g, "keywords": k} for i, n, g, k in CONCEPTS],
+            "programmes": [{"id": i, "name": n, "functions": f, "skills": s} for i, n, f, s in PROGRAMMES],
+            "personas": PERSONA_TABS, "limits": LIMITS,
+            "flow": ({"first_week": fl.weeks[0].isoformat(), "last_week": fl.weeks[fl.complete - 1].isoformat(),
+                      "built_at": _iso(fl.built_at)} if fl else None),
+            "method": "Counts of live roles by dimension; a role has at most one value per dimension except skills."}
+
+
+# ---------------------------------------------------------------------------------------
+# lm_breakdown
+# ---------------------------------------------------------------------------------------
+def lm_breakdown(ctx, conn, query):
+    sel = parse_filters(ctx, conn, query)
+    by = [d.lower() for d in _list(query, "by")][:2] or ["function"]
+    for d in by:
+        if d not in BREAKDOWN_DIMS:
+            raise ValueError(f"Unknown dimension {d!r}. Use one of: {', '.join(BREAKDOWN_DIMS)}.")
+    limit = _int(_q1(query, "limit"), 25, 1, 200)
+    total = sel.total
+    method = METHOD_ROLES
+    if by == ["skill"]:
+        st = skill_stats(ctx, sel.mask)
+        order = [i for i in np.argsort(-st["roles"], kind="stable")[:limit] if st["roles"][i] > 0]
+        g = growth_fn(ctx, conn, sel)
+        rows = [{"key": r["skill"], "label": label_of("skill", r["skill"]),
+                 **{k: v for k, v in r.items() if k not in ("skill", "growth_4w", "top_companies")}}
+                for r in (skill_row(ctx, sel, i, g) for i in order)]
+        return sel.env(by=by, rows=rows, method=method + " A role counts under each skill it names, so shares add up above 1.")
+    if "skill" in by:
+        raise ValueError("skill can only be used on its own in by=.")
+    if len(by) == 1:
+        codes, keys = ctx.dim(by[0])
+        g = codes[sel.rows]
+        K = len(keys)
+        a = agg(ctx, sel.rows, g, K)
+        order = [i for i in np.argsort(-a["roles"], kind="stable") if a["roles"][i] > 0]
+        rows = [{"key": keys[i], "label": label_of(by[0], keys[i]), **metric_row(a, i, total)} for i in order[:limit]]
+        rest = order[limit:]
+        return sel.env(by=by, rows=rows,
+                       other={"roles": int(sum(a["roles"][i] for i in rest)), "groups": len(rest)},
+                       unclassified={"roles": int((g < 0).sum())}, method=method)
+    (da, db) = by
+    ca, ka = ctx.dim(da)
+    cb, kb = ctx.dim(db)
+    ga, gb = ca[sel.rows], cb[sel.rows]
+    ta = np.bincount(ga[ga >= 0], minlength=len(ka))
+    tb = np.bincount(gb[gb >= 0], minlength=len(kb))
+    top_a = [i for i in np.argsort(-ta, kind="stable")[:limit] if ta[i] > 0]
+    top_b = [i for i in np.argsort(-tb, kind="stable")[:limit] if tb[i] > 0]
+    ra = np.full(len(ka) + 1, -1, dtype=np.int64)
+    ra[top_a] = np.arange(len(top_a))
+    rb = np.full(len(kb) + 1, -1, dtype=np.int64)
+    rb[top_b] = np.arange(len(top_b))
+    xa, xb = ra[ga], rb[gb]
+    g = np.where((xa >= 0) & (xb >= 0), xa * max(1, len(top_b)) + xb, -1)
+    K = max(1, len(top_a) * len(top_b))
+    a = agg(ctx, sel.rows, g, K)
+    rows = []
+    for i in np.argsort(-a["roles"], kind="stable"):
+        if a["roles"][i] <= 0:
+            break
+        ia, ib = divmod(int(i), max(1, len(top_b)))
+        rows.append({"keys": [ka[top_a[ia]], kb[top_b[ib]]], **metric_row(a, int(i), total)})
+    return sel.env(by=by, rows=rows, method=method,
+                   keys_a=[{"key": ka[i], "label": label_of(da, ka[i]), "roles": int(ta[i])} for i in top_a],
+                   keys_b=[{"key": kb[i], "label": label_of(db, kb[i]), "roles": int(tb[i])} for i in top_b])
+
+
+# ---------------------------------------------------------------------------------------
+# lm_skills, lm_concepts, lm_curriculum
+# ---------------------------------------------------------------------------------------
+GROWTH_BASIS = "weekly first-seen mentions, last 4 complete weeks vs the 4 before"
+
+
+def lm_skills(ctx, conn, query):
+    sel = parse_filters(ctx, conn, query)
+    limit = _int(_q1(query, "limit"), 40, 1, 200)
+    min_roles = _int(_q1(query, "min_roles"), 5, 1, 100000)
+    st = skill_stats(ctx, sel.mask)
+    g = growth_fn(ctx, conn, sel)
+    sv = ctx.ix.v_skill.values
+    focus = _q1(query, "focus").lower()
+    fcode = ctx.ix.v_skill.codes.get(focus) if focus else None
+    order = [i for i in np.argsort(-st["roles"], kind="stable") if st["roles"][i] >= min_roles and i != fcode][:limit]
+    if fcode is not None:
+        order = order[:max(0, limit - 1)]
+    out = [skill_row(ctx, sel, i, g) for i in order]
+    cooccur = None
+    ignored = dict(sel.ignored)
+    if focus and fcode is None:
+        ignored["focus"] = [focus]
+    if fcode is not None:
+        rows_f = ctx.skill_rows(focus)
+        rows_f = rows_f[sel.mask[rows_f]]
+        out.insert(0, skill_row(ctx, sel, fcode, g))
+        codes, _ = csr_take(ctx, rows_f)
+        cnt = np.bincount(codes, minlength=len(sv)) if len(codes) else np.zeros(len(sv), dtype=np.int64)
+        cooccur = []
+        for i in np.argsort(-cnt, kind="stable")[:60]:
+            if i == fcode or cnt[i] < 5 or not st["roles"][i]:
+                continue
+            lift = (cnt[i] / len(rows_f)) / (st["roles"][i] / sel.total) if len(rows_f) and sel.total else None
+            cooccur.append({"skill": sv[i], "co_roles": int(cnt[i]), "lift": _r(lift, 2)})
+            if len(cooccur) >= 25:
+                break
+    res = sel.env(roles_with_skills=int(has_skill(ctx)[sel.rows].sum()), growth_basis=GROWTH_BASIS, skills=out,
+                  method=METHOD_ROLES + " share = roles naming the skill / filtered roles.")
+    if cooccur is not None:
+        res["cooccur"] = cooccur
+    if ignored:
+        res["ignored"] = ignored
+    return res
+
+
+def parse_concepts(items: list) -> list:
+    """[(id|None, name, keywords, preset)] from `c` values: `Name:kw|kw`, preset ids, or both."""
+    out = []
+    parts = []
+    for it in items:
+        parts += [p.strip() for p in str(it).split(";") if p.strip()]
+    if not parts:
+        return [(i, n, list(k), True) for i, n, _g, k in CONCEPTS]
+    for p in parts[:LIMITS["concepts"]]:
+        if ":" in p:
+            name, _, kws = p.partition(":")
+            kw = [k.strip().lower() for k in kws.split("|") if k.strip()][:LIMITS["keywords_per_concept"]]
+            if not name.strip() or not kw:
+                raise ValueError(f"Concept {p!r} needs a name and keywords: Name:kw1|kw2.")
+            out.append((None, name.strip()[:60], kw, False))
+        else:
+            pid = p.lower().replace(" ", "_")
+            hit = CONCEPT_BY_ID.get(pid) or next((c for c in CONCEPTS if c[1].lower() == p.lower()), None)
+            if not hit:
+                raise ValueError(f"Unknown concept {p!r}. Presets: {', '.join(CONCEPT_BY_ID)}.")
+            out.append((hit[0], hit[1], list(hit[3]), True))
+    return out
+
+
+def lm_concepts(ctx, conn, query):
+    sel = parse_filters(ctx, conn, query)
+    concepts = parse_concepts(query.get("c") or [])
+    flow = flow_or_none(conn) if not (set(sel.applied) - {"exclude_aggregators", "country", "level"}) else None
+    countries, levels = _flow_filters({}, sel.applied)
+    mat = idx = None
+    if flow is not None:
+        mat, idx = flow.skill_matrix(countries, levels)
+    cc, ck = ctx.dim("country")
+    sv = ctx.ix.v_skill
+    out = []
+    for cid, name, kws, preset in concepts:
+        m, info = theme_mask(ctx, kws)
+        rows = np.flatnonzero(m & sel.mask)
+        lv = np.bincount(ctx.lvl[rows], minlength=3) if len(rows) else np.zeros(3, dtype=np.int64)
+        ccode, _ = csr_take(ctx, rows)
+        own = {sv.codes[k] for k in kws if k in sv.codes}
+        co_sk = []
+        if len(ccode):
+            cnt = np.bincount(ccode, minlength=len(sv.values))
+            for c in own:
+                cnt[c] = 0
+            co_sk = [{"skill": sv.values[i], "roles": int(cnt[i])} for i in np.argsort(-cnt, kind="stable")[:8] if cnt[i] > 0]
+        series = None
+        if mat is not None:
+            ids = [idx[k] for k in kws if k in idx]
+            if ids:
+                vec = mat[ids].sum(axis=0)
+                c = flow.complete
+                series = {"unit": "keyword mentions per week of first sight",
+                          "weeks": [w.isoformat() for w in flow.weeks[:c]], "values": [int(x) for x in vec[:c]],
+                          "basis": "skill-tagged keywords with >= 30 mentions; title-only matches are not in the series"}
+        gr = _r(flow.growth_4w(mat[[idx[k] for k in kws if k in idx]].sum(axis=0))) if (mat is not None and any(k in idx for k in kws)) else None
+        out.append({"id": cid, "name": name, "preset": preset, "roles": int(len(rows)),
+                    "share": _r(len(rows) / sel.total) if sel.total else 0.0,
+                    "new_30d": int(ctx.newrow[rows].sum()), "growth_4w": gr,
+                    "levels": {"entry": int(lv[0]), "mid": int(lv[1]), "experienced": int(lv[2])},
+                    "keywords": kw_info(info, sel.mask),
+                    "top_countries": [{"key": k, "roles": n} for k, n in top_counts(cc[rows], ck, 5)],
+                    "top_employers": [{"company": k, "roles": n} for k, n in
+                                      top_counts(ctx.ix.company[rows[ctx.noagg[rows]]], ctx.ix.v_company.values, 5, ctx.C + 1)],
+                    "top_co_skills": co_sk, "series": series})
+    return sel.env(concepts=out, method=METHOD_ROLES + " A keyword matches a role that names it as a skill or "
+                   "as a whole word/phrase in the title; `via` shows which.")
+
+
+def lm_curriculum(ctx, conn, query):
+    pid = _q1(query, "programme").lower()
+    prog = None
+    taught = [t.lower() for t in _list(query, "taught")]
+    defaults = None
+    if pid:
+        if pid not in PROGRAMME_BY_ID:
+            raise ValueError(f"Unknown programme {pid!r}. Presets: {', '.join(PROGRAMME_BY_ID)}.")
+        prog = PROGRAMME_BY_ID[pid]
+        taught = list(dict.fromkeys(taught + prog[3]))
+        if "*" not in _list(query, "function"):
+            defaults = {"function": prog[2]}
+    sel = parse_filters(ctx, conn, query, defaults=defaults)
+    taught = list(dict.fromkeys(taught))[:200]
+    sv = ctx.ix.v_skill
+    codes = [sv.codes[t] for t in taught if t in sv.codes]
+    unknown = [t for t in taught if t not in sv.codes]
+    st = skill_stats(ctx, sel.mask)
+    g = growth_fn(ctx, conn, sel)
+    limit = _int(_q1(query, "limit"), 25, 1, 100)
+    cov_mask = np.zeros(ctx.n, dtype=bool)
+    for t in taught:
+        cov_mask[ctx.skill_rows(t)] = True
+    hit = int((cov_mask & sel.mask).sum())
+    tagged = int(has_skill(ctx)[sel.rows].sum())
+    mentions = int(st["roles"].sum())
+    taught_m = int(sum(st["roles"][c] for c in codes))
+    tset = set(codes)
+    demand = [i for i in np.argsort(-st["roles"], kind="stable") if st["roles"][i] > 0 and i not in tset][:limit]
+    thresh = max(1, int(0.001 * sel.total))
+    low = sorted([c for c in codes if st["roles"][c] < thresh], key=lambda c: st["roles"][c])[:limit]
+    tsorted = sorted(codes, key=lambda c: -st["roles"][c])
+    def row(c, t=None):
+        r = skill_row(ctx, sel, c, g)
+        r.pop("top_companies")
+        if t is not None:
+            r = {"skill": r["skill"], "taught": t, **{k: v for k, v in r.items() if k != "skill"}}
+        return r
+    return sel.env(
+        roles_with_skills=tagged,
+        programme=({"id": prog[0], "name": prog[1], "functions": prog[2]} if prog else None),
+        taught=taught, taught_unknown=unknown,
+        coverage=_r(hit / sel.total) if sel.total else None,
+        coverage_of_tagged=_r(hit / tagged) if tagged else None,
+        demand_weighted_coverage=_r(taught_m / mentions) if mentions else None,
+        missing=[row(i) for i in demand],
+        low_demand=[{k: v for k, v in row(c).items() if k in ("skill", "roles", "share", "new_30d", "growth_4w")} for c in low],
+        skills=[row(c, True) for c in tsorted[:200]],
+        method=METHOD_ROLES + " coverage = filtered roles naming at least one taught skill / filtered roles; "
+        "demand_weighted_coverage = taught-skill mentions / all skill mentions.")
+
+
+# ---------------------------------------------------------------------------------------
+# lm_employers, lm_flow
+# ---------------------------------------------------------------------------------------
+def lm_employers(ctx, conn, query):
+    sel = parse_filters(ctx, conn, query)
+    sort = _q1(query, "sort", "roles")
+    if sort not in ("roles", "new_30d", "entry", "growth"):
+        raise ValueError("sort must be roles, new_30d, entry or growth.")
+    limit = _int(_q1(query, "limit"), 50, 1, 200)
+    min_roles = _int(_q1(query, "min_roles"), 1, 1, 100000)
+    g30 = growth_window(conn, query, 30)
+    rows_s, b = company_rows(ctx, sel)
+    cnt = np.diff(b)
+    cand = [c for c in np.flatnonzero(cnt >= min_roles)]
+    names = ctx.ix.v_company.values
+    keyf = {"roles": lambda c: -cnt[c],
+            "new_30d": lambda c: -int(ctx.newrow[rows_s[b[c]:b[c + 1]]].sum()),
+            "entry": lambda c: -int((ctx.lvl[rows_s[b[c]:b[c + 1]]] == 0).sum()),
+            "growth": lambda c: -(growth_for(g30, [names[c]])[0] if g30 and growth_for(g30, [names[c]])[0] is not None else -9)}[sort]
+    cand.sort(key=lambda c: (keyf(c), -cnt[c]))
+    out = [employer_row(ctx, rows_s[b[c]:b[c + 1]], int(c), g30) for c in cand[:limit]]
+    return sel.env(employers_total=len(cand), sort=sort, employers=out,
+                   growth={"as_of": g30["as_of"], "since": g30["since"]} if g30 else None,
+                   method=METHOD_ROLES + " growth_30d is the same-store change in open roles from the daily panel; "
+                   "hq is the sourced headquarters country, home is inferred from where its postings are.")
+
+
+FLOW_DIMS = ("country", "function", "seniority", "education", "level")
+
+
+def lm_flow(ctx, conn, query):
+    flow = get_flow(conn)
+    cap = hist_cap(query)
+    weeks_n = _int(_q1(query, "weeks"), FLOW_WEEKS, 1, FLOW_WEEKS)
+    if cap:
+        weeks_n = min(weeks_n, max(1, -(-cap // 7)))
+    horizon = _int(_q1(query, "forecast"), 8, 0, 12)
+    by = _q1(query, "by").lower() or None
+    skills = [s.lower() for s in _list(query, "skill")]
+    keys = [k for k in _list(query, "keys")] or None
+    if by is None and skills:
+        by, keys = "skill", skills
+    if by and by not in FLOW_DIMS + ("skill",):
+        raise ValueError("by must be one of: " + ", ".join(FLOW_DIMS + ("skill",)))
+    filt, unsupported, applied = {}, [], {}
+    for dim in FILTER_DIMS + ("skill", "entity"):
+        vals = _norm_values(dim, _list(query, dim))
+        if not vals:
+            continue
+        if dim in FLOW_DIMS:
+            filt[dim] = set(vals)
+            applied[dim] = vals
+        elif not (dim == "skill" and by == "skill"):
+            unsupported.append(dim)
+    c = flow.complete
+    lo = max(0, c - weeks_n)
+    if by == "skill":
+        mat, idx = flow.skill_matrix(filt.get("country", ()), filt.get("level", ()))
+        if keys:
+            names = [k.lower() for k in keys if k.lower() in idx]
+        else:
+            tot = mat[:, :c].sum(axis=1)
+            names = [flow.sv["skill"][i] for i in np.argsort(-tot, kind="stable")[:6] if tot[i] > 0]
+        series = [(n, mat[idx[n]]) for n in names]
+    else:
+        series = flow.series(filt, by, keys)
+    out = []
+    for key, vec in series:
+        vals = vec[lo:c]
+        f, why = holt_damped(vals, horizon) if horizon else (None, None)
+        if f:
+            f["weeks"] = [(flow.weeks[c] + _dt.timedelta(days=7 * i)).isoformat() for i in range(horizon)]
+        out.append({"key": key, "label": "All roles" if key == "total" else label_of(by or "", key),
+                    "values": [int(x) for x in vals], "forecast": f, "forecast_refused": why})
+    partial = int(series[0][1][c]) if series else 0
+    return {"as_of": _iso(flow.built_at), "filters": applied, "unsupported_filters": unsupported,
+            "weeks": [w.isoformat() for w in flow.weeks[lo:c]],
+            "partial_week": {"week": flow.weeks[c].isoformat(), "roles": partial},
+            "unit": "roles first seen by us per week", "series": out,
+            "excluded_new_board_roles": flow.excluded,
+            "method": "Weekly count of postings first seen by us (not posted-on). Aggregators and the first 7 days "
+                      "of any careers board new to us are left out, so coverage growth is not read as hiring. "
+                      "Forecasts are labelled, carry an interval and are shown with the history they extend."}
+
+
+# ---------------------------------------------------------------------------------------
+# lm_region, lm_regions, lm_fdi, lm_clusters
+# ---------------------------------------------------------------------------------------
+def _foreign(ctx, rows: np.ndarray, region_countries: set) -> dict:
+    co = ctx.ix.company[rows].astype(np.int64)
+    roles = np.bincount(co, minlength=ctx.C + 1)
+    out = {}
+    for basis, attr, note in (
+            ("sourced", "hq", "sourced headquarters country (company_entities)"),
+            ("inferred", "home", "inferred: country holding most of the employer's live postings")):
+        t, keys = ctx.co_attr(attr)
+        known = (t >= 0) & (roles > 0)
+        foreign_keys = np.array([k not in region_countries for k in keys] + [False])
+        isf = np.zeros(ctx.C + 1, dtype=bool)
+        isf[known] = foreign_keys[t[known]]
+        d = {"employers_with_hq" if basis == "sourced" else "employers": int(known.sum()),
+             "foreign_employers": int(isf.sum()), "foreign_roles": int(roles[isf].sum()),
+             "known_roles": int(roles[known].sum())}
+        d["foreign_share"] = _r(d["foreign_roles"] / d["known_roles"]) if d["known_roles"] else None
+        d["basis"] = note
+        out[basis] = d
+    return out
+
+
+def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: int) -> dict:
+    sel = parse_filters(ctx, conn, region_query(query, regions))
+    rows = sel.rows[ctx.noagg[sel.rows]]
+    total = len(rows)
+    lv = np.bincount(ctx.lvl[rows], minlength=3) if total else np.zeros(3, dtype=np.int64)
+    fc, fk = ctx.dim("function")
+    sc_, sk_ = ctx.dim("sector")
+    cc, ck = ctx.dim("country")
+    co = ctx.ix.company[rows]
+    sect = sc_[rows]
+    region_countries = {k for kd, k in regions if kd == "country"}
+    if not region_countries and total:       # a city: its dominant country
+        top = top_counts(cc[rows], ck, 1)
+        region_countries = {top[0][0]} if top else set()
+    ent = entrants(ctx, rows)
+    codes, _ = csr_take(ctx, rows)
+    sv = ctx.ix.v_skill.values
+    sal = []
+    if all(kd == "country" for kd, _ in regions):
+        tab = salary_table(conn)
+        for _, k in regions:
+            sal += [dict(x) for x in tab.get(k, [])]
+        sal.sort(key=lambda x: -x["n"])
+    return {"region": region_obj(regions), "total": total, "filters": sel.applied,
+            "share_of_market": _r(total / market_total) if market_total else None,
+            "new_30d": int(ctx.newrow[rows].sum()),
+            "levels": {k: _r(lv[i] / total) if total else None for i, k in enumerate(LEVELS)},
+            "functions": [{"key": k, "label": label_of("function", k), "roles": n, "share": _r(n / total)}
+                          for k, n in top_counts(fc[rows], fk, limit)],
+            "sectors": [{"key": k, "roles": n, "share": _r(n / total)} for k, n in top_counts(sect, sk_, limit)],
+            "sector_unclassified_share": _r((sect < 0).sum() / total) if total else None,
+            "top_employers": [{"company": k, "roles": n, "share": _r(n / total)}
+                              for k, n in top_counts(co, ctx.ix.v_company.values, limit, ctx.C + 1)],
+            "top_skills": [{"skill": k, "roles": n, "share": _r(n / total)}
+                           for k, n in top_counts(codes, sv, 15, len(sv))] if len(codes) else [],
+            "foreign": _foreign(ctx, rows, region_countries) if total else {},
+            "new_entrants": [{"company": ctx.ix.v_company.values[c], "roles": n, "first_seen": _day(f),
+                              "hq": _attr(ctx, "hq", c)} for c, n, f in ent[:limit]],
+            "salary": sal[:6],
+            "salary_note": "Median of the stated midpoint, country level only, roles that state pay."}
+
+
+def lm_region(ctx, conn, query):
+    regions = regions_from_query(query)
+    if not regions:
+        raise ValueError("lm_region needs country= and/or city=.")
+    limit = _int(_q1(query, "limit"), 10, 1, 50)
+    mkt = parse_filters(ctx, conn, region_query(query, []))
+    card = scorecard(ctx, conn, query, limit, regions, int(len(mkt.rows[ctx.noagg[mkt.rows]])))
+    out = {"as_of": _iso(ctx.ix.loaded_at), **card}
+    out["method"] = (METHOD_ROLES + " foreign shows both bases: sourced HQ and inferred home. new_entrants are "
+                     "employers first appearing here within 90 days that were already in the index before.")
+    return out
+
+
+def lm_regions(ctx, conn, query):
+    regs = _list(query, "regions")
+    if not regs:
+        raise ValueError("regions= is required, e.g. regions=country:india,city:bengaluru.")
+    regions = _region_list(regs)[:LIMITS["regions"]]
+    limit = _int(_q1(query, "limit"), 5, 1, 20)
+    mkt = parse_filters(ctx, conn, region_query(query, []))
+    mt = int(len(mkt.rows[ctx.noagg[mkt.rows]]))
+    cards = []
+    for r in regions:
+        c = scorecard(ctx, conn, query, limit, [r], mt)
+        c.pop("filters", None)
+        cards.append(c)
+    return {"as_of": _iso(ctx.ix.loaded_at), "filters": mkt.applied, "regions": cards,
+            "method": METHOD_ROLES + " Every region is measured under the same other filters."}
+
+
+def auto_peers(ctx, exclude: set, k: int = 5) -> list:
+    codes, keys = ctx.dim("country")
+    rows = np.flatnonzero(ctx.live())
+    cnt = np.bincount(codes[rows][codes[rows] >= 0], minlength=len(keys))
+    out = []
+    for i in np.argsort(-cnt, kind="stable"):
+        if keys[i] in NON_COUNTRY or keys[i] in exclude:
+            continue
+        out.append(("country", keys[i]))
+        if len(out) >= k:
+            break
+    return out
+
+
+def lm_fdi(ctx, conn, query):
+    regions = regions_from_query(query)
+    if not regions:
+        raise ValueError("lm_fdi needs country= and/or city= for the region.")
+    limit = _int(_q1(query, "limit"), 25, 1, 100)
+    min_peer = _int(_q1(query, "min_peer_roles"), 10, 1, 100000)
+    sel = parse_filters(ctx, conn, query)
+    rows = sel.rows[ctx.noagg[sel.rows]]
+    rcountries = {k for kd, k in regions if kd == "country"}
+    cc, ck = ctx.dim("country")
+    if not rcountries:
+        top = top_counts(cc[rows], ck, 1)
+        rcountries = {top[0][0]} if top else set()
+    g30 = growth_window(conn, query, 30)
+    rows_s, b = company_rows(ctx, sel)
+    cnt = np.diff(b)
+    t_hq, k_hq = ctx.co_attr("hq")
+    t_home, k_home = ctx.co_attr("home")
+    sourced, inferred = [], []
+    for c in np.flatnonzero(cnt > 0):
+        hq = k_hq[t_hq[c]] if t_hq[c] >= 0 else None
+        home = k_home[t_home[c]] if t_home[c] >= 0 else None
+        if hq is not None and hq not in rcountries:
+            sourced.append(int(c))
+        elif hq is None and home is not None and home not in rcountries:
+            inferred.append(int(c))
+    sourced.sort(key=lambda c: -cnt[c])
+    inferred.sort(key=lambda c: -cnt[c])
+    def emp(c):
+        return employer_row(ctx, rows_s[b[c]:b[c + 1]], c, g30)
+    foreign_sourced = [emp(c) for c in sourced[:limit]]
+    foreign_inferred = []
+    for c in inferred[:limit]:
+        r = emp(c)
+        for k in ("hq", "growth_30d", "growth_flag", "functions", "cities", "industry", "cap_band", "entry_roles",
+                  "experienced_roles"):
+            r.pop(k, None)
+        foreign_inferred.append(r)
+    ent_rows = []
+    for c, n, f in entrants(ctx, rows)[:limit]:
+        ent_rows.append({"company": ctx.ix.v_company.values[c], "roles": n, "first_seen_in_region": _day(f),
+                         "roles_elsewhere": int(co_roles(ctx)[c]) - n, "hq": hq_obj(ctx, c)})
+    peers = _region_list(_list(query, "peers"))[:LIMITS["regions"]] if _list(query, "peers") else auto_peers(ctx, rcountries)
+    in_region = np.zeros(ctx.C + 1, dtype=bool)
+    in_region[ctx.ix.company[rows]] = True
+    peer_roles = np.zeros(ctx.C + 1, dtype=np.int64)
+    peer_new = np.zeros(ctx.C + 1, dtype=np.int64)
+    by_peer = {}
+    for kd, k in peers:
+        ps = parse_filters(ctx, conn, region_query(query, [(kd, k)]))
+        pr = ps.rows[ctx.noagg[ps.rows]]
+        pc = np.bincount(ctx.ix.company[pr], minlength=ctx.C + 1)
+        peer_roles += pc
+        peer_new += np.bincount(ctx.ix.company[pr], weights=ctx.newrow[pr], minlength=ctx.C + 1).astype(np.int64)
+        by_peer[f"{kd}:{k}"] = pc
+    cand = np.flatnonzero((peer_roles >= min_peer) & ~in_region)
+    cand = cand[np.argsort(-peer_roles[cand], kind="stable")][:limit]
+    names = ctx.ix.v_company.values
+    prospects = []
+    for c in cand:
+        c = int(c)
+        gr, fl = growth_for(g30, [names[c]]) if g30 else (None, "unobserved")
+        prospects.append({"company": names[c], "peer_roles": int(peer_roles[c]), "peer_new_30d": int(peer_new[c]),
+                          "by_peer": [{"region": p, "roles": int(v[c])} for p, v in
+                                      sorted(by_peer.items(), key=lambda kv: -kv[1][c])[:3] if v[c]],
+                          "growth_30d": _r(gr), "growth_flag": fl, "hq": hq_obj(ctx, c), "home": home_obj(ctx, c),
+                          "sector": _attr(ctx, "sector", c), "ticker": _attr(ctx, "ticker", c),
+                          "funding_stage": _attr(ctx, "funding_stage", c),
+                          "employee_band": _attr(ctx, "employee_band", c)})
+    return sel.env(region=region_obj(regions),
+                   peers=[{"id": f"{k}:{v}", "label": label_of(k, v)} for k, v in peers],
+                   foreign_sourced=foreign_sourced, foreign_inferred=foreign_inferred, entrants=ent_rows,
+                   prospects=prospects,
+                   method=METHOD_ROLES + " foreign_sourced uses the sourced HQ country, foreign_inferred only employers "
+                   "with no sourced HQ and uses the inferred home; prospects hire in the peer regions and not here.")
+
+
+def lm_clusters(ctx, conn, query):
+    cand_kind = _q1(query, "candidates", "country").lower()
+    if cand_kind not in ("country", "city"):
+        raise ValueError("candidates must be country or city.")
+    within = COUNTRY_ALIASES.get(_q1(query, "within").lower(), _q1(query, "within").lower())
+    min_roles = _int(_q1(query, "min_roles"), 30, 1, 1000000)
+    limit = _int(_q1(query, "limit"), 30, 1, 100)
+    w = {"demand": _flt(_q1(query, "w_demand"), 0.4), "growth": _flt(_q1(query, "w_growth"), 0.25),
+         "experienced": _flt(_q1(query, "w_experienced"), 0.2), "competition": _flt(_q1(query, "w_competition"), 0.15)}
+    w = {k: max(0.0, v) for k, v in w.items()}
+    if not sum(w.values()):
+        raise ValueError("At least one weight must be above zero.")
+    sel = parse_filters(ctx, conn, query, skip=("country", "city"))
+    rows = sel.rows[ctx.noagg[sel.rows]]
+    codes, keys = ctx.dim(cand_kind)
+    g = codes[rows]
+    sc, sk = ctx.dim("country")
+    if cand_kind == "city":
+        S = len(sk) + 1
+        ok = (g >= 0) & (sc[rows] >= 0)
+        u, n = np.unique(g[ok].astype(np.int64) * S + sc[rows][ok], return_counts=True)
+        dom = {}
+        for kk, cnt in zip(u, n):
+            ci, si = int(kk // S), int(kk % S)
+            if ci not in dom or cnt > dom[ci][1]:
+                dom[ci] = (si, cnt)
+        if within:
+            wi = {i for i, (s, _) in dom.items() if sk[s] == within}
+            keep = np.zeros(len(keys) + 1, dtype=bool)
+            keep[list(wi)] = True
+            g = np.where(keep[g], g, -1)
+    else:
+        bad = np.array([k in NON_COUNTRY for k in keys] + [True])
+        g = np.where(bad[g], -1, g)
+    K = len(keys)
+    a = agg(ctx, rows, g, K)
+    ok = g >= 0
+    pair, pc = np.unique(g[ok].astype(np.int64) * (ctx.C + 1) + ctx.ix.company[rows][ok], return_counts=True)
+    topc = np.zeros(K, dtype=np.int64)
+    np.maximum.at(topc, pair // (ctx.C + 1), pc)
+    cand = [i for i in range(K) if a["roles"][i] >= min_roles]
+    growth, basis = {}, ""
+    if cand_kind == "country":
+        flow = flow_or_none(conn)
+        if flow is not None:
+            filt = {d: set(sel.applied[d]) for d in FLOW_DIMS if d in sel.applied and d != "country"}
+            for key, vec in flow.series(filt, "country", None, top=10 ** 6):
+                growth[key] = flow.growth_4w(vec)
+            basis = "weekly_flow_filtered"
+    else:
+        g30 = growth_window(conn, query, 30)
+        if g30:
+            try:
+                import intel
+                m = intel.movers(conn, kind="city", days=30, group="market", min_base=1, limit=200)
+                for r in m.get("surges", []) + m.get("declines", []):
+                    if r.get("pct") is not None:
+                        growth[r["key"]] = r["pct"] / 100.0
+                basis = "same_store_all_functions"
+            except Exception:
+                conn.rollback()
+    vals = {i: growth.get(keys[i]) for i in cand}
+    known = sorted(v for v in vals.values() if v is not None)
+    med = known[len(known) // 2] if known else 0.0
+    def scale(xs):
+        lo, hi = min(xs), max(xs)
+        return [0.5 if hi == lo else (x - lo) / (hi - lo) for x in xs]
+    comp = {}
+    if cand:
+        comp["demand"] = scale([float(a["roles"][i]) for i in cand])
+        comp["growth"] = scale([vals[i] if vals[i] is not None else med for i in cand])
+        comp["experienced"] = scale([a["exp"][i] / a["roles"][i] for i in cand])
+        comp["competition"] = scale([math.log1p(a["employers"][i]) for i in cand])
+    sw = sum(w.values())
+    out = []
+    for j, i in enumerate(cand):
+        c = {k: _r(comp[k][j], 3) for k in comp}
+        out.append({"key": keys[i], "label": label_of(cand_kind, keys[i]),
+                    "country": sk[dom[i][0]] if cand_kind == "city" and i in dom else (keys[i] if cand_kind == "country" else None),
+                    "score": _r(100 * sum(w[k] * comp[k][j] for k in w) / sw, 1),
+                    "roles": int(a["roles"][i]), "new_30d": int(a["new"][i]), "growth": _r(vals[i]),
+                    "growth_basis": basis if vals[i] is not None else None,
+                    "experienced_share": _r(a["exp"][i] / a["roles"][i]), "employers": int(a["employers"][i]),
+                    "top_employer_share": _r(topc[i] / a["roles"][i]), "components": c})
+    out.sort(key=lambda r: -r["score"])
+    return sel.env(candidates=cand_kind, within=within or None,
+                   weights={k: _r(v / sw, 3) for k, v in w.items()}, rows=out[:limit],
+                   method="Each component is min-max scaled across the candidates (0..1); score = weighted mean x 100. "
+                          "competition is the breadth of the employer base (log of distinct employers), not contest.")
+
+
+# ---------------------------------------------------------------------------------------
+# lm_portfolio, lm_peers, lm_screener, lm_market_map, lm_radar
+# ---------------------------------------------------------------------------------------
+def match_company(ctx, conn, q: str):
+    """(label, company codes) for a name or entity key; ([]) when nothing live matches."""
+    codes = entity_codes(ctx, conn, q)
+    names = [ctx.ix.v_company.values[c] for c in codes]
+    label = names[0] if len(names) == 1 else (q.split(":", 1)[1] if ":" in q[:3] else q)
+    return label, codes
+
+
+def portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b) -> Optional[dict]:
+    label, codes = match_company(ctx, conn, q)
+    parts = [rows_s[b[c]:b[c + 1]] for c in codes if b[c + 1] > b[c]]
+    if not parts:
+        return None
+    rows = np.concatenate(parts)
+    ix = ctx.ix
+    names = [ix.v_company.values[c] for c in codes]
+    lv = ctx.lvl[rows]
+    fc, fk = ctx.dim("function")
+    cc, ck = ctx.dim("country")
+    ci, cik = ctx.dim("city")
+    sv = ix.v_skill.values
+    skc, _ = csr_take(ctx, rows)
+    exec_n = int((ix.rt[rows] == ix.v_rt.codes.get("lead_exec", -1)).sum())
+    # a city is new when its first live role is inside the window and the employer is not itself new
+    est = (ctx.cofirst[ix.company[rows]] <= ctx.now - (NEW_DAYS + GRACE_DAYS) * 86400)
+    g_ = ci[rows]
+    newc = []
+    if g_.max(initial=-1) >= 0:
+        okc = g_ >= 0
+        order = np.argsort(g_[okc], kind="stable")
+        gg, ss, ee = g_[okc][order], ix.scraped[rows][okc][order].astype(np.int64), est[okc][order]
+        starts = np.flatnonzero(np.concatenate(([True], gg[1:] != gg[:-1])))
+        first = np.minimum.reduceat(ss, starts)
+        okk = np.minimum.reduceat(ee.astype(np.int8), starts) > 0
+        newc = [cik[int(gg[s])] for s, f, o in zip(starts, first, okk) if o and f >= ctx.now - NEW_DAYS * 86400]
+    gr30 = growth_for(gs[30], names) if gs.get(30) else (None, "unobserved")
+    gr90 = growth_for(gs[90], names) if gs.get(90) else (None, None)
+    c0 = codes[0]
+    out = {"query": q, "company": label, "matched": names, "roles": int(len(rows)),
+           "new_30d": int(ctx.newrow[rows].sum()), "entry_roles": int((lv == 0).sum()),
+           "experienced_share": _r((lv == 2).sum() / len(rows)), "exec_roles": exec_n,
+           "exec_share": _r(exec_n / len(rows)), "growth_30d": _r(gr30[0]), "growth_90d": _r(gr90[0]),
+           "growth_flag": gr30[1],
+           "functions": [{"key": k, "roles": n} for k, n in top_counts(fc[rows], fk, 5)],
+           "countries": [{"key": k, "roles": n} for k, n in top_counts(cc[rows], ck, 5)],
+           "new_cities_30d": newc[:10],
+           "top_skills": [{"skill": k, "roles": n} for k, n in top_counts(skc, sv, 8, len(sv))] if len(skc) else [],
+           "sector": _attr(ctx, "sector", c0), "funding_stage": _attr(ctx, "funding_stage", c0),
+           "listed": _attr(ctx, "listed", c0), "ticker": _attr(ctx, "ticker", c0), "rank": None}
+    t, keys = ctx.co_attr("sector")
+    if t[c0] >= 0 and gs.get(30) is not None:
+        peers = np.flatnonzero((t == t[c0]) & (co_roles(ctx) > 0))
+        cr = co_roles(ctx)
+        mine = int(sum(cr[c] for c in codes))
+        gv = {int(p): growth_for(gs[30], [ix.v_company.values[p]])[0] for p in peers}
+        mg = gr30[0]
+        ranked = [v for v in gv.values() if v is not None]
+        out["rank"] = {"group": f"sector: {keys[t[c0]]}", "n": int(len(peers)),
+                       "by_roles": 1 + int((cr[peers] > mine).sum()),
+                       "by_growth_30d": (1 + sum(1 for v in ranked if v > mg)) if mg is not None else None}
+    return out
+
+
+def _windows(conn, query):
+    return {30: growth_window(conn, query, 30), 90: growth_window(conn, query, 90)}
+
+
+def lm_portfolio(ctx, conn, query):
+    names = _list(query, "companies")[:LIMITS["portfolio"]]
+    if not names:
+        raise ValueError("companies= is required (names or entity keys, comma-separated).")
+    sel = parse_filters(ctx, conn, query)
+    rows_s, b = company_rows(ctx, sel)
+    gs = _windows(conn, query)
+    out, miss = [], []
+    for q in names:
+        e = portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b)
+        (out if e else miss).append(e or q)
+    return sel.env(companies=out, unmatched=miss,
+                   method=METHOD_ROLES + " growth_* is the same-store change in open roles from the daily panel "
+                   "(boards new to us and coverage steps excluded; null with growth_flag when not stateable).")
+
+
+def talent_overlap(ctx, codes: list, limit: int) -> list:
+    """Employers asking for the same skills in the same cities (signals.talent_competitors, computed
+    from the live index): [(company code, shared skill-city pairs, overlapping postings)]."""
+    ix = ctx.ix
+    sk_rows, b = ctx.skills()
+    cc, ck = ctx.dim("city")
+    sk_code = np.repeat(np.arange(len(b) - 1), np.diff(b))
+    city = cc[sk_rows]
+    live = ctx.live()[sk_rows] & (city >= 0)
+    comp = ix.company[sk_rows].astype(np.int64)
+    pair = sk_code.astype(np.int64) * (len(ck) + 1) + city
+    mine_c = np.zeros(ctx.C + 1, dtype=bool)
+    mine_c[codes] = True
+    mine = live & mine_c[comp]
+    mp = np.unique(pair[mine])
+    if not len(mp):
+        return []
+    cand = live & ~mine_c[comp]
+    idx = np.searchsorted(mp, pair[cand])
+    idx[idx >= len(mp)] = 0
+    hit = mp[idx] == pair[cand]
+    cco, cpair = comp[cand][hit], pair[cand][hit]
+    postings = np.bincount(cco, minlength=ctx.C + 1)
+    u = np.unique(cco * (int(pair.max()) + 1) + cpair)
+    shared = np.bincount(u // (int(pair.max()) + 1), minlength=ctx.C + 1)
+    order = np.lexsort((-postings, -shared))[:limit]
+    return [(int(c), int(shared[c]), int(postings[c])) for c in order if shared[c] > 0]
+
+
+def lm_peers(ctx, conn, query):
+    q = _q1(query, "company")
+    if not q:
+        raise ValueError("company= is required.")
+    limit = _int(_q1(query, "limit"), 8, 1, 12)
+    sel = parse_filters(ctx, conn, query)
+    rows_s, b = company_rows(ctx, sel)
+    gs = _windows(conn, query)
+    me = portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b)
+    if me is None:
+        raise LookupError(f"No live roles found for {q!r}.")
+    codes = entity_codes(ctx, conn, q)
+    given = _list(query, "peers")[:12]
+    peers, seen = [], set(codes)
+    for p in given:
+        e = portfolio_entry(ctx, conn, query, p, sel, gs, rows_s, b)
+        if e:
+            e["peer_source"] = "given"
+            peers.append(e)
+            seen.update(entity_codes(ctx, conn, p))
+    if not given:
+        for c, shared, post in talent_overlap(ctx, codes, limit * 2):
+            if len(peers) >= limit:
+                break
+            name = ctx.ix.v_company.values[c]
+            e = portfolio_entry(ctx, conn, query, name, sel, gs, rows_s, b)
+            if e:
+                e.update(peer_source="talent_overlap", shared_skill_city_pairs=shared, overlapping_postings=post)
+                peers.append(e)
+                seen.add(c)
+        t, keys = ctx.co_attr("sector")
+        tf, kf = ctx.co_attr("funding_stage")
+        tc, kc = ctx.co_attr("cap_band")
+        c0 = codes[0]
+        cr = co_roles(ctx)
+        mine = max(1, int(sum(cr[c] for c in codes)))
+        pool = [c for c in np.flatnonzero((t == t[c0]) & (cr > 0)) if t[c0] >= 0 and int(c) not in seen
+                and 0.25 <= cr[c] / mine <= 4
+                and ((tf[c0] >= 0 and tf[c] == tf[c0]) or (tf[c0] < 0 and tc[c0] >= 0 and tc[c] == tc[c0]) or (tf[c0] < 0 and tc[c0] < 0))]
+        pool.sort(key=lambda c: abs(math.log(cr[c] / mine)))
+        for c in pool[:5]:
+            if len(peers) >= limit + 5:
+                break
+            e = portfolio_entry(ctx, conn, query, ctx.ix.v_company.values[int(c)], sel, gs, rows_s, b)
+            if e:
+                e["peer_source"] = "same_sector"
+                peers.append(e)
+    bench = []
+    for metric in ("roles", "new_30d", "growth_30d", "growth_90d", "exec_share", "entry_roles"):
+        mine_v = me.get(metric)
+        vals = [p[metric] for p in peers if p.get(metric) is not None]
+        if mine_v is None or not vals:
+            continue
+        sv_ = sorted(vals)
+        bench.append({"metric": metric, "company": mine_v, "peer_median": _r(sv_[len(sv_) // 2], 4),
+                      "rank": 1 + sum(1 for v in vals if v > mine_v), "of": len(vals) + 1})
+    return sel.env(company=me, peers=peers, benchmarks=bench,
+                   method=METHOD_ROLES + " peer_source: given, talent_overlap (same skills in the same cities, from the "
+                   "live index) or same_sector (same sector and stage/size band, roles within 0.25x-4x).")
+
+
+def lm_screener(ctx, conn, query):
+    listed = _list(query, "listed")
+    q2 = dict(query)
+    q2["listed"] = [",".join(listed or ["private"])]
+    sel = parse_filters(ctx, conn, q2)
+    min_roles = _int(_q1(query, "min_roles"), 20, 1, 1000000)
+    min_base = _int(_q1(query, "min_base"), 10, 1, 1000000)
+    sort = _q1(query, "sort", "growth")
+    if sort not in ("growth", "roles", "new_30d"):
+        raise ValueError("sort must be growth, roles or new_30d.")
+    limit = _int(_q1(query, "limit"), 50, 1, 200)
+    g30 = growth_window(conn, query, 30)
+    rows_s, b = company_rows(ctx, sel)
+    cnt = np.diff(b)
+    names = ctx.ix.v_company.values
+    excl = {"flagged_new_board": 0, "thin_base": 0, "unobserved": 0}
+    cand = []
+    for c in np.flatnonzero(cnt >= min_roles):
+        gr, fl = growth_for(g30, [names[c]], min_base) if g30 else (None, "unobserved")
+        if sort == "growth" and gr is None:
+            excl["flagged_new_board" if fl == "new_board" else fl] += 1
+            continue
+        cand.append((int(c), gr, fl))
+    def key(t):
+        c, gr, _ = t
+        if sort == "growth":
+            return -gr
+        if sort == "roles":
+            return -int(cnt[c])
+        return -int(ctx.newrow[rows_s[b[c]:b[c + 1]]].sum())
+    cand.sort(key=key)
+    fc, fk = ctx.dim("function")
+    rows = []
+    for c, gr, fl in cand[:limit]:
+        r = rows_s[b[c]:b[c + 1]]
+        top = top_counts(fc[r], fk, 1)
+        cc, ck = ctx.dim("city")
+        rows.append({"company": names[c], "roles": int(cnt[c]), "new_30d": int(ctx.newrow[r].sum()),
+                     "growth_30d": _r(gr), "growth_flag": fl, "funding_stage": _attr(ctx, "funding_stage", c),
+                     "sector": _attr(ctx, "sector", c), "employee_band": _attr(ctx, "employee_band", c),
+                     "focus": {"function": top[0][0], "share": _r(top[0][1] / cnt[c])} if top else None,
+                     "cities": [{"key": k, "roles": n} for k, n in top_counts(cc[r], ck, 3)],
+                     "hq": hq_obj(ctx, c), "listed": _attr(ctx, "listed", c)})
+    return sel.env(rows=rows, excluded=excl,
+                   method=METHOD_ROLES + " Ranked by 30-day same-store growth; employers on a new board, with a thin "
+                   f"base (< {min_base} roles) or unobserved are not ranked. private = funding data and no ticker.")
+
+
+def lm_market_map(ctx, conn, query):
+    kws = theme_keywords(_list(query, "kw"))
+    if not kws:
+        raise ValueError("kw= is required (skills, phrases or concept ids).")
+    sel = parse_filters(ctx, conn, query)
+    min_roles = _int(_q1(query, "min_roles"), 3, 1, 100000)
+    sort = _q1(query, "sort", "roles")
+    if sort not in ("roles", "focus", "growth", "new_30d"):
+        raise ValueError("sort must be roles, focus, growth or new_30d.")
+    limit = _int(_q1(query, "limit"), 50, 1, 200)
+    m, info = theme_mask(ctx, kws)
+    msel = np.flatnonzero(m & sel.mask & ctx.noagg)
+    g30 = growth_window(conn, query, 30)
+    names = ctx.ix.v_company.values
+    allr = co_roles(ctx)
+    mc = ctx.ix.company[msel].astype(np.int64)
+    rows_s, b = by_group(msel, mc, ctx.C + 1)
+    cnt = np.diff(b)
+    cc, ck = ctx.dim("country")
+    cand = [int(c) for c in np.flatnonzero(cnt >= min_roles)]
+    def gr(c):
+        return growth_for(g30, [names[c]]) if g30 else (None, "unobserved")
+    sk = {"roles": lambda c: -cnt[c], "focus": lambda c: -cnt[c] / max(1, allr[c]),
+          "growth": lambda c: -(gr(c)[0] if gr(c)[0] is not None else -9),
+          "new_30d": lambda c: -int(ctx.newrow[rows_s[b[c]:b[c + 1]]].sum())}[sort]
+    cand.sort(key=sk)
+    out = []
+    for c in cand[:limit]:
+        r = rows_s[b[c]:b[c + 1]]
+        lv = np.bincount(ctx.lvl[r], minlength=3)
+        g, fl = gr(c)
+        out.append({"company": names[c], "matching_roles": int(cnt[c]), "roles": int(allr[c]),
+                    "focus": _r(cnt[c] / max(1, allr[c])), "theme_new_30d": int(ctx.newrow[r].sum()),
+                    "growth_30d": _r(g), "growth_flag": fl,
+                    "countries": [{"key": k, "roles": n} for k, n in top_counts(cc[r], ck, 3)],
+                    "levels": {k: int(lv[i]) for i, k in enumerate(LEVELS)},
+                    "listed": _attr(ctx, "listed", c), "ticker": _attr(ctx, "ticker", c),
+                    "funding_stage": _attr(ctx, "funding_stage", c), "sector": _attr(ctx, "sector", c),
+                    "hq": hq_obj(ctx, c)})
+    return sel.env(keywords=kw_info(info, sel.mask), matching_roles=int(len(msel)), companies_total=len(cand),
+                   rows=out, method=METHOD_ROLES + " focus = matching roles / all of the employer's live roles; "
+                   "growth_30d is the employer's total same-store change, not the theme's.")
+
+
+def lm_radar(ctx, conn, query):
+    names_q = _list(query, "companies")[:LIMITS["portfolio"]]
+    kws = theme_keywords(_list(query, "kw"))
+    limit = _int(_q1(query, "limit"), 25, 1, 100)
+    min_base = _int(_q1(query, "min_base"), 20, 1, 100000)
+    sel = parse_filters(ctx, conn, query)
+    ix = ctx.ix
+    port = set()
+    for q in names_q:
+        port.update(entity_codes(ctx, conn, q))
+    pmask = np.zeros(ctx.C + 1, dtype=bool)
+    pmask[list(port)] = True
+    rows = sel.rows[ctx.noagg[sel.rows]]
+    sv = ix.v_skill.values
+    pskills = []
+    if port:
+        prow = rows[pmask[ix.company[rows]]]
+        sc, _ = csr_take(ctx, prow)
+        pskills = [k for k, _n in top_counts(sc, sv, 10, len(sv))] if len(sc) else []
+    source = "kw"
+    if not kws:
+        if not pskills:
+            raise ValueError("lm_radar needs kw= or companies= (the portfolio's top skills become the theme).")
+        kws, source = pskills, "portfolio_top_skills"
+    m, info = theme_mask(ctx, kws)
+    mrows = np.flatnonzero(m & sel.mask & ctx.noagg)
+    g30 = growth_window(conn, query, 30)
+    names = ix.v_company.values
+    allr = co_roles(ctx)
+    ent_rows = []
+    for c, n, f in entrants(ctx, mrows, 30)[:limit]:
+        if pmask[c]:
+            continue
+        ent_rows.append({"company": names[c], "matching_roles": n, "first_seen": _day(f), "roles": int(allr[c]),
+                         "listed": _attr(ctx, "listed", c), "funding_stage": _attr(ctx, "funding_stage", c),
+                         "sector": _attr(ctx, "sector", c), "hq": hq_obj(ctx, c), "ticker": _attr(ctx, "ticker", c)})
+    contracting = []
+    if g30:
+        t, tk = ctx.co_attr("sector")
+        okc = parse_filters(ctx, conn, query).mask
+        livec = np.zeros(ctx.C + 1, dtype=bool)
+        livec[ix.company[np.flatnonzero(okc & ctx.noagg)]] = True
+        for nm, (bb, aa) in g30["map"].items():
+            if bb < min_base or nm in g30["excl"] or aa > 0.7 * bb:
+                continue
+            cs = ix.v_company.codes.get(nm)
+            if cs is None or not livec[cs]:
+                continue
+            contracting.append({"company": nm, "before": bb, "after": aa, "growth_30d": _r((aa - bb) / bb),
+                                "in_portfolio": bool(pmask[cs]), "listed": _attr(ctx, "listed", cs),
+                                "funding_stage": _attr(ctx, "funding_stage", cs), "sector": _attr(ctx, "sector", cs)})
+        contracting.sort(key=lambda r: r["growth_30d"])
+        contracting = contracting[:limit]
+    # competitors hiring for the portfolio's top skills (outside the portfolio)
+    overlap = []
+    if pskills:
+        om = np.zeros(ctx.n, dtype=bool)
+        for s in pskills:
+            om[ctx.skill_rows(s)] = True
+        orows = np.flatnonzero(om & sel.mask & ctx.noagg)
+        orows = orows[~pmask[ix.company[orows]]]
+        oc = ix.company[orows].astype(np.int64)
+        rs, bb = by_group(orows, oc, ctx.C + 1)
+        cnt = np.diff(bb)
+        for c in np.argsort(-cnt, kind="stable")[:limit]:
+            if cnt[c] <= 0:
+                break
+            r = rs[bb[c]:bb[c + 1]]
+            sc, _ = csr_take(ctx, r)
+            cn = np.bincount(sc, minlength=len(sv)) if len(sc) else np.zeros(len(sv), dtype=np.int64)
+            gr = growth_for(g30, [names[c]])[0] if g30 else None
+            overlap.append({"company": names[c], "overlap_roles": int(cnt[c]),
+                            "skills": [{"skill": sv[i], "roles": int(cn[i])} for i in
+                                       sorted((ix.v_skill.codes[s] for s in pskills), key=lambda i: -cn[i])[:3] if cn[i]],
+                            "roles": int(allr[c]), "growth_30d": _r(gr), "listed": _attr(ctx, "listed", int(c)),
+                            "ticker": _attr(ctx, "ticker", int(c))})
+    return sel.env(theme={"keywords": kws, "source": source}, keywords=kw_info(info, sel.mask), entrants=ent_rows,
+                   contracting=contracting, overlap=overlap,
+                   method=METHOD_ROLES + " entrants: first live matching role seen in the last 30 days, none earlier, "
+                   "employer not itself new to us. contracting: same-store open roles down 30% or more over 30 days. "
+                   "overlap: employers outside the portfolio hiring for its top skills.")
+
+
+# ---------------------------------------------------------------------------------------
+ENDPOINTS = {
+    "lm_meta": lm_meta, "lm_breakdown": lm_breakdown, "lm_skills": lm_skills, "lm_concepts": lm_concepts,
+    "lm_curriculum": lm_curriculum, "lm_employers": lm_employers, "lm_flow": lm_flow, "lm_region": lm_region,
+    "lm_regions": lm_regions, "lm_fdi": lm_fdi, "lm_clusters": lm_clusters, "lm_portfolio": lm_portfolio,
+    "lm_peers": lm_peers, "lm_screener": lm_screener, "lm_market_map": lm_market_map, "lm_radar": lm_radar,
+}
+TTL = {"lm_meta": 1800, "lm_flow": 1800}
+
+
+def compute(conn, sub: str, query: dict, ix) -> dict:
+    """The answer for /api/intel/<sub> (sub in ENDPOINTS) from the live FeedIndex `ix`."""
+    if sub not in ENDPOINTS:
+        raise LookupError(f"Unknown endpoint {sub!r}.")
+    if ix is None:
+        raise NotReady("index_not_ready")
+    ctx = get_ctx(ix, conn)
+    return ENDPOINTS[sub](ctx, conn, query)

@@ -241,7 +241,16 @@ TOOLS = [
                        "date); skills (share-of-mentions momentum); skill_trends (emerging, "
                        "declining and new skills, or vendor share within a category); lifecycle "
                        "(days open, repost rate; needs entity); earnings (hiring before each "
-                       "earnings report, next to the share move; descriptive only). Entity keys: "
+                       "earnings report, next to the share move; descriptive only). Persona analytics "
+                       "from the live index (filters: country, city, function, category, seniority, "
+                       "education, yoe, career_level entry|mid|experienced, arrangement, skill, entity, "
+                       "sector, funding_stage, listed, hq): lm_meta (vocabularies, presets), lm_breakdown "
+                       "(by=dim[,dim2]), lm_skills, lm_concepts (c=Name:kw1|kw2), lm_curriculum "
+                       "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
+                       "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
+                       "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
+                       "lm_radar. Counts are live roles; new_30d is first seen by us, not posted-on; "
+                       "sourced HQ and inferred home are labelled apart. Entity keys: "
                        "T:<ticker>, P:<parent>, S:<GICS sector>, I:<industry>, M:<market-cap band "
                        "mega|large|mid|small|micro|nano>, E:<employee band>, C:<company> or an "
                        "employer name; several are comma-separated.",
@@ -251,7 +260,23 @@ TOOLS = [
                 "endpoint": {"type": "string", "description": "Which view to fetch.",
                              "enum": ["tickers", "series", "compare", "movers", "sectors", "geography",
                                       "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle",
-                                      "earnings", "entity"]},
+                                      "earnings", "entity",
+                                      "lm_meta",
+                                      "lm_breakdown",
+                                      "lm_skills",
+                                      "lm_concepts",
+                                      "lm_curriculum",
+                                      "lm_employers",
+                                      "lm_flow",
+                                      "lm_region",
+                                      "lm_regions",
+                                      "lm_fdi",
+                                      "lm_clusters",
+                                      "lm_portfolio",
+                                      "lm_peers",
+                                      "lm_screener",
+                                      "lm_market_map",
+                                      "lm_radar"]},
                 "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
                            "employer name; comma-separated for compare."},
                 "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},
@@ -259,10 +284,11 @@ TOOLS = [
                 "key": {"type": "string", "description": "Value of dim, e.g. india or engineering."},
                 "kind": {"type": "string", "description": "movers: what moved (same values as dim)."},
                 "group": {"type": "string", "enum": ["company", "ticker", "sector", "industry",
-                                                     "cap_band", "employee_band", "market"]},
+                                                     "cap_band", "employee_band", "funding_stage", "market"]},
                 "level": {"type": "string", "description": "geography: country or city. sectors: "
                           "sector, industry, cap_band or employee_band.",
-                          "enum": ["country", "city", "sector", "industry", "cap_band", "employee_band"]},
+                          "enum": ["country", "city", "sector", "industry", "cap_band", "employee_band",
+                                   "funding_stage"]},
                 "category": {"type": "string", "description": "skill_trends: vendor category, e.g. "
                              "data_platform, cloud, bi, crm; returns vendor share within it."},
                 "min_mentions": {"type": "integer", "description": "skill_trends: ignore thinner skills."},
@@ -271,6 +297,33 @@ TOOLS = [
                        "instead of searching for the break."},
                 "skills": {"type": "string", "description": "Comma-separated, e.g. python,rust."},
                 "limit": {"type": "integer"},
+                "career_level": {"type": "string", "enum": ["entry", "mid", "experienced"],
+                                 "description": "lm_*: entry (intern, new grad, junior), mid or experienced."},
+                "function": {"type": "string", "description": "lm_*: taxonomy root, e.g. engineering."},
+                "seniority": {"type": "string", "description": "lm_*: role type, e.g. junior, senior."},
+                "education": {"type": "string"}, "yoe": {"type": "string", "description": "lm_*: 0-1, 2-4, 5-9, 10+."},
+                "arrangement": {"type": "string"}, "skill": {"type": "string", "description": "lm_*: any-of skills."},
+                "city": {"type": "string"}, "sector": {"type": "string"},
+                "funding_stage": {"type": "string"}, "listed": {"type": "string", "description": "listed, private, unknown."},
+                "hq": {"type": "string", "description": "lm_*: sourced headquarters country."},
+                "by": {"type": "string", "description": "lm_breakdown: dimension(s), e.g. country,function. "
+                       "lm_flow: country, function, seniority, education, level or skill."},
+                "keys": {"type": "string", "description": "lm_flow: values of by."},
+                "weeks": {"type": "integer", "description": "lm_flow: history weeks (26 at most; trial orgs less)."},
+                "forecast": {"type": "integer", "description": "lm_flow: weeks to forecast (0-12; 0 = none)."},
+                "focus": {"type": "string", "description": "lm_skills: skill for co-occurrence."},
+                "c": {"type": "string", "description": "lm_concepts: Name:kw1|kw2;preset_id."},
+                "taught": {"type": "string", "description": "lm_curriculum: comma-separated skills taught."},
+                "programme": {"type": "string", "description": "lm_curriculum: preset id from lm_meta."},
+                "company": {"type": "string", "description": "lm_peers: employer or entity key."},
+                "companies": {"type": "string", "description": "lm_portfolio, lm_radar: comma-separated."},
+                "peers": {"type": "string", "description": "lm_peers: employers; lm_fdi: regions "
+                          "country:us,country:uk."},
+                "regions": {"type": "string", "description": "lm_regions: country:india,city:bengaluru."},
+                "kw": {"type": "string", "description": "lm_market_map, lm_radar: skills, phrases or preset ids."},
+                "candidates": {"type": "string", "enum": ["country", "city"]},
+                "within": {"type": "string", "description": "lm_clusters: country for city candidates."},
+                "sort": {"type": "string"}, "min_roles": {"type": "integer"},
             },
             "required": ["endpoint"],
         },
@@ -705,6 +758,8 @@ def call_tool(g: Guaq, name: str, args: dict):
         if args.get("endpoint") not in allowed["endpoint"]["enum"]:
             raise ValueError(f"Unknown hiring_intel endpoint {args.get('endpoint')!r}.")
         params = {k: v for k, v in args.items() if k in allowed and k != "endpoint" and v not in (None, "")}
+        if "career_level" in params:            # `level` already means geography/sectors grouping here
+            params["level"] = params.pop("career_level")
         if args["endpoint"] == "entity" and "entity" in params:
             params["key"] = params.pop("entity")
         return g.intel(args["endpoint"], **params)
