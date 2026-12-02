@@ -556,9 +556,10 @@ def change_plan(subscription_id: str, tier: str, interval: str = "monthly",
                         subscription_id, tier, mode, e.code, last)
             if mode == "link" and e.code == 422:
                 continue  # capability off / option rejected: try the saved method
-            if "PENDING_PLAN_CHANGE_EXISTS" in last:
-                return {"error": "An upgrade is already awaiting payment. Finish that payment "
-                                 "or wait a few minutes, then try again."}
+            if "PENDING_PLAN_CHANGE_EXISTS" in last or "PLAN_CHANGE_PAYMENT_IN_PROGRESS" in last:
+                return {"error": "An upgrade payment is still processing. Approve it in your "
+                                 "UPI/bank app, or wait about 10 minutes and try again.",
+                        "code": "plan_change_in_progress"}
             return {"error": "Could not change your plan. Please try again."}
         except Exception as e:
             log.warning("dodo change-plan error sub=%s mode=%s: %s", subscription_id, mode, e)
