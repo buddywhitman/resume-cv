@@ -154,5 +154,16 @@ class TestDatasetsApi(unittest.TestCase):
             self.assertEqual(out[:2], ("json", 404), rest)
 
 
+class TestFundingColumns(unittest.TestCase):
+    def test_company_daily_and_entity_map_select_funding(self):
+        import inspect
+        cols = ("funding_stage", "funding_last_round", "funding_last_round_on",
+                "funding_total_usd", "funding_source", "funding_as_of")
+        for fn in (D.build_company_daily, D.build_entity_map):
+            src = inspect.getsource(fn)
+            for c in cols:
+                self.assertIn(c, src, f"{fn.__name__} lacks {c}")
+
+
 if __name__ == "__main__":
     unittest.main()

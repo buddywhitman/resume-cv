@@ -1,8 +1,8 @@
 {
- "as_of": "2026-11-27",
+ "as_of": "2026-12-02",
  "source": "crunchbase",
  "method": "vendor row kept only when its site domain is one target's own domain AND its name normalises to that target's name (build_funding.py)",
- "licence": "shown to organisation seats with the source named; not in bulk datasets",
+ "licence": "Crunchbase licence confirmed 2026-12-02 for display, API and datasets; show the source",
  "companies": {
   "6sense": {
    "name": "6sense",
@@ -24,6 +24,26 @@
    "funding_total_usd": 761362336,
    "vendor_id": "addepar"
   },
+  "anakin": {
+   "name": "Anakin",
+   "target_id": "anakin",
+   "domain": "anakin.io",
+   "funding_stage": "Seed",
+   "last_round": "seed",
+   "last_round_on": "2021-12-10",
+   "funding_total_usd": 2000000,
+   "vendor_id": "anakin"
+  },
+  "angellist": {
+   "name": "AngelList",
+   "target_id": "angellist",
+   "domain": "angellist.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2022-04-21",
+   "funding_total_usd": 170200000,
+   "vendor_id": "angellist"
+  },
   "applied intuition": {
    "name": "Applied Intuition",
    "target_id": "applied-intuition",
@@ -34,6 +54,26 @@
    "funding_total_usd": 1501500000,
    "vendor_id": "applied-intuition"
   },
+  "augnito": {
+   "name": "Augnito",
+   "target_id": "augnito",
+   "domain": "augnito.ai",
+   "funding_stage": "Seed",
+   "last_round": "seed",
+   "last_round_on": "2024-06-11",
+   "funding_total_usd": null,
+   "vendor_id": "augnito"
+  },
+  "bharatpe": {
+   "name": "BharatPe",
+   "target_id": "bharatpe",
+   "domain": "bharatpe.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "debt_financing",
+   "last_round_on": "2026-09-21",
+   "funding_total_usd": 846984178,
+   "vendor_id": "bharatpe"
+  },
   "bitpanda": {
    "name": "Bitpanda",
    "target_id": "bitpanda",
@@ -43,6 +83,36 @@
    "last_round_on": "2021-08-17",
    "funding_total_usd": 554013472,
    "vendor_id": "bitpanda"
+  },
+  "bluestacks": {
+   "name": "Bluestacks",
+   "target_id": "bluestacks",
+   "domain": "bluestacks.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_c",
+   "last_round_on": "2019-11-12",
+   "funding_total_usd": 48800000,
+   "vendor_id": "bluestacks"
+  },
+  "brunswick group": {
+   "name": "Brunswick Group",
+   "target_id": "brunswick-group",
+   "domain": "brunswickgroup.com",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2021-06-24",
+   "funding_total_usd": 74452703,
+   "vendor_id": "brunswick-group"
+  },
+  "byju's": {
+   "name": "BYJU'S",
+   "target_id": "byjus",
+   "domain": "byjus.com",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2024-02-19",
+   "funding_total_usd": 6312628405,
+   "vendor_id": "byju-s"
   },
   "bytedance": {
    "name": "Bytedance",
@@ -84,6 +154,36 @@
    "funding_total_usd": null,
    "vendor_id": "captions-5e83"
   },
+  "cardekho": {
+   "name": "Cardekho",
+   "target_id": "cardekho",
+   "domain": "cardekho.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_e",
+   "last_round_on": "2021-10-13",
+   "funding_total_usd": 486136628,
+   "vendor_id": "cardekho"
+  },
+  "ceremorphic": {
+   "name": "Ceremorphic",
+   "target_id": "ceremorphic",
+   "domain": "ceremorphic.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2022-01-24",
+   "funding_total_usd": 50000000,
+   "vendor_id": "ceremorphic"
+  },
+  "chargebee": {
+   "name": "Chargebee",
+   "target_id": "chargebee",
+   "domain": "chargebee.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_h",
+   "last_round_on": "2022-02-01",
+   "funding_total_usd": 468170000,
+   "vendor_id": "chargebee"
+  },
   "clay": {
    "name": "Clay",
    "target_id": "clay",
@@ -104,6 +204,16 @@
    "funding_total_usd": 134499976,
    "vendor_id": "clerk-a9b8"
   },
+  "clevertap": {
+   "name": "CleverTap",
+   "target_id": "clevertap",
+   "domain": "clevertap.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_d",
+   "last_round_on": "2022-08-09",
+   "funding_total_usd": 181600000,
+   "vendor_id": "wizrocket-technologies"
+  },
   "clickhouse": {
    "name": "ClickHouse",
    "target_id": "clickhouse",
@@ -113,6 +223,16 @@
    "last_round_on": "2026-01-16",
    "funding_total_usd": 1150000000,
    "vendor_id": "clickhouse"
+  },
+  "codesignal": {
+   "name": "Codesignal",
+   "target_id": "codesignal",
+   "domain": "codesignal.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_c",
+   "last_round_on": "2021-09-16",
+   "funding_total_usd": 87500000,
+   "vendor_id": "codesignal"
   },
   "composio": {
    "name": "Composio",
@@ -124,6 +244,16 @@
    "funding_total_usd": 31000000,
    "vendor_id": "composio-b822"
   },
+  "cord": {
+   "name": "Cord",
+   "target_id": "cord",
+   "domain": "cord.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2021-10-07",
+   "funding_total_usd": 17500000,
+   "vendor_id": "cord-6465"
+  },
   "creatoriq": {
    "name": "CreatorIQ",
    "target_id": "creator-iq",
@@ -134,6 +264,26 @@
    "funding_total_usd": 80800000,
    "vendor_id": "creatoriq"
   },
+  "cropin": {
+   "name": "CropIn",
+   "target_id": "cropin",
+   "domain": "cropin.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_d",
+   "last_round_on": "2022-12-09",
+   "funding_total_usd": 46355018,
+   "vendor_id": "cropin-technologies"
+  },
+  "cult.fit": {
+   "name": "cult.fit",
+   "target_id": "cult-fit",
+   "domain": "cult.fit",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_g",
+   "last_round_on": "2026-03-21",
+   "funding_total_usd": 683578095,
+   "vendor_id": "curefit"
+  },
   "cynlr": {
    "name": "CynLr",
    "target_id": "cynlr",
@@ -143,6 +293,16 @@
    "last_round_on": "2024-11-05",
    "funding_total_usd": 15275631,
    "vendor_id": "cynlr"
+  },
+  "deel": {
+   "name": "Deel",
+   "target_id": "deel",
+   "domain": "deel.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_e",
+   "last_round_on": "2025-10-16",
+   "funding_total_usd": 1281999396,
+   "vendor_id": "deel"
   },
   "demandbase": {
    "name": "Demandbase",
@@ -173,6 +333,26 @@
    "last_round_on": "2024-08-09",
    "funding_total_usd": 150825173,
    "vendor_id": "devrev"
+  },
+  "dji": {
+   "name": "DJI",
+   "target_id": "dji",
+   "domain": "dji.com",
+   "funding_stage": "Private equity",
+   "last_round": "secondary_market",
+   "last_round_on": "2023-03-01",
+   "funding_total_usd": 107800000,
+   "vendor_id": "dji"
+  },
+  "draup": {
+   "name": "Draup",
+   "target_id": "draup",
+   "domain": "draup.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2022-03-21",
+   "funding_total_usd": 20000000,
+   "vendor_id": "draup"
   },
   "druva": {
    "name": "Druva",
@@ -214,6 +394,46 @@
    "funding_total_usd": 1625360000,
    "vendor_id": "etched-ai"
   },
+  "expo": {
+   "name": "Expo",
+   "target_id": "expo",
+   "domain": "expo.dev",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2026-04-16",
+   "funding_total_usd": 45120000,
+   "vendor_id": "exponent-3"
+  },
+  "flashbots": {
+   "name": "Flashbots",
+   "target_id": "flashbots",
+   "domain": "flashbots.net",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2023-07-21",
+   "funding_total_usd": 60000000,
+   "vendor_id": "flashbots"
+  },
+  "flixbus": {
+   "name": "FlixBus",
+   "target_id": "flixbus",
+   "domain": "flixbus.com",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2024-07-04",
+   "funding_total_usd": 1213056722,
+   "vendor_id": "flixbus"
+  },
+  "fly.io": {
+   "name": "Fly.io",
+   "target_id": "fly_io",
+   "domain": "fly.io",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_d",
+   "last_round_on": "2026-07-24",
+   "funding_total_usd": 135500000,
+   "vendor_id": "fly-io"
+  },
   "forto": {
    "name": "Forto",
    "target_id": "forto",
@@ -223,6 +443,16 @@
    "last_round_on": "2022-03-07",
    "funding_total_usd": 593383184,
    "vendor_id": "forto"
+  },
+  "framer": {
+   "name": "Framer",
+   "target_id": "framer",
+   "domain": "framer.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_d",
+   "last_round_on": "2025-08-27",
+   "funding_total_usd": 160994414,
+   "vendor_id": "framer"
   },
   "gamma": {
    "name": "Gamma",
@@ -243,6 +473,36 @@
    "last_round_on": "2025-10-22",
    "funding_total_usd": 768200000,
    "vendor_id": "scio-technologies"
+  },
+  "greyorange": {
+   "name": "GreyOrange",
+   "target_id": "grey_orange",
+   "domain": "greyorange.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_d",
+   "last_round_on": "2023-12-20",
+   "funding_total_usd": 436815435,
+   "vendor_id": "gogreyorange"
+  },
+  "groq": {
+   "name": "Groq",
+   "target_id": "groq",
+   "domain": "groq.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2026-08-17",
+   "funding_total_usd": 2752550552,
+   "vendor_id": "groq"
+  },
+  "hackerearth": {
+   "name": "Hackerearth",
+   "target_id": "hackerearth",
+   "domain": "hackerearth.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2018-11-01",
+   "funding_total_usd": 11500000,
+   "vendor_id": "hackerearth"
   },
   "hackerrank": {
    "name": "Hackerrank",
@@ -274,6 +534,16 @@
    "funding_total_usd": 57743977,
    "vendor_id": "tourlandish"
   },
+  "hellotalk": {
+   "name": "Hellotalk",
+   "target_id": "hellotalk",
+   "domain": "hellotalk.com",
+   "funding_stage": "Seed",
+   "last_round": "seed",
+   "last_round_on": "2018-05-30",
+   "funding_total_usd": 3000000,
+   "vendor_id": "hellotalk"
+  },
   "heygen": {
    "name": "HeyGen",
    "target_id": "heygen",
@@ -294,6 +564,36 @@
    "funding_total_usd": 475000000,
    "vendor_id": "highradius"
   },
+  "hilabs": {
+   "name": "Hilabs",
+   "target_id": "hilabs",
+   "domain": "hilabs.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2024-03-14",
+   "funding_total_usd": 39000000,
+   "vendor_id": "hilabs"
+  },
+  "huawei": {
+   "name": "Huawei",
+   "target_id": "huawei",
+   "domain": "huawei.com",
+   "funding_stage": "Seed",
+   "last_round": "debt_financing",
+   "last_round_on": "2026-10-22",
+   "funding_total_usd": 2246955375,
+   "vendor_id": "huawei"
+  },
+  "innovaccer": {
+   "name": "Innovaccer",
+   "target_id": "innovaccer",
+   "domain": "innovaccer.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_f",
+   "last_round_on": "2025-01-09",
+   "funding_total_usd": 654100000,
+   "vendor_id": "innovaccer"
+  },
   "insitro": {
    "name": "Insitro",
    "target_id": "insitro",
@@ -303,6 +603,36 @@
    "last_round_on": "2021-03-15",
    "funding_total_usd": 643000000,
    "vendor_id": "insitro"
+  },
+  "ivanti": {
+   "name": "Ivanti",
+   "target_id": "ivanti",
+   "domain": "ivanti.com",
+   "funding_stage": "Private equity",
+   "last_round": "debt_financing",
+   "last_round_on": "2025-04-22",
+   "funding_total_usd": 350000000,
+   "vendor_id": "ivanti"
+  },
+  "jooble": {
+   "name": "Jooble",
+   "target_id": "jooble",
+   "domain": "jooble.org",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2014-01-01",
+   "funding_total_usd": null,
+   "vendor_id": "jooble"
+  },
+  "khan academy": {
+   "name": "Khan Academy",
+   "target_id": "khan-academy-india",
+   "domain": "khanacademy.org",
+   "funding_stage": "Early-stage venture",
+   "last_round": "grant",
+   "last_round_on": "2024-12-17",
+   "funding_total_usd": 22459000,
+   "vendor_id": "khan-academy"
   },
   "kong": {
    "name": "Kong",
@@ -323,6 +653,16 @@
    "last_round_on": "2026-11-12",
    "funding_total_usd": 460000000,
    "vendor_id": "langchain"
+  },
+  "leadsquared": {
+   "name": "Leadsquared",
+   "target_id": "leadsquared",
+   "domain": "leadsquared.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_c",
+   "last_round_on": "2022-06-21",
+   "funding_total_usd": 188000000,
+   "vendor_id": "leadsquared"
   },
   "lemon io": {
    "name": "Lemon Io",
@@ -354,6 +694,26 @@
    "funding_total_usd": 3400000,
    "vendor_id": "linqia"
   },
+  "lyzr": {
+   "name": "Lyzr",
+   "target_id": "lyzr",
+   "domain": "lyzr.ai",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2026-07-11",
+   "funding_total_usd": 125400000,
+   "vendor_id": "lyzr-ai"
+  },
+  "mambu": {
+   "name": "Mambu",
+   "target_id": "mambu",
+   "domain": "mambu.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_e",
+   "last_round_on": "2021-12-09",
+   "funding_total_usd": 448322143,
+   "vendor_id": "mambu"
+  },
   "matician": {
    "name": "Matician",
    "target_id": "matician",
@@ -384,6 +744,16 @@
    "funding_total_usd": 7495504669,
    "vendor_id": "mistral-ai"
   },
+  "moengage": {
+   "name": "MoEngage",
+   "target_id": "moengage",
+   "domain": "moengage.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_f",
+   "last_round_on": "2025-12-17",
+   "funding_total_usd": 460335114,
+   "vendor_id": "moengage"
+  },
   "monzo": {
    "name": "Monzo",
    "target_id": "monzo",
@@ -393,6 +763,16 @@
    "last_round_on": "2024-10-10",
    "funding_total_usd": 1837077341,
    "vendor_id": "monzo"
+  },
+  "motorq": {
+   "name": "Motorq",
+   "target_id": "motorq",
+   "domain": "motorq.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2022-02-16",
+   "funding_total_usd": 49000000,
+   "vendor_id": "motorq"
   },
   "n26": {
    "name": "N26",
@@ -414,6 +794,26 @@
    "funding_total_usd": 259414112,
    "vendor_id": "n8n-io"
   },
+  "niramai health analytix": {
+   "name": "Niramai Health Analytix",
+   "target_id": "niramai",
+   "domain": "niramai.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "non_equity_assistance",
+   "last_round_on": "2024-05-29",
+   "funding_total_usd": 6056792,
+   "vendor_id": "niramai-health-analytix"
+  },
+  "northvolt": {
+   "name": "Northvolt",
+   "target_id": "northvolt",
+   "domain": "northvolt.com",
+   "funding_stage": "Private equity",
+   "last_round": "debt_financing",
+   "last_round_on": "2024-01-16",
+   "funding_total_usd": 13819908679,
+   "vendor_id": "northvolt-ab"
+  },
   "offerzen": {
    "name": "Offerzen",
    "target_id": "offerzen",
@@ -423,6 +823,36 @@
    "last_round_on": "2024-01-25",
    "funding_total_usd": 9433439,
    "vendor_id": "offerzen"
+  },
+  "oneplus": {
+   "name": "Oneplus",
+   "target_id": "oneplus",
+   "domain": "oneplus.com",
+   "funding_stage": "Seed",
+   "last_round": "seed",
+   "last_round_on": "2023-12-16",
+   "funding_total_usd": null,
+   "vendor_id": "oneplus"
+  },
+  "onlyfans": {
+   "name": "Onlyfans",
+   "target_id": "onlyfans",
+   "domain": "onlyfans.com",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2026-05-08",
+   "funding_total_usd": 535000000,
+   "vendor_id": "onlyfans"
+  },
+  "overair": {
+   "name": "Overair",
+   "target_id": "overair",
+   "domain": "overair.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2022-06-14",
+   "funding_total_usd": 170000000,
+   "vendor_id": "overair"
   },
   "pivot bio": {
    "name": "Pivot Bio",
@@ -464,6 +894,16 @@
    "funding_total_usd": 433000000,
    "vendor_id": "postman"
   },
+  "propelld": {
+   "name": "Propelld",
+   "target_id": "propelld",
+   "domain": "propelld.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2022-02-18",
+   "funding_total_usd": 37450000,
+   "vendor_id": "propelld"
+  },
   "prophecy": {
    "name": "Prophecy",
    "target_id": "prophecy",
@@ -473,6 +913,56 @@
    "last_round_on": "2025-01-16",
    "funding_total_usd": 159349983,
    "vendor_id": "prophecy-io"
+  },
+  "pulley": {
+   "name": "Pulley",
+   "target_id": "pulley",
+   "domain": "pulley.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2022-07-13",
+   "funding_total_usd": 50150000,
+   "vendor_id": "pulley"
+  },
+  "quantiphi": {
+   "name": "Quantiphi",
+   "target_id": "quantiphi",
+   "domain": "quantiphi.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2019-12-20",
+   "funding_total_usd": 23410000,
+   "vendor_id": "quantiphi"
+  },
+  "qure.ai": {
+   "name": "Qure.ai",
+   "target_id": "qure_ai",
+   "domain": "qure.ai",
+   "funding_stage": "Late-stage venture",
+   "last_round": "grant",
+   "last_round_on": "2026-01-22",
+   "funding_total_usd": 133331847,
+   "vendor_id": "qure-ai"
+  },
+  "radix": {
+   "name": "Radix",
+   "target_id": "radix",
+   "domain": "radix.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2022-04-19",
+   "funding_total_usd": 11000000,
+   "vendor_id": "radix-4326"
+  },
+  "rapido": {
+   "name": "Rapido",
+   "target_id": "rapido",
+   "domain": "rapido.bike",
+   "funding_stage": "Late-stage venture",
+   "last_round": "secondary_market",
+   "last_round_on": "2026-05-15",
+   "funding_total_usd": 1555189813,
+   "vendor_id": "rapido"
   },
   "redis": {
    "name": "Redis",
@@ -484,6 +974,26 @@
    "funding_total_usd": 356800000,
    "vendor_id": "redis"
   },
+  "relativity space": {
+   "name": "Relativity Space",
+   "target_id": "relativity-space",
+   "domain": "relativityspace.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_f",
+   "last_round_on": "2023-11-15",
+   "funding_total_usd": 1355719978,
+   "vendor_id": "relativity-space"
+  },
+  "remote": {
+   "name": "Remote",
+   "target_id": "remote",
+   "domain": "remote.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_c",
+   "last_round_on": "2022-04-05",
+   "funding_total_usd": 496000000,
+   "vendor_id": "remote-d596"
+  },
   "render": {
    "name": "Render",
    "target_id": "render",
@@ -493,6 +1003,16 @@
    "last_round_on": "2026-02-17",
    "funding_total_usd": 256800000,
    "vendor_id": "render"
+  },
+  "republic": {
+   "name": "Republic",
+   "target_id": "republic",
+   "domain": "republic.com",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2026-03-17",
+   "funding_total_usd": 221731016,
+   "vendor_id": "republic-co"
   },
   "resend": {
    "name": "Resend",
@@ -504,6 +1024,56 @@
    "funding_total_usd": 21500000,
    "vendor_id": "resend"
   },
+  "retool": {
+   "name": "Retool",
+   "target_id": "retool",
+   "domain": "retool.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_c",
+   "last_round_on": "2022-07-27",
+   "funding_total_usd": 141000000,
+   "vendor_id": "retool"
+  },
+  "rippling": {
+   "name": "Rippling",
+   "target_id": "rippling",
+   "domain": "rippling.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_g",
+   "last_round_on": "2025-05-09",
+   "funding_total_usd": 2437000000,
+   "vendor_id": "rippling"
+  },
+  "rivigo": {
+   "name": "Rivigo",
+   "target_id": "rivigo",
+   "domain": "rivigo.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_h",
+   "last_round_on": "2022-08-23",
+   "funding_total_usd": 287045357,
+   "vendor_id": "rivigo-2"
+  },
+  "sharechat": {
+   "name": "Sharechat",
+   "target_id": "sharechat",
+   "domain": "sharechat.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "debt_financing",
+   "last_round_on": "2024-08-05",
+   "funding_total_usd": 1761474005,
+   "vendor_id": "sharechat"
+  },
+  "sketch": {
+   "name": "Sketch",
+   "target_id": "sketch",
+   "domain": "sketch.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2019-03-13",
+   "funding_total_usd": 20000000,
+   "vendor_id": "sketch-app"
+  },
   "sourcegraph": {
    "name": "Sourcegraph",
    "target_id": "sourcegraph",
@@ -513,6 +1083,16 @@
    "last_round_on": "2021-07-13",
    "funding_total_usd": 248000000,
    "vendor_id": "sourcegraph"
+  },
+  "spinny": {
+   "name": "Spinny",
+   "target_id": "spinny",
+   "domain": "spinny.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "series_g",
+   "last_round_on": "2025-12-13",
+   "funding_total_usd": 823470045,
+   "vendor_id": "spinny"
   },
   "substack": {
    "name": "Substack",
@@ -544,6 +1124,26 @@
    "funding_total_usd": 2527549999,
    "vendor_id": "tenstorrent"
   },
+  "thoughtspot": {
+   "name": "Thoughtspot",
+   "target_id": "thoughtspot",
+   "domain": "thoughtspot.com",
+   "funding_stage": "Late-stage venture",
+   "last_round": "secondary_market",
+   "last_round_on": "2024-02-01",
+   "funding_total_usd": 663700000,
+   "vendor_id": "thoughtspot"
+  },
+  "tipalti": {
+   "name": "Tipalti",
+   "target_id": "tipalti",
+   "domain": "tipalti.com",
+   "funding_stage": "Private equity",
+   "last_round": "private_equity",
+   "last_round_on": "2026-01-01",
+   "funding_total_usd": 915000000,
+   "vendor_id": "tipalti"
+  },
   "toptal": {
    "name": "Toptal",
    "target_id": "toptal",
@@ -553,6 +1153,16 @@
    "last_round_on": "2012-07-01",
    "funding_total_usd": null,
    "vendor_id": "toptal"
+  },
+  "unity": {
+   "name": "Unity",
+   "target_id": "unity",
+   "domain": "unity.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2009-10-26",
+   "funding_total_usd": 5500000,
+   "vendor_id": "unity-03eb"
   },
   "vapi": {
    "name": "Vapi",
@@ -594,6 +1204,16 @@
    "funding_total_usd": 73000000,
    "vendor_id": "warp-664e"
   },
+  "webengage": {
+   "name": "WebEngage",
+   "target_id": "webengage",
+   "domain": "webengage.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_b",
+   "last_round_on": "2022-08-02",
+   "funding_total_usd": 27100000,
+   "vendor_id": "webengage"
+  },
   "whatfix": {
    "name": "Whatfix",
    "target_id": "whatfix",
@@ -623,6 +1243,16 @@
    "last_round_on": "2024-10-21",
    "funding_total_usd": 371325000,
    "vendor_id": "zip-f492"
+  },
+  "zomentum": {
+   "name": "Zomentum",
+   "target_id": "zomentum",
+   "domain": "zomentum.com",
+   "funding_stage": "Early-stage venture",
+   "last_round": "series_a",
+   "last_round_on": "2021-02-16",
+   "funding_total_usd": 17100000,
+   "vendor_id": "zomentum"
   }
  }
 }
