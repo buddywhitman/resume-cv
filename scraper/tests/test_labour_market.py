@@ -265,6 +265,19 @@ class TestEmployersAndRegion(Base):
         with self.assertRaises(ValueError):
             self.call("lm_regions", regions="india")
 
+    def test_level_shares_ignore_the_level_filter(self):
+        # With level=experienced on, the region's level shares must still describe the whole
+        # region (they would read 100% / 0% by construction otherwise).
+        allv = self.call("lm_region", country="india")["levels"]
+        exp = self.call("lm_region", country="india", level="experienced")
+        self.assertEqual(exp["levels"], allv)
+        self.assertIn("all levels", exp["levels_basis"])
+        c_all = {x["key"]: x["experienced_share"] for x in self.call("lm_clusters", min_roles="1")["rows"]}
+        c_exp = {x["key"]: x["experienced_share"] for x in
+                 self.call("lm_clusters", min_roles="1", level="experienced")["rows"]}
+        for k, v in c_exp.items():
+            self.assertEqual(v, c_all[k])
+
     def test_clusters_score(self):
         r = self.call("lm_clusters", min_roles="1")
         self.assertEqual({x["key"] for x in r["rows"]}, {"india", "us"})
@@ -289,9 +302,19 @@ class TestVcViews(Base):
         r = self.call("lm_market_map", kw="kubernetes", min_roles="1")
         self.assertEqual({x["company"]: x["matching_roles"] for x in r["rows"]}, {"Acme": 1, "Beta": 1})
 
-    def test_screener_defaults_to_private(self):
+    def test_screener_defaults_to_no_listing_on_record(self):
+        # Default = private (funding record) + unknown (no record either way); never listed.
         r = self.call("lm_screener", sort="roles", min_roles="1")
-        self.assertEqual([x["company"] for x in r["rows"]], ["Beta"])
+        names = [x["company"] for x in r["rows"]]
+        self.assertIn("Beta", names)
+        self.assertNotIn("Acme", names)
+        self.assertEqual([x["company"] for x in
+                          self.call("lm_screener", listed="private", sort="roles", min_roles="1")["rows"]], ["Beta"])
+
+    def test_fixed_enum_values_are_never_ignored(self):
+        r = self.call("lm_breakdown", by="country", listed="private,unknown,listed", level="entry")
+        self.assertNotIn("listed", r.get("ignored", {}))
+        self.assertNotIn("level", r.get("ignored", {}))
 
     def test_radar_needs_a_theme(self):
         with self.assertRaises(ValueError):

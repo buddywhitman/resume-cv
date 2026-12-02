@@ -38,6 +38,9 @@ ENT_TTL = 3600
 GROWTH_TTL = 1800
 MIN_SKILL_MENTIONS = 30         # skills in the weekly table
 LEVELS = ("entry", "mid", "experienced")
+# listed: a ticker or market cap on record; private: a funding record (Crunchbase) and no
+# listing; unknown: neither (most private employers, and listings we have not mapped).
+FIXED_VALUES = {"level": LEVELS, "listed": ("listed", "private", "unknown")}
 YOE_KEYS = ("unknown", "0-1", "2-4", "5-9", "10+")
 ENTRY_RT = ("internship", "new_grad", "junior")
 EXPERIENCED_RT = ("senior", "lead_exec")
@@ -662,7 +665,9 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
             continue
         idx = ctx.key_index(dim)
         hit = [idx[v] for v in vals if v in idx]
-        miss = [v for v in vals if v not in idx]
+        # A value of a fixed enum that no live row carries today is valid, not a typo: it
+        # matches nothing rather than being reported as ignored.
+        miss = [v for v in vals if v not in idx and v not in FIXED_VALUES.get(dim, ())]
         applied[dim] = vals
         if miss:
             ignored[dim] = miss
@@ -1730,7 +1735,13 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
     sel = parse_filters(ctx, conn, region_query(query, regions))
     rows = sel.rows[ctx.noagg[sel.rows]]
     total = len(rows)
-    lv = np.bincount(ctx.lvl[rows], minlength=3) if total else np.zeros(3, dtype=np.int64)
+    # Level shares describe the region, so they ignore a level filter: with level=experienced
+    # applied they would read 100% / 0% by construction.
+    lrows = rows
+    if sel.applied.get("level"):
+        ls = parse_filters(ctx, conn, region_query(query, regions), skip=("level",))
+        lrows = ls.rows[ctx.noagg[ls.rows]]
+    lv = np.bincount(ctx.lvl[lrows], minlength=3) if len(lrows) else np.zeros(3, dtype=np.int64)
     fc, fk = ctx.dim("function")
     sc_, sk_ = ctx.dim("sector")
     cc, ck = ctx.dim("country")
@@ -1752,7 +1763,9 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
     return {"region": region_obj(regions), "total": total, "filters": sel.applied,
             "share_of_market": _r(total / market_total) if market_total else None,
             "new_30d": int(ctx.newrow[rows].sum()),
-            "levels": {k: _r(lv[i] / total) if total else None for i, k in enumerate(LEVELS)},
+            "levels": {k: _r(lv[i] / len(lrows)) if len(lrows) else None for i, k in enumerate(LEVELS)},
+            "levels_basis": "all levels (the level filter is not applied to these shares)"
+                            if sel.applied.get("level") else "current filters",
             "functions": [{"key": k, "label": label_of("function", k), "roles": n, "share": _r(n / total)}
                           for k, n in top_counts(fc[rows], fk, limit)],
             "sectors": [{"key": k, "roles": n, "share": _r(n / total)} for k, n in top_counts(sect, sk_, limit)],
@@ -1925,6 +1938,21 @@ def lm_clusters(ctx, conn, query):
         g = np.where(bad[g], -1, g)
     K = len(keys)
     a = agg(ctx, rows, g, K)
+    # Experienced share is a property of the place: computed without the level filter, or a
+    # level=experienced filter would make it 1.0 everywhere and the component meaningless.
+    exp_n, exp_d = a["exp"], a["roles"]
+    if sel.applied.get("level"):
+        s2 = parse_filters(ctx, conn, query, skip=("country", "city", "level"))
+        r2 = s2.rows[ctx.noagg[s2.rows]]
+        g2 = codes[r2]
+        if cand_kind == "city":
+            if within:
+                g2 = np.where(keep[g2], g2, -1)
+        else:
+            g2 = np.where(bad[g2], -1, g2)
+        ok2 = g2 >= 0
+        exp_d = np.bincount(g2[ok2].astype(np.int64), minlength=K)
+        exp_n = np.bincount(g2[ok2].astype(np.int64), weights=(ctx.lvl[r2][ok2] == 2), minlength=K)
     ok = g >= 0
     pair, pc = np.unique(g[ok].astype(np.int64) * (ctx.C + 1) + ctx.ix.company[rows][ok], return_counts=True)
     topc = np.zeros(K, dtype=np.int64)
@@ -1960,7 +1988,7 @@ def lm_clusters(ctx, conn, query):
     if cand:
         comp["demand"] = scale([float(a["roles"][i]) for i in cand])
         comp["growth"] = scale([vals[i] if vals[i] is not None else med for i in cand])
-        comp["experienced"] = scale([a["exp"][i] / a["roles"][i] for i in cand])
+        comp["experienced"] = scale([exp_n[i] / exp_d[i] if exp_d[i] else 0.0 for i in cand])
         comp["competition"] = scale([math.log1p(a["employers"][i]) for i in cand])
     sw = sum(w.values())
     out = []
@@ -1971,7 +1999,7 @@ def lm_clusters(ctx, conn, query):
                     "score": _r(100 * sum(w[k] * comp[k][j] for k in w) / sw, 1),
                     "roles": int(a["roles"][i]), "new_30d": int(a["new"][i]), "growth": _r(vals[i]),
                     "growth_basis": basis if vals[i] is not None else None,
-                    "experienced_share": _r(a["exp"][i] / a["roles"][i]), "employers": int(a["employers"][i]),
+                    "experienced_share": _r(exp_n[i] / exp_d[i]) if exp_d[i] else None, "employers": int(a["employers"][i]),
                     "top_employer_share": _r(topc[i] / a["roles"][i]), "components": c})
     out.sort(key=lambda r: -r["score"])
     return sel.env(candidates=cand_kind, within=within or None,
@@ -2168,7 +2196,8 @@ def lm_peers(ctx, conn, query):
 def lm_screener(ctx, conn, query):
     listed = _list(query, "listed")
     q2 = dict(query)
-    q2["listed"] = [",".join(listed or ["private"])]
+    # Default: no listing on record (funded private employers plus those with no record either way).
+    q2["listed"] = [",".join(listed or ["private", "unknown"])]
     sel = parse_filters(ctx, conn, q2)
     min_roles = _int(_q1(query, "min_roles"), 20, 1, 1000000)
     min_base = _int(_q1(query, "min_base"), 10, 1, 1000000)

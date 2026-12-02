@@ -15172,10 +15172,11 @@ iaTab("gov_home", function(sec){
     var out = $("ghOut");
     if (!reg) { out.innerHTML = iaEmpty("Choose a region", "Pick a country or city above to see its scorecard."); return; }
     iaLoad(out, function(){ return lm("region", iaRegionParams(reg), "rg"); }, function(d){
-      var roles = d.total, lv = d.levels || {}, f = d.foreign || {};
+      // The server computes level shares without the Level filter (they describe the region).
+      var roles = d.total, lv = d.levels || {}, f = d.foreign || {}, lvNote = (IA.f.level || []).length ? " · all levels" : "";
       if (!roles) { out.innerHTML = iaEmpty("No postings for " + iaRegionLabel(reg), "Try another region, or clear the function, level and sector filters."); return; }
       var fs = (f.sourced || {}).foreign_share, fi = (f.inferred || {}).foreign_share, ent = d.new_entrants || [];
-      var h = iaKpis([{ k: "Open roles", v: iaN(roles), s: iaRegionLabel(reg) + (d.share_of_market != null ? " · " + iaPc(d.share_of_market, 1) + " of the market" : "") }, { k: "Experienced share", v: iaPc(lv.experienced), s: "senior titles or 5+ years" }, { k: "Entry share", v: iaPc(lv.entry), s: "intern, graduate, junior" },
+      var h = iaKpis([{ k: "Open roles", v: iaN(roles), s: iaRegionLabel(reg) + (d.share_of_market != null ? " · " + iaPc(d.share_of_market, 1) + " of the market" : "") }, { k: "Experienced share", v: iaPc(lv.experienced), s: "senior titles or 5+ years" + lvNote }, { k: "Entry share", v: iaPc(lv.entry), s: "intern, graduate, junior" + lvNote },
         { k: "Foreign-headquartered (sourced)", v: iaPc(fs), s: iaN((f.sourced || {}).employers_with_hq) + " employers with a known HQ" }, { k: "Foreign-based (inferred)", v: iaPc(fi), s: "where its postings sit" }, { k: "New entrants, 90 days", v: iaN(ent.length), s: "first seen in this region" }]);
       h += "<div class='ia-two'><div class='card ia-card'><div class='sec-h'>Function mix</div><div id='ghFn'></div></div><div class='card ia-card'><div class='sec-h'>Sector mix</div><div id='ghSc'></div>" + (d.sector_unclassified_share != null ? "<p class='sub ia-small'>" + esc(iaPc(d.sector_unclassified_share)) + " of roles belong to employers with no sector on record.</p>" : "") + "</div></div>" +
         "<div class='ia-two'><div class='card ia-card'><div class='sec-h'>Top employers</div><div id='ghEm'></div></div><div class='card ia-card'><div class='sec-h'>Top skills</div><div id='ghSk'></div></div></div>" +
@@ -15433,7 +15434,7 @@ iaTab("vc_peers", function(sec){
 
 iaTab("vc_screener", function(sec){
   sec.innerHTML = iaHead("Private-company screener", "Companies without a listing, ranked by same-store hiring momentum. Add promising ones to your portfolio board or watchlist.") +
-    "<div class='ia-controls'>" + iaField("Show", "<select id='vsL'><option value='private' selected>Private</option><option value='unknown'>Listing unknown</option><option value='listed'>Listed</option><option value=''>All</option></select>") +
+    "<div class='ia-controls'>" + iaField("Show", "<select id='vsL'><option value='private,unknown' selected>No listing on record</option><option value='private'>Funding on record (Crunchbase)</option><option value='listed'>Listed</option><option value='private,unknown,listed'>All</option></select>") +
     iaField("Minimum open roles", "<select id='vsMin'><option>5</option><option selected>10</option><option>20</option><option>50</option><option>100</option></select>") + iaField("Rank by", iaSortable("vsSort", [["growth", "30-day growth"], ["roles", "Open roles"], ["new_30d", "New in 30 days"]])) +
     iaField("Search", "<input type='search' id='vsQ' placeholder='name contains'>") + "</div>" + iaCard("vsTbl", "Companies", { tour: "table" }) + iaHow(["same", "live"]);
   var rows = [];
@@ -15586,9 +15587,11 @@ function enterApp(){
 // whole app was one history entry, so Back from any tab went wherever the user came from
 // - Google, for the tester who reported it.
 window.addEventListener("popstate", function(e){
-  if (document.body.dataset.appReady !== "1") return;
-  // The hiring-intelligence workspace keeps its tab and filters in the URL hash.
+  // The hiring-intelligence workspace keeps its tab and filters in the URL hash. Checked
+  // before the appReady gate: the workspace never sets appReady, so a typed or pasted
+  // #intel/<tab> link was ignored.
   if ($("view-org") && $("view-org").style.display === "block") { if (window.iaPop) iaPop(); return; }
+  if (document.body.dataset.appReady !== "1") return;
   // The wizard is an overlay, not a screen - handled before the screen-switch logic
   // below for the same reason the detail sheet is: Back while it's open must move
   // between ITS steps, not fall through to whatever screen is nominally behind it.
