@@ -143,7 +143,13 @@ class TestWorkspaceWiring(unittest.TestCase):
 
     def test_every_tab_has_a_section_and_a_renderer(self):
         for tab in intel.TABS:
-            self.assertIn(f'data-itab="{tab}"', TPL, tab)
+            # Persona tabs get their <section> at runtime (iaEnsureSections) from IA_EXT_TABS and a
+            # renderer registered with iaTab(); the original tabs are static markup.
+            if tab.startswith(("edu_", "gov_", "vc_")):
+                self.assertIn(f'["{tab}", "', TPL, tab)
+                self.assertIn(f'iaTab("{tab}"', TPL, tab)
+            else:
+                self.assertIn(f'data-itab="{tab}"', TPL, tab)
         for fn in ("iaRenderOverview", "iaRenderWatchlist", "iaRenderCompare", "iaRenderMovers",
                    "iaRenderGeography", "iaRenderVisa", "iaRenderRoles", "iaRenderNews",
                    "iaRenderSettings"):

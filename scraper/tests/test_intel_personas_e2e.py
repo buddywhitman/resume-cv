@@ -182,6 +182,12 @@ async def main():
             await browser.close()
             print("\n[OK] INTEL PERSONAS E2E PASSED")
     finally:
+        # Leave the shared bypass identity as a fresh first visit for the other intel suites.
+        try:
+            import urllib.request, json
+            urllib.request.urlopen(urllib.request.Request(f"{BASE}/api/intel/settings", data=json.dumps({"clerk_id": "dev_admin", "settings": {}}).encode(), headers={"Content-Type": "application/json"}), timeout=5)
+        except Exception:
+            pass
         proc.terminate()
 
 
