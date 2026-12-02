@@ -272,6 +272,9 @@ class ScrapeWarningCapture:
         return self.messages[0] if self.messages else ""
 
 
+WORKDAY_429_RETRIES = 3
+
+
 def backoff_hours(consecutive_failures: int) -> float:
     """How long to leave a repeatedly-failing target alone before trying it again.
 
@@ -2584,7 +2587,7 @@ class WorkdayScraper:
 
         limit = 20
 
-        async def fetch_page(offset: int, _retried: bool = False, _net_tries: int = 0):
+        async def fetch_page(offset: int, _retried: int = 0, _net_tries: int = 0):
             payload = {"searchText": query_text, "limit": limit,
                        "offset": offset, "appliedFacets": {}}
             try:
@@ -2598,17 +2601,22 @@ class WorkdayScraper:
                     # the FIRST 429 threw away real, already-fetched pages for nothing -
                     # a brief backoff is cheap against the 300s per-target budget, and a
                     # page that still fails after it is a real, not transient, block.
-                    if not _retried:
-                        wait = 2.0
+                    #
+                    # 2026-12-02: ~100 boards went degraded in one run, all "rate limited
+                    # at offset 0/20/40": one retry is not enough when many Workday
+                    # tenants are walked from one IP in the same minute. Three retries
+                    # with growing waits (2s, 6s, 14s) stay well inside the 300s budget.
+                    if _retried < WORKDAY_429_RETRIES:
+                        wait = 2.0 * (2 ** _retried) + 2.0 * _retried
                         try:
                             wait = max(wait, float(r.headers.get("Retry-After", wait)))
                         except (TypeError, ValueError):
                             pass
-                        wait = min(wait, 10.0)   # never eat the whole per-target budget
+                        wait = min(wait, 20.0)   # never eat the whole per-target budget
                         log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
-                                    f"at offset {offset}, retrying once after {wait}s")
+                                    f"at offset {offset}, retry {_retried + 1}/{WORKDAY_429_RETRIES} after {wait}s")
                         await asyncio.sleep(wait)
-                        return await fetch_page(offset, _retried=True)
+                        return await fetch_page(offset, _retried=_retried + 1)
                     log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
                                 f"at offset {offset} again after backoff - giving up on this page")
                     mark_read_incomplete(f"workday page at offset {offset} rate limited")
