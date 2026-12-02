@@ -350,7 +350,7 @@ INTEL_FORBIDDEN = {"error": "forbidden",
 # for half an hour; the role explorer reads live rows and keeps for two minutes.
 INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 900,
              "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
-             "geography": 1800, "visa": 1800, "visa_series": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
+             "geography": 1800, "visa": 1800, "visa_series": 1800, "visa_breaks": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
              "roles": 120, "facets": 180, "news": 900, "earnings": 3600,
              "sectors": 1800, "skill_trends": 1800, "data": 600}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
@@ -505,6 +505,10 @@ def _intel_compute(conn, sub: str, query: dict):
     if sub == "visa_series":
         return _intel.visa_series(conn, companies_of(ents), country=_q1(query, "country"),
                                   days=_q1(query, "days", "60"))
+    if sub == "visa_breaks":
+        return _intel.visa_breaks(conn, country=_q1(query, "country"), companies=companies_of(ents),
+                                  days=_q1(query, "days", "120"), min_roles=_q1(query, "min_roles", "200"),
+                                  at=_q1(query, "at"), limit=_q1(query, "limit", "40"))
     if sub == "roles":
         return _intel.roles(conn, dict(query))
     if sub == "facets":
@@ -589,6 +593,10 @@ INTEL_API_DOCS = {
     "visa": "Stated visa sponsorship share (stated only, never inferred). group, country, "
             "min_roles, limit, entity",
     "visa_series": "Stated sponsorship share over time. entity, country, days",
+    "visa_breaks": "Structural breaks in the stated sponsorship share, same-store, per country "
+                   "(country=* for the market): break date, shift in points, F and bootstrap "
+                   "p-value. country, entity, days, min_roles, at=YYYY-MM-DD (test a known "
+                   "policy date), limit",
     "skills": "Skill share-of-mentions momentum. skills=python,rust, entity, days",
     "skill_trends": "Emerging, declining and new skills by share of all mentions, same-store; with "
                     "category=<vendor category>, vendor share within that category. days, limit, "
