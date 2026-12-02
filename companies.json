@@ -558,6 +558,12 @@
   "source": "https://investors.hpe.com",
   "stage": "Public"
  },
+ "Honeycomb": {
+  "checked": "2026-12-02",
+  "kind": "startup",
+  "source": "posting text: \"our trajectory, we’ve closed series d funding, scaled past the 200-person mark, and were\"",
+  "stage": "Series D"
+ },
  "HrdWyr": {
   "checked": "2026-11-29",
   "india": true,
