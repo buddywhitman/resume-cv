@@ -68,6 +68,8 @@ def build_company_daily(src, day, mkt=None):
         SELECT cu.snapshot_date AS date, cu.company, e.canonical, e.ticker, e.exchange,
                e.country AS hq_country, e.parent, e.sector, e.industry, e.sector_source,
                e.market_cap_usd, e.cap_band, e.employees, e.employee_band, e.founded_year,
+               e.funding_stage, e.funding_last_round, e.funding_last_round_on,
+               e.funding_total_usd, e.funding_source, e.funding_as_of,
                cu.open_roles, cu.opened, cu.closed,
                cu.median_age_days::float AS median_age_days, cu.observed,
                p.open_roles AS prev_open_roles,
@@ -125,6 +127,8 @@ def build_entity_map(src, day, mkt=None):
                              country, parent, business_unit, method, postings,
                              sector, industry, sector_source, market_cap_usd, cap_band,
                              employees, employee_band, founded_year, size_as_of,
+                             funding_stage, funding_last_round, funding_last_round_on,
+                             funding_total_usd, funding_source, funding_as_of,
                              reviewed_by IS NOT NULL AS reviewed
                       FROM company_entities ORDER BY raw_company""", {"d": day})
 
@@ -187,8 +191,9 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                    "Security master as of each day: raw employer string -> canonical issuer, ticker, "
                    "exchange, country, parent, sector, industry and sector_source (GICS/ICB/NSE "
                    "or inferred:*), and for listed issuers market_cap_usd/cap_band (mega..nano), "
-                   "employees/employee_band and founded_year with size_as_of. Point-in-time, so "
-                   "a mapping change is visible."),
+                   "employees/employee_band and founded_year with size_as_of; for private employers "
+                   "funding_stage/last round/total raised (Crunchbase, funding_source) as of "
+                   "funding_as_of. Point-in-time, so a mapping change is visible."),
     "ticker_features": ("daily", build_ticker_features,
                         "Per-ticker hiring features exactly as exported to market-os (chained "
                         "same-store index, 7d/28d change, coverage events); knowledge_ts is when "

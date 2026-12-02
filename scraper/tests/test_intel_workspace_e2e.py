@@ -33,6 +33,8 @@ async def main():
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             page = await browser.new_page(viewport={"width": 1440, "height": 900})
+            # The first-visit audience wizard is its own suite (test_intel_personas_e2e.py).
+            await page.add_init_script("localStorage.setItem('guaq.ia.wizskip', '1')")
 
             await page.goto(f"{BASE}/?e2e_bypass=1&view=intel", wait_until="networkidle")
             await page.wait_for_selector("#intelScreen", timeout=15000)

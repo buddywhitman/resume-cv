@@ -21,8 +21,14 @@ Everything else is printed as REVIEW and left out. Never merge by similarity.
 
     python build_funding.py rows.tsv [more.tsv|export.csv ...] [--source crunchbase]
 
-Licence: vendor data is shown to organisation seats with its source named. It is NOT in
-the bulk datasets (/v1/datasets, R2) until the vendor licence allows redistribution.
+Licence: Crunchbase confirmed 2026-12-02 that the licence covers display, API and datasets, so
+funding_* ships in company_daily/entity_map (datasets.py) with the source named (funding_source).
+Crunchbase plan: 100k data tokens/month, 15 rows/search, no paging. Cheapest fetch: one
+`organization.companies` search per <=100 target domains (website_url domain_includes) with
+funding_stage includes [seed, early_stage_venture, late_stage_venture, private_equity];
+fields identifier, website_url, funding_stage, last_funding_type, last_funding_at, funding_total,
+num_employees_enum (~70 tokens per returned row, ~0 for empty chunks). Split a chunk when it
+returns 15.
 """
 import csv
 import datetime as dt
@@ -128,7 +134,7 @@ def main(argv: list) -> int:
     doc = {"as_of": dt.date.today().isoformat(), "source": src,
            "method": "vendor row kept only when its site domain is one target's own domain AND "
                      "its name normalises to that target's name (build_funding.py)",
-           "licence": "shown to organisation seats with the source named; not in bulk datasets",
+           "licence": "Crunchbase licence confirmed 2026-12-02 for display, API and datasets; show the source",
            "companies": dict(sorted(prev.items()))}
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"kept {len(ok)} of {len(rows)} rows ({len(prev)} in file); {len(review)} for review")

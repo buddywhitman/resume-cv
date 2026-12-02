@@ -352,7 +352,12 @@ INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 90
              "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
              "geography": 1800, "visa": 1800, "visa_series": 1800, "visa_breaks": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
              "roles": 120, "facets": 180, "news": 900, "earnings": 3600,
-             "sectors": 1800, "skill_trends": 1800, "data": 600}
+             "sectors": 1800, "skill_trends": 1800, "data": 600,
+             # persona analytics (labour_market.py): answered from the in-memory FeedIndex
+             "lm_meta": 1800, "lm_breakdown": 900, "lm_skills": 900, "lm_concepts": 900, "lm_curriculum": 900,
+             "lm_employers": 900, "lm_flow": 1800, "lm_region": 900, "lm_regions": 900, "lm_fdi": 900,
+             "lm_clusters": 900, "lm_portfolio": 900, "lm_peers": 900, "lm_screener": 900,
+             "lm_market_map": 900, "lm_radar": 900}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
 
 
@@ -397,11 +402,12 @@ def cap_intel_query(sub: str, query: dict, ent: dict):
         return None
     q = {k: list(v) for k, v in query.items() if k not in ("_hist", "api_key")}
     q["days"] = [str(max(1, int(orgs.clamp_days((q.get("days") or [""])[0], ent))))]
-    if sub == "flow":
+    if sub in ("flow", "lm_flow"):
+        dflt = "6" if sub == "flow" else "26"
         try:
-            w = int((q.get("weeks") or ["6"])[0])
+            w = int((q.get("weeks") or [dflt])[0])
         except ValueError:
-            w = 6
+            w = int(dflt)
         q["weeks"] = [str(max(1, min(w, -(-int(cap) // 7))))]
     q["_hist"] = [str(int(cap))]
     return q
@@ -410,6 +416,9 @@ def cap_intel_query(sub: str, query: dict, ent: dict):
 def _intel_compute(conn, sub: str, query: dict):
     import intel as _intel
     import signals as _sig
+    if sub.startswith("lm_"):
+        import labour_market as _lm
+        return _lm.compute(conn, sub, query, FEED_INDEX.current if FEED_INDEX and FEED_INDEX.ready() else None)
     ents = [e for v in query.get("entity", []) for e in v.split(",") if e.strip()]
 
     def companies_of(keys):
@@ -542,6 +551,11 @@ def intel_cached(conn, sub: str, query: dict):
             return 404, {"error": str(e).strip("'\"")}
         except ValueError as e:
             return 400, {"error": str(e)}
+        except Exception as e:
+            if type(e).__name__ == "NotReady":      # labour_market: the live index is still building
+                return 503, {"error": "index_not_ready",
+                             "message": "The live index is still building; retry in a minute."}
+            raise
         if payload is None:
             return 404, {"error": f"Unknown intel endpoint {sub!r}."}
         set_cached_response(key, payload, ttl_seconds=INTEL_TTL[sub])
@@ -611,6 +625,35 @@ INTEL_API_DOCS = {
     "technologies": "Technology adoption across employers",
     "flow": "Weekly opened/closed postings. company, weeks",
     "news": "Workforce news for an entity. entity or name, topic",
+    # Persona analytics (docs/b2b-personas-api.md). Common filters on all but lm_meta: country, city,
+    # function, category, seniority, education, yoe, level=entry|mid|experienced, arrangement, skill,
+    # entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band.
+    "lm_meta": "Vocabularies with live counts, concept and programme presets, limits",
+    "lm_breakdown": "Live roles grouped by one or two dimensions (pivot). by=country,function,... limit, filters",
+    "lm_skills": "Ranked skills with share, new_30d, 4-week growth, top employers; focus=<skill> adds "
+                 "co-occurrence. limit, min_roles, filters",
+    "lm_concepts": "Concept demand (skills or title phrases): c=Name:kw1|kw2;preset_id. Roles, level split, "
+                   "countries, employers, co-skills, weekly series",
+    "lm_curriculum": "Syllabus coverage against demand: taught=a,b or programme=<preset>. Coverage, missing and "
+                     "low-demand skills",
+    "lm_employers": "Employers ranked by roles, new_30d, entry roles or same-store growth; sourced hq and inferred "
+                    "home labelled apart. sort, limit, min_roles",
+    "lm_flow": "Weekly first-seen postings (new boards excluded) with an optional Holt damped-trend forecast and "
+               "80% interval. by, keys, weeks (<=26), forecast (<=12)",
+    "lm_region": "Scorecard for a region (country= and/or city=): mix, employers, skills, foreign share, "
+                 "new entrants, salary medians",
+    "lm_regions": "Scorecards side by side. regions=country:india,city:bengaluru",
+    "lm_fdi": "Foreign employers in a region, entrants and prospects hiring in peer regions but not here. "
+              "country/city, peers, min_peer_roles",
+    "lm_clusters": "Rank countries or cities for a sector cluster. candidates=country|city, within, weights "
+                   "w_demand,w_growth,w_experienced,w_competition",
+    "lm_portfolio": "Hiring profile of up to 50 companies: roles, same-store 30/90 day change, mix, new cities. "
+                    "companies=",
+    "lm_peers": "One company against talent-overlap and same-sector peers. company=, peers=",
+    "lm_screener": "Private employers ranked by same-store growth. listed, min_roles, min_base, sort",
+    "lm_market_map": "Employers hiring for a theme. kw=skills,phrases,preset ids; min_roles, sort",
+    "lm_radar": "Theme entrants, contracting employers and competitors hiring for the portfolio's skills. "
+                "kw=, companies=",
 }
 
 
@@ -677,6 +720,8 @@ INTEL_WARM_QUERIES = [
     ("movers", {"kind": ["function"], "days": ["7"], "group": ["market"]}),
     ("visa", {"group": ["country"]}),
     ("overview", {}),
+    ("lm_meta", {}),
+    ("lm_flow", {}),
 ]
 
 
@@ -6480,6 +6525,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(render_b2b_page())
+        elif path.rstrip("/").startswith("/hiring-intelligence/") and path.rstrip("/").split("/")[-1] in b2b_pages.AUDIENCES:
+            if path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", path.rstrip("/"))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._cache_public = 600
+            self.send_html(render_b2b_page(path.split("/")[-1]))
             return
 
         # Marketplace-facing pages: connector documentation and support. Public, like /docs.
@@ -11866,10 +11920,14 @@ _B2B_HEADER = re.sub(r"<button onclick=\"openClerkAuth\('sign-in'\)\".*?</button
                      _SITE_HEADER, count=1, flags=re.S)
 
 
-def render_b2b_page():
-    """/hiring-intelligence: the B2B page (b2b_pages.py), in the site shell, full width."""
-    title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
-    return _render_site_page(b2b_pages.SLUG, title, description, body, jsonld=ld,
+def render_b2b_page(audience=None):
+    """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
+    if audience:
+        title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
+    else:
+        title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
+    slug = b2b_pages.SLUG + ("/" + audience if audience else "")
+    return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
                              header=_B2B_HEADER)
 
@@ -12025,6 +12083,7 @@ def llms_txt() -> str:
 def llms_full_markdown() -> str:
     """Concatenate API docs and all published blog posts for agent ingestion."""
     parts = [docs_markdown()]
+    parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL))
     if BLOG_SLUGS:
         parts.append("\n\n---\n\n# Research & Blog Reports\n")
         for slug in BLOG_SLUGS:
@@ -12050,6 +12109,8 @@ def generate_sitemap_xml() -> str:
         + "<changefreq>daily</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
         "<changefreq>weekly</changefreq><priority>0.8</priority></url>",
+        *(f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence/{s}</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
+          "<changefreq>weekly</changefreq><priority>0.7</priority></url>" for s in b2b_pages.AUDIENCE_SLUGS),
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]

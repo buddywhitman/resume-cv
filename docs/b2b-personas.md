@@ -1,0 +1,112 @@
+# B2B workspaces for four audiences (spec, 2026-12-02)
+
+The hiring-intelligence workspace (`/app` -> Intelligence, `intelScreen` in
+`dashboard_template.html`, data from `/api/intel/*`) was built for one buyer: quants,
+hedge funds and banks. This spec adds three more audiences on the same data, and
+reorganises the workspace around them. Read `docs/dashboard.md` (Intelligence section)
+and `.agent/HANDOFF_B2B_INTEL.md` "Method rules" first: every rule there still holds.
+
+## Audiences and the jobs they hire the product for
+
+| Persona key | Who | Core questions |
+|---|---|---|
+| `edu` | Universities, colleges, bootcamps, placement/career offices, deans, curriculum committees, skilling missions | What do employers ask of graduates right now, by place, field and degree level? Which skills are rising at entry level (vendor tools like vLLM, and concepts like distributed training)? Where does our syllabus miss demand? Which employers should our placement team call? Which programmes/branches should grow or merge? |
+| `gov` | Investment-promotion agencies, SEZ/industrial-park authorities, state IT/industry departments, labour ministries, legislators' research staff, economic-development boards | Which sectors are hiring where, especially experienced professionals? Which foreign employers are expanding in our region, and which are expanding in peer regions but not ours (outreach list)? Where should a sector cluster/SEZ go? What will demand look like next quarter? |
+| `vc` | VCs, PE, family offices, angel networks, accelerators, corporate development | How is each portfolio company hiring vs its competitors? Who is breaking out (deal sourcing)? Who is newly hiring for our portfolio's core tech (threat)? Who is shrinking (distress / acquisition target)? Is a vendor in the portfolio gaining mentions in other employers' postings? |
+| `quant` | Hedge funds, HFT, IB, equity research, macro | The existing workspace: tickers, same-store series, movers, sectors, visa breaks, datasets, API. |
+
+## Data principles (non-negotiable, from the mission and the method rules)
+
+- Live-state views read the in-memory `FeedIndex` (`FEED_INDEX.current`, `feed_index.py`),
+  never per-click SQL over `jobs`. Trend views read `company_daily` (same-store chained,
+  `intel.series`) or the weekly flow aggregate below. Every answer is cached by its
+  normalised query (`intel_cached`).
+- First-seen is not posted-on. A posting's `scraped_at` is when we first saw it. Weeks in
+  which a board was new to us are excluded from flow counts (new-board rule) so coverage
+  growth is never read as hiring growth.
+- Sourced and inferred are never mixed. HQ country from `company_entities.country` is
+  `sourced`; the country holding most of an employer's postings is `home_inferred` and
+  always labelled as such. Stated visa only in trend views.
+- Forecasts are labelled forecasts with intervals and the method name; never shown
+  without the history they extrapolate.
+- Aggregator rows (`is_aggregator`) are excluded from every employer-level view.
+
+## Backend: `scraper/labour_market.py` + `/api/intel/lm_*`
+
+One module. It derives per-row analytic codes from the current FeedIndex once per index
+build (cached on `(id(ix), ix.loaded_at)`), joins employer attributes from
+`company_entities` (refreshed hourly), and answers group-by queries with numpy.
+
+### Derived per-row dimensions
+
+| dim | source | values |
+|---|---|---|
+| `country` | `scope` | location_scope codes (`us`, `india`, `uk`, ...) |
+| `city` | `loc` -> `city_resolver.label` (memoised per loc code) | lowercase city |
+| `function` | `cat_root` | top-level taxonomy root |
+| `category` | `cat` first two path segments | `engineering/software` |
+| `seniority` | `rt` | role_type ladder |
+| `education` | `edu` | education_req |
+| `yoe` | `yoe` | `unknown`, `0-1`, `2-4`, `5-9`, `10+` |
+| `level` | derived | `entry` (internship/new_grad/junior, or yoe 0-1 and not senior/lead), `experienced` (senior/lead_exec or yoe >= 5), `mid` |
+| `arrangement` | `arr` | onsite/hybrid/remote |
+| `skill` | skills CSR | tech_stack entries |
+| `company` | `company` | employer |
+| `sector`, `industry`, `ticker`, `cap_band`, `employee_band`, `funding_stage`, `hq` (sourced country), `home` (inferred), `listed` (`listed`/`private`/`unknown`) | `company_entities` by raw company | |
+
+### Common filter params (all endpoints)
+
+Comma lists, OR within a param, AND across params: `country`, `city`, `function`,
+`category`, `seniority`, `education`, `yoe`, `level` (`entry|experienced|mid|all`),
+`arrangement`, `skill` (any of), `entity` (existing T:/P:/S:/I:/F:/C: keys via
+`intel.resolve_entity`), `sector`, `funding_stage`, `listed`, `hq`, `exclude_aggregators`
+(default 1). Unknown values are ignored, not errors.
+
+### Endpoints (all GET `/api/intel/<name>`, mirrored at `/v1/intel/<name>`)
+
+| name | params beyond filters | returns |
+|---|---|---|
+| `lm_meta` | none | dimension vocabularies with counts (for pickers), programme presets, concept presets, index `as_of` |
+| `lm_breakdown` | `by=dim[,dim2]`, `limit` | `{total, rows:[{key|keys, roles, share, new_30d, entry_share, experienced_share, visa_yes_share, employers}]}`; 2 dims = pivot for heatmaps |
+| `lm_skills` | `limit`, `focus=<skill>` | ranked skills `{skill, roles, share, new_30d, growth_4w, entry_share, employers, top_companies}`; with `focus`: `cooccur` list (lift) |
+| `lm_concepts` | `c=Name:kw1|kw2;Name2:kw3` (or preset ids) | per concept: roles, share, entry/mid/experienced split, top countries, top employers, top co-skills, weekly flow series |
+| `lm_curriculum` | `taught=skill1,skill2` or `programme=<preset>` | coverage (share of filtered postings asking >=1 taught skill), demand-weighted coverage, `missing` (top demanded not taught), `low_demand` (taught, little demand), per-skill table |
+| `lm_employers` | `sort=roles|new_30d|entry|growth`, `limit` | employers with roles, new_30d, entry roles, experienced roles, functions, cities, sector, hq/home (labelled), ticker, funding_stage, size bands |
+| `lm_flow` | `by=<dim>` optional, `keys`, `weeks` (<=26), `forecast=8` | weekly first-seen counts (new-board weeks excluded), optional Holt damped-trend forecast with 80% interval, `method` text |
+| `lm_region` | region via `country`/`city` | scorecard: roles, entry/experienced share, function + sector mix, top employers, top skills, foreign-employer share (sourced and inferred separately), new entrants (employers first appearing in the region in the panel within 90 days), salary medians where stated (by currency/period, with n) |
+| `lm_regions` | `regions=country:india,city:bengaluru,...` | scorecards side by side |
+| `lm_fdi` | region + optional `sector`/`function` | `foreign` employers in region ranked, `entrants`, `prospects` (employers hiring >= N in peer regions/sector but 0 in this region, ranked by size and growth) |
+| `lm_clusters` | `candidates=country|city`, `within=<country>`, weights `w_demand,w_growth,w_experienced,w_competition` | per-region metrics + composite score (min-max normalised, weights shown) |
+| `lm_portfolio` | `companies=` names or entity keys (<=50) | per company: roles, 30d/90d same-store change (company_daily), function mix, exec share, countries, new cities 30d, top skills, rank vs peers |
+| `lm_peers` | `company=`, optional `peers=` | benchmark table, auto peers from `signals.talent_competitors` + same sector/stage |
+| `lm_screener` | `listed=private` default, `min_roles`, `sort` | private/unlisted employers ranked by 30d same-store growth, with stage, sector, function focus |
+| `lm_market_map` | `kw=` skills/concept keywords | companies hiring for the theme: matching roles, focus (share of their roles), growth, listing/stage |
+| `lm_radar` | `kw=` + `companies=` (portfolio) | `entrants` (first matching role within 30d, none earlier), `contracting` (same-store down >= 30% over 30d on base >= 20), `overlap` (competitors hiring for the portfolio's top skills) |
+
+## Frontend: persona workspaces inside `intelScreen`
+
+- Header: persona switcher (Universities, Government, Investors, Markets), global
+  filter chips that persist per persona, "Take the tour" button, help.
+- First visit (no `persona` in settings): onboarding wizard - pick persona, then 2-3
+  persona questions (edu: region + programmes; gov: home region + priority sectors; vc:
+  portfolio companies + thesis keywords; quant: tickers) - saved to `/api/intel/settings`.
+- Interactive tour per persona: lightweight overlay engine (steps: selector, title, text),
+  keyboard accessible, re-runnable, completion stored in settings `tours_done`.
+- Each persona has its own grouped nav; shared tools (Role explorer, Geography, Data &
+  API, Settings) appear in every persona under "Tools". Markets keeps today's tabs.
+- Every table: sort, CSV export, empty and error states, "how this is measured" note.
+  Dark mode via existing CSS variables; responsive down to 360 px.
+
+Settings keys added (validated in `intel.clean_settings`): `persona`
+(`edu|gov|vc|quant`), `persona_prefs` (object per persona: regions, programmes, sectors,
+portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills` (list),
+`concepts` (list of `{name, keywords}`).
+
+## Delivery
+
+- `/v1/intel/lm_*` for API keys (trial history caps still apply to any `days`/`weeks`).
+- MCP `hiring_intel` endpoint enum gains the `lm_*` names.
+- Marketing: `/hiring-intelligence` gets a section per audience, plus
+  `/hiring-intelligence/universities`, `/government`, `/investors`, `/markets` pages.
+- Test accounts: one org per persona on prod (`e2e-edu`, `e2e-gov`, `e2e-vc`,
+  `e2e-quant`), created by the owner-approved session on 2026-12-02.
