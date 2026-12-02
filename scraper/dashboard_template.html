@@ -15587,9 +15587,7 @@ function enterApp(){
 // whole app was one history entry, so Back from any tab went wherever the user came from
 // - Google, for the tester who reported it.
 window.addEventListener("popstate", function(e){
-  // The hiring-intelligence workspace keeps its tab and filters in the URL hash. Checked
-  // before the appReady gate: the workspace never sets appReady, so a typed or pasted
-  // #intel/<tab> link was ignored.
+  // Intel workspace (tab + filters in the hash); before the appReady gate, which it never sets.
   if ($("view-org") && $("view-org").style.display === "block") { if (window.iaPop) iaPop(); return; }
   if (document.body.dataset.appReady !== "1") return;
   // The wizard is an overlay, not a screen - handled before the screen-switch logic

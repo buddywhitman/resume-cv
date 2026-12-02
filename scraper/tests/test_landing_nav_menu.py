@@ -110,7 +110,9 @@ class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):
         rules = re.findall(r"^\s*([^\n{]*?)\.nav\{[^}]*flex-wrap:wrap", TPL, re.M)
         self.assertGreaterEqual(len(rules), 1, "expected the app shell's wrapped-nav rule")
         for rule in rules:
-            self.assertTrue("#view-app" in rule,
+            # Any scope other than the landing page is fine: the app shell and the
+            # organisation workspace (#view-org) each have their own header.
+            self.assertTrue("#view-app" in rule or "#view-org" in rule,
                             "%r is unscoped, so it forces flex-wrap on the landing nav "
                             "too, defeating fitLandingNav()'s own measured collapse" % rule)
 
