@@ -198,6 +198,14 @@
   "source": "posting text: \"since 1996\"",
   "stage": "Established"
  },
+ "C2i Semiconductors": {
+  "checked": "2026-12-02",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 19.0,
+  "source": "https://techcrunch.com/2026/02/15/as-ai-data-centers-hit-power-limits-peak-xv-backs-indian-startup-c2i-to-fix-the-bottleneck/",
+  "stage": "Series A"
+ },
  "CARPL.ai": {
   "checked": "2026-11-26",
   "india": true,
@@ -316,11 +324,11 @@
   "stage": "Late stage"
  },
  "Deccan AI": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-02",
   "india": true,
   "kind": "startup",
   "raised_musd": 25.0,
-  "source": "https://india.entrepreneur.com/news-and-trends/deccan-ai-bags-usd-25-mn-in-series-a-round-led-by-a91/503689",
+  "source": "https://india.entrepreneur.com/?p=94869",
   "stage": "Series A"
  },
  "DeepInfra": {

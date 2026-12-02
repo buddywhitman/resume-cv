@@ -63,3 +63,4 @@ Each line is a candidate for scraper/targets.json.
 - Swissborg · `lever:swissborg` · not in the catalogue
 - Pigment · `lever:pigment` · not in the catalogue
 - Portabl · `workable:portabl` · not in the catalogue
+- Mercari India · `workable:mercari-india` · not in the catalogue
