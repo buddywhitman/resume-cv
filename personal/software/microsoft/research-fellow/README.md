@@ -2,7 +2,7 @@
 
 - Posting: https://apply.careers.microsoft.com/careers/job/1970393556972317?domain=microsoft.com
 - Location: India, Karnataka, Bangalore (india)
-- Status: **tailored** · tier deep · score 83 · eligibility stretch
+- Status: **applied** · tier deep · score 83 · eligibility stretch
 - Deep prepared: yes · contacts: 3
 - Tracker id: `b39c6cfb7a` (state branch `jobhunt-state`, `applications/b39c6cfb7a/`)
 - Note: gate misread 'spend 1-2 years with us' as an experience ask; degree must be completed: start after July 2027

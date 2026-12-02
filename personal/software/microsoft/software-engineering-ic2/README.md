@@ -2,7 +2,7 @@
 
 - Posting: https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com&hl=en
 - Location: India, Telangana, Hyderabad (abroad)
-- Status: **tailored** · tier deep · score 49 · eligibility stretch
+- Status: **applied** · tier deep · score 49 · eligibility stretch
 - Deep prepared: yes
 - Tracker id: `bd8879ab23` (state branch `jobhunt-state`, `applications/bd8879ab23/`)
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (Master's Degree in Computer Science or related technical field with proven experience codi)

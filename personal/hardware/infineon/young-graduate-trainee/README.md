@@ -2,7 +2,7 @@
 
 - Posting: https://jobs.infineon.com/careers/job/563808972429077
 - Location: Bangalore BTP (india)
-- Status: **tailored** · tier deep · score 59 · eligibility no
+- Status: **applied** · tier deep · score 59 · eligibility no
 - Deep prepared: yes · contacts: 3
 - Tracker id: `619918298c` (state branch `jobhunt-state`, `applications/619918298c/`)
 - Note: owner asked for this role (2026-11-27). Gate said no: read 'Trainee' in the title as an in-office internship. Posting: Join as Graduate, Duration Temporary, 0-2 years, onsite Bangalore BTP. Forced with --force; duration and conversion to permanent are unknown (ask Swati Gupta)
