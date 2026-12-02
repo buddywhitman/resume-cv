@@ -1,0 +1,73 @@
+"""The four audience pages under /hiring-intelligence: render (no DB), JSON-LD parses,
+canonicals, internal links resolve, discovery surfaces list them, no unbacked claims."""
+import json
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+import b2b_pages  # noqa: E402
+import dashboard  # noqa: E402
+
+BASE = dashboard.PUBLIC_BASE_URL
+VALID = {"/hiring-intelligence"} | {f"/hiring-intelligence/{s}" for s in b2b_pages.AUDIENCE_SLUGS}
+
+
+class TestAudiencePages(unittest.TestCase):
+    def test_four_audiences(self):
+        self.assertEqual(set(b2b_pages.AUDIENCE_SLUGS), {"universities", "government", "investors", "markets"})
+
+    def test_each_page(self):
+        for slug in b2b_pages.AUDIENCE_SLUGS:
+            with self.subTest(slug=slug):
+                h = dashboard.render_b2b_page(slug)
+                self.assertIn(f'<link rel="canonical" href="{BASE}/hiring-intelligence/{slug}">', h)
+                self.assertIn('property="og:title"', h)
+                self.assertIn('name="description"', h)
+                self.assertEqual(h.count("<h1>"), 1)
+                self.assertIn(b2b_pages.FACTS["as_of"], h)
+                self.assertIn(f"{b2b_pages.FACTS['boards']:,}", h)
+                self.assertIn("mailto:hello@guaqai.me", h)
+                self.assertIn("How it is measured", h)
+                self.assertIn("first saw it", h)
+                self.assertGreaterEqual(h.count("<article>"), 5)
+                lds = [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)]
+                types = {x["@type"] for x in lds}
+                self.assertTrue({"FAQPage", "BreadcrumbList"} <= types, types)
+                crumb = next(x for x in lds if x["@type"] == "BreadcrumbList")
+                self.assertEqual(crumb["itemListElement"][-1]["item"], f"{BASE}/hiring-intelligence/{slug}")
+                for href in re.findall(r'href="(/[^"#]*)', h):
+                    if href.startswith(("/assets", "/docs", "/blogs", "/jobs", "/app", "/connectors", "/support")) or href == "/":
+                        continue
+                    if href.startswith("/hiring-intelligence"):
+                        self.assertIn(href, VALID, href)
+
+    def test_no_unbacked_claims(self):
+        for slug in b2b_pages.AUDIENCE_SLUGS:
+            low = re.sub(r"<[^>]+>", " ", dashboard.render_b2b_page(slug)).lower()
+            for banned in ("99.9", "robots.txt", "crawl the whole", "guaranteed", "market share", "outperform"):
+                self.assertNotIn(banned, low, (slug, banned))
+
+    def test_hub_links_all_four(self):
+        h = dashboard.render_b2b_page()
+        for p in VALID - {"/hiring-intelligence"}:
+            self.assertIn(f'href="{p}"', h)
+
+    def test_sitemap_llms_robots(self):
+        site = dashboard.generate_sitemap_xml()
+        txt = dashboard.llms_txt()
+        for s in b2b_pages.AUDIENCE_SLUGS:
+            self.assertIn(f"{BASE}/hiring-intelligence/{s}</loc>", site)
+            self.assertIn(f"{BASE}/hiring-intelligence/{s}", txt)
+        self.assertIn("Allow: /hiring-intelligence", dashboard.ROBOTS_TXT)
+
+    def test_plan_matches_tier(self):
+        h = dashboard.render_b2b_page("universities")
+        self.assertIn("from US$6,000", h)
+        self.assertIn("from US$18,000", dashboard.render_b2b_page("investors"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -9,6 +9,9 @@ Scripts do the work; you read two short JSON summaries and do only what a script
 Never submit or send anything. Eligibility verdicts come from `jobhunt/eligibility.py`; never override a `no` or `watch`. Rules: `jobhunt/config.yaml → eligibility`.
 Do not read job descriptions, résumés or packets. Do not open files the steps do not name.
 
+0. **Pick up "I applied" clicks.** The Apply Queue saves them in its own store, not in the repository. List the artifact's `applied` collection with the
+   ArtifactData tool (`action: "list"`, `url: https://claude.ai/artifact/T6ZuuDN6r3wkJ54NEtyvrU`, `collection: "applied"`), write the documents' bodies as a JSON list to `/tmp/applied.json`
+   and run `python jobhunt/applied_sync.py --events /tmp/applied.json`. Skip when the collection is empty; say so in the report if the call fails.
 1. `python jobhunt/run.py scout` (about 5 minutes, no model use). It checks out state, takes pasted links from `.jobhunt-state/inbox.md`,
    pulls Employed when an API key exists (else reads boards directly, one rotating catalogue slice per run), checks eligibility, builds mass packets
    and syncs. Keep its summary.

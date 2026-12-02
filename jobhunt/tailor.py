@@ -8,7 +8,7 @@ Writes resume.html, resume.pdf, resume.txt (what an ATS parser sees), answers.js
 (track, keyword coverage, gaps, bullets used, gate verdict). Exit code 0 = gate passed, 2 = held.
 
 overrides.yaml (optional, written by the deep-tier agent after research):
-    headline: "..."            summary: "..."            track: ml-infra          availability: "..."
+    headline: "..."            summary: "..."            track: ml-infra          availability: "..."      mirror_titles: false   # keep official titles
     pin_bullets: [id, ...]     drop_bullets: [id, ...]   rewrite: {bullet_id: "new text"}
     pin_entries: [id, ...]     drop_entries: [id, ...]   extra_keywords: [..]
     sections: [open_source, experience, projects, skills, education, publications]   # section order for this posting
@@ -192,7 +192,7 @@ def choose(args, ov):
         n = cfg["bullets_per_entry"]
         return n["lead"] if (eid in lead or rank == 0) else (n["support"] if (eid in support or rank < 3) else n["minor"])
 
-    pool = [eid for eid in by_entry if entries[eid].get("status") != "dormant"]
+    pool = [eid for eid in by_entry if entries[eid].get("status") != "dormant" or eid in ov.get("pin_entries", [])]   # an override may pin a dormant entry back onto the page
     exp = sorted([e for e in pool if entries[e].get("section") == "experience"], key=lambda e: -entry_score(e))
     exp = exp[: cfg["max_experience_entries"]]
     proj = sorted([e for e in pool if entries[e].get("section") == "projects"], key=lambda e: -entry_score(e))[: cfg["max_projects"]]
@@ -343,7 +343,7 @@ def build_html(model, args, ov, rows):
                 sh, off, why = kb.display_title(it["eid"], args.title, f0["title"])
                 if sh != off:
                     cands.append((-(it.get("score") or 0), it["eid"]))
-            cap = int((kb.config().get("title_mirror_max") or 2))
+            cap = 0 if ov.get("mirror_titles") is False else int((kb.config().get("title_mirror_max") or 2))      # override mirror_titles: false keeps every official title
             allowed_mirror = {eid for _, eid in sorted(cands)[:cap]}      # the most relevant entries only; the rest keep their profile title
             for it in model["sections"]["experience"]:
                 f = kb.entry_facts(it["eid"])

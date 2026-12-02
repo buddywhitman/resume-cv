@@ -183,6 +183,17 @@ def main():
                 repairs[t["id"]] = cand
 
     removed_ids = dead_ids - set(repairs)
+    # Guard against the resolver itself being down. On 2026-12-02 the edge node's DNS
+    # flapped after an outage and this pass deleted 392 targets whose hosts all resolve
+    # fine a few hours later (jazzhr/hiringthing tenants, school boards, vedantu).
+    # A healthy catalogue loses well under 1% to real NXDOMAINs per run.
+    canaries = [h for h in ("www.google.com", "www.cloudflare.com", "boards-api.greenhouse.io")
+                if not resolves(h, attempts=3)]
+    if args.apply and (canaries or len(removed_ids) > max(25, len(targets) * 0.01)):
+        print(f"REFUSING to remove {len(removed_ids)} targets: "
+              f"{'resolver canaries failed: ' + ', '.join(canaries) if canaries else 'more than 1% of the catalogue'}"
+              " - DNS is more likely at fault than 1% of employers vanishing.")
+        sys.exit(2)
     print(f"repairable (host answers HTTP):  {len(repairs)}")
     print(f"to remove (no working host):     {len(removed_ids)}")
     print(f"targets remaining after both:    {len(targets) - len(removed_ids)}")

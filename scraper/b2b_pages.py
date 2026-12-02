@@ -22,18 +22,18 @@ SALES_PHONE_TEL = "+919945117488"
 SLUG = "hiring-intelligence"
 
 FACTS = {
-    "as_of": "2026-11-15",
-    "live_postings": 676_980,
-    "boards": 13_725,
-    "employers": 21_857,
-    "tickers": 698,
-    "ticker_share_pct": 53.5,
+    "as_of": "2026-12-02",
+    "live_postings": 682_152,
+    "boards": 13_853,
+    "employers": 21_927,
+    "tickers": 652,
+    "ticker_share_pct": 53.1,
     "location_scopes": 175,
-    "panel_days": 64,
+    "panel_days": 79,
     "panel_start": "2026-09-06",
-    "export_rows": 16_691,
-    "export_symbols": 318,
-    "sized_entities": 960,
+    "export_rows": 20_946,
+    "export_symbols": 328,
+    "sized_entities": 979,
     "sectors": 13,
     "industries": 169,
 }
@@ -506,7 +506,7 @@ def page(base: str) -> tuple[str, str, str, list]:
     title = "Hiring intelligence for research desks and funds"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
                    "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
-    body = (f'<div class="b2b-wrap">{_hero(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
+    body = (f'<div class="b2b-wrap">{_hero(f)}{_audience_chooser()}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script>')
     url = f"{base}/{SLUG}"
     price = {"trial": "0", "research": "6000", "team": "18000", "enterprise": "48000"}
@@ -535,6 +535,206 @@ def llms_section(base: str) -> str:
             f"- [Hiring intelligence page]({base}/{SLUG}): daily employer-board hiring panel "
             f"({_n(f['live_postings'])} live postings, {_n(f['boards'])} boards, {_n(f['tickers'])} tickers, "
             f"{f['panel_days']} days of history as of {f['as_of']}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
+            f"{audience_llms_lines(base)}"
             f"- Plans: 30-day trial; Research from US$6,000 a year (universities, statistical agencies, government workforce bodies); "
             f"Team from US$18,000 a year (funds, banks, strategy); Enterprise quoted. Sold by invoice, contact {SALES_EMAIL}\n"
             "")
+
+
+# ---------------------------------------------------------------------------------------
+# Audience pages: /hiring-intelligence/{universities,government,investors,markets}.
+# Features map to docs/b2b-personas.md (the lm_* endpoints and persona workspaces). Figures
+# come from FACTS only. Pricing mirrors TIERS (docs/gtm/pricing-strategy.md).
+# ---------------------------------------------------------------------------------------
+AUDIENCE_CSS = """
+.b2b .b-aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.b2b .b-aud a{display:block;border:var(--bd);background:var(--surface);padding:18px;text-decoration:none;color:var(--text)}
+.b2b .b-aud a:hover{box-shadow:var(--sh)}
+.b2b .b-aud b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;margin-bottom:6px}
+.b2b .b-aud span{font-size:14.5px;line-height:1.5;color:var(--muted)}
+.b2b .b-uc{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.b2b .b-uc article{border:var(--bd);background:var(--surface);padding:18px}
+.b2b .b-uc .b-feat{font-size:13px;font-weight:700;color:var(--muted);margin:8px 0 0}
+.b2b .b-crumb{font-size:14px;padding-top:18px}
+"""
+
+AUDIENCES = {
+    "universities": {
+        "slug": "universities", "nav": "Universities and colleges", "tier": "research",
+        "short": "See what employers ask of graduates, by place and field, and where your syllabus falls short.",
+        "title": "Hiring intelligence for universities and colleges",
+        "h1": "Teach what employers are asking for this term",
+        "lede": ("For deans, curriculum committees and placement offices: live entry-level demand by city, field and skill, "
+                 "read from employer careers pages, set against what your programmes teach."),
+        "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
+        "cases": [
+            ("Curriculum gap against entry-level demand", "List the skills a programme teaches and see the share of entry-level postings that ask for at least one, which demanded skills are missing and which taught skills see little demand.", "Curriculum coverage"),
+            ("Tool and concept tracking", "Follow a vendor tool such as vLLM next to a concept such as distributed training, with entry, mid and experienced splits, top employers and weekly flow.", "Concept tracker, skills with co-occurrence"),
+            ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
+            ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
+            ("Evidence for accreditation and funding reviews", "Dated demand figures per field and city for self-study reports and skilling proposals.", "Breakdowns and exports"),
+        ],
+        "faq": [
+            ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),
+            ("Does it cover our country?", "Coverage differs by country and employer. We send a coverage report for your region and fields before any trial, free."),
+            ("Is the history long enough to show trends?", f"The panel has {FACTS['panel_days']} days as of {FACTS['as_of']} and grows daily. It supports current demand and recent movement, not multi-year trends yet."),
+        ],
+    },
+    "government": {
+        "slug": "government", "nav": "Government and investment promotion", "tier": "research",
+        "short": "Scorecards for your region, a prospect list of employers expanding in peer regions, and cluster site ranking.",
+        "title": "Hiring intelligence for government, policy and investment-promotion bodies",
+        "h1": "Know which employers are growing, and where they are not yet",
+        "lede": ("For investment-promotion agencies, SEZ and industrial-park authorities, state industry departments and labour "
+                 "ministries: where each sector hires, who is expanding nearby, and what demand looks like next quarter."),
+        "who": "Investment-promotion agencies, SEZ and park authorities, state IT and industry departments, labour ministries, research staff.",
+        "cases": [
+            ("Regional scorecards", "Roles, entry and experienced share, function and sector mix, top employers and skills per region, with foreign employers shown by sourced headquarters and, separately and labelled, by inferred home.", "Region scorecards"),
+            ("FDI radar", "Foreign employers present in your region, newly appearing entrants, and which are hiring in peer regions but not yet in yours.", "FDI radar"),
+            ("Prospect lists for outreach", "Employers ranked by size and growth that hire in peer regions or sectors and have no open roles in yours, exported to CSV for your promotion team.", "Prospect list"),
+            ("SEZ and cluster site ranking", "Rank candidate cities or countries on demand, growth, experienced-talent share and competition, with the weights you chose shown on the page.", "Cluster ranking"),
+            ("Experienced-talent demand forecasts", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
+        ],
+        "faq": [
+            ("Are these forecasts reliable?", "They are labelled forecasts with an interval and the method named, shown beside the history they extend. With a short history they are a planning aid, not a prediction of record."),
+            ("Can we trust the foreign-employer labels?", "Two labels are kept apart: headquarters country from a sourced entity record, and the country holding most of an employer's postings, always marked inferred."),
+            ("Does it count jobs created?", "No. It counts live postings read from employer boards. A posting is demand a firm has advertised, not a hire or a job created."),
+        ],
+    },
+    "investors": {
+        "slug": "investors", "nav": "Investors and accelerators", "tier": "team",
+        "short": "Portfolio against competitors, a private-company deal screener, thesis market maps and a threat radar.",
+        "title": "Hiring intelligence for venture capital, private equity and family offices",
+        "h1": "Watch hiring across your portfolio, your competitors and your thesis",
+        "lede": ("For VC, PE, family offices, angel networks, accelerators and corporate development: how each company hires "
+                 "against its peers, who is breaking out, and who is quietly moving into your portfolio's territory."),
+        "who": "Venture capital, private equity, family offices, angel networks, accelerators, corporate development.",
+        "cases": [
+            ("Portfolio against competitors", "Same-store 30 and 90 day change, function mix, executive share and new cities per portfolio company, ranked against auto-picked peers.", "Portfolio and peers"),
+            ("Private-company deal screener", "Unlisted employers ranked by recent same-store growth with sector and function focus, to find who is scaling before a round is announced.", "Deal screener"),
+            ("Thesis market maps", "Enter skills or keywords for a theme and see which companies hire for it, how focused they are and how fast they grow.", "Market map"),
+            ("Threat and M&A radar", "New entrants hiring for your portfolio's core tech, companies contracting sharply on a meaningful base, and competitors overlapping your skills.", "Radar"),
+            ("Vendor adoption from skill mentions", "Share of mentions for a vendor across other employers' postings, for example data-platform tools, as a read on adoption.", "Skills and vendors"),
+        ],
+        "faq": [
+            ("Does it show funding stage or valuation?", "Only where a licensed source supplies it. We do not guess a funding stage, and private employers without one show it blank."),
+            ("Is hiring a signal of company performance?", "It is a descriptive signal of what employers are advertising. We do not claim it predicts outcomes; you judge what it means for a deal."),
+            ("Do you carry material non-public information?", "No. The data comes from public careers pages. We will put a no-MNPI covenant in the agreement."),
+        ],
+    },
+    "markets": {
+        "slug": "markets", "nav": "Markets: quant, HFT, banks", "tier": "team",
+        "short": "Point-in-time hiring features per ticker, same-store series, datasets and an API.",
+        "title": "Hiring data for quant, systematic and research desks",
+        "h1": "A clean, point-in-time hiring feature per ticker",
+        "lede": ("For hedge funds, HFT and systematic desks, investment banks and equity and macro research: a daily panel "
+                 "resolved to tickers, with the same-store chain, restatement flags and Parquet delivery."),
+        "who": "Hedge funds, HFT, systematic managers, investment banks, equity research, macro.",
+        "cases": [
+            ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel without look-ahead.", "Tickers and series"),
+            ("Same-store series", "A board we add or repair is excluded from the chain, so a coverage change never reads as a hiring surge. Raw counts are labelled raw.", "Same-store index"),
+            ("Movers, sectors and visa breaks", "Biggest changes by sector, industry and size band; stated visa-sponsorship shifts only, never inferred.", "Movers, sectors"),
+            ("Daily Parquet datasets", "Six Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
+            ("API, client, CLI and MCP", "Every workspace view is an endpoint under /v1/intel on an organisation API key.", "Data and API"),
+        ],
+        "faq": [
+            ("Does the data predict prices?", "We make no such claim. The panel is descriptive and you decide what to do with it."),
+            ("How long is the history?", f"{FACTS['panel_days']} days as of {FACTS['as_of']}, from {FACTS['panel_start']}. Buyers used to multi-year panels should treat this as a growing pilot."),
+            ("Is the mapping point in time?", "The security master is stored as of each day, and every feature row carries asof_ts and knowledge_ts."),
+        ],
+    },
+}
+AUDIENCE_SLUGS = tuple(AUDIENCES)
+
+MEASURED = [
+    ("First seen, not posted", "A posting's date is when we first saw it on the employer's board, not when it was written. Boards new to us are excluded from flow counts so coverage growth is never read as hiring growth."),
+    ("Same-store chain", "Trend views chain only boards present in both periods, so adding an employer never looks like growth."),
+    ("Sourced and inferred stay apart", "Headquarters from an entity record is sourced; the country holding most of an employer's postings is inferred and labelled. Visa is only ever what a posting states."),
+    ("Live employer boards", f"Roles are read from about {_n(FACTS['boards'])} employer boards on their own applicant-tracking systems and careers pages. We do not buy aggregator feeds, and aggregator rows are excluded from employer views."),
+]
+
+
+def _audience_chooser() -> str:
+    cards = "".join(f'<a href="/{SLUG}/{a["slug"]}"><b>{_e(a["nav"])}</b><span>{_e(a["short"])}</span></a>'
+                    for a in AUDIENCES.values())
+    return f"""
+<section id="audiences" aria-labelledby="h-aud">
+  <h2 id="h-aud">Choose your team</h2>
+  <p>The same panel, with a workspace and a page for each kind of buyer.</p>
+  <nav class="b-aud" aria-label="Audiences">{cards}</nav>
+</section>"""
+
+
+def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
+    """(title, meta description, body html, json-ld blocks) for /hiring-intelligence/<slug>."""
+    a = AUDIENCES[slug]
+    f = FACTS
+    url = f"{base}/{SLUG}/{slug}"
+    description = (f"{a['short']} Daily panel from {_n(f['boards'])} employer boards, "
+                   "first-seen dates and same-store series. 30-day trial.")
+    faq = a["faq"] + [FAQ[2]]
+    cases = "".join(f'<article><h3>{_e(t)}</h3><p>{_e(d)}</p><p class="b-feat">Workspace: {_e(w)}</p></article>'
+                    for t, d, w in a["cases"])
+    measured = "".join(f"<div><b>{_e(t)}</b>{_e(d)}</div>" for t, d in MEASURED)
+    t = next(x for x in TIERS if x["id"] == a["tier"])
+    trial = TIERS[0]
+    cta = _mailto(f"{a['nav']}: coverage report request",
+                  "Organisation:\nRegion, fields, names or sectors to cover:\nWhat you want to measure:\nNumber of users:\n")
+    others = "".join(f'<li><a class="u" href="/{SLUG}/{o["slug"]}">{_e(o["nav"])}</a></li>'
+                     for o in AUDIENCES.values() if o["slug"] != slug)
+    faq_html = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(x)}</p></details>" for q, x in faq)
+    body = f"""<div class="b2b-wrap">
+<p class="b-crumb"><a class="u" href="/{SLUG}">Hiring intelligence</a> / {_e(a['nav'])}</p>
+<div class="b-hero" style="padding-top:20px">
+  <div>
+    <h1>{_e(a['h1'])}</h1>
+    <p class="b-lede">{_e(a['lede'])}</p>
+    <div class="b-cta-row">
+      <a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>
+      <a class="btn" href="#plan">See the plan and 30-day trial</a>
+    </div>
+    <p class="b-asof" style="margin-top:14px">Figures as of {_e(f['as_of'])}. Built for: {_e(a['who'])}</p>
+  </div>
+  <div class="b-sheet" role="group" aria-label="The panel today">
+    <div class="b-sheet-h">The panel today <span>as of {_e(f['as_of'])}</span></div>
+    <div class="b-row"><span class="b-l">Live postings</span><span class="b-v">{_n(f['live_postings'])}</span><span class="b-c">Read from the employer's own board.</span></div>
+    <div class="b-row"><span class="b-l">Employer boards</span><span class="b-v">{_n(f['boards'])}</span><span class="b-c">{f['location_scopes']} location scopes.</span></div>
+    <div class="b-row"><span class="b-l">Days of history</span><span class="b-v">{f['panel_days']}</span><span class="b-c">Since {_e(f['panel_start'])}, updated daily.</span></div>
+  </div>
+</div>
+<section id="cases" aria-labelledby="h-cases">
+  <h2 id="h-cases">What you can do with it</h2>
+  <div class="b-uc">{cases}</div>
+</section>
+<section id="measured" aria-labelledby="h-measured">
+  <h2 id="h-measured">How it is measured</h2>
+  <div class="b-limits">{measured}</div>
+  <p style="margin-top:14px">Coverage differs by employer, country and source, so we send a coverage report for your region or names before any trial.</p>
+</section>
+<section id="plan" aria-labelledby="h-plan">
+  <h2 id="h-plan">Plan and trial</h2>
+  <p>Start with a free 30-day trial organisation: {_e(trial['seats'])} seats and the API on your own questions.
+  The usual paid plan for this team is <b>{_e(t['name'])}</b>, {_e(t['price'])} {_e(t['price_note'])}, with {_e(t['seats'])} seats, full history and daily Parquet datasets.
+  Sold by conversation and invoice; there is no online checkout. <a class="u" href="/{SLUG}#plans">Compare all plans</a>.</p>
+  <p class="b-cta-row"><a class="btn primary" href="{_e(cta)}">Email {SALES_EMAIL}</a><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
+</section>
+<section id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions we are asked first</h2>{faq_html}</section>
+<section aria-labelledby="h-other"><h2 id="h-other">Other teams</h2><ul>{others}</ul></section>
+</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{FORM_JS}</script>"""
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebPage", "name": a["title"], "url": url, "description": description},
+        {"@context": "https://schema.org", "@type": "FAQPage",
+         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in faq]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Employed", "item": base + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Hiring intelligence", "item": f"{base}/{SLUG}"},
+            {"@type": "ListItem", "position": 3, "name": a["nav"], "item": url}]},
+    ]
+    return a["title"], description, body, ld
+
+
+def audience_llms_lines(base: str) -> str:
+    return "".join(f"- [{a['title']}]({base}/{SLUG}/{a['slug']}): {a['short']}\n" for a in AUDIENCES.values())
+
+
+PAGE_CSS = PAGE_CSS + AUDIENCE_CSS

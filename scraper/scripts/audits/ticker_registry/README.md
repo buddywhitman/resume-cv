@@ -89,3 +89,12 @@ misses were fixed on 2026-11-27: renames LTIM -> LTM and ZOMATO -> ETERNAL, the 
 (TMPV / TMCV; a bare "Tata Motors" posting is now rejected as ambiguous), NTT Data's delisting (its
 hiring rolls up to parent NTT, 9432.T), TomTom's real Euronext code TOM2, and Roche, which is not
 delisted: Yahoo only stopped quoting ROG.SW, so `YAHOO_ALIAS` reads RO.SW for the size file.
+
+## build_funding.py
+
+Writes `data/startup_funding.json` (funding stage, last round, total raised for private employers)
+from Crunchbase rows (MCP TSV or CSV export). A row is kept only when its site's registrable domain is
+exactly one target's own domain in `targets.json` AND `entities.normalize(name)` equals the target's name.
+Run `python build_funding.py rows.tsv [more.tsv|export.csv]` (incremental, `--selfcheck` to test). Funding
+data: Crunchbase; shipped in datasets (`company_daily`, `entity_map`) with `funding_source`. Fetch recipe and
+token costs are in the script docstring.

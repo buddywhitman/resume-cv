@@ -67,7 +67,7 @@ $Files = @(
     "datasets.py",
     "intel_alerts.py",
     "city_resolver.py",
-    "signals.py", "intel.py",
+    "signals.py", "intel.py", "labour_market.py",
     "device_manager.py",
     "entities.py",
     "organizations.py",

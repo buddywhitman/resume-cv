@@ -1,0 +1,11 @@
+# Deep-tier override: Infineon · Young Graduate Trainee (embedded, RTOS and Linux IoT, Bangalore BTP). Facts and numbers from career-kb only.
+headline: "Young Graduate Trainee · embedded C, RTOS and Linux, device drivers, TCP/IP"
+summary: "Embedded engineer: STM32H7/FreeRTOS ECU with 40+ CAN sensor drivers, ESP32 DMA drivers, a custom Cortex-A53 bootloader for the Raspberry Pi 3B+, an AF_XDP/eBPF Linux packet path, and a RISC-V core in Verilog. Electronics Head of a solar race team."
+availability: "Graduating July 2027; available to join in Bengaluru after graduation (remote collaboration possible before)."
+track: embedded
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-solarmobil, exp-sp-robotics, exp-krop, exp-guaq, proj-hft, proj-risc-v]
+# First bullet of each entry answers a posting line: RTOS + drivers (SolarMobil), device drivers on ESP32 (Krop), DMA acquisition (Symbionic), RPi/bootloader/OS-CPU (SP Robotics), bus controllers (CoreEL), Linux ops + security (Guaq), TCP/IP and kernel-bypass networking (HFT), CPU concepts (RISC-V).
+pin_bullets: [exp-solarmobil.13, exp-solarmobil.03, exp-solarmobil.15, exp-solarmobil.17, exp-krop.01, exp-sp-robotics.01, exp-guaq.41, exp-guaq.10, proj-hft.02, proj-risc-v.01]
+drop_entries: [proj-market-os, exp-dcpr, exp-teachafy, exp-fettle, proj-homelab, oss]
+extra_keywords: ["embedded C", "RTOS", "FreeRTOS", "Linux", "device drivers", "TCP/IP", "networking", "Raspberry Pi", "ESP32", "STM32", "CPU architecture", "operating systems", "security", "bootloader"]

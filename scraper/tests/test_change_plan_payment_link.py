@@ -41,6 +41,14 @@ class ChangePlanLink(unittest.TestCase):
         self.assertNotIn("collect_via_payment_link", calls[1])
         self.assertEqual(out, {"changed": True, "payment_link": ""})
 
+    def test_in_progress_409_is_explained(self):
+        e = urllib.error.HTTPError("u", 409, "x", {}, io.BytesIO(
+            b'{"code":"PLAN_CHANGE_PAYMENT_IN_PROGRESS"}'))
+        with mock.patch.object(dp, "_api", side_effect=e):
+            out = dp.change_plan("sub_1", "ultimate")
+        self.assertEqual(out["code"], "plan_change_in_progress")
+        self.assertNotIn("Could not change", out["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,6 @@
+{
+ "Why SimForge?": "Simulation is where physical AI gets its edge cases, and SimForge is turning it into a product people and agents can drive: open CLI, dataset, Helios, Studio. The work here is making that heavy compute usable. I build that layer: a real-time WebGL dashboard in React and TypeScript, an MCP server and CLI that agents call directly, and a multi-tenant Next.js platform.",
+ "Earliest start / availability": "I can work remotely now and be in Goa from May 2027; I graduate in July 2027.",
+ "Level and pay band": "HOLD: ask SimForge for the level and band first (see research.md); owner-reported ~50 LPA is unverified.",
+ "3D, maps or simulation experience": "Satellite-imagery analysis (Sentinel, PlanetScope, TorchGeo, PostGIS, YOLOv8) for a think tank, an image-to-3D tool on Next.js, and a route and elevation pipeline for a solar race team. I have not built Mapbox, Cesium or game-engine tooling."
+}

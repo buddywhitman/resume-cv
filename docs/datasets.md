@@ -8,12 +8,16 @@ node by the daily maintenance step `run datasets` (`ops/edge-node/bin/maintenanc
 
 | Name | Grain | What |
 |---|---|---|
-| `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, sector/industry/sector_source, market_cap_usd/cap_band/employees/employee_band/founded_year, `prev_open_roles`, `coverage_step`, `first_seen` |
+| `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, sector/industry/sector_source, market_cap_usd/cap_band/employees/employee_band/founded_year, funding_stage/funding_last_round/funding_last_round_on/funding_total_usd/funding_source/funding_as_of (private employers), `prev_open_roles`, `coverage_step`, `first_seen` |
 | `company_breakdown` | employer x day x dimension x key | roles by function, seniority, country, city, skill (roles mentioning it), visa (stated), country_visa_stated_yes |
 | `market_breakdown` | day x dimension x key | market totals, raw and `roles_ex_coverage` (that day's coverage steps and first-seen boards removed), companies |
-| `entity_map` | raw employer x day | security master as of each day: canonical, ticker, exchange, country, parent, sector, industry, sector_source (GICS/ICB/NSE/index, parent:*, inferred:*), market_cap_usd, cap_band, employees, employee_band, founded_year, size_as_of, method, reviewed |
+| `entity_map` | raw employer x day | security master as of each day: canonical, ticker, exchange, country, parent, sector, industry, sector_source (GICS/ICB/NSE/index, parent:*, inferred:*), market_cap_usd, cap_band, employees, employee_band, founded_year, size_as_of, funding_stage, funding_last_round, funding_last_round_on, funding_total_usd, funding_source, funding_as_of, method, reviewed |
 | `ticker_features` | ticker x day | the market-os `employed_hiring` row: chained same-store index, 7d/28d change, coverage events, `knowledge_ts` |
 | `earnings_events` | report (snapshot) | hiring before each earnings report next to the share move |
+
+Funding columns are filled only for private employers matched by `scripts/audits/ticker_registry/build_funding.py`
+(own-domain AND name match; null otherwise). Funding data: Crunchbase (`funding_source`), as of `funding_as_of`;
+shown with attribution "Funding data from Crunchbase". `funding_total_usd` is total raised, not a valuation.
 
 Counts in `company_*` and `market_breakdown` are raw, not same-store. Use `coverage_step` and
 `first_seen` to drop our reading changes. The definitions match `intel.STEP_MIN` and

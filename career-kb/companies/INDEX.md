@@ -34,11 +34,12 @@
 | [Coinbase](coinbase.md) |  | 2 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
-| [Commvault](commvault.md) | Public | 1 | 0 |
+| [Commvault](commvault.md) | Public | 2 | 0 |
 | [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [Crowe](crowe.md) |  | 1 | 0 |
+| [Crowe Capabilities Center – India](crowe-capabilities-center-india.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Demandbase](demandbase.md) |  | 1 | 0 |
@@ -53,6 +54,8 @@
 | [Esri](esri.md) |  | 1 | 0 |
 | [Finn](finn.md) |  | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
+| [Futureof Life](futureof-life.md) |  | 1 | 0 |
+| [G-P](g-p.md) |  | 2 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 2 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
@@ -65,10 +68,13 @@
 | [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
 | [ICEYE](iceye.md) | Established | 1 | 0 |
+| [Infineon](infineon.md) |  | 1 | 1 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
 | [Infosys](infosys.md) | Public | 1 | 0 |
+| [Instructure](instructure.md) |  | 1 | 0 |
 | [ION Group](ion-group.md) | Established | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 2 | 0 |
+| [Keplar](keplar.md) | Public | 1 | 0 |
 | [Keyrock](keyrock.md) | Series C | 1 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
@@ -77,6 +83,7 @@
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
 | [Meltplan](meltplan.md) |  | 1 | 0 |
+| [Mendix](mendix.md) |  | 1 | 0 |
 | [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 1 | 0 |
 | [Microsoft](microsoft.md) |  | 2 | 2 |
@@ -92,6 +99,7 @@
 | [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
+| [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 2 | 0 |
 | [Qualcomm](qualcomm.md) |  | 1 | 0 |
@@ -107,6 +115,7 @@
 | [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
+| [SimForge](simforge.md) |  | 2 | 2 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Sitemate](sitemate.md) |  | 1 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |
@@ -121,6 +130,7 @@
 | [Tailscale](tailscale.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
+| [Toast](toast.md) |  | 1 | 0 |
 | [Toradex](toradex.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
 | [Twilio](twilio.md) |  | 2 | 0 |
@@ -130,7 +140,9 @@
 | [Voleon](voleon.md) |  | 1 | 0 |
 | [Waabi](waabi.md) |  | 2 | 0 |
 | [Warp](warp.md) | Series B | 1 | 0 |
+| [Wayam AI](wayam-ai.md) |  | 1 | 1 |
 | [Whitecircle](whitecircle.md) | Series A | 2 | 0 |
 | [Wikimedia Foundation](wikimedia-foundation.md) |  | 1 | 0 |
 | [Working Nomads](working-nomads.md) |  | 1 | 0 |
+| [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |
 | [Zscaler](zscaler.md) | Public | 1 | 0 |

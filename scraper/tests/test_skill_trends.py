@@ -168,7 +168,7 @@ class TestSkillTrends(unittest.TestCase):
         tpl = open(os.path.join(os.path.dirname(__file__), "..", "dashboard_template.html"),
                    encoding="utf-8").read()
         nav = re.search(r"var IA_TABS = (\[.*?\]\]);", tpl, re.S).group(1)
-        for t in intel.TABS:
+        for t in [t for t in intel.TABS if t not in intel.PERSONA_TAB_IDS]:
             self.assertIn(f'["{t}"', nav, t)
 
 

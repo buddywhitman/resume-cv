@@ -275,6 +275,9 @@ class ScrapeWarningCapture:
         return self.messages[0] if self.messages else ""
 
 
+WORKDAY_429_RETRIES = 3
+
+
 def backoff_hours(consecutive_failures: int) -> float:
     """How long to leave a repeatedly-failing target alone before trying it again.
 
@@ -326,6 +329,9 @@ def _registrable(host: str) -> str:
     if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in _SECOND_LEVEL:
         return ".".join(parts[-3:])
     return ".".join(parts[-2:])
+
+
+SETTLED_MIN_JOBS = 10
 
 
 def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
@@ -2166,13 +2172,25 @@ class DB:
         try:
             with self.conn.cursor() as cur:
                 cur.execute(
-                    "SELECT jobs_found_max, apply_host FROM target_health WHERE target_id = %s;",
+                    "SELECT jobs_found_max, apply_host, jobs_kept, degraded_reason "
+                    "FROM target_health WHERE target_id = %s;",
                     (target.get("id"),))
                 row = cur.fetchone()
                 prev_max, prev_host = (row[0] or 0, row[1] or "") if row else (0, "")
+                prev_kept, prev_reason = ((row[2] or 0, row[3] or "") if row and len(row) > 3 else (0, ""))
 
                 final_status, reason = classify_health_status(
                     status, jobs_found, jobs_kept, prev_max, apply_host, prev_host)
+                # A board that really shrank (year-end hiring freeze, an employer closing
+                # roles: roku 243 -> 88 matches Greenhouse's own API) stays "collapsed"
+                # against its all-time peak for ever. Once the count has held steady for
+                # two runs at a real list size, that is the new normal: re-baseline.
+                # Floor of 10 keeps the case this check exists for (a redirector or landing
+                # page returning one row) flagged.
+                if (final_status == "degraded" and reason.startswith("jobs_kept ")
+                        and jobs_kept >= SETTLED_MIN_JOBS and prev_reason.startswith("jobs_kept ")
+                        and abs(jobs_kept - prev_kept) <= max(2, prev_kept * 0.1)):
+                    final_status, reason, prev_max = "ok", "", 0
                 if status == "degraded" and not reason:
                     reason = error_message or "partial read"
 
@@ -2615,7 +2633,7 @@ class WorkdayScraper:
 
         limit = 20
 
-        async def fetch_page(offset: int, _retried: bool = False, _net_tries: int = 0):
+        async def fetch_page(offset: int, _retried: int = 0, _net_tries: int = 0):
             payload = {"searchText": query_text, "limit": limit,
                        "offset": offset, "appliedFacets": {}}
             try:
@@ -2629,17 +2647,22 @@ class WorkdayScraper:
                     # the FIRST 429 threw away real, already-fetched pages for nothing -
                     # a brief backoff is cheap against the 300s per-target budget, and a
                     # page that still fails after it is a real, not transient, block.
-                    if not _retried:
-                        wait = 2.0
+                    #
+                    # 2026-12-02: ~100 boards went degraded in one run, all "rate limited
+                    # at offset 0/20/40": one retry is not enough when many Workday
+                    # tenants are walked from one IP in the same minute. Three retries
+                    # with growing waits (2s, 6s, 14s) stay well inside the 300s budget.
+                    if _retried < WORKDAY_429_RETRIES:
+                        wait = 2.0 * (2 ** _retried) + 2.0 * _retried
                         try:
                             wait = max(wait, float(r.headers.get("Retry-After", wait)))
                         except (TypeError, ValueError):
                             pass
-                        wait = min(wait, 10.0)   # never eat the whole per-target budget
+                        wait = min(wait, 20.0)   # never eat the whole per-target budget
                         log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
-                                    f"at offset {offset}, retrying once after {wait}s")
+                                    f"at offset {offset}, retry {_retried + 1}/{WORKDAY_429_RETRIES} after {wait}s")
                         await asyncio.sleep(wait)
-                        return await fetch_page(offset, _retried=True)
+                        return await fetch_page(offset, _retried=_retried + 1)
                     log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
                                 f"at offset {offset} again after backoff - giving up on this page")
                     mark_read_incomplete(f"workday page at offset {offset} rate limited")

@@ -31,7 +31,7 @@ LIVE = {"tailored", "held", "applied", "acknowledged", "assessment", "interview"
 COPY = ["resume.pdf", "resume.txt", "answers.json", "answers_custom.json", "research.md", "outreach.md",
         "overrides.yaml", "questions.json", "report.json", "jd.md"]
 # Hand-written packet files: one-page notes, cover letters, CVs/notes as PDFs, extra outreach rounds.
-COPY_GLOB = re.compile(r"^(note_.*\.md|cover-letter.*\.(md|txt)|Pulkit_Kumar_.*\.pdf|outreach-.+\.md)$")
+COPY_GLOB = re.compile(r"^(note_.*\.md|cover-letter.*\.(md|txt)|Pulkit_Kumar_.*\.(pdf|docx)|outreach-.+\.md)$")
 COPY += ["form-answers.json"]
 # The state branch keeps the tools' own file names; the mirror under personal/ uses names a person can read at a glance.
 HUMAN = {"resume.txt": "resume-text-as-an-ats-reads-it.txt", "answers.json": "identity-and-availability-answers.json",

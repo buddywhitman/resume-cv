@@ -56,6 +56,8 @@ RESIDENCY_EXTRA = [
     (r"(must|should|need to|required to) (currently |legally |permanently )*(be )?(currently |legally |permanently )*(a )?(legal )?resident(s)? (of|in) " + _REG, "must be a resident of a region you are not in"),
     (r"(open|available|restricted|limited) (only )?to (legal )?(residents|citizens|candidates|applicants) (of|in|based in|located in) " + _REG + r"[^.\n]{0,12}\bonly\b|(residents|citizens) of " + _REG + r" only", "open only to residents of another region"),
     (r"(applicants?|candidates?) (must|should|need to) (already )?(live|reside|be (based|located)|be resident)[^.\n]{0,15}\b(in|within) " + _REG, "must live in a region you are not in"),
+    # "our hiring is reserved for potential employees who are able to work within the contiguous United States and Canada" (Gauntlet): a hiring-region statement, not a perk
+    (r"hiring (is |are )?(currently |at this time )?(reserved|restricted|limited) (for|to) [^.\n]{0,60}(able|eligible|authori[sz]ed|permitted) to work (within|in) (the )?(contiguous )?" + _REG, "hiring reserved for people who can work in another region"),
 ]
 AUTH_BLOCKERS += RESIDENCY_EXTRA
 # Remote roles: only these close the door. Sponsorship wording does not (nobody needs a visa to work from India).
@@ -569,6 +571,7 @@ def selftest():
         ("remote US, contractors welcome", dict(base, location="Remote - US", work_mode="remote", role_type=None), "This is a contract role; we engage contractors through Deel.", "ok"),
         ("remote, no sponsorship wording", dict(base, location="Remote", work_mode="remote", role_type=None), "We are unable to sponsor visas for this role.", "ok"),
         ("remote worldwide", dict(base, location="Remote", work_mode="remote"), "We hire anywhere in the world.", "ok"),
+        ("hiring reserved for contiguous US and Canada is a no (Gauntlet)", dict(base, location="Remote", work_mode="remote"), "Please note at this time our hiring is reserved for potential employees who are able to work within the contiguous United States and Canada.", "no"),
         ("home based APAC is remote (Canonical)", dict(base, company="Canonical", location="Home Based - APAC", role_type=None), "Work from home anywhere in the Asia-Pacific region.", "ok"),
         ("5+ years in ML systems", dict(base, role_type=None), "Requirements\n5+ years in ML systems.\nLevel: Senior", "no"),
         ("2+ years passes as a stretch", dict(base, role_type=None, location="Remote", work_mode="remote"), "You have 2+ years of experience building backend systems.", "stretch"),

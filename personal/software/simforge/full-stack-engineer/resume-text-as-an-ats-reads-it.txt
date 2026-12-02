@@ -1,0 +1,61 @@
+                                                      Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                        Full Stack Engineer · simulation, geospatial and AI-assisted product workflows
+            Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Panaji, Goa from May 2027 (graduating July 2027).
+Full-stack engineer who ships end to end: solo-built a 616K-posting product with MCP and AI-assisted workflows, a real-time WebGL
+dashboard in React 19/TypeScript, a Next.js multi-tenant platform, and analysed satellite imagery of coastal infrastructure for a policy
+white paper.
+EXPERIENCE
+Chief Technology Officer (Full Stack Engineer)                                                                      Jul 2026 - Present
+Guaq AI                                                                                                                  Bengaluru, IN
+  Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and
+  operations, documented in 30 architecture decision records.
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
+  Prisma/Postgres (65 models) with BullMQ and 471 API tests.
+  Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+  export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+Full Stack Engineer                                                                                               Jan 2026 - Jun 2026
+Fettle                                                                                                                  Hyderabad, IN
+  Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
+  GitHub Actions build-and-deploy.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+Machine Learning Engineer                                                                                         Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                            Bengaluru, IN
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+RESEARCH
+Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): biomedical signal processing
+  Built a real-time multi-axis SciChart.js (WebGL) dashboard in React 19/TypeScript that renders a 250 Hz ECG stream with FIFO
+  sweeping series alongside respiration, GSR and HRV panels.
+Undergraduate Research Assistant, Manipal Academy of Higher Education, Directorate General of International Relations (Dec 2024 -
+Apr 2025): geospatial computer vision
+  Analysed large-scale satellite imagery of naval and coastal infrastructure across the Indian Ocean Region (Sentinel, PlanetScope,
+  TorchGeo, PostGIS, YOLOv8) for a strategic-affairs think tank's policy white paper.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
+  hosted multi-agent coding stack.
+SKILLS
+ML / AI: Claude, agentic, agents, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM
+Practices: Playwright, debugging, prototyping, architecture decision records, Agile, mentoring
+Backend & Data: Playwright, Node.js, OAuth 2.0/2.1, PostgreSQL, FastAPI, REST APIs, Redis, Celery, Django, Prisma
+Languages: Python, TypeScript, Bash, C, C++, LaTeX, SQL, Verilog
+Frontend: React, Three.js, Core Web Vitals, Tailwind CSS, monitoring
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+

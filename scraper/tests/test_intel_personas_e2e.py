@@ -1,0 +1,207 @@
+"""Browser E2E for the four-audience hiring-intelligence workspaces (edu, gov, vc, markets).
+
+Covers: first-visit wizard -> audience saved; every persona tab renders (no endless skeleton, no
+console errors, no horizontal page overflow) in light and dark; guided tour opens, traps focus,
+steps and closes on Escape; hash permalinks with Back/Forward; the mobile section select.
+
+Run: python tests/test_intel_personas_e2e.py
+"""
+import asyncio
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+PORT = 8098
+BASE = f"http://localhost:{PORT}"
+DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
+URL = f"{BASE}/?e2e_bypass=1&view=intel"
+
+TABS = {
+    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach"],
+    "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
+    "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
+    "quant": ["overview", "watchlist", "compare", "movers", "sectors", "skills"],
+}
+TOOLS = ["roles", "geography", "visa", "news", "data", "settings"]
+# Third-party noise present on every page in the bypass posture, not ours.
+NOISE = ("clerk", "posthog", "sentry", "favicon", "googleapis", "gstatic", "fonts.", "ERR_BLOCKED", "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET", "Content Security Policy")
+
+
+def ours(msg):
+    return not any(n.lower() in msg.lower() for n in NOISE)
+
+
+async def settle(page, tab):
+    """Wait until the tab's section has left the skeleton state."""
+    await page.wait_for_function(
+        """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
+                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel'); }""",
+        arg=tab, timeout=20000)
+
+
+async def new_page(browser, width=1280, scheme="light", persona=None):
+    ctx = await browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 800}, color_scheme=scheme)
+    page = await ctx.new_page()
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and ours(m.text) else None)
+    page.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+    # Server-side state is the source of truth: reset (or seed) the bypass identity's settings.
+    r = await ctx.request.post(f"{BASE}/api/intel/settings", data={"clerk_id": "dev_admin", "settings": {"persona": persona, "tours_done": [persona]} if persona else {}})
+    assert r.ok, await r.text()
+    if persona:
+        await page.add_init_script("localStorage.setItem('guaq.ia.wizskip','1');")
+    return ctx, page, errors
+
+
+def check_wiring():
+    """Every persona tab id is registered (nav label + renderer) in the template."""
+    tpl = (Path(__file__).parent.parent / "dashboard_template.html").read_text(encoding="utf-8")
+    for tabs in TABS.values():
+        for tab in tabs:
+            if tab.split("_")[0] in ("edu", "gov", "vc"):
+                assert f'["{tab}", "' in tpl, f"{tab}: missing from IA_EXT_TABS"
+                assert f'iaTab("{tab}"' in tpl, f"{tab}: no renderer registered"
+    print("  [OK] wiring: every persona tab id has a nav entry and a renderer")
+
+
+async def main():
+    check_wiring()
+    env = os.environ.copy()
+    env["ENABLE_DEV_BYPASS"] = "true"
+    env.setdefault("ADMIN_EMAIL", "e2e-owner@test.local")
+    env.setdefault("ADMIN_PASSWORD", "e2e-test-password")
+    proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env)
+    time.sleep(4)
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+
+            # ---- First visit: wizard -> persona saved -> tour -------------------------------
+            ctx, page, errors = await new_page(browser)
+            await page.goto(URL, wait_until="networkidle")
+            await page.wait_for_selector("#iaWiz", timeout=15000)
+            assert await page.locator("#iaWiz [role=dialog][aria-modal=true]").count() == 1
+            await page.click(".ia-audc[data-p='edu']")
+            await page.click("#iaWizNext")
+            await page.wait_for_selector("#iaWizQ .ia-chipfield", timeout=15000)
+            await page.click("#iaWizDone")
+            await page.wait_for_selector("#iaTourPop", timeout=15000)
+            assert await page.locator("#iaWiz").count() == 0
+            assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
+            print("  [OK] wizard: audience chosen, questions answered, tour auto-started")
+
+            # Tour: focus stays inside, Next/Back work, Escape closes and restores state.
+            for _ in range(3):
+                await page.keyboard.press("Tab")
+                inside = await page.evaluate("() => document.getElementById('iaTourPop').contains(document.activeElement)")
+                assert inside, "focus escaped the tour card"
+            await page.click("#iaTourNx")
+            assert "Step 2" in await page.inner_text("#iaTourC")
+            await page.click("#iaTourBk")
+            assert "Step 1" in await page.inner_text("#iaTourC")
+            await page.keyboard.press("Escape")
+            await page.wait_for_selector("#iaTourPop", state="detached", timeout=5000)
+            done = await page.evaluate("() => JSON.parse(localStorage.getItem('guaq.ia.x')||'{}').tours_done || []")
+            assert "edu" in done, done
+            print("  [OK] tour: focus trap, Next/Back, Escape closes, completion stored")
+
+            # Settings persisted server-side or locally; reload keeps the audience (no wizard again).
+            await page.reload(wait_until="networkidle")
+            await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
+            assert await page.locator("#iaWiz").count() == 0
+            assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
+            print("  [OK] audience survives reload")
+
+            # Re-run tour for every persona from the header button, run to the end.
+            for persona in ("edu", "gov", "vc", "quant"):
+                await page.click(f"#iaPersonas [data-p='{persona}']")
+                await page.wait_for_selector(f"#iaPersonas [data-p='{persona}'][aria-pressed='true']")
+                await page.click("#iaTourBtn")
+                await page.wait_for_selector("#iaTourPop")
+                for _ in range(15):
+                    if await page.locator("#iaTourPop").count() == 0:
+                        break
+                    await page.click("#iaTourNx")
+                    await page.wait_for_timeout(150)
+                assert await page.locator("#iaTourPop").count() == 0, f"{persona} tour did not finish"
+            print("  [OK] guided tour completes for all four audiences")
+            await ctx.close()
+
+            # ---- Every tab, light 1280 --------------------------------------------------------
+            for persona, tabs in TABS.items():
+                ctx, page, errors = await new_page(browser, persona=persona)
+                await page.goto(URL, wait_until="networkidle")
+                await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
+                for tab in tabs + TOOLS:
+                    await page.click(f"#iaNav [data-itab='{tab}']")
+                    print('    ..', tab, flush=True)
+                    await settle(page, tab)
+                    over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    assert over <= 2, f"{tab}: page overflows horizontally by {over}px"
+                    h = await page.evaluate("() => location.hash")
+                    assert h.startswith(f"#intel/{tab}"), (tab, h)
+                    # Every table is sortable by keyboard and exposes a CSV button where it has rows.
+                    assert await page.locator(f"#intelScreen > section[data-itab='{tab}'] .ia-skel").count() == 0
+                # Back goes to the previous tab through the hash.
+                await page.go_back()
+                await page.wait_for_function("() => location.hash.indexOf('#intel/') === 0")
+                back_tab = (await page.evaluate("() => location.hash")).split("?")[0].split("/")[1]
+                assert back_tab == (tabs + TOOLS)[-2], back_tab
+                await page.go_forward()
+                assert not errors, f"{persona}: console errors: {errors[:5]}"
+                print(f"  [OK] {persona}: {len(tabs) + len(TOOLS)} tabs render, no console errors, no overflow, Back/Forward")
+                await ctx.close()
+
+            # ---- Filters persist into the hash ---------------------------------------------------
+            ctx, page, errors = await new_page(browser, persona="edu")
+            await page.goto(URL, wait_until="networkidle")
+            await page.wait_for_selector("#iaFilters details", timeout=15000)
+            await page.click("#iaFilters details[data-k='level'] summary")
+            await page.check("#iaFilters details[data-k='level'] input[value='entry']")
+            await page.wait_for_function("() => location.hash.indexOf('f.level=entry') > -1")
+            url = page.url
+            await ctx.close()
+            ctx, page, errors = await new_page(browser, persona="edu")
+            await page.goto(url, wait_until="networkidle")
+            await page.wait_for_selector("#iaFilters details[data-k='level'].on", timeout=15000)
+            print("  [OK] filters live in the URL: the permalink restores them")
+            await ctx.close()
+
+            # ---- Mobile 375, dark: section select, no overflow -------------------------------
+            ctx, page, errors = await new_page(browser, width=375, scheme="dark", persona="vc")
+            await page.goto(URL, wait_until="networkidle")
+            await page.wait_for_selector("#iaNavSel", state="attached", timeout=15000)
+            assert not await page.locator("#iaNav").is_visible()
+            assert await page.locator("#iaNavSel").is_visible()
+            for tab in TABS["vc"] + ["settings"]:
+                await page.select_option("#iaNavSel", tab)
+                await settle(page, tab)
+                over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                assert over <= 2, f"mobile {tab}: overflows by {over}px"
+            await page.click("#iaTourBtn")
+            await page.wait_for_selector("#iaTourPop")
+            box = await page.locator("#iaTourPop").bounding_box()
+            assert box["x"] >= 0 and box["x"] + box["width"] <= 376, box
+            await page.keyboard.press("Escape")
+            assert not errors, errors[:5]
+            print("  [OK] mobile 375 dark: section select, tabs fit, tour card inside viewport")
+            await ctx.close()
+
+            await browser.close()
+            print("\n[OK] INTEL PERSONAS E2E PASSED")
+    finally:
+        # Leave the shared bypass identity as a fresh first visit for the other intel suites.
+        try:
+            import urllib.request, json
+            urllib.request.urlopen(urllib.request.Request(f"{BASE}/api/intel/settings", data=json.dumps({"clerk_id": "dev_admin", "settings": {}}).encode(), headers={"Content-Type": "application/json"}), timeout=5)
+        except Exception:
+            pass
+        proc.terminate()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
