@@ -13823,6 +13823,7 @@ function iaRenderVisa(){
       "<label class='ia-f'><span>Minimum roles</span><input id='iaVsMin' type='number' min='1' value='50'></label>" +
       "<label class='ia-f'><span>Within</span><span id='iaVsEnt'></span></label></div><div id='iaVsViews'></div>" +
       "<div class='card ia-card'><div class='sec-h'>Stated sponsorship share over time</div><div id='iaVsChart'></div></div>" +
+      "<div class='card ia-card'><div class='sec-h'>Shifts in stated sponsorship</div><div id='iaVsBreaks'></div><p class='sub ia-small' id='iaVsBreakNote'></p></div>" +
       "<div class='card ia-card'><div class='sec-h'>Sponsorship today</div><div id='iaVsTable'></div><p class='sub ia-small' id='iaVsNote'></p></div>";
     var ent = iaEntityInput("Optional: ticker or employer"); $("iaVsEnt").appendChild(ent); IA.vsEnt = ent;
     $("iaVsGroup").onchange = loadVisa; ent.querySelector("input").onchange = loadVisa;
@@ -13850,6 +13851,19 @@ function loadVisa(){
     iaLine(c, [{ name: "Stated sponsorship", slot: 1, points: pts }], { title: "Stated sponsorship share", yfmt: function(v){ return Number(v).toFixed(2) + "%"; },
       empty: "The daily panel starts recording stated sponsorship with the scrape after 2026-10-15. This chart fills from then; the table below is today's cross-section." });
   }).catch(function(err){ iaErr(c, err); });
+  var b = $("iaVsBreaks"); iaWait(b);
+  iaGet("visa_breaks", { country: country, entity: e }).then(function(d){
+    iaTable(b, [
+      { key: "country", label: "Country", fmt: function(r){ return esc(r.country === "*" ? "Whole market" : r.country); } },
+      { key: "break_date", label: "Shift on" },
+      { key: "before", label: "Before", num: true, fmt: function(r){ return r.before.toFixed(2) + "%"; } },
+      { key: "after", label: "After", num: true, fmt: function(r){ return r.after.toFixed(2) + "%"; } },
+      { key: "shift_pp", label: "Shift (points)", num: true, fmt: function(r){ return (r.shift_pp > 0 ? "+" : "") + r.shift_pp.toFixed(2); } },
+      { key: "p_value", label: "p", num: true, sortv: function(r){ return -r.p_value; }, fmt: function(r){ return r.p_value.toFixed(3) + (r.significance ? " (" + r.significance + ")" : ""); } },
+      { key: "days", label: "Days", num: true }
+    ], d.rows || [], { sortKey: "p_value", csv: "visa_breaks", empty: "Needs at least two weeks of daily panel since 2026-10-15 for a country with enough roles." });
+    $("iaVsBreakNote").textContent = (d.note || "") + (d.stable_employers ? " Same-store panel: " + d.stable_employers + " employers." : "");
+  }).catch(function(err){ iaErr(b, err); });
 }
 
 var IA_ROLE_FILTERS = [
