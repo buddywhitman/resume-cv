@@ -224,7 +224,7 @@ Params: filters, `limit` (default 40, max 200), `focus=<skill>`, `min_roles` (de
 `share` = roles naming the skill / filtered roles. `growth_4w` is a fraction (0.082 = +8.2 %),
 or `null` when the skill has fewer than 30 mentions in 26 weeks, or when the filters include
 anything the weekly table cannot split by (it holds country, level and skill only).
-`cooccur` is present only with `focus` (skills seen in at least 5 of the focus skill's roles,
+`cooccur` is present only with `focus` (skills seen in at least min(5, `min_roles`) of the focus skill's roles,
 lift = P(skill | focus) / P(skill)); `skills` is then the focus skill's own row first.
 
 ## `lm_concepts`
@@ -312,8 +312,8 @@ Params: filters, `sort=roles|new_30d|entry|growth` (default roles), `limit` (def
 ```
 
 `growth_30d` is the same-store change in the employer's open roles over 30 days from the daily
-panel (fraction); `null` with `growth_flag` = `new_board`, `coverage_step`, `unobserved` or
-`thin_base` (fewer than 10 roles at the start) when it cannot be stated honestly. `hq` and
+panel (fraction); `null` with `growth_flag` = `new_board` (a board new to us or a coverage
+step), `unobserved` or `thin_base` (fewer than 10 roles at the start) when it cannot be stated honestly. `hq` and
 `home` are objects, `hq.value` null when unsourced. Employers are raw company names (a parent
 rolled up from several names appears once per name).
 
@@ -367,9 +367,9 @@ combined region). `limit` (default 10, max 50) for the top lists.
   "top_skills": [{"skill": "python", "roles": 9100, "share": 0.1487}],
   "foreign": {
     "sourced": {"employers_with_hq": 1800, "foreign_employers": 640, "foreign_roles": 15000,
-                "foreign_share": 0.31, "basis": "sourced headquarters country (company_entities)"},
+                "known_roles": 48000, "foreign_share": 0.31, "basis": "sourced headquarters country (company_entities)"},
     "inferred": {"employers": 2900, "foreign_employers": 800, "foreign_roles": 17000,
-                 "foreign_share": 0.28,
+                 "known_roles": 60000, "foreign_share": 0.28,
                  "basis": "inferred: country holding most of the employer's live postings"}
   },
   "new_entrants": [{"company": "Acme AI", "roles": 14, "first_seen": "2026-11-02", "hq": "us"}],
@@ -378,7 +378,7 @@ combined region). `limit` (default 10, max 50) for the top lists.
 }
 ```
 
-`foreign` always carries both bases. For a `city` region `foreign` is relative to the city's
+`foreign` always carries both bases; `foreign_share` is foreign roles / roles at employers whose country is known on that basis (`known_roles`). For a `city` region `foreign` is relative to the city's
 dominant country. `new_entrants` are employers first appearing in the region within 90 days
 that were already in the index before (an employer new to the whole index is a new board,
 never an entrant). `salary` is `[]` for city regions and thin countries (n < 5).
