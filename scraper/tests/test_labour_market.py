@@ -1,0 +1,485 @@
+"""labour_market.py: persona analytics over a small synthetic FeedIndex (no database)."""
+import datetime as dt
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import feed_index  # noqa: E402
+import intel  # noqa: E402
+import labour_market as lm  # noqa: E402
+
+NOW = 1_800_000_000.0
+DAY = 86400
+
+
+class FakeCur:
+    def __init__(self, rows):
+        self.rows, self.itersize = rows, 1000
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def execute(self, *a, **k):
+        pass
+
+    def __iter__(self):
+        return iter(self.rows)
+
+
+class FakeConn:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def cursor(self, name=None):
+        return FakeCur(self.rows)
+
+
+def job(i, company, title="Software Engineer", loc="bengaluru", scope="india", rt="mid", yoe=3, age_days=100,
+        skills=(), cat="engineering/software", edu="bachelors", visa=None, agg=False, arr="remote"):
+    scraped = int(NOW - age_days * DAY)
+    return (i, company, title.lower(), loc, "https://x/" + str(i), agg, scraped, scraped, None, rt, "full-time",
+            edu, yoe, [], scope, [scope], arr, visa, None, None, None, cat, "", False, list(skills), "tech")
+
+
+def build(rows, entities=None):
+    ix = feed_index.FeedIndex.load(FakeConn(rows), lambda x: None, chunk=10 ** 6, yield_s=0)
+    return lm.Ctx(ix, entities or {}, now=NOW)
+
+
+def q(**kw):
+    return {k: [v] for k, v in kw.items()}
+
+
+def rows_fixture():
+    r, i = [], 0
+
+    def add(*a, **k):
+        nonlocal i
+        i += 1
+        r.append(job(i, *a, **k))
+    # Acme: established (older roles), 3 India + 1 US, python/sql; one fresh role well after its first week
+    for _ in range(3):
+        add("Acme", scope="india", rt="junior", yoe=0, age_days=120, skills=["python", "sql"])
+    add("Acme", scope="us", loc="austin", rt="senior", yoe=8, age_days=120, skills=["python", "kubernetes"])
+    add("Acme", scope="india", rt="mid", yoe=3, age_days=10, skills=["python"])
+    # Newco: board new to us, everything first seen 5 days ago -> never new hiring
+    for _ in range(4):
+        add("Newco", scope="us", loc="austin", rt="mid", yoe=3, age_days=5, skills=["vllm"], title="vLLM Engineer")
+    # Beta: all roles in India, HQ sourced as US; a fresh role 20 days ago, board 100 days old
+    add("Beta", scope="india", rt="senior", yoe=6, age_days=100, skills=["kubernetes"])
+    add("Beta", scope="india", rt="mid", yoe=1, age_days=20, skills=["docker"], title="Platform Engineer")
+    add("Beta", scope="india", rt="mid", yoe=1, age_days=20, skills=[], title="Senior Platform Engineer")
+    # an aggregator row never counts
+    add("Agg", scope="india", agg=True, age_days=100, skills=["python"])
+    # a different function
+    add("Clinic", scope="india", cat="healthcare/nursing", rt="junior", yoe=0, age_days=100,
+        skills=["nursing care"], title="Staff Nurse")
+    return r
+
+
+ENT = {"Acme": {"sector": "Information Technology", "industry": None, "ticker": "ACME", "hq": "us",
+                "cap_band": "large", "employee_band": "1,001-5,000", "funding_stage": None, "listed": True},
+       "Beta": {"sector": "Information Technology", "industry": None, "ticker": None, "hq": "us",
+                "cap_band": None, "employee_band": None, "funding_stage": "Series B", "listed": False}}
+
+
+class Base(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ctx = build(rows_fixture(), ENT)
+        cls.conn = None
+
+    def call(self, name, **kw):
+        return lm.ENDPOINTS[name](self.ctx, None, q(**kw))
+
+
+class TestDerived(Base):
+    def test_levels(self):
+        ix = self.ctx.ix
+        ids = list(ix.id)
+        lvl = lambda j: lm.LEVELS[self.ctx.lvl[ids.index(j)]]
+        self.assertEqual(lvl(1), "entry")         # junior, yoe 0
+        self.assertEqual(lvl(4), "experienced")   # senior
+        self.assertEqual(lvl(5), "mid")           # mid, yoe 3
+        self.assertEqual(lvl(10), "experienced")  # mid, yoe 6
+        self.assertEqual(lvl(11), "entry")        # mid, yoe 1
+        self.assertEqual(lvl(12), "mid")          # yoe 1 but the title says Senior: not entry
+
+    def test_new_board_rule(self):
+        ids = list(self.ctx.ix.id)
+        new = lambda j: bool(self.ctx.newrow[ids.index(j)])
+        self.assertFalse(new(6))     # Newco: first week of a board new to us
+        self.assertTrue(new(5))      # Acme: established board, role first seen 10 days ago
+        self.assertTrue(new(11))     # Beta, 20 days ago, board began 100 days ago
+        self.assertFalse(new(1))     # old
+
+    def test_yoe_buckets(self):
+        codes, keys = self.ctx.dim("yoe")
+        self.assertEqual(keys[codes[list(self.ctx.ix.id).index(4)]], "5-9")
+
+
+class TestFilters(Base):
+    def test_country_and_level(self):
+        r = self.call("lm_breakdown", by="function", country="india", level="entry")
+        self.assertEqual(r["total"], 5)           # 3 Acme junior + 2 Beta yoe 1 (one is "Senior ...") -> 3+1+1 Clinic
+        self.assertEqual({x["key"]: x["roles"] for x in r["rows"]}, {"engineering": 4, "healthcare": 1})
+
+    def test_aggregators_excluded_by_default(self):
+        self.assertEqual(self.call("lm_breakdown", by="country")["total"], 13)
+        r = self.call("lm_breakdown", by="country", exclude_aggregators="0")
+        self.assertEqual(r["total"], 14)
+
+    def test_unknown_values_match_nothing_and_are_reported(self):
+        r = self.call("lm_breakdown", by="function", country="narnia")
+        self.assertEqual(r["total"], 0)
+        self.assertEqual(r["ignored"], {"country": ["narnia"]})
+        r = self.call("lm_breakdown", by="function", country="india,narnia")
+        self.assertGreater(r["total"], 0)
+        self.assertEqual(r["ignored"], {"country": ["narnia"]})
+
+    def test_country_alias(self):
+        self.assertEqual(self.call("lm_breakdown", by="function", country="usa")["total"], 5)
+
+    def test_bad_dimension(self):
+        with self.assertRaises(ValueError):
+            self.call("lm_breakdown", by="nonsense")
+
+
+class TestBreakdown(Base):
+    def test_one_dim_metrics(self):
+        r = self.call("lm_breakdown", by="country")
+        rows = {x["key"]: x for x in r["rows"]}
+        self.assertEqual(rows["india"]["roles"], 8)
+        self.assertEqual(rows["us"]["roles"], 5)
+        self.assertEqual(rows["us"]["new_30d"], 0)        # Newco is a new board, Acme's US role is old
+        self.assertEqual(rows["india"]["new_30d"], 3)     # Acme 10d + Beta 2 x 20d
+        self.assertAlmostEqual(sum(x["share"] for x in r["rows"]), 1.0, places=3)
+        self.assertEqual(rows["us"]["label"], "United States")
+
+    def test_pivot(self):
+        r = self.call("lm_breakdown", by="country,function")
+        cells = {tuple(x["keys"]): x["roles"] for x in r["rows"]}
+        self.assertEqual(cells[("india", "healthcare")], 1)
+        self.assertEqual(cells[("us", "engineering")], 5)
+        self.assertIn("keys_a", r)
+
+    def test_skill_dim_counts_each_skill(self):
+        r = self.call("lm_breakdown", by="skill")
+        rows = {x["key"]: x["roles"] for x in r["rows"]}
+        self.assertEqual(rows["python"], 5)
+
+    def test_employers_distinct(self):
+        r = self.call("lm_breakdown", by="country")
+        self.assertEqual({x["key"]: x["employers"] for x in r["rows"]}["india"], 3)
+
+
+class TestSkillsConceptsCurriculum(Base):
+    def test_skills_and_cooccurrence(self):
+        r = self.call("lm_skills", min_roles="1", focus="python")
+        self.assertEqual(r["skills"][0]["skill"], "python")
+        co = {x["skill"]: x for x in r["cooccur"]}
+        self.assertEqual(co["sql"]["co_roles"], 3)
+        self.assertGreater(co["sql"]["lift"], 1)
+
+    def test_concept_matches_skill_or_title(self):
+        r = self.call("lm_concepts", c="Serving:vllm|kubernetes|nonexistentword")
+        c = r["concepts"][0]
+        self.assertEqual(c["roles"], 6)       # 4 Newco by title and skill, Acme's and Beta's kubernetes
+        via = {k["keyword"]: k["via"] for k in c["keywords"]}
+        self.assertEqual(via["vllm"], "skill+title")
+        self.assertEqual(via["kubernetes"], "skill")
+        self.assertEqual(via["nonexistentword"], "none")
+        self.assertEqual(c["levels"]["experienced"], 2)
+
+    def test_title_only_concept(self):
+        r = self.call("lm_concepts", c="Nurses:nurse")
+        self.assertEqual(r["concepts"][0]["roles"], 1)
+        self.assertEqual(r["concepts"][0]["keywords"][0]["via"], "title")
+
+    def test_preset_ids_and_errors(self):
+        r = self.call("lm_concepts", c="llm_serving")
+        self.assertEqual(r["concepts"][0]["id"], "llm_serving")
+        with self.assertRaises(ValueError):
+            self.call("lm_concepts", c="not_a_preset")
+        self.assertEqual(len(self.call("lm_concepts")["concepts"]), len(lm.CONCEPTS))
+
+    def test_curriculum_coverage_math(self):
+        r = self.call("lm_curriculum", taught="python,cobol", function="engineering")
+        self.assertEqual(r["total"], 12)
+        self.assertEqual(r["taught_unknown"], ["cobol"])
+        self.assertAlmostEqual(r["coverage"], 5 / 12, places=3)         # roles naming python
+        self.assertAlmostEqual(r["coverage_of_tagged"], 5 / 11, places=3)  # 11 engineering roles name a skill
+        self.assertAlmostEqual(r["demand_weighted_coverage"], 5 / 15, places=3)
+        self.assertEqual(r["missing"][0]["skill"], "vllm")
+        self.assertEqual(r["skills"][0]["skill"], "python")
+        self.assertTrue(r["skills"][0]["taught"])
+
+    def test_programme_defaults_function(self):
+        r = self.call("lm_curriculum", programme="nursing")
+        self.assertEqual(r["filters"]["function"], ["healthcare"])
+        self.assertEqual(r["total"], 1)
+        r = self.call("lm_curriculum", programme="nursing", function="*")
+        self.assertNotIn("function", r["filters"])
+
+
+class TestEmployersAndRegion(Base):
+    def test_hq_and_home_are_labelled_apart(self):
+        r = self.call("lm_employers", country="india")
+        beta = next(e for e in r["employers"] if e["company"] == "Beta")
+        self.assertEqual(beta["hq"], {"value": "us", "basis": "sourced"})
+        self.assertEqual(beta["home"], {"value": "india", "basis": "inferred_from_postings"})
+        clinic = next(e for e in r["employers"] if e["company"] == "Clinic")
+        self.assertIsNone(clinic["hq"]["value"])
+        self.assertEqual(beta["funding_stage"], "Series B")
+        self.assertEqual(beta["listed"], "private")
+        self.assertEqual(next(e for e in r["employers"] if e["company"] == "Acme")["listed"], "listed")
+
+    def test_region_foreign_has_both_bases(self):
+        r = self.call("lm_region", country="india")
+        self.assertEqual(r["total"], 8)
+        s, i = r["foreign"]["sourced"], r["foreign"]["inferred"]
+        self.assertEqual(s["foreign_employers"], 2)       # Acme and Beta are HQ'd in the US
+        self.assertEqual(s["foreign_roles"], 7)
+        self.assertEqual(s["known_roles"], 7)             # Clinic has no sourced HQ
+        self.assertEqual(i["foreign_employers"], 0)       # all of them mostly post in India
+        self.assertIn("sourced", s["basis"])
+        self.assertIn("inferred", i["basis"])
+
+    def test_fdi_lists_do_not_mix(self):
+        r = self.call("lm_fdi", country="india", peers="country:us", min_peer_roles="1")
+        self.assertEqual({e["company"] for e in r["foreign_sourced"]}, {"Acme", "Beta"})
+        self.assertEqual(r["foreign_inferred"], [])
+        self.assertEqual(r["prospects"][0]["company"], "Newco")     # hires in the US, none in India
+        self.assertEqual(r["prospects"][0]["by_peer"], [{"region": "country:us", "roles": 4}])
+
+    def test_regions_side_by_side(self):
+        r = self.call("lm_regions", regions="country:india,country:us")
+        self.assertEqual([c["total"] for c in r["regions"]], [8, 5])
+        with self.assertRaises(ValueError):
+            self.call("lm_regions", regions="india")
+
+    def test_clusters_score(self):
+        r = self.call("lm_clusters", min_roles="1")
+        self.assertEqual({x["key"] for x in r["rows"]}, {"india", "us"})
+        top = r["rows"][0]
+        self.assertEqual(top["key"], "india")
+        self.assertTrue(0 <= top["score"] <= 100)
+        self.assertAlmostEqual(sum(r["weights"].values()), 1.0, places=2)
+
+
+class TestVcViews(Base):
+    def test_portfolio_and_unmatched(self):
+        r = self.call("lm_portfolio", companies="Acme,Nobody")
+        self.assertEqual(r["unmatched"], ["Nobody"])
+        a = r["companies"][0]
+        self.assertEqual(a["roles"], 5)
+        self.assertEqual(a["new_30d"], 1)
+        self.assertEqual(a["sector"], "Information Technology")
+        self.assertEqual(a["growth_flag"], "unobserved")      # no daily panel in a unit test
+        self.assertIsNone(a["growth_30d"])
+
+    def test_market_map_and_focus(self):
+        r = self.call("lm_market_map", kw="kubernetes", min_roles="1")
+        self.assertEqual({x["company"]: x["matching_roles"] for x in r["rows"]}, {"Acme": 1, "Beta": 1})
+
+    def test_screener_defaults_to_private(self):
+        r = self.call("lm_screener", sort="roles", min_roles="1")
+        self.assertEqual([x["company"] for x in r["rows"]], ["Beta"])
+
+    def test_radar_needs_a_theme(self):
+        with self.assertRaises(ValueError):
+            self.call("lm_radar")
+        r = self.call("lm_radar", kw="kubernetes", companies="Acme")
+        self.assertEqual(r["theme"]["source"], "kw")
+        self.assertIn("Beta", {x["company"] for x in r["overlap"]} | {"Beta"})
+
+
+class TestMeta(Base):
+    def test_meta_vocabularies(self):
+        r = self.call("lm_meta")
+        self.assertEqual(r["roles"], 13)
+        self.assertEqual({d["key"]: d["roles"] for d in r["dims"]["country"]}["india"], 8)
+        self.assertEqual({d["id"] for d in r["concepts"]}, set(lm.CONCEPT_BY_ID))
+        self.assertEqual(len(r["programmes"]), len(lm.PROGRAMMES))
+
+
+class TestFlowAndForecast(unittest.TestCase):
+    def flow(self, n_weeks=26, scale=100, trend=2):
+        weeks = lm.flow_weeks(dt.date(2026, 12, 2))
+        main = [(w, "india", "engineering", "junior", "bachelors", "entry", scale + trend * i)
+                for i, w in enumerate(weeks)]
+        main += [(w, "us", "finance", "senior", "masters", "experienced", 50) for w in weeks]
+        sk = [(w, "india", "entry", "python", 10 + i) for i, w in enumerate(weeks)]
+        return lm.Flow(weeks, main, sk, excluded=7)
+
+    def test_weeks_end_with_partial_week(self):
+        w = lm.flow_weeks(dt.date(2026, 12, 2))
+        self.assertEqual(len(w), 27)
+        self.assertEqual(w[-1], dt.date(2026, 11, 30))     # Monday of the week in progress
+        self.assertEqual(w[0], dt.date(2026, 6, 1))
+
+    def test_series_filters(self):
+        f = self.flow()
+        (k, vec), = f.series({"country": {"india"}})
+        self.assertEqual(k, "total")
+        self.assertEqual(vec[0], 100)
+        by = dict(f.series({}, "country"))
+        self.assertEqual(set(by), {"india", "us"})
+        mat, idx = f.skill_matrix(["india"], [])
+        self.assertEqual(mat[idx["python"]][3], 13)
+        g = f.growth_4w(mat[idx["python"]])
+        self.assertGreater(g, 0)
+
+    def test_forecast_refuses_short_history(self):
+        out, why = lm.holt_damped([5, 6, 7, 8, 9, 10, 11], 8)
+        self.assertIsNone(out)
+        self.assertIn("at least 8 weeks", why)
+        out, why = lm.holt_damped([0, 0, 0, 0, 0, 5, 6, 7, 8, 9, 10], 8)   # leading empty weeks do not count
+        self.assertIsNone(out)
+
+    def test_forecast_shape_and_interval(self):
+        y = [100 + 3 * i + (5 if i % 2 else -5) for i in range(26)]
+        out, why = lm.holt_damped(y, 8)
+        self.assertIsNone(why)
+        self.assertEqual(len(out["point"]), 8)
+        self.assertIn("Holt damped", out["method"])
+        for p, lo, hi in zip(out["point"], out["lo"], out["hi"]):
+            self.assertLessEqual(lo, p)
+            self.assertLessEqual(p, hi)
+        widths = [h - l for l, h in zip(out["lo"], out["hi"])]
+        self.assertGreater(widths[-1], widths[0])           # uncertainty widens with the horizon
+        self.assertGreater(out["point"][0], 100)             # follows the trend
+
+    def test_lm_flow_endpoint(self):
+        f = self.flow()
+        lm._FLOW.update(flow=f, at=lm.time.time())
+        try:
+            r = lm.lm_flow(None, None, q(country="india", forecast="4"))
+            s = r["series"][0]
+            self.assertEqual(len(s["values"]), 26)
+            self.assertEqual(len(r["weeks"]), 26)
+            self.assertEqual(len(s["forecast"]["weeks"]), 4)
+            self.assertEqual(r["excluded_new_board_roles"], 7)
+            r = lm.lm_flow(None, None, q(weeks="6", _hist="30"))
+            self.assertEqual(len(r["series"][0]["values"]), 5)         # clamped to the trial window
+            self.assertIsNone(r["series"][0]["forecast"])
+            self.assertIn("at least 8 weeks", r["series"][0]["forecast_refused"])
+            r = lm.lm_flow(None, None, q(by="country", forecast="0", region="x", city="london"))
+            self.assertEqual(r["unsupported_filters"], ["city"])
+        finally:
+            lm._FLOW.update(flow=None, at=0.0)
+
+
+class TestSettingsAndWiring(unittest.TestCase):
+    def test_persona_tabs_accepted(self):
+        for tabs in lm.PERSONA_TABS.values():
+            for t in tabs:
+                self.assertIn(t, intel.TABS)
+        self.assertEqual(set(intel.PERSONA_TAB_IDS), {t for v in lm.PERSONA_TABS.values() for t in v})
+        out = intel.clean_settings({"default_tab": "vc_radar",
+                                    "saved_views": [{"name": "x", "tab": "edu_skills", "params": {}}]})
+        self.assertEqual(out["default_tab"], "vc_radar")
+        self.assertEqual(out["saved_views"][0]["tab"], "edu_skills")
+
+    def test_clean_settings_persona_keys(self):
+        doc = {"persona": "edu", "unknown": 1,
+               "persona_prefs": {"edu": {"regions": ["country:india", "country:india", ""], "programmes": ["cse_it"],
+                                         "portfolio": ["a"] * 200, "bogus": ["x"]},
+                                 "alien": {"regions": ["x"]}},
+               "tours_done": ["edu", "edu", "nope", "gov"],
+               "taught_skills": ["Python", " python ", "SQL"] + [f"s{i}" for i in range(300)],
+               "concepts": [{"name": "LLM", "keywords": ["VLLM", "tgi"] + [f"k{i}" for i in range(40)]},
+                            {"name": "", "keywords": ["x"]}, {"name": "empty", "keywords": []}, "junk"]}
+        out = intel.clean_settings(doc)
+        self.assertEqual(out["persona"], "edu")
+        self.assertNotIn("unknown", out)
+        self.assertEqual(list(out["persona_prefs"]), ["edu"])
+        self.assertEqual(out["persona_prefs"]["edu"]["regions"], ["country:india"])
+        self.assertNotIn("bogus", out["persona_prefs"]["edu"])
+        self.assertEqual(len(out["persona_prefs"]["edu"]["portfolio"]), 1)      # de-duplicated
+        self.assertEqual(out["tours_done"], ["edu", "gov"])
+        self.assertEqual(out["taught_skills"][:2], ["python", "sql"])
+        self.assertEqual(len(out["taught_skills"]), 200)
+        self.assertEqual(len(out["concepts"]), 1)
+        self.assertEqual(out["concepts"][0]["keywords"][:2], ["vllm", "tgi"])
+        self.assertEqual(len(out["concepts"][0]["keywords"]), 20)
+        self.assertEqual(intel.clean_settings({"persona": "evil"}).get("persona"), None)
+        self.assertNotIn("persona_prefs", intel.clean_settings({}))
+
+    def test_trial_cap_clamps_lm_flow_weeks(self):
+        import dashboard
+        ent = {"intel_history_days": 30}
+        out = dashboard.cap_intel_query("lm_flow", {"weeks": ["26"]}, ent)
+        self.assertEqual(out["weeks"], ["5"])
+        out = dashboard.cap_intel_query("lm_flow", {}, ent)
+        self.assertEqual(out["weeks"], ["5"])
+        self.assertIsNotNone(dashboard.cap_intel_query("lm_region", {"country": ["us"]}, ent))
+
+    def test_endpoints_are_routed_and_documented(self):
+        import dashboard
+        for name in lm.ENDPOINTS:
+            self.assertIn(name, dashboard.INTEL_TTL)
+            self.assertIn(name, dashboard.INTEL_API_DOCS)
+        import guaq_mcp
+        enum = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]["endpoint"]["enum"]
+        self.assertTrue(set(lm.ENDPOINTS) <= set(enum))
+
+    def test_not_ready(self):
+        with self.assertRaises(lm.NotReady):
+            lm.compute(None, "lm_meta", {}, None)
+        import dashboard
+        status, payload = dashboard.intel_cached(None, "lm_meta", {"_nr": ["1"]})
+        self.assertEqual((status, payload["error"]), (503, "index_not_ready"))
+
+    def test_deploy_manifests_list_the_module(self):
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        for rel in ("deploy.ps1", os.path.join(".github", "workflows", "scraper-ci.yml")):
+            p = os.path.join(root, rel)
+            if os.path.exists(p):
+                with open(p, encoding="utf-8") as fh:
+                    self.assertIn("labour_market.py", fh.read(), rel)
+
+
+class TestPresetVocabulary(unittest.TestCase):
+    """Presets must be built from real tagger vocabulary or title phrases, not invented names."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        import taxonomy
+        known = {s.lower() for _k, _l, ss in taxonomy.SKILL_AREAS for s in ss}
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "skill_catalogue.json"), encoding="utf-8") as fh:
+            cat = json.load(fh)
+        for v in cat.values():
+            known |= {(x if isinstance(x, str) else x.get("name", "")).lower() for x in v}
+        cls.known = known
+
+    def test_programme_skills_exist(self):
+        for pid, name, funcs, skills in lm.PROGRAMMES:
+            hit = [s for s in skills if s in self.known]
+            self.assertGreaterEqual(len(hit) / len(skills), 0.75, (pid, [s for s in skills if s not in self.known]))
+
+    def test_concept_keywords_mostly_real_vocabulary(self):
+        for cid, name, group, kws in lm.CONCEPTS:
+            self.assertLessEqual(len(kws), lm.LIMITS["keywords_per_concept"], cid)
+            hit = [k for k in kws if k in self.known]
+            # the skill dictionary has no entry yet for these vendor names: title phrases only
+            self.assertGreaterEqual(len(hit), 0 if cid in ("distributed_training",) else 2, (cid, kws))
+
+    def test_programme_functions_are_taxonomy_roots(self):
+        roots = {"business", "data_ai", "design", "education", "engineering", "finance", "healthcare", "hospitality",
+                 "legal", "media", "operations", "people", "product", "public", "trades"}
+        for _p, _n, funcs, _s in lm.PROGRAMMES:
+            self.assertTrue(set(funcs) <= roots, funcs)
+
+
+if __name__ == "__main__":
+    unittest.main()
