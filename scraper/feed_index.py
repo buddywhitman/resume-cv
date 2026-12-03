@@ -952,10 +952,12 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
 _RANK_OFFSET = 1000
 _RANK_SPAN = 1 << 18
 _EPOCH_HI = 4102444800          # 2100-01-01
-# Best match: points a posting gains or loses by age, so a role being hired for now outranks
-# a slightly better-matched one that has sat for months. Days upper bounds, then the points.
+# Best match: points a posting loses as it ages, listed on the employer's site or not, so a
+# role being hired for now outranks a slightly better-matched one that has sat for months.
+# Days upper bounds, then the points. The percentage on the card has its own, smaller
+# penalty (suitability_scorer.age_penalty).
 _RECENCY_DAYS = np.array([3, 7, 14, 30, 60, 120])
-_RECENCY_PTS = np.array([24, 18, 12, 6, 0, -12, -24], dtype=np.int32)
+_RECENCY_PTS = np.array([0, -6, -12, -18, -24, -36, -48], dtype=np.int32)
 
 
 # --- who can realistically be considered: field-of-study gates ------------------------------
