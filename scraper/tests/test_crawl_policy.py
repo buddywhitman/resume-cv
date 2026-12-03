@@ -6,7 +6,6 @@ import re
 import sys
 import time
 import unittest
-from urllib.robotparser import RobotFileParser
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -19,7 +18,7 @@ SCRAPER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def seed(host, robots_txt, scheme="https"):
     rp = None
     if robots_txt is not None:
-        rp = RobotFileParser()
+        rp = cp.Robots9309()
         rp.parse(robots_txt.splitlines())
     cp._cache[f"{scheme}://{host}"] = (time.monotonic(), rp)
 

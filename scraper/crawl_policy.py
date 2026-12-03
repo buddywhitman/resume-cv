@@ -16,7 +16,7 @@ import os
 import threading
 import time
 import urllib.request
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
@@ -49,6 +49,63 @@ class RobotsDisallowed(httpx.HTTPError):
     """Raised instead of sending a request robots.txt forbids."""
 
 
+def _pattern_matches(pattern: str, path: str) -> bool:
+    """robots.txt path pattern: a prefix match where `*` spans anything and a trailing `$`
+    pins the end. Segment search, not a regex: the pattern is third-party input."""
+    anchored = pattern.endswith("$")
+    first, *rest = (pattern[:-1] if anchored else pattern).split("*")
+    if not path.startswith(first):
+        return False
+    if not rest:
+        return not anchored or path == first
+    pos = len(first)
+    for part in rest[:-1]:
+        at = path.find(part, pos)
+        if at < 0:
+            return False
+        pos = at + len(part)
+    if anchored:
+        return path.endswith(rest[-1]) and len(path) - len(rest[-1]) >= pos
+    return path.find(rest[-1], pos) >= 0
+
+
+class Robots9309(RobotFileParser):
+    """RobotFileParser with RFC 9309 matching. The standard library applies the first line
+    that matches, so `Disallow: /` followed by `Allow: /careers` forbade the whole site.
+    The longest matching rule wins; Allow wins a tie. Crawl-delay stays the library's."""
+
+    def parse(self, lines):
+        lines = list(lines)
+        super().parse(lines)
+        self._groups: list[tuple[set, list]] = []
+        agents, rules, in_rules = set(), [], False
+        for line in lines:
+            key, sep, value = line.split("#", 1)[0].partition(":")
+            key, value = key.strip().lower(), value.strip()
+            if not sep:
+                continue
+            if key == "user-agent":
+                if in_rules:
+                    self._groups.append((agents, rules))
+                    agents, rules, in_rules = set(), [], False
+                agents.add(value.lower())
+            elif key in ("allow", "disallow") and agents:
+                in_rules = True
+                if value:
+                    rules.append((unquote(value), key == "allow"))
+        if agents:
+            self._groups.append((agents, rules))
+
+    def can_fetch(self, useragent, url):
+        p = urlsplit(url)
+        path = unquote((p.path or "/") + (f"?{p.query}" if p.query else ""))
+        token = useragent.split("/")[0].lower()
+        mine = [r for a, r in self._groups if token in a] or [r for a, r in self._groups if "*" in a]
+        hits = [(len(pat), allow) for rules in mine for pat, allow in rules
+                if _pattern_matches(pat, path)]
+        return max(hits)[1] if hits else True
+
+
 def _origin(url: str) -> tuple[str, str, str]:
     p = urlsplit(url)
     return p.scheme, p.netloc.lower(), p.path or "/"
@@ -71,7 +128,7 @@ def _parser_for(scheme: str, netloc: str) -> RobotFileParser | None:
         req = urllib.request.Request(f"{key}/robots.txt", headers={"User-Agent": BOT_UA})
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as r:
             body = r.read(512_000).decode("utf-8", "replace")
-        rp = RobotFileParser()
+        rp = Robots9309()
         rp.parse(body.splitlines())
     except Exception as e:  # 404 is the common case; anything else is logged once per TTL
         code = getattr(e, "code", None)
