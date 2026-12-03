@@ -64,3 +64,5 @@ Each line is a candidate for scraper/targets.json.
 - Pigment · `lever:pigment` · not in the catalogue
 - Portabl · `workable:portabl` · not in the catalogue
 - Mercari India · `workable:mercari-india` · not in the catalogue
+- Axelera · `ashby:axelera` · not in the catalogue
+- Litmus · `ashby:litmus` · not in the catalogue
