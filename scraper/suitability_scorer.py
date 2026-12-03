@@ -219,6 +219,22 @@ def is_fresher(user_prefs) -> bool:
         return False
 
 
+def _full_time_for(user_prefs) -> list:
+    """"Full time" for someone past their first job, bounded by their stated years: up to 3
+    years is not offered senior or lead roles as their level, up to 5 not lead. A stated
+    leadership track or an unstated experience keeps the whole ladder."""
+    prefs = user_prefs or {}
+    exp = prefs.get("exp") or []
+    try:
+        top = float(exp[1])
+    except (IndexError, TypeError, ValueError):
+        return _FULL_TIME_ROLES
+    if prefs.get("leadership_track") or top > 5:
+        return _FULL_TIME_ROLES
+    over = ("senior", "lead_exec") if top <= 3 else ("lead_exec",)
+    return [r for r in _FULL_TIME_ROLES if r not in over]
+
+
 def wanted_role_types(pref_kinds, pref_employment_types, user_prefs=None) -> set:
     """The role_types a user's kind/employment_type chips actually ask for.
 
@@ -228,7 +244,7 @@ def wanted_role_types(pref_kinds, pref_employment_types, user_prefs=None) -> set
     Shared by dashboard.py's SQL row-budget pushdown and score_job_match below so the two
     can't disagree about what a chip combination means.
     """
-    full_time = _FULL_TIME_ROLES_FRESHER if is_fresher(user_prefs) else _FULL_TIME_ROLES
+    full_time = _FULL_TIME_ROLES_FRESHER if is_fresher(user_prefs) else _full_time_for(user_prefs)
     wanted = set()
     for k, table in ([(k, KIND_ROLE_MAP) for k in (pref_kinds or [])]
                      + [(k, EMPLOYMENT_TYPE_ROLE_MAP) for k in (pref_employment_types or [])]):

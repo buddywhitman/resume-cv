@@ -292,3 +292,9 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
 - Categories: rows filed at a parent ("Project Engineer" at `engineering`) rank as the parent category (as close as a sibling of a pick). Discipline-engineering phrases (mechanical/civil/chemical/electrical engineering, draftsperson, BIM modeler, ...) now reach their leaves. Hand-labelled sample of 4 titles from each of the 26 largest leaf categories: about 91% right; the errors are description-only classifications of generic titles ("Operator" under legal/compliance, "Store Leader" under marketing).
 - SQL fallback (`?engine=sql`) now applies the same early-career and experienced rules as the engine (years ceiling +1, senior/manager titles out for at most 2 years, new-grad hidden for 2+ years, manager titles out for students). `scripts/audits/feed_index_parity.py`: 18/18 cases identical on the 542k-row snapshot. Engine-only: guessed-mid demotion and the parent/ancestor ordering (ranking, not eligibility).
 
+
+## "Full time" is bounded by stated years (2026-12-03)
+
+`suitability_scorer._full_time_for`: for a profile past its first job, `full_time` expands without
+`senior`/`lead_exec` up to 3 years and without `lead_exec` up to 5. A `leadership_track` or unstated
+experience keeps the whole ladder. Those roles stay in the feed below the exact set.
