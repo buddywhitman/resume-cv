@@ -478,6 +478,10 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
 - **Data**: everything over time reads `company_daily` (one row per company per day, written by
   `market_panel.write_daily_snapshot`), never a per-click scan of `jobs`. Since 2026-10-15 the
   snapshot also stores `by_visa` and `by_country_visa` (stated sponsorship only).
+  "Latest" always means the newest *measured* day (`intel.LATEST_OBSERVED_SQL`, `WHERE observed`):
+  the 06:30 IST maintenance backstop writes today's rows before today's crawl, all `observed = false`,
+  and taking plain `MAX(snapshot_date)` emptied movers, sectors and the screener every morning
+  (2026-12-03). The coverage banner names the measured day and says when today's is still pending.
 - **Visa structural breaks (#78 item 6)**: `intel.visa_breaks` (`/api/intel/visa_breaks`,
   `/v1/intel/visa_breaks`, MCP `hiring_intel endpoint=visa_breaks`, Visa tab "Shifts in stated
   sponsorship"). Per country (or `country=*` for the market) it reads the stated-sponsorship share

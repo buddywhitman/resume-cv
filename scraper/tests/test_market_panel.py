@@ -97,5 +97,42 @@ class TestConsumersSeeTheGapFlag(unittest.TestCase):
         self.assertIn("median_age_days NUMERIC(6,1)", MARKET_PANEL_SQL)
 
 
+class TestLatestDayIsAMeasuredDay(unittest.TestCase):
+    """The daily maintenance backstop writes today's row for every employer before today's
+    crawl, all with observed = FALSE. A view that takes MAX(snapshot_date) as "today" then
+    compares a day nobody measured: on prod 2026-12-03 movers, sectors and the investor
+    screener were empty every morning until a scrape landed."""
+
+    ROOT = Path(__file__).parent.parent
+
+    def src(self, name):
+        return (self.ROOT / name).read_text(encoding="utf-8")
+
+    def test_latest_day_sql_requires_observed(self):
+        import re
+        m = re.search(r'LATEST_OBSERVED_SQL = "([^"]+)"', self.src("intel.py"))
+        self.assertIsNotNone(m)
+        self.assertIn("WHERE observed", m.group(1))
+
+    def test_no_view_picks_an_unmeasured_latest_day(self):
+        for name in ("intel.py", "labour_market.py"):
+            s = self.src(name)
+            self.assertNotIn('"SELECT MAX(snapshot_date) FROM company_daily;"', s, name)
+            self.assertNotIn("FROM company_daily WHERE snapshot_date <= %s::date - %s", s, name)
+
+    def test_comparison_bases_are_index_lookups_on_measured_days(self):
+        import re
+        s = self.src("intel.py")
+        body = s[s.index("def _window_days"):s.index("def _coverage_excluded")]
+        self.assertEqual(len(re.findall(r"WHERE observed AND snapshot_date <=", body)), 2)
+        self.assertNotIn("FILTER (WHERE", body)
+
+    def test_coverage_banner_names_the_measured_day(self):
+        s = self.src("dashboard_template.html")
+        body = s[s.index("function renderCoverage"):s.index("function barRows")]
+        self.assertIn("companies_observed || 0) > 0", body)
+        self.assertIn("is not measured yet", body)
+
+
 if __name__ == "__main__":
     unittest.main()

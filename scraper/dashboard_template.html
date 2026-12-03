@@ -12583,14 +12583,18 @@ function renderCoverage(panel){
       "treat any gap as missing data, not a hiring decline.</span>";
     return;
   }
-  var d = panel[0];
+  // The maintenance backstop writes today's row before today's crawl has run (0 employers
+  // observed). The views below use the newest measured day, so the banner names that one.
+  var d = panel.filter(function(r){ return (r.companies_observed || 0) > 0; })[0] || panel[0];
+  var pending = d !== panel[0] ? " · <span style='opacity:.7'>" + esc(String(panel[0].snapshot_date)) +
+    " is not measured yet (today's crawl has not finished); figures use " + esc(String(d.snapshot_date)) + ".</span>" : "";
   var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
   // Stated plainly rather than hidden: a reader who does not know coverage was
   // 13% will read every dip as a hiring slowdown.
   el.style.display = "block";
   el.innerHTML = "<b>Panel coverage " + esc(String(d.snapshot_date)) + ":</b> " +
     Number(d.companies_observed || 0).toLocaleString() + " employers observed" +
-    (pct == null ? "" : " · " + pct + "% of targets read cleanly") +
+    (pct == null ? "" : " · " + pct + "% of targets read cleanly") + pending +
     " · <span style='opacity:.7'>days below your threshold should be treated as interpolated, not measured.</span>";
 }
 // Label / proportional bar / value rows. rows: [{k, v (number for the bar), t (text)}].
