@@ -56,13 +56,29 @@ async def upload_resume(page, text, tmpdir, filename):
     await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=15000)
 
 
+def wait_until_serving(timeout=60.0):
+    """Poll /healthz instead of sleeping a fixed time: a slow start must not fail the test."""
+    import urllib.error
+    import urllib.request
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(f"http://localhost:{PORT}/healthz", timeout=2):
+                return
+        except urllib.error.HTTPError:
+            return            # 503 while warming up still means it is serving
+        except Exception:
+            time.sleep(0.5)
+    raise RuntimeError("dashboard did not start")
+
+
 async def test_resume_reimport_shows_its_own_confirmation():
     print("=" * 70)
     print("RUNNING E2E: RESUME RE-IMPORT CONFIRMATION")
     print("=" * 70)
 
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-    time.sleep(2.5)
+    wait_until_serving()
 
     try:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -72,7 +88,10 @@ async def test_resume_reimport_shows_its_own_confirmation():
                 js_errors = []
                 page.on("pageerror", lambda e: js_errors.append(str(e)))
 
-                await page.goto(BASE_URL, wait_until="networkidle")
+                # Not "networkidle": while the feed index is still building the page keeps polling,
+                # so the network may not go quiet within the timeout (failed main CI 2026-12-03).
+                # The selector below is the real readiness signal.
+                await page.goto(BASE_URL, wait_until="domcontentloaded")
                 await page.wait_for_selector("#view-app", state="visible", timeout=15000)
 
                 # Reach onboarding deterministically regardless of dev_admin's saved
