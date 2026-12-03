@@ -50,7 +50,7 @@ Could you tell us the right team or vendor-registration route?
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 2: Follow-up 1: coverage-report offer (day 5)**
@@ -68,7 +68,7 @@ A 30-day API trial (2 seats, 500 calls a day, 30 days of history) can follow if 
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 3: Follow-up 2: method note and caveats (day 12)**
@@ -89,7 +89,7 @@ We are glad to be told where this falls short.
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 4: Break-up (day 21)**
@@ -103,7 +103,7 @@ We have not had a reply, so we will stop writing. If a different unit handles la
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 ## 4. Thirty-minute discovery call script
@@ -161,7 +161,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 ## 6. The offer
 
-Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 99451 17488, and the page https://jobs.guaqai.me/hiring-intelligence is being built `[TO VERIFY: do not link it in an email until it is live]`. Tiers below were approved by the founder on 2026-11-16 (USD per year).
+Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 90030 37804, and the page https://jobs.guaqai.me/hiring-intelligence is being built `[TO VERIFY: do not link it in an email until it is live]`. Tiers below were approved by the founder on 2026-11-16 (USD per year).
 
 | Step | What the buyer gets | Cost |
 |---|---|---|

@@ -35,7 +35,7 @@ Use these exactly; the packs do. Anything beyond them is `[TO VERIFY]`.
 | Team tier | US$18,000 to US$30,000 a year, for funds, family offices, VC, PE, banks and corporate strategy |
 | Enterprise | From US$48,000, quoted; 25 seats, unlimited calls, S3 delivery once live, DDQ and security support |
 | Design partners | First five logos: 40% off for 12 months; a 6-month paid pilot of about US$3,000 credited to the annual contract |
-| Billing | Manual invoice; no online checkout; hello@guaqai.me or +91 99451 17488; page https://jobs.guaqai.me/hiring-intelligence is being built |
+| Billing | Manual invoice; no online checkout; hello@guaqai.me or +91 90030 37804; page https://jobs.guaqai.me/hiring-intelligence is being built |
 | Rights statements (the company's position, 2026-11-16, not independently verified) | robots.txt-disallowed paths are not scraped; honest browser user agent identifying the company with a way to contact it; no proxies and no CAPTCHA solvers; headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ; SmartRecruiters has approved data sharing; no litigation to date; security and incident reports to support@guaqai.me; 99.95% availability offered for Enterprise agreements as a contract target; standard exclusivity and redistribution terms; willing to covenant no MNPI |
 
 Data facts come only from [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md): 676,980 live postings, 13,725 boards, 698 tickers, a 64-day panel since 2026-09-06; firm size and cap bands for listed issuers only; no startup funding stage; S3 delivery is rolling out (say so); the API and Parquet download are live today.

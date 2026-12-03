@@ -1,17 +1,19 @@
 """Builds one touch-1 outreach email per institution (#227), with its report PDF.
 
-    python scripts/audits/outreach_email.py DATA.json REPORT_DIR SLUG --to ADDR [--test] > send.py
-    ssh <edge> 'docker exec -i job-scraper-dashboard python -' < send.py      # sends exactly one email
+    python scripts/audits/outreach_email.py DATA.json REPORT_DIR LEAD... [--routes routes.csv] (--to ADDR | --send-real) > send.py
+    ssh <edge> 'docker exec -i job-scraper-dashboard python -' < send.py      # sends one email per LEAD, 20 s apart
 
-Sending is a separate, explicit step on purpose. --test marks the subject with the real recipient.
+Sending is a separate, explicit step on purpose. --to marks the subject with the real recipient.
 """
 import argparse
 import base64
+import csv
 import html
 import json
 
 FROM = "Pulkit Kumar <pulkit@guaqai.me>"
 REPLY = "pulkit@guaqai.me"
+WORDMARK = "https://jobs.guaqai.me/assets/brand/wordmark-light.png"
 PAGE = "https://jobs.guaqai.me/hiring-intelligence"
 # slug: (kind, real recipient, opening sentence)
 LEADS = {
@@ -30,7 +32,54 @@ ACRONYMS = {"aws": "AWS", "bim": "BIM", "crm": "CRM", "sql": "SQL", "ms office":
             "agile / scrum": "Agile/Scrum", "azure": "Azure", "python": "Python", "advanced excel": "advanced Excel"}
 
 
+CITY = {"Bengaluru": "in_bengaluru", "Delhi NCR": "in_delhi", "Mumbai": "in_mumbai", "Pune": "in_pune",
+        "Chennai": "in_chennai", "Hyderabad": "in_hyderabad", "Kolkata": "in_kolkata", "Ahmedabad": "in_ahmedabad"}
+MARKETS = ("quant", "fund", "strategy")
+ASK = {"quant": "Is there a ticker list or sector you would want a free coverage report on? The panel is point in time, with ticker mapping and Parquet download.",
+       "fund": "Is there a set of listed names or sectors you follow? I can send a free coverage report showing who is hiring ahead of or behind peers.",
+       "strategy": "Which competitors or categories matter to you? I can send a free report on where they are hiring and which technologies they name."}
+
+
+def expansion(row):
+    """(slug in the report data, or None for the sector-table variant; builder row)."""
+    seg, country = row["segment"], row["country"]
+    if seg in MARKETS:
+        return None
+    return CITY.get(row["city"], "in_all") if country == "IN" else "gb_all"
+
+
+def lead_paras(row, data):
+    """Paragraphs and subject for a lead found by contact_routes.py."""
+    seg = row["segment"]
+    if seg in MARKETS:
+        top = [f"{r['name']}: {r['open_roles']:,} open roles, {r['chg_30_pct']:+.1f}% over 30 days (same employers)"
+               for r in data["sectors"][:5]]
+        return "Hiring by sector, read from employers' own careers boards", ["Hello,",
+            "I run Employed, a hiring-intelligence layer built on postings read directly from employers' own careers boards.",
+            f"The five largest sectors on {data['as_of']}:", top, ASK[seg],
+            "Our history starts in September 2026, so this is early data: useful for monitoring, not yet for long backtests.",
+            "If this belongs with someone else, a forward would help. If you would rather not hear from us, reply \"no\" and I will not write again."]
+    o = data["orgs"][expansion(row)]
+    rows = [r for r in o["local"] if r["skills"]]
+    tot, ent = (sum(r[k] for r in o["local"]) for k in ("live", "entry"))
+    top = [f"{r['field']}: {r['live']:,} live, {r['entry']:,} entry level. Most named: "
+           + ", ".join(f"{ACRONYMS.get(s, s)} {p}%" for s, p in r["skills"][:3]) for r in rows[:4]]
+    intro = {"edu": "I run Employed. We read job openings directly from employers' own careers sites every day and turn them into a plain picture of what employers are asking for. Placement cells and academic teams can use it to see who is hiring at entry level and which skills to build into courses and training.",
+             "gov": "I run Employed. We read job openings directly from employers' own careers sites every day, which shows which employers are hiring, for which skills and where, as input for skilling and employment programmes.",
+             "econ": "I run Employed. We read job openings directly from employers' own careers sites every day and keep a daily panel by employer, field and place that may serve as a labour-demand covariate."}[seg]
+    who = {"edu": "your placement cell or academic leadership", "gov": "your skilling or research team", "econ": "your labour research team"}[seg]
+    return f"{o['area']}: who is hiring and for which skills", ["Hello,", intro,
+        f"In {o['area']} on {data['as_of']} we could classify {tot:,} live openings by field, {ent:,} of them entry level. The four largest fields:", top,
+        "The attached report covers every field and the largest entry-level employers. Percentages are shares of tagged postings: demand named in adverts, not adoption or placements. Our history starts in September 2026.",
+        f"Could you pass this to {who}? A free version for your own programmes or cities is one reply away, and universities and public bodies have a research plan with a free 30-day trial.",
+        "If you would rather not hear from us, reply \"no\" and I will not write again."]
+
+
 def build(slug, data):
+    if isinstance(slug, dict):
+        subject, paras = lead_paras(slug, data)
+        o = {"country": {"IN": "India", "GB": "United Kingdom"}.get(slug["country"], "")}
+        return render(subject, paras, o)
     kind, _, opener = LEADS[slug]
     o = data["orgs"][slug]
     rows = [r for r in o["local"] if r["skills"]]
@@ -52,34 +101,50 @@ def build(slug, data):
                  f"I have attached a free report on the skills employers are naming in {o['area']}, field by field, with the largest entry-level employers. "
                  + scope + " It is a snapshot of demand named in adverts, not adoption.",
                  "If it is useful, I am glad to cut it to specific programs. If not, reply \"no\" and I will not write again."]
-    if o["country"] == "United Kingdom":
+    return render(subject, paras, o)
+
+
+def render(subject, paras, o):
+    if o["country"] in ("United Kingdom", "India"):
         paras = [p.replace("programs", "programmes") if isinstance(p, str) else p for p in paras]
-    sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI (Guaq AI Private Limited, India)", f"pulkit@guaqai.me | +91 99451 17488 | {PAGE}"]
+    sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI (Guaq AI Private Limited, India)", f"pulkit@guaqai.me | +91 90030 37804 | {PAGE}"]
     text = "\n\n".join("\n".join("- " + i for i in p) if isinstance(p, list) else p for p in paras) + "\n\nRegards,\n" + "\n".join(sig)
     e = html.escape
     body = "".join("<ul>" + "".join(f"<li>{e(i)}</li>" for i in p) + "</ul>" if isinstance(p, list) else f"<p>{e(p)}</p>" for p in paras)
     body = (f'<div style="font:14px/1.55 Arial,sans-serif;max-width:600px">{body}<p>Regards,<br>{e(sig[0])}<br>'
             f'<span style="color:#544F47">Co-founder and CTO</span></p>'
-            f'<p style="margin:14px 0 4px"><span style="font:bold 17px Georgia,serif;background:#CCFF33;color:#14110F;border:2px solid #14110F;padding:2px 7px">Employed</span>'
-            f' <span style="font:bold 14px Georgia,serif">by Guaq AI</span></p>'
-            f'<p style="font-size:12px;color:#544F47;margin:6px 0">Guaq AI Private Limited, India<br><a href="mailto:{REPLY}">{REPLY}</a> | +91 99451 17488<br><a href="{PAGE}">jobs.guaqai.me/hiring-intelligence</a></p></div>')
+            f'<p style="margin:14px 0 4px"><a href="{PAGE}"><img src="{WORDMARK}" width="180" height="40" alt="Employed by Guaq AI" style="display:block;border:0"></a></p>'
+            f'<p style="font-size:12px;color:#6b6b6b;margin:6px 0">Guaq AI Private Limited, India<br><a href="mailto:{REPLY}">{REPLY}</a> | <a href="tel:+919003037804">+91 90030 37804</a><br><a href="{PAGE}">jobs.guaqai.me/hiring-intelligence</a></p></div>')
     return subject, text, body
 
 
+def message(lead, data, reports, to, test):
+    """lead: a LEADS slug or a routes.csv row."""
+    subject, text, body = build(lead, data)
+    real = LEADS[lead][1] if isinstance(lead, str) else lead["email"]
+    slug = lead if isinstance(lead, str) else expansion(lead)
+    msg = dict(to=to or real, subject=f"[TEST for {real}] {subject}" if test else subject, text=text, html_body=body,
+               from_address=FROM, reply_to=REPLY, headers={"List-Unsubscribe": f"<mailto:{REPLY}?subject=unsubscribe>"})
+    if slug:
+        name = f"employed-skills-{slug}.pdf"
+        msg["attachments"] = [{"filename": name, "content": base64.b64encode(open(f"{reports}/{name}", "rb").read()).decode()}]
+    return msg
+
+
 def main():
+    """Each LEAD is a LEADS slug or an email address from --routes. Real sends need --send-real;
+    --to redirects every message (test mode)."""
     ap = argparse.ArgumentParser()
-    ap.add_argument("data"), ap.add_argument("reports"), ap.add_argument("slug", choices=LEADS)
-    ap.add_argument("--to", required=True), ap.add_argument("--test", action="store_true")
+    ap.add_argument("data"), ap.add_argument("reports"), ap.add_argument("leads", nargs="+")
+    ap.add_argument("--routes"), ap.add_argument("--to"), ap.add_argument("--send-real", action="store_true")
     a = ap.parse_args()
-    subject, text, body = build(a.slug, json.load(open(a.data, encoding="utf-8")))
-    if a.test:
-        subject = f"[TEST for {LEADS[a.slug][1]}] {subject}"
-    name = f"employed-skills-{a.slug}.pdf"
-    pdf = base64.b64encode(open(f"{a.reports}/{name}", "rb").read()).decode()
-    msg = dict(to=a.to, subject=subject, text=text, html_body=body, from_address=FROM, reply_to=REPLY,
-               headers={"List-Unsubscribe": f"<mailto:{REPLY}?subject=unsubscribe>"},
-               attachments=[{"filename": name, "content": pdf}])
-    print(f"import json, email_alerts as e\nprint(e.send_campaign(**json.loads({json.dumps(msg)!r})))")
+    if bool(a.to) == a.send_real:
+        ap.error("give exactly one of --to (test) or --send-real")
+    data = json.load(open(a.data, encoding="utf-8"))
+    found = {r["email"]: r for r in csv.DictReader(open(a.routes, encoding="utf-8")) if r["email"]} if a.routes else {}
+    msgs = [message(found.get(x, x), data, a.reports, a.to, bool(a.to)) for x in a.leads]
+    print("import json, time, email_alerts as e")
+    print(f"for m in json.loads({json.dumps(json.dumps(msgs))}):\n    print(m['to'], e.send_campaign(**m), flush=True)\n    time.sleep(20)")
 
 
 if __name__ == "__main__":

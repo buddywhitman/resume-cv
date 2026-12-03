@@ -20,8 +20,18 @@ ORGS = {
     "minnesota": ("University of Minnesota Twin Cities", "us", "the Twin Cities and Minnesota", r"\m(minneapolis|saint paul|st\. paul|minnesota)\M|, mn\M"),
     "easternct": ("Eastern Connecticut State University", "us", "Connecticut", r"\mconnecticut\M|, ct\M"),
     "austinpeay": ("Austin Peay State University", "us", "Tennessee", r"\mtennessee\M|, tn\M"),
+    "in_bengaluru": ("placement and academic teams in Bengaluru", "india", "Bengaluru", r"\m(bangalore|bengaluru)\M"),
+    "in_delhi": ("placement and academic teams in Delhi NCR", "india", "Delhi NCR", r"\m(delhi|gurgaon|gurugram|noida|faridabad|ghaziabad)\M"),
+    "in_mumbai": ("placement and academic teams in Mumbai", "india", "Mumbai", r"\mmumbai\M"),
+    "in_pune": ("placement and academic teams in Pune", "india", "Pune", r"\mpune\M"),
+    "in_chennai": ("placement and academic teams in Chennai", "india", "Chennai", r"\mchennai\M"),
+    "in_hyderabad": ("placement and academic teams in Hyderabad", "india", "Hyderabad", r"\mhyderabad\M"),
+    "in_kolkata": ("placement and academic teams in Kolkata", "india", "Kolkata", r"\mkolkata\M"),
+    "in_ahmedabad": ("placement and academic teams in Ahmedabad", "india", "Ahmedabad", r"\m(ahmedabad|gandhinagar)\M"),
+    "in_all": ("institutions in India", "india", "India", r"."),
+    "gb_all": ("teams in the United Kingdom", "uk", "United Kingdom", r"."),
 }
-COUNTRY = {"uk": "United Kingdom", "us": "United States", "ca": "Canada"}
+COUNTRY = {"india": "India", "uk": "United Kingdom", "us": "United States", "ca": "Canada"}
 FIELDS = {"engineering": "Engineering and software", "data_ai": "Data and AI", "product": "Product",
           "design": "Design", "media": "Media", "business": "Business, sales and marketing",
           "finance": "Finance", "legal": "Legal", "people": "People and HR", "operations": "Operations",
@@ -74,10 +84,18 @@ def collect():
                  "employers": emp.most_common(4)}
                 for f, (n, e, t, sk, emp) in sorted(areas[k].items(), key=lambda x: -x[1][0])]
 
+    import intel
     as_of = __import__("datetime").date.today().isoformat()
-    json.dump({"as_of": as_of, "orgs": {
+    sec = intel.sectors(psycopg2.connect(os.environ["DATABASE_URL"], options="-c default_transaction_read_only=on -c statement_timeout=60000"), days=30)
+    json.dump({"as_of": as_of, "sectors": sec["rows"], "orgs": {
         slug: {"name": name, "country": COUNTRY[scope], "area": label, "local": rows(slug), "national": rows(scope)}
         for slug, (name, scope, label, _) in ORGS.items()}}, sys.stdout)
+
+
+def wordmark():
+    import base64
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "brand", "wordmark-light.png")
+    return "data:image/png;base64," + base64.b64encode(open(p, "rb").read()).decode()
 
 
 def page(o, as_of):
@@ -95,17 +113,16 @@ def page(o, as_of):
     ent = sum(r["entry"] for r in o["local"])
     return f"""<!doctype html><meta charset=utf-8><style>
 body{{font:9px/1.35 Arial,sans-serif;color:#14110F}} h1{{font-size:18px;margin:10px 0 4px}} h2{{font-size:12px;margin:14px 0 4px}}
-.w{{font:700 15px Georgia,serif}} .w span{{background:#CCFF33;padding:1px 6px;border:1.5px solid #14110F;margin-right:5px}}
 table{{border-collapse:collapse;width:100%}} td,th{{border:1px solid #d8d2c4;padding:3px 5px;vertical-align:top;text-align:left}}
 th{{background:#FFF9EC}} .n{{text-align:right;white-space:nowrap}} tr{{page-break-inside:avoid}} p{{margin:4px 0}}</style>
-<div class=w><span>Employed</span>by Guaq AI</div>
+<img src="{wordmark()}" width=160 alt="Employed by Guaq AI">
 <h1>Skills and employers by field: {e(o['area'])}</h1>
 <p>Prepared for {e(o['name'])}. Live postings on {as_of}, read from employers' own careers boards: {tot:,} classified by field in the area, {ent:,} of them entry level (internship, new graduate or junior).</p>
 <h2>{e(o['area'])}</h2>{table(o['local'])}
-<h2>{e(o['country'])}, all areas</h2>{table(o['national'])}
+{"" if o["area"] == o["country"] else f"<h2>{e(o['country'])}, all areas</h2>" + table(o["national"])}
 <h2>How to read this</h2>
 <p>A skill share is the percentage of postings in the field, among those with at least one tagged skill, that name the skill. It is demand named in postings, not adoption or headcount. Tagging is automatic pattern matching and can be wrong; coverage differs by field and employer. Area figures come from each posting's location text. Our history starts on 2026-09-06: this is a snapshot, not a trend. Skills are not ranked where fewer than {MIN_FIELD} postings in a field have tagged skills.</p>
-<p>hello@guaqai.me | https://jobs.guaqai.me/hiring-intelligence</p>"""
+<p>pulkit@guaqai.me | +91 90030 37804 | https://jobs.guaqai.me/hiring-intelligence</p>"""
 
 
 def render(path, out):

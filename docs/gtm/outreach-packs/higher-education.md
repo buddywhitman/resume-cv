@@ -50,7 +50,7 @@ Who should receive it?
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 2: Follow-up 1: coverage-report offer (day 5)**
@@ -68,7 +68,7 @@ If a 30-day trial would help your planning or accreditation work (2 seats, 500 c
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 3: Follow-up 2: method note and caveats (day 12)**
@@ -90,7 +90,7 @@ Happy to run a field of your choice live.
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 4: Break-up (day 21)**
@@ -104,7 +104,7 @@ We have not heard back, so we will stop writing. If another office owns programm
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 ## 4. Thirty-minute discovery call script
@@ -163,7 +163,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 ## 6. The offer
 
-Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 99451 17488, and the page https://jobs.guaqai.me/hiring-intelligence is live (HTTP 200 on 2026-12-03). Tiers below were approved by the founder on 2026-11-16 (USD per year).
+Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 90030 37804, and the page https://jobs.guaqai.me/hiring-intelligence is live (HTTP 200 on 2026-12-03). Tiers below were approved by the founder on 2026-11-16 (USD per year).
 
 | Step | What the buyer gets | Cost |
 |---|---|---|
