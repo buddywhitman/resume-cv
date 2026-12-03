@@ -1042,6 +1042,14 @@
   "source": "posting text: \"nyse: iot\"",
   "stage": "Public"
  },
+ "Sarvam AI": {
+  "checked": "2026-12-03",
+  "india": true,
+  "kind": "startup",
+  "raised_musd": 300.0,
+  "source": "https://www.sarvam.ai/announcing-series-b",
+  "stage": "Series B"
+ },
  "Secfix": {
   "checked": "2026-11-17",
   "kind": "startup",

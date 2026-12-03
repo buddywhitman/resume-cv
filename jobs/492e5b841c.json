@@ -16,7 +16,7 @@
  "first_seen": "2026-11-28T14:16:50Z",
  "history": [],
  "id": "492e5b841c",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Bangalore, Karnataka",
  "location_scope": "india",
  "reasons": [
@@ -27,11 +27,11 @@
  "role_type": "new_grad",
  "score": 73,
  "source": "board:lever",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer I - Backend  (Kirana Club)",
  "track": "backend",
- "updated_at": "2026-12-03T14:17:24Z",
+ "updated_at": "2026-12-03T14:18:41Z",
  "url": "https://jobs.lever.co/meesho/73db1822-f3de-4f9f-a2b3-944ea0b03702",
  "work_mode": null
 }
