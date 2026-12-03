@@ -40,6 +40,7 @@ MIN_SKILL_MENTIONS = 30         # skills in the weekly table
 LEVELS = ("entry", "mid", "experienced")
 # listed: a ticker or market cap on record; private: a funding record (Crunchbase) and no
 # listing; unknown: neither (most private employers, and listings we have not mapped).
+MAX_GROWTH_RATIO = 5      # growth_4w above x5 is reported as not measurable (tagging/coverage)
 FIXED_VALUES = {"level": LEVELS, "listed": ("listed", "private", "unknown")}
 YOE_KEYS = ("unknown", "0-1", "2-4", "5-9", "10+")
 ENTRY_RT = ("internship", "new_grad", "junior")
@@ -1016,12 +1017,16 @@ class Flow:
         return hit
 
     def growth_4w(self, vec) -> Optional[float]:
-        """Last 4 complete weeks vs the 4 before, as a fraction; None on a thin base."""
+        """Last 4 complete weeks vs the 4 before, as a fraction; None on a thin base, or when the
+        count more than quintuples: at that size the jump is our tagger starting to recognise
+        the term (prod 2026-12-03: 'safe' +25,837%) or a coverage step, not hiring."""
         c = self.complete
         if c < 8:
             return None
         prev, last = float(np.sum(vec[c - 8:c - 4])), float(np.sum(vec[c - 4:c]))
-        return None if prev < 10 else (last - prev) / prev
+        if prev < 10 or last > MAX_GROWTH_RATIO * prev:
+            return None
+        return (last - prev) / prev
 
 
 def flow_weeks(today: Optional[_dt.date] = None) -> list:

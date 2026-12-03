@@ -222,7 +222,8 @@ Params: filters, `limit` (default 40, max 200), `focus=<skill>`, `min_roles` (de
 ```
 
 `share` = roles naming the skill / filtered roles. `growth_4w` is a fraction (0.082 = +8.2 %),
-or `null` when the skill has fewer than 30 mentions in 26 weeks, or when the filters include
+or `null` when the skill has fewer than 30 mentions in 26 weeks, when the count more than
+quintuples between the two 4-week windows (a tagging or coverage change, not hiring), or when the filters include
 anything the weekly table cannot split by (it holds country, level and skill only).
 `cooccur` is present only with `focus` (skills seen in at least min(5, `min_roles`) of the focus skill's roles,
 lift = P(skill | focus) / P(skill)); `skills` is then the focus skill's own row first.

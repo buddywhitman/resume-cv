@@ -370,6 +370,15 @@ class TestFlowAndForecast(unittest.TestCase):
         self.assertEqual(f.first_valid, 10)
         self.assertEqual(self.flow().first_valid, 0)
 
+    def test_growth_refuses_a_vocabulary_jump(self):
+        f = self.flow()
+        vec = np.zeros(f.W)
+        vec[f.complete - 8:f.complete - 4] = 5          # 20 mentions before
+        vec[f.complete - 4:f.complete] = 1000           # 4000 after: the tagger learnt the term
+        self.assertIsNone(f.growth_4w(vec))
+        vec[f.complete - 4:f.complete] = 10             # 40 after: a real doubling
+        self.assertAlmostEqual(f.growth_4w(vec), 1.0)
+
     def test_forecast_refuses_short_history(self):
         out, why = lm.holt_damped([5, 6, 7, 8, 9, 10, 11], 8)
         self.assertIsNone(out)
