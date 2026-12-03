@@ -455,6 +455,15 @@ class TestSettingsAndWiring(unittest.TestCase):
         self.assertEqual(intel.clean_settings({"persona": "evil"}).get("persona"), None)
         self.assertNotIn("persona_prefs", intel.clean_settings({}))
 
+    def test_clean_settings_persists_level_and_education(self):
+        out = intel.clean_settings({"persona_prefs": {
+            "edu": {"level": ["entry", "bogus"], "education": ["masters", "x"], "level_focus": "all"},
+            "gov": {"level": [], "talent_focus": "evil"}, "vc": {"level": "entry"}}})["persona_prefs"]
+        self.assertEqual(out["edu"], {"level": ["entry"], "education": ["masters"], "level_focus": "all"})
+        self.assertEqual(out["gov"], {"level": []})      # "all levels" is kept, not dropped
+        self.assertNotIn("level", out["vc"])
+        self.assertEqual(intel.clean_settings({"persona_prefs": out})["persona_prefs"], out)
+
     def test_trial_cap_clamps_lm_flow_weeks(self):
         import dashboard
         ent = {"intel_history_days": 30}

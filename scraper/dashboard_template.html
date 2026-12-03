@@ -14292,17 +14292,19 @@ function iaSetPrefs(patch, quiet){
   all[IA.persona] = Object.assign({}, all[IA.persona] || {}, patch);
   return iaSaveX({ persona_prefs: all }, quiet);
 }
-// Filters are kept in localStorage per persona (the server schema stores regions, sectors and
-// functions only, so those three are mirrored to persona_prefs too).
+// Filters are cached in localStorage per persona and saved to persona_prefs on the server.
+// Level and education: the server copy wins, the cache only covers a server without them.
 function iaLoadFilters(p){
   var f = {}; try { f = JSON.parse(localStorage.getItem("guaq.ia.f." + p) || "{}") || {}; } catch (e) {}
   var pr = iaPrefs(p);
   if (!Object.keys(f).length) { if (p !== "gov") f.region = pr.regions || []; f.sector = pr.sectors || []; f["function"] = pr.functions || []; }
+  ["level", "education"].forEach(function(k){ if (pr[k]) f[k] = pr[k]; });
   var o = {}; IA_FKEYS.forEach(function(k){ o[k] = (f[k] || []).slice(); }); return o;
 }
 var iaSaveFilters = iaDebounce(function(){
   try { localStorage.setItem("guaq.ia.f." + IA.persona, JSON.stringify(IA.f)); } catch (e) {}
-  var patch = { sectors: (IA.f.sector || []).slice(0, 30), functions: (IA.f["function"] || []).slice(0, 30) };
+  var patch = { sectors: (IA.f.sector || []).slice(0, 30), functions: (IA.f["function"] || []).slice(0, 30),
+                level: IA.f.level || [], education: IA.f.education || [] };
   if (IA.persona !== "gov") patch.regions = (IA.f.region || []).slice(0, 30);
   iaSetPrefs(patch, true);
 }, 700);
@@ -14775,10 +14777,12 @@ function iaWizard(opt){
     var pn = st.persona, prefs = {}, extra = {}, flt = null;
     if (!skipQ && fields) {
       if (pn === "edu") {
-        prefs = { regions: fields.regions.get(), programmes: fields.programmes.get() }; flt = { region: fields.regions.get(), level: fields.level.get() === "entry" ? ["entry"] : [] };
+        var lf = fields.level.get(); flt = { region: fields.regions.get(), level: lf === "entry" ? ["entry"] : [] };
+        prefs = { regions: fields.regions.get(), programmes: fields.programmes.get(), level_focus: lf, level: flt.level, education: [] };
       } else if (pn === "gov") {
         var tf = fields.talent.get();
-        prefs = { regions: fields.regions.get(), sectors: fields.sectors.get() }; flt = { sector: fields.sectors.get(), level: tf === "both" ? [] : [tf] };
+        flt = { sector: fields.sectors.get(), level: tf === "both" ? [] : [tf] };
+        prefs = { regions: fields.regions.get(), sectors: fields.sectors.get(), talent_focus: tf, level: flt.level, education: [] };
       } else if (pn === "vc") {
         prefs = { portfolio: fields.portfolio.get(), competitors: fields.competitors.get(), thesis: fields.thesis.get() };
       } else if (fields.tickers && fields.tickers.get().length) {

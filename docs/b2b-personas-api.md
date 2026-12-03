@@ -50,6 +50,10 @@ lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by f
 
 Limits: `persona` one of `edu|gov|vc|quant` (else dropped), `persona_prefs` keys limited to those
 personas, each list max 30 strings of 80 chars (`portfolio` max 50), `tours_done` max 4 persona ids,
+`level` (`entry|mid|experienced`) and
+`education` (`high_school|diploma|bachelors|masters|phd|unspecified`) are the saved filter choices
+(`[]` = all), `level_focus` (`entry|all`) and `talent_focus` (`experienced|entry|both`) the wizard
+answers; the browser keeps `localStorage` only as a cache,
 `taught_skills` max 200 strings, `concepts` max 30 objects, `keywords` max 20 each.
 Keys not set are absent from the saved document (defaults: `persona` absent = show the
 onboarding wizard).

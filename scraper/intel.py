@@ -1496,6 +1496,10 @@ TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geog
 PERSONAS = ("edu", "gov", "vc", "quant")
 PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",
              "tickers")
+# Filter choices kept with a persona: only values the lm_* filters understand are stored.
+PREF_CHOICES = {"level": ("entry", "mid", "experienced"),
+                "education": ("high_school", "diploma", "bachelors", "masters", "phd", "unspecified")}
+PREF_RADIOS = {"level_focus": ("entry", "all"), "talent_focus": ("experienced", "entry", "both")}
 DEFAULT_SETTINGS = {
     "default_tab": "overview",
     "window_days": 30,
@@ -1570,6 +1574,12 @@ def clean_settings(doc: Any) -> dict:
                 if isinstance(d.get(k), list):
                     cap = 50 if k == "portfolio" else 30
                     pd[k] = list(dict.fromkeys(x for x in (_s(v) for v in d[k][:cap * 2]) if x))[:cap]
+            for k, allowed in PREF_CHOICES.items():
+                if isinstance(d.get(k), list):      # [] is a choice too: "all levels"
+                    pd[k] = [a for a in allowed if a in d[k]]
+            for k, allowed in PREF_RADIOS.items():
+                if d.get(k) in allowed:
+                    pd[k] = d[k]
             prefs[p_] = pd
         out["persona_prefs"] = prefs
     if isinstance(doc.get("tours_done"), list):
