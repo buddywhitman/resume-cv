@@ -1,4 +1,4 @@
-> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/higher-education.csv](../leads/higher-education.csv). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 3.
+> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/higher-education.csv](../leads/higher-education.csv). Figures: [../metrics-ledger-2026-12-03.md](../metrics-ledger-2026-12-03.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 3.
 
 # Outreach pack: higher education
 
@@ -12,15 +12,15 @@ The buyer is a curriculum, portfolio, planning, institutional-research or career
 - **US institutions:** University of Minnesota Twin Cities ODL (four Lightcast Analyst seats), Dallas College Labor Market Intelligence Center (a vendor blog source), Eastern Connecticut State (small institution), Austin Peay (Career Coach widgets, funded by a grant that may have ended), Virginia Peninsula Community College (Career Coach, 318 institutions use the product per its page).
 - **Canada:** LMIC-CIMT's Job Trends Dashboard, used by colleges and career practitioners, sources its postings from Lightcast; the CSV note says Lightcast reports capturing over 98% of Canadian postings by its own estimate, and that Canada is not our strongest region.
 
-Lightcast is the incumbent in every row. Pitch a daily same-store employer panel with ATS-direct freshness, not breadth of history: ours is 64 days. Gaps to say out loud: we have no CIP-to-SOC or CIP-to-O*NET crosswalks. Many of these buyers are small, so lead with the free report and the Research tier, not an enterprise conversation.
+Lightcast is the incumbent in every row. Pitch a daily same-store employer panel with ATS-direct freshness, not breadth of history: ours starts on 2026-09-06 (88 days on 2026-12-03). Gaps to say out loud: we have no CIP-to-SOC or CIP-to-O*NET crosswalks. Many of these buyers are small, so lead with the free report and the Research tier, not an enterprise conversation.
 
 ## 2. Hook per sub-type, with proof point and sample call
 
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
-| Curriculum and portfolio teams | Which skills are emerging and declining in the fields your graduates enter, ranked by share of all mentions so a tagging change cannot fake a trend. | Last 30 days, data-platform postings: Databricks 39.3% of mentions, Snowflake 33.2%, BigQuery 12.4%, ClickHouse 4.2% (up 1.0 point), on 12,598 category mentions. A teaching-priority input, not an adoption census. | `g.intel("skill_trends", days=30, category="data_platform")` |
+| Curriculum and portfolio teams | Which skills are emerging and declining in the fields your graduates enter, ranked by share of all mentions so a tagging change cannot fake a trend. | Last 30 days, data-platform postings: Databricks 40.2% of mentions, Snowflake 32.6%, BigQuery 11.8%, ClickHouse 4.0% (up 0.5 point), on 12,001 category mentions (2026-12-03). A teaching-priority input, not an adoption census. | `g.intel("skill_trends", days=30, category="data_platform")` |
 | Careers and employability services | Entry-level roles and the employers posting them, by city, with stated visa-sponsorship flags. | `role_type=new_grad` and `seniority` filters on `/v1/jobs`; stated visa only, never inferred; 175 location scopes with live postings. | `g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)` |
-| Programme approval and accreditation | Posting counts by skill and region as evidence of live employer demand in a proposal or accreditation report. | 676,980 live postings from 13,725 employer boards; `roles` lists the live postings behind any view. | `g.intel("facets", days=30)` `[TO VERIFY: facets call parameters]` |
+| Programme approval and accreditation | Posting counts by skill and region as evidence of live employer demand in a proposal or accreditation report. | 687,596 live postings from 13,869 employer boards; `roles` lists the live postings behind any view. | `g.intel("facets", days=30)` `[TO VERIFY: facets call parameters]` |
 
 ```python
 from guaq_client import Guaq
@@ -29,7 +29,7 @@ g.intel("skill_trends", days=30, category="data_platform")   # Databricks vs Sno
 g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)
 ```
 
-Emerging skills in the same window (largest share gains, small bases): good clinical practice, HVAC design, churn reduction, Solidity, technical recruiting, operating model design, Snowpark, static timing analysis, ClickHouse. Declining: LinkedIn Ads, scriptwriting, Fusion 360, terraform_cdk, sheet metal design, New Relic. Present these as 30-day moves on a panel with weeks of history, never as a trend line.
+[TO VERIFY: re-run skill_trends before quoting emerging or declining skills.]
 
 ## 3. Four-touch email sequence
 
@@ -42,15 +42,15 @@ Subject: Which skills are rising in your graduates' fields? A free coverage repo
 ```text
 Hello,
 
-Employed by Guaq AI reads live postings (676,980 on 2026-11-15) from employers' own careers boards and ranks skills by share of all skill mentions, so a change in how we read postings cannot fake a trend.
+Employed by Guaq AI reads live postings (687,596 on 2026-12-03) from employers' own careers boards and ranks skills by share of all skill mentions, so a change in how we read postings cannot fake a trend.
 
-We would like to send your curriculum or careers team a free report for the fields and cities your graduates enter. As an example, in data-platform postings over the last 30 days, Databricks appeared in 39.3% of mentions and Snowflake in 33.2%. That is demand named in postings, not adoption, and our panel is 64 days old.
+We would like to send your curriculum or careers team a free report for the fields and cities your graduates enter. As an example, in data-platform postings over the last 30 days, Databricks made up 40.2% of platform mentions and Snowflake 32.6%. That is demand named in postings, not adoption, and our history starts on 2026-09-06.
 
 Who should receive it?
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 2: Follow-up 1: coverage-report offer (day 5)**
@@ -68,7 +68,7 @@ If a 30-day trial would help your planning or accreditation work (2 seats, 500 c
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 3: Follow-up 2: method note and caveats (day 12)**
@@ -90,7 +90,7 @@ Happy to run a field of your choice live.
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 4: Break-up (day 21)**
@@ -104,7 +104,7 @@ We have not heard back, so we will stop writing. If another office owns programm
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 ## 4. Thirty-minute discovery call script
@@ -113,7 +113,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Minutes | Step | What to do |
 |---|---|---|
-| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 64 days old (since 2026-09-06) and that you will cover limits before price. |
+| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel starts on 2026-09-06 and that you will cover limits before price. |
 | 3 to 12 | Their situation | Ask the qualifying questions below; listen for the incumbent, the owner of the budget and the decision route. |
 | 12 to 20 | Show, do not tell | Run one sample call on their own universe, from the coverage report. Show the flags, not just the headline series. |
 | 20 to 26 | Rights and compliance | Invite their data-rights and compliance questions; answer from the table below; log anything you cannot answer as an action. |
@@ -135,7 +135,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Question | Honest answer |
 |---|---|
 | Do you scrape paths that robots.txt disallows? | No. Paths disallowed by robots.txt are not scraped (company position, 2026-11-16). `[TO VERIFY: be ready to show the per-host check log.]` |
-| Can sites identify and contact you? Do you use proxies, CAPTCHA solvers or evasion? | The reader uses an honest browser user agent identifying the company with a way to contact it. No proxies, no CAPTCHA solvers, no bot-detection evasion (company position, 2026-11-16). |
+| Can sites identify and contact you? Do you use proxies, CAPTCHA solvers or evasion? | The reader uses an honest browser user agent identifying the company with a way to contact it. No proxies and no CAPTCHA solvers. Disclose: headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ. |
 | Is it allowed under each ATS vendor's terms? | We do not claim blanket compliance with every vendor's terms. Sources are public career-site endpoints read within robots.txt, and the source-by-source rights review is documented in the DDQ answers. SmartRecruiters has approved data sharing `[TO VERIFY: written approval]`. Workday customer-hosted sites are subject to a counsel opinion `[TO VERIFY: status]`. |
 | Any litigation or cease-and-desist letters? | No litigation to date (company position, 2026-11-16). `[TO VERIFY: confirm no cease-and-desist letters before answering that wider question.]` |
 | Is any of it material non-public information? | Inputs are postings that employers themselves published on their own careers pages. Nothing is read from behind a login. We are willing to covenant in the order form that the data contains no material non-public information and nothing obtained in breach of a third party's duty. `[TO VERIFY: counsel to approve the covenant text.]` |
@@ -153,17 +153,17 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Objection | Answer |
 |---|---|
-| Only 64 days of history. | True, and the report says it. Curriculum questions are about what employers name now, which a current stock of postings answers; long history matters for trend claims and we do not make them. The panel grows a day at a time and the 30-day trial is free. |
+| Only about three months of history. | True, and the report says it. Curriculum questions are about what employers name now, which a current stock of postings answers; long history matters for trend claims and we do not make them. The panel grows a day at a time and the 30-day trial is free. |
 | We already use Lightcast (Analyst, Career Coach or a custom dashboard). | We do not ask you to drop it. The Lightcast data is the broad advert universe; ours is an employer-board complement, with each posting read from the employer's own careers page, a daily same-store panel and named-employer trends. The report shows where it adds employer detail for your fields. |
 | Free or official sources exist (national vacancy data, employer surveys). | Use them. They answer different questions. If a free source settles your approval case, do not buy ours; the free report and trial are how you find out. |
 | Procurement and DDQ for a software licence. | Billing is a manual invoice for a Research-tier licence. We can send DDQ answers and complete a vendor questionnaire; the free steps need no purchase order. |
 | Is any of this material non-public information? | Inputs are postings that employers themselves published on their own careers pages. Nothing is read from behind a login. We are willing to covenant in the order form that the data contains no material non-public information and nothing obtained in breach of a third party's duty. `[TO VERIFY: counsel to approve the covenant text.]` For a university this is rarely the concern, but the answer is the same. |
-| Data rights: is scraping allowed? | Sources are public career-site endpoints, read within robots.txt: paths that robots.txt disallows are not scraped. The reader uses an honest browser user agent that identifies the company and gives a way to contact it. We use no proxies, no CAPTCHA solvers and no bot-detection evasion. SmartRecruiters has approved data sharing. We have had no litigation to date. A source-by-source rights review is documented in our DDQ answers (position stated by the company on 2026-11-16; we have not independently verified it). We do not claim blanket compliance with every vendor's terms of use. `[TO VERIFY: written SmartRecruiters approval on file before attributing it to a buyer; Workday customer-hosted sites: counsel opinion status.]` |
+| Data rights: is scraping allowed? | Sources are public career-site endpoints, read within robots.txt: paths that robots.txt disallows are not scraped. The reader uses an honest browser user agent that identifies the company and gives a way to contact it. We use no proxies and no CAPTCHA solvers; headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ. SmartRecruiters has approved data sharing. We have had no litigation to date. A source-by-source rights review is documented in our DDQ answers (position stated by the company on 2026-11-16; we have not independently verified it). We do not claim blanket compliance with every vendor's terms of use. `[TO VERIFY: written SmartRecruiters approval on file before attributing it to a buyer; Workday customer-hosted sites: counsel opinion status.]` |
 | Price: our budget is small. | The Research tier is US$6,000 to US$12,000 a year (5 seats, 20,000 calls a day, full history, datasets). The first five logos get 40% off for 12 months. We will not quote another vendor's price. If the budget is a grant that may end, say so and we will design the pilot around it. |
 
 ## 6. The offer
 
-Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 99451 17488, and the page https://jobs.guaqai.me/hiring-intelligence is being built `[TO VERIFY: do not link it in an email until it is live]`. Tiers below were approved by the founder on 2026-11-16 (USD per year).
+Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 90030 37804, and the page https://jobs.guaqai.me/hiring-intelligence is live (HTTP 200 on 2026-12-03). Tiers below were approved by the founder on 2026-11-16 (USD per year).
 
 | Step | What the buyer gets | Cost |
 |---|---|---|
@@ -199,10 +199,10 @@ The opening sentences cite only what the CSV evidence column says. There are 11 
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep 64 days of history in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep history from 2026-09-06 in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
-- [ ] Say the limits early: 64 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
+- [ ] Say the limits early: history from 2026-09-06, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
 - [ ] Never use the never-say words or claims listed in README.md. No competitor prices. No performance claims.
 - [ ] Attribute the company's own statements on rights and compliance as the company's position dated 2026-11-16, and mark unconfirmed items `[TO VERIFY]`.
 - [ ] Stop on any reply, any unsubscribe request or any "not us". Log it and do not re-contact.

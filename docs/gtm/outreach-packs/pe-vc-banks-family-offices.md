@@ -52,7 +52,7 @@ Could you point us to the right vendor-intake route?
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 2: Follow-up 1: coverage-report offer (day 5)**
@@ -70,7 +70,7 @@ If a vendor questionnaire or data-sourcing intake form is the right first step, 
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 3: Follow-up 2: method note and caveats (day 12)**
@@ -92,7 +92,7 @@ We can send the DDQ to compliance first.
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 **Touch 4: Break-up (day 21)**
@@ -106,7 +106,7 @@ We have not had a reply, so we will stop writing. If data sourcing or research d
 
 Regards,
 [Founder name and title: add at send time]
-Employed by Guaq AI | hello@guaqai.me | +91 99451 17488
+Employed by Guaq AI | hello@guaqai.me | +91 90030 37804
 ```
 
 ## 4. Thirty-minute discovery call script
@@ -137,7 +137,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Question | Honest answer |
 |---|---|
 | Do you scrape paths that robots.txt disallows? | No. Paths disallowed by robots.txt are not scraped (company position, 2026-11-16). `[TO VERIFY: be ready to show the per-host check log.]` |
-| Can sites identify and contact you? Do you use proxies, CAPTCHA solvers or evasion? | The reader uses an honest browser user agent identifying the company with a way to contact it. No proxies, no CAPTCHA solvers, no bot-detection evasion (company position, 2026-11-16). |
+| Can sites identify and contact you? Do you use proxies, CAPTCHA solvers or evasion? | The reader uses an honest browser user agent identifying the company with a way to contact it. No proxies and no CAPTCHA solvers. Disclose: headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ. |
 | Is it allowed under each ATS vendor's terms? | We do not claim blanket compliance with every vendor's terms. Sources are public career-site endpoints read within robots.txt, and the source-by-source rights review is documented in the DDQ answers. SmartRecruiters has approved data sharing `[TO VERIFY: written approval]`. Workday customer-hosted sites are subject to a counsel opinion `[TO VERIFY: status]`. |
 | Any litigation or cease-and-desist letters? | No litigation to date (company position, 2026-11-16). `[TO VERIFY: confirm no cease-and-desist letters before answering that wider question.]` |
 | Is any of it material non-public information? | Inputs are postings that employers themselves published on their own careers pages. Nothing is read from behind a login. We are willing to covenant in the order form that the data contains no material non-public information and nothing obtained in breach of a third party's duty. `[TO VERIFY: counsel to approve the covenant text.]` |
@@ -161,12 +161,12 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Free sources (company websites, public filings, official statistics) cover this. | Public careers pages are free to read for one company. We read 13,725 boards daily, keep a same-store panel and tag function and seniority. For a handful of names, do it yourself; the trial shows where scale matters. |
 | Procurement and DDQ: banks and sovereign funds have heavy onboarding. | We expect formal procurement and compliance review, and will complete DDQ and third-party risk questionnaires; the DDQ answers carry status markers for open items. Marketplace routes (FactSet, S&P, Databricks) are an option but slow: FactSet onboarding is said to take six months or more. |
 | MNPI: how do we know it is clean? | Inputs are postings that employers themselves published on their own careers pages. Nothing is read from behind a login. We are willing to covenant in the order form that the data contains no material non-public information and nothing obtained in breach of a third party's duty. `[TO VERIFY: counsel to approve the covenant text.]` |
-| Data rights: is scraping allowed? | Sources are public career-site endpoints, read within robots.txt: paths that robots.txt disallows are not scraped. The reader uses an honest browser user agent that identifies the company and gives a way to contact it. We use no proxies, no CAPTCHA solvers and no bot-detection evasion. SmartRecruiters has approved data sharing. We have had no litigation to date. A source-by-source rights review is documented in our DDQ answers (position stated by the company on 2026-11-16; we have not independently verified it). We do not claim blanket compliance with every vendor's terms of use. `[TO VERIFY: written SmartRecruiters approval on file before attributing it to a buyer; Workday customer-hosted sites: counsel opinion status.]` |
+| Data rights: is scraping allowed? | Sources are public career-site endpoints, read within robots.txt: paths that robots.txt disallows are not scraped. The reader uses an honest browser user agent that identifies the company and gives a way to contact it. We use no proxies and no CAPTCHA solvers; headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ. SmartRecruiters has approved data sharing. We have had no litigation to date. A source-by-source rights review is documented in our DDQ answers (position stated by the company on 2026-11-16; we have not independently verified it). We do not claim blanket compliance with every vendor's terms of use. `[TO VERIFY: written SmartRecruiters approval on file before attributing it to a buyer; Workday customer-hosted sites: counsel opinion status.]` |
 | Price. | Team is US$18,000 to US$30,000 a year (5 seats, 20,000 calls a day, full history, datasets). Multi-desk buyers or those needing S3 are Enterprise, from US$48,000, quoted after the coverage report. First five logos: 40% off for 12 months; a 6-month paid pilot at about US$3,000 is credited on conversion. We do not discuss other vendors' prices. |
 
 ## 6. The offer
 
-Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 99451 17488, and the page https://jobs.guaqai.me/hiring-intelligence is being built `[TO VERIFY: do not link it in an email until it is live]`. Tiers below were approved by the founder on 2026-11-16 (USD per year).
+Billing is a manual invoice. There is no online checkout. Prospects contact hello@guaqai.me or +91 90030 37804, and the page https://jobs.guaqai.me/hiring-intelligence is being built `[TO VERIFY: do not link it in an email until it is live]`. Tiers below were approved by the founder on 2026-11-16 (USD per year).
 
 | Step | What the buyer gets | Cost |
 |---|---|---|

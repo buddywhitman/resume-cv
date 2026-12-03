@@ -82,3 +82,5 @@ services client is in finance or hiring. Round sizing is in
 - Public B2B page: `/hiring-intelligence` (`scraper/b2b_pages.py`); figures come from `FACTS` there and must match the ledger.
 - [../compliance/](../compliance/README.md): crawling-conduct audit, PII inventory, DPDP gap analysis, sub-processors, DDQ closure (2026-11-16).
 - [outreach-plan-2026-11-17.md](outreach-plan-2026-11-17.md): phased send order per lead category, gates and exit criteria. Drafts only.
+- [outreach-batch-2026-12-03.md](outreach-batch-2026-12-03.md): phase 1 touch-1 drafts and routes, awaiting approval.
+- [leads/expansion/batches.md](leads/expansion/batches.md): India and multi-segment expansion, routes and send days.
