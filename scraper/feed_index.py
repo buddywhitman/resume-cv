@@ -91,6 +91,12 @@ STALE_AGGREGATOR_S = 7 * 86400
 SOURCE_PLATFORMS = (("linkedin", "linkedin.com"), ("unstop", "unstop.com"))
 ROUTES = ("authorized", "sponsored", "borderless")
 
+# Insurance agencies that post the same commission sales seat under hundreds of titles ("Remote
+# Benefits Coordinator", "Customer Service Representative"): 232 of one person's first 560 exact
+# matches. Their rows stay findable but never count as exact. The parent "Globe Life" is not matched.
+_COMMISSION_AGENCY_RE = re.compile(
+    r"\bao globe life\b|\bglobe life (?:ao|ail)\b|\bamerican income life\b|\bspade recruiting\b", re.I)
+
 # Why a row sits under the similar-roles card, most important first.
 WHY = {
     "field_profile": "Your other fields", "field_root": "Same field, broader role",
@@ -99,7 +105,7 @@ WHY = {
     "place_country": "Elsewhere in the country", "place_unknown": "Location not stated",
     "place_near": "Nearby country", "place_region": "Nearby region", "place_far": "Farther away",
     "level": "Different level", "hours": "Different hours or contract", "mode": "Different work mode",
-    "org": "Different company type", "pay": "Says it is unpaid", "fresh": "Posted earlier",
+    "org": "Different company type", "pay": "Says it is unpaid", "agency": "Commission insurance sales", "fresh": "Posted earlier",
 }
 
 
@@ -596,6 +602,11 @@ class FeedIndex:
                         _, old = self._cache.popitem(last=False)
                         self._cache_bytes -= _nbytes(old)
         return hit
+
+    def agency_table(self) -> np.ndarray:
+        values = self.v_company.values
+        return self._cached(("agency", len(values)), lambda: np.array(
+            [bool(_COMMISSION_AGENCY_RE.search(v or "")) for v in values] + [False], dtype=bool))
 
     def cat_table(self, paths, prefix=True) -> np.ndarray:
         """Over category codes: path in `paths` or (prefix) under one of them."""
@@ -1678,6 +1689,8 @@ class Engine:
             org_pts = np.where(org_ok, 20, np.where(other, 0, 10)).astype(np.int16)
         # Pay
         pay_ok = (ix.unpaid[sub] == 0) if sec["pay"] else np.ones(len(sub), dtype=bool)
+        agency = ix.agency_table()[ix.company[sub]]
+        pay_ok &= ~agency
         # Posted within
         posted = ix.posted[sub]
         # A date more than 400 days old is still the employer's date: falling back to the scrape
@@ -1753,6 +1766,7 @@ class Engine:
                              np.where(abroad & local_co, -300, 0)).astype(np.int32)
         if sec["pay"]:
             rank += np.where(ix.unpaid[sub] == 1, -200, 0).astype(np.int32)
+        rank += np.where(agency, -200, 0).astype(np.int32)
         tracked = req.get("tracked") or []
         if tracked:
             rank += np.where(ix.v_company.mask(tracked)[ix.company[sub]], 5000, 0).astype(np.int32)
@@ -1809,7 +1823,7 @@ class Engine:
         sk_far = (band == 2) & (fd >= 4) & (skill_hits > 0)
         reasons = [
             ("level", mid_guess),
-            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("org", ~org_ok), ("mode", ~mode_ok),
+            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("agency", agency), ("org", ~org_ok), ("mode", ~mode_ok),
             ("level", ~kind_ok),
             ("place_far", pd == 5), ("place_region", pd == 4), ("place_near", pd == 3),
             ("place_unknown", (pd == 2) & ix.scope_table(("unspecified", "multiple"), null_as="unspecified")[ix.scope[sub]]),

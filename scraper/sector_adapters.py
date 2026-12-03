@@ -922,6 +922,18 @@ def classify_market_location_scope(location_str: str) -> str:
     #    was being discarded. `worldwide`/`global` are excluded from the restricting set
     #    on purpose - they widen the role rather than narrow it.
     if _REMOTE_RE.search(low):
+        # A leading capitalised ISO3 code ("CAN - ON GTA (Remote)", "IRL - Remote").
+        m3 = re.match(r"\s*(USA|CAN|GBR|IRL|AUS|DEU|MYS|PHL|SGP|IND)\b", raw)
+        if m3:
+            return COUNTRY_ALIASES[{"USA": "usa", "CAN": "canada", "GBR": "united kingdom",
+                                    "IRL": "ireland", "AUS": "australia", "DEU": "germany",
+                                    "MYS": "malaysia", "PHL": "philippines", "SGP": "singapore",
+                                    "IND": "india"}[m3.group(1)]]
+        # A US state glued in front of the marker ("North Carolina Remote Work").
+        for seg in seg_toks:
+            words = seg.split()
+            if len(words) > 2 and " ".join(words[:2]) in US_STATE_NAMES:
+                return "us"
         # A country named ALONGSIDE "remote" restricts it just as surely as a region does.
         # Step 1 misses these because its suffix widening only adds TRAILING words of a
         # segment, and this family puts the country first: 'US Remote', 'USA Remote',
