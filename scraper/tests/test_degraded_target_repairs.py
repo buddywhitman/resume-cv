@@ -96,7 +96,7 @@ class TestDegradedTargetsWereRepairedNotJustReconfigured(unittest.TestCase):
 #        when the target stays on Playwright and role count isn't separately verifiable
 #        by this test suite).
 DNS_REPAIRS = {
-    "dollar-general":          ("icims_api", "careers.dollargeneral.com", 5000),
+    "dollar-general":          ("oracle_api", "ibxwjb.fa.ocs.oraclecloud.com", 5000),
     "fresenius-medical-care":  ("workday_api", "freseniusmedicalcare.wd3.myworkdayjobs.com", 2000),
     "arm-uk":                  ("playwright_html", "careers.arm.com", None),
     "checkoutcom":             ("playwright_html", "www.checkout.com", None),
@@ -137,7 +137,7 @@ class TestNxdomainTargetsWereDehyphenatedNotGuessed(unittest.TestCase):
         """dollar-general and fresenius-medical-care were about to be repaired onto the
         generic Playwright path; a fingerprint check first found each already sits on a
         real ATS, which is worth more than a rendered-page scrape."""
-        self.assertEqual(TARGETS["dollar-general"]["scrape_method"], "icims_api")
+        self.assertEqual(TARGETS["dollar-general"]["scrape_method"], "oracle_api")  # moved 2026-12
         self.assertEqual(TARGETS["fresenius-medical-care"]["scrape_method"], "workday_api")
 
     def test_each_uses_the_method_and_host_verified_live(self):

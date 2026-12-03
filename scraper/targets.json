@@ -7729,10 +7729,10 @@
     "track": [
       "software"
     ],
-    "ats": "icims",
-    "careers_url": "https://careers.dollargeneral.com/",
-    "scrape_url": "https://careers.dollargeneral.com/api/jobs?page=1&limit=100",
-    "scrape_method": "icims_api",
+    "ats": "oracle",
+    "careers_url": "https://ibxwjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://ibxwjb.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
     "region": "us_fmcG_retail_consumer"
   },
   {
