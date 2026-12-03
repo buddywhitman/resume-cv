@@ -117,8 +117,8 @@ class TestEveryFooterLinkGoesSomewhereThatExists(unittest.TestCase):
                 self.assertIn('path.lstrip("/") in LEGAL_PAGES', DASH,
                               "%s is a legal page with no route" % href)
                 continue
-            self.assertIn('path == "%s"' % href, DASH,
-                          "%s is a link to a 404" % href)
+            self.assertRegex(DASH, r'path (==|in \()\s*"%s"' % re.escape(href),
+                             "%s is a link to a 404" % href)
 
     def test_no_link_is_left_as_a_placeholder(self):
         self.assertNotIn('href="#"', _COLS)

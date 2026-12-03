@@ -1,8 +1,10 @@
 """labour_market.py: persona analytics over a small synthetic FeedIndex (no database)."""
 import datetime as dt
+import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -298,6 +300,30 @@ class TestVcViews(Base):
         self.assertEqual(a["growth_flag"], "unobserved")      # no daily panel in a unit test
         self.assertIsNone(a["growth_30d"])
 
+    def test_refused_growth_says_why_on_every_employer_view(self):
+        g = {"map": {"Acme": (5, 6), "Beta": (100, 60)}, "excl": {"Gamma"}, "as_of": "x", "since": "y", "days": 30}
+        with mock.patch.object(lm, "growth_window", return_value=g):
+            a = self.call("lm_portfolio", companies="Acme")["companies"][0]
+            self.assertEqual((a["growth_flag"], a["growth_90d_flag"]), ("thin_base", "thin_base"))
+            views = [self.call("lm_employers", sort="growth")["employers"],
+                     self.call("lm_market_map", kw="kubernetes", min_roles="1")["rows"],
+                     self.call("lm_screener", sort="roles", min_roles="1")["rows"],
+                     self.call("lm_radar", kw="kubernetes", companies="Acme")["overlap"]]
+        for rows in views:
+            for r in rows:
+                self.assertEqual(r["growth_30d"] is None, bool(r["growth_flag"]), r)
+        with mock.patch.object(lm, "growth_window", return_value=None):      # history-capped trial
+            self.assertEqual(self.call("lm_portfolio", companies="Acme")["companies"][0]["growth_90d_flag"],
+                             "unobserved")
+
+    def test_template_growth_columns_carry_the_reason(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "dashboard_template.html"), encoding="utf-8") as fh:
+            html = fh.read()
+        # gov_clusters keeps a plain column: that is a region's growth, not an employer's
+        self.assertNotRegex(html, r'iaCol\("growth_(30d|90d)"|\["growth_30d", "growth_30d"\]')
+        self.assertGreaterEqual(html.count("iaGrowthCols("), 8)
+
     def test_market_map_and_focus(self):
         r = self.call("lm_market_map", kw="kubernetes", min_roles="1")
         self.assertEqual({x["company"]: x["matching_roles"] for x in r["rows"]}, {"Acme": 1, "Beta": 1})
@@ -360,6 +386,29 @@ class TestFlowAndForecast(unittest.TestCase):
         g = f.growth_4w(mat[idx["python"]])
         self.assertGreater(g, 0)
 
+    def test_city_filter_and_city_history_start(self):
+        weeks = lm.flow_weeks(dt.date(2026, 12, 2))
+        main = [(w, "india", "engineering", "junior", "", "entry", 100, "bengaluru") for w in weeks]
+        main += [(w, "india", "engineering", "junior", "", "entry", 0 if i < 14 else 40, "pune")
+                 for i, w in enumerate(weeks)]
+        f = lm.Flow(weeks, main, [(w, "india", "entry", "python", 20) for w in weeks])
+        self.assertEqual((f.first_valid, f.city_start("bengaluru"), f.city_start("pune")), (0, 0, 14))
+        with mock.patch.object(lm, "get_flow", return_value=f):
+            r = lm.lm_flow(None, None, {"city": ["Bengaluru"], "forecast": ["0"]})
+            self.assertEqual((r["series"][0]["values"][0], r["history_starts"]), (100, weeks[0].isoformat()))
+            self.assertEqual(r["unsupported_filters"], [])
+            r = lm.lm_flow(None, None, {"city": ["bengaluru,pune"], "forecast": ["0"]})
+            self.assertEqual(r["history_starts"], weeks[14].isoformat())
+            self.assertEqual(r["series"][0]["values"][0], 140)
+            r = lm.lm_flow(None, None, {"by": ["city"], "keys": ["pune"], "forecast": ["0"]})
+            self.assertEqual((r["series"][0]["key"], r["series"][0]["label"]), ("pune", "Pune"))
+            self.assertEqual(r["history_starts"], weeks[14].isoformat())
+            r = lm.lm_flow(None, None, {"city": ["atlantis"], "forecast": ["0"]})
+            self.assertEqual(sum(r["series"][0]["values"]), 0)
+            r = lm.lm_flow(None, None, {"by": ["skill"], "city": ["pune"], "function": ["engineering"],
+                                        "forecast": ["0"]})
+            self.assertEqual(sorted(r["unsupported_filters"]), ["city", "function"])
+
     def test_history_starts_when_coverage_did(self):
         # Weeks before the corpus was read at scale are our coverage starting, not hiring:
         # lm_flow must not plot or fit them.
@@ -414,7 +463,8 @@ class TestFlowAndForecast(unittest.TestCase):
             self.assertIsNone(r["series"][0]["forecast"])
             self.assertIn("at least 8 weeks", r["series"][0]["forecast_refused"])
             r = lm.lm_flow(None, None, q(by="country", forecast="0", region="x", city="london"))
-            self.assertEqual(r["unsupported_filters"], ["city"])
+            self.assertEqual(r["unsupported_filters"], [])             # city is a flow dimension now
+            self.assertEqual(r["filters"]["city"], ["london"])
         finally:
             lm._FLOW.update(flow=None, at=0.0)
 
@@ -455,6 +505,15 @@ class TestSettingsAndWiring(unittest.TestCase):
         self.assertEqual(intel.clean_settings({"persona": "evil"}).get("persona"), None)
         self.assertNotIn("persona_prefs", intel.clean_settings({}))
 
+    def test_clean_settings_persists_level_and_education(self):
+        out = intel.clean_settings({"persona_prefs": {
+            "edu": {"level": ["entry", "bogus"], "education": ["masters", "x"], "level_focus": "all"},
+            "gov": {"level": [], "talent_focus": "evil"}, "vc": {"level": "entry"}}})["persona_prefs"]
+        self.assertEqual(out["edu"], {"level": ["entry"], "education": ["masters"], "level_focus": "all"})
+        self.assertEqual(out["gov"], {"level": []})      # "all levels" is kept, not dropped
+        self.assertNotIn("level", out["vc"])
+        self.assertEqual(intel.clean_settings({"persona_prefs": out})["persona_prefs"], out)
+
     def test_trial_cap_clamps_lm_flow_weeks(self):
         import dashboard
         ent = {"intel_history_days": 30}
@@ -472,6 +531,27 @@ class TestSettingsAndWiring(unittest.TestCase):
         import guaq_mcp
         enum = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]["endpoint"]["enum"]
         self.assertTrue(set(lm.ENDPOINTS) <= set(enum))
+
+    def test_persona_endpoints_reach_every_public_surface(self):
+        import io
+
+        import dashboard
+        import guaq_cli
+        import guaq_mcp
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "openapi.json"),
+                  encoding="utf-8") as fh:
+            spec = json.load(fh)
+        enum = spec["paths"]["/v1/intel/{name}"]["get"]["parameters"][0]["schema"]["enum"]
+        self.assertEqual(sorted(enum), sorted(dashboard.INTEL_API_DOCS))
+        for name in lm.ENDPOINTS:
+            self.assertIn(name, dashboard.DOCS_HTML)
+        props = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]
+        for p in ("city", "by", "min_base", "min_peer_roles", "w_growth", "industry", "cap_band"):
+            self.assertIn(p, props)
+        seen = {}
+        with mock.patch.object(guaq_cli.Guaq, "intel", lambda self, n, **kw: seen.update(kw, name=n) or {}),                 mock.patch("sys.stdout", new_callable=io.StringIO):
+            guaq_cli.main(["--api-key", "k", "intel", "lm_flow", "--param", "city=pune", "--param", "by=country"])
+        self.assertEqual((seen["name"], seen["city"], seen["by"]), ("lm_flow", "pune", "country"))
 
     def test_not_ready(self):
         with self.assertRaises(lm.NotReady):

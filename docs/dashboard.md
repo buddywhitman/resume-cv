@@ -419,6 +419,7 @@ something nothing acts on.
 - **Exact matches = every profile section AND-ed**: field, place, level + hours, work mode, company type, pay, posted within. A chip replaces the profile's answer for **its own section only**, so chips narrow and every untouched section keeps the profile's answer. Unanswered sections use defaults: full time AND permanent for anyone past study (`feed_index.FT_AND_PERMANENT`), no hours constraint while studying, paid roles (unless they asked for volunteer work), the countries they may work in when they named no place. Signed out (nothing answered): no exact line.
 - **Level + hours**: internships, OR (the other picked levels AND the hours). Once a Level chip is picked only those levels count; saved hours never re-admit other levels (the first loosening draft lost internships for students who saved Internship + Full time).
 - **Field**: profile picks plus the family of a leaf pick; a focus area ranks above its speciality. **Place**: any named city or country, or a remote role open to them; a city ranks above the rest of its country; a city inside a picked country replaces it (and the reverse), like the field tree.
+- **Best match favours fresh roles**: inside a group, rank is match points minus a posting-age penalty (`_RECENCY_DAYS`/`_RECENCY_PTS` in `feed_index.py`: 0 within 3 days, up to -48 past 120), then newest first. The card's match percentage loses up to 22 points too (`suitability_scorer.age_penalty`), still capped 5-98; age never adds points, and a role still live at the source ages all the same. Age is the employer's posting date, else our first sighting. Until Dec 2026 the age tie-break was clipped to one constant, so a feed's top stayed the same for weeks; `tests/test_feed_recency.py` pins it.
 - **Under the card, closest first**: band 1 (off by one filter, their other picks, related fields, nearby places) then band 2 (unrelated fields, far places), where rows using the person's skills (tags or a title word) come first. Each card carries `why` (`feed_index.WHY`). The browser draws the similar-jobs card at row `exact_total` and a "Further out" divider at the band step. Header: "Y of X jobs"; pane footer: "Y exact matches (was N) · X you can apply to".
 - **Chips are not saved**: a reload starts from the profile; the old `guaq.filters` localStorage blob is removed. Picking every option of a section clears it with a dismissible banner (the same as the profile). Routes offer only the profile's routes; with no work authorisation the group is an overlay to add it, and with only "where I can already work" an overlay "Want to work abroad?" runs the location question then (if needed) the routes question (`state.ob.chain`). Location with nothing answered is an overlay to the location question.
 
@@ -491,8 +492,14 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
   (a known policy date). The p-value comes from an AR(1) sieve bootstrap (499 draws, seeded per
   series) because the daily share is persistent: Andrews critical values with a Newey-West variance
   flagged 14 of 20 pure AR(1) series as breaks at n=45 (`tests/test_visa_breaks.py` keeps that
-  guard). Stated only; inferred likelihood never enters. A tagger change also shifts the share, so
-  read a break date against `tagging_breaks` and the retag days before calling it policy.
+  guard). Stated only; inferred likelihood never enters. Our own coverage and re-tags also shift
+  the share, so every row carries `coverage: {coincides, events}`: coverage event days within
+  `COVERAGE_NEAR_DAYS` (2) of the break. An event day (`intel.coverage_event_days`) has at least
+  twice the window's median, with floors of 100 / 20, employers on newly read boards or doubling /
+  halving overnight, or is a re-tag / tagging break. The median matters: boards are added almost
+  daily (median ~300 employers a day on prod). `coverage_overlay.share_of_days_near_event` gives the
+  base rate. The scan costs about a minute on prod, is memoised per snapshot date
+  (`market_coverage_events`, 6 h) and is paid by the warm loop.
 - **Same-store index**: a day's change counts only companies observed on both days, then chains.
   Two coverage events are left out of the chain and out of Movers by default, because they are
   our reading changing, not the employer hiring: the day a company's careers board first produced
@@ -511,7 +518,7 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
     reviewed against the employer's board. See `scripts/audits/ticker_registry/README.md`.
 - **Caching**: `intel_cached()` keys each answer by its normalised query (identity excluded) with
   per-endpoint TTLs (`INTEL_TTL`: 30 min for panel views, 2 min for the role explorer), single-flight
-  per key; `_warm_intel_forever` precomputes the landing views every 25 min; responses carry
+  per key; `_warm_intel_forever` precomputes the landing views every 25 min (`INTEL_WARM_QUERIES` must match the browser's keys exactly, `tests/test_visa_breaks.py`; warmed entries live at least `INTEL_WARM_MIN_TTL` so short-TTL views are not cold between passes); responses carry
   `Cache-Control: private, max-age=120`; the browser module keeps every promise for 5 min and aborts
   superseded requests. News is Google News RSS cached in `intel_news_cache` for 3 h (DTDs refused).
 - **Settings** (`intel_user_settings`, validated by `intel.clean_settings`): default tab, windows,
@@ -670,7 +677,7 @@ Universities, government, investors and markets share one backend module. Spec:
 `lm_skills`, `lm_concepts`, `lm_curriculum`, `lm_employers`, `lm_flow`, `lm_region`, `lm_regions`,
 `lm_fdi`, `lm_clusters`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
 route through `dashboard._intel_compute` -> `labour_market.compute`, so they share `intel_cached`,
-`/v1/intel/lm_*` and the MCP `hiring_intel` tool with everything else.
+`/v1/intel/lm_*`, `openapi.json` (enum checked against `INTEL_API_DOCS`), `guaq intel --param` and the MCP `hiring_intel` tool with everything else.
 
 * **Live views never touch `jobs` per request.** `labour_market.Ctx` derives per-row dimensions
   (country, resolved city, function, level, yoe bucket, employer attributes) once per FeedIndex

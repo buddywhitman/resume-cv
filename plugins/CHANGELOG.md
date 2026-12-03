@@ -2,6 +2,10 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## Unreleased
+
+- Skills describe the `hiring_intel` persona analytics (`lm_*`, including the city filter on `lm_flow`), growth refusal flags and the coverage overlay on visa breaks.
+
 ## 1.3.0
 
 - Remote connector adds `hiring_intel` (read-only, organisation accounts): same-store hiring indices by ticker, employer, GICS sector/industry, market-cap band (mega..nano) and employee band; movers; emerging/declining skills and vendor share within a category; geography; stated visa sponsorship; posting lifecycle; hiring before earnings reports. 19 tools on the hosted connector.

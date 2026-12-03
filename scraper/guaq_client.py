@@ -134,7 +134,8 @@ class Guaq:
 
     def intel(self, name: str = "", **params) -> dict:
         """Hiring intelligence (organisation seats): tickers, series, compare, movers,
-        geography, visa, skills, lifecycle, earnings, ... `intel()` lists them. List
+        geography, visa, visa_breaks, skills, skill_trends, lifecycle, earnings, and the
+        persona analytics lm_* (e.g. intel("lm_flow", city="bengaluru")); `intel()` lists them. List
         values (entity=["T:NVDA", "T:AMD"]) are sent comma-joined."""
         q = {k: ",".join(v) if isinstance(v, (list, tuple)) else v for k, v in params.items()}
         # One path segment, encoded: a name like "../jobs" or "x?y" never reaches another route.

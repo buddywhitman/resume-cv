@@ -22,6 +22,7 @@ Every row comes from a real employer careers board that was verified live, so th
 | `list_companies` | Employers with live role counts, same filters as search. |
 | `company_profile` | One employer's role mix, seniority mix, locations, technologies and posting flow. |
 | `market_signal` | Aggregate hiring intelligence. Needs an organisation plan; say so plainly if refused. |
+| `hiring_intel` | Organisation accounts on the hosted connector: trends over time, and persona analytics `lm_*` (curriculum and skill demand, region scorecards and foreign employers, portfolio and peer hiring). Start with `lm_meta`. A null growth has a `growth_flag`; a visa break that coincides with `coverage` events is not policy. |
 | `export_jobs` | Whole result set to a file. Needs a higher plan; only write to a path the user approved. |
 
 The person's own Employed account (never counted against the search quota):
