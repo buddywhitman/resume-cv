@@ -110,3 +110,19 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
   `/hiring-intelligence/universities`, `/government`, `/investors`, `/markets` pages.
 - Test accounts: one org per persona on prod (`e2e-edu`, `e2e-gov`, `e2e-vc`,
   `e2e-quant`), created by the owner-approved session on 2026-12-02.
+
+## Status (2026-12-03)
+
+- Shipped: PR #337 (workspaces, `labour_market.py`, wizard, tours, audience pages) and
+  PR #339 (fixes from prod testing: deep links, level shares, screener default, tour
+  placement over the consent banner, persona pills, Clerk listener ejecting analysts,
+  forecast fitted on pre-coverage weeks, tagger vocabulary jumps read as growth).
+- Prod-tested with the four `e2e-*` seats (Clerk sign-in tokens, never passwords) at
+  1280 px and 375 px: every tab loads, no horizontal overflow, no console errors apart
+  from the trial earnings gate (403 by design).
+- PR #343: every view uses the newest *measured* panel day (the morning backstop row is
+  unmeasured), and a trial's plan-gated card explains the plan instead of offering Retry.
+- Known gaps, not built: `persona_prefs` level/education live only in localStorage;
+  `lm_flow` has no city filter; `growth_flag` shows on investor cards and peers only;
+  visa breaks should overlay coverage jumps (the 10-23, 11-05..07, 11-16 and 11-19 breaks
+  are coverage events, not policy).

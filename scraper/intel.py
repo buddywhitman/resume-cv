@@ -178,12 +178,23 @@ def resolve_entity(conn, key: str) -> dict:
             "canonical": cos[0], "companies": cos}
 
 
+# The newest day we actually measured. The daily maintenance backstop (06:30 IST) writes
+# a company_daily row for every employer before that day's scrape has run, all with
+# observed = false. Taking MAX(snapshot_date) then picks a day with no measured employer,
+# and every same-store view (movers, sectors, tickers, screener) came back empty each
+# morning until a scrape landed (found on prod 2026-12-03).
+LATEST_OBSERVED_SQL = "SELECT MAX(snapshot_date) FROM company_daily WHERE observed;"
+
+
 def _window_days(cur, d1, days: int):
     """The newest snapshot on or before d1-7 and d1-days (the two comparison bases)."""
+    # Two index lookups (backward scan on idx_company_daily_date): the single-pass
+    # max(...) FILTER form read the whole table, 3.6 s on prod at 1.9 M rows.
     cur.execute("""
-        SELECT max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - 7),
-               max(snapshot_date) FILTER (WHERE snapshot_date <= %(d1)s::date - %(n)s)
-        FROM company_daily;
+        SELECT (SELECT max(snapshot_date) FROM company_daily
+                WHERE observed AND snapshot_date <= %(d1)s::date - 7),
+               (SELECT max(snapshot_date) FROM company_daily
+                WHERE observed AND snapshot_date <= %(d1)s::date - %(n)s)
     """, {"d1": d1, "n": days})
     return cur.fetchone()
 
@@ -202,7 +213,7 @@ def tickers(conn, days: int = 30) -> dict:
     """The ticker universe with today's open roles and same-store change over 7 and N days."""
     days = _days(days)
     with conn.cursor() as cur:
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        cur.execute(LATEST_OBSERVED_SQL)
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "tickers": []}
@@ -264,7 +275,7 @@ def sectors(conn, days: int = 30, level: str = "sector") -> dict:
     col = level if level in LEVEL_KEYS else "sector"
     inf = "sector_source LIKE 'inferred:%%'" if col in ("sector", "industry") else "FALSE"
     with conn.cursor() as cur:
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        cur.execute(LATEST_OBSERVED_SQL)
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "level": col, "rows": []}
@@ -586,7 +597,7 @@ def _breaks_for(conn, companies: Optional[list], days: int) -> list:
     """
     import time as _t
     with conn.cursor() as cur:
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        cur.execute(LATEST_OBSERVED_SQL)
         newest = cur.fetchone()[0]
     key = (tuple(sorted(companies)) if companies else None, days, newest)
     hit = _BREAKS_MEMO.get(key)
@@ -624,7 +635,7 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
     # sides incomparable.
     breaks = _breaks_for(conn, companies, days)
     with conn.cursor() as cur:
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        cur.execute(LATEST_OBSERVED_SQL)
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "emerging": [], "declining": []}
@@ -633,7 +644,7 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
             # The newest day starts a new tagging regime: nothing before it compares with
             # it. Step back to the last day that is not itself a break (re-tags can run on
             # consecutive days) rather than show a table of artefacts.
-            cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date < %s;", (d1,))
+            cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE observed AND snapshot_date < %s;", (d1,))
             prev = cur.fetchone()[0]
             if not prev or prev >= d1:
                 break
@@ -936,9 +947,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     if group == "market" and not col:
         raise ValueError("market movers need a dimension (country, city, function, ...)")
     with conn.cursor() as cur:
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        cur.execute(LATEST_OBSERVED_SQL)
         d1 = cur.fetchone()[0]
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date <= %s::date - %s;",
+        cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE observed AND snapshot_date <= %s::date - %s;",
                     (d1, days))
         d0 = cur.fetchone()[0] if d1 else None
         if not d1 or not d0:
@@ -1225,7 +1236,7 @@ def visa_breaks(conn, country: str = "", companies: Optional[list] = None, days:
     days = _days(days, 120)
     min_roles = max(1, int(min_roles or 200))
     with conn.cursor() as cur:
-        cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+        cur.execute(LATEST_OBSERVED_SQL)
         d1 = cur.fetchone()[0]
         if not d1:
             return {"as_of": None, "rows": []}

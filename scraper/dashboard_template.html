@@ -12586,14 +12586,18 @@ function renderCoverage(panel){
       "treat any gap as missing data, not a hiring decline.</span>";
     return;
   }
-  var d = panel[0];
+  // The maintenance backstop writes today's row before today's crawl has run (0 employers
+  // observed). The views below use the newest measured day, so the banner names that one.
+  var d = panel.filter(function(r){ return (r.companies_observed || 0) > 0; })[0] || panel[0];
+  var pending = d !== panel[0] ? " · <span style='opacity:.7'>" + esc(String(panel[0].snapshot_date)) +
+    " is not measured yet (today's crawl has not finished); figures use " + esc(String(d.snapshot_date)) + ".</span>" : "";
   var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
   // Stated plainly rather than hidden: a reader who does not know coverage was
   // 13% will read every dip as a hiring slowdown.
   el.style.display = "block";
   el.innerHTML = "<b>Panel coverage " + esc(String(d.snapshot_date)) + ":</b> " +
     Number(d.companies_observed || 0).toLocaleString() + " employers observed" +
-    (pct == null ? "" : " · " + pct + "% of targets read cleanly") +
+    (pct == null ? "" : " · " + pct + "% of targets read cleanly") + pending +
     " · <span style='opacity:.7'>days below your threshold should be treated as interpolated, not measured.</span>";
 }
 // Label / proportional bar / value rows. rows: [{k, v (number for the bar), t (text)}].
@@ -12927,7 +12931,7 @@ function iaGet(sub, params, slot){
     return r.json().catch(function(){ return {}; }).then(function(d){
       if (!r.ok) {
         var e = new Error(d.message || d.error || ("Request failed (" + r.status + ")"));
-        e.status = r.status; throw e;
+        e.status = r.status; e.upgrade = !!d.upgrade_required; throw e;
       }
       return d;
     });
@@ -12953,6 +12957,13 @@ function iaPct(n){
 function iaErr(el, e, retry){
   if (!el) return;
   if (e && e.name === "AbortError") return;
+  if (e && e.upgrade) {
+    // A plan gate, not a failure: retrying cannot help, so say what unlocks it instead.
+    el.innerHTML = "<div class='intel-note'>This view covers our whole hiring history, so it is part of the " +
+      "Research, Team and Enterprise plans. Your trial shows the last 30 days everywhere else. " +
+      "<a href='mailto:hello@guaqai.me?subject=Hiring%20intelligence%20plan'>Talk to us</a> to upgrade.</div>";
+    return;
+  }
   el.innerHTML = "<div class='intel-note'>" + esc((e && e.message) || "Could not load this.") +
     (retry ? " <button type='button' class='ia-retry'>Retry</button>" : "") + "</div>";
   var b = el.querySelector(".ia-retry");

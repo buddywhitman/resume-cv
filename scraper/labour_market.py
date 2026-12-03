@@ -787,11 +787,11 @@ def growth_map(conn, days: int) -> dict:
             return hit
         import intel
         with conn.cursor() as cur:
-            cur.execute("SELECT MAX(snapshot_date) FROM company_daily;")
+            cur.execute(intel.LATEST_OBSERVED_SQL)
             d1 = cur.fetchone()[0]
             d0 = None
             if d1:
-                cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE snapshot_date <= %s::date - %s;",
+                cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE observed AND snapshot_date <= %s::date - %s;",
                             (d1, days))
                 d0 = cur.fetchone()[0]
             rows = []

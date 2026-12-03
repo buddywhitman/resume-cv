@@ -29,5 +29,21 @@ class OrgListener(unittest.TestCase):
         self.assertIn('$("view-app").style.display = "block"', m.group(1))
 
 
+class PlanGate(unittest.TestCase):
+    """A trial seat asking for a whole-history view (earnings) gets 403 upgrade_required.
+    The card must say what unlocks it, not offer a Retry that can never succeed."""
+
+    def test_upgrade_errors_carry_the_flag(self):
+        i = TPL.index("function iaGet(")
+        self.assertIn("e.upgrade = !!d.upgrade_required", TPL[i:i + 1200])
+
+    def test_plan_gate_has_no_retry(self):
+        i = TPL.index("function iaErr(")
+        b = TPL[i:TPL.index("function iaHref", i)]
+        g = b[b.index("e.upgrade"):b.index("return;", b.index("e.upgrade"))]
+        self.assertNotIn("ia-retry", g)
+        self.assertIn("mailto:hello@guaqai.me", g)
+
+
 if __name__ == "__main__":
     unittest.main()
