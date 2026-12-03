@@ -2101,13 +2101,13 @@ def portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b) -> Optional[dict]:
         okk = np.minimum.reduceat(ee.astype(np.int8), starts) > 0
         newc = [cik[int(gg[s])] for s, f, o in zip(starts, first, okk) if o and f >= ctx.now - NEW_DAYS * 86400]
     gr30 = growth_for(gs[30], names) if gs.get(30) else (None, "unobserved")
-    gr90 = growth_for(gs[90], names) if gs.get(90) else (None, None)
+    gr90 = growth_for(gs[90], names) if gs.get(90) else (None, "unobserved")
     c0 = codes[0]
     out = {"query": q, "company": label, "matched": names, "roles": int(len(rows)),
            "new_30d": int(ctx.newrow[rows].sum()), "entry_roles": int((lv == 0).sum()),
            "experienced_share": _r((lv == 2).sum() / len(rows)), "exec_roles": exec_n,
            "exec_share": _r(exec_n / len(rows)), "growth_30d": _r(gr30[0]), "growth_90d": _r(gr90[0]),
-           "growth_flag": gr30[1],
+           "growth_flag": gr30[1], "growth_90d_flag": gr90[1],
            "functions": [{"key": k, "roles": n} for k, n in top_counts(fc[rows], fk, 5)],
            "countries": [{"key": k, "roles": n} for k, n in top_counts(cc[rows], ck, 5)],
            "new_cities_30d": newc[:10],
@@ -2145,7 +2145,7 @@ def lm_portfolio(ctx, conn, query):
         (out if e else miss).append(e or q)
     return sel.env(companies=out, unmatched=miss,
                    method=METHOD_ROLES + " growth_* is the same-store change in open roles from the daily panel "
-                   "(boards new to us and coverage steps excluded; null with growth_flag when not stateable).")
+                   "(boards new to us and coverage steps excluded; null with growth_flag / growth_90d_flag when not stateable).")
 
 
 def talent_overlap(ctx, codes: list, limit: int) -> list:
@@ -2410,11 +2410,11 @@ def lm_radar(ctx, conn, query):
             r = rs[bb[c]:bb[c + 1]]
             sc, _ = csr_take(ctx, r)
             cn = np.bincount(sc, minlength=len(sv)) if len(sc) else np.zeros(len(sv), dtype=np.int64)
-            gr = growth_for(g30, [names[c]])[0] if g30 else None
+            gr, fl = growth_for(g30, [names[c]]) if g30 else (None, "unobserved")
             overlap.append({"company": names[c], "overlap_roles": int(cnt[c]),
                             "skills": [{"skill": sv[i], "roles": int(cn[i])} for i in
                                        sorted((ix.v_skill.codes[s] for s in pskills), key=lambda i: -cn[i])[:3] if cn[i]],
-                            "roles": int(allr[c]), "growth_30d": _r(gr), "listed": _attr(ctx, "listed", int(c)),
+                            "roles": int(allr[c]), "growth_30d": _r(gr), "growth_flag": fl, "listed": _attr(ctx, "listed", int(c)),
                             "ticker": _attr(ctx, "ticker", int(c))})
     return sel.env(theme={"keywords": kws, "source": source}, keywords=kw_info(info, sel.mask), entrants=ent_rows,
                    contracting=contracting, overlap=overlap,

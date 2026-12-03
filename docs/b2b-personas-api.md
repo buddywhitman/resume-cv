@@ -494,7 +494,10 @@ every employer name mapped to it). Common filters narrow the roles counted.
 ```
 
 `growth_30d` / `growth_90d` are same-store changes from the daily panel (fractions) with the
-new-board and coverage-step exclusions; `null` plus `growth_flag` when not stateable.
+new-board and coverage-step exclusions; `null` plus `growth_flag` / `growth_90d_flag`
+(`new_board`, `thin_base`, `unobserved`) when not stateable. Every employer row that carries a
+growth figure (employers, FDI, screener, market map, radar overlap) carries its flag, and the UI
+shows the reason on screen and in a separate CSV column.
 Trial seats get `growth_90d: null` when it would exceed their history window.
 `rank` places the company among employers of the same sector (`null` when sector unknown).
 

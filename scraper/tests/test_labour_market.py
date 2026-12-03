@@ -299,6 +299,30 @@ class TestVcViews(Base):
         self.assertEqual(a["growth_flag"], "unobserved")      # no daily panel in a unit test
         self.assertIsNone(a["growth_30d"])
 
+    def test_refused_growth_says_why_on_every_employer_view(self):
+        g = {"map": {"Acme": (5, 6), "Beta": (100, 60)}, "excl": {"Gamma"}, "as_of": "x", "since": "y", "days": 30}
+        with mock.patch.object(lm, "growth_window", return_value=g):
+            a = self.call("lm_portfolio", companies="Acme")["companies"][0]
+            self.assertEqual((a["growth_flag"], a["growth_90d_flag"]), ("thin_base", "thin_base"))
+            views = [self.call("lm_employers", sort="growth")["employers"],
+                     self.call("lm_market_map", kw="kubernetes", min_roles="1")["rows"],
+                     self.call("lm_screener", sort="roles", min_roles="1")["rows"],
+                     self.call("lm_radar", kw="kubernetes", companies="Acme")["overlap"]]
+        for rows in views:
+            for r in rows:
+                self.assertEqual(r["growth_30d"] is None, bool(r["growth_flag"]), r)
+        with mock.patch.object(lm, "growth_window", return_value=None):      # history-capped trial
+            self.assertEqual(self.call("lm_portfolio", companies="Acme")["companies"][0]["growth_90d_flag"],
+                             "unobserved")
+
+    def test_template_growth_columns_carry_the_reason(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "dashboard_template.html"), encoding="utf-8") as fh:
+            html = fh.read()
+        # gov_clusters keeps a plain column: that is a region's growth, not an employer's
+        self.assertNotRegex(html, r'iaCol\("growth_(30d|90d)"|\["growth_30d", "growth_30d"\]')
+        self.assertGreaterEqual(html.count("iaGrowthCols("), 8)
+
     def test_market_map_and_focus(self):
         r = self.call("lm_market_map", kw="kubernetes", min_roles="1")
         self.assertEqual({x["company"]: x["matching_roles"] for x in r["rows"]}, {"Acme": 1, "Beta": 1})
