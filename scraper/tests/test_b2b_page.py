@@ -38,9 +38,9 @@ class TestB2BPage(unittest.TestCase):
         with open(os.path.join(os.path.dirname(__file__), "..", "dashboard_template.html"), encoding="utf-8") as fh:
             tpl = fh.read()
         self.assertIn("mailto:hello@guaqai.me", self.html)
-        self.assertIn("tel:+919945117488", self.html)
+        self.assertIn("tel:+919003037804", self.html)
         self.assertIn("mailto:hello@guaqai.me", tpl)
-        self.assertIn("tel:+919945117488", tpl)
+        self.assertIn("tel:+919003037804", tpl)
         self.assertIn('href="/hiring-intelligence"', tpl)
 
     def test_no_checkout_and_no_unbacked_claims(self):

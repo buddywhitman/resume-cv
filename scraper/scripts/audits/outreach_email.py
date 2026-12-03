@@ -107,14 +107,14 @@ def build(slug, data):
 def render(subject, paras, o):
     if o["country"] in ("United Kingdom", "India"):
         paras = [p.replace("programs", "programmes") if isinstance(p, str) else p for p in paras]
-    sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI (Guaq AI Private Limited, India)", f"pulkit@guaqai.me | +91 90030 37804 | {PAGE}"]
+    sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI", "Guaq AI Private Limited, 162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India", f"pulkit@guaqai.me | +91 90030 37804 | {PAGE}"]
     text = "\n\n".join("\n".join("- " + i for i in p) if isinstance(p, list) else p for p in paras) + "\n\nRegards,\n" + "\n".join(sig)
     e = html.escape
     body = "".join("<ul>" + "".join(f"<li>{e(i)}</li>" for i in p) + "</ul>" if isinstance(p, list) else f"<p>{e(p)}</p>" for p in paras)
     body = (f'<div style="font:14px/1.55 Arial,sans-serif;max-width:600px">{body}<p>Regards,<br>{e(sig[0])}<br>'
             f'<span style="color:#544F47">Co-founder and CTO</span></p>'
             f'<p style="margin:14px 0 4px"><a href="{PAGE}"><img src="{WORDMARK}" width="180" height="40" alt="Employed by Guaq AI" style="display:block;border:0"></a></p>'
-            f'<p style="font-size:12px;color:#6b6b6b;margin:6px 0">Guaq AI Private Limited, India<br><a href="mailto:{REPLY}">{REPLY}</a> | <a href="tel:+919003037804">+91 90030 37804</a><br><a href="{PAGE}">jobs.guaqai.me/hiring-intelligence</a></p></div>')
+            f'<p style="font-size:12px;color:#6b6b6b;margin:6px 0">Guaq AI Private Limited<br>162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India<br><a href="mailto:{REPLY}">{REPLY}</a> | <a href="tel:+919003037804">+91 90030 37804</a><br><a href="{PAGE}">jobs.guaqai.me/hiring-intelligence</a></p></div>')
     return subject, text, body
 
 

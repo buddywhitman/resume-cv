@@ -18,8 +18,8 @@ import datetime
 import html
 
 SALES_EMAIL = "hello@guaqai.me"
-SALES_PHONE_DISPLAY = "+91 99451 17488"
-SALES_PHONE_TEL = "+919945117488"
+SALES_PHONE_DISPLAY = "+91 90030 37804"
+SALES_PHONE_TEL = "+919003037804"
 SLUG = "hiring-intelligence"
 
 FACTS = {

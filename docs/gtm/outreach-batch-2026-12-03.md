@@ -23,7 +23,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 2. Dallas College
@@ -43,7 +43,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 3. Labour Market Information Council
@@ -63,7 +63,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 4. Falmouth University
@@ -83,7 +83,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 5. Nottingham Trent University
@@ -103,7 +103,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 6. University of Winchester
@@ -123,7 +123,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 7. Bath College
@@ -143,7 +143,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 8. University of Minnesota
@@ -163,7 +163,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 9. Eastern Connecticut State University
@@ -183,7 +183,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## 10. Austin Peay State University
@@ -203,7 +203,7 @@ May we send your team a free report for the fields and cities your graduates ent
 Regards,
 [NAME], [TITLE]
 Employed by Guaq AI (Guaq AI Private Limited, India)
-hello@guaqai.me | +91 99451 17488
+hello@guaqai.me | +91 90030 37804
 ```
 
 ## Revision 2026-12-03 (supersedes the touch-1 copy above)
