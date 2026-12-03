@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "GoFundMe",
+ "dedupe_key": "gofundmesoftwareengineerinternsummer2027",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: internship starting 2027-05: from 2027-05 you take permanent roles, not internships"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-03T02:16:05Z",
+ "history": [],
+ "hold_reason": "not eligible: internship starting 2027-05: from 2027-05 you take permanent roles, not internships",
+ "id": "370213f44e",
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/370213f44e",
+ "posted_at": "2026-12-02",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "role_type": "internship",
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer Intern, Summer 2027",
+ "track": "backend",
+ "updated_at": "2026-12-03T02:17:10Z",
+ "url": "https://job-boards.greenhouse.io/gofundme/jobs/8380406",
+ "work_mode": "remote"
+}

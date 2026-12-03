@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Cerebras",
+ "dedupe_key": "cerebrasclouddevopsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-03T02:14:15Z",
+ "history": [],
+ "id": "86f9aff0b0",
+ "location": "Bengaluru, IND",
+ "location_scope": "india",
+ "posted_at": "2026-12-02",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Cerebras (+15)"
+ ],
+ "score": 85,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Cloud & Devops Engineer",
+ "track": "platform",
+ "updated_at": "2026-12-03T02:14:15Z",
+ "url": "https://jobs.ashbyhq.com/cerebras/9a1770a8-a0e5-4be1-9b4d-bc98e56f012d",
+ "work_mode": "hybrid"
+}
