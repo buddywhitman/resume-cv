@@ -8,6 +8,16 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 
 | Date | To |
 |---|---|
+| 2026-12-03 | cdc@iitism.ac.in |
+| 2026-12-03 | placement-office@iimtrichy.ac.in |
+| 2026-12-03 | placement@hindustanuniv.ac.in |
+| 2026-12-03 | placement@imt.edu |
+| 2026-12-03 | placement@nitm.ac.in |
+| 2026-12-03 | placement@vit.ac.in |
+| 2026-12-03 | placement_cell@lkouniv.ac.in |
+| 2026-12-03 | placementcell@nitdgp.ac.in |
+| 2026-12-03 | placements@iimk.ac.in |
+| 2026-12-03 | tpo@nith.ac.in |
 | 2026-12-03 | placement@alliance.edu.in |
 | 2026-12-03 | placement@amity.edu |
 | 2026-12-03 | placement@bmsce.ac.in |
@@ -18,21 +28,6 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 | 2026-12-03 | placements@fsm.ac.in |
 | 2026-12-03 | tpo@vit.edu |
 | 2026-12-03 | tpo@vjti.ac.in |
-
-## Day 2
-
-| Segment | Country | To | Mailbox type |
-|---|---|---|---|
-| edu | IN Chennai | placement@hindustanuniv.ac.in | role |
-| edu | IN  | cdc@iitism.ac.in | role |
-| edu | IN  | placementcell@nitdgp.ac.in | role |
-| edu | IN  | placement@vit.ac.in | role |
-| edu | IN  | placement_cell@lkouniv.ac.in | role |
-| edu | IN  | placements@iimk.ac.in | role |
-| edu | IN  | placement-office@iimtrichy.ac.in | role |
-| edu | IN  | placement@imt.edu | role |
-| edu | IN  | placement@nitm.ac.in | role |
-| edu | IN  | tpo@nith.ac.in | role |
 
 ## Day 3
 
