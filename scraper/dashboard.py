@@ -609,8 +609,9 @@ INTEL_API_DOCS = {
     "visa_series": "Stated sponsorship share over time. entity, country, days",
     "visa_breaks": "Structural breaks in the stated sponsorship share, same-store, per country "
                    "(country=* for the market): break date, shift in points, F and bootstrap "
-                   "p-value. country, entity, days, min_roles, at=YYYY-MM-DD (test a known "
-                   "policy date), limit",
+                   "p-value, and coverage (our own board or re-tag events within 2 days of the "
+                   "break: a coinciding break is not evidence of policy). country, entity, days, "
+                   "min_roles, at=YYYY-MM-DD (test a known policy date), limit",
     "skills": "Skill share-of-mentions momentum. skills=python,rust, entity, days",
     "skill_trends": "Emerging, declining and new skills by share of all mentions, same-store; with "
                     "category=<vendor category>, vendor share within that category. days, limit, "

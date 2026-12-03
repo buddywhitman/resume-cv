@@ -492,8 +492,14 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
   (a known policy date). The p-value comes from an AR(1) sieve bootstrap (499 draws, seeded per
   series) because the daily share is persistent: Andrews critical values with a Newey-West variance
   flagged 14 of 20 pure AR(1) series as breaks at n=45 (`tests/test_visa_breaks.py` keeps that
-  guard). Stated only; inferred likelihood never enters. A tagger change also shifts the share, so
-  read a break date against `tagging_breaks` and the retag days before calling it policy.
+  guard). Stated only; inferred likelihood never enters. Our own coverage and re-tags also shift
+  the share, so every row carries `coverage: {coincides, events}`: coverage event days within
+  `COVERAGE_NEAR_DAYS` (2) of the break. An event day (`intel.coverage_event_days`) has at least
+  twice the window's median, with floors of 100 / 20, employers on newly read boards or doubling /
+  halving overnight, or is a re-tag / tagging break. The median matters: boards are added almost
+  daily (median ~300 employers a day on prod). `coverage_overlay.share_of_days_near_event` gives the
+  base rate. The scan costs about a minute on prod, is memoised per snapshot date
+  (`market_coverage_events`, 6 h) and is paid by the warm loop.
 - **Same-store index**: a day's change counts only companies observed on both days, then chains.
   Two coverage events are left out of the chain and out of Movers by default, because they are
   our reading changing, not the employer hiring: the day a company's careers board first produced

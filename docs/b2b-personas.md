@@ -125,6 +125,7 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
 - `persona_prefs` level/education are saved server-side (localStorage is only a cache).
 - `lm_flow` filters and splits by city (UI: Government forecast and compare).
 - Refused employer growth shows its reason on every view and CSV (`iaGrowthCols`).
-- Known gaps, not built:
-  visa breaks should overlay coverage jumps (the 10-23, 11-05..07, 11-16 and 11-19 breaks
-  are coverage events, not policy).
+- Visa breaks overlay coverage events (`intel.market_coverage_events`): each row's `coverage`
+  says whether the break is within 2 days of a day with unusually many newly read boards,
+  overnight board steps or a re-tag (checked on prod 2026-12-03: 10-23, 11-05..07, 11-16
+  and 11-19 all coincide).

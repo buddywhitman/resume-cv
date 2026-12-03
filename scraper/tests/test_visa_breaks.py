@@ -43,5 +43,28 @@ class MeanShiftBreak(unittest.TestCase):
         self.assertIsNone(intel.mean_shift_break([1.0, 2.0] * 15, at=2))
 
 
+class CoverageOverlay(unittest.TestCase):
+    def points(self):
+        # prod shape: boards are added every day, so only a day far above the median counts
+        base = [{"d": f"2026-11-{i:02d}", "new_boards": 300, "coverage_steps": 9} for i in range(1, 29)]
+        base[4]["new_boards"] = 715                     # 11-05
+        base[14]["coverage_steps"] = 96                 # 11-15
+        return base
+
+    def test_event_days_are_relative_to_a_normal_day(self):
+        ev, typical = intel.coverage_event_days(self.points(), ["2026-11-24", "2026-10-13"])
+        self.assertEqual(typical, {"new_boards": 300, "coverage_steps": 9})
+        self.assertEqual([(e["d"], e["kinds"]) for e in ev], [
+            ("2026-10-13", ["tagging"]), ("2026-11-05", ["new_boards"]),
+            ("2026-11-15", ["coverage_steps"]), ("2026-11-24", ["tagging"])])
+
+    def test_breaks_near_an_event_are_marked(self):
+        ev, _ = intel.coverage_event_days(self.points(), [])
+        rows = [{"break_date": d} for d in ("2026-11-07", "2026-11-17", "2026-11-10", "2026-11-21")]
+        intel.overlay_coverage(rows, ev)
+        self.assertEqual([r["coverage"]["coincides"] for r in rows], [True, True, False, False])
+        self.assertEqual(rows[0]["coverage"]["events"][0]["d"], "2026-11-05")
+
+
 if __name__ == "__main__":
     unittest.main()

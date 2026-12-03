@@ -13981,6 +13981,13 @@ function iaRenderVisa(){
   }
   loadVisa();
 }
+function iaCovText(e){
+  var w = [];
+  if (e.kinds.indexOf("new_boards") >= 0) w.push(e.new_boards + " employers on newly read boards");
+  if (e.kinds.indexOf("coverage_steps") >= 0) w.push(e.coverage_steps + " employers stepped overnight");
+  if (e.kinds.indexOf("tagging") >= 0) w.push("tagging change");
+  return e.d + ": " + w.join(", ");
+}
 function loadVisa(){
   var t = $("iaVsTable"), c = $("iaVsChart"); iaWait(t); iaWait(c);
   var group = $("iaVsGroup").value, country = $("iaVsCountry").value.trim().toLowerCase(), e = IA.vsEnt.value();
@@ -14008,9 +14015,13 @@ function loadVisa(){
       { key: "after", label: "After", num: true, fmt: function(r){ return r.after.toFixed(2) + "%"; } },
       { key: "shift_pp", label: "Shift (points)", num: true, fmt: function(r){ return (r.shift_pp > 0 ? "+" : "") + r.shift_pp.toFixed(2); } },
       { key: "p_value", label: "p", num: true, sortv: function(r){ return -r.p_value; }, fmt: function(r){ return r.p_value.toFixed(3) + (r.significance ? " (" + r.significance + ")" : ""); } },
-      { key: "days", label: "Days", num: true }
+      { key: "days", label: "Days", num: true },
+      { key: "coverage", label: "Our coverage nearby", sortv: function(r){ return r.coverage && r.coverage.coincides ? 1 : 0; }, csv: function(r){ return r.coverage ? (r.coverage.coincides ? "coincides: " + r.coverage.events.map(iaCovText).join("; ") : "none nearby") : ""; },
+        fmt: function(r){ var c = r.coverage; if (!c) return "–"; if (!c.coincides) return "<span class='sub'>none nearby</span>"; return "<span class='ia-tag inf warn'>coincides</span><div class='ia-small sub'>" + c.events.map(function(e){ return esc(iaCovText(e)); }).join("<br>") + "</div>"; } }
     ], d.rows || [], { sortKey: "p_value", csv: "visa_breaks", empty: "Needs at least two weeks of daily panel since 2026-10-15 for a country with enough roles." });
-    $("iaVsBreakNote").textContent = (d.note || "") + (d.stable_employers ? " Same-store panel: " + d.stable_employers + " employers." : "");
+    var ov = d.coverage_overlay || {};
+    $("iaVsBreakNote").textContent = (d.note || "") + (d.stable_employers ? " Same-store panel: " + d.stable_employers + " employers." : "") +
+      (ov.share_of_days_near_event != null ? " Coincides means within " + ov.near_days + " days of a coverage or tagging event; do not read such a shift as policy. " + Math.round(ov.share_of_days_near_event * 100) + "% of days in this window are that close to one." : "");
   }).catch(function(err){ iaErr(b, err); });
 }
 
