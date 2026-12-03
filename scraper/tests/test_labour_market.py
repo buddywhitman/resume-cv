@@ -3,6 +3,7 @@ import datetime as dt
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -360,6 +361,29 @@ class TestFlowAndForecast(unittest.TestCase):
         g = f.growth_4w(mat[idx["python"]])
         self.assertGreater(g, 0)
 
+    def test_city_filter_and_city_history_start(self):
+        weeks = lm.flow_weeks(dt.date(2026, 12, 2))
+        main = [(w, "india", "engineering", "junior", "", "entry", 100, "bengaluru") for w in weeks]
+        main += [(w, "india", "engineering", "junior", "", "entry", 0 if i < 14 else 40, "pune")
+                 for i, w in enumerate(weeks)]
+        f = lm.Flow(weeks, main, [(w, "india", "entry", "python", 20) for w in weeks])
+        self.assertEqual((f.first_valid, f.city_start("bengaluru"), f.city_start("pune")), (0, 0, 14))
+        with mock.patch.object(lm, "get_flow", return_value=f):
+            r = lm.lm_flow(None, None, {"city": ["Bengaluru"], "forecast": ["0"]})
+            self.assertEqual((r["series"][0]["values"][0], r["history_starts"]), (100, weeks[0].isoformat()))
+            self.assertEqual(r["unsupported_filters"], [])
+            r = lm.lm_flow(None, None, {"city": ["bengaluru,pune"], "forecast": ["0"]})
+            self.assertEqual(r["history_starts"], weeks[14].isoformat())
+            self.assertEqual(r["series"][0]["values"][0], 140)
+            r = lm.lm_flow(None, None, {"by": ["city"], "keys": ["pune"], "forecast": ["0"]})
+            self.assertEqual((r["series"][0]["key"], r["series"][0]["label"]), ("pune", "Pune"))
+            self.assertEqual(r["history_starts"], weeks[14].isoformat())
+            r = lm.lm_flow(None, None, {"city": ["atlantis"], "forecast": ["0"]})
+            self.assertEqual(sum(r["series"][0]["values"]), 0)
+            r = lm.lm_flow(None, None, {"by": ["skill"], "city": ["pune"], "function": ["engineering"],
+                                        "forecast": ["0"]})
+            self.assertEqual(sorted(r["unsupported_filters"]), ["city", "function"])
+
     def test_history_starts_when_coverage_did(self):
         # Weeks before the corpus was read at scale are our coverage starting, not hiring:
         # lm_flow must not plot or fit them.
@@ -414,7 +438,8 @@ class TestFlowAndForecast(unittest.TestCase):
             self.assertIsNone(r["series"][0]["forecast"])
             self.assertIn("at least 8 weeks", r["series"][0]["forecast_refused"])
             r = lm.lm_flow(None, None, q(by="country", forecast="0", region="x", city="london"))
-            self.assertEqual(r["unsupported_filters"], ["city"])
+            self.assertEqual(r["unsupported_filters"], [])             # city is a flow dimension now
+            self.assertEqual(r["filters"]["city"], ["london"])
         finally:
             lm._FLOW.update(flow=None, at=0.0)
 

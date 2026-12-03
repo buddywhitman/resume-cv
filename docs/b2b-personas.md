@@ -123,6 +123,7 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
 - PR #343: every view uses the newest *measured* panel day (the morning backstop row is
   unmeasured), and a trial's plan-gated card explains the plan instead of offering Retry.
 - `persona_prefs` level/education are saved server-side (localStorage is only a cache).
-- Known gaps, not built: `lm_flow` has no city filter; `growth_flag` shows on investor cards and peers only;
+- `lm_flow` filters and splits by city (UI: Government forecast and compare).
+- Known gaps, not built: `growth_flag` shows on investor cards and peers only;
   visa breaks should overlay coverage jumps (the 10-23, 11-05..07, 11-16 and 11-19 breaks
   are coverage events, not policy).

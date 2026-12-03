@@ -324,9 +324,10 @@ rolled up from several names appears once per name).
 
 ## `lm_flow`
 
-Params: filters limited to `country function seniority education level skill` (any other
-filter is not available in the weekly table and is echoed in `unsupported_filters`),
-`by=country|function|seniority|education|level|skill` (optional), `keys=a,b,c` (which values
+Params: filters limited to `country city function seniority education level skill` (any other
+filter is not available in the weekly table and is echoed in `unsupported_filters`; with
+`by=skill` only `country` and `level` apply, the rest are echoed there),
+`by=country|city|function|seniority|education|level|skill` (optional), `keys=a,b,c` (which values
 of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (default 8, max 12,
 `0` disables).
 
@@ -349,7 +350,7 @@ of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (def
 ```
 
 `values` align with `weeks` (complete weeks only, oldest first); the in-progress week is in
-`partial_week` and is never plotted or forecast. `history_starts` is the first week our corpus was read at scale (total first-seen volume at least 10% of its recent median); earlier weeks are our coverage starting, not hiring, so they are neither returned nor fitted. A forecast needs at least 8 weeks of history
+`partial_week` and is never plotted or forecast. `history_starts` is the first week our corpus was read at scale (total first-seen volume at least 10% of its recent median); earlier weeks are our coverage starting, not hiring, so they are neither returned nor fitted. With a `city` filter or `by=city` the same rule is also applied to each shown city's own volume and `history_starts` is the latest of those, so a city we began reading later never appears as a rise. Cities are resolved from the posting's location text exactly as in the live index; `excluded_new_board_roles` counts all places. A forecast needs at least 8 weeks of history
 after leading empty weeks; otherwise `forecast` is `null` and `forecast_refused` says why
 ("needs at least 8 weeks of history, have 5"). Trial seats get `weeks` clamped to their
 window, so they see no forecast. A forecast is only ever shown with the history it extends.

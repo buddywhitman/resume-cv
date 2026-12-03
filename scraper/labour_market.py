@@ -17,6 +17,7 @@ RULES (same as intel.py / docs/mission.md)
 """
 from __future__ import annotations
 
+import array
 import datetime as _dt
 import math
 import re
@@ -38,6 +39,8 @@ ENT_TTL = 3600
 GROWTH_TTL = 1800
 MIN_SKILL_MENTIONS = 30         # skills in the weekly table
 LEVELS = ("entry", "mid", "experienced")
+FLOW_DIMS = ("country", "function", "seniority", "education", "level", "city")
+SKILL_FLOW_DIMS = ("country", "level")  # the weekly skill table is split no further
 # listed: a ticker or market cap on record; private: a funding record (Crunchbase) and no
 # listing; unknown: neither (most private employers, and listings we have not mapped).
 MAX_GROWTH_RATIO = 5      # growth_4w above x5 is reported as not measurable (tagging/coverage)
@@ -908,21 +911,24 @@ class Flow:
         self.excluded = int(excluded)
         self.built_at = built_at or time.time()
         widx = {w: i for i, w in enumerate(self.weeks)}
-        self.vocab = {k: [] for k in ("country", "function", "seniority", "education", "level")}
-        cols = {k: [] for k in self.vocab}
-        wk, n = [], []
-        for w, sc, root, rt, edu, lvl, cnt in main_rows:
+        self.vocab = {k: [] for k in FLOW_DIMS}
+        # compact typed arrays and dict lookups: with cities this table has hundreds of
+        # thousands of rows and a city vocabulary in the thousands
+        codes = {k: {} for k in self.vocab}
+        cols = {k: array.array("i") for k in self.vocab}
+        wk, n = array.array("h"), array.array("q")
+        for w, sc, root, rt, edu, lvl, cnt, *city in main_rows:
             if w not in widx:
                 continue
             wk.append(widx[w])
             n.append(cnt)
-            for k, v in zip(self.vocab, (sc or "", root or "", rt or "", edu or "", lvl or "")):
-                voc = self.vocab[k]
-                try:
-                    cols[k].append(voc.index(v))
-                except ValueError:
-                    voc.append(v)
-                    cols[k].append(len(voc) - 1)
+            for k, v in zip(self.vocab, (sc, root, rt, edu, lvl, city[0] if city else "")):
+                v = v or ""
+                j = codes[k].get(v)
+                if j is None:
+                    j = codes[k][v] = len(self.vocab[k])
+                    self.vocab[k].append(v)
+                cols[k].append(j)
         self.wk = np.array(wk, dtype=np.int16)
         self.n = np.array(n, dtype=np.int64)
         self.cols = {k: np.array(v, dtype=np.int32) for k, v in cols.items()}
@@ -957,8 +963,17 @@ class Flow:
         volume reaches 10% of its recent median are our own coverage starting, not hiring, and
         would anchor any trend or forecast on a ramp we built. ponytail: a fixed 10% threshold;
         per-country starts if a country's coverage began much later than the corpus."""
+        return self._start(np.bincount(self.wk, weights=self.n, minlength=self.W))
+
+    def city_start(self, city: str) -> int:
+        """The same rule on one city's own volume, never earlier than the corpus: boards that
+        cover a city can have joined long after the index as a whole was being read."""
+        m = self._mask({"city": {city}})
+        return max(self.first_valid, self._start(np.bincount(self.wk[m], weights=self.n[m], minlength=self.W)))
+
+    def _start(self, weekly: np.ndarray) -> int:
         c = self.complete
-        tot = np.bincount(self.wk, weights=self.n, minlength=self.W)[:c]
+        tot = weekly[:c]
         if c < 1:
             return 0
         ref = float(np.median(tot[max(0, c - 8):c]))
@@ -1045,12 +1060,22 @@ def query_flow(conn) -> Flow:
         cur.execute("SELECT COUNT(*) " + _FLOW_BASE + " AND t.m IS NOT NULL AND j.scraped_at < t.m + interval '7 days';",
                     params)
         excluded = cur.fetchone()[0]
+    # Grouped by raw location so cities resolve the same way as the live index (_city_key).
+    # Streamed through a server-side cursor and folded to cities as it arrives: the raw
+    # groups are many times the folded ones and must not all sit in memory.
+    folded: dict = {}
+    with conn.cursor(name=f"lm_flow_{int(time.time() * 1000)}") as cur:
+        cur.itersize = 20000
         cur.execute(f"""
             SELECT (date_trunc('week', j.scraped_at AT TIME ZONE 'UTC'))::date, LOWER(COALESCE(j.location_scope, '')),
                    COALESCE(split_part(j.category_path, '/', 1), ''), LOWER(COALESCE(j.role_type, '')),
-                   LOWER(COALESCE(j.education_req, '')), {lvl}, COUNT(*)
-            {_FLOW_BASE} {_FLOW_KEEP} GROUP BY 1, 2, 3, 4, 5, 6;""", params)
-        main = cur.fetchall()
+                   LOWER(COALESCE(j.education_req, '')), {lvl}, LOWER(COALESCE(j.location, '')), COUNT(*)
+            {_FLOW_BASE} {_FLOW_KEEP} GROUP BY 1, 2, 3, 4, 5, 6, 7;""", params)
+        for w, sc, root, rt, edu, level, loc, cnt in cur:
+            k = (w, sc, root, rt, edu, level, _city_key(loc) or "")
+            folded[k] = folded.get(k, 0) + cnt
+    main = ((*k[:6], cnt, k[6]) for k, cnt in folded.items())
+    with conn.cursor() as cur:
         cur.execute(f"""
             SELECT wk, sc, lv, skill, n FROM (
               SELECT wk, sc, lv, skill, n, SUM(n) OVER (PARTITION BY skill) AS tot FROM (
@@ -1670,7 +1695,6 @@ def lm_employers(ctx, conn, query):
                    "hq is the sourced headquarters country, home is inferred from where its postings are.")
 
 
-FLOW_DIMS = ("country", "function", "seniority", "education", "level")
 
 
 def lm_flow(ctx, conn, query):
@@ -1688,17 +1712,17 @@ def lm_flow(ctx, conn, query):
     if by and by not in FLOW_DIMS + ("skill",):
         raise ValueError("by must be one of: " + ", ".join(FLOW_DIMS + ("skill",)))
     filt, unsupported, applied = {}, [], {}
+    usable = SKILL_FLOW_DIMS if by == "skill" else FLOW_DIMS
     for dim in FILTER_DIMS + ("skill", "entity"):
         vals = _norm_values(dim, _list(query, dim))
         if not vals:
             continue
-        if dim in FLOW_DIMS:
+        if dim in usable:
             filt[dim] = set(vals)
             applied[dim] = vals
         elif not (dim == "skill" and by == "skill"):
             unsupported.append(dim)
     c = flow.complete
-    lo = max(0, c - weeks_n, flow.first_valid)
     if by == "skill":
         mat, idx = flow.skill_matrix(filt.get("country", ()), filt.get("level", ()))
         if keys:
@@ -1709,6 +1733,11 @@ def lm_flow(ctx, conn, query):
         series = [(n, mat[idx[n]]) for n in names]
     else:
         series = flow.series(filt, by, keys)
+    # Every city shown (filtered, or a series of by=city) must have been covered from the first
+    # plotted week: summing in a city we started reading later would draw a step as hiring.
+    cities = set(filt.get("city", ())) | ({k for k, _ in series} if by == "city" else set())
+    start = max([flow.first_valid] + [flow.city_start(x) for x in cities])
+    lo = max(0, c - weeks_n, start)
     out = []
     for key, vec in series:
         vals = vec[lo:c]
@@ -1720,7 +1749,7 @@ def lm_flow(ctx, conn, query):
     partial = int(series[0][1][c]) if series else 0
     return {"as_of": _iso(flow.built_at), "filters": applied, "unsupported_filters": unsupported,
             "weeks": [w.isoformat() for w in flow.weeks[lo:c]],
-            "history_starts": flow.weeks[flow.first_valid].isoformat(),
+            "history_starts": flow.weeks[start].isoformat(),
             "partial_week": {"week": flow.weeks[c].isoformat(), "roles": partial},
             "unit": "roles first seen by us per week", "series": out,
             "excluded_new_board_roles": flow.excluded,
@@ -1728,7 +1757,8 @@ def lm_flow(ctx, conn, query):
                       "of any careers board new to us are left out, so coverage growth is not read as hiring. "
                       "Forecasts are labelled, carry an interval and are shown with the history they extend. "
                       "History starts at the first week our corpus was read at scale (history_starts); the "
-                      "weeks before it are our coverage starting, not hiring."}
+                      "weeks before it are our coverage starting, not hiring. With cities the same rule is applied "
+                      "to each city's own volume; excluded_new_board_roles counts all places."}
 
 
 # ---------------------------------------------------------------------------------------

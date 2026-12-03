@@ -15261,8 +15261,9 @@ iaTab("gov_compare", function(sec){
     var out = $("gcOut");
     if (regs.length < 2) { out.innerHTML = iaEmpty("Add at least two regions", "Type a country or city above and press Add."); return; }
     iaLoad(out, function(){
-      var c = regs.filter(function(r){ return r.indexOf("country:") === 0; }).map(function(r){ return r.slice(8); });
-      return Promise.all([lm("regions", { regions: regs.join(",") }, "rs"), c.length ? lm("flow", { by: "country", keys: c.join(","), weeks: 26, forecast: 0, country: null, city: null }, "f1") : Promise.resolve({})]);
+      function keys(p){ return regs.filter(function(r){ return r.indexOf(p) === 0; }).map(function(r){ return r.slice(p.length); }); }
+      function flow(by, p, slot){ var k = keys(p); return k.length ? lm("flow", { by: by, keys: k.join(","), weeks: 26, forecast: 0, country: null, city: null }, slot) : Promise.resolve({}); }
+      return Promise.all([lm("regions", { regions: regs.join(",") }, "rs"), flow("country", "country:", "f1"), flow("city", "city:", "f2")]);
     }, function(r){
       var rs = iaRows(r[0], ["regions", "scorecards"]);
       function nm(x){ return (x.region && x.region.label) || iaRegionLabel(x.region && x.region.id); }
@@ -15274,10 +15275,10 @@ iaTab("gov_compare", function(sec){
       var trs = M.map(function(m){ var o = { m: m[0] }; rs.forEach(function(x, i){ o["r" + i] = m[1](x); }); return o; });
       out.innerHTML = "<div class='card ia-card'><div class='sec-h'>Side by side</div><div id='gcTbl'></div></div><div class='card ia-card'><div class='sec-h'>Weekly first-seen roles</div><div id='gcLn'></div><p class='sub ia-small' id='gcLnN'></p></div>";
       iaTable($("gcTbl"), cols, trs, { csv: "compare_regions", empty: "No scorecards returned." });
-      var ser = [], fl = r[1] || {};
-      (fl.series || []).forEach(function(s){ ser.push({ name: s.label || iaRegionLabel(s.key), slot: ser.length + 1, points: iaSeries({ weeks: fl.weeks, values: s.values }) }); });
-      iaLine($("gcLn"), ser.slice(0, 6), { title: "Weekly first-seen roles by country", empty: "No weekly series for these regions yet." });
-      $("gcLnN").textContent = regs.some(function(x){ return x.indexOf("city:") === 0; }) ? "Weekly lines are available for countries only; cities appear in the table." : "";
+      var ser = [];
+      [r[1], r[2]].forEach(function(fl){ ((fl || {}).series || []).forEach(function(s){ ser.push({ name: s.label || iaRegionLabel(s.key), slot: ser.length + 1, points: iaSeries({ weeks: fl.weeks, values: s.values }) }); }); });
+      iaLine($("gcLn"), ser.slice(0, 6), { title: "Weekly first-seen roles by region", empty: "No weekly series for these regions yet." });
+      $("gcLnN").textContent = (r[2] || {}).history_starts ? "City lines start " + r[2].history_starts + ", when all the chosen cities were being read." : "";
     });
   }
   return function(){
@@ -15378,12 +15379,12 @@ iaTab("gov_clusters", function(sec){
 
 iaTab("gov_forecast", function(sec){
   sec.innerHTML = iaHead("Demand forecast", "Weekly count of newly seen roles for a region and the next eight weeks, labelled as a forecast with an 80% interval. Read it as a trend extrapolation, not a prediction.") +
-    "<div class='ia-controls'>" + iaField("Country", "<span id='gfcSel'></span>") + "</div><p class='sub ia-small'>Weekly history is kept by country, so the forecast covers a country or all countries together.</p>" +
+    "<div class='ia-controls'>" + iaField("Country or city", "<span id='gfcSel'></span>") + "</div><p class='sub ia-small'>A city's history starts when we were reading that city at scale, so it can be shorter than its country's.</p>" +
     "<div class='card ia-card' data-tour='fc'><div class='ia-cardhead'><div class='sec-h'>First-seen roles per week <span class='ia-tag fc'>forecast</span></div></div><div id='gfcCh'></div><div id='gfcM'></div></div>" + iaCard("gfcT", "Numbers behind the chart") + iaHow(["flow", "fc"]);
   var meta = {};
   function run(){
     var reg = $("gfcReg") ? $("gfcReg").value : ""; iaTPset({ region: reg });
-    var p = Object.assign({ weeks: 26, forecast: 8 }, iaRegionParams(reg), { city: null });
+    var p = Object.assign({ weeks: 26, forecast: 8, country: null, city: null }, iaRegionParams(reg));
     iaLoad($("gfcCh"), function(){ return lm("flow", p, "fl"); }, function(d){
       var s = (iaRows(d, ["series"])[0]) || {}, hist = iaSeries({ weeks: d.weeks, values: s.values }), F = s.forecast;
       var fc = F ? F.weeks.map(function(w, j){ return { d: w, v: F.point[j], lo: F.lo[j], hi: F.hi[j] }; }) : [];
@@ -15396,8 +15397,8 @@ iaTab("gov_forecast", function(sec){
     });
   }
   return function(){
-    iaMeta().then(function(m){ meta = m || {}; var cur = $("gfcReg") ? $("gfcReg").value : [iaTP("region", ""), (iaPrefs("gov").regions || [])[0] || ""].filter(function(x){ return x.indexOf("city:") !== 0; })[0] || "";
-      $("gfcSel").innerHTML = iaRegionSelect(meta, "gfcReg", cur).replace(/<optgroup label='Cities'>[\s\S]*?<\/optgroup>/, "").replace("<select id='gfcReg' aria-label='Region'>", "<select id='gfcReg' aria-label='Country'><option value=''>All countries</option>");
+    iaMeta().then(function(m){ meta = m || {}; var cur = $("gfcReg") ? $("gfcReg").value : iaTP("region", "") || (iaPrefs("gov").regions || [])[0] || "";
+      $("gfcSel").innerHTML = iaRegionSelect(meta, "gfcReg", cur).replace("<select id='gfcReg' aria-label='Region'>", "<select id='gfcReg' aria-label='Country or city'><option value=''>All countries</option>");
       $("gfcReg").value = cur; $("gfcReg").onchange = run; run(); });
   };
 });
