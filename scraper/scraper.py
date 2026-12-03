@@ -3292,19 +3292,31 @@ class JobsynScraper:
     `x-origin: <host>`. The API serves 10 rows a page whatever `num_items` says.
 
     target: scrape_url = the site (https://jacobs.jobs/), scrape_method `jobsyn_api`.
-    A job's page is {site}/{city-st}/{title_slug}/{guid}/job/.
+    A job's page is {site}/{city-st}/{title_slug}/{guid}/job/. Optional `max_jobs` raises
+    MAX_JOBS_PER_TARGET for one large board (pair it with `timeout_seconds`).
     """
     API = "https://prod-search-api.jobsyn.org/api/v1/solr/search"
     PAGE = 10
-    BATCH = 20
+    # Twenty at once drew thousands of 429s a week, and the three jobsyn targets share an IP.
+    BATCH = 4
+    RETRIES = 4
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
     async def _page(self, host: str, offset: int):
-        r = await self.client.get(self.API, params={"q": "", "offset": offset},
-                                  headers={"x-origin": host, "Accept": "application/json"},
-                                  timeout=REQUEST_TIMEOUT)
+        for attempt in range(self.RETRIES + 1):
+            r = await self.client.get(self.API, params={"q": "", "offset": offset},
+                                      headers={"x-origin": host, "Accept": "application/json"},
+                                      timeout=REQUEST_TIMEOUT)
+            if r.status_code != 429 or attempt == self.RETRIES:
+                break
+            wait = 2.0 * 2 ** attempt
+            try:
+                wait = max(wait, float(r.headers.get("Retry-After", wait)))
+            except ValueError:
+                pass
+            await asyncio.sleep(min(wait, 30.0))
         r.raise_for_status()
         return r.json()
 
@@ -3319,15 +3331,24 @@ class JobsynScraper:
         except Exception as e:
             log.warning(f"[jobsyn:{target['id']}] fetch error: {e}")
             return None
-        total = min(int((first.get("pagination") or {}).get("total") or 0), MAX_JOBS_PER_TARGET)
+        listed = int((first.get("pagination") or {}).get("total") or 0)
+        total = min(listed, int(target.get("max_jobs") or MAX_JOBS_PER_TARGET))
+        if listed > total:
+            mark_read_incomplete(f"jobsyn board lists {listed}, read capped at {total}")
         pages = [first] + [None] * (len(range(self.PAGE, total, self.PAGE)))
         offsets = list(range(self.PAGE, total, self.PAGE))
+        # Stop before the hard per-target timeout, which would discard every row read.
+        deadline = time.monotonic() + target_timeout(target) * 0.85
         for i in range(0, len(offsets), self.BATCH):
+            if time.monotonic() >= deadline:
+                mark_read_incomplete(f"jobsyn time budget spent, {len(offsets) - i} pages unread")
+                break
             chunk = offsets[i:i + self.BATCH]
             res = await asyncio.gather(*[self._page(host, o) for o in chunk], return_exceptions=True)
             for o, d in zip(chunk, res):
                 if isinstance(d, Exception):
                     log.warning(f"[jobsyn:{target['id']}] offset {o} failed: {d}")
+                    mark_read_incomplete("jobsyn page failed")
                 else:
                     pages[o // self.PAGE] = d
 

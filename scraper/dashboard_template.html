@@ -4039,7 +4039,10 @@ async function authFetch(url, opts){
     return _res;
   } catch (_err) {
     var _durErr = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0);
-    track("api_fetch_error", { endpoint: String(url).split("?")[0], duration_ms: _durErr, error: String(_err && _err.message) });
+    // A request the page itself replaced (a newer filter click) is not a failure; only the
+    // 20s feed timeout, which marks its signal, is.
+    var _replaced = _err && _err.name === "AbortError" && !(opts.signal && opts.signal.timedOut);
+    if (!_replaced) track("api_fetch_error", { endpoint: String(url).split("?")[0], duration_ms: _durErr, error: String(_err && _err.message) });
     throw _err;
   }
 }
@@ -12318,7 +12321,7 @@ function fetchBackendJobs(opts){
   // failure like any other.
   var ctl = window.AbortController ? new AbortController() : null;
   _feedCtl = ctl;
-  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : null;
+  var timer = ctl ? setTimeout(function(){ ctl.signal.timedOut = true; ctl.abort(); }, 20000) : null;
   authFetch(netUrl, ctl ? { signal: ctl.signal } : {})
     .then(function(r){
       return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
