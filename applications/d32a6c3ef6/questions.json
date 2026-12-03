@@ -1,0 +1,115 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you legally authorized to work in the United States?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you now or in the future require employer sponsorship for employment authorization?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Which best describes your experience building AI-powered tools, agents, or Retrieval-Augmented Generation systems?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I have designed, built, deployed, and maintained production AI-powered tools, agents, or RAG systems used by business or internal teams.",
+   "I have built AI-powered prototypes, proofs of concept, or experiments, but I have not owned deployment or maintenance of production AI/RAG systems.",
+   "I have limited hands-on experience building AI-powered tools, agents, or RAG systems."
+  ]
+ },
+ {
+  "label": "Which option best describes your experience with observability in production systems?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I have designed, implemented, or significantly improved observability for production systems, including monitoring, logging, alerts, dashboards, reliability metrics, and troubleshooting workflows.",
+   "I have worked within existing observability practices, such as using logs, dashboards, alerts, or monitoring tools to troubleshoot or support production systems.",
+   "I have limited hands-on experience with observability, monitoring, logging, alerts, or production troubleshooting."
+  ]
+ },
+ {
+  "label": "Which LLM platforms have you built production or near-production solutions with? (Claude / Gemini / OpenAI / open-source-self-hosted) → then briefly describe the most substantial thing you built and which model(s) powered it.",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Describe something reusable you built - a component library, template, framework, or internal tool - that let non-engineers accomplish work on their own. Include how you made it self-serve and how you tracked or maintained it as adoption grew.",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "This role is remote and can be based anywhere in the US, with up to 20 days of travel per year.\n\nThe final-round interview is in person, either locally with a nearby team member or on-site with the hiring manager.\n\nOpenSesame covers all interview travel expenses, and your recruiter will share details later in the process.\n\nAre you based in the US and able to attend an in-person final-round interview?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes, I’m based in the US and can attend an in-person final interview.",
+   "No, I can’t meet these requirements and understand I’m not eligible for this role."
+  ]
+ }
+]

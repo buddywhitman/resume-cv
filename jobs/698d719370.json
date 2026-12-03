@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Sarvam AI",
+ "dedupe_key": "sarvamaibackendengineerapiteam",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-03T14:15:42Z",
+ "history": [],
+ "id": "698d719370",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-12-03",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Sarvam AI (+15)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Backend Engineer - API Team",
+ "track": "backend",
+ "updated_at": "2026-12-03T14:15:42Z",
+ "url": "https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b",
+ "work_mode": null
+}

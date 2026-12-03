@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "OpenSesame",
+ "coverage": 1.0,
+ "dedupe_key": "opensesameappliedaiengineerinternalautomation",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 149.6 LPA ($150,000 - $170,000 per year, depending on experie), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-03T14:16:40Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-03T14:16:53Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "d32a6c3ef6",
+ "jd_match": 0.833,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/d32a6c3ef6",
+ "posted_at": "2026-12-01",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+25)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 75,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Applied AI Engineer, Internal Automation",
+ "track": "ai-eng",
+ "updated_at": "2026-12-03T14:16:53Z",
+ "url": "https://boards.greenhouse.io/opensesame/jobs/8435728?gh_jid=8435728",
+ "work_mode": "remote"
+}
