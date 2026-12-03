@@ -14,6 +14,7 @@ Billing is manual: the page sells a conversation, not a checkout.
 """
 from __future__ import annotations
 
+import datetime
 import html
 
 SALES_EMAIL = "hello@guaqai.me"
@@ -48,10 +49,20 @@ DATASETS = [
     ("earnings_events", 9, 0.05, "Hiring before each report next to the price move (one snapshot)"),
 ]
 
-# Share of mentions inside the data-platform category, window 2026-10-16 to 2026-11-15.
-VENDORS = [("Databricks", 39.3), ("Snowflake", 33.2), ("BigQuery", 12.4),
-           ("Redshift", 5.7), ("ClickHouse", 4.2), ("Synapse", 3.6)]
-VENDOR_MENTIONS = 12_598
+# Share of mentions inside each tool category: (title, mentions now, [(tool, share %, change in points)]).
+# Same employers on both days, window 2026-11-03 to 2026-12-03 (intel.skill_trends(category=...)).
+VENDOR_WINDOW = ("2026-11-03", "2026-12-03")
+VENDOR_CATEGORIES = [
+    ("Data platforms", 12_001, [('Databricks', 40.2, -0.2), ('Snowflake', 32.6, -0.2), ('BigQuery', 11.8, -0.5), ('Redshift', 5.6, -0.1), ('Synapse', 4.2, 0.5), ('ClickHouse', 4.0, 0.5)]),
+    ("AI and machine learning", 10_285, [('Anthropic API', 26.1, 1.2), ('TensorFlow', 18.3, -0.4), ('LangChain', 17.6, -0.1), ('OpenAI API', 7.1, 0.9), ('MLflow', 6.8, -0.3), ('Hugging Face', 6.4, -0.1)]),
+    ("Data engineering", 10_890, [('Kafka', 36.8, -0.6), ('Spark', 25.1, -0.4), ('Airflow', 16.1, 0.3), ('dbt', 14.3, 0.1), ('Flink', 4.7, 0.2), ('Fivetran', 2.2, 0.3)]),
+    ("Databases", 14_501, [('PostgreSQL', 35.9, -1.4), ('MongoDB', 13.7, 0.8), ('MySQL', 12.4, -0.9), ('Elasticsearch', 11.2, 0.2), ('Redis', 9.5, -0.0), ('DynamoDB', 6.0, 0.5)]),
+    ("BI and analytics", 19_330, [('Power BI', 59.0, 1.7), ('Tableau', 31.4, -1.3), ('Looker', 6.6, -0.2), ('Qlik', 3.1, -0.1)]),
+    ("Infrastructure as code and platforms", 14_817, [('Terraform', 40.1, 0.1), ('Ansible', 24.2, 0.4), ('VMware', 15.7, -0.1), ('OpenShift', 9.0, -0.1), ('Argo CD', 5.9, -0.4), ('Pulumi', 2.1, 0.1)]),
+    ("Observability", 10_738, [('Grafana', 26.5, 0.2), ('Splunk', 20.7, 0.3), ('Prometheus', 19.3, 0.2), ('Datadog', 14.1, -0.2), ('OpenTelemetry', 11.7, -0.4), ('Dynatrace', 5.0, -0.2)]),
+    ("Security", 4_808, [('Palo Alto', 33.8, -1.1), ('Okta', 21.1, -1.5), ('CrowdStrike', 18.0, 2.2), ('Zscaler', 11.5, -0.1), ('CyberArk', 5.6, 0.0), ('SailPoint', 5.3, -0.2)]),
+    ("Enterprise applications", 28_614, [('Salesforce', 51.9, 0.2), ('ServiceNow', 20.0, -0.2), ('HubSpot', 10.0, 0.4), ('SAP', 9.0, -0.7), ('NetSuite', 4.0, 0.1), ('Dynamics 365', 3.3, 0.1)]),
+]
 
 TIERS = [
     {"id": "trial", "name": "Trial", "price": "Free", "price_note": "30 days from the day we create it",
@@ -129,7 +140,7 @@ SEGMENTS = [
 
 FAQ = [
     ("How far back does the data go?",
-     f"The daily panel starts on {FACTS['panel_start']} and grows every day ({FACTS['panel_days']} days as of {FACTS['as_of']})."),
+     f"The daily panel starts on {FACTS['panel_start']} and grows every day ({{DAYS}} days as of {{TODAY}})."),
     ("Where does the data come from?",
      "Public careers pages and applicant-tracking-system endpoints that employers publish, read directly from the employer's own board. We do not buy aggregator feeds. Source-by-source rights are documented in our due-diligence answers, available on request."),
     ("How do I buy?",
@@ -141,6 +152,33 @@ FAQ = [
     ("Who owns what I download?",
      "You license the data for internal use under the agreement. Redistribution and resale are not included; the standard terms are in the agreement we send."),
 ]
+
+
+def panel_days_today(today: datetime.date | None = None) -> int:
+    """Days of history now: the count measured on as_of plus the days since.
+    ponytail: assumes the panel was read every day since as_of; refresh FACTS after an outage."""
+    today = today or datetime.date.today()
+    return FACTS["panel_days"] + max(0, (today - datetime.date.fromisoformat(FACTS["as_of"])).days)
+
+
+def _live(markup: str) -> str:
+    """{DAYS}/{TODAY} placeholders as spans that DAYS_JS keeps current in the browser."""
+    return (markup.replace("{DAYS}", f'<span data-pdays>{panel_days_today()}</span>')
+            .replace("{TODAY}", f'<span data-today>{datetime.date.today().isoformat()}</span>'))
+
+
+def _plain(text: str) -> str:
+    return text.replace("{DAYS}", str(panel_days_today())).replace("{TODAY}", datetime.date.today().isoformat())
+
+
+DAYS_JS = """
+(function(){
+  var base=%d,asof=Date.parse("%s"),now=new Date();
+  var days=base+Math.max(0,Math.floor((now.getTime()-asof)/864e5));
+  [].forEach.call(document.querySelectorAll("[data-pdays]"),function(e){e.textContent=days;});
+  [].forEach.call(document.querySelectorAll("[data-today]"),function(e){e.textContent=now.toISOString().slice(0,10);});
+})();
+""" % (FACTS["panel_days"], FACTS["as_of"])
 
 
 def _e(s) -> str:
@@ -158,6 +196,17 @@ def _mailto(subject: str, body: str = "") -> str:
 
 
 PAGE_CSS = """
+.b2b .b-vcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 32px;margin-top:18px}
+.b2b .b-vcats .b-note{font-size:13px}
+.b2b .b-vend .b-p small{color:var(--muted);font-weight:600;display:inline-block;min-width:34px}
+.b-hdr .links a.n{white-space:nowrap}
+.b-hdr:not(.collapsed) .links{gap:16px}
+.b-hdr .hamburger-btn{display:none}
+.site-header .b-hdr:not(.collapsed) .links,.site-header .b-hdr .links.open{display:flex !important}
+.b-hdr .logo{flex:none}
+.b-hdr.collapsed .hamburger-btn{display:grid;place-items:center;order:2;margin-left:12px;width:auto;height:auto;padding:12px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
+.b-hdr.collapsed .links.open .menu-cta{display:flex}
+@media (max-width:520px){.b-hdr .logo-by,.b-hdr .nav-actions .btn.primary{display:none}}
 .b2b{max-width:1180px;margin:0 auto;padding:0 24px 88px;overflow-wrap:anywhere}
 .b2b h1,.b2b h2,.b2b h3{font-family:'Bricolage Grotesque',sans-serif;color:var(--text)}
 .b2b h1{font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:1.04;letter-spacing:-.028em;margin:0;text-wrap:balance}
@@ -218,9 +267,9 @@ PAGE_CSS = """
 .b2b .b-bar{display:block;height:8px;background:var(--surface-2);min-width:90px}
 .b2b .b-bar i{display:block;height:100%;background:var(--violet)}
 .b2b .b-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.b2b .b-vend{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}
+.b2b .b-vend{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}
 .b2b .b-vend .b-bar{height:14px}
-.b2b .b-vend .b-p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.b2b .b-vend .b-p{white-space:nowrap;min-width:84px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .b2b .b-tiers th[scope=row]{font-weight:700;white-space:nowrap;background:var(--surface-2);position:sticky;left:0}
 .b2b .b-tiers td,.b2b .b-tiers thead th{min-width:150px}
 .b2b .b-tiers .b-price{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;line-height:1.15}
@@ -228,7 +277,7 @@ PAGE_CSS = """
 .b2b .b-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s}
 .b2b .b-steps li{border:var(--bd);background:var(--surface);padding:16px;counter-increment:s}
 .b2b .b-steps li:before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;background:var(--ink);color:var(--cream);
-  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;margin-bottom:8px}
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;margin:0 10px 8px 0;vertical-align:middle}
 :root[data-theme="dark"] .b2b .b-steps li:before{background:var(--lime);color:var(--ink)}
 .b2b details{border:var(--bd);background:var(--surface);margin:0 0 8px}
 .b2b summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style-position:inside}
@@ -243,7 +292,7 @@ PAGE_CSS = """
   .b2b section{padding-top:44px}
 }
 @media(max-width:480px){
-  .b2b .b-vend{grid-template-columns:78px minmax(0,1fr) 46px}
+  .b2b .b-vend{grid-template-columns:104px minmax(0,1fr) auto}
   .b2b .b-panel,.b2b .b-contact{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){.b2b *{transition:none!important}}
@@ -311,7 +360,7 @@ def _hero(f) -> str:
         ("Live postings", _n(f["live_postings"]), f"Read from the employer's own board. Not a count of employers or of people."),
         ("Employer boards", _n(f["boards"]), f"{_n(f['employers'])} employer names; {f['location_scopes']} location scopes."),
         ("Tickers mapped", _n(f["tickers"]), f"{f['ticker_share_pct']}% of live postings. Reviewed mapping; no merge by name similarity."),
-        ("Days of history", str(f["panel_days"]), f"Since {f['panel_start']}, updated daily."),
+        ("Days of history", "{DAYS}", f"Since {f['panel_start']}, updated daily."),
         ("Point-in-time rows", _n(f["export_rows"]), f"{f['export_symbols']} symbols, each row with asof_ts and knowledge_ts."),
     ]
     rows_html = "".join(
@@ -390,21 +439,21 @@ def _delivery(f) -> str:
 
 
 def _vendors() -> str:
-    top = VENDORS[0][1]
-    bars = "".join(
-        f'<div class="b-vend"><span>{_e(n)}</span><span class="b-bar" role="img" aria-label="{_e(n)} {p}%"><i style="width:{p / top * 100:.1f}%"></i></span>'
-        f'<span class="b-p">{p}%</span></div>' for n, p in VENDORS)
+    since, until = VENDOR_WINDOW
+    cards = []
+    for title, mentions, tools in VENDOR_CATEGORIES:
+        top = tools[0][1]
+        bars = "".join(
+            f'<div class="b-vend"><span>{_e(n)}</span><span class="b-bar" role="img" aria-label="{_e(n)} {p}%, {c:+} points"><i style="width:{p / top * 100:.1f}%"></i></span>'
+            f'<span class="b-p">{p}% <small>{c + 0:+.1f}</small></span></div>' for n, p, c in tools)
+        cards.append(f'<div role="group" aria-label="Share of {_e(title.lower())} mentions"><h3>{_e(title)}</h3>'
+                     f'<p class="b-note">{_n(mentions)} mentions</p>{bars}</div>')
     return f"""
 <section id="skills" aria-labelledby="h-skills">
   <h2 id="h-skills">What skills data shows</h2>
-  <div class="b-two">
-    <div>
-      <p>Share of mentions among data-platform tools in the last 30 days, across {_n(VENDOR_MENTIONS)} mentions (2026-10-16 to 2026-11-15).
-      Shares are measured after our last tagging change, so a change in how we read postings cannot fake a trend.</p>
-      <p class="b-note">Demand named in postings over the last 30 days.</p>
-    </div>
-    <div role="group" aria-label="Share of data-platform mentions, last 30 days">{bars}</div>
-  </div>
+  <p>Share of mentions among the tools in each category on {until}, and the change in points since {since},
+  on the same employers on both days. Shares are measured after our last tagging change, so a change in how we read postings cannot fake a trend.</p>
+  <div class="b-vcats">{"".join(cards)}</div>
 </section>"""
 
 
@@ -461,6 +510,37 @@ def _plans() -> str:
 </section>"""
 
 
+def header_html(logo: str) -> str:
+    """The enterprise header: B2B destinations only, none of the consumer landing links."""
+    links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
+        ("Skills", f"/{SLUG}#skills"), ("Plans", f"/{SLUG}#plans"), ("API docs", "/docs")]
+    nav = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in links)
+    return f"""<header class="site-header"><div class="wrap nav b-hdr" id="bHdr">{logo}
+<nav class="links" id="bLinks" aria-label="Hiring intelligence">{nav}
+<div class="menu-cta"><a class="btn" href="/?auth=sign-in">Sign in</a><a class="btn primary" href="/{SLUG}#contact">Get in touch</a></div></nav>
+<div class="nav-actions"><a class="btn" href="/?auth=sign-in">Sign in</a><a class="btn primary" href="/{SLUG}#contact">Get in touch</a></div>
+<button class="icon-btn hamburger-btn" id="bBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bLinks">
+<svg viewBox="0 0 24 24" class="ico-burger" fill="none" stroke="currentColor"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<svg viewBox="0 0 24 24" class="ico-close" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div></header><script>{HEADER_JS}</script>"""
+
+
+HEADER_JS = """
+(function(){
+  var h=document.getElementById("bHdr"),l=document.getElementById("bLinks"),b=document.getElementById("bBurger");
+  if(!h||!b) return;
+  function set(open){l.classList.toggle("open",open);b.setAttribute("aria-expanded",open?"true":"false");document.documentElement.style.overflow=open?"hidden":"";
+    document.documentElement.style.setProperty("--top-h",h.parentNode.getBoundingClientRect().bottom+"px");}
+  var mq=window.matchMedia("(max-width:1200px)");
+  function fit(){h.classList.toggle("collapsed",mq.matches);if(!mq.matches)set(false);}
+  mq.addEventListener?mq.addEventListener("change",fit):mq.addListener(fit);fit();
+  b.addEventListener("click",function(){set(!l.classList.contains("open"));});
+  l.addEventListener("click",function(e){if(e.target.tagName==="A")set(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
+})();
+"""
+
+
 def _faq() -> str:
     items = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(a)}</p></details>" for q, a in FAQ)
     return f"""
@@ -507,7 +587,8 @@ def page(base: str) -> tuple[str, str, str, list]:
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
                    "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
     body = (f'<div class="b2b-wrap">{_hero(f)}{_audience_chooser()}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
-            f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script>')
+            f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
+    body = _live(body)
     url = f"{base}/{SLUG}"
     price = {"trial": "0", "research": "6000", "team": "18000", "enterprise": "48000"}
     offers = [{"@type": "Offer", "name": t["name"], "description": t["for"],
@@ -520,7 +601,7 @@ def page(base: str) -> tuple[str, str, str, list]:
                                        "telephone": SALES_PHONE_TEL}},
          "offers": offers},
         {"@context": "https://schema.org", "@type": "FAQPage",
-         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
+         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _plain(a)}} for q, a in FAQ]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Employed", "item": base + "/"},
             {"@type": "ListItem", "position": 2, "name": "Hiring intelligence", "item": url}]},
@@ -534,8 +615,10 @@ def llms_section(base: str) -> str:
     return (f"## Hiring intelligence for research desks, funds and institutions\n"
             f"- [Hiring intelligence page]({base}/{SLUG}): daily employer-board hiring panel "
             f"({_n(f['live_postings'])} live postings, {_n(f['boards'])} boards, {_n(f['tickers'])} tickers, "
-            f"{f['panel_days']} days of history as of {f['as_of']}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
+            f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
             f"{audience_llms_lines(base)}"
+            f"- Persona endpoints: /v1/intel/lm_* (breakdowns, skills, concepts, curriculum, regions, FDI, clusters, portfolio, peers, screener, market map, radar, weekly flow by city). "
+            f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists them\n"
             f"- Plans: 30-day trial; Research from US$6,000 a year (universities, statistical agencies, government workforce bodies); "
             f"Team from US$18,000 a year (funds, banks, strategy); Enterprise quoted. Sold by invoice, contact {SALES_EMAIL}\n"
             "")
@@ -577,7 +660,7 @@ AUDIENCES = {
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),
             ("Does it cover our country?", "Coverage differs by country and employer. We send a coverage report for your region and fields before any trial, free."),
-            ("Is the history long enough to show trends?", f"The panel has {FACTS['panel_days']} days as of {FACTS['as_of']} and grows daily. It supports current demand and recent movement, not multi-year trends yet."),
+            ("Is the history long enough to show trends?", f"The panel has {{DAYS}} days as of {{TODAY}} and grows daily. It supports current demand and recent movement, not multi-year trends yet."),
         ],
     },
     "government": {
@@ -639,7 +722,7 @@ AUDIENCES = {
         ],
         "faq": [
             ("Does the data predict prices?", "We make no such claim. The panel is descriptive and you decide what to do with it."),
-            ("How long is the history?", f"{FACTS['panel_days']} days as of {FACTS['as_of']}, from {FACTS['panel_start']}. Buyers used to multi-year panels should treat this as a growing pilot."),
+            ("How long is the history?", f"{{DAYS}} days as of {{TODAY}}, from {FACTS['panel_start']}. Buyers used to multi-year panels should treat this as a growing pilot."),
             ("Is the mapping point in time?", "The security master is stored as of each day, and every feature row carries asof_ts and knowledge_ts."),
         ],
     },
@@ -699,7 +782,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     <div class="b-sheet-h">The panel today <span>as of {_e(f['as_of'])}</span></div>
     <div class="b-row"><span class="b-l">Live postings</span><span class="b-v">{_n(f['live_postings'])}</span><span class="b-c">Read from the employer's own board.</span></div>
     <div class="b-row"><span class="b-l">Employer boards</span><span class="b-v">{_n(f['boards'])}</span><span class="b-c">{f['location_scopes']} location scopes.</span></div>
-    <div class="b-row"><span class="b-l">Days of history</span><span class="b-v">{f['panel_days']}</span><span class="b-c">Since {_e(f['panel_start'])}, updated daily.</span></div>
+    <div class="b-row"><span class="b-l">Days of history</span><span class="b-v">{{DAYS}}</span><span class="b-c">Since {_e(f['panel_start'])}, updated daily.</span></div>
   </div>
 </div>
 <section id="cases" aria-labelledby="h-cases">
@@ -720,11 +803,12 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
 </section>
 <section id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions we are asked first</h2>{faq_html}</section>
 <section aria-labelledby="h-other"><h2 id="h-other">Other teams</h2><ul>{others}</ul></section>
-</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{FORM_JS}</script>"""
+</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{FORM_JS}</script><script>{DAYS_JS}</script>"""
+    body = _live(body)
     ld = [
         {"@context": "https://schema.org", "@type": "WebPage", "name": a["title"], "url": url, "description": description},
         {"@context": "https://schema.org", "@type": "FAQPage",
-         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in faq]},
+         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _plain(x)}} for q, x in faq]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Employed", "item": base + "/"},
             {"@type": "ListItem", "position": 2, "name": "Hiring intelligence", "item": f"{base}/{SLUG}"},

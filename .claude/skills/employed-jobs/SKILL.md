@@ -52,6 +52,10 @@ in pending project-level approval prompts.
   `technologies`, `vendors`, `flow`, `india`, `gcc`, `quant`, `it_services`, `semis`,
   `baskets`, `sector`, `function_mix`. Use for competitive/market research questions, not
   individual job search.
+- **`intel [name]`** - hiring intelligence over time (organisation seats): `tickers`,
+  `series`, `movers`, `visa_breaks`, and persona analytics `lm_*` (`lm_flow`, `lm_region`,
+  `lm_curriculum`, `lm_peers`, ...). `intel` alone lists endpoints and parameters; pass any
+  without its own flag as `--param key=value` (employed-mcp releases after 1.2.1).
 - **`meta`** - the caller's plan, quota, and the exact vocabulary each filter accepts
   (domains, categories, location scopes, etc.). Run this once at the start of a session
   that's about to do a lot of filtering by category/domain/location-scope, so the values
