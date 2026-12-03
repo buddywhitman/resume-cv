@@ -1903,6 +1903,7 @@ body.detail-open{overflow:hidden}
         <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
+        <a href="/hiring-intelligence" class="n" data-i18n="for_enterprise">Hiring intel</a>
         <a href="#pricing" class="n" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
         <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
              CSS) - two adjacent buttons anchored to the bottom of the panel, not a
@@ -1911,7 +1912,7 @@ body.detail-open{overflow:hidden}
              header row cannot. -->
         <div class="menu-lang" id="menuLang"></div>
         <div class="menu-cta">
-          <a href="#enterprise" class="btn" data-i18n="for_enterprise">Hiring intel</a>
+          <a href="/hiring-intelligence" class="btn" data-i18n="for_enterprise">Hiring intel</a>
           <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Get started ↗</button>
         </div>
       </nav>
@@ -2263,7 +2264,7 @@ body.detail-open{overflow:hidden}
                with the docs, legal and blog pages, so every public page links in. -->
           <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
           <a href="/demo" data-i18n="footer_demo">Product demo</a>
-          <a href="#enterprise" data-i18n="for_enterprise">Hiring intel</a>
+          <a href="/hiring-intelligence" data-i18n="for_enterprise">Hiring intel</a>
         </div>
         <div class="f-col">
           <h4 data-i18n="footer_col_company">Company</h4>
@@ -12588,7 +12589,8 @@ function renderCoverage(panel){
   }
   // The maintenance backstop writes today's row before today's crawl has run (0 employers
   // observed). The views below use the newest measured day, so the banner names that one.
-  var d = panel.filter(function(r){ return (r.companies_observed || 0) > 0; })[0] || panel[0];
+  var best = Math.max.apply(null, panel.slice(0, 14).map(function(r){ return r.companies_observed || 0; }));
+  var d = panel.filter(function(r){ return (r.companies_observed || 0) > 0 && r.companies_observed >= 0.4 * best; })[0] || panel[0];
   var pending = d !== panel[0] ? " · <span style='opacity:.7'>" + esc(String(panel[0].snapshot_date)) +
     " is not measured yet (today's crawl has not finished); figures use " + esc(String(d.snapshot_date)) + ".</span>" : "";
   var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
