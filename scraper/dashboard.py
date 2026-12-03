@@ -6261,12 +6261,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
         return False
 
+    def send_response(self, code, message=None):
+        self._status_sent = True
+        super().send_response(code, message)
+
+    def _answer_crash(self):
+        """A handler that raised used to just drop the connection: the visitor saw a gateway
+        502 and nothing reached Axiom or Sentry."""
+        log.exception("unhandled error on %s %s", self.command, self.path.split("?")[0])
+        if not self._status_sent:
+            try:
+                self.send_json({"error": "unhandled error"}, 500)
+            except OSError:
+                pass
+        self.close_connection = True
+
     def do_GET(self):
         if not self._admit_request():
             return
         try:
+            self._status_sent = False
             with telemetry.transaction("GET", self.path) as self._tx:
                 self._do_GET()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.close_connection = True
+        except Exception:
+            self._answer_crash()
         finally:
             self._release_pool()
             _request_slots.release()
@@ -6275,8 +6295,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._admit_request():
             return
         try:
+            self._status_sent = False
             with telemetry.transaction("POST", self.path) as self._tx:
                 self._do_POST()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.close_connection = True
+        except Exception:
+            self._answer_crash()
         finally:
             self._release_pool()
             _request_slots.release()

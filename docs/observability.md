@@ -45,6 +45,9 @@ Where each latency question is answered, so nobody has to add a fourth tool:
 - **Worker:** `job-scraper-worker` ships to Axiom as `service = employed-worker`. On the edge,
   `scraper/deployment/.env` is a symlink to `../.env`; without it a bare `docker compose up`
   gives the container empty secrets.
+- A handler that raises answers 500 and logs the traceback (it used to drop the connection: an
+  unlogged gateway 502). `checkout_failed` in PostHog records checkout answers that did not come
+  from the app (status, `cf-ray`, `server`).
 - Deliberate "retry shortly" 503s (`index_not_ready`, `Busy`) log as warnings, not errors.
   The client's `api_fetch_error` skips requests the page itself aborted (a newer filter click);
   the 20s feed timeout still counts.
