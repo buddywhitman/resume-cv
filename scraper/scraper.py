@@ -57,6 +57,9 @@ except Exception:  # rapidfuzz missing, scorer import broken - never fail a scra
     def watch_custom_skills(_conn): return []
 import taxonomy
 import inference
+from evidence import VERSION as EVIDENCE_VERSION, reconcile as evidence_reconcile
+from evidence import variants as evidence_variants
+import description_store
 import compensation
 import telemetry
 import analytics
@@ -1511,6 +1514,9 @@ class JobPosting:
     # overwriting a level derived from a real description with a title-only default.
     level_inferred: bool = False
     yoe_stated: bool = True
+    # Not a jobs column: the EvidenceRank trace (evidence/), stored beside the description
+    # in job_descriptions so every tag can be traced to the atoms that produced it.
+    evidence_trace: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
@@ -1706,6 +1712,21 @@ class JobPosting:
             self.inferred_signals = inferred
         except Exception as e:
             log.debug(f"inference failed for {self.title!r}: {e}")
+
+        # --- EvidenceRank layers 1-2 (evidence/) -----------------------------------
+        # Reads the description by zone with negation and modality, and corrects only in
+        # the direction of not excluding: "degree not required", "3-5 years preferred",
+        # "new grads encouraged to apply". Also rescues a title no phrase matched because
+        # of a typo. Own try block: a bug here must never cost the facts already found.
+        try:
+            if not self.category_path:
+                self.category_path = evidence_variants.rescue_category(self.title or "", desc) or ""
+            if desc:
+                ev = evidence_reconcile(self)
+                self.evidence_trace = {"v": EVIDENCE_VERSION, **ev.trace(),
+                                       "changes": getattr(ev, "changes", [])}
+        except Exception as e:
+            log.debug(f"evidence pass failed for {self.title!r}: {e}")
 
         # Employer-stated pay. Deliberately OUTSIDE the inference block above and never
         # added to `inferred_signals`: this is not a deduction, it is a quote from the
@@ -1927,7 +1948,7 @@ class DB:
                         (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, location_scopes)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
-                        last_seen_at = NOW(), is_active = TRUE,
+                        last_seen_at = NOW(), is_active = TRUE, closed_at = NULL, closed_reason = NULL,
                         -- Refresh derived columns on re-scrape too. Without this a row
                         -- inserted before a classifier existed keeps its old value for
                         -- ever, because dedup means it is never re-inserted.
@@ -2047,6 +2068,15 @@ class DB:
                 inserted_count = len(jobs)
         except Exception as e:
             log.error(f"DB batch insert error: {e}")
+            return inserted_count
+        # Phase 0 of EvidenceRank: keep the description the tags were derived from, so a
+        # better tagger can re-read it and PersonaBench can judge it (description_store.py).
+        # Separate try: a failure here must never cost the rows just written.
+        try:
+            with self.conn.cursor() as cur:
+                description_store.store(cur, description_store.rows_from_jobs(jobs, "ingest"))
+        except Exception as e:
+            log.warning(f"description store failed: {e}")
         return inserted_count
 
     def touch_seen(self, target_id: str, fingerprints) -> int:
@@ -2082,7 +2112,8 @@ class DB:
                     cur.execute(
                         """
                         UPDATE jobs
-                        SET last_seen_at = NOW(), is_active = TRUE
+                        SET last_seen_at = NOW(), is_active = TRUE,
+                            closed_at = NULL, closed_reason = NULL
                         WHERE target_id = %s AND fingerprint = ANY(%s);
                         """,
                         (target_id, fps[i:i + 2000]),
@@ -2101,8 +2132,8 @@ class DB:
                 cur.execute(
                     """
                     UPDATE jobs
-                    SET is_active = FALSE
-                    WHERE target_id = %s AND last_seen_at < %s;
+                    SET is_active = FALSE, closed_at = NOW(), closed_reason = 'board_diff'
+                    WHERE target_id = %s AND last_seen_at < %s AND is_active;
                     """,
                     (target_id, scan_start_time)
                 )

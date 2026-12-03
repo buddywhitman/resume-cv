@@ -1,0 +1,107 @@
+"""Phase 0 against a real Postgres: descriptions are stored at ingest, liveness closes and the
+board scan revives. Needs DATABASE_URL (CI's Postgres service, or a local scratch database).
+
+    DATABASE_URL=postgresql://postgres:postgres@localhost/job_alerts python -m unittest tests.test_phase0_storage_e2e
+"""
+import os
+import sys
+import time
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+DSN = os.getenv("DATABASE_URL", "")
+
+
+@unittest.skipUnless(DSN, "needs DATABASE_URL")
+class TestPhase0Storage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import psycopg2
+        import scraper as S
+        import liveness as L
+        cls.S, cls.L = S, L
+        cls.db = S.DB(DSN)
+        cls.conn = psycopg2.connect(DSN)
+        cls.conn.autocommit = True
+        cls.tid = f"phase0-test-{int(time.time())}"
+
+    @classmethod
+    def tearDownClass(cls):
+        with cls.conn.cursor() as cur:
+            cur.execute("DELETE FROM job_liveness WHERE job_id IN (SELECT id FROM jobs WHERE target_id = %s)", (cls.tid,))
+            cur.execute("DELETE FROM job_descriptions WHERE fingerprint IN (SELECT fingerprint FROM jobs WHERE target_id = %s)",
+                        (cls.tid,))
+            cur.execute("DELETE FROM jobs WHERE target_id = %s", (cls.tid,))
+        cls.conn.close()
+
+    def posting(self, n, desc):
+        p = self.S.JobPosting(target_id=self.tid, company="Acme", title=f"Data Analyst {n}",
+                              url=f"https://boards.greenhouse.io/acme-phase0/jobs/{900000 + n}",
+                              location="Bengaluru, India", description=desc)
+        p.compute_fingerprint()
+        return p
+
+    def test_description_stored_with_trace_and_change_detection(self):
+        p = self.posting(1, "A bachelor's degree is not required; equivalent experience welcome. "
+                            "You will build dashboards in SQL for the payments team.")
+        self.db.insert_many([p])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT description, evidence->>'education_policy', changed_at FROM job_descriptions "
+                        "WHERE fingerprint = %s", (p.fingerprint,))
+            text, policy, changed = cur.fetchone()
+        self.assertIn("dashboards in SQL", text)
+        self.assertEqual(policy, "negated")
+        # Same text again: changed_at stays. New text: it moves.
+        self.db.insert_many([p])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT changed_at FROM job_descriptions WHERE fingerprint = %s", (p.fingerprint,))
+            self.assertEqual(cur.fetchone()[0], changed)
+        p2 = self.posting(1, "Rewritten: you will own the SQL dashboards and the alerting for payments.")
+        self.db.insert_many([p2])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT changed_at > %s FROM job_descriptions WHERE fingerprint = %s", (changed, p.fingerprint))
+            self.assertTrue(cur.fetchone()[0])
+
+    def test_liveness_close_then_board_revives(self):
+        p = self.posting(2, "Analyst role. You will analyse payments data with SQL and Python every day.")
+        self.db.insert_many([p])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT id FROM jobs WHERE fingerprint = %s", (p.fingerprint,))
+            jid = cur.fetchone()[0]
+        now = time.time()
+        res = [{"id": jid, "url": p.url, "state": self.L.CLOSED, "reason": "greenhouse_api_404",
+                "http_status": 404, "checked_ts": now}]
+        stats = self.L.apply_results(self.conn, res, apply=True)
+        self.assertEqual(stats["closed"], 1)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT is_active, closed_reason FROM jobs WHERE id = %s", (jid,))
+            self.assertEqual(cur.fetchone(), (False, "greenhouse_api_404"))
+        # The board lists it again: touch_seen revives it and clears the close.
+        self.db.touch_seen(self.tid, [p.fingerprint])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT is_active, closed_at FROM jobs WHERE id = %s", (jid,))
+            self.assertEqual(cur.fetchone(), (True, None))
+
+    def test_unknown_never_closes(self):
+        p = self.posting(3, "Analyst role. You will analyse logistics data with SQL and Python every day.")
+        self.db.insert_many([p])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT id FROM jobs WHERE fingerprint = %s", (p.fingerprint,))
+            jid = cur.fetchone()[0]
+        res = [{"id": jid, "url": p.url, "state": self.L.UNKNOWN, "reason": "http_429", "http_status": 429,
+                "checked_ts": time.time()}]
+        self.L.apply_results(self.conn, res, apply=True)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT j.is_active, l.state, l.unknown_runs FROM jobs j JOIN job_liveness l ON l.job_id = j.id "
+                        "WHERE j.id = %s", (jid,))
+            self.assertEqual(cur.fetchone(), (True, "unknown", 1))
+
+    def test_export_selects_rows_without_a_clean_board_scan(self):
+        rows = self.L.export_candidates(self.conn, 100000)
+        self.assertTrue(any(r["target_id"] == self.tid for r in rows))
+
+
+if __name__ == "__main__":
+    unittest.main()

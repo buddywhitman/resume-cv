@@ -32,6 +32,7 @@ import psycopg2
 import psycopg2.extras
 from dotenv import load_dotenv
 
+import description_store
 import scraper as S
 import taxonomy
 
@@ -81,7 +82,7 @@ def retry_delay(tries: int, retry_after=None, rand=None) -> float:
     return max(BACKOFF_BASE / 2, (rand or random.random)() * ceiling)
 
 PENDING_SQL = """
-    SELECT id, target_id, company, title, url, """ + ", ".join("jobs." + f for f in FIELDS) + """
+    SELECT id, fingerprint, target_id, company, title, url, """ + ", ".join("jobs." + f for f in FIELDS) + """
     FROM jobs LEFT JOIN refresh_retry rr ON rr.job_id = jobs.id
     WHERE is_active = TRUE AND refreshed_at IS NULL AND url IS NOT NULL AND url <> ''
       AND (rr.next_try_at IS NULL OR rr.next_try_at <= NOW())
@@ -121,11 +122,17 @@ def derive(row: dict, text: str, places: list) -> dict | None:
         return None
     if moved:
         posting.enrich()
+    if usable:
+        # Kept beside the row (description_store), popped before the diff in main().
+        desc = {"_description": posting.description, "_evidence": posting.evidence_trace or None}
+    else:
+        desc = {}
     if not usable:
         # Only the places are new: re-derive just what they decide.
         return {"location": posting.location, "location_scope": posting.location_scope,
                 "location_scopes": list(posting.location_scopes or [])}
     return {
+        **desc,
         "location": posting.location, "role_type": posting.role_type,
         "industry_domain": posting.industry_domain, "yoe_min": posting.yoe_min,
         "grad_year": posting.grad_year, "tech_stack": list(posting.tech_stack or []),
@@ -246,6 +253,31 @@ class _Stub:
         self.url, self.location, self.fetch_status, self.retry_after = url, location, None, None
 
 
+def relay_fetch(args) -> None:
+    """--fetch: read and re-derive the exported rows with no database at all."""
+    i, n = (int(x) for x in args.shard.split("/"))
+    rows = []
+    with open(args.fetch[0]) as f:
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                if int(r["id"]) % n == i:
+                    rows.append(r)
+    targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in targets}
+    results = {}
+    for start in range(0, len(rows), 400):
+        chunk = rows[start:start + 400]
+        results.update(asyncio.run(run_chunk(chunk, by_id, args.concurrency)))
+    with open(args.fetch[1], "w") as f:
+        for r in rows:
+            new = results.get(r["id"])
+            f.write(json.dumps({"id": r["id"], "new": new, "_status": r.get("_status"),
+                                "_retry_after": r.get("_retry_after")}, default=_plain) + "\n")
+    print(f"shard {i}/{n}: fetched {len(rows)}, readable {sum(1 for r in rows if results.get(r['id']))}"
+          f" -> {args.fetch[1]}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
@@ -253,7 +285,18 @@ def main():
     ap.add_argument("--concurrency", type=int, default=10)
     ap.add_argument("--restore", default="")
     ap.add_argument("--dsn", default=DB_DSN)
+    # Relay mode (docs/deployment/actions-offload.md): the network-heavy middle runs on
+    # GitHub-hosted runners, the database ends run on the edge node. Same code path as a
+    # local run; only where each step happens changes.
+    ap.add_argument("--export", metavar="ROWS.jsonl", help="write the pending rows' ids and urls, then stop")
+    ap.add_argument("--fetch", nargs=2, metavar=("ROWS.jsonl", "OUT.jsonl"),
+                    help="no database: fetch and re-derive those rows, write the results")
+    ap.add_argument("--shard", default="0/1", help="with --fetch: i/n, rows whose id %% n == i")
+    ap.add_argument("--ingest", nargs="+", metavar="OUT.jsonl", help="write fetched results (needs --apply)")
     args = ap.parse_args()
+
+    if args.fetch:
+        return relay_fetch(args)
     conn = psycopg2.connect(args.dsn, connect_timeout=15)
 
     if args.restore:
@@ -274,18 +317,47 @@ def main():
     with conn.cursor() as cur:
         cur.execute(RETRY_SQL)
     conn.commit()
+    fetched = None
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-        cur.execute(PENDING_SQL, [args.limit])
+        if args.ingest:
+            fetched = {}
+            for path in args.ingest:
+                with open(path) as f:
+                    for line in f:
+                        if line.strip():
+                            rec = json.loads(line)
+                            fetched[int(rec["id"])] = rec
+            # Fresh rows from the database (correct types for the diff), only those fetched.
+            cur.execute(PENDING_SQL.replace("WHERE is_active = TRUE", "WHERE jobs.id = ANY(%s) AND is_active = TRUE"),
+                        [list(fetched), len(fetched) or 1])
+        else:
+            cur.execute(PENDING_SQL, [args.limit])
         rows = [dict(r) for r in cur.fetchall()]
     print(f"postings not yet re-read: {len(rows)} (limit {args.limit})")
     if not rows:
         conn.close()
         return
+    if args.export:
+        with open(args.export, "w") as f:
+            for r in rows:
+                f.write(json.dumps({"id": r["id"], "target_id": r["target_id"], "company": r["company"],
+                                    "title": r["title"], "url": r["url"], "location": r["location"]}) + "\n")
+        print(f"exported {len(rows)} rows -> {args.export}")
+        conn.close()
+        return
 
-    results = asyncio.run(run_chunk(rows, by_id, args.concurrency))
+    if fetched is not None:
+        results = {}
+        for row in rows:
+            rec = fetched.get(row["id"]) or {}
+            row["_status"], row["_retry_after"] = rec.get("_status"), rec.get("_retry_after")
+            results[row["id"]] = rec.get("new")
+    else:
+        results = asyncio.run(run_chunk(rows, by_id, args.concurrency))
     stats = {"read": 0, "unreadable": 0, "retry": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
     retry = []
     log = []
+    desc_rows = []
     with conn.cursor() as cur:
         for row in rows:
             new = results.get(row["id"])
@@ -296,6 +368,10 @@ def main():
                     retry.append((row["id"], row.get("_retry_after")))
                 continue
             stats["read"] += 1
+            text = new.pop("_description", None)
+            evidence = new.pop("_evidence", None)
+            if text and row.get("fingerprint"):
+                desc_rows.append((row["fingerprint"], text, "refresh", evidence))
             row["_title_field"] = taxonomy.classify_category(row["title"] or "")
             diff = changes(row, new)
             if not diff:
@@ -325,6 +401,11 @@ def main():
             waiting = {jid for jid, _ in retry}
             done = [r["id"] for r in rows if r["id"] not in waiting] + given_up
             cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", (done,))
+            # Phase 0 of EvidenceRank: keep the text we just read (description_store).
+            try:
+                stats["stored"] = description_store.store(cur, desc_rows)
+            except Exception as e:
+                print(f"  description store failed: {e}")
     if args.apply:
         UNDO_DIR.mkdir(exist_ok=True)
         path = UNDO_DIR / f"refresh_{datetime.date.today():%Y%m%d}.jsonl.gz"

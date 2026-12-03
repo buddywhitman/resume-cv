@@ -394,9 +394,68 @@ CREATE TABLE IF NOT EXISTS ops_resources (
 );
 """
 
+# Phase 0 of EvidenceRank (docs/evidencerank.md): the description text itself, kept OFF the
+# hot `jobs` row so the feed index's COPY and every refresh UPDATE stay as narrow as before.
+# Descriptions used to be read at ingest and thrown away, so a better tagger could only
+# re-read titles and nothing could be learned from text we no longer had. TOAST compresses
+# the text; lz4 where the server supports it (PG14+ built with lz4), pglz otherwise.
+# `evidence` is the EvidenceRank trace for the tags written with this text.
+JOB_DESCRIPTIONS_SQL = """
+CREATE TABLE IF NOT EXISTS job_descriptions (
+    fingerprint  TEXT PRIMARY KEY,
+    description  TEXT NOT NULL,
+    desc_sha1    TEXT NOT NULL,
+    chars        INTEGER NOT NULL,
+    source       TEXT NOT NULL DEFAULT 'ingest',
+    evidence     JSONB,
+    stored_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    changed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+DO $$ BEGIN
+    ALTER TABLE job_descriptions ALTER COLUMN description SET COMPRESSION lz4;
+EXCEPTION WHEN others THEN NULL;
+END $$;
+"""
+
+# Liveness (docs/liveness.md): the employer's careers site is the source of truth, so a
+# posting it took down must leave the feed before anyone spends a minute applying. Board-level
+# diffs (touch_seen + purge_stale_target_listings) cover boards whose scrape succeeded; the
+# per-posting checker (liveness.py) covers everything else and the moment of the Apply click.
+# Check bookkeeping lives in its own table so a sweep of 100k rows does not rewrite 100k
+# `jobs` rows; `jobs` only changes when a posting actually closes.
+JOB_LIVENESS_SQL = """
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS closed_reason TEXT;
+CREATE TABLE IF NOT EXISTS job_liveness (
+    job_id        BIGINT PRIMARY KEY,
+    checked_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    state         TEXT NOT NULL,          -- open | closed | unknown
+    http_status   INTEGER,
+    reason        TEXT,
+    unknown_runs  INTEGER NOT NULL DEFAULT 0,
+    next_check_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_job_liveness_next ON job_liveness (next_check_at);
+"""
+
+# Append-only log of every benchmark and sweep that could end up in a publication
+# (research_ledger.py, research/README.md). `payload` holds the whole entry as written to JSONL.
+RESEARCH_LEDGER_SQL = """
+CREATE TABLE IF NOT EXISTS research_ledger (
+    id        BIGSERIAL PRIMARY KEY,
+    at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    kind      TEXT NOT NULL,
+    git_sha   TEXT,
+    code_hash TEXT,
+    runner    TEXT,
+    payload   JSONB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_research_ledger_kind ON research_ledger (kind, at DESC);
+"""
+
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
-    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL
+    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
 )

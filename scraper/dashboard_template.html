@@ -10076,7 +10076,19 @@ document.addEventListener("click", function(e){
 function doApply(id){
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return;
+  // Opened at once, exactly as before: the click never waits on a network call. Whether the role
+  // is still up is verified in the background (docs/liveness.md); if the employer has taken it down,
+  // the card goes and a message says why. noopener stays: the page we open is third-party content.
   window.open(j.url, "_blank", "noopener");
+  fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
+    .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
+    .then(function(res){
+      if (!res || res.state !== "closed") return;
+      toast(j.co + " has taken this role down, so it has been removed from your feed. The tab you opened may show a closed posting.");
+      var card = document.querySelector('.card[data-job="' + id + '"]');
+      if (card && card.parentNode) card.parentNode.removeChild(card);
+    })
+    .catch(function(){});
   toast("Opened " + j.co + " career page in a new tab.");
   var ctx = applyContext(j);
   recordApply(id, ctx);

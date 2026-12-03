@@ -1,0 +1,153 @@
+name: Liveness sweep (taken-down postings)
+
+# The employer's careers site is the source of truth. This retires every posting the employer
+# took down that the 8-hourly board diff could not see (docs/liveness.md).
+#
+# Built for GitHub's Free plan (2,000 hosted minutes a month, shared with CI):
+#   plan   [self-hosted, edge-node]  free. Exports candidates (read-only), then asks
+#                                    scripts/hosted_budget.py whether the month can afford a
+#                                    hosted run. Picks the runner for the probe.
+#   probe  one job, one runner       hosted when the month is under the ceiling (default 1,200
+#                                    of 2,000 minutes), else the edge node at low concurrency.
+#                                    A single job: every extra job rounds up to a whole minute.
+#   apply  [self-hosted, edge-node]  free. Writes job_liveness, retires closed rows, logs the run
+#                                    to research_ledger.
+# Worst case per hosted run is its timeout (8 min): 2 runs a day is at most ~480 minutes, and the
+# ceiling stops scheduled work first when CI is burning the month. No DB credential in GitHub.
+# With the edge node offline nothing starts (no database to read), which costs nothing.
+
+on:
+  schedule:
+    - cron: "17 6,18 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Rows to check"
+        default: "5000"
+      apply:
+        description: "Write results (false = dry run)"
+        type: boolean
+        default: true
+      force_edge:
+        description: "Probe on the edge node even if hosted minutes remain"
+        type: boolean
+        default: false
+
+concurrency:
+  group: liveness-sweep
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read      # hosted_budget.py reads job timings
+
+env:
+  RELAY: /home/buddywhitman/guaq-ai/employed/scraper/relay
+  HOSTED_PROBE_MINUTES: "8"     # keep equal to the probe job's timeout-minutes
+
+jobs:
+  plan:
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 15
+    outputs:
+      rows: ${{ steps.pick.outputs.rows }}
+      hosted: ${{ steps.pick.outputs.hosted }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/hosted_budget.py
+          sparse-checkout-cone-mode: false
+      - name: Export candidates (read-only)
+        run: |
+          mkdir -p "$RELAY"
+          docker exec job-scraper-worker sh -c 'rm -f /app/relay/liveness-*.jsonl' || true
+          docker exec -w /app job-scraper-worker python /app/liveness.py export \
+            --limit "${{ inputs.limit || '5000' }}" --out /app/relay/liveness-candidates.jsonl
+          cp "$RELAY/liveness-candidates.jsonl" ./liveness-candidates.jsonl
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          rows=$(wc -l < liveness-candidates.jsonl)
+          hosted=false
+          if [ "$rows" -gt 0 ] && [ "${{ inputs.force_edge }}" != "true" ] \
+             && python3 scripts/hosted_budget.py --need "$HOSTED_PROBE_MINUTES" > budget.json; then
+            hosted=true
+          fi
+          if [ "$hosted" = false ] && [ "$rows" -gt 1500 ]; then      # gentle on the home link
+            head -n 1500 liveness-candidates.jsonl > c.tmp && mv c.tmp liveness-candidates.jsonl
+            cp liveness-candidates.jsonl "$RELAY/liveness-candidates.jsonl"; rows=1500
+          fi
+          echo "rows=$rows" >> "$GITHUB_OUTPUT"; echo "hosted=$hosted" >> "$GITHUB_OUTPUT"
+          { echo "### Plan"; echo "rows: $rows, hosted probe: $hosted"; cat budget.json 2>/dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liveness-candidates
+          path: liveness-candidates.jsonl
+          retention-days: 2
+
+  probe-hosted:
+    needs: plan
+    if: needs.plan.outputs.rows != '0' && needs.plan.outputs.hosted == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            scraper/liveness.py
+            scraper/crawl_policy.py
+            scraper/db_schema.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: liveness-candidates
+      - name: Probe
+        run: |
+          python3 -m pip install -q httpx==0.26.0 python-dotenv==1.0.1
+          cd scraper && python3 liveness.py probe --in ../liveness-candidates.jsonl \
+            --out ../liveness-results.jsonl --concurrency 24 --per-host 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liveness-results
+          path: liveness-results.jsonl
+          retention-days: 3
+
+  probe-edge:
+    needs: plan
+    if: needs.plan.outputs.rows != '0' && needs.plan.outputs.hosted != 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 40
+    steps:
+      - name: Probe at low concurrency (the hosted budget is spent)
+        run: |
+          docker exec -w /app job-scraper-worker sh -c \
+            'nice -n 15 python liveness.py probe --in /app/relay/liveness-candidates.jsonl --out /app/relay/liveness-results-edge.jsonl --concurrency 4 --per-host 1'
+      - run: cp "$RELAY/liveness-results-edge.jsonl" ./liveness-results.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liveness-results
+          path: liveness-results.jsonl
+          retention-days: 3
+
+  apply:
+    needs: [plan, probe-hosted, probe-edge]
+    if: always() && needs.plan.outputs.rows != '0' && (needs.probe-hosted.result == 'success' || needs.probe-edge.result == 'success')
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: liveness-results
+          path: results
+      - name: Apply (${{ (github.event_name == 'schedule' || inputs.apply) && 'write' || 'dry run' }})
+        run: |
+          cp results/liveness-results.jsonl "$RELAY/liveness-results.jsonl"
+          FLAG=""
+          if [ "${{ github.event_name == 'schedule' || inputs.apply }}" = "true" ]; then FLAG="--apply"; fi
+          docker exec -w /app job-scraper-worker sh -c "python /app/liveness.py apply --in /app/relay/liveness-results.jsonl $FLAG" \
+            | tee summary.txt
+          { echo '### Liveness sweep'; echo '```'; cat summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          docker exec job-scraper-worker sh -c 'rm -f /app/relay/liveness-*.jsonl' || true

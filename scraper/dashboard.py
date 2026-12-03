@@ -17,6 +17,7 @@ import urllib.parse
 import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from html.parser import HTMLParser
+import html as _html
 from pathlib import Path
 import psycopg2
 import psycopg2.extras          # Json() for the jsonb columns; not pulled in by `import psycopg2`
@@ -55,6 +56,7 @@ from blog_data import (
 from html import escape as _esc
 import api_keys
 import apply_tracking
+import liveness
 import company_alerts
 import clerk_oauth
 import referral_payouts
@@ -4973,6 +4975,60 @@ DASHBOARD_ADMISSION_WAIT_S = float(os.getenv("DASHBOARD_ADMISSION_WAIT_S", "5"))
 _request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
 
 
+# --- liveness at the moment of applying (liveness.py, docs/liveness.md) -------------------
+# A role the employer took down must not cost anyone a minute. Before /go redirects, and when
+# the feed's Apply button asks /api/job/<id>/live, a row that no scan has re-confirmed lately
+# is checked against the employer's own page with a short timeout. Fresh rows skip the check,
+# so the common case adds one primary-key read, not a network call.
+LIVE_FRESH_SQL = """
+SELECT j.url, j.company, j.title, j.is_active, j.closed_at,
+       (j.last_seen_at > NOW() - INTERVAL '3 hours') AS seen_recently,
+       (l.state = 'open' AND l.checked_at > NOW() - INTERVAL '6 hours') AS checked_recently
+FROM jobs j LEFT JOIN job_liveness l ON l.job_id = j.id
+WHERE j.id = %s
+"""
+LIVE_CHECK_ENABLED = os.getenv("LIVE_CHECK_ON_APPLY", "true").lower() in ("1", "true", "yes")
+
+
+def job_liveness_gate(conn, job_id: int) -> dict:
+    """{'url','company','title','state','checked'}; state is open | closed | unknown | missing.
+    Never raises; an error reads as unknown, which still lets the person through."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute(LIVE_FRESH_SQL, (job_id,))
+            row = cur.fetchone()
+        if not row:
+            return {"state": "missing"}
+        url, company, title, active, closed_at, seen_recently, checked_recently = row
+        out = {"url": url, "company": company, "title": title, "checked": False}
+        if not active:
+            return {**out, "state": "closed"}
+        if seen_recently or checked_recently or not LIVE_CHECK_ENABLED:
+            return {**out, "state": "open"}
+        res = liveness.check_now(url)
+        out["checked"] = True
+        closed = liveness.record_click_check(conn, job_id, res)
+        conn.commit()
+        return {**out, "state": "closed" if closed else res.get("state", "unknown")}
+    except Exception as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        log.warning(f"liveness gate failed for job {job_id}: {e}")
+        return {"state": "unknown"}
+
+
+TAKEN_DOWN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>This role was taken down</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 20px;color:#14110F;background:#FFF9EC}
+a{color:#6C3BF4}h1{font-size:24px;line-height:1.25}</style></head><body>
+<h1>{company} has taken this role down</h1>
+<p><b>{title}</b> is no longer on {company}'s careers site, so we removed it from Employed before you spent time on an application.</p>
+<p><a href="/feed">Back to your feed</a></p></body></html>"""
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.0"
 
@@ -5613,13 +5669,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         signed = bool(job_id) and apply_tracking.verify(clerk, job_id, surface, query.get("t", [""])[0])
         dest = None
         conn = None
+        gone = None
         try:
             conn = db_pool.getconn() if (db_pool and job_id) else None
             if conn:
+                gate = job_liveness_gate(conn, job_id)
+                if gate.get("state") == "closed":
+                    gone = gate
                 with conn.cursor() as cur:
                     cur.execute("SELECT url FROM jobs WHERE id = %s;", (job_id,))
                     row = cur.fetchone()
-                    dest = row[0] if row and row[0] else None
+                    dest = row[0] if row and row[0] and not gone else None
                     if dest:
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
@@ -5632,6 +5692,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         finally:
             if conn:
                 db_pool.putconn(conn)
+        if gone:
+            self.send_html(TAKEN_DOWN_HTML.replace("{company}", _html.escape(gone.get("company") or "The employer"))
+                           .replace("{title}", _html.escape(gone.get("title") or "This role")), 410)
+            return
         if dest and urllib.parse.urlparse(dest).scheme in ("http", "https"):
             if signed:
                 analytics.capture("apply_recorded", clerk, job_id=job_id, surface=surface,
@@ -7516,6 +7580,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # until now its only record was a line in a log file on the edge node.
                 telemetry.capture(e, route="/api/jobs", clerk_id=user_clerk_id)
                 self.send_json({"error": str(e)}, 500)
+            return
+
+        # Is this posting still open on the employer's site? Asked by the feed's Apply button
+        # before it navigates (docs/liveness.md). Public: it reveals nothing a visit to the
+        # posting would not, and a closed answer also retires the row for everyone.
+        elif path.startswith("/api/job/") and path.endswith("/live"):
+            parts = path.split("/")
+            try:
+                job_db_id = int(parts[3])
+            except (IndexError, ValueError):
+                self.send_json({"error": "bad job id"}, 400)
+                return
+            conn = db_pool.getconn() if db_pool else None
+            if not conn:
+                self.send_json({"state": "unknown"})
+                return
+            try:
+                gate = job_liveness_gate(conn, job_db_id)
+            finally:
+                db_pool.putconn(conn)
+            self.send_json({"id": job_db_id, "state": gate.get("state", "unknown"),
+                            "checked": bool(gate.get("checked"))}, cache_control="no-store")
             return
 
         # 8. Referral Contacts & Cold DM Finder API

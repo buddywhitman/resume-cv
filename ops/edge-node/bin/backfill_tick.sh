@@ -20,6 +20,14 @@ inside() { docker exec "$C" sh -c "$1" 2>/dev/null; }
 
 docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down"; exit 0; }
 
+# Hand-over switch: `touch ~/ops/state/refresh-offloaded` once the laptop (ops/laptop/drain.py) is
+# doing the bulk re-read, so the two never read the same rows twice; remove the file to take it back.
+# The limited edge hardware is the wrong place for the bulk fetching once a stronger machine exists.
+if [ -f /home/buddywhitman/ops/state/refresh-offloaded ]; then
+  inside 'pkill -f "[r]b3.sh"' && log "stopped local backfill: offloaded to Actions"
+  exit 0
+fi
+
 # The pass keeps running during a scrape, at lower concurrency (see rb3.sh).
 
 if inside 'ps aux | grep -q "[r]b3.sh"'; then

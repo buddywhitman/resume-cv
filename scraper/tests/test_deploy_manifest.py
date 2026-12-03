@@ -100,6 +100,16 @@ class TestDeployManifest(unittest.TestCase):
             "deploy.ps1 does not ship these, so the container keeps running whatever the "
             f"last built image holds for them: {missing}")
 
+    def test_imported_packages_ship_every_module(self):
+        """The import walk above follows top-level modules only. A package the entrypoints
+        import (evidence/ from scraper.py) must ship every file in it, or the container runs
+        a half-updated package."""
+        shipped = _deploy_ps1_files()
+        for pkg in ("evidence",):
+            files = sorted(f"{pkg}/{p.name}" for p in (SCRAPER_DIR / pkg).glob("*.py"))
+            missing = [f for f in files if f not in shipped]
+            self.assertFalse(missing, f"{pkg}/ is imported by an entrypoint but not shipped: {missing}")
+
     def test_ci_and_deploy_ps1_agree(self):
         """A file deployed by hand but not by CI (or vice versa) means the two paths
         produce different containers, which is worse than either being wrong alone."""

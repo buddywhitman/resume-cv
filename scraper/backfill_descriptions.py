@@ -33,6 +33,8 @@ from pathlib import Path
 import httpx
 import psycopg2
 import psycopg2.extras
+
+import description_store
 from dotenv import load_dotenv
 
 import scraper as S
@@ -95,6 +97,7 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
     stats = {"fetched": 0, "no_text": 0, "updated": 0, "gained_visa": 0,
              "gained_edu": 0, "gained_stack": 0, "gained_yoe": 0}
     pending = []
+    desc_rows = []
 
     async with httpx.AsyncClient(follow_redirects=True, timeout=30,
                                  headers={"User-Agent": UA}) as client:
@@ -118,6 +121,9 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 stats["gained_stack"] += 1
             if (posting.yoe_min or 0) > 0:
                 stats["gained_yoe"] += 1
+            # sha1(url) is the row's fingerprint for every row since ADR 020.
+            posting.compute_fingerprint()
+            desc_rows.append((posting.fingerprint, text, "backfill", posting.evidence_trace or None))
             # Collected, not written here. A psycopg2 connection is not safe to use from
             # several coroutines at once, and gather(return_exceptions=True) swallowed the
             # resulting errors silently - the first run of this reported "updated: 0"
@@ -165,6 +171,11 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 except Exception as e:
                     conn.rollback()
                     print(f"  update failed for job {params[-1]}: {e}")
+            try:
+                stats["stored"] = description_store.store(cur, desc_rows)
+            except Exception as e:
+                conn.rollback()
+                print(f"  description store failed: {e}")
         conn.commit()
     return stats
 
