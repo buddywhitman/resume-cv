@@ -29,9 +29,15 @@ ORGS = {
     "in_kolkata": ("placement and academic teams in Kolkata", "india", "Kolkata", r"\mkolkata\M"),
     "in_ahmedabad": ("placement and academic teams in Ahmedabad", "india", "Ahmedabad", r"\m(ahmedabad|gandhinagar)\M"),
     "in_all": ("institutions in India", "india", "India", r"."),
+    "us_all": ("teams in the United States", "us", "the United States", r"."),
+    "ca_all": ("teams in Canada", "ca", "Canada", r"."),
+    "au_all": ("teams in Australia", "au", "Australia", r"."),
+    "ae_all": ("teams in the United Arab Emirates", "ae", "the United Arab Emirates", r"."),
+    "sg_all": ("teams in Singapore", "sg", "Singapore", r"."),
+    "ie_all": ("teams in Ireland", "ie", "Ireland", r"."),
     "gb_all": ("teams in the United Kingdom", "uk", "United Kingdom", r"."),
 }
-COUNTRY = {"india": "India", "uk": "United Kingdom", "us": "United States", "ca": "Canada"}
+COUNTRY = {"au": "Australia", "ae": "the United Arab Emirates", "sg": "Singapore", "ie": "Ireland", "india": "India", "uk": "United Kingdom", "us": "United States", "ca": "Canada"}
 FIELDS = {"engineering": "Engineering and software", "data_ai": "Data and AI", "product": "Product",
           "design": "Design", "media": "Media", "business": "Business, sales and marketing",
           "finance": "Finance", "legal": "Legal", "people": "People and HR", "operations": "Operations",
@@ -86,7 +92,7 @@ def collect():
 
     import intel
     as_of = __import__("datetime").date.today().isoformat()
-    sec = intel.sectors(psycopg2.connect(os.environ["DATABASE_URL"], options="-c default_transaction_read_only=on -c statement_timeout=60000"), days=30)
+    sec = intel.sectors(psycopg2.connect(os.environ["DATABASE_URL"], options="-c default_transaction_read_only=on -c statement_timeout=240000"), days=30)
     json.dump({"as_of": as_of, "sectors": sec["rows"], "orgs": {
         slug: {"name": name, "country": COUNTRY[scope], "area": label, "local": rows(slug), "national": rows(scope)}
         for slug, (name, scope, label, _) in ORGS.items()}}, sys.stdout)

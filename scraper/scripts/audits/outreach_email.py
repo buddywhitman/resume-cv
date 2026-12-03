@@ -45,7 +45,7 @@ def expansion(row):
     seg, country = row["segment"], row["country"]
     if seg in MARKETS:
         return None
-    return CITY.get(row["city"], "in_all") if country == "IN" else "gb_all"
+    return CITY.get(row["city"], "in_all") if country == "IN" else f"{country.lower()}_all"
 
 
 def lead_paras(row, data):
@@ -78,7 +78,7 @@ def lead_paras(row, data):
 def build(slug, data):
     if isinstance(slug, dict):
         subject, paras = lead_paras(slug, data)
-        o = {"country": {"IN": "India", "GB": "United Kingdom"}.get(slug["country"], "")}
+        o = {"country": {"IN": "India", "GB": "United Kingdom", "AU": "Australia", "AE": "United Kingdom", "SG": "United Kingdom", "IE": "United Kingdom"}.get(slug["country"], "")}
         return render(subject, paras, o)
     kind, _, opener = LEADS[slug]
     o = data["orgs"][slug]
@@ -105,7 +105,7 @@ def build(slug, data):
 
 
 def render(subject, paras, o):
-    if o["country"] in ("United Kingdom", "India"):
+    if o["country"] in ("United Kingdom", "India", "Australia"):
         paras = [p.replace("programs", "programmes") if isinstance(p, str) else p for p in paras]
     sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI", "Guaq AI Private Limited, 162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India", f"pulkit@guaqai.me | +91 90030 37804 | {PAGE}"]
     text = "\n\n".join("\n".join("- " + i for i in p) if isinstance(p, list) else p for p in paras) + "\n\nRegards,\n" + "\n".join(sig)

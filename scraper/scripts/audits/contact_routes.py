@@ -19,10 +19,10 @@ UA = "Mozilla/5.0 (compatible; EmployedContactReader/1.0; +https://jobs.guaqai.m
 # per segment: acceptable local parts, best first
 ROLES = {
     "edu": r"placements?|tpo|cdc|training(and)?placements?|careers?(service|centre|center)?|planning(team)?|registrar|dean[._-]?academics?|partnerships?|procurement|purchase|info|enquir(y|ies)|contact",
-    "gov": r"research|data|skills|labou?r|economics?|partnerships?|procurement|info|enquir(y|ies)|contact(us)?",
+    "gov": r"research|data|skills|labou?r|economics?|invest(ment|ments|or(s)?services?|inus)?|fdi|promotion|partnerships?|procurement|info|enquir(y|ies)|contact(us)?|helpdesk",
     "econ": r"research|data|economics?|library|partnerships?|info|enquir(y|ies)|contact(us)?",
     "quant": r"data(partners|vendors|sourcing|services)?|vendors?|research|partnerships?|marketdata|info|contact(us)?",
-    "fund": r"research|data|partnerships?|institutional|info|contact(us)?|hello",
+    "fund": r"research|data|partnerships?|platform|portfolio|institutional|info|contact(us)?|hello|enquir(y|ies)",
     "strategy": r"strategy|research|insights?|partnerships?|alliances|procurement|info|contact(us)?|hello",
 }
 LINK = re.compile(r'href=["\']([^"\'#]+)["\']', re.I)
@@ -78,9 +78,9 @@ def find(row):
         if urlparse(u).netloc.endswith(dom) and WANT.search(u) and u not in links and not u.lower().endswith((".pdf", ".jpg", ".png", ".css", ".js")):
             links.append(u)
     links.sort(key=lambda u: 0 if re.search("placement|tpo|research|data", u, re.I) else 1)
-    links += [urljoin(base, p) for p in ("/contact", "/contact-us", "/placements") if urljoin(base, p) not in links]
+    links += [urljoin(base, p) for p in ("/contact", "/contact-us", "/placements", "/contactus", "/about/contact-us", "/placement") if urljoin(base, p) not in links]
     best = None
-    for u, r in [(base, home)] + [(u, None) for u in links[:7]]:
+    for u, r in [(base, home)] + [(u, None) for u in links[:9]]:
         try:
             if r is None:
                 if not rp.can_fetch(UA, u):
