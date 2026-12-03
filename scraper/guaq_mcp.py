@@ -249,7 +249,10 @@ TOOLS = [
                        "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
                        "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
-                       "lm_radar. Counts are live roles; new_30d is first seen by us, not posted-on; "
+                       "lm_radar. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
+                       "when it cannot be stated; say why. visa_breaks rows carry coverage: a break that "
+                       "coincides with our own board or re-tag events is not evidence of policy. "
+                       "Counts are live roles; new_30d is first seen by us, not posted-on; "
                        "sourced HQ and inferred home are labelled apart. Entity keys: "
                        "T:<ticker>, P:<parent>, S:<GICS sector>, I:<industry>, M:<market-cap band "
                        "mega|large|mid|small|micro|nano>, E:<employee band>, C:<company> or an "
@@ -307,7 +310,7 @@ TOOLS = [
                 "funding_stage": {"type": "string"}, "listed": {"type": "string", "description": "listed, private, unknown."},
                 "hq": {"type": "string", "description": "lm_*: sourced headquarters country."},
                 "by": {"type": "string", "description": "lm_breakdown: dimension(s), e.g. country,function. "
-                       "lm_flow: country, function, seniority, education, level or skill."},
+                       "lm_flow: country, city, function, seniority, education, level or skill."},
                 "keys": {"type": "string", "description": "lm_flow: values of by."},
                 "weeks": {"type": "integer", "description": "lm_flow: history weeks (26 at most; trial orgs less)."},
                 "forecast": {"type": "integer", "description": "lm_flow: weeks to forecast (0-12; 0 = none)."},
@@ -324,6 +327,13 @@ TOOLS = [
                 "candidates": {"type": "string", "enum": ["country", "city"]},
                 "within": {"type": "string", "description": "lm_clusters: country for city candidates."},
                 "sort": {"type": "string"}, "min_roles": {"type": "integer"},
+                "industry": {"type": "string"}, "cap_band": {"type": "string"}, "employee_band": {"type": "string"},
+                "min_base": {"type": "integer", "description": "movers, lm_screener, lm_radar: smallest base "
+                             "a change is stated on."},
+                "min_peer_roles": {"type": "integer", "description": "lm_fdi: prospect threshold."},
+                "w_demand": {"type": "number", "description": "lm_clusters: score weight."},
+                "w_growth": {"type": "number"}, "w_experienced": {"type": "number"},
+                "w_competition": {"type": "number"},
             },
             "required": ["endpoint"],
         },

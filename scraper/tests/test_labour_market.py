@@ -1,5 +1,6 @@
 """labour_market.py: persona analytics over a small synthetic FeedIndex (no database)."""
 import datetime as dt
+import json
 import os
 import sys
 import unittest
@@ -530,6 +531,27 @@ class TestSettingsAndWiring(unittest.TestCase):
         import guaq_mcp
         enum = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]["endpoint"]["enum"]
         self.assertTrue(set(lm.ENDPOINTS) <= set(enum))
+
+    def test_persona_endpoints_reach_every_public_surface(self):
+        import io
+
+        import dashboard
+        import guaq_cli
+        import guaq_mcp
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "openapi.json"),
+                  encoding="utf-8") as fh:
+            spec = json.load(fh)
+        enum = spec["paths"]["/v1/intel/{name}"]["get"]["parameters"][0]["schema"]["enum"]
+        self.assertEqual(sorted(enum), sorted(dashboard.INTEL_API_DOCS))
+        for name in lm.ENDPOINTS:
+            self.assertIn(name, dashboard.DOCS_HTML)
+        props = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]
+        for p in ("city", "by", "min_base", "min_peer_roles", "w_growth", "industry", "cap_band"):
+            self.assertIn(p, props)
+        seen = {}
+        with mock.patch.object(guaq_cli.Guaq, "intel", lambda self, n, **kw: seen.update(kw, name=n) or {}),                 mock.patch("sys.stdout", new_callable=io.StringIO):
+            guaq_cli.main(["--api-key", "k", "intel", "lm_flow", "--param", "city=pune", "--param", "by=country"])
+        self.assertEqual((seen["name"], seen["city"], seen["by"]), ("lm_flow", "pune", "country"))
 
     def test_not_ready(self):
         with self.assertRaises(lm.NotReady):

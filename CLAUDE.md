@@ -125,6 +125,10 @@ Each doc below is scoped to one area and self-contained - open only the one you 
   check), `purge_junk_listings.py` retro-apply, no fabricated per-job metadata, plus the
   running list of shipped data-quality traps (control-byte regexes, parked-domain hosts,
   stale `target_health` rows, chunked backfill runs).
+- **[docs/b2b-personas.md](docs/b2b-personas.md)** / **[docs/b2b-personas-api.md](docs/b2b-personas-api.md)** - the
+  four-audience workspaces (universities, government, investors, markets) and the `lm_*` API
+  (`labour_market.py`). A new endpoint or parameter also goes into `INTEL_API_DOCS`, `DOCS_HTML`,
+  `openapi.json`, `guaq_mcp.py`'s `hiring_intel` schema and the `plugins/` skills.
 - **[docs/billing.md](docs/billing.md)** - `dodo_payments.py`: tier-name-only checkout,
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
 - **[docs/mcp-connector.md](docs/mcp-connector.md)** - the hosted remote MCP server (`/mcp`, `mcp_transport.py`, `oauth_flow.py`, `mcp_widget.py`): tool metadata rules, OAuth/PKCE/DCR, the result widget for Claude and ChatGPT, /connectors and /support pages, /.well-known files, OpenID discovery + `/oauth/userinfo` (ChatGPT needs them), the free-plan API trial (50 calls until 2026-11-12), the Cloudflare skip rule and robots/sitemap/llms.txt for AI crawlers, marketplace submission checklist and the env vars it needs.

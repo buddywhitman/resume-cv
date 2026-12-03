@@ -72,7 +72,7 @@ Comma lists, OR within a param, AND across params: `country`, `city`, `function`
 | `lm_concepts` | `c=Name:kw1|kw2;Name2:kw3` (or preset ids) | per concept: roles, share, entry/mid/experienced split, top countries, top employers, top co-skills, weekly flow series |
 | `lm_curriculum` | `taught=skill1,skill2` or `programme=<preset>` | coverage (share of filtered postings asking >=1 taught skill), demand-weighted coverage, `missing` (top demanded not taught), `low_demand` (taught, little demand), per-skill table |
 | `lm_employers` | `sort=roles|new_30d|entry|growth`, `limit` | employers with roles, new_30d, entry roles, experienced roles, functions, cities, sector, hq/home (labelled), ticker, funding_stage, size bands |
-| `lm_flow` | `by=<dim>` optional, `keys`, `weeks` (<=26), `forecast=8` | weekly first-seen counts (new-board weeks excluded), optional Holt damped-trend forecast with 80% interval, `method` text |
+| `lm_flow` | `city`, `by=<dim>` optional, `keys`, `weeks` (<=26), `forecast=8` | weekly first-seen counts (new-board weeks excluded), optional Holt damped-trend forecast with 80% interval, `method` text |
 | `lm_region` | region via `country`/`city` | scorecard: roles, entry/experienced share, function + sector mix, top employers, top skills, foreign-employer share (sourced and inferred separately), new entrants (employers first appearing in the region in the panel within 90 days), salary medians where stated (by currency/period, with n) |
 | `lm_regions` | `regions=country:india,city:bengaluru,...` | scorecards side by side |
 | `lm_fdi` | region + optional `sector`/`function` | `foreign` employers in region ranked, `entrants`, `prospects` (employers hiring >= N in peer regions/sector but 0 in this region, ranked by size and growth) |
