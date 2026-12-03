@@ -1,0 +1,60 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+   Electrical Engineer, Power Electronics · battery management, ECU hardware, CAN and telemetry for a solar race car
+                    Bengaluru, India (IST, UTC+5:30) · Graduating July 2027; available to join in Bengaluru from July 2027.
+Electronics Head of a solar electric-vehicle race team: STM32H7/FreeRTOS low-voltage electronics with 40+ CAN sensor drivers, a
+custom battery-management architecture, and a 4 km 1 Hz telemetry link. Won 8 awards across ESVC 2025 and 2026; 2 provisional
+patents.
+EXPERIENCE
+Systems Head                                                                                                          Sep 2023 - Aug 2026
+Team SolarMobil, MIT Manipal                                                                                                   Manipal, IN
+  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
+  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+  Designed a custom BMS architecture (PMIC selection, NXP S32K144 master over CAN, ST AEK-BMS slave) with Coulomb-counting SoC
+  corrected by OCV, plus SoH/SoP from per-cell voltage and temperature.
+  Returned a legacy Orion BMS, unused for ~5 years because of a cell-tap fault, to service; diagnosed and repaired the recurrence a
+  year later.
+  Built a sub-1 GHz XBee 900HP telemetry link from the car to the escort vehicle (bit stuffing, CRC) holding a reliable 1 Hz stream over 4
+  km unobstructed, into InfluxDB and Grafana.
+  Took the electronics through a full end-to-end vehicle test before ESVC 2025; the team won 8 awards across ESVC 2025 and 2026,
+  including Best Engineering Design both years.
+  Co-invented 2 Indian provisional patents from the solar car's electronics work, covering the adaptive instrument-cluster/driver
+  interface and the long-range telemetry architecture (3 provisional patents in total).
+Embedded Software Engineer                                                                                            Sep 2024 - Nov 2024
+Krop AI                                                                                                                     Mangaluru, IN
+  Wrote ESP32 DMA drivers for Atlas Scientific I2C sensing probes and a Jetson Nano crop-health vision model (93.47% test accuracy on
+  field-collected plantation imagery).
+Digital Design Engineer                                                                                                Apr 2024 - Jun 2024
+CoreEL Technologies                                                                                                          Bengaluru, IN
+  Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
+  (Vivado/Vitis), closing timing with the UVM verification team.
+  Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and
+  timing closure.
+Student Researcher                                                                                                    Jun 2018 - May 2019
+SP Robotics Works                                                                                                            Bengaluru, IN
+  Built biped, rover and octapod robots on Raspberry Pi, Arduino and ESP32 with HC-05/RF/LoRa/Zigbee control links, plus a custom
+  Cortex-A53 bootloader on a Raspberry Pi 3B+.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+RV32I core (Verilog/SystemVerilog)
+  Designed a single-cycle RV32I core in Verilog (decode, control, ALU, branch unit, load/store alignment, register file) and verified it
+  with a waveform-driven testbench.
+SKILLS
+Practices: compliance, debugging, documentation, testing, unit testing, Agile, architecture decision records
+ML / AI: Eagle, transformers, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, CLIP, RAG
+Embedded & Hardware: CAN, Altium, ESP32, FreeRTOS, Vivado, XBee, NVIDIA Jetson, STM32, TouchGFX
+Systems: embedded, firmware, TCP/IP, lock-free data structures, performance engineering
+Languages: Python, C++, Verilog, Bash, C, LaTeX, SQL, TypeScript, MATLAB
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+

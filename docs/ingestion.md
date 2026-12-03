@@ -168,6 +168,10 @@
   Playwright fallback triggers on **either**: `None`, or zero rows with a warning logged during the scrape
   (via `ScrapeWarningCapture`). Only the `None` convention used to count, so Google's long-dead careers API
   silently produced nothing every run rather than falling back.
+- **The scraper reconnects to Postgres.** `DB.conn` pings before handing out the connection and reopens it
+ with backoff (`RECONNECT_WAITS`, about 60 s), so a restart of the database no longer stops every later write
+ of an hours-long run. Hold the `DB` object, not `db.conn`, in anything long-lived. A failed `touch_seen`
+ marks the target `degraded` so the stale purge cannot retire a board that was never re-confirmed.
 - **`target_health` records how every target's last scrape actually went** (status
   ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) - written by
   `DB.record_target_health()` from the main scrape loop, read by `python target_health_report.py`

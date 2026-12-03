@@ -134,6 +134,7 @@
 | [Toradex](toradex.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
 | [Twilio](twilio.md) |  | 2 | 0 |
+| [Ultraviolette](ultraviolette.md) | Series E | 2 | 2 |
 | [Unilever](unilever.md) |  | 1 | 0 |
 | [Upstart](upstart.md) |  | 1 | 0 |
 | [Veeva Systems](veeva-systems.md) |  | 1 | 0 |

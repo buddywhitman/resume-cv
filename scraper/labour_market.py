@@ -40,6 +40,7 @@ MIN_SKILL_MENTIONS = 30         # skills in the weekly table
 LEVELS = ("entry", "mid", "experienced")
 # listed: a ticker or market cap on record; private: a funding record (Crunchbase) and no
 # listing; unknown: neither (most private employers, and listings we have not mapped).
+MAX_GROWTH_RATIO = 5      # growth_4w above x5 is reported as not measurable (tagging/coverage)
 FIXED_VALUES = {"level": LEVELS, "listed": ("listed", "private", "unknown")}
 YOE_KEYS = ("unknown", "0-1", "2-4", "5-9", "10+")
 ENTRY_RT = ("internship", "new_grad", "junior")
@@ -950,6 +951,22 @@ class Flow:
     def complete(self) -> int:
         return self.W - 1
 
+    @property
+    def first_valid(self) -> int:
+        """First week the corpus was really being read: the leading weeks before total first-seen
+        volume reaches 10% of its recent median are our own coverage starting, not hiring, and
+        would anchor any trend or forecast on a ramp we built. ponytail: a fixed 10% threshold;
+        per-country starts if a country's coverage began much later than the corpus."""
+        c = self.complete
+        tot = np.bincount(self.wk, weights=self.n, minlength=self.W)[:c]
+        if c < 1:
+            return 0
+        ref = float(np.median(tot[max(0, c - 8):c]))
+        if ref <= 0:
+            return 0
+        ok = np.nonzero(tot >= 0.1 * ref)[0]
+        return int(ok[0]) if len(ok) else 0
+
     def _mask(self, filt: dict) -> np.ndarray:
         m = np.ones(len(self.n), dtype=bool)
         for dim, vals in filt.items():
@@ -1000,12 +1017,16 @@ class Flow:
         return hit
 
     def growth_4w(self, vec) -> Optional[float]:
-        """Last 4 complete weeks vs the 4 before, as a fraction; None on a thin base."""
+        """Last 4 complete weeks vs the 4 before, as a fraction; None on a thin base, or when the
+        count more than quintuples: at that size the jump is our tagger starting to recognise
+        the term (prod 2026-12-03: 'safe' +25,837%) or a coverage step, not hiring."""
         c = self.complete
         if c < 8:
             return None
         prev, last = float(np.sum(vec[c - 8:c - 4])), float(np.sum(vec[c - 4:c]))
-        return None if prev < 10 else (last - prev) / prev
+        if prev < 10 or last > MAX_GROWTH_RATIO * prev:
+            return None
+        return (last - prev) / prev
 
 
 def flow_weeks(today: Optional[_dt.date] = None) -> list:
@@ -1677,7 +1698,7 @@ def lm_flow(ctx, conn, query):
         elif not (dim == "skill" and by == "skill"):
             unsupported.append(dim)
     c = flow.complete
-    lo = max(0, c - weeks_n)
+    lo = max(0, c - weeks_n, flow.first_valid)
     if by == "skill":
         mat, idx = flow.skill_matrix(filt.get("country", ()), filt.get("level", ()))
         if keys:
@@ -1699,12 +1720,15 @@ def lm_flow(ctx, conn, query):
     partial = int(series[0][1][c]) if series else 0
     return {"as_of": _iso(flow.built_at), "filters": applied, "unsupported_filters": unsupported,
             "weeks": [w.isoformat() for w in flow.weeks[lo:c]],
+            "history_starts": flow.weeks[flow.first_valid].isoformat(),
             "partial_week": {"week": flow.weeks[c].isoformat(), "roles": partial},
             "unit": "roles first seen by us per week", "series": out,
             "excluded_new_board_roles": flow.excluded,
             "method": "Weekly count of postings first seen by us (not posted-on). Aggregators and the first 7 days "
                       "of any careers board new to us are left out, so coverage growth is not read as hiring. "
-                      "Forecasts are labelled, carry an interval and are shown with the history they extend."}
+                      "Forecasts are labelled, carry an interval and are shown with the history they extend. "
+                      "History starts at the first week our corpus was read at scale (history_starts); the "
+                      "weeks before it are our coverage starting, not hiring."}
 
 
 # ---------------------------------------------------------------------------------------

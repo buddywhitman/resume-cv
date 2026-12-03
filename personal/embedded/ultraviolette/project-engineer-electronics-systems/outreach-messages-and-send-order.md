@@ -1,0 +1,18 @@
+# Ultraviolette, Project Engineer Electronics Systems: outreach (DRAFT, nothing sent)
+
+No contact names yet: fill `<first name>` from the people_todo searches in research.md. Order: someone on the program or NPI team first, then the hiring manager, then recruiter after you apply.
+
+## LinkedIn note (<=280 characters)
+Hi <first name>, I led electronics for MIT Manipal's solar race car: ran design reviews, closed supplier and NDA deals, took it through a full vehicle test, 8 ESVC awards. Applying for Project Engineer, Electronics Systems. July 2027 grad. Could I ask you one question?
+
+## Email (subject <=7 words): Project Engineer, Electronics Systems application
+Hi <first name>,
+
+I'm applying for the Project Engineer, Electronics Systems role. As Electronics Head of MIT Manipal's solar race team I ran the team's recruitment and design reviews, closed supplier and sponsor deals (a 50% MPPT discount and an NXP NDA for restricted BMS documentation), and took the electronics through a full end-to-end vehicle test before ESVC 2025.
+
+I have not worked in a formal program or NPI stage-gate process, and I would like to learn it at a company building production vehicles. I graduate in July 2027. Which stage of the build cycle would a new project engineer track first? Résumé attached.
+
+Pulkit
+
+## Day-5 follow-up (<=50 words)
+Hi <first name>, following up on my note about the Project Engineer role. Happy to share how we tracked the car's build readiness before ESVC 2025. Is a July 2027 start workable?

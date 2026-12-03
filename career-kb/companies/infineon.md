@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Young Graduate Trainee](../../personal/hardware/infineon/young-graduate-trainee/README.md) · tailored · deep · deep-prepared
+- [Young Graduate Trainee](../../personal/hardware/infineon/young-graduate-trainee/README.md) · applied · deep · deep-prepared

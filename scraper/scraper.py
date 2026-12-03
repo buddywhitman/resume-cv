@@ -1808,9 +1808,15 @@ def title_country_scope(title: str) -> str:
 
 
 class DB:
+    dsn: Optional[str] = None  # unset on test fakes, which skips the liveness check
+    refresh_failed = False  # whether the last touch_seen hit a database error
+    # Waits between connection attempts: covers a Postgres restart or container recreate.
+    RECONNECT_WAITS = (1, 2, 4, 8, 15, 30)
+
     def __init__(self, dsn: str):
         self.conn = psycopg2.connect(dsn)
         self.conn.autocommit = True
+        self.dsn = dsn
         with self.conn.cursor() as cur:
             # SCHEMA_SQL (db_schema.JOBS_FULL_SCHEMA_SQL) already includes every column
             # migration below - this used to hand-roll a second, independently-drifted
@@ -1841,6 +1847,49 @@ class DB:
             except Exception as e:
                 log.warning(f"pg_trgm search indexes unavailable ({e}) - text search "
                             "will fall back to sequential scans")
+
+    @property
+    def conn(self):
+        """The connection, replaced if the server dropped it. A run lasts hours and one
+        connection used to last the whole run, so a Postgres restart silently stopped
+        every later write. psycopg2 only notices a dead socket when a query fails, hence
+        the ping before handing the connection out."""
+        if self.dsn:
+            try:
+                with self._conn.cursor() as cur:
+                    cur.execute("SELECT 1")
+            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+                self._reconnect(e)
+        return self._conn
+
+    @conn.setter
+    def conn(self, value):
+        self._conn = value
+
+    def _reconnect(self, cause: Exception) -> None:
+        log.warning(f"database connection lost, reconnecting: {cause}")
+        try:
+            self._conn.close()
+        except Exception:
+            pass
+        for wait in self.RECONNECT_WAITS:
+            # Blocks the event loop on purpose: no target can be stored without the database.
+            time.sleep(wait)
+            try:
+                conn = psycopg2.connect(self.dsn)
+                conn.autocommit = True
+                self._conn = conn
+                log.warning("database reconnected")
+                return
+            except psycopg2.OperationalError as e:
+                cause = e
+        log.error(f"database reconnect failed: {cause}")
+        raise cause
+
+    def cursor(self):
+        """Lets a long-lived holder (ops_progress.RunTracker) take the DB itself and so
+        survive a reconnect."""
+        return self.conn.cursor()
 
     def get_existing_fingerprints(self, target_id: str) -> set[str]:
         """Fetch all existing fingerprints for a specific target_id to allow in-memory dedup."""
@@ -2026,6 +2075,7 @@ class DB:
         `record_target_health` has for a recovering target, and it is what makes the
         purge safe to run at all: it can be wrong without being permanent.
         """
+        self.refresh_failed = False
         fps = [f for f in (fingerprints or []) if f]
         if not fps:
             return 0
@@ -2047,6 +2097,7 @@ class DB:
                     touched += cur.rowcount
         except Exception as e:
             log.error(f"Error refreshing last_seen_at for {target_id}: {e}")
+            self.refresh_failed = True  # the caller must not purge after this
             return 0
         return touched
 
@@ -8686,7 +8737,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # have no database to report into.
             tracker = None
             if db is not None and not dry_run:
-                tracker = ops_progress.RunTracker(db.conn, "scrape",
+                tracker = ops_progress.RunTracker(db, "scrape",
                                                   "full scrape" if not shard else f"full scrape, shard {shard[0] + 1}/{shard[1]}",
                                                   len(pending),
                                                   run_id, SCRAPE_CONCURRENCY)
@@ -8931,6 +8982,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # revived - churning is_active on the whole catalogue twice a day.
                     if not dry_run and seen_fps:
                         db.touch_seen(target["id"], seen_fps)
+                        # If the re-confirm failed (database restarted mid-write), every
+                        # listing looks stale and the purge below would retire the board.
+                        if db.refresh_failed is True and target_status == "ok":
+                            target_status, target_error = "degraded", "last_seen refresh failed"
 
                     # Retire rows this board has stopped listing.
                     #
