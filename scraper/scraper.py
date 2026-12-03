@@ -8303,7 +8303,9 @@ async def scrape_target(
         log.info(f"  -> Falling back to Playwright for {name} on {target.get('careers_url') or target.get('scrape_url')}")
         # Whatever the fallback returns is a generic page read, not this target's board -
         # never a basis for retiring the rows the board itself produced.
-        mark_read_incomplete(f"{method} failed; read via generic Playwright fallback")
+        # Keep the API's own first complaint: without it target_health only says "fell back".
+        why = f" ({str(api_warnings.messages[0])[:120]})" if api_warnings.messages else ""
+        mark_read_incomplete(f"{method} failed; read via generic Playwright fallback{why}")
         token = relax_location_ctx.set(target.get("relax_location", False))
         try:
             pw_target = target.copy()
