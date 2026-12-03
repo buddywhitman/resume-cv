@@ -952,6 +952,10 @@ def section_values(p: dict, chips: dict, field_domains=None) -> dict:
 _RANK_OFFSET = 1000
 _RANK_SPAN = 1 << 18
 _EPOCH_HI = 4102444800          # 2100-01-01
+# Best match: points a posting gains or loses by age, so a role being hired for now outranks
+# a slightly better-matched one that has sat for months. Days upper bounds, then the points.
+_RECENCY_DAYS = np.array([3, 7, 14, 30, 60, 120])
+_RECENCY_PTS = np.array([24, 18, 12, 6, 0, -12, -24], dtype=np.int32)
 
 
 # --- who can realistically be considered: field-of-study gates ------------------------------
@@ -1674,7 +1678,9 @@ class Engine:
         pay_ok = (ix.unpaid[sub] == 0) if sec["pay"] else np.ones(len(sub), dtype=bool)
         # Posted within
         posted = ix.posted[sub]
-        valid_post = (posted > 0) & (now - posted >= 0) & (now - posted <= 400 * 86400)
+        # A date more than 400 days old is still the employer's date: falling back to the scrape
+        # time there made a year-old posting look as new as the day we first read it.
+        valid_post = (posted > 0) & (now - posted >= -86400)
         age_s = np.where(valid_post, now - posted, now - ix.scraped[sub])
         fresh_ok = np.ones(len(sub), dtype=bool)
         if sec["fresh"]:
@@ -1777,8 +1783,10 @@ class Engine:
             # Exact rows carry zeros in the loosening fields, so they order by rank then age.
             loose = np.where(exact, 0, np.minimum(closeness.astype(np.int64), 1023))
             k_sk = np.where(exact, 0, 3 + sk_key).astype(np.int64)          # 0..3, skills first
-            k_rank = (_RANK_SPAN - 1 - np.clip(rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
-            age = np.clip(_EPOCH_HI - scraped.astype(np.int64), 0, (1 << 30) - 1).astype(np.int64)
+            # Age is the posting date where the employer states one, else when we first saw it.
+            age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
+            fresh_rank = rank + _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, age // 86400)]
+            k_rank = (_RANK_SPAN - 1 - np.clip(fresh_rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
             skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (k_sk << 58)
                    | (loose << 48) | (k_rank << 30) | age)
             order = np.argsort(skey, kind="stable")
