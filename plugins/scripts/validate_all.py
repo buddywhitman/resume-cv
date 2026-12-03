@@ -100,6 +100,17 @@ def main() -> int:
             bad(f"{p.relative_to(ROOT)}: secret-like string")
     ok("no em dashes or secret-like strings")
 
+    # The Claude directory refuses a bundle whose .gitattributes sets line endings any other
+    # way than eol=lf: every text/eol/crlf rule must carry eol=lf on its own line.
+    for p in build.public_files():
+        if p.name != ".gitattributes":
+            continue
+        for line in p.read_text("utf-8").splitlines():
+            attrs = [] if line.lstrip().startswith("#") else line.split()[1:]
+            endings = [a for a in attrs if re.match(r"(text|eol|crlf)(=|$)|[!-]binary|binary=", a)]
+            if endings and ("eol=lf" not in attrs or any(a.startswith("eol=") and a != "eol=lf" for a in attrs)):
+                bad(f".gitattributes line-ending rule without eol=lf: {line!r}")
+
     # Forbidden binaries for the Claude directory scan.
     for p in build.public_files():
         if p.suffix.lower() in {".ico", ".pdf", ".zip", ".exe", ".msi"}:

@@ -1,3 +1,4 @@
+import functools
 import gzip
 import itertools
 import os
@@ -533,6 +534,81 @@ def _intel_compute(conn, sub: str, query: dict):
     return None
 
 
+# Load shedding for the intel reads. The container has one CPU and shares it with the job
+# feed, so only INTEL_CONCURRENCY cold answers are computed at once; the rest queue for
+# INTEL_QUEUE_WAIT seconds and are then told to retry. An expired answer is served as it is
+# (the panel moves once per scrape) while one background thread rebuilds it.
+INTEL_SLOTS = threading.BoundedSemaphore(max(1, int(os.getenv("INTEL_CONCURRENCY", "2"))))
+INTEL_QUEUE_WAIT = 20
+INTEL_STATEMENT_TIMEOUT_MS = 150_000      # a runaway query must not hold a slot for ever
+INTEL_STALE_MAX_AGE = 6 * 3600
+INTEL_STALE_MAX = 256
+_intel_stale: dict = {}                   # key -> (payload, stored_at); oldest first
+_intel_stale_lock = threading.Lock()
+_INTEL_BUSY = {"error": "busy", "retry_after": 10,
+               "message": "Many analyses are running right now. Retry in a few seconds."}
+
+
+def _intel_store(key: str, payload, ttl: int):
+    set_cached_response(key, payload, ttl_seconds=ttl)
+    with _intel_stale_lock:
+        _intel_stale.pop(key, None)
+        _intel_stale[key] = (payload, time.time())
+        while len(_intel_stale) > INTEL_STALE_MAX:
+            _intel_stale.pop(next(iter(_intel_stale)))
+
+
+def _intel_stale_get(key: str):
+    with _intel_stale_lock:
+        item = _intel_stale.get(key)
+    if item and time.time() - item[1] < INTEL_STALE_MAX_AGE:
+        return item[0]
+    return None
+
+
+def _intel_timed(conn, sub: str, query: dict):
+    """_intel_compute under a per-statement time limit."""
+    def limit(ms):
+        if conn is not None:
+            with conn.cursor() as cur:
+                cur.execute("SET statement_timeout = %s", (ms,))
+    limit(INTEL_STATEMENT_TIMEOUT_MS)
+    try:
+        return _intel_compute(conn, sub, query)
+    except Exception:
+        if conn is not None:
+            conn.rollback()
+        raise
+    finally:
+        limit(0)
+
+
+def _intel_refresh(sub: str, query: dict, key: str):
+    """Rebuild one expired answer off the request path. Skips when someone else is already
+    on it or every slot is taken: the stale answer stays good until a later request."""
+    flight = _single_flight(key)
+    if not db_pool or not flight.acquire(blocking=False):
+        return
+    try:
+        if get_cached_response(key) is not None or not INTEL_SLOTS.acquire(blocking=False):
+            return
+        try:
+            conn = db_pool.getconn()
+            try:
+                payload = _intel_timed(conn, sub, query)
+                if payload is not None:
+                    _intel_store(key, payload, INTEL_TTL[sub])
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+        finally:
+            INTEL_SLOTS.release()
+    except Exception as e:
+        log.warning(f"intel refresh {sub}: {e}")
+    finally:
+        flight.release()
+
+
 def intel_cached(conn, sub: str, query: dict):
     """(status, payload) for one /api/intel/<sub> read, from the cache when it can be.
 
@@ -543,24 +619,34 @@ def intel_cached(conn, sub: str, query: dict):
     hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
     if hit is not None:
         return 200, hit
+    stale = _intel_stale_get(key)
+    if stale is not None:
+        threading.Thread(target=_intel_refresh, args=(sub, query, key), daemon=True).start()
+        return 200, stale
     with _single_flight(key):
         hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
         if hit is not None:
             return 200, hit
+        if not INTEL_SLOTS.acquire(timeout=INTEL_QUEUE_WAIT):
+            return 503, dict(_INTEL_BUSY)
         try:
-            payload = _intel_compute(conn, sub, query)
+            payload = _intel_timed(conn, sub, query)
         except LookupError as e:
             return 404, {"error": str(e).strip("'\"")}
         except ValueError as e:
             return 400, {"error": str(e)}
+        except psycopg2.errors.QueryCanceled:
+            return 503, dict(_INTEL_BUSY)
         except Exception as e:
             if type(e).__name__ == "NotReady":      # labour_market: the live index is still building
                 return 503, {"error": "index_not_ready",
                              "message": "The live index is still building; retry in a minute."}
             raise
+        finally:
+            INTEL_SLOTS.release()
         if payload is None:
             return 404, {"error": f"Unknown intel endpoint {sub!r}."}
-        set_cached_response(key, payload, ttl_seconds=INTEL_TTL[sub])
+        _intel_store(key, payload, INTEL_TTL[sub])
         return 200, payload
 
 
@@ -747,10 +833,11 @@ def _warm_intel_once():
         for sub, q in INTEL_WARM_QUERIES:
             try:
                 key = intel_cache_key(sub, q)
-                with _single_flight(key):
-                    payload = _intel_compute(conn, sub, q)
+                # one slot, so a warm pass leaves the other for whoever is waiting
+                with _single_flight(key), INTEL_SLOTS:
+                    payload = _intel_timed(conn, sub, q)
                     if payload is not None:
-                        set_cached_response(key, payload, ttl_seconds=max(INTEL_TTL[sub], INTEL_WARM_MIN_TTL))
+                        _intel_store(key, payload, max(INTEL_TTL[sub], INTEL_WARM_MIN_TTL))
                 conn.commit()
             except Exception as e:
                 try:
@@ -12050,6 +12137,12 @@ _B2B_HEADER = b2b_pages.header_html(re.search(r'<a [^>]*class="logo".*?</a>', _S
 
 
 def render_b2b_page(audience=None):
+    """The B2B page, rendered once per audience per day (its day counts move daily)."""
+    return _render_b2b_page(audience, datetime.date.today())
+
+
+@functools.lru_cache(maxsize=16)
+def _render_b2b_page(audience, today):
     """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
     if audience:
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)

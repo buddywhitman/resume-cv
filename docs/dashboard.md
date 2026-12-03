@@ -704,3 +704,12 @@ route through `dashboard._intel_compute` -> `labour_market.compute`, so they sha
 ## B2B page and org tier enforcement (2026-11-16)
 - **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror `docs/gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
 - **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
+
+## Intel load protection and testing (2026-12-03)
+
+- `INTEL_CONCURRENCY` (default 2) cold intel computes at a time; others queue 20 s, then get 503 `busy`.
+  Each runs under a 150 s `statement_timeout`.
+- An expired answer up to 6 h old is served at once while one background thread rebuilds it.
+- `/hiring-intelligence*` pages are rendered once per audience per day.
+- Staff test every audience from their own account at `/?view=intel` (switch with the audience pills).
+  To see real seat behaviour (trial caps included), run `python .agent/e2e-open.py [edu gov vc quant]`.

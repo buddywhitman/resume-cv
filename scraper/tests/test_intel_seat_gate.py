@@ -33,7 +33,7 @@ class TestIntelCachingAndWholeWeeks(unittest.TestCase):
     def test_intel_answers_are_cached_per_query(self):
         cached = SRC.split("def intel_cached(")[1].split("\ndef ")[0]
         self.assertIn("get_cached_response(key", cached)
-        self.assertIn("set_cached_response(key, payload", cached)
+        self.assertIn("_intel_store(key, payload", cached)
         self.assertIn("_single_flight(key)", cached)
         # The role is per caller, so it is added to the response, never stored in the cache.
         handler = SRC.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
