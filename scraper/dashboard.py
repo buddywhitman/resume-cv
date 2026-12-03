@@ -11960,9 +11960,7 @@ def render_watch_page(slug: str) -> str:
     return _render_site_page(slug, w["title"], w["description"], body, jsonld=jsonld)
 
 
-_B2B_HEADER = re.sub(r"<button onclick=\"openClerkAuth\('sign-in'\)\".*?</button>",
-                     '<a class="btn primary" href="#contact">Get in touch</a>',
-                     _SITE_HEADER, count=1, flags=re.S)
+_B2B_HEADER = b2b_pages.header_html(re.search(r'<a [^>]*class="logo".*?</a>', _SITE_HEADER, re.S).group(0))
 
 
 def render_b2b_page(audience=None):

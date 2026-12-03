@@ -183,7 +183,15 @@ def resolve_entity(conn, key: str) -> dict:
 # observed = false. Taking MAX(snapshot_date) then picks a day with no measured employer,
 # and every same-store view (movers, sectors, tickers, screener) came back empty each
 # morning until a scrape landed (found on prod 2026-12-03).
-LATEST_OBSERVED_SQL = "SELECT MAX(snapshot_date) FROM company_daily WHERE observed;"
+# A day with only a handful of companies observed (a crawl that has only just started) is
+# not "measured" either: it must reach 40% of the best day of the last two weeks.
+# panel_coverage answers in milliseconds; the company_daily fallback covers a panel without it.
+LATEST_OBSERVED_SQL = (
+    "SELECT COALESCE("
+    "(SELECT max(snapshot_date) FROM panel_coverage WHERE companies_observed > 0 AND companies_observed >= 0.4 * "
+    "(SELECT max(companies_observed) FROM panel_coverage WHERE snapshot_date > "
+    "(SELECT max(snapshot_date) FROM panel_coverage) - 14)), "
+    "(SELECT max(snapshot_date) FROM company_daily WHERE observed));")
 
 
 def _window_days(cur, d1, days: int):
