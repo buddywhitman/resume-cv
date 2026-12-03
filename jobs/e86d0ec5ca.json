@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Keka",
+ "dedupe_key": "kekahpcengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "no: asks for 5+ years (Experience: 2–5 Years); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-03T02:17:50Z",
+ "history": [],
+ "id": "e86d0ec5ca",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "HPC Engineer",
+ "track": "ml-infra",
+ "updated_at": "2026-12-03T02:17:50Z",
+ "url": "https://clovertex.keka.com/careers/jobdetails/82256",
+ "work_mode": null
+}

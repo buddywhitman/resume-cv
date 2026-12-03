@@ -3,21 +3,20 @@
  "company": "Cin7",
  "dedupe_key": "cin7juniorsoftwareengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "Full-Time",
  "first_seen": "2026-11-17T14:21:48Z",
  "history": [],
  "id": "b7aef5994f",
+ "jd_failures": 1,
  "location": "Pune, IN",
  "location_scope": "india",
  "reasons": [
@@ -32,7 +31,7 @@
  "tier": "mass",
  "title": "Junior Software Engineer",
  "track": "backend",
- "updated_at": "2026-12-03T02:17:09Z",
+ "updated_at": "2026-12-03T02:18:23Z",
  "url": "https://jobs.lever.co/cin7/510ff0bd-2b01-4645-bf6f-89be209ad154",
  "work_mode": null
 }
