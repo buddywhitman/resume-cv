@@ -95,6 +95,7 @@
 | [NK Securities Research](nk-securities-research.md) | Established | 2 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
 | [OpenAI](openai.md) |  | 2 | 1 |
+| [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Pinterest](pinterest.md) |  | 2 | 0 |
@@ -112,6 +113,7 @@
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
+| [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
