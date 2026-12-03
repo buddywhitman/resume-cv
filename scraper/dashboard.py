@@ -11826,15 +11826,13 @@ def docs_markdown() -> str:
 
 
 
-# /docs had no canonical link (Bing Site Scan) and no Clarity tag; both go in after the
-# charset so the long literal above stays as generated.
+# /docs had no canonical link (Bing Site Scan); it goes in after the charset so the long
+# literal above stays as generated. Its analytics tags load only after consent: the
+# consent script (_GTM_HEAD, below) is added to the page once it is defined.
 DOCS_HTML = DOCS_HTML.replace(
     '<meta charset="UTF-8">\n',
     '<meta charset="UTF-8">\n<link rel="canonical" href="'
-    + os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/") + '/docs">\n'
-    '<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};'
-    't=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;'
-    'y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yx1ahvib3e");</script>\n',
+    + os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/") + '/docs">\n',
     1)
 
 
@@ -11980,6 +11978,9 @@ _LEGAL_LANG_JS = """
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
 _GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;background:#111;color:#fff;border:2px solid #fff;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:#bef264">Details</a></span><button type="button" data-c="denied" style="padding:6px 12px;font:inherit;cursor:pointer">Decline</button><button type="button" data-c="granted" style="padding:6px 12px;font:inherit;cursor:pointer;background:#bef264;border:0">Accept</button>\';\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();if(c===\'granted\')load()};\ndocument.body.appendChild(b)}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
+# /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
+# it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
+DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
 # No <noscript> GTM iframe: it would load Google without consent.
 _GTM_BODY = ""
 
