@@ -4503,6 +4503,11 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         # have stopped firing for everyone using the new chip, and the sponsored feed
         # would have come back in arbitrary order with no visible error.
         user_prefs = dict(user_prefs, needs_sponsorship=True)
+    # The employer's posting date where there is one (however old), else our first sighting.
+    born = parse_posted_at(posted_at)
+    if born is None or (now_ts - born).total_seconds() < -86400:
+        born = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
+    job_meta["age_days"] = max(0, (now_ts - born).days)
     suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
     # Age is the employer's clock when we know it, ours only when we don't.

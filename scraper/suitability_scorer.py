@@ -274,6 +274,19 @@ def _soft_cap(x: float) -> float:
     return 80.0 + 18.0 * (1.0 - math.exp(-(x - 80.0) / 40.0))
 
 
+# (age in days up to, percentage points off the shown match)
+AGE_PENALTIES = ((3, 0), (7, 2), (14, 4), (30, 7), (60, 11), (120, 16))
+AGE_PENALTY_MAX = 22
+
+
+def age_penalty(days) -> int:
+    """Points an ageing posting loses, even while still live at the source: the longer it has
+    been open, the less likely the employer is still hiring for it. Unknown age costs nothing."""
+    if days is None:
+        return 0
+    return next((pts for upto, pts in AGE_PENALTIES if days <= upto), AGE_PENALTY_MAX)
+
+
 def score_job_match(resume_text: str, job_title: str, job_description: str = "", company_tracks: List[str] = None, job_meta: Dict = None, user_prefs: Dict = None) -> int:
     """
     Computes overall Candidate Suitability Match Score (0 to 100%).
@@ -560,5 +573,6 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # Floor is 5, not the old 45 - a genuinely wrong-domain, wrong-seniority job should
     # read as a near-zero match, not get propped up to look plausible. 5 (not 0) just
     # avoids a nonsensical negative percentage after stacked penalties.
-    return int(min(max(_soft_cap(final_score), 5), 98))
+    # After the soft cap, so a stale role cannot hide its penalty above the ceiling.
+    return int(min(max(_soft_cap(final_score) - age_penalty(job_meta.get("age_days")), 5), 98))
 
