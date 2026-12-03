@@ -617,6 +617,8 @@ def llms_section(base: str) -> str:
             f"({_n(f['live_postings'])} live postings, {_n(f['boards'])} boards, {_n(f['tickers'])} tickers, "
             f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
             f"{audience_llms_lines(base)}"
+            f"- Persona endpoints: /v1/intel/lm_* (breakdowns, skills, concepts, curriculum, regions, FDI, clusters, portfolio, peers, screener, market map, radar, weekly flow by city). "
+            f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists them\n"
             f"- Plans: 30-day trial; Research from US$6,000 a year (universities, statistical agencies, government workforce bodies); "
             f"Team from US$18,000 a year (funds, banks, strategy); Enterprise quoted. Sold by invoice, contact {SALES_EMAIL}\n"
             "")

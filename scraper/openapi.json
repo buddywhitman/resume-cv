@@ -276,6 +276,154 @@
           }
         }
       }
+    },
+    "/v1/intel": {
+      "get": {
+        "summary": "List hiring-intelligence endpoints",
+        "operationId": "listIntel",
+        "description": "Organisation seats only. Every endpoint with what it returns and its parameters.",
+        "responses": {
+          "200": {
+            "description": "JSON; shape depends on the endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an organisation seat"
+          }
+        }
+      }
+    },
+    "/v1/intel/{name}": {
+      "get": {
+        "summary": "Hiring intelligence and persona analytics",
+        "operationId": "getIntel",
+        "description": "Organisation seats only. Same-store hiring trends, and the lm_* persona analytics from the live index (docs at /docs#ep-intel; GET /v1/intel lists parameters per endpoint).",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tickers",
+                "entity",
+                "sectors",
+                "series",
+                "compare",
+                "movers",
+                "geography",
+                "visa",
+                "visa_series",
+                "visa_breaks",
+                "skills",
+                "skill_trends",
+                "lifecycle",
+                "earnings",
+                "roles",
+                "facets",
+                "overview",
+                "company",
+                "vendors",
+                "technologies",
+                "flow",
+                "news",
+                "lm_meta",
+                "lm_breakdown",
+                "lm_skills",
+                "lm_concepts",
+                "lm_curriculum",
+                "lm_employers",
+                "lm_flow",
+                "lm_region",
+                "lm_regions",
+                "lm_fdi",
+                "lm_clusters",
+                "lm_portfolio",
+                "lm_peers",
+                "lm_screener",
+                "lm_market_map",
+                "lm_radar"
+              ]
+            }
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "description": "T:NVDA, S:Financials, C:Stripe or an employer name; comma-separated",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Window in days (trial seats are capped)",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "Country code, e.g. india",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "description": "City, e.g. bengaluru (lm_*)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "description": "lm_breakdown and lm_flow: dimension to split by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Row limit",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON; shape depends on the endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an organisation seat"
+          }
+        }
+      }
     }
   },
   "components": {

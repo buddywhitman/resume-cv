@@ -1188,7 +1188,9 @@ def _sup_f(y: list, ks) -> tuple:
         a, b = pre[k] / k, (pre[n] - pre[k]) / (n - k)
         gain = k * (a - ybar) ** 2 + (n - k) * (b - ybar) ** 2
         ssr1 = ssr0 - gain
-        f = gain / (ssr1 / (n - 2)) if ssr1 > 1e-12 else float("inf")
+        # floored, never inf: a flat or perfectly stepped share would otherwise put Infinity in
+        # the JSON, which the browser cannot parse, and the whole Visa breaks table went empty
+        f = gain * (n - 2) / max(ssr1, 1e-12)
         if f > best[0]:
             best = (f, k, a, b)
     return best
@@ -1232,6 +1234,64 @@ def mean_shift_break(y: list, at: Optional[int] = None, reps: int = BREAK_REPS) 
     return {"index": k, "f_stat": round(f, 2), "p_value": round(p, 3), "rho": round(rho, 2),
             "before": round(before, 3), "after": round(after, 3),
             "shift_pp": round(after - before, 3), "significance": sig}
+
+
+# Visa breaks against our own coverage. A day is a coverage event when the panel moved for a
+# reason of ours: far more boards than usual first read, far more employers than usual
+# doubling or halving (a board repaired or truncated), or a tagging break. "Far more" is twice
+# the window's median, with a floor: some boards are added almost every day.
+COVERAGE_NEAR_DAYS = 2
+COVERAGE_MIN_BOARDS = 100
+COVERAGE_MIN_STEPS = 20
+_COVERAGE_MEMO: dict = {}
+COVERAGE_TTL = 6 * 3600
+
+
+def coverage_event_days(points: list, tag_days) -> tuple[list, dict]:
+    """([{d, new_boards, coverage_steps, kinds}], typical per day) from the market series."""
+    typical, floor = {}, {"new_boards": COVERAGE_MIN_BOARDS, "coverage_steps": COVERAGE_MIN_STEPS}
+    for k in floor:
+        v = sorted(p.get(k) or 0 for p in points)
+        typical[k] = v[len(v) // 2] if v else 0
+    tags = {str(d)[:10] for d in tag_days}
+    out = {}
+    for p in points:
+        d = str(p["d"])[:10]
+        kinds = [k for k in floor if (p.get(k) or 0) >= max(floor[k], 2 * typical[k])]
+        if kinds or d in tags:
+            out[d] = {"d": d, "new_boards": p.get("new_boards") or 0,
+                      "coverage_steps": p.get("coverage_steps") or 0,
+                      "kinds": kinds + (["tagging"] if d in tags else [])}
+    for d in tags - set(out):                      # a re-tag day the panel has no row for
+        out[d] = {"d": d, "new_boards": 0, "coverage_steps": 0, "kinds": ["tagging"]}
+    return [out[d] for d in sorted(out)], typical
+
+
+def overlay_coverage(rows: list, events: list, near: int = COVERAGE_NEAR_DAYS) -> None:
+    """Adds `coverage` to each break row: the coverage events within `near` days of it."""
+    for r in rows:
+        b = _dt.date.fromisoformat(r["break_date"])
+        hit = [e for e in events if abs((_dt.date.fromisoformat(e["d"]) - b).days) <= near]
+        r["coverage"] = {"coincides": bool(hit), "events": hit}
+
+
+def market_coverage_events(conn) -> tuple[list, dict]:
+    """Panel-wide coverage event days, memoised per newest snapshot: the market series and
+    mention total behind it take about a minute on prod, so the warm loop pays for it."""
+    import time as _t
+    with conn.cursor() as cur:
+        cur.execute(LATEST_OBSERVED_SQL)
+        newest = cur.fetchone()[0]
+    hit = _COVERAGE_MEMO.get(newest)
+    if hit and _t.time() - hit[0] < COVERAGE_TTL:
+        return hit[1]
+    days = 90                                      # the same cap as skill_trends: jsonb is expanded
+    pts = series(conn, None, days)["series"]
+    tags = tagging_breaks(_total_mentions(conn, None, days), {p["d"]: p["level"] for p in pts})
+    out = coverage_event_days(pts, set(tags) | set(RETAG_DAYS))
+    _COVERAGE_MEMO.clear()
+    _COVERAGE_MEMO[newest] = (_t.time(), out)
+    return out
 
 
 def visa_breaks(conn, country: str = "", companies: Optional[list] = None, days: int = 120,
@@ -1300,14 +1360,30 @@ def visa_breaks(conn, country: str = "", companies: Optional[list] = None, days:
         rows.append({"country": k, "days": len(pts),
                      "avg_roles": round(sum(r for _, _, r in pts) / len(pts)), **b})
     rows.sort(key=lambda r: (r["p_value"], -r["f_stat"]))
+    rows = rows[:max(1, min(int(limit or 40), 200))]
+    events, typical = market_coverage_events(conn)
+    overlay_coverage(rows, events)
+    in_window = [e for e in events if d0.isoformat() <= e["d"] <= d1.isoformat()]
+    span = [d0 + _dt.timedelta(days=i) for i in range((d1 - d0).days + 1)]
+    near = sum(1 for d in span if any(abs((_dt.date.fromisoformat(e["d"]) - d).days) <= COVERAGE_NEAR_DAYS
+                                      for e in events))
     return {"as_of": d1.isoformat(), "since": d0.isoformat(), "stable_employers": len(stable),
             "excluded_new_boards": len(excl), "test": "chow" if at else "sup_f",
-            "at": at or None, "rows": rows[:max(1, min(int(limit or 40), 200))],
+            "at": at or None, "rows": rows,
+            "coverage_overlay": {
+                "near_days": COVERAGE_NEAR_DAYS, "event_days": in_window, "typical_day": typical,
+                "share_of_days_near_event": round(near / len(span), 3) if span else None,
+                "method": ("An event day is a day with at least twice the median (and at least "
+                           f"{COVERAGE_MIN_BOARDS}) employers on a newly read board, or twice the median "
+                           f"(and at least {COVERAGE_MIN_STEPS}) employers doubling or halving overnight, "
+                           "or a re-tag / tagging break. A break within near_days of one is not "
+                           "evidence of a policy change. share_of_days_near_event is how often any "
+                           "date would coincide by chance.")},
             "note": "Share of open roles whose posting STATES sponsorship, same-store. One mean "
                     "shift per series (sup-F over dates at least a week from either end, or the "
                     "F test at a fixed date); p-value from an AR(1) sieve bootstrap, because the "
-                    "daily share is persistent. A tagger change would also shift the share: "
-                    "check break dates against tagging_breaks before reading one as policy."}
+                    "daily share is persistent. Our own coverage or tagging changes also shift "
+                    "the share: each row's coverage field lists such events near its date."}
 
 
 # --------------------------------------------------------------------------------------
@@ -1504,6 +1580,10 @@ TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geog
 PERSONAS = ("edu", "gov", "vc", "quant")
 PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",
              "tickers")
+# Filter choices kept with a persona: only values the lm_* filters understand are stored.
+PREF_CHOICES = {"level": ("entry", "mid", "experienced"),
+                "education": ("high_school", "diploma", "bachelors", "masters", "phd", "unspecified")}
+PREF_RADIOS = {"level_focus": ("entry", "all"), "talent_focus": ("experienced", "entry", "both")}
 DEFAULT_SETTINGS = {
     "default_tab": "overview",
     "window_days": 30,
@@ -1578,6 +1658,12 @@ def clean_settings(doc: Any) -> dict:
                 if isinstance(d.get(k), list):
                     cap = 50 if k == "portfolio" else 30
                     pd[k] = list(dict.fromkeys(x for x in (_s(v) for v in d[k][:cap * 2]) if x))[:cap]
+            for k, allowed in PREF_CHOICES.items():
+                if isinstance(d.get(k), list):      # [] is a choice too: "all levels"
+                    pd[k] = [a for a in allowed if a in d[k]]
+            for k, allowed in PREF_RADIOS.items():
+                if d.get(k) in allowed:
+                    pd[k] = d[k]
             prefs[p_] = pd
         out["persona_prefs"] = prefs
     if isinstance(doc.get("tours_done"), list):

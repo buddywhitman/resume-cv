@@ -50,6 +50,10 @@ lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by f
 
 Limits: `persona` one of `edu|gov|vc|quant` (else dropped), `persona_prefs` keys limited to those
 personas, each list max 30 strings of 80 chars (`portfolio` max 50), `tours_done` max 4 persona ids,
+`level` (`entry|mid|experienced`) and
+`education` (`high_school|diploma|bachelors|masters|phd|unspecified`) are the saved filter choices
+(`[]` = all), `level_focus` (`entry|all`) and `talent_focus` (`experienced|entry|both`) the wizard
+answers; the browser keeps `localStorage` only as a cache,
 `taught_skills` max 200 strings, `concepts` max 30 objects, `keywords` max 20 each.
 Keys not set are absent from the saved document (defaults: `persona` absent = show the
 onboarding wizard).
@@ -320,9 +324,10 @@ rolled up from several names appears once per name).
 
 ## `lm_flow`
 
-Params: filters limited to `country function seniority education level skill` (any other
-filter is not available in the weekly table and is echoed in `unsupported_filters`),
-`by=country|function|seniority|education|level|skill` (optional), `keys=a,b,c` (which values
+Params: filters limited to `country city function seniority education level skill` (any other
+filter is not available in the weekly table and is echoed in `unsupported_filters`; with
+`by=skill` only `country` and `level` apply, the rest are echoed there),
+`by=country|city|function|seniority|education|level|skill` (optional), `keys=a,b,c` (which values
 of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (default 8, max 12,
 `0` disables).
 
@@ -345,7 +350,7 @@ of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (def
 ```
 
 `values` align with `weeks` (complete weeks only, oldest first); the in-progress week is in
-`partial_week` and is never plotted or forecast. `history_starts` is the first week our corpus was read at scale (total first-seen volume at least 10% of its recent median); earlier weeks are our coverage starting, not hiring, so they are neither returned nor fitted. A forecast needs at least 8 weeks of history
+`partial_week` and is never plotted or forecast. `history_starts` is the first week our corpus was read at scale (total first-seen volume at least 10% of its recent median); earlier weeks are our coverage starting, not hiring, so they are neither returned nor fitted. With a `city` filter or `by=city` the same rule is also applied to each shown city's own volume and `history_starts` is the latest of those, so a city we began reading later never appears as a rise. Cities are resolved from the posting's location text exactly as in the live index; `excluded_new_board_roles` counts all places. A forecast needs at least 8 weeks of history
 after leading empty weeks; otherwise `forecast` is `null` and `forecast_refused` says why
 ("needs at least 8 weeks of history, have 5"). Trial seats get `weeks` clamped to their
 window, so they see no forecast. A forecast is only ever shown with the history it extends.
@@ -489,7 +494,10 @@ every employer name mapped to it). Common filters narrow the roles counted.
 ```
 
 `growth_30d` / `growth_90d` are same-store changes from the daily panel (fractions) with the
-new-board and coverage-step exclusions; `null` plus `growth_flag` when not stateable.
+new-board and coverage-step exclusions; `null` plus `growth_flag` / `growth_90d_flag`
+(`new_board`, `thin_base`, `unobserved`) when not stateable. Every employer row that carries a
+growth figure (employers, FDI, screener, market map, radar overlap) carries its flag, and the UI
+shows the reason on screen and in a separate CSV column.
 Trial seats get `growth_90d: null` when it would exceed their history window.
 `rank` places the company among employers of the same sector (`null` when sector unknown).
 

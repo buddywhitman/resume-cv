@@ -8,6 +8,7 @@
     guaq signals india
     guaq intel series --entity T:NVDA --days 90
     guaq intel movers --kind country --group market
+    guaq intel lm_flow --param city=bengaluru --param forecast=8
     guaq datasets company_daily --download ./employed --since 2026-10-01
     guaq company "Optiver"
 
@@ -126,6 +127,9 @@ def main(argv=None) -> int:
         p.add_argument("--" + flag.rstrip("_"), dest=flag)
     for flag in ("days", "limit", "min_base", "weeks", "min_roles"):
         p.add_argument("--" + flag.replace("_", "-"), dest=flag, type=int)
+    p.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
+                   help="any other query parameter, repeatable (lm_* persona filters: city, by, "
+                        "companies, kw, ...; `guaq intel` lists what each endpoint takes)")
 
     p = sub.add_parser("datasets", help="bulk daily Parquet panels (Team/Enterprise orgs)")
     p.add_argument("name", nargs="?", default="")
@@ -221,9 +225,14 @@ def main(argv=None) -> int:
             print(f"\rwrote {args.out} ({total/1e6:.1f} MB)", file=sys.stderr)
 
         elif args.cmd == "intel":
-            skip = {"cmd", "name", "api_key", "base", "func"}
+            skip = {"cmd", "name", "api_key", "base", "func", "param"}
             params = {k.rstrip("_"): v for k, v in vars(args).items()
                       if k not in skip and v not in (None, "")}
+            for kv in args.param:
+                k, eq, v = kv.partition("=")
+                if not eq or not k:
+                    ap.error(f"--param takes KEY=VALUE, got {kv!r}")
+                params[k] = v
             json.dump(g.intel(args.name, **params), sys.stdout, indent=2, default=str)
             print()
 

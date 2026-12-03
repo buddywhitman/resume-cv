@@ -72,7 +72,7 @@ Comma lists, OR within a param, AND across params: `country`, `city`, `function`
 | `lm_concepts` | `c=Name:kw1|kw2;Name2:kw3` (or preset ids) | per concept: roles, share, entry/mid/experienced split, top countries, top employers, top co-skills, weekly flow series |
 | `lm_curriculum` | `taught=skill1,skill2` or `programme=<preset>` | coverage (share of filtered postings asking >=1 taught skill), demand-weighted coverage, `missing` (top demanded not taught), `low_demand` (taught, little demand), per-skill table |
 | `lm_employers` | `sort=roles|new_30d|entry|growth`, `limit` | employers with roles, new_30d, entry roles, experienced roles, functions, cities, sector, hq/home (labelled), ticker, funding_stage, size bands |
-| `lm_flow` | `by=<dim>` optional, `keys`, `weeks` (<=26), `forecast=8` | weekly first-seen counts (new-board weeks excluded), optional Holt damped-trend forecast with 80% interval, `method` text |
+| `lm_flow` | `city`, `by=<dim>` optional, `keys`, `weeks` (<=26), `forecast=8` | weekly first-seen counts (new-board weeks excluded), optional Holt damped-trend forecast with 80% interval, `method` text |
 | `lm_region` | region via `country`/`city` | scorecard: roles, entry/experienced share, function + sector mix, top employers, top skills, foreign-employer share (sourced and inferred separately), new entrants (employers first appearing in the region in the panel within 90 days), salary medians where stated (by currency/period, with n) |
 | `lm_regions` | `regions=country:india,city:bengaluru,...` | scorecards side by side |
 | `lm_fdi` | region + optional `sector`/`function` | `foreign` employers in region ranked, `entrants`, `prospects` (employers hiring >= N in peer regions/sector but 0 in this region, ranked by size and growth) |
@@ -122,7 +122,10 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
   from the trial earnings gate (403 by design).
 - PR #343: every view uses the newest *measured* panel day (the morning backstop row is
   unmeasured), and a trial's plan-gated card explains the plan instead of offering Retry.
-- Known gaps, not built: `persona_prefs` level/education live only in localStorage;
-  `lm_flow` has no city filter; `growth_flag` shows on investor cards and peers only;
-  visa breaks should overlay coverage jumps (the 10-23, 11-05..07, 11-16 and 11-19 breaks
-  are coverage events, not policy).
+- `persona_prefs` level/education are saved server-side (localStorage is only a cache).
+- `lm_flow` filters and splits by city (UI: Government forecast and compare).
+- Refused employer growth shows its reason on every view and CSV (`iaGrowthCols`).
+- Visa breaks overlay coverage events (`intel.market_coverage_events`): each row's `coverage`
+  says whether the break is within 2 days of a day with unusually many newly read boards,
+  overnight board steps or a re-tag (checked on prod 2026-12-03: 10-23, 11-05..07, 11-16
+  and 11-19 all coincide).
