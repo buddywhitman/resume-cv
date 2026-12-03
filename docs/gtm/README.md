@@ -84,3 +84,4 @@ services client is in finance or hiring. Round sizing is in
 - [outreach-plan-2026-11-17.md](outreach-plan-2026-11-17.md): phased send order per lead category, gates and exit criteria. Drafts only.
 - [outreach-batch-2026-12-03.md](outreach-batch-2026-12-03.md): phase 1 touch-1 drafts and routes, awaiting approval.
 - [leads/expansion/batches.md](leads/expansion/batches.md): India and multi-segment expansion, routes and send days.
+- [leads/expansion/crm.csv](leads/expansion/crm.csv): one row per route with touch, dates, outcome and do-not-contact flag. Follow-ups: `outreach_email.py --touch 2|3|4` (days 5, 12, 21; stop on any reply).
