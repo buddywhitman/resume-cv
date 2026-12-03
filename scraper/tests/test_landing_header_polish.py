@@ -60,7 +60,7 @@ class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
         never the old small variant."""
         i = TPL.index('<div class="menu-cta">')
         cta = TPL[i:TPL.index("</div>", i)]
-        self.assertIn('<a href="#enterprise" class="btn" data-i18n="for_enterprise">', cta)
+        self.assertIn('<a href="/hiring-intelligence" class="btn" data-i18n="for_enterprise">', cta)
         self.assertIn('class="btn primary"', cta)
         self.assertNotIn('class="btn sm nav-enterprise"', TPL)
 
@@ -79,7 +79,7 @@ class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
 class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
     def test_landing_nav_has_a_plain_docs_link_not_wedged_between_buttons(self):
         i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>')
-        j = TPL.index('<a href="#enterprise"', i)
+        j = TPL.index('<a href="/hiring-intelligence" class="n"', i)
         between = TPL[i:j]
         self.assertIn('href="/docs"', between)
         # It must sit among the plain nav links (class="n"), not between the two
@@ -103,7 +103,7 @@ class TestLangPickerSitsBeforeEnterpriseButton(unittest.TestCase):
         header = TPL[i:j]
         self.assertLess(header.index("/docs"), header.index('id="langPick"'))
         after_lang = header[header.index('id="langPick"'):]
-        self.assertNotIn('href="#enterprise"', after_lang)
+        self.assertNotIn('href="/hiring-intelligence"', after_lang)
 
 
 class TestDocsTranslationKeyExists(unittest.TestCase):

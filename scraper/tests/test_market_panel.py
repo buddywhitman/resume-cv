@@ -108,11 +108,11 @@ class TestLatestDayIsAMeasuredDay(unittest.TestCase):
     def src(self, name):
         return (self.ROOT / name).read_text(encoding="utf-8")
 
-    def test_latest_day_sql_requires_observed(self):
-        import re
-        m = re.search(r'LATEST_OBSERVED_SQL = "([^"]+)"', self.src("intel.py"))
-        self.assertIsNotNone(m)
-        self.assertIn("WHERE observed", m.group(1))
+    def test_latest_day_sql_requires_a_well_measured_day(self):
+        import intel
+        sql = intel.LATEST_OBSERVED_SQL
+        self.assertIn("companies_observed >= 0.4 *", sql)
+        self.assertIn("FROM company_daily WHERE observed", sql)
 
     def test_no_view_picks_an_unmeasured_latest_day(self):
         for name in ("intel.py", "labour_market.py"):
@@ -130,7 +130,7 @@ class TestLatestDayIsAMeasuredDay(unittest.TestCase):
     def test_coverage_banner_names_the_measured_day(self):
         s = self.src("dashboard_template.html")
         body = s[s.index("function renderCoverage"):s.index("function barRows")]
-        self.assertIn("companies_observed || 0) > 0", body)
+        self.assertIn("companies_observed >= 0.4 * best", body)
         self.assertIn("is not measured yet", body)
 
 
