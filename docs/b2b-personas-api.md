@@ -222,7 +222,8 @@ Params: filters, `limit` (default 40, max 200), `focus=<skill>`, `min_roles` (de
 ```
 
 `share` = roles naming the skill / filtered roles. `growth_4w` is a fraction (0.082 = +8.2 %),
-or `null` when the skill has fewer than 30 mentions in 26 weeks, or when the filters include
+or `null` when the skill has fewer than 30 mentions in 26 weeks, when the count more than
+quintuples between the two 4-week windows (a tagging or coverage change, not hiring), or when the filters include
 anything the weekly table cannot split by (it holds country, level and skill only).
 `cooccur` is present only with `focus` (skills seen in at least min(5, `min_roles`) of the focus skill's roles,
 lift = P(skill | focus) / P(skill)); `skills` is then the focus skill's own row first.
@@ -328,7 +329,7 @@ of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (def
 ```json
 {
   "as_of": "...", "filters": {"country": ["india"]}, "unsupported_filters": [],
-  "weeks": ["2026-06-08", "2026-06-15"], "partial_week": {"week": "2026-12-01", "roles": 1120},
+  "weeks": ["2026-06-08", "2026-06-15"], "partial_week": {"week": "2026-12-01", "roles": 1120}, "history_starts": "2026-09-07",
   "unit": "roles first seen by us per week",
   "series": [
     {"key": "total", "label": "All roles", "values": [3100, 3320],
@@ -344,7 +345,7 @@ of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (def
 ```
 
 `values` align with `weeks` (complete weeks only, oldest first); the in-progress week is in
-`partial_week` and is never plotted or forecast. A forecast needs at least 8 weeks of history
+`partial_week` and is never plotted or forecast. `history_starts` is the first week our corpus was read at scale (total first-seen volume at least 10% of its recent median); earlier weeks are our coverage starting, not hiring, so they are neither returned nor fitted. A forecast needs at least 8 weeks of history
 after leading empty weeks; otherwise `forecast` is `null` and `forecast_refused` says why
 ("needs at least 8 weeks of history, have 5"). Trial seats get `weeks` clamped to their
 window, so they see no forecast. A forecast is only ever shown with the history it extends.
