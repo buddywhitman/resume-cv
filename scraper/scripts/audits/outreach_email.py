@@ -35,6 +35,9 @@ ACRONYMS = {"aws": "AWS", "bim": "BIM", "crm": "CRM", "sql": "SQL", "ms office":
 CITY = {"Bengaluru": "in_bengaluru", "Delhi NCR": "in_delhi", "Mumbai": "in_mumbai", "Pune": "in_pune",
         "Chennai": "in_chennai", "Hyderabad": "in_hyderabad", "Kolkata": "in_kolkata", "Ahmedabad": "in_ahmedabad"}
 MARKETS = ("quant", "fund", "strategy")
+# segment -> its own page on the site; the university LEADS have no routes row, so "edu" is the default
+PAGES = {"edu": "universities", "gov": "government", "econ": "government", "quant": "markets",
+         "fund": "investors", "strategy": "investors"}
 ASK = {"quant": "Is there a ticker list or sector you would want a free coverage report on? The panel is point in time, with ticker mapping and Parquet download.",
        "fund": "Is there a set of listed names or sectors you follow? I can send a free coverage report showing who is hiring ahead of or behind peers.",
        "strategy": "Which competitors or categories matter to you? I can send a free report on where they are hiring and which technologies they name."}
@@ -75,11 +78,40 @@ def lead_paras(row, data):
         "If you would rather not hear from us, reply \"no\" and I will not write again."]
 
 
+def followup(lead, data, touch):
+    """Touches 2-4 (days 5, 12, 21). Short, no attachment; stop the sequence on any reply."""
+    row = lead if isinstance(lead, dict) else None
+    seg = row["segment"] if row else "edu"
+    first = build(lead, data)[0]
+    if touch == 2:
+        if seg in MARKETS:
+            m = max(data["sectors"][:8], key=lambda r: r["chg_30_pct"])
+            fact = (f"One number since my note: {m['name']} open roles moved {m['chg_30_pct']:+.1f}% over the 30 days to "
+                    f"{data['as_of']}, counting only employers seen on both days.")
+        else:
+            o = data["orgs"][expansion(row) if row else lead]
+            r = [x for x in o["local"] if x["skills"]][1]
+            s, p = r["skills"][0]
+            fact = (f"One number from {o['area']} on {data['as_of']}: in {r['field']}, {p}% of tagged live postings name "
+                    f"{ACRONYMS.get(s, s)} ({r['live']:,} live postings, {r['entry']:,} entry level).")
+        paras = ["Hello,", fact, "I can cut a free coverage report to your own list of programmes, cities, sectors or names. What should it cover?"]
+    elif touch == 3:
+        paras = ["Hello,", "The page for teams like yours, with what is measured and its limits:", f"{PAGE}/{PAGES[seg]}",
+                 "There is a free 30-day trial with 2 seats and API access. Our history starts in September 2026, so judge it on current coverage, not long trends.",
+                 "Shall I open one?"]
+    else:
+        paras = ["Hello,", "This is my last note. If another person or team owns this, a forward would help. If it is not useful, no action is needed and I will not write again."]
+    if touch < 4:
+        paras.append("To stop these emails, reply \"no\".")
+    return render(f"Re: {first}", paras, {"country": ""}, seg)
+
+
 def build(slug, data):
+    seg = slug["segment"] if isinstance(slug, dict) else "edu"
     if isinstance(slug, dict):
         subject, paras = lead_paras(slug, data)
         o = {"country": {"IN": "India", "GB": "United Kingdom", "AU": "Australia", "AE": "United Kingdom", "SG": "United Kingdom", "IE": "United Kingdom"}.get(slug["country"], "")}
-        return render(subject, paras, o)
+        return render(subject, paras, o, seg)
     kind, _, opener = LEADS[slug]
     o = data["orgs"][slug]
     rows = [r for r in o["local"] if r["skills"]]
@@ -101,31 +133,33 @@ def build(slug, data):
                  f"I have attached a free report on the skills employers are naming in {o['area']}, field by field, with the largest entry-level employers. "
                  + scope + " It is a snapshot of demand named in adverts, not adoption.",
                  "If it is useful, I am glad to cut it to specific programs. If not, reply \"no\" and I will not write again."]
-    return render(subject, paras, o)
+    return render(subject, paras, o, seg)
 
 
-def render(subject, paras, o):
+def render(subject, paras, o, seg):
+    page = f"{PAGE}/{PAGES[seg]}"
+    short = page.removeprefix("https://")
     if o["country"] in ("United Kingdom", "India", "Australia"):
         paras = [p.replace("programs", "programmes") if isinstance(p, str) else p for p in paras]
-    sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI", "Guaq AI Private Limited, 162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India", f"pulkit@guaqai.me | +91 90030 37804 | {PAGE}"]
+    sig = ["Pulkit Kumar", "Co-founder and CTO, Employed by Guaq AI", "Guaq AI Private Limited, 162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India", f"pulkit@guaqai.me | +91 90030 37804 | {page}"]
     text = "\n\n".join("\n".join("- " + i for i in p) if isinstance(p, list) else p for p in paras) + "\n\nRegards,\n" + "\n".join(sig)
     e = html.escape
     body = "".join("<ul>" + "".join(f"<li>{e(i)}</li>" for i in p) + "</ul>" if isinstance(p, list) else f"<p>{e(p)}</p>" for p in paras)
     body = (f'<div style="font:14px/1.55 Arial,sans-serif;max-width:600px">{body}<p>Regards,<br>{e(sig[0])}<br>'
             f'<span style="color:#544F47">Co-founder and CTO</span></p>'
-            f'<p style="margin:14px 0 4px"><a href="{PAGE}"><img src="{WORDMARK}" width="180" height="40" alt="Employed by Guaq AI" style="display:block;border:0"></a></p>'
-            f'<p style="font-size:12px;color:#6b6b6b;margin:6px 0">Guaq AI Private Limited<br>162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India<br><a href="mailto:{REPLY}">{REPLY}</a> | <a href="tel:+919003037804">+91 90030 37804</a><br><a href="{PAGE}">jobs.guaqai.me/hiring-intelligence</a></p></div>')
+            f'<p style="margin:14px 0 4px"><a href="{page}"><img src="{WORDMARK}" width="180" height="40" alt="Employed by Guaq AI" style="display:block;border:0"></a></p>'
+            f'<p style="font-size:12px;color:#6b6b6b;margin:6px 0">Guaq AI Private Limited<br>162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India<br><a href="mailto:{REPLY}">{REPLY}</a> | <a href="tel:+919003037804">+91 90030 37804</a><br><a href="{page}">{short}</a></p></div>')
     return subject, text, body
 
 
-def message(lead, data, reports, to, test):
+def message(lead, data, reports, to, test, touch=1):
     """lead: a LEADS slug or a routes.csv row."""
-    subject, text, body = build(lead, data)
+    subject, text, body = build(lead, data) if touch == 1 else followup(lead, data, touch)
     real = LEADS[lead][1] if isinstance(lead, str) else lead["email"]
     slug = lead if isinstance(lead, str) else expansion(lead)
     msg = dict(to=to or real, subject=f"[TEST for {real}] {subject}" if test else subject, text=text, html_body=body,
                from_address=FROM, reply_to=REPLY, headers={"List-Unsubscribe": f"<mailto:{REPLY}?subject=unsubscribe>"})
-    if slug:
+    if slug and touch == 1:
         name = f"employed-skills-{slug}.pdf"
         msg["attachments"] = [{"filename": name, "content": base64.b64encode(open(f"{reports}/{name}", "rb").read()).decode()}]
     return msg
@@ -137,12 +171,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data"), ap.add_argument("reports"), ap.add_argument("leads", nargs="+")
     ap.add_argument("--routes"), ap.add_argument("--to"), ap.add_argument("--send-real", action="store_true")
+    ap.add_argument("--touch", type=int, choices=(1, 2, 3, 4), default=1)
     a = ap.parse_args()
     if bool(a.to) == a.send_real:
         ap.error("give exactly one of --to (test) or --send-real")
     data = json.load(open(a.data, encoding="utf-8"))
     found = {r["email"]: r for r in csv.DictReader(open(a.routes, encoding="utf-8")) if r["email"]} if a.routes else {}
-    msgs = [message(found.get(x, x), data, a.reports, a.to, bool(a.to)) for x in a.leads]
+    msgs = [message(found.get(x, x), data, a.reports, a.to, bool(a.to), a.touch) for x in a.leads]
     print("import json, time, email_alerts as e")
     print(f"for m in json.loads({json.dumps(json.dumps(msgs))}):\n    print(m['to'], e.send_campaign(**m), flush=True)\n    time.sleep(20)")
 
