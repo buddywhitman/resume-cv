@@ -518,7 +518,7 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
     reviewed against the employer's board. See `scripts/audits/ticker_registry/README.md`.
 - **Caching**: `intel_cached()` keys each answer by its normalised query (identity excluded) with
   per-endpoint TTLs (`INTEL_TTL`: 30 min for panel views, 2 min for the role explorer), single-flight
-  per key; `_warm_intel_forever` precomputes the landing views every 25 min; responses carry
+  per key; `_warm_intel_forever` precomputes the landing views every 25 min (`INTEL_WARM_QUERIES` must match the browser's keys exactly, `tests/test_visa_breaks.py`; warmed entries live at least `INTEL_WARM_MIN_TTL` so short-TTL views are not cold between passes); responses carry
   `Cache-Control: private, max-age=120`; the browser module keeps every promise for 5 min and aborts
   superseded requests. News is Google News RSS cached in `intel_news_cache` for 3 h (DTDs refused).
 - **Settings** (`intel_user_settings`, validated by `intel.clean_settings`): default tab, windows,

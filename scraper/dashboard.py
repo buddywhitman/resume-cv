@@ -719,11 +719,21 @@ INTEL_WARM_QUERIES = [
     ("movers", {"kind": ["country"], "days": ["7"], "group": ["market"]}),
     ("movers", {"kind": ["city"], "days": ["7"], "group": ["market"]}),
     ("movers", {"kind": ["function"], "days": ["7"], "group": ["market"]}),
-    ("visa", {"group": ["country"]}),
+    ("movers", {"kind": ["total"], "days": ["7"], "group": ["company"], "min_base": ["10"], "limit": ["40"]}),
+    ("visa", {"group": ["country"], "min_roles": ["50"]}),
+    ("visa_series", {"days": ["90"]}),
+    # also pays for the panel-wide coverage-event scan behind its overlay (about a minute)
+    ("visa_breaks", {}),
     ("overview", {}),
+    ("technologies", {}),
+    ("flow", {"weeks": ["6"]}),
     ("lm_meta", {}),
     ("lm_flow", {}),
 ]
+# A warmed answer must outlive the gap to the next warm pass (the sleep plus the pass
+# itself), or views with a short INTEL_TTL are cold again for most of every cycle.
+INTEL_WARM_INTERVAL = 1500
+INTEL_WARM_MIN_TTL = INTEL_WARM_INTERVAL + 900
 
 
 def _warm_intel_once():
@@ -737,7 +747,7 @@ def _warm_intel_once():
                 with _single_flight(key):
                     payload = _intel_compute(conn, sub, q)
                     if payload is not None:
-                        set_cached_response(key, payload, ttl_seconds=INTEL_TTL[sub])
+                        set_cached_response(key, payload, ttl_seconds=max(INTEL_TTL[sub], INTEL_WARM_MIN_TTL))
                 conn.commit()
             except Exception as e:
                 try:
@@ -749,7 +759,7 @@ def _warm_intel_once():
         db_pool.putconn(conn)
 
 
-def _warm_intel_forever(interval=1500, first_delay=60):
+def _warm_intel_forever(interval=INTEL_WARM_INTERVAL, first_delay=60):
     time.sleep(first_delay)
     while True:
         try:
