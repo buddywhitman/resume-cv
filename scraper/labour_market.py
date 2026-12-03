@@ -950,6 +950,22 @@ class Flow:
     def complete(self) -> int:
         return self.W - 1
 
+    @property
+    def first_valid(self) -> int:
+        """First week the corpus was really being read: the leading weeks before total first-seen
+        volume reaches 10% of its recent median are our own coverage starting, not hiring, and
+        would anchor any trend or forecast on a ramp we built. ponytail: a fixed 10% threshold;
+        per-country starts if a country's coverage began much later than the corpus."""
+        c = self.complete
+        tot = np.bincount(self.wk, weights=self.n, minlength=self.W)[:c]
+        if c < 1:
+            return 0
+        ref = float(np.median(tot[max(0, c - 8):c]))
+        if ref <= 0:
+            return 0
+        ok = np.nonzero(tot >= 0.1 * ref)[0]
+        return int(ok[0]) if len(ok) else 0
+
     def _mask(self, filt: dict) -> np.ndarray:
         m = np.ones(len(self.n), dtype=bool)
         for dim, vals in filt.items():
@@ -1677,7 +1693,7 @@ def lm_flow(ctx, conn, query):
         elif not (dim == "skill" and by == "skill"):
             unsupported.append(dim)
     c = flow.complete
-    lo = max(0, c - weeks_n)
+    lo = max(0, c - weeks_n, flow.first_valid)
     if by == "skill":
         mat, idx = flow.skill_matrix(filt.get("country", ()), filt.get("level", ()))
         if keys:
@@ -1699,12 +1715,15 @@ def lm_flow(ctx, conn, query):
     partial = int(series[0][1][c]) if series else 0
     return {"as_of": _iso(flow.built_at), "filters": applied, "unsupported_filters": unsupported,
             "weeks": [w.isoformat() for w in flow.weeks[lo:c]],
+            "history_starts": flow.weeks[flow.first_valid].isoformat(),
             "partial_week": {"week": flow.weeks[c].isoformat(), "roles": partial},
             "unit": "roles first seen by us per week", "series": out,
             "excluded_new_board_roles": flow.excluded,
             "method": "Weekly count of postings first seen by us (not posted-on). Aggregators and the first 7 days "
                       "of any careers board new to us are left out, so coverage growth is not read as hiring. "
-                      "Forecasts are labelled, carry an interval and are shown with the history they extend."}
+                      "Forecasts are labelled, carry an interval and are shown with the history they extend. "
+                      "History starts at the first week our corpus was read at scale (history_starts); the "
+                      "weeks before it are our coverage starting, not hiring."}
 
 
 # ---------------------------------------------------------------------------------------

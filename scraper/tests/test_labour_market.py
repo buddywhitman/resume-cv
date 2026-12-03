@@ -360,6 +360,16 @@ class TestFlowAndForecast(unittest.TestCase):
         g = f.growth_4w(mat[idx["python"]])
         self.assertGreater(g, 0)
 
+    def test_history_starts_when_coverage_did(self):
+        # Weeks before the corpus was read at scale are our coverage starting, not hiring:
+        # lm_flow must not plot or fit them.
+        weeks = lm.flow_weeks(dt.date(2026, 12, 2))
+        main = [(w, "india", "engineering", "junior", "bachelors", "entry", 0 if i < 10 else 500)
+                for i, w in enumerate(weeks)]
+        f = lm.Flow(weeks, main, [], excluded=0)
+        self.assertEqual(f.first_valid, 10)
+        self.assertEqual(self.flow().first_valid, 0)
+
     def test_forecast_refuses_short_history(self):
         out, why = lm.holt_damped([5, 6, 7, 8, 9, 10, 11], 8)
         self.assertIsNone(out)

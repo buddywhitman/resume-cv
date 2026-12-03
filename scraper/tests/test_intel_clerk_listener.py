@@ -1,0 +1,33 @@
+"""The Clerk organisation listener must not throw analysts out of the intel workspace.
+
+Clerk calls the listener on every session refresh (about once a minute). Found on prod
+2026-12-03 with the e2e seat accounts: a seat holder whose Clerk invitation was still
+pending (no active Clerk organisation) was sent to the job feed a minute after opening the
+workspace, and with an organisation active every refresh re-rendered the open tab.
+"""
+import re
+import unittest
+from pathlib import Path
+
+TPL = (Path(__file__).parent.parent / "dashboard_template.html").read_text(encoding="utf-8")
+
+
+class OrgListener(unittest.TestCase):
+    def block(self):
+        i = TPL.index("var _activeOrg;")
+        return TPL[i:TPL.index("// Fetch User Profile", i)]
+
+    def test_only_acts_when_the_active_organisation_changes(self):
+        b = self.block()
+        self.assertRegex(b, r"if \(oid === _activeOrg\) return;")
+        self.assertLess(b.index("_activeOrg = oid"), b.index("if (ev.organization)"))
+
+    def test_no_organisation_never_ejects_a_seat_holder(self):
+        b = self.block()
+        m = re.search(r"\} else if \(state\.role !== \"analyst\"\) \{\s*(.*?)\n\s*\}", b, re.S)
+        self.assertIsNotNone(m, "the no-organisation branch must be guarded by the analyst role")
+        self.assertIn('$("view-app").style.display = "block"', m.group(1))
+
+
+if __name__ == "__main__":
+    unittest.main()

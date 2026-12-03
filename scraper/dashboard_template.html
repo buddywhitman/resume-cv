@@ -16973,7 +16973,15 @@ async function bootApp(){
           Clerk.mountOrganizationSwitcher(orgSwitcherDiv, { hidePersonal: true });
         }
 
+        // Clerk calls this on every session refresh (about once a minute), not only when the
+        // active organisation changes. Acting on each call re-rendered the open intel tab
+        // (wiping typed input) and, with no active Clerk organisation - a seat granted by
+        // email whose Clerk invitation is still pending - sent the analyst to the job feed.
+        var _activeOrg;
         Clerk.addListener(function(ev){
+          var oid = ev && ev.organization ? ev.organization.id : null;
+          if (oid === _activeOrg) return;
+          _activeOrg = oid;
           if (ev.organization) {
             $("view-app").style.display = "none";
             $("view-org").style.display = "block";
@@ -17017,7 +17025,9 @@ async function bootApp(){
                 var sub = $("intelSubtitle");
                 if (sub) sub.textContent = "Could not reach the server. Try again in a moment.";
               });
-          } else {
+          } else if (state.role !== "analyst") {
+            // Leaving an organisation goes back to the personal app, unless this person's
+            // workspace access comes from a seat (role analyst), which needs no Clerk org.
             $("view-app").style.display = "block"; enterApp();
             $("view-org").style.display = "none";
           }
