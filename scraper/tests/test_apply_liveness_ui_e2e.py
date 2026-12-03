@@ -49,6 +49,18 @@ async def open_feed(browser, state):
         await asyncio.sleep(1.5)   # a slow check: a tab that waits for it would still be blank below
         await route.fulfill(status=200, content_type="application/json", body='{"state": "%s"}' % state)
     await page.route("**/api/job/*/live", live)
+
+    # Apply also records a "visited" application for dev_admin. This test is about the liveness
+    # check, and a real write would leave that row behind: the next run of test_full_ui_e2e then
+    # finds its saved job filed under Applications instead of Saved (state isolation,
+    # .claude/skills/ship-and-verify). Answer the tracking call in the browser instead.
+    async def no_tracking(route):
+        if route.request.method == "POST":
+            await route.fulfill(status=200, content_type="application/json",
+                                body='{"success": true, "status": "visited", "history": [], "updated_at": null}')
+        else:
+            await route.continue_()
+    await page.route("**/api/user/applications", no_tracking)
     await page.goto(BASE_URL + "/?e2e_bypass=1", wait_until="networkidle")
     await page.wait_for_selector(".card[data-job]", timeout=20000)
     await page.wait_for_timeout(500)
