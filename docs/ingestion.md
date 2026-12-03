@@ -168,6 +168,9 @@
   Playwright fallback triggers on **either**: `None`, or zero rows with a warning logged during the scrape
   (via `ScrapeWarningCapture`). Only the `None` convention used to count, so Google's long-dead careers API
   silently produced nothing every run rather than falling back.
+- **Jobsyn reads back off and admit gaps.** 4 pages at a time, 429s retried honouring
+  `Retry-After`. A dropped page, a spent time budget or a read capped below the board's total calls
+  `mark_read_incomplete`, so unseen listings are not purged. `max_jobs` on a target raises the cap.
 - **The scraper reconnects to Postgres.** `DB.conn` pings before handing out the connection and reopens it
  with backoff (`RECONNECT_WAITS`, about 60 s), so a restart of the database no longer stops every later write
  of an hours-long run. Hold the `DB` object, not `db.conn`, in anything long-lived. A failed `touch_seen`

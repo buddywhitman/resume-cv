@@ -5882,7 +5882,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # call site: the detail goes to the log under a reference the user can quote.
         if status >= 500 and isinstance(data, dict) and isinstance(data.get("error"), str):
             ref = secrets.token_hex(4)
-            log.error("HTTP %s on %s %s [ref %s]: %s", status, self.command,
+            # "Try again shortly" answers are expected (the index builds for a minute after
+            # every deploy), so they must not read as failures.
+            expected = status == 503 and data["error"] in ("index_not_ready", "Busy")
+            (log.warning if expected else log.error)("HTTP %s on %s %s [ref %s]: %s", status, self.command,
                       self.path.split("?")[0], ref, data["error"][:500])
             data = dict(data, error="Something went wrong on our side. Please try again.",
                         ref=ref)

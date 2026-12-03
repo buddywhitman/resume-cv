@@ -174695,6 +174695,7 @@
   {
     "id": "jacobs",
     "timeout_seconds": 900,
+    "max_jobs": 12000,
     "name": "Jacobs",
     "tier": 1,
     "track": [
