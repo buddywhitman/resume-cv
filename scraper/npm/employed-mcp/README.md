@@ -24,7 +24,7 @@ Sign in at <https://jobs.guaqai.me/profile> and generate a key (`guaq_sk_...`).
 The `hiring_intel` MCP tool and `employed intel [name]` read `/v1/intel`: same-store trends and
 the persona analytics `lm_*` (universities, government, investors). `employed intel` lists
 endpoints; `--param key=value` passes any other parameter, e.g.
-`employed intel lm_flow --param city=bengaluru` (releases after 1.2.1).
+`employed intel lm_flow --param city=bengaluru` (1.3.0 and later).
 
 ## MCP server
 

@@ -128,7 +128,7 @@ $Files = @(
     "oauth_flow.py",
     "mcp_widget.py",
     "connector_pages.py",
-    "b2b_pages.py",
+    "b2b_pages.py", "openapi.json",
     "vendors.py",
     "resume_parser.py",
     # Real product media the landing page embeds (see dashboard.py's /assets/ route) -
