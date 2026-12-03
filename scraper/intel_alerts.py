@@ -8,7 +8,7 @@ chain, with no coverage event in the window", and emails the result.
 Delivery rules
 - Category `intel_alerts` (notification_prefs); an unsubscribed address is never mailed and
   every message carries List-Unsubscribe for that scope.
-- At most one email per user per day, at most MAX_ITEMS entities in it, and an entity is not
+- At most one email per user per week, at most MAX_ITEMS entities in it, and an entity is not
   repeated to the same user within REPEAT_DAYS (table intel_alert_sent).
 - Only status `surge` is mailed. `suppressed` entities (a coverage event in the window) are
   never sent: an alert we later retract costs more trust than a late one.
@@ -162,7 +162,7 @@ def deliver(conn, now: Optional[datetime] = None, send: bool = False, sender=Non
                         (clerk_id, now - timedelta(days=REPEAT_DAYS)))
             recent = {x[0] for x in cur.fetchall()}
             cur.execute("SELECT 1 FROM intel_alert_sent WHERE clerk_id = %s AND sent_at > %s LIMIT 1;",
-                        (clerk_id, now - timedelta(hours=20)))
+                        (clerk_id, now - timedelta(days=7) - timedelta(hours=3)))
             mailed_today = cur.fetchone() is not None
         if mailed_today:
             counts["skipped_repeat"] += 1

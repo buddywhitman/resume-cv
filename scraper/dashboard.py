@@ -12268,8 +12268,8 @@ entry-level, and how many show pay.
 
 ## Plans
 - Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications
-- Pro: every role the profile is eligible for, alerts for any company, weekly email digests, API / CLI / connector access
-- Ultimate: everything in Pro, daily email digests, referral contacts for individual roles, bulk export
+- Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
+- Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}
 ## Legal
 - [Terms of Service]({PUBLIC_BASE_URL}/terms-of-service)

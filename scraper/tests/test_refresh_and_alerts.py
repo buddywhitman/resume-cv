@@ -110,9 +110,16 @@ class Alerts(unittest.TestCase):
                             lambda tok, chat, text: sent["telegram"].append(text) or True, now=now)
         return report, sent, now
 
-    def test_paid_hears_after_every_scrape_on_email_and_telegram(self):
+    def test_email_waits_for_its_period_while_telegram_does_not(self):
         import datetime as dt
-        report, sent, now = self.run_one("pro", last_sent=dt.datetime(2026, 10, 7, tzinfo=dt.timezone.utc))
+        report, sent, _ = self.run_one("pro", last_sent=dt.datetime(2026, 10, 7, tzinfo=dt.timezone.utc))
+        self.assertEqual((report["sent"], len(sent["email"]), len(sent["telegram"])), (1, 0, 1))
+        report, sent, _ = self.run_one("pro", chat=None, last_sent=dt.datetime(2026, 10, 7, tzinfo=dt.timezone.utc))
+        self.assertEqual((report["sent"], len(sent["email"])), (0, 0))
+
+    def test_paid_hears_on_email_and_telegram_when_due(self):
+        import datetime as dt
+        report, sent, now = self.run_one("ultimate", last_sent=dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc))
         self.assertEqual(report["sent"], 1)
         self.assertEqual(len(sent["email"]), 1)
         self.assertIn("TPM &lt;Platform&gt;", sent["telegram"][0])   # escaped Telegram HTML
