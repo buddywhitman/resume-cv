@@ -1,6 +1,6 @@
 # Submissions runbook (internal, not mirrored to the public repo)
 
-Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.2.0`, remote MCP `https://jobs.guaqai.me/mcp`.
+Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.4.0`, remote MCP `https://jobs.guaqai.me/mcp`.
 
 Common values: website https://jobs.guaqai.me, docs https://jobs.guaqai.me/connectors, support https://jobs.guaqai.me/support (support@guaqai.me), privacy https://jobs.guaqai.me/privacy-policy, terms https://jobs.guaqai.me/terms-of-service, icon https://jobs.guaqai.me/assets/brand/logo-square-1024.png (square, lime plate; `assets/logo-square-512.png` in the repo), license MIT, category Productivity (Business for MiniMax), one-liner "Search live jobs verified on real employer ATS boards, research employers, brief hiring markets."
 

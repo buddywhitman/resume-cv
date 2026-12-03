@@ -2,7 +2,7 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
-## Unreleased
+## 1.4.0
 
 - Skills describe the `hiring_intel` persona analytics (`lm_*`, including the city filter on `lm_flow`), growth refusal flags and the coverage overlay on visa breaks.
 
