@@ -1,0 +1,11 @@
+# Deep-tier override: Ultraviolette Project Engineer - Electronics Systems (program tracking, cross-functional reviews, supplier coordination). Facts from career-kb only.
+headline: "Project Engineer, Electronics Systems · cross-functional reviews, supplier coordination, EV electronics"
+summary: "Electronics Head of a ~40-member solar electric-vehicle race team: ran recruitment and design reviews, negotiated supplier and sponsor deals (50% MPPT discount, an NXP NDA), and took the car's electronics through a full vehicle test before ESVC 2025. 8 awards across ESVC 2025 and 2026."
+availability: "Graduating July 2027; available to join in Bengaluru from July 2027."
+track: embedded
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-solarmobil, exp-guaq, exp-coreel]
+# Posting lines: cross-functional reviews and stage gates (SolarMobil .20/.21), supplier and NDA coordination (.19), EV electronics (.13/.16), program documentation and tools (Guaq ADRs, CI), ownership under ambiguity (.22).
+pin_bullets: [exp-solarmobil.20, exp-solarmobil.19, exp-solarmobil.21, exp-solarmobil.13, exp-solarmobil.16, exp-solarmobil.22, exp-solarmobil.17, exp-solarmobil.04]
+drop_entries: [proj-market-os, exp-teachafy, exp-fettle, exp-dcpr, proj-homelab, oss]
+extra_keywords: ["program", "project", "cross-functional", "stage-gate", "supplier", "vendor", "NDA", "schematics", "documentation", "design review", "EV", "startup"]

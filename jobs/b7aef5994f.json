@@ -16,7 +16,7 @@
  "first_seen": "2026-11-17T14:21:48Z",
  "history": [],
  "id": "b7aef5994f",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Pune, IN",
  "location_scope": "india",
  "reasons": [
@@ -27,11 +27,11 @@
  "role_type": "new_grad",
  "score": 66,
  "source": "board:lever",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Junior Software Engineer",
  "track": "backend",
- "updated_at": "2026-12-03T02:18:23Z",
+ "updated_at": "2026-12-03T02:20:18Z",
  "url": "https://jobs.lever.co/cin7/510ff0bd-2b01-4645-bf6f-89be209ad154",
  "work_mode": null
 }

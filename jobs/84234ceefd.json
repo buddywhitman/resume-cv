@@ -1,7 +1,9 @@
 {
  "ats": "zoho_recruit",
  "company": "Ultraviolette",
+ "coverage": 1.0,
  "dedupe_key": "ultravioletteprojectengineerelectronicssystems",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
@@ -15,10 +17,20 @@
  },
  "employment_type": "Full time",
  "first_seen": "2026-12-02T14:16:16Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-03T02:18:49Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "84234ceefd",
+ "jd_match": 1.0,
  "location": "Bangalore North, India",
  "location_scope": "india",
+ "packet": "applications/84234ceefd",
  "posted_at": "",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -28,11 +40,11 @@
  ],
  "score": 85,
  "source": "board:zoho_recruit",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Project Engineer - Electronics Systems",
  "track": "embedded",
- "updated_at": "2026-12-02T14:21:28Z",
+ "updated_at": "2026-12-03T02:20:17Z",
  "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009914069/Project-Engineer-Electronics-Systems",
  "work_mode": null
 }
