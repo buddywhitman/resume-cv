@@ -48,7 +48,7 @@ class PlanGate(unittest.TestCase):
 class StaffView(unittest.TestCase):
     def test_view_intel_keeps_staff_in_the_workspace(self):
         self.assertIn('var STAFF_INTEL = typeof location !== "undefined" && new URLSearchParams(location.search).get("view") === "intel";', TPL)
-        self.assertIn('if (state.role === "admin" && !STAFF_INTEL) {', TPL)
+        self.assertIn('if (STAFF_INTEL && (state.role === "admin" || state.role === "analyst")) {', TPL)
 
 
 if __name__ == "__main__":

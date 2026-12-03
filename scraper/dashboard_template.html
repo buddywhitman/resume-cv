@@ -17201,7 +17201,9 @@ async function bootApp(){
             if (prof.suspended) { showSuspended(prof.suspended, email); return; }
             handleUpgradeReturn();
 
-            if (state.role === "admin" && !STAFF_INTEL) {
+            if (STAFF_INTEL && (state.role === "admin" || state.role === "analyst")) {
+              enterIntel();   // staff asked for the workspace with /?view=intel
+            } else if (state.role === "admin") {
               // The OPS CONSOLE - accounts, scraper status, target health, risk queue.
               // Not the B2B hiring-intelligence workspace: those are different products
               // for different people, and conflating them sent the platform owner to an
@@ -17209,7 +17211,7 @@ async function bootApp(){
               // system from. /admin now accepts this same Clerk session, so there is no
               // second password prompt.
               window.location.href = "/admin";
-            } else if (state.role === "analyst" || (state.role === "admin" && STAFF_INTEL)) {
+            } else if (state.role === "analyst") {
               // Analysts are the B2B customer, not staff - hiring intelligence is their
               // product.
               enterIntel();
