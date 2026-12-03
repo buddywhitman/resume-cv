@@ -223,6 +223,16 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
                     wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs),
                     {"new_grad", "junior"})
 
+    def test_full_time_is_bounded_by_stated_years(self):
+        def ladder(**p):
+            return wanted_role_types([], ["full_time"], p)
+        self.assertNotIn("senior", ladder(exp=[1, 3]))
+        self.assertIn("mid", ladder(exp=[1, 3]))
+        self.assertIn("senior", ladder(exp=[3, 5]))
+        self.assertNotIn("lead_exec", ladder(exp=[3, 5]))
+        self.assertIn("lead_exec", ladder(exp=[5, 10]))
+        self.assertIn("lead_exec", ladder(exp=[1, 3], leadership_track="manager"))
+
     def test_experience_alone_marks_a_fresher_when_stage_is_missing(self):
         """Older profile rows predate `stage` and `education_status`; 0-1 YoE still has
         to read as a fresher or the fix misses everyone who onboarded before them."""
