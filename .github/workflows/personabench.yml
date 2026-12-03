@@ -11,8 +11,13 @@ name: PersonaBench
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "bench: run the benchmark. packets: write this week's labelling packets (artifact)"
+        type: choice
+        options: [bench, packets]
+        default: bench
       only:
-        description: "Only personas whose id contains this"
+        description: "Only personas whose id contains this (bench)"
         default: ""
 
 concurrency:
@@ -33,6 +38,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Run PersonaBench (read-only)
+        if: inputs.mode != 'packets'
         run: |
           mkdir -p "$RELAY/bench"
           docker exec -w /app job-scraper-worker sh -c \
@@ -41,7 +47,27 @@ jobs:
           cp -r "$RELAY/bench" ./bench
           cat bench/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: inputs.mode != 'packets'
         with:
           name: personabench-${{ github.run_number }}
           path: bench/
           retention-days: 30
+      # The weekly labelling packets (docs/personabench.md), for when the laptop is away: the same
+      # command ops/laptop/drain.py runs, inside the worker so it reads production read-only. The
+      # artifact is committed to research/packets/ in Guaq-AI/employed, where the weekly labelling
+      # session reads it.
+      - name: Write this week's packets (read-only)
+        if: inputs.mode == 'packets'
+        run: |
+          WEEK=$(date -u +%G-W%V)
+          mkdir -p "$RELAY/packets"
+          docker exec -w /app job-scraper-worker sh -c \
+            "nice -n 15 python -m personabench.sample --out /app/relay/packets/$WEEK.jsonl --week $WEEK"
+          mkdir -p packets && cp "$RELAY/packets/$WEEK.jsonl" packets/
+          echo "packets $WEEK: $(wc -l < packets/$WEEK.jsonl) lines" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'packets'
+        with:
+          name: personabench-packets-${{ github.run_number }}
+          path: packets/
+          retention-days: 14
