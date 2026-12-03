@@ -205,3 +205,10 @@ Regards,
 Employed by Guaq AI (Guaq AI Private Limited, India)
 hello@guaqai.me | +91 99451 17488
 ```
+
+## Revision 2026-12-03 (supersedes the touch-1 copy above)
+- Sender: Pulkit Kumar, Co-founder and CTO, from pulkit@guaqai.me through Resend. Founder says the SmartRecruiters written approval is on its way.
+- Each email carries a per-institution PDF: every field, local area and national. Build: `scraper/scripts/audits/institution_report.py`, then `outreach_email.py` (both documented in the file head).
+- Team mailboxes get the data-forward variant; general and procurement mailboxes get a short forwarding request.
+- Batches: 1 = Huddersfield, Dallas, LMIC. 2 (two working days later) = Falmouth, Nottingham Trent, Winchester, Bath. 3 = Minnesota, Eastern Connecticut, Austin Peay, held until a postal address is in the signature (US CAN-SPAM). Dallas is also US: same hold unless the address arrives.
+- 2026-12-03: two test sends to the founder's own address only. No lead has been contacted.
