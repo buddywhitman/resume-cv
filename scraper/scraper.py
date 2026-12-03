@@ -197,6 +197,30 @@ BRASSRING_DAYFIRST = os.getenv("BRASSRING_DAYFIRST", "false").lower() in ("1","t
 # on its own. Pages are independent offsets, so they parallelise; the bound stops a single
 # large tenant opening sixty sockets at once.
 WORKDAY_PAGE_CONCURRENCY = int(os.getenv("WORKDAY_PAGE_CONCURRENCY", "8"))
+# Across all tenants in one process. Every tenant is its own host but one vendor behind one
+# IP: six targets x 8 pages drew 429s that left ~190 boards partly read.
+WORKDAY_GLOBAL_CONCURRENCY = int(os.getenv("WORKDAY_GLOBAL_CONCURRENCY", "12"))
+# How long a 429 from any tenant pauses the others.
+WORKDAY_SHARED_COOLDOWN_MAX = 5.0
+_workday_gates: dict = {}
+_workday_cool_until = 0.0
+
+
+def workday_gate() -> asyncio.Semaphore:
+    return _workday_gates.setdefault(asyncio.get_running_loop(),
+                                     asyncio.Semaphore(WORKDAY_GLOBAL_CONCURRENCY))
+
+
+def workday_cool_down(seconds: float) -> None:
+    global _workday_cool_until
+    _workday_cool_until = max(_workday_cool_until,
+                              time.monotonic() + min(seconds, WORKDAY_SHARED_COOLDOWN_MAX))
+
+
+async def workday_pace() -> None:
+    left = _workday_cool_until - time.monotonic()
+    if left > 0:
+        await asyncio.sleep(left)
 
 
 # Where warning lines go for the target currently being scraped. A ContextVar rather
@@ -2653,13 +2677,23 @@ class WorkdayScraper:
 
         limit = 20
 
+        # Stop before the hard per-target timeout, which would discard every page read.
+        deadline = time.monotonic() + target_timeout(target) * 0.85
+
         async def fetch_page(offset: int, _retried: int = 0, _net_tries: int = 0):
+            if time.monotonic() >= deadline:
+                mark_read_incomplete("workday time budget spent")
+                return None
             payload = {"searchText": query_text, "limit": limit,
                        "offset": offset, "appliedFacets": {}}
             try:
-                r = await self.client.post(
-                    api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
+                await workday_pace()
+                async with workday_gate():
+                    r = await self.client.post(
+                        api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
                 if r.status_code in (403, 429):
+                    if r.status_code == 429:
+                        workday_cool_down(2.0 * (_retried + 1))
                     # One retry, honouring Retry-After when the server names a wait -
                     # nvidia.wd5.myworkdayjobs.com in particular is a 2,000+ role board
                     # walked at WORKDAY_PAGE_CONCURRENCY=8 concurrent requests, which is
@@ -8418,6 +8452,17 @@ def load_resume_state(path: Path, now: Optional[datetime] = None) -> dict:
     return {"started_at": now.isoformat(timespec="seconds"), "finished": False, "completed": []}
 
 
+def quiet_orphaned_playwright(loop, context: dict) -> None:
+    """Cancelling a target at its hard timeout orphans Playwright's internal waiters, which
+    later fail with nobody listening. The target is already recorded as timed out."""
+    exc = context.get("exception")
+    if (str(context.get("message", "")).startswith("Future exception was never retrieved")
+            and type(exc).__module__.startswith("playwright")):
+        log.debug("orphaned Playwright future: %s", exc)
+        return
+    loop.default_exception_handler(context)
+
+
 async def wait_for_hard(aw, timeout: float):
     """asyncio.wait_for, except the caller is released AT the deadline.
 
@@ -8471,6 +8516,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                only_methods: Optional[str] = None, sample_n: int = 0,
                targets_file: Optional[str] = None,
                shard: Optional[tuple[int, int]] = None):
+    asyncio.get_running_loop().set_exception_handler(quiet_orphaned_playwright)
     # Target auto-expansion is a whole-catalogue concern: it scans the vault, resolves
     # every unresolved folder over the network and rewrites targets.json. None of that
     # belongs in `--target one-company`, which is the debugging path - it made a single

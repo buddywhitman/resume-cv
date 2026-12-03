@@ -8228,11 +8228,38 @@ function openPaywall(){
   if (sheet) sheet.classList.add("on");
 }
 
+var _checkoutBusy = false;
+var CHECKOUT_DOWN = "Checkout could not open. Try again in a minute, or write to support@guaqai.me and we will send you a payment link.";
+// POST the checkout; one retry when the answer never came from our server (a gateway error
+// page, or no answer at all). Every such failure is recorded with what the edge said, since
+// the server cannot log a request that never reached it.
+function postCheckout(opts, tier, attempt){
+  function failed(info){
+    info.tier = tier; info.attempt = attempt;
+    track("checkout_failed", info);
+    if (attempt > 1) return null;
+    return new Promise(function(done){ setTimeout(done, 2500); })
+      .then(function(){ return postCheckout(opts, tier, attempt + 1); });
+  }
+  return authFetch("/api/billing/checkout", opts).then(function(r){
+    if (r.status < 502) return r;
+    var info = { status: r.status, ray: r.headers.get("cf-ray") || "", server: r.headers.get("server") || "",
+                 content_type: r.headers.get("content-type") || "" };
+    return failed(info) || r;
+  }, function(err){
+    var again = failed({ status: 0, error: String(err && err.message) });
+    if (again) return again;
+    throw err;
+  });
+}
+
 function startCheckout(tier, interval){
   if (!PRICING || !PRICING.configured) { toast("Checkout isn’t available yet."); return; }
+  if (_checkoutBusy) return;   // one visitor pressed nine times in ten seconds
+  _checkoutBusy = true;
   interval = interval || "monthly";
   track("checkout_started", { tier: tier, band: PRICING.band, interval: interval });
-  authFetch("/api/billing/checkout", {
+  postCheckout({
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -8242,9 +8269,10 @@ function startCheckout(tier, interval){
       email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "",
       name: state.user ? (state.user.fullName || "") : ""
     })
-  }).then(function(r){
+  }, tier, 1).then(function(r){
     if (authRefused(r)) return null;
-    return r.json().catch(function(){ return {}; }).then(function(d){ d.__status = r.status; return d; });
+    return r.json().catch(function(){ return r.status >= 500 ? { error: CHECKOUT_DOWN } : {}; })
+      .then(function(d){ d.__status = r.status; return d; });
   }).then(function(d){
     if (!d) return;
     if (d.checkout_url) { window.location.href = d.checkout_url; return; }
@@ -8267,7 +8295,7 @@ function startCheckout(tier, interval){
       return;
     }
     toast(serverError(d, "Could not start checkout."));
-  }).catch(function(){ toast("Could not start checkout."); });
+  }).catch(function(){ toast(CHECKOUT_DOWN); }).then(function(){ _checkoutBusy = false; });
 }
 
 // A server error, said the way the server said it, plus the reference support can look

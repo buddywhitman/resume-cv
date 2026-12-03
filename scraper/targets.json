@@ -74,6 +74,7 @@
   },
   {
     "id": "abbott",
+    "timeout_seconds": 900,
     "name": "Abbott",
     "tier": 2,
     "track": [
@@ -181,6 +182,7 @@
   },
   {
     "id": "accenture",
+    "timeout_seconds": 900,
     "name": "Accenture",
     "tier": 2,
     "track": [
@@ -1406,6 +1408,7 @@
   },
   {
     "id": "anduril",
+    "timeout_seconds": 900,
     "name": "Anduril",
     "tier": 1,
     "track": [
@@ -1660,6 +1663,7 @@
   },
   {
     "id": "apple",
+    "timeout_seconds": 900,
     "name": "Apple",
     "tier": 2,
     "track": [
@@ -1963,6 +1967,7 @@
   },
   {
     "id": "arkema",
+    "timeout_seconds": 900,
     "name": "Arkema",
     "tier": 2,
     "track": [
@@ -3677,6 +3682,7 @@
   },
   {
     "id": "bloomberg",
+    "timeout_seconds": 900,
     "name": "Bloomberg",
     "tier": 2,
     "track": [
@@ -4190,6 +4196,7 @@
   },
   {
     "id": "brother",
+    "timeout_seconds": 900,
     "name": "Brother",
     "tier": 2,
     "track": [
@@ -9154,6 +9161,7 @@
   },
   {
     "id": "ey",
+    "timeout_seconds": 900,
     "name": "Ey",
     "tier": 2,
     "track": [
@@ -11698,6 +11706,7 @@
   },
   {
     "id": "hpe-jobsathpe",
+    "timeout_seconds": 900,
     "name": "Hewlett Packard Enterprise",
     "scrape_method": "workday_api",
     "scrape_url": "https://hpe.wd5.myworkdayjobs.com/wday/cxs/hpe/jobsathpe/jobs",
@@ -17491,6 +17500,7 @@
   },
   {
     "id": "northrop",
+    "timeout_seconds": 900,
     "name": "Northrop",
     "tier": 2,
     "track": [
@@ -174611,6 +174621,7 @@
   },
   {
     "id": "cushman-wakefield",
+    "timeout_seconds": 900,
     "name": "Cushman & Wakefield",
     "tier": 2,
     "track": [
@@ -174681,6 +174692,7 @@
   },
   {
     "id": "wsp-oracle",
+    "timeout_seconds": 900,
     "name": "WSP",
     "tier": 2,
     "track": [
@@ -176459,6 +176471,7 @@
   },
   {
     "id": "pae-amentum-careers",
+    "timeout_seconds": 900,
     "name": "Amentum",
     "scrape_method": "workday_api",
     "scrape_url": "https://pae.wd1.myworkdayjobs.com/wday/cxs/pae/amentum_careers/jobs",
