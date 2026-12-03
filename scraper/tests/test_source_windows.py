@@ -53,7 +53,12 @@ class TestSourceWindows(unittest.TestCase):
         self.assertFalse(self.db.claim_source_window(PLATFORM, "run-a", 8))
 
     def test_fails_closed_when_the_check_cannot_run(self):
+        # Since DB.conn reconnects after a dropped connection (#336), closing the connection
+        # no longer makes the check impossible: the claim reconnected and won. Make the
+        # database really unreachable: the live connection is gone and reconnecting fails.
         self.db.conn.close()
+        self.db.dsn = "postgresql://127.0.0.1:1/unreachable"
+        self.db.RECONNECT_WAITS = (0,)
         self.assertFalse(self.db.claim_source_window(PLATFORM, "run-a", 8))
         self.db = S.DB(os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts"))
 
