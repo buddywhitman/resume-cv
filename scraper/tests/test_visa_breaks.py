@@ -38,6 +38,13 @@ class MeanShiftBreak(unittest.TestCase):
         self.assertEqual(b["index"], 20)
         self.assertIsNotNone(b["significance"])
 
+    def test_flat_and_perfect_step_series_stay_valid_json(self):
+        import json
+        for y in ([0.0] * 40, [5.0] * 20 + [9.0] * 20):
+            json.dumps(intel.mean_shift_break(y), allow_nan=False)
+        self.assertIsNone(intel.mean_shift_break([0.0] * 40)["significance"])
+        self.assertEqual(intel.mean_shift_break([5.0] * 20 + [9.0] * 20)["significance"], "1%")
+
     def test_too_short_or_date_at_the_edge(self):
         self.assertIsNone(intel.mean_shift_break([1.0] * 10))
         self.assertIsNone(intel.mean_shift_break([1.0, 2.0] * 15, at=2))

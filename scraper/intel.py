@@ -1180,7 +1180,9 @@ def _sup_f(y: list, ks) -> tuple:
         a, b = pre[k] / k, (pre[n] - pre[k]) / (n - k)
         gain = k * (a - ybar) ** 2 + (n - k) * (b - ybar) ** 2
         ssr1 = ssr0 - gain
-        f = gain / (ssr1 / (n - 2)) if ssr1 > 1e-12 else float("inf")
+        # floored, never inf: a flat or perfectly stepped share would otherwise put Infinity in
+        # the JSON, which the browser cannot parse, and the whole Visa breaks table went empty
+        f = gain * (n - 2) / max(ssr1, 1e-12)
         if f > best[0]:
             best = (f, k, a, b)
     return best
