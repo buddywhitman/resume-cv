@@ -966,9 +966,17 @@ def is_valid_job_url(url: Optional[str]) -> bool:
         return False
     if _ABOUT_LANDING_PAGE_RE.search(parts.path or ""):
         return False
+    if _DIRECTORY_PAGE_RE.search(f"{parts.netloc}{parts.path}"):
+        return False
     if _has_job_identifier(parts.query):
         return True
     return not _GENERIC_LANDING_PATH_RE.match(parts.path or "")
+
+
+# Category listings and help pages ingested as one role each ("Remote data analyst jobs",
+# UPS "Ask Our Virtual Assistant").
+_DIRECTORY_PAGE_RE = re.compile(
+    r"(?:^|\.)wellfound\.com/role/|(?:^|\.)remoterocketship\.com/jobs/|/support/contact-us/?$", re.I)
 
 
 # Domain marketplaces / parking pages. Matched against the HOST, anchored to the end so a

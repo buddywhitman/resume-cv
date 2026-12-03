@@ -201,3 +201,13 @@ existing `target_tracks`).
   `scripts/maintenance/fix_cross_board_employers.py` repairs rows and `company_daily`
   history (undo file `cross_board_undo_*.json.gz`). Signature to check for: one company
   name on many `target_id`s of the same ATS.
+
+## Commission agencies and directory pages (2026-12-03)
+
+- `feed_index._COMMISSION_AGENCY_RE`: American Income Life / Globe Life AO / AIL agencies and Spade
+  Recruiting never count as exact and rank -200. One student's feed had 232 of them in the first 560
+  exact matches. The rows are not relabelled `commission_only`: that stays for postings that say it.
+  The SQL fallback engine does not apply this.
+- `scraper._DIRECTORY_PAGE_RE`: wellfound `/role/`, remoterocketship `/jobs/`, `/support/contact-us`
+  were ingested as one role each. Retro-apply with `purge_junk_listings.py`.
+- Remote strings that open with an ISO3 code or a US state name now classify to that country.
