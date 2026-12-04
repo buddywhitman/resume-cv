@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-03 14:17 UTC. 157 ready · 6 applied · 36 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-04 02:18 UTC. 159 ready · 6 applied · 36 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (13)
+## Reach out first, then apply (research and messages written) (14)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Updated 2026-12-03 14:17 UTC. 157 ready · 6 applied · 36 held. Open the résum
 | 79 | Anyscale | Software Engineer, Ray Core | Bengaluru, Karnataka | [apply](https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/19bcb9f1fc/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/research.md) | `19bcb9f1fc` |
 | 79 | Smallest AI | Software Engineer - Systems and Reliablity | Bengaluru | [apply](https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/70fd055624/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/research.md) | `70fd055624` |
 | 79 | CrewAI | Forward Deployed Engineer (Bangalore) | Bengaluru, India (Remote) | [apply](https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8ed560c06f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/research.md) | `8ed560c06f` |
+| 79 | Sarvam AI | Backend Engineer - API Team | Bengaluru | [apply](https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/698d719370/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/research.md) | `698d719370` |
 | 64 | York Solutions (client: Target) | Backend Software Engineer - Java / Python (Hybrid) | Manyata Tech Park, Bengaluru | [apply](https://www.linkedin.com/messaging/thread/york-solutions-target-backend-java-python) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5663640b1b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/research.md) | `5663640b1b` |
 | 64 | Wayam AI | Forward Deployed Engineer | not stated in the screenshot | [apply](https://www.wayam.ai/careers/forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/417b3d5a36/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/research.md) | `417b3d5a36` |
 | 70 | Rox-Data-Corp | Backend Platform Engineer (BLR) | Bengaluru | [apply](https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/121f3427c2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/research.md) | `121f3427c2` |
@@ -29,7 +30,7 @@ Updated 2026-12-03 14:17 UTC. 157 ready · 6 applied · 36 held. Open the résum
 | 79 | Tailscale | Security Infrastructure Engineer | Remote (Canada) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4726152005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/623a8b13f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/623a8b13f0/answers.json) | `623a8b13f0` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 
-## Mass tier (140)
+## Mass tier (141)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -108,6 +109,7 @@ Updated 2026-12-03 14:17 UTC. 157 ready · 6 applied · 36 held. Open the résum
 | 67 | Sezzle | Junior Software Engineer with Accounting Experience (Mexico) | Mexico, Remote (contractor) | [apply](https://job-boards.greenhouse.io/sezzle/jobs/7598107003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d38f2d5fc7/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d38f2d5fc7/answers.json) | `d38f2d5fc7` |
 | 67 | Sezzle | Junior Software Engineer with Accounting Experience (LATAM) | Colombia, Remote (contractor) | [apply](https://job-boards.greenhouse.io/sezzle/jobs/6668068003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2e5eea3544/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2e5eea3544/answers.json) | `2e5eea3544` |
 | 67 | Smartsheet | Software Engineer I (Remote Eligible)  |  -REMOTE, USA- | [apply](https://job-boards.greenhouse.io/smartsheet/jobs/8347710) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/07ec658232/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/07ec658232/answers.json) | `07ec658232` |
+| 67 | Quora | Software Engineer New Grad, Machine Learning Platform - Quora (Remote) | Remote - Multiple Locations (contractor) | [apply](https://jobs.ashbyhq.com/quora/cf34f80e-fe5c-454d-bc9a-4c59993ffda0) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a105c3d07d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a105c3d07d/answers.json) | `a105c3d07d` |
 | 66 | Matrice AI | ML Engineer (Computer Vision - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=ml-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8db09e8c88/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8db09e8c88/answers.json) | `8db09e8c88` |
 | 66 | Future plc | Applied AI Engineer | Remote  | [apply](https://job-boards.greenhouse.io/future/jobs/4745515005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3acf4a5b20/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3acf4a5b20/answers.json) | `3acf4a5b20` |
 | 66 | Bree | Machine Learning Engineer, Underwriting | Remote | [apply](https://jobs.ashbyhq.com/bree/f33dd42a-6a68-495d-baa6-2830ca9e5834) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e51b6c33e6/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e51b6c33e6/answers.json) | `e51b6c33e6` |
@@ -178,14 +180,14 @@ Updated 2026-12-03 14:17 UTC. 157 ready · 6 applied · 36 held. Open the résum
 
 ```
 {
- "skipped": 1404,
- "overflow": 173,
- "tailored": 157,
+ "skipped": 1405,
+ "overflow": 175,
+ "tailored": 159,
  "held": 36,
- "needs_check": 68,
+ "needs_check": 67,
  "applied": 6,
- "closed": 33,
- "scored": 23,
+ "closed": 34,
+ "scored": 22,
  "watch": 3
 }
 ```

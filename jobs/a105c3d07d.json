@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Quora",
+ "coverage": 1.0,
+ "dedupe_key": "quorasoftwareengineernewgradmachinelearningplatformquoraremote",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'multiple locations' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-04T02:18:22Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T02:18:44Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "a105c3d07d",
+ "jd_match": 0.864,
+ "location": "Remote - Multiple Locations",
+ "location_scope": "remote",
+ "packet": "applications/a105c3d07d",
+ "posted_at": "2026-09-25",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: remote, listed for multiple locations: open through the contractor route unless the description closes it (+14)"
+ ],
+ "role_type": "new_grad",
+ "score": 67,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer New Grad, Machine Learning Platform - Quora (Remote)",
+ "track": "backend",
+ "updated_at": "2026-12-04T02:18:44Z",
+ "url": "https://jobs.ashbyhq.com/quora/cf34f80e-fe5c-454d-bc9a-4c59993ffda0",
+ "work_mode": "remote"
+}

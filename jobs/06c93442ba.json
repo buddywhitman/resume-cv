@@ -1,0 +1,37 @@
+{
+ "ats": "greenhouse",
+ "company": "Reddit",
+ "dedupe_key": "redditfullstacksoftwareengineersignals",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 167.9 LPA ($190,800 — $267,100 usd), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-04T02:18:27Z",
+ "history": [],
+ "id": "06c93442ba",
+ "location": "Remote - United States",
+ "location_scope": "remote",
+ "posted_at": "2026-12-02",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Full-Stack Software Engineer, Signals",
+ "track": "full-stack",
+ "updated_at": "2026-12-04T02:18:29Z",
+ "url": "https://job-boards.greenhouse.io/reddit/jobs/8415139",
+ "work_mode": "remote"
+}
