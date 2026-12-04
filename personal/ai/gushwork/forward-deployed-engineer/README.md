@@ -2,10 +2,10 @@
 
 - Posting: https://jobs.lever.co/gushwork/bf544796-090e-47fd-b05d-79b0b5339f92
 - Location: Bengaluru (india)
-- Status: **tailored** · tier mass · score 79 · eligibility stretch
+- Status: **closed** · tier mass · score 79 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `b30cd96acd` (state branch `jobhunt-state`, `applications/b30cd96acd/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- 1 to 2 years of experience building or delivering software for customers. This can be as)
+- Eligibility reasons: unknown: could not read the description (HTTP Error 404: Not Found)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

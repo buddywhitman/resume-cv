@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 69 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `5ed44be598` (state branch `jobhunt-state`, `applications/5ed44be598/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (• 1-2 years of software engineering experience.)
+- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (listing estimate)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

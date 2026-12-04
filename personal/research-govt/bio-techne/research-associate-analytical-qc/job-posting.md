@@ -23,7 +23,7 @@ Minneapolis, MN
 time type
 Full time
 posted on
-Posted 12 Days Ago
+Posted 21 Days Ago
 job requisition id
 JR102259
 
@@ -105,15 +105,13 @@ This position requires work authorization that does not now or in the future req
 
 
 Similar Jobs (1)
-Research Associate
-remote type
-In-person
+Research Associate - Conjugation
 locations
 Minneapolis, MN
 time type
 Full time
 posted on
-Posted 30+ Days Ago
+Posted 2 Days Ago
 About Us
 
 Bio-Techne empowers researchers in Life Science and Clinical Diagnostics by providing high-quality reagents, instruments, custom manufacturing, and testing services. Our family of brands creates a unique portfolio of products and services.

@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 66 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `1c98f09efd` (state branch `jobhunt-state`, `applications/1c98f09efd/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (0 to 2 years of relevant experience, including internships, academic projects, hackathons,)
+- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

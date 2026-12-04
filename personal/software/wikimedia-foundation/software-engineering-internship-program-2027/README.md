@@ -2,11 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/wikimedia/jobs/8268853
 - Location: Remote (remote)
-- Status: **held** · tier mass · score 73 · eligibility ok
+- Status: **closed** · tier mass · score 73 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `3609fbf0d7` (state branch `jobhunt-state`, `applications/3609fbf0d7/`)
 - Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 3609fbf0d7`
-- Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote internship before 2027-05; ok: posting states pay of about 77.1 LPA (us$34.32 to $42.13 per hour with multiple individ), at or above the 12 LPA floor
+- Eligibility reasons: unknown: could not read the description (HTTP Error 404: Not Found)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -1,0 +1,183 @@
+{
+ "title": "Full-Stack Engineer - ElevenAPI",
+ "company": "ElevenLabs",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full-Stack Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Full-Stack Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "experimentation",
+   "Node.js",
+   "Playwright",
+   "React",
+   "Playwright",
+   "mentoring",
+   "agents",
+   "MCP",
+   "speech",
+   "OAuth",
+   "monitoring",
+   "testing",
+   "documentation"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "experimentation",
+   "Node.js",
+   "Playwright",
+   "React",
+   "Playwright",
+   "mentoring",
+   "agents",
+   "MCP",
+   "speech",
+   "OAuth",
+   "monitoring",
+   "testing",
+   "documentation"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "attention"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.938
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.29",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.18",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.02",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-counsellor.01",
+   "entry": "proj-counsellor",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications",
+  "open_source"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "growth",
+   "api",
+   "react",
+   "next.js",
+   "python",
+   "sdk",
+   "playwright"
+  ],
+  "in_kb_not_on_page": [
+   "automated tests"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "user feedback",
+   "job titles",
+   "full-stack engineer elevenapi",
+   "elevenapi dashboard",
+   "annual discretionary stipend"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

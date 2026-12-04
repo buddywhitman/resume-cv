@@ -2,7 +2,7 @@
 
 - Posting: https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Stafford/Embedded-Software-Engineer_R5058742-1
 - Location: Stafford (unspecified)
-- Status: **held** · tier skip · score 62 · eligibility no
+- Status: **skipped** · tier skip · score 62 · eligibility no
 - Deep prepared: no
 - Tracker id: `b29e30d7df` (state branch `jobhunt-state`, `applications/b29e30d7df/`)
 - Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet b29e30d7df`

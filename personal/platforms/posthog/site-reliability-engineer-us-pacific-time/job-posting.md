@@ -1,4 +1,4 @@
-# Site Reliability Engineer (US - Pacific time)
+# Site Reliability Engineer (US - Pacific/mountain time)
 PostHog · Remote (US)
 https://jobs.ashbyhq.com/PostHog/1464036f-94d5-4dbd-aef8-fe99246a26d4
 
@@ -85,6 +85,8 @@ REQUIREMENTS
  - Deep hands-on experience with Kubernetes in production (EKS preferred). You've debugged node pressure, networking issues, and deployment failures at scale (thousands of nodes)
 
  - Strong experience operating production infrastructure on AWS. Not just one account, but understanding organizational boundaries, IAM, and networking between many
+
+ - Experience hardening production infrastructure  with an understanding of agent and workload containment
 
  - Experience automating infrastructure using Terraform or Terragrunt at scale, including module design and state management
 

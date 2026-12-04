@@ -8,13 +8,13 @@ n8n is the open workflow orchestration platform built for the new era of AI. We 
 
 
 
-Since our founding in 2019, we’ve grown into a diverse team of over 260 - working across Europe and the US, connected by a shared builder spirit and with our centre of gravity in Berlin. Along the way, we’ve:
+Since our founding in 2019, we’ve grown into a diverse team of over 450 - working across Europe and the US, connected by a shared builder spirit and with our centre of gravity in Berlin. Along the way, we’ve:
 
 
 
  - Cultivated a community of more than 650,000 active developers and builders
 
- - Earned 190K+ GitHub stars, making us one of the world’s Top 40 most popular projects
+ - Earned 210K+ GitHub stars, making us one of the world’s Top 40 most popular projects
 
  - Backed by top investors, from Sequoia’s first German seed to our SAP's recent strategic investment - bringing us to a $5.2bn valuation
 

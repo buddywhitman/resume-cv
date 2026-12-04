@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 79 · eligibility ok
 - Deep prepared: no
 - Tracker id: `36790d443e` (state branch `jobhunt-state`, `applications/36790d443e/`)
-- Eligibility reasons: ok: India-based: no work authorisation issue; ok: remote: available from 2026-12; ok: asks for 1 year(s) or fewer; ok: posting states pay of about 60.0 LPA (60l), at or above the 12 LPA floor
+- Eligibility reasons: ok: India-based: no work authorisation issue; ok: remote: available from 2026-12; ok: asks for 1 year(s) or fewer; ok: posting states pay of about 30.0 LPA (30l), at or above the 12 LPA floor
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

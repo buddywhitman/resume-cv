@@ -2,10 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/tailscale/jobs/4726152005
 - Location: Remote (Canada) (remote)
-- Status: **tailored** · tier deep · score 79 · eligibility ok
+- Status: **closed** · tier deep · score 79 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `623a8b13f0` (state branch `jobhunt-state`, `applications/623a8b13f0/`)
-- Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: posting states pay of about 192.2 LPA ($218,420 — $273,360 cad), at or above the 12 LPA floor
+- Eligibility reasons: unknown: could not read the description (HTTP Error 404: Not Found)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -4,5 +4,4 @@
 
 ## Roles worked
 
-- [Embedded Software Engineer](../../personal/hardware/ge/embedded-software-engineer/README.md) · held · skip
 - [Associate Test Systems Engineer – Controls](../../personal/hardware/ge/associate-test-systems-engineer-controls/README.md) · tailored · mass

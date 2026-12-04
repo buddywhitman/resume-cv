@@ -2,10 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/startree/jobs/6142775004
 - Location: India (Remote) (remote)
-- Status: **tailored** · tier mass · score 64 · eligibility ok
+- Status: **closed** · tier mass · score 64 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `e661c587a0` (state branch `jobhunt-state`, `applications/e661c587a0/`)
-- Eligibility reasons: ok: India-based: no work authorisation issue; ok: remote: available from 2026-12; ok: startup at Series B (publicly stated)
+- Eligibility reasons: unknown: could not read the description (HTTP Error 404: Not Found)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

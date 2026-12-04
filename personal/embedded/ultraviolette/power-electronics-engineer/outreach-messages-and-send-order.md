@@ -1,0 +1,18 @@
+# Ultraviolette, Power Electronics Engineer (UV-2026-266): outreach (DRAFT, nothing sent)
+
+No contact names yet: fill `<first name>` from the people_todo searches in research.md. Order: engineer on the team (referral) first, then the hiring manager, then recruiter after you apply.
+
+## LinkedIn note (<=280 characters)
+Hi <first name>, I led electronics for MIT Manipal's solar race car: STM32H7 ECU with 40+ CAN drivers, a custom BMS, 4 km telemetry, 8 ESVC awards. I'm applying for the Power Electronics role (UV-2026-266). Could I ask what the team ships first? Graduating July 2027.
+
+## Email (subject <=7 words): Power Electronics role, race-car electronics
+Hi <first name>,
+
+I'm applying for the Power Electronics Engineer role (UV-2026-266). As Electronics Head of MIT Manipal's solar race team I architected the car's STM32H7 low-voltage electronics, designed a custom battery-management system, and built a 4 km telemetry link; the team won 8 awards across ESVC 2025 and 2026.
+
+I should be plain about the gap: my BMS and ECU work sits around the power stage, and I have not yet designed multi-kilowatt converters or SiC and GaN gate drivers. I'd like to learn that at a company that ships it. I graduate in July 2027. Could you tell me which subsystem a new engineer would own first? Résumé attached.
+
+Pulkit
+
+## Day-5 follow-up (<=50 words)
+Hi <first name>, following up on my note about the Power Electronics role (UV-2026-266). Happy to send a one-page write-up of the BMS architecture from our race car. Is a July 2027 start workable?

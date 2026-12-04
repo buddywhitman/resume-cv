@@ -2,11 +2,11 @@
 
 - Posting: https://jobs.dropbox.com/listing/7758123?gh_jid=7758123
 - Location: Remote - Mexico (remote)
-- Status: **held** · tier mass · score 58 · eligibility stretch
+- Status: **closed** · tier mass · score 58 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `d3dc70a2ec` (state branch `jobhunt-state`, `applications/d3dc70a2ec/`)
 - Hold: could not read the job description (page text too short)
-- Eligibility reasons: stretch: remote listed for 'mexico' with no residency or authorisation requirement: apply as a contractor through your Indian company; stretch: asks for 2+ years (- 2 + years of professional software development experience)
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

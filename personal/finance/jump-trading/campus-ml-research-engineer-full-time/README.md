@@ -2,10 +2,10 @@
 
 - Posting: https://www.jumptrading.com/hr/job?gh_jid=7977132
 - Location: London (abroad)
-- Status: **tailored** · tier mass · score 59 · eligibility stretch
+- Status: **skipped** · tier skip · score 59 · eligibility no
 - Deep prepared: no
 - Tracker id: `1acca0ae93` (state branch `jobhunt-state`, `applications/1acca0ae93/`)
-- Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation
+- Eligibility reasons: no: on-site abroad with no stated visa sponsorship
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.
