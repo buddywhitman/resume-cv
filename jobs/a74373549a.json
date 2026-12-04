@@ -1,0 +1,43 @@
+{
+ "ats": "generic",
+ "company": "Rubrik",
+ "dedupe_key": "rubriksoftwareengineerenterpriseapps",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 2+ years of relevant work experience,)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-04T14:15:27Z",
+ "history": [
+  {
+   "at": "2026-12-04T14:19:31Z",
+   "from": "scored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "could not read the job description (page text too short)",
+ "id": "a74373549a",
+ "location": "Bangalore ",
+ "location_scope": "india",
+ "posted_at": "2026-12-03",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "held",
+ "tier": "mass",
+ "title": "Software Engineer - Enterprise Apps",
+ "track": "backend",
+ "updated_at": "2026-12-04T14:19:31Z",
+ "url": "https://www.rubrik.com/company/careers/departments/job.8405589?gh_jid=8405589",
+ "work_mode": null
+}

@@ -15,7 +15,7 @@
  "first_seen": "2026-11-16T14:22:02Z",
  "history": [],
  "id": "1e33c17d0b",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Remote - USA",
  "location_scope": "remote",
  "posted_at": "2026-10-20",
@@ -26,11 +26,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - Crypto Data Foundations",
  "track": "backend",
- "updated_at": "2026-12-04T02:33:31Z",
+ "updated_at": "2026-12-04T14:18:54Z",
  "url": "https://www.coinbase.com/careers/positions/8304038?gh_jid=8304038",
  "work_mode": "remote"
 }

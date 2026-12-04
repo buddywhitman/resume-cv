@@ -32,5 +32,3 @@ Compensation & Benefits
 - Relocation support as needed 
 
  Protecting your privacy and the security of your data is a top priority for Dream Games. We collect and process your personal data as confidential as part of the recruitment process. Please read our Statement of Personal Data Protection Law and Consent Letter to know more details.
-
-

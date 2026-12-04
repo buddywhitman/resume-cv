@@ -15,7 +15,7 @@
  "first_seen": "2026-11-16T14:22:03Z",
  "history": [],
  "id": "4cd955077c",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Remote - USA",
  "location_scope": "remote",
  "posted_at": "2026-11-09",
@@ -26,11 +26,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Wallets, Liquidity and Bridging Team",
  "track": "backend",
- "updated_at": "2026-12-04T02:33:42Z",
+ "updated_at": "2026-12-04T14:18:58Z",
  "url": "https://www.coinbase.com/careers/positions/8139750?gh_jid=8139750",
  "work_mode": "remote"
 }

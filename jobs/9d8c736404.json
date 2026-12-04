@@ -1,6 +1,7 @@
 {
  "ats": "lever",
  "company": "Loft Orbital",
+ "coverage": 1.0,
  "dedupe_key": "loftorbitalcloudinfrastructureengineer",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
  },
  "employment_type": "Full time",
  "first_seen": "2026-11-14T17:08:42Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T14:19:47Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "9d8c736404",
+ "jd_match": 0.846,
  "location": "Toulouse, Occitanie",
  "location_scope": "abroad",
+ "packet": "applications/9d8c736404",
  "reasons": [
   "role family: platform / infrastructure (+26)",
   "seniority None, yoe_min None (+16)",
@@ -26,11 +37,11 @@
  ],
  "score": 55,
  "source": "board:lever",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Cloud Infrastructure Engineer",
  "track": "platform",
- "updated_at": "2026-12-04T02:31:29Z",
+ "updated_at": "2026-12-04T14:19:47Z",
  "url": "https://jobs.lever.co/loftorbital/efdac766-7662-4760-8a46-265f076d9e01",
  "work_mode": null
 }

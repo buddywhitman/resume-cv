@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Nebius",
+ "coverage": 1.0,
  "dedupe_key": "nebiussitereliabilityengineerinhardwareinfrastructure",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:08:57Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T14:19:39Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "3cd5d1201e",
+ "jd_match": 1.0,
  "location": "Amsterdam, Netherlands; Remote - Europe",
  "location_scope": "remote",
+ "packet": "applications/3cd5d1201e",
  "posted_at": "2025-09-19",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -25,11 +36,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Site Reliability Engineer in Hardware Infrastructure",
  "track": "platform",
- "updated_at": "2026-12-04T02:32:43Z",
+ "updated_at": "2026-12-04T14:19:39Z",
  "url": "https://careers.nebius.com?gh_jid=4661466101",
  "work_mode": "remote"
 }

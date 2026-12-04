@@ -15,7 +15,7 @@
  "first_seen": "2026-11-16T14:22:02Z",
  "history": [],
  "id": "e98d693205",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Remote - USA",
  "location_scope": "remote",
  "posted_at": "2026-11-09",
@@ -26,11 +26,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer-1, Money Movement ",
  "track": "backend",
- "updated_at": "2026-12-04T02:33:27Z",
+ "updated_at": "2026-12-04T14:18:49Z",
  "url": "https://www.coinbase.com/careers/positions/8278991?gh_jid=8278991",
  "work_mode": "remote"
 }

@@ -1,0 +1,92 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Where can we learn more about you?\nPlease add your LinkedIn, GitHub, Personal Websites, etc. ",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Have you worked at a startup before?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If you have startup experience, tell us more about it, including company stage, team size, your role, the types of problems you worked on, and your level of ownership.\n\nIf you haven’t worked at a startup, we’d love to know what interests you about making the transition and how your background has prepared you to succeed in a fast-moving, early-stage environment.",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Are you currently based in Singapore, and are you available to work the required Monday-Friday schedule of 8::00 AM to 5:00 PM (UTC+8), with regular participation in an on-call schedule?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Are you legally authorized to work in the country where you are applying for employment?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you now or in the future require employment visa sponsorship to work in the country where this role is based?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]

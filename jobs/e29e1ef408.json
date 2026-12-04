@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Constructor",
+ "coverage": 1.0,
  "dedupe_key": "constructorfullstackengineerretailmedia",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-20T02:15:37Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T14:19:27Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "e29e1ef408",
+ "jd_match": 0.81,
  "location": "Remote - EMEA",
  "location_scope": "remote",
+ "packet": "applications/e29e1ef408",
  "posted_at": "2026-07-14",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -26,11 +37,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Full Stack Engineer: Retail Media",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:32:17Z",
+ "updated_at": "2026-12-04T14:19:27Z",
  "url": "https://jobs.ashbyhq.com/constructor/815739c5-aba3-4b08-af02-57e0057a46b0",
  "work_mode": "remote"
 }

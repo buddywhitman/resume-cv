@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Clera",
+ "coverage": 1.0,
  "dedupe_key": "clerafoundingengineerinference",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-30T02:16:35Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T14:19:04Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "161ad70190",
+ "jd_match": 0.818,
  "location": "remote",
  "location_scope": "remote",
+ "packet": "applications/161ad70190",
  "posted_at": "2026-11-27",
  "reasons": [
   "role family: inference / ML systems / HPC / kernels (+35)",
@@ -28,11 +39,11 @@
  ],
  "score": 79,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Founding Engineer, Inference",
  "track": "ml-infra",
- "updated_at": "2026-12-04T02:31:53Z",
+ "updated_at": "2026-12-04T14:19:04Z",
  "url": "https://jobs.ashbyhq.com/Clera/e184cb2e-8a13-4335-a948-e9bbe6e8d78f",
  "work_mode": "remote"
 }

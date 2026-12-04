@@ -85,5 +85,3 @@ We integrate, launch, and operate spacecraft, offering end-to-end missions as a 
 With a growing fleet on track to reach 30 satellites by 2027, we are scaling up quickly across our offices in San Francisco, CA | Golden, CO | and Toulouse, France to meet accelerating demand for space infrastructure.
 
 As an international company your resume will be reviewed by people across our offices so please attach a copy in English.
-
-
