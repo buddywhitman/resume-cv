@@ -3,19 +3,19 @@
  "company": "Pinterest",
  "dedupe_key": "pinterestmachinelearningengineercoreengineering",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'san francisco  ca  us  palo alto  ca  us' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for up to 2 years (- 2+ years of industry experience applying machine learning methods (e.g., user modeling, )"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-17T02:16:34Z",
  "history": [],
  "id": "5f4a272436",
+ "jd_failures": 2,
  "location": "San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; Remote, US",
  "location_scope": "remote",
  "posted_at": "2024-07-24",
@@ -26,11 +26,11 @@
  ],
  "score": 60,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Machine Learning Engineer, Core Engineering",
  "track": "ai-eng",
- "updated_at": "2026-11-17T02:18:07Z",
+ "updated_at": "2026-12-04T02:33:07Z",
  "url": "https://www.pinterestcareers.com/jobs?gh_jid=6121450",
  "work_mode": "remote"
 }

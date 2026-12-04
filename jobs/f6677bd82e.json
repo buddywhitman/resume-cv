@@ -10,6 +10,7 @@
   "reasons": [
    "no: on-site abroad with no stated visa sponsorship",
    "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "stretch: asks for up to 2 years (•  A maximum of two years of relevant professional experience at the start of the programm)",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
@@ -35,7 +36,7 @@
  "tier_before_gate": "mass",
  "title": "Young Potential Trainee Program - Engineer The Future Of Transport",
  "track": null,
- "updated_at": "2026-11-16T12:20:40Z",
+ "updated_at": "2026-12-04T02:21:46Z",
  "url": "https://jobs.scania.com/job/S%C3%B6dert%C3%A4lje-Young-Potential-Trainee-Program-Engineer-The-Future-Of-Transport-151-38/1456111433",
  "visa_likelihood": 0.165,
  "work_mode": "remote",

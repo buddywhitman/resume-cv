@@ -1,4 +1,4 @@
-# Product Designer: AI Agent Tools
+# Senior Product Designer
 Constructor · Remote - EMEA
 https://jobs.ashbyhq.com/constructor/4faaf6fd-272f-41ed-85e9-960b7d610a0b
 
@@ -14,43 +14,42 @@ Constructor is a U.S. based company that has been in the market since 2019. It w
 
 
 
-ABOUT YOU
-
-You're a product designer who owns problems, not screens. You're comfortable with ambiguity, can partner with PMs to shape direction, and know how to translate research insights into production-ready interfaces, working closely with engineers. You ship work that matters.
-
-
 
 THE TEAM
 
-Our AI Agent Tools team is building a new category of e-commerce experience: intelligent agents that guide shoppers, learn from merchandiser expertise, and drive real business outcomes. This is one of the most consequential design problems in retail right now, and it's wide open.
+We are currently looking for experienced UX designers for two different teams:
+
+ 1. AI Agent Tools
+    Our AI Agent Tools team is building a new category of e-commerce experience: intelligent agents that guide shoppers, learn from merchandiser expertise, and drive real business outcomes. This is one of the most consequential design problems in retail right now, and it's wide open. You’ll work on pioneering agentic shopping from scratch, designing intuitive AI experiences that truly understand shopper intent rather than relying on basic chatbots. Alongside this, you’ll build no-code dashboard tools that empower merchandisers to configure and train these AI journeys without engineering support. Finally, you’ll validate your work in the real world by shipping UI experiments on live retailer sites and measuring their impact with actual shopper data.
+    
+
+ 2. Customer Activation 
+    Getting a new customer up and running is still a lot of hands-on work: our data scientists run tests, wire up data, and explain results over Slack and slide decks. You'll turn that into product. You'll design how customers switch to us, connect their data, keep it healthy, and see in real numbers that we keep making them money. You'll also work on the demo experience and onboarding, helping customers go live faster with less friction. It's a mix of vision work and practical tooling, with real impact on how Constructor grows.
+    
+    
 
 
-
-REQUIREMENTS
-
-The Role
-
-You'll be designing the future of product discovery: the moment a shopper goes from intent to purchase, reimagined through AI.
-
- - You'll define what agentic shopping looks like — Not just chatbots bolted onto search, but genuinely new interaction patterns where AI understands what a shopper wants and helps them get there. There's no established playbook here. The patterns you set will shape how the rest of the industry approaches it.
-
- - You'll shape how merchandisers control it — You will collaborate with Agent Orchestrators—professionals blending data analysis, design, and shopper psychology—to design the dashboard tools that allow them to configure, train, and optimize new shopping journeys without engineering support.
-
- - You'll prove it works in the real world — From running UI experiments on live retailer sites to validating new shopping experiences with actual shopper data, your designs ship and get measured.
-
-What You'll Own
+WHAT YOU'LL OWN
 
  - Research & validation — Conducting shopper research and running experiments alongside product and data teams to validate hypotheses with real input.
 
- - Interaction design for agentic experiences — Mapping novel user flows where AI/LLMs drive the shopping journey, for both shoppers and the merchandisers who orchestrate them.
-
  - Visual strategy — Defining a bold design direction that represents what product discovery looks like in 2027.
 
- - High-fidelity delivery — Producing final mockups and assets across key surfaces: homepage, search, PDP, filtering, guided shopping, and agent configuration.
+ - High-fidelity delivery — Producing final mockups and assets across key surfaces
 
- - UX patterns — Ensuring designs scale within Constructor's evolving design system and component library.
+ - Component Library — Ensuring designs scale within Constructor's evolving design system and component library.
+   
+   
 
-What We Value Beyond Craft
+
+ABOUT YOU
+
+You have experience designing interfaces for complex B2B products. You're a product designer who owns problems, not screens. You're comfortable with ambiguity, can partner with PMs to shape direction, and know how to translate research insights into production-ready interfaces, working closely with engineers. You ship work that matters.
+
+
+
+
+WHAT WE VALUE BEYOND CRAFT
 
 Beyond being a thoughtful designer, user advocate, and strong collaborator, here are a few things we really value:
 
@@ -61,6 +60,8 @@ Beyond being a thoughtful designer, user advocate, and strong collaborator, here
  - Experience designing for unfamiliar problems — You’ve worked on products where you had to understand complex workflows outside your own experience—especially in B2B contexts.
 
  - Systems thinking — You spot patterns, define systems, and design scalable, reusable solutions.
+   
+   
 
 
 BENEFITS

@@ -1,6 +1,7 @@
 {
  "ats": "zoho_recruit",
  "company": "Ultraviolette",
+ "coverage": 1.0,
  "dedupe_key": "ultraviolettepowerelectronicsengineer",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "Full time",
  "first_seen": "2026-11-27T14:15:17Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T02:34:01Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "adbfdcb2c5",
+ "jd_match": 1.0,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "packet": "applications/adbfdcb2c5",
  "posted_at": "",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -27,11 +38,11 @@
  ],
  "score": 85,
  "source": "board:zoho_recruit",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Power Electronics Engineer",
  "track": "embedded",
- "updated_at": "2026-11-27T14:18:04Z",
+ "updated_at": "2026-12-04T02:34:26Z",
  "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000008222003/Power-Electronics-Engineer",
  "work_mode": null
 }

@@ -8,7 +8,7 @@ Hacker Newsnew | past | comments | ask | show | jobs | submit	login
 
 	
 	
-dylan-buildq 17 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
+dylan-buildq 27 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
 
 
 BuildQ | Founding Engineer | REMOTE (PT to ET overlap preferred) | $130K - $150K + equity | Full-time | Seed | https://buildq.ai/careers/founding-engineer

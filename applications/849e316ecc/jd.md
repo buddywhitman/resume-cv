@@ -1,4 +1,4 @@
-# Full-Stack Engineer (Backend Leaning) - Creative Agents 
+# Full-Stack Engineer - Creative Agents 
 ElevenLabs · Remote
 https://jobs.ashbyhq.com/ElevenLabs/35813150-a851-4821-b732-a037b4e6c4fe
 
@@ -53,23 +53,23 @@ WHAT WE OFFER
 
 ABOUT THE ROLE
 
-We are looking for a backend-leaning full-stack engineer to help build the next generation of Creative Agents at ElevenLabs.
+We are looking for a full-stack engineer to help build the next generation of Creative Agents at ElevenLabs.
 
 Our ambition is to make agents a primary way people create across ElevenCreative. We are building systems that turn ideas into high-quality audio, image and video, bringing models and creative tools together without requiring users to become prompting experts.
 
-The creative agent is already live. You will join a small team shaping its capabilities and architecture, with ownership from backend systems and agent infrastructure through to the customer-facing experience. You will help discover what works, turn experiments into reliable features, and use real customer feedback to guide what we build next.
+The creative agent is already live. You will join a small team where engineers own complete problems across the full stack: frontend, backend, agent architecture and infrastructure. You should be equally comfortable building a user-facing feature, designing the services behind it, and deploying and operating the system in production. You will combine strong engineering with product judgement, taking ideas from early prototypes through to reliable features and using real customer feedback to guide what we build next.
 
 Your responsibilities will include:
 
- - Building production agents and expanding their capabilities through prompts, tool use, orchestration, new models and MCP integrations.
+ - Designing and building complete agent-powered features, from frontend interfaces and application state to backend services, APIs and data storage.
 
- - Designing and operating reliable backend systems for asynchronous creative generation and long-running tasks, with strong performance, observability, scalability and security.
+ - Developing agent capabilities and integrations, including model orchestration, creative tools and reliable asynchronous workflows for audio, image and video generation.
 
- - Developing shared evaluations and live quality monitoring, including model-based assessment of image and video outputs.
+ - Building and operating the infrastructure behind these features, improving quality, performance, scalability and security through evaluations, monitoring and testing.
 
- - Owning features end to end, from identifying user needs and prototyping to shipping across the stack and supporting them in production, alongside product, design and engineering.
+ - Owning a problem area from discovery and prototyping to deployment and ongoing operation, working closely with product, design and engineering.
 
-You will help shape both what the agent can do and how people use it across ElevenCreative. The work combines substantial greenfield development with improving and operating a live product.
+You will help shape both what the agent can do and how people use it across ElevenCreative. The work combines substantial greenfield development with improving a live product, with room to experiment and directly influence the product's direction.
 
 
 
@@ -80,24 +80,29 @@ We care about evidence of exceptional engineering: products you have shipped, di
 
 We are looking for:
 
- - Strong backend engineering skills, experience operating production systems, and sound fundamentals in APIs, cloud infrastructure, storage and asynchronous processing.
+ - Strong engineering skills across both frontend and backend, with a track record of independently building complete production applications.
 
- - Hands-on experience developing agents, with an understanding of prompts, tools, execution logic, evaluations and the challenges of reliable, secure operation.
+ - Confidence designing user interfaces, backend services, APIs and data models, and understanding how these components work together as a system.
 
- - Evidence of independent, end-to-end ownership and confidence working across the stack, including frontend delivery when needed.
+ - Practical experience with cloud infrastructure, deployment, asynchronous processing, testing and observability, with the ability to debug and resolve problems across the full stack.
 
- - Good product judgement, clear communication and enthusiasm for creative agents.
+ - Evidence of end-to-end ownership, strong product judgement and clear communication, taking ambiguous problems from technical design through to shipping and ongoing operation.
 
-We may also consider exceptional engineers with closely relevant experience. Familiarity with HTTP, WebSockets and asynchronous workers will help you build reliable communication between services and recover from failures.
+You should be excited about creative agents and comfortable learning quickly as models, tools and user needs evolve.
 
-Experience with multimodal generation, creative editors, MCP, or building products in a small, fast-moving team would be particularly valuable.
+Hands-on experience building production agents, evaluations, MCP integrations, creative editors or multimodal products would be particularly valuable, as would experience building in a small, fast-moving team.
+
+
 
 Location:
 
-This role is remote and can be executed globally. If you prefer, you can work from our offices in London, New York, San Francisco, and Warsaw.
+This role is remote and can be executed globally. If you prefer, you can work from our offices in London, New York, Dublin, Amsterdam and Warsaw.
 
  
 
 #LI-Remote
 
+
 We are an equal opportunity employer and do not discriminate on the basis of race, religion, national origin, gender, sexual orientation, age, veteran status, disability or other legally protected statuses.
+
+To find out how we use and protect your personal data during the hiring process, please see our Candidate Privacy Notice https://elevenlabs.io/assets/pdf/candidate-privacy-notice.pdf.

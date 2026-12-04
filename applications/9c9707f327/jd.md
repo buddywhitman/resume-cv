@@ -19,8 +19,8 @@ Italy - Remote, Italy
 +1 more
 Apply Now
 Add to Job Cart
-Use AI to find out how well you match with this job
-Upload resume
+Find out how well you match with this job
+Upload your resume
 Job description
 Company and benefits
 Job ID
@@ -95,61 +95,53 @@ The above pay range reflects the broad, minimum to maximum, pay range for this j
 If you would like more information about this role, please contact Qualcomm Careers.
 
 Similar jobs
+FY27 Intern - Radio Unit System Design and Verification Intern - 6 months, Espoo
+Uusimaa, Finland
+Interim Engineering Intern - HW
+Posted 14 days ago
+FY27 Intern - RF Systems / Software Engineering - 6 months, Farnborough
+Farnborough, United Kingdom
+Interim Intern
+Posted 16 days ago
 FY27 Intern - RF Systems & Cell Validation Engineering - 6 months, Cambridge
 Cambridge, United Kingdom
 Interim Intern
-Posted 4 days ago
-FY27 Intern - Design For Test for a Secure Asynchronous IP - 6 months, Montbonnot
-Montbonnot, France
-Interim Intern
-Posted 6 days ago
+Posted 23 days ago
 FY27 Intern - ML Compiler Research Intern - 6 months, Strasbourg
 Strasbourg, France
 Interim Intern
-Posted 10 days ago
-FY27 Intern - Hardware Design for Post-Quantum Cryptography - 6 months, Sophia
-Sophia Antipolis, France
+Posted a month ago
+FY27 Intern - Software - Systems Engineering Team (Data Center Group)- 6 months, Cambridge
+Cambridge, United Kingdom
 Interim Intern
-Posted 6 days ago
+Posted 14 days ago
+FY27 Intern - Engineering Systems - 6 Months, Nuremberg
+Nuremberg, Bavaria, Germany
+Interim Engineering Intern - Systems
+Posted 14 days ago
 FY27 Intern - Multimedia R&D Intern – Video & AI - 6 months, Stockholm (Bromma) - Sweden
 Stockholm, Sweden
 Interim Intern
-Posted 2 days ago
+Posted 21 days ago
+FY27 Intern – Automated Driving Functions - 6 months, Munich, Germany
+Munich, Germany
+Workstudy Intern
+Posted 10 days ago
 FY27 Intern - HW/FW Architecture for Post-Quantum Cryptography - 6 months, Sophia
 Sophia Antipolis, France
 Interim Intern
-Posted 10 days ago
-FY27 Intern- Integration of a RISC-V CPU into a Cache-Coherent Emulation Platform - 6 months, Sophia
-Sophia Antipolis, France
-Interim Intern
-Posted 10 days ago
-FY27 Intern - Government Affairs Intern – Middle East & Africa (MEA) - 6 months, Riyadh
-Riyadh, Saudi Arabia
-Interim Intern
-Posted 2 days ago
+Posted a month ago
 FY27 Intern - CHERI-Based Prototype for Root of Trust Security - 6 months, Sophia
 Sophia Antipolis, France
 Interim Intern
-Posted 10 days ago
-FY27 Intern- AI-Driven Power Modeling for Evaluating Power Consumption in NoC IP Architectures - 6 months, Guyancourt
-Guyancourt, Yvelines, France
-Interim Intern
-Posted 10 days ago
+Posted a month ago
 Slide 1 of 10
 Terms of UsePrivacyCookie PolicyJob Application Privacy NoticeUse of AI in the Application ProcessCookie Settings
 
 Powered by  
  eightfold.ai #WhatsNextForYou
 
-This website processes personal data through our and third parties’ online tracking technologies, including analytics and advertising cookies. To learn more about how we and our affiliates within the Qualcomm Group may use your personal data and cookies, please review the Privacy Policy linked at the bottom of this website and Qualcomm's Cookie Policy. If you don’t want to share your website activities, including browsing behavior, with our third-party partners via these tracking technologies, click on “Cookie Settings" button below to update your preferences. You can also update your cookie preferences at any time by clicking the "Cookie Settings" link at the bottom of this website.
-
-
-
-
-By browsing or navigating the site or by clicking “I Understand,” you agree to our TERMS OF USE, PRIVACY POLICY (linked at the bottom of this website), and COOKIE POLICY.
-
-
-
+This website processes personal data through our and third parties’ online tracking technologies, including analytics and advertising cookies. To learn more about how we and our affiliates within the Qualcomm Group may use your personal data and cookies, please review the Privacy Policy linked at the bottom of this website and Qualcomm's Cookie Policy. If you don’t want to share your website activities, including browsing behavior, with our third-party partners via these tracking technologies, click on “Cookie Settings" button below to update your preferences. You can also update your cookie preferences at any time by clicking the "Cookie Settings" link at the bottom of this website. By browsing or navigating the site or by clicking “I Understand,” you agree to our TERMS OF USE, PRIVACY POLICY (linked at the bottom of this website), and COOKIE POLICY.
 
 IMPORTANT: Our Terms of Use contain dispute resolution provisions, including binding arbitration and class action waiver clauses, that could affect your legal rights.
 

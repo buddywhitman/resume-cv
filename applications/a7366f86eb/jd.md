@@ -155,6 +155,7 @@ About
 Careers
 Newsroom
 Stripe Press
+Public Goods at Stripe
 Contact sales
 Support
 Get support

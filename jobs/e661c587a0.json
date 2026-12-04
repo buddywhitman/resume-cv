@@ -4,16 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "startreesoftwareengineerdataplatform",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "ok: India-based: no work authorisation issue",
-   "ok: remote: available from 2026-12",
-   "ok: startup at Series B (publicly stated)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-24T14:19:10Z",
  "gate": "PASS",
@@ -26,6 +24,7 @@
  ],
  "hold_reason": "",
  "id": "e661c587a0",
+ "jd_failures": 2,
  "jd_match": 1.0,
  "location": "India (Remote)",
  "location_scope": "india",
@@ -38,11 +37,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Data Platform",
  "track": "backend",
- "updated_at": "2026-11-25T07:50:52Z",
+ "updated_at": "2026-12-04T02:33:03Z",
  "url": "https://job-boards.greenhouse.io/startree/jobs/6142775004",
  "work_mode": "remote"
 }

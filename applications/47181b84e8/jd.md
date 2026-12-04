@@ -28,7 +28,7 @@ Departments
 Locations
 Type
 
-Hoot! We found: 292 roles and 13 departments in 116 locations
+Hoot! We found: 298 roles and 13 departments in 118 locations
 
 Business Operation
 Manager, Contract and Billing
@@ -63,8 +63,6 @@ Business SOX Compliance Manager
 Remote - Canada
 Business SOX Compliance Manager
 Remote - US
-International Tax Manager
-Remote - US
 Manager, Enterprise Collections
 Remote - AL; Remote - FL; Remote - PA
 Order Management Specialist
@@ -79,8 +77,6 @@ Senior Tax Accountant
 Atlanta, Georgia, United States; Remote - AZ; Remote - FL; Remote - OR; Remote - PA; Remote - UT
 Sr. Manager, Procure to Pay
 Remote - CA; Remote - Chicago; Remote - FL; Remote - Houston; Remote - NE; Remote - OK; Remote - PA
-Sr. Manager, Procure to Pay
-Remote - Toronto
 Hardware
 Manager, Operations Program Management
 Remote - US
@@ -98,8 +94,14 @@ Remote - CA; Remote - Houston; Remote - IL
 Senior Public Policy and Government Affairs Manager
 Remote - DC
 Marketing
+Creative Director
+Remote - US
+Marketing Ops Manager I
+Remote - Calgary; Remote - Montreal; Remote - Toronto
 Principal Product Marketing Manager - Public Sector
 Remote - DC
+Senior Manager, Talent Brand
+San Francisco - SF9
 Senior Marketing Manager - Public Sector
 Remote - US
 Sr. Communications Manager, Product & Partnerships
@@ -108,9 +110,13 @@ Sr. Growth Marketing Manager - New Products
 Remote - US
 Sr. Internal Communications Manager
 Remote - FL; Remote - GA; Remote - PA
+Sr. Marketing Ops Manager I
+Remote - CA; Remote - Chicago; Remote - FL; Remote - Houston; Remote - PA
 Sr. Product Marketing Manager
 Remote - Mexico
 Operations
+Senior Global Supply Manager - Mechanicals
+Remote - US; USA
 Senior Manager, WW Planning
 Remote - US; USA
 Senior Supply Planning Manager - Canada
@@ -122,14 +128,12 @@ Remote - US
 Supply Chain Program Manager
 Remote - US; USA
 People
-Executive Assistant
-Remote - Canada
-Senior Sales Recruiter
+Senior Corporate Recruiter (G&A), EMEA
 Remote - UK
 Sr. People Partner
-Remote - CA; Remote - Chicago; Remote - DC; Remote - NYC; Remote - SF Bay Area
-Sr. People Partner
 Remote - Canada
+Sr. People Partner
+Remote - CA; Remote - Chicago; Remote - DC; Remote - NYC; Remote - SF Bay Area
 Product
 Director, Product Design
 Remote - US
@@ -148,14 +152,14 @@ Remote - CA; Remote - Chicago; Remote - DC; Remote - NYC; Remote - US
 Principal Product Manager
 Remote - DC; Remote - NYC
 Staff Product Designer
-Remote - US
-Staff Product Designer
 Remote - Canada
+Staff Product Designer
+Remote - US
 Sales
 Account Development Representative - Canada
-Canada; Remote - Canada; Remote - Quebec; Remote - Toronto
-Account Development Representative - Canada
 Remote - Canada; Remote - Ontario; Remote - Quebec; Remote - Toronto
+Account Development Representative - Canada
+Canada; Remote - Canada; Remote - Quebec; Remote - Toronto
 Account Development Representative - DACH
 Remote - Germany
 Account Development Representative - France
@@ -167,9 +171,9 @@ Atlanta, Georgia, United States
 Account Development Representative II - Atlanta
 Atlanta, Georgia, United States
 Account Development Representative II - Phoenix
-Remote - AZ
-Account Development Representative II - Phoenix
 Phoenix, Arizona, United States
+Account Development Representative II - Phoenix
+Remote - AZ
 Account Development Representative II - Phoenix
 Phoenix, Arizona, United States
 Account Development Representative II - Toronto
@@ -197,21 +201,21 @@ Remote - Mexico
 Account Executive, Commercial ( West)
 Remote - US
 Account Executive, Commercial ( West)
-Remote - AZ; Remote - CA
-Account Executive, Commercial ( West)
 Remote - CO; Remote - GA; Remote - UT
+Account Executive, Commercial ( West)
+Remote - AZ; Remote - CA
 Account Executive - EMEA Specialist
 Remote - UK
 Account Executive, Mid-Market - DACH
 Remote - Germany
-Account Executive, Mid Market (Midwest)
-Remote - OH
 Account Executive, Mid Market (Midwest)
 Remote - IN; Remote - MI
 Account Executive, Mid Market (Midwest)
 Remote - US
 Account Executive, Mid Market (Midwest)
 Remote - IA; Remote - NE
+Account Executive, Mid Market (Midwest)
+Remote - OH
 Account Executive, Mid Market (Northeast)
 Remote - DC; Remote - MD
 Account Executive, Mid Market (Northeast)
@@ -233,47 +237,33 @@ Remote - US
 Account Executive, Mid Market (Southeast)
 Remote - FL; Remote - NC
 Account Executive, Mid Market (TOLA)
-Remote - AL; Remote - MO
-Account Executive, Mid Market (TOLA)
-Dallas, Texas, United States; Remote - TX
-Account Executive, Mid Market (TOLA)
 Remote - MI; Remote - OK
 Account Executive, Mid Market (TOLA)
 Remote - TX; Remote - US
 Account Executive, Mid Market (TOLA)
+Remote - AL; Remote - MO
+Account Executive, Mid Market (TOLA)
+Dallas, Texas, United States; Remote - TX
+Account Executive, Mid Market (TOLA)
 Remote - Houston
-Account Executive, Mid Market (West)
-Remote - US
-Account Executive, Mid Market (West)
-Remote - Denver; Remote - Seattle
-Account Executive, Mid Market (West)
-Phoenix, Arizona, United States
 Account Executive, Mid Market (West)
 Remote - ID; Remote - NM; Remote - UT
 Account Executive, Mid Market (West)
+Phoenix, Arizona, United States
+Account Executive, Mid Market (West)
 San Francisco, CA, United States
 Account Executive, Mid Market (West)
+Remote - US
+Account Executive, Mid Market (West)
 Remote - CA
+Account Executive, Mid Market (West)
+Remote - Denver; Remote - Seattle
 AI Engineer, Customer Success
 Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Houston; Remote - Seattle
-Associate Sales Engineer, SE Desk (French Bilingual)
-Remote - AZ; Remote - FL; Remote - GA; Remote - PA; Remote - TX
-Associate Sales Engineer, SE Desk- Mexico
-Remote - Mexico
-Associate Sales Engineer, SE Desk - Mid West
-Remote - ME; Remote - NH; Remote - PA; Remote - VT
-Associate Sales Engineer, SE Desk - Northeast
-Remote - ME; Remote - NH; Remote - PA; Remote - VT
-Associate Sales Engineer, SE Desk - Southeast
-Remote - FL; Remote - GA; Remote - NC; Remote - TN
-Associate Sales Engineer, SE Desk - TOLA
-Remote - LA; Remote - OK; Remote - TX
 AVP, Federal Sales
 Remote - US
 Collections Analyst I
 Remote - Mexico
-Commercial Account Executive
-Remote - Canada
 Contract and Billing Specialist - USA
 Remote - US
 Core Account Executive - DACH
@@ -287,11 +277,11 @@ Remote - US
 Core Enterprise Account Executive EST- Remote
 Atlanta, Georgia, United States; Remote - FL; Remote - NY
 Core Enterprise Account Executive Midwest
-Remote - AL
-Core Enterprise Account Executive Midwest
 Remote - US
 Core Enterprise Account Executive Midwest
 Remote - OH; Remote - OK
+Core Enterprise Account Executive Midwest
+Remote - AL
 Core Enterprise Account Executive South East
 Atlanta, Georgia, United States; Remote - FL; Remote - US
 Core Enterprise Account Executive TOLA
@@ -304,20 +294,20 @@ Customer Success Account Manager - Basic
 Remote - US
 Customer Success Account Manager - Digital
 Remote - US
-Customer Success Account Manager, Digital - French
-Remote - UK
-Customer Success Account Manager, Digital - French
-Remote - France
+Customer Success Account Manager, Digital - German
+Remote - Germany
 Customer Success Account Manager, Digital - German
 Remote - UK
-Customer Success Account Manager, Mid-Market
-Remote - UK
+Customer Success Account Manager, Mid-Market - German
+Remote - Germany
 Customer Success Account Manager, Mid-Market - German
 Remote - UK
 Customer Success Adoption Specialist
 Remote - CA; Remote - Chicago; Remote - Houston
 Customer Success Manager - French Speaker
 Remote - Canada
+Customer Success Manager, Scale
+Remote - CA; Remote - Chicago; Remote - Seattle; Remote - TX
 Digital Customer Success Manager, AI & Automation
 Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Houston; Remote - Seattle
 Digital Transformation Consultant (ISM/ESM)
@@ -334,16 +324,18 @@ Enterprise Account Executive
 Remote - TX; Remote - US
 Enterprise Account Executive - Public Sector, West
 Remote - AZ; Remote - CA; Remote - CO
-Enterprise Account Executive - TOLA
-Remote - AZ; Remote - TX; Remote - WA
+Enterprise Core Account Executive - Public Sector
+Remote - US
 Enterprise Core Account Executive - Public Sector (Arizona)
 Remote - AZ
 Enterprise Core Account Executive - Public Sector (Texas)
 Remote - TX
 Enterprise Core Account Executive, UK
 London - UK2; London, England, United Kingdom
-Enterprise Core Customer Success Manager
-Remote - FL; Remote - GA; Remote - NC; Remote - NV; Remote - PA; Remote - TX
+Enterprise Core Sales Engineer - DACH
+Remote - Germany
+Enterprise Core Sales Engineer - France
+Remote - France
 Enterprise Core Sales Engineer - Midwest
 Remote - Chicago; Remote - MN; Remote - MO; Remote - OH; Remote - WI
 Enterprise Core Sales Engineer - Northeast
@@ -359,7 +351,7 @@ Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Housto
 Enterprise Customer Success Manager
 Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Houston; Remote - Seattle
 Enterprise Customer Success Manager II
-Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Houston; Remote - Seattle
+Remote - CA; Remote - Chicago; Remote - Seattle; Remote - TX
 Enterprise Customer Success Manager - Public Sector
 Remote - CA; Remote - TX; Remote - WA
 Enterprise Customer Success Manager - Public Sector
@@ -368,6 +360,8 @@ Enterprise Implementation Consultant (East/Central)
 Remote - US
 Enterprise Sales Engineer - Public Sector - West
 Remote - US
+Enterprise Sales Engineer - TOLA
+Remote - OK; Remote - TX
 Enterprise Sales Engineer - US Southeast
 Remote - FL; Remote - GA; Remote - NC
 Implementation Consultant
@@ -376,6 +370,8 @@ Implementation Consultant
 Remote - Calgary; Remote - Canada; Remote - Edmonton; Remote - Montreal; Remote - Toronto; Remote - Vancouver
 Inbound Account Development Representative - UK
 London - UK2
+Inbound ADR I
+Atlanta, Georgia, United States; Phoenix, Arizona, United States
 Installation Coordinator
 Remote - Mexico
 Installation Manager
@@ -388,18 +384,16 @@ Manager, Account Development (Atlanta, GA)
 Atlanta, Georgia, United States
 Manager II, Mid-Market Account Management
 Remote - CA; Remote - IL; Remote - TX; Remote - WA
-Manager, Inside Sales
+Manager, Implementation Services, Canada
+Remote - Canada
+Manager, Mid-Market Sales Engineering-Mexico
 Remote - Mexico
 Mexico Major AE
 Remote - Mexico
 Mid Market Account Executive - Benelux
 Remote - Netherlands
-Mid-Market Account Executive - Canada
-Remote - Canada
 Mid-Market Account Executive - France
 Remote - France
-Mid-Market Account Executive - French Fluent
-Remote - Canada; Remote - Montreal; Remote - Quebec
 Mid-Market Account Executive - Mexico
 Remote - Mexico
 Mid-Market Account Executive - Public Sector (Northwest)
@@ -408,6 +402,10 @@ Mid-Market Account Executive - Public Sector (Southwest)
 Remote - AZ; Remote - CO; Remote - NV; Remote - UT
 Mid-Market Account Executive - UK&I
 London, England, United Kingdom
+Mid-Market Account Executive - Western Canada
+Remote - Canada
+Mid-Market Sales Engineer
+Remote - UK
 (New Grad) Account Development Representative II - Atlanta
 Atlanta, Georgia, United States
 (New Grad) Account Development Representative II - Atlanta
@@ -420,22 +418,38 @@ Phoenix, Arizona, United States
 Phoenix, Arizona, United States
 (New Grad) Account Development Representative II - Phoenix
 Phoenix, Arizona, United States
+Outbound Account Development Representative - BeNeLux
+Remote - Netherlands
 Outbound Account Development Representative - UK
 London - UK2
 Public Sector Major Account Executive
 Remote - CA; Remote - FL; Remote - OH; Remote - TX
 Public Sector Major Account Executive
-Remote - US
-Public Sector Major Account Executive
 Remote - AZ; Remote - CA; Remote - NY; Remote - TX
-Regional Sales Director, Strategic Enterprise - UK
-Remote - UK
+Public Sector Major Account Executive
+Remote - US
+Regional Sales Director, Enterprise Select
+Remote - Mexico
 Sales Engineering Manager Select - UK&I
 London, England, United Kingdom
-Sales Engineer, Mid Market - Midwest
-Remote - MI; Remote - MN; Remote - MO; Remote - OH; Remote - WI
+Sales Engineer, Mid Market - Northeast
+Remote - MA; Remote - NJ; Remote - NY; Remote - PA
+Sales Engineer - Mid Market - Southeast
+Remote - FL; Remote - GA; Remote - NC
 Sales Engineer, Mid Market - TOLA
 Remote - OK; Remote - TX
+Sales Engineer - Mid Market - West
+Remote - AZ; Remote - CO; Remote - NM; Remote - NV; Remote - OR; Remote - UT
+Sales Engineer, SE Desk (French Bilingual)
+Remote - AZ; Remote - FL; Remote - GA; Remote - PA; Remote - TX
+Sales Engineer, SE Desk- Mexico
+Remote - Mexico
+Sales Engineer, SE Desk - Mid West
+Remote - ME; Remote - NH; Remote - PA; Remote - VT
+Sales Engineer, SE Desk - Northeast
+Remote - ME; Remote - NH; Remote - PA; Remote - VT
+Sales Engineer, SE Desk - TOLA
+Remote - LA; Remote - OK; Remote - TX
 Sales Manager, Mid Market UKI
 London, England, United Kingdom
 Select Major Account Executive (CST)
@@ -445,15 +459,13 @@ Remote - US
 Select Major Account Executive (CST)
 Remote - GA; Remote - OH; Remote - TX; Remote - WI
 Select Major Account Executive (EST)
-Remote - DE; Remote - MA; Remote - MD; Remote - NJ; Remote - NY; Remote - PA; Remote - RI
-Select Major Account Executive (EST)
 Remote - CT; Remote - MA; Remote - NH; Remote - NJ; Remote - NY; Remote - PA; Remote - PA Metro; Remote - RI
+Select Major Account Executive (EST)
+Remote - DE; Remote - MA; Remote - MD; Remote - NJ; Remote - NY; Remote - PA; Remote - RI
 Select Major Account Executive, UK&I
 Remote - UK
 Senior Business Value Strategist
 Remote - US
-Senior Customer Success Manager
-Remote - Mexico
 Senior Enterprise Implementation Consultant
 Remote - US
 Senior Manager, Consulting Services
@@ -462,18 +474,22 @@ Senior Partner Account Manager
 London, England, United Kingdom
 Senior Sales Engineer, DACH
 Remote - Germany
+Senior Sales Engineer - Enterprise UK&I
+Remote - UK
 Senior Sales Engineer, France
 Remote - France
+Senior Sales Engineer - UK
+Remote - UK
 Solutions Integration Engineer III
 Remote - AZ; Remote - Dallas; Remote - FL; Remote - GA; Remote - Houston; Remote - PA; Remote - TX
 Solutions Integration Engineer IV
 Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Houston; Remote - Seattle
 Specialist Seller, Enterprise Core (AI Products)
-Remote - NY
+Atlanta, Georgia, United States; Remote - Chicago; Remote - MA; Remote - TX
 Specialist Seller, Enterprise Core (AI Products)
 Remote - DC
 Specialist Seller, Enterprise Core (AI Products)
-Atlanta, Georgia, United States; Remote - Chicago; Remote - MA; Remote - TX
+Remote - NY
 Specialist Seller, Enterprise Core (Tracking Label)
 Remote - CA; Remote - NC
 Specialist Seller, Enterprise Core (Tracking Label)
@@ -484,6 +500,8 @@ Sr. Customer Success Strategy Manager, New Products
 Remote - SF Bay Area
 Sr. Manager, Enterprise Customer Success - Select
 Remote - AZ; Remote - FL; Remote - GA; Remote - PA; Remote - TX
+Sr. Partner Specialist SE - OEM
+Remote - DC; Remote - NJ Metro; Remote - NYC; Remote - SF Bay Area; Remote - VA Metro
 Strategic Customer Success Manager - US Public Sector
 Remote - AZ; Remote - Dallas; Remote - FL; Remote - GA; Remote - Houston; Remote - PA; Remote - TX
 Strategic Implementation Consultant
@@ -495,15 +513,21 @@ Director, AI Product Management (GTM)
 Remote - US
 Director, GTM AI Engineering
 Remote - US
+Sales Operation Manager
+Remote - CA; Remote - Chicago; Remote - Seattle; Remote - TX
 Sales Operations Manager
 Remote - AZ; Remote - FL; Remote - GA; Remote - PA; Remote - TX
 Senior Sales Operations Analyst
 Remote - Austin; Remote - CA; Remote - Chicago; Remote - Dallas; Remote - Houston; Remote - Seattle
+Senior Sales Strategy Manager - New Product
+Remote - AZ; Remote - FL; Remote - GA; Remote - NC; Remote - NV; Remote - PA; Remote - TX
+Sr. Sales Operations Analyst
+Remote - AZ; Remote - FL; Remote - GA; Remote - NC; Remote - NV; Remote - PA; Remote - TX
+Sr. Sales Operations Analyst
+Remote - Mexico
+Sr. Sales Operations Analyst
+Remote - Calgary; Remote - Edmonton; Remote - Montreal; Remote - Toronto; Remote - Vancouver
 Software
-Data Engineer
-Remote - US
-Data Engineer
-Remote - Canada
 Electrical Engineering Co-Op
 San Francisco - SF9
 Head of Data Science
@@ -511,105 +535,93 @@ Remote - SF Bay Area
 Manager, Firmware Engineering
 Remote - US
 Manager II, Software Engineering
-San Francisco - SF9
+Remote - Canada
 Manager II, Software Engineering
-Remote - Canada
-Manager II, Software Engineering, Infrastructure
 Remote - US
-Manager II, Software Engineering, Infrastructure
-Remote - Canada
 People Analytics AI Engineer
 Remote - DC; Remote - NYC; Remote - Seattle; Remote - SF Bay Area
 Security Operations Engineer
 London, England, United Kingdom; Remote - London; Remote - UK
-Security Operations Engineer I
-Remote - CA
+Senior Data Engineer
+Remote - Canada
+Senior Data Engineer
+Remote - US
 Senior Manager, Software Engineering - AI Developer Productivity (Dev Agents and SRE AI)
 Remote - Canada
 Senior Manager, Software Engineering - AI Developer Productivity (Dev Agents and SRE AI)
 Remote - US
+Senior Manager, Software Engineering, Infrastructure
+Remote - US
+Senior Manager, Software Engineering, Infrastructure
+Remote - Canada
 Senior Security Engineer - Enterprise Security
 London, England, United Kingdom; Remote - London
-Senior Security Operations Engineer
-Remote - Netherlands
-Senior Security Operations Engineer
-Remote - UK
-Senior Security Operations Engineer
-Remote - Poland
 Senior Software Engineer, Agentic Customer Platform (Poland, Remote, B2B)
 Remote - Poland
+Senior Software Engineer - Data Platform
+Remote - US
+Senior Software Engineer - Data Platform
+Remote - Canada
 Senior Software Engineer I
 Remote - Toronto
 Senior Software Engineer II
+Remote - US
+Senior Software Engineer II
 Remote - Canada
 Senior Software Engineer II
-Remote - US
-Senior Software Engineer II
-Remote - US
+Bengaluru - BLR1
 Senior Software Engineer II, DevEx
 Remote - US
 Senior Software Engineer I/II - Infrastructure
-Remote - US
-Senior Software Engineer I/II - Infrastructure
 Remote - Canada
+Senior Software Engineer I/II - Infrastructure
+Remote - US
 Senior Software Engineer II - Platform
 Remote - US
-Software Engineer - Data Platform
-Remote - Canada
-Software Engineer - Data Platform
-Remote - US
-Software Engineer II
-Remote - US
 Software Engineer II
 Remote - Canada
-Software Engineering Internship - San Francisco
-San Francisco - SF9
+Software Engineer II
+Remote - US
 Sr. Firmware Engineer II
 Remote - US
 Sr. Manager, Agents
-Remote - Canada
+Remote - US
 Sr. Manager, Agents
-Remote - US
-Sr. Software Engineer, Cloud Platform
-Remote - London; Remote - UK
-Sr. Software Engineer I
-Remote - US
+Remote - Canada
 Sr. Software Engineer I
 Remote - Canada
-Sr Software Engineer I/II, Operational AI
-Remote - Canada
+Sr. Software Engineer I
+Remote - US
 Sr Software Engineer I/II, Operational AI
 Remote - US
-Sr. Software Engineer II / Tech lead, Agentic Platform (Poland, Remote, B2B)
-Remote - Poland
+Sr Software Engineer I/II, Operational AI
+Remote - Canada
+Staff Application Security Engineer
+United Kingdom
 Staff Application Security Engineer
 Remote - Seattle
+Staff Application Security Engineer
+Remote - NYC
+Staff Application Security Engineer
+Remote - DC
 Staff Application Security Engineer
 Remote - Dallas
 Staff Application Security Engineer
 Atlanta, Georgia, United States; Remote - FL; Remote - PA
-Staff Application Security Engineer
-Remote - NYC
-Staff Application Security Engineer
-United Kingdom
-Staff Application Security Engineer
-Remote - DC
 Staff Engineer - Telematics
 London - UK2; Remote - UK
-Staff or Senior Firmware Engineer
-Remote - Canada; Remote - DC; Remote - NYC; Remote - SF Bay Area
-Staff or Senior Firmware Engineer
-Remote - SF Bay Area
+Staff Software Engineer
+Remote - Canada
 Staff Software Engineer
 Remote - US
 Staff Software Engineer
 Remote - US
-Staff Software Engineer
+Staff Software Engineer, Cloud Platform
+Remote - London; Remote - UK
+Staff Software Engineer, DevEx
 Remote - Canada
 Staff Software Engineer, DevEx
 Remote - US
-Staff Software Engineer, DevEx
-Remote - Canada
 Staff Software Engineer, DevEx (CI/CD)
 Remote - US
 Staff Software Engineer, Maps Services

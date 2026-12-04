@@ -3,18 +3,19 @@
  "company": "Rubrik",
  "dedupe_key": "rubriksoftwareengineerproductinfracoreservices",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-22T02:16:36Z",
  "history": [],
  "id": "a06fa8ec46",
+ "jd_failures": 2,
  "location": "Bengaluru",
  "location_scope": "india",
  "posted_at": "2026-10-21",
@@ -25,11 +26,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer Product Infra: Core Services",
  "track": "backend",
- "updated_at": "2026-11-22T02:18:03Z",
+ "updated_at": "2026-12-04T02:32:57Z",
  "url": "https://www.rubrik.com/company/careers/departments/job.8282005?gh_jid=8282005",
  "work_mode": null
 }

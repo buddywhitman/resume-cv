@@ -8,12 +8,10 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote with no country restriction in the listing",
-   "ok: remote: available from 2026-12",
-   "ok: startup at Series B (publicly stated)"
+   "no: asks for 4+ years (- A minimum of four years of professional experience or relevant academic experience); the limit is 2"
   ],
   "remote": true,
-  "verdict": "ok"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:40:55Z",
@@ -39,11 +37,12 @@
  ],
  "score": 76,
  "source": "board:ashby",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "FullStack Engineer - Prospect Data Solutions",
  "track": "full-stack",
- "updated_at": "2026-11-25T07:43:23Z",
+ "updated_at": "2026-12-04T02:23:42Z",
  "url": "https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f",
  "work_mode": "remote"
 }

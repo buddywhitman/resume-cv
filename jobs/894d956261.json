@@ -3,19 +3,20 @@
  "company": "ElevenLabs",
  "dedupe_key": "elevenlabsappliedaiengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:07:18Z",
  "history": [],
  "id": "894d956261",
+ "jd_failures": 2,
  "location": "United Kingdom",
  "location_scope": "abroad",
  "posted_at": "2026-10-21",
@@ -27,11 +28,11 @@
  ],
  "score": 66,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:31Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/b8a111fa-9fd5-44d0-97ed-8fd1280be4ef",
  "work_mode": "hybrid"
 }

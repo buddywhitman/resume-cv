@@ -19,7 +19,7 @@ Bangalore, India
 time type
 Full time
 posted on
-Posted 12 Days Ago
+Posted 21 Days Ago
 job requisition id
 J000706562
 
@@ -120,7 +120,7 @@ Bangalore, India
 time type
 Full time
 posted on
-Posted 12 Days Ago
+Posted 21 Days Ago
 Technical Lead - Embedded Software (ADAS Radar)
 locations
 Bangalore, India
@@ -128,14 +128,22 @@ time type
 Full time
 posted on
 Posted 30+ Days Ago
-Technical Lead Engineer - Embedded SW Development AUTOSAR–Work Time - 6 PM to 3 AM
+Senior Engineer - Software
 locations
 Bangalore, India
 time type
 Full time
 posted on
-Posted 12 Days Ago
+Posted 14 Days Ago
 View All 5 Jobs
-Loading
+About Us
+
+Aptiv is a global industrial technology company enabling automated, electrified and digitalized solutions across multiple end markets. People trust us to deliver innovations that will help them progress, improve and achieve more tomorrow than they did yesterday. To Learn more visit aptiv.com
+
+Please review Aptiv's privacy policy by following this link: https://www.aptiv.com/privacy-notice
+
+ 
+
+Read More
 Follow Us
 © 2026 Workday, Inc. All rights reserved.

@@ -1,65 +1,249 @@
-# Software Engineer, New Grad
+# Stripe Careers | Open Roles
 Stripe · Bangalore
 https://stripe.com/jobs/search?gh_jid=8130876
 
-Who we are 
+Opportunity
+Compatibility
+Emerging talent
+Open roles
+Help implement the conditions for prosperity.Work on problems that matter at scale.
+Assess your fit
 
- About Stripe 
+Search
 
- Stripe is a technology company focused on improving the conditions for economic growth and prosperity. We build programmable financial infrastructure, rethinking from first principles how financial services should work, to make it easier and cheaper for any business to start and scale. More than 10 million businesses build on Stripe, spanning the economic frontier—from solo founders to established enterprises—united by a practical focus on growth. The most ambitious companies in the world use Stripe as core infrastructure to grow faster. They process trillions of dollars a year on Stripe, equivalent to around 1.6% of global GDP. While economic growth makes everyone better off, open markets also enable greater variety. When any business can easily serve a global customer base, the quality and diversity of products in the world increase, and craft and creativity are unleashed into the smallest niches. Our own growth is wholly contingent on the success of the businesses building on Stripe. We therefore invest back into our technology at an unusual rate. We make upgrades to our products every single day to deliver compounding gains to our customers. We maintain some of the most reliable APIs on the internet. We build entirely new pieces of financial infrastructure to enable new ideas. And our significant advances in risk and fraud infrastructure over many years are making the internet economy safer and more accessible. 
+Filter by
 
- Though people at Stripe don’t tend to take themselves seriously, Stripe is a fairly serious place: our customers are depending on us for their livelihoods. We admire ambition, intensity, curiosity, humility, and rigor. The most effective people become knowledgeable about many domains besides their own. Any company is an applied exercise in understanding some aspect of society or the market. In working with so many (especially the new and innovative ones), we think that Stripe is one of the very best places to learn about how the world works.
+Company
 
- Your role 
+Teams
 
- Stripe is large enough that individual products and projects can be rapidly deployed to a meaningful fraction of the world’s businesses, but small enough that individual agency still has outsized impact. Small teams can impact how millions of businesses grow. Right now the global economy is replatforming around AI, creating new opportunities for growth. We’re at the center of this, and we think the best work is still in front of us.
+Office location
 
- To meet this moment, we’re looking for people who move with urgency, like hard problems, and want their work to matter at a time of great change. If that’s you, there’s no better place to build your career.
+Role type
 
- Who you are 
+0 filters selected
+Clear all filters
+AI Engineer
 
-- 
- Ambitious builder: You’re energized by building solutions without clear precedent and solving problems with far-reaching consequences. Successful Stripes are deeply curious, and prefer the joy of discovery to the comfort of certainty.
+Solutions Architect
 
-- 
- Rigorous thinker: You appreciate that things worth doing are rarely simple. You enjoy working on problems that have never been tackled before. 
+Toronto
+AI Engineer
 
-- 
- Adaptable problem solver: You adapt quickly and treat obstacles as opportunities. At Stripe we embrace kindness while encouraging Stripes to take measured risks and act boldly, even in the absence of consensus.
+Solutions Architect
 
- Minimum requirements 
+Atlanta
+AI Engineer
 
-- 
- A Bachelor’s or Master’s degree in computer science or a directly related field, obtained by summer 2027, or equivalent work experience; New grad candidates should have no more than 18 months of professional experience (excluding internship experience).
+Solutions Architect
 
-- 
- Experience and familiarity with programming, either through side projects or classwork. We work mostly in Java, Ruby, JavaScript, Scala, and Go. We believe new programming languages can be learned if the fundamentals and general knowledge are present.
+Chicago
+AI Engineer
 
-- 
- Experience from either previous internships or working collaboratively on multi-person coding projects (in a university or professional setting).
+Solutions Architect
 
-- 
- Ability to learn unfamiliar systems and form an understanding of those systems, through independent research and working with a mentor or subject matter experts.
+New York
+AI Engineer
 
-- 
- Clear written communication skills, with the ability to explain your work to stakeholders, team members, and other Stripes.
+Solutions Architect
 
-- 
- Ability to leverage AI tools to accelerate development while applying rigorous critical thinking and professional judgement to review, refine, and validate all outputs.
+Seattle
+AI Engineer
 
- Preferred qualifications 
+Solutions Architect
 
-- 
- One or more areas of specialized knowledge (frontend, backend, infrastructure or other technologies) balanced with general skills and knowledge. 
+South San Francisco HQ
+AI Solutions Program Manager, Finance
 
-- 
- Experience in code review practices, and an understanding of how to safely update production systems.
+Controllership
 
-- 
- Familiarity with navigating and managing work in large code bases.
+Remote in United States
+AI Solutions Program Manager, Finance
 
-- 
- Experience leading small projects independently, and contributing to larger projects alongside peers.
+Controllership
 
-- 
- Ability to operate with high agency in navigating complex technical obstacles independently, knowing precisely when to unblock oneself and when to ask for help.
+New York
+AI Solutions Program Manager, Finance
+
+Controllership
+
+Seattle
+AI Solutions Program Manager, Finance
+
+Controllership
+
+South San Francisco HQ
+AI Transformation Lead, Marketing
+
+Marketing
+
+Remote in United States
+AI Transformation Lead, Marketing
+
+Marketing
+
+Atlanta
+AI Transformation Lead, Marketing
+
+Marketing
+
+Chicago
+AI Transformation Lead, Marketing
+
+Marketing
+
+New York
+AI Transformation Lead, Marketing
+
+Marketing
+
+Seattle
+AI Transformation Lead, Marketing
+
+Marketing
+
+South San Francisco HQ
+AMER Data Analyst - Sales Strategy and Operations
+
+Revenue Operations
+
+Remote in United States
+AR Analyst
+
+Controllership
+
+Bengaluru
+Abuse Investigator
+
+Security
+
+Remote in United States
+Abuse Investigator
+
+Security
+
+Atlanta
+1
+2
+3
+4
+5
+
+…
+
+63
+Prev
+
+1 of 63
+
+Next
+
+Help us improve the conditions for economic growth and prosperity
+
+We embrace diverse perspectives, ideas, and backgrounds at Stripe. We’re committed to providing equal employment opportunities for all applicants and employees. Stripe doesn’t discriminate on the basis of any protected characteristic, including race, color, ancestry, national origin, religion (including religious dress), creed, age, disability (mental and physical), sex, gender (including pregnancy, childbirth, breastfeeding, or related medical conditions), sexual orientation, gender identity, gender expression, medical condition, genetic information, family care or medical leave status, marital status, domestic partner status, military and veteran status (including military spouse status), or any other characteristic protected by US federal, state or local laws, or the laws of the country or jurisdiction where you work.
+
+This commitment is also reflected in our candidate experience. We will work with your needs and provide any assistance we can. If you are a nursing mother or have individual needs related to a disability, please reach out to accommodations@stripe.com.
+
+If you’re having trouble submitting an application or experiencing other technical difficulties with this site, please reach out to candidatefeedback-applications@stripe.com.
+
+Products and pricing
+Pricing
+Atlas
+Authorization Boost
+Billing
+Capital
+Capital for platforms
+Checkout
+Climate
+Connect
+Crypto
+Crypto Onramp
+Data Pipeline
+Financial Connections
+Global Payouts
+Identity
+Invoicing
+Issuing
+Link
+Managed Payments
+Payment links
+Payment methods
+Payments
+Radar
+Revenue Recognition
+Stripe Sigma
+Subscriptions
+Tax
+Terminal
+Treasury
+Treasury for platforms
+Usage-based billing
+Solutions
+Enterprises
+Startups
+Agentic commerce
+Crypto
+Ecommerce
+Embedded finance
+Finance automation
+Global businesses
+In-app payments
+Marketplaces
+Money management
+Platforms
+SaaS
+AI companies
+Creator economy
+Fintech
+Gaming
+Hospitality, travel, and leisure
+Insurance
+Media and entertainment
+Nonprofits
+Professional services
+Public sector
+Retail
+Developers
+Documentation
+API reference
+API status
+API changelog
+Libraries and SDKs
+Stripe Projects
+Developer blog
+Integrations and custom solutions
+Stripe App Marketplace
+Stripe Partner ecosystem
+Professional services
+Resources
+Product roadmap
+Guides
+Customer stories
+Blog
+Community
+Sessions annual conference
+Privacy and terms
+Prohibited and restricted businesses
+Licenses
+Sitemap
+Cookie settings
+Your privacy choices
+More resources
+Company
+About
+Careers
+Newsroom
+Stripe Press
+Public Goods at Stripe
+Contact sales
+Support
+Get support
+Managed support plans
+CA residents: +1 888 926 2289
+Sign in
+Get industry insights and updates from Stripe
+Continue
+Receive marketing communication from Stripe (including via automated systems) regarding product updates, industry news, and event invitations. You can unsubscribe at any time. Privacy Policy.
+United States(English)
+
+© 2026 Stripe, LLC.

@@ -3,20 +3,20 @@
  "company": "Mistral AI",
  "dedupe_key": "mistralaiappliedaiengineerrobotics",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T17:10:44Z",
  "history": [],
  "id": "3cca3d1cd8",
+ "jd_failures": 2,
  "location": "Singapore",
  "location_scope": "abroad",
  "posted_at": "2026-09-25",
@@ -28,11 +28,11 @@
  ],
  "score": 66,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI Engineer, Robotics",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:32Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/d5b3861e-d8ff-4b8f-b0a1-3b8582a1c7b4",
  "work_mode": null
 }

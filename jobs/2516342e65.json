@@ -3,19 +3,19 @@
  "company": "Coinbase",
  "dedupe_key": "coinbasesoftwareengineermoneymovement",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for up to 2 years (- 2+ years of software engineering experience building and operating backend systems, idea)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-16T14:22:02Z",
  "history": [],
  "id": "2516342e65",
+ "jd_failures": 2,
  "location": "Remote - USA",
  "location_scope": "remote",
  "posted_at": "2026-09-08",
@@ -26,11 +26,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer- Money Movement ",
  "track": "backend",
- "updated_at": "2026-11-16T14:24:50Z",
+ "updated_at": "2026-12-04T02:33:22Z",
  "url": "https://www.coinbase.com/careers/positions/8177946?gh_jid=8177946",
  "work_mode": "remote"
 }

@@ -113,7 +113,7 @@ At Dscout, we’re building the most flexible and powerful UX research platform 
 
 - A strong and competitive compensation package with a built-in bonus and equity program. 
 
-- An incredible and progressive benefits package (for both you and your dependents) to support work/life balance, including flexible PTO, 15 company holidays, 12 weeks of paid parental leave, 401k match, and much more. 
+- An incredible and progressive benefits package (for both you and your dependents) to support work/life balance, including flexible PTO, 12 company holidays, 12 weeks of paid parental leave, 401k match, and much more. 
 
 - An education stipend to support your growth & development, and a remote work stipend. 
 
@@ -127,6 +127,6 @@ At Dscout, we’re building the most flexible and powerful UX research platform 
 
  Dscout participates in the E-Verify program in certain locations, as required by law.
 
- Location Flexibility: Dscout is proud to support a remote-first workforce and enable employees to work from almost anywhere. At this time, however, we are unable to hire in the following locations: Montana, Hawaii, Alaska, and Washington DC.
+At this time, we are unable to hire in the following locations: Montana, Hawaii, Alaska, and Washington DC.
 
  NOTE: DSCOUT NEVER CONTACTS JOB APPLICANTS VIA TEXT, MESSENGER, OR OTHER SIMILAR APPLICATIONS. BE AWARE OF PHISHING AND SPOOFING SCAMS, BOTH VIA TEXT AND EMAIL. ONLY RESPOND TO EMAILS FROM DSCOUT.COM

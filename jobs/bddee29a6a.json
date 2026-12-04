@@ -5,16 +5,14 @@
  "coverage": 1.0,
  "dedupe_key": "sitematejuniorfullstackengineerhybrid",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
-  "needs": [],
-  "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: posting states pay of about 101.2 LPA ($85,000 - $115,000 pending your experience), at or above the 12 LPA floor"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:15Z",
@@ -38,6 +36,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet bddee29a6a`",
  "id": "bddee29a6a",
+ "jd_failures": 2,
  "jd_match": 0.833,
  "location": "Melbourne Office (Remote)",
  "location_scope": "au",
@@ -51,7 +50,7 @@
  "role_type": "junior",
  "score": 86,
  "source": "employed",
- "status": "held",
+ "status": "closed",
  "tech_stack": [
   "javascript",
   "typescript",
@@ -67,7 +66,7 @@
  "tier": "mass",
  "title": "Junior Full Stack Engineer - Hybrid",
  "track": "full-stack",
- "updated_at": "2026-11-24T16:07:12Z",
+ "updated_at": "2026-12-04T02:31:44Z",
  "url": "https://jobs.ashbyhq.com/Sitemate/d108a38b-3454-4f92-ad9e-763d0e68d23f",
  "visa_likelihood": 0.385,
  "work_mode": "hybrid",

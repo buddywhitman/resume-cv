@@ -1,4 +1,4 @@
-# Applied AI Engineer, Enterprise AI
+# Enterprise Applications Developer, Enterprise AI
 GitLab · Bangalore, India
 https://job-boards.greenhouse.io/gitlab/jobs/8940982002
 
@@ -8,77 +8,57 @@ GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables o
 
  * Fortune 500® is a registered trademark of Fortune Media IP Limited, used under license. Claim based on GitLab data. Fortune 100 refers to the top 20% ranked companies in the 2025 Fortune 500 list, published in June 2025. Fortune and Fortune Media IP Limited are not affiliated with, and do not endorse products or services of GitLab. 
 
- An overview of this role 
+ An overview of this role
 
- As an Applied AI Engineer at GitLab, you'll build and deploy AI-powered solutions for GitLab's own teams. You'll join Enterprise AI in the CIO organization, reporting to the Senior Director, Enterprise AI. This is a hands-on engineering role: you'll write production code and partner with senior engineers and internal business stakeholders to solve problems and deliver measurable outcomes. Your focus is GitLab's internal operations, rather than customer implementations or development of the GitLab product.
+ As an Enterprise Application Developer at GitLab, you'll build and run the internal applications GitLab teams rely on to do their best work. You'll join Enterprise Application Development within Enterprise AI, reporting to the Senior Manager, Enterprise Application Development Engineering. You'll scope, design, build, and own software used right across the company, from the first conversation about a problem through to a running, well-maintained service.
 
- Building fast matters, and we want engineers who ship. But speed without understanding the problem leads to the wrong solution shipped quickly. You'll partner with senior engineers and stakeholders to understand the real problem first: how work moves across teams, where the real constraint lives, and whether AI is the right intervention. From there, you'll take ownership of the build and deployment, combining strong engineering skills with curiosity about the business systems you're improving.
+ You'll be the end-to-end owner of the projects you take on, and that starts with understanding the system before reaching for the technology. You won't always have a product manager or designer alongside you, so you'll run discovery, close the gaps in requirements, and design the solution with senior engineers on hand for review and the trickier calls. You'll do it as part of an active, collaborative team that shares its standards, reviews each other's work, and owns the portfolio together.
 
- Your initial focus will span GitLab's own Sales, Marketing, and Customer Support teams, where you'll embed AI solutions into the systems and workflows they use every day. This role offers the opportunity to grow as an engineer while shaping how GitLab team members work, in a remote, asynchronous, and values-driven environment.
+ This is an AI-native, build-fast role: prototype to MVP in days, then the longer tail of work that takes an application from liked to loved. You'll also be Customer Zero for GitLab's own agentic development capabilities, feeding what you learn back to R&D.
 
- What you'll do 
+ What you'll do
 
-- Contribute to problem diagnosis alongside the team. Engage with stakeholders to understand the real constraint before reaching for a solution, and be willing to flag when AI isn't the right answer. 
+- Lead discovery for your projects. Work with business owners, functional partners, and other stakeholders to understand the real problem, agree the outcome, and confirm a custom application is the right answer. 
 
-- Own the build and deployment of AI solutions, from technical design through implementation, deployment, and iteration. Partner with senior engineers on discovery and scoping. 
+- Scope it and close the gaps. Turn what you learn into clear requirements, and resolve gaps, contradictions, and unstated assumptions before they turn into rework. Know when a question needs someone else's decision. 
 
-- Design, develop, and ship AI-powered solutions quickly, delivering working prototypes in days, not months, with a focus on practical outcomes and measurable business value. 
+- Design the solution. Architecture, data model, integrations, security, and how the application will be deployed and supported. Write it down, get it reviewed by senior engineers, and make the trade-offs explicit. 
 
-- Build solutions that reduce bottlenecks, shorten lead times, and increase throughput. Track flow, adoption, and ROI metrics defined for the work. 
+- Build fast, with quality. Go from idea to working prototype in days, with AI coding tools at the core of how you work, then iterate on real usage through MVP and beyond. 
 
-- Integrate AI capabilities into GitLab's internal business systems and workflows using APIs, orchestration tools, and modern AI platforms, including GitLab Duo Agent Platform, where appropriate. The right tool wins, whether that's custom code, a platform, or a well-crafted prompt. 
+- Build to last. Make applications robust, maintainable, and extensible, with sound security, tested migrations, and a documented recovery path. The test: someone else on the team can support and extend your application while you're away. 
 
-- Be Customer Zero: use GitLab's AI products in our own internal workflows, assess how they perform in practice, and share feedback with R&D to help improve them. 
+- Own what you ship. Run your applications once they're live, including reliability, support, and ongoing improvement. 
 
-- Partner with stakeholders to translate requirements into working solutions. Ask good questions, surface assumptions, and align with the team on outcomes before jumping to implementation. 
-
-- Track success against defined business metrics, flow metrics, and feedback loops that make performance visible and actionable. 
-
-- Contribute to documentation and reusable patterns that help the team scale its impact. 
+- Work within the team's standards, and contribute to them. Add the patterns, documentation, AGENTS.md files, and project Skills that help the whole team build and maintain more with less. 
  
- What you'll bring 
+ What you'll bring
 
-- A Technologist at Heart - Genuinely invested in technology, the foundational and the cutting-edge in equal measure. You're as energized by a well-designed API integration as you are by the latest foundation model release. You reach for the simplest solution that solves the problem well, rather than forcing new technology when proven approaches would do. AI is a powerful part of your toolkit, but it sits on top of solid engineering fundamentals, not in place of them. 
+- Solid full-stack engineering. Production-quality software across the front end, back end, and data layer, with clean, well-tested code and good SQL and data modeling. 
+
+- Project ownership. A track record of taking scoped projects through to shipped, maintained software, and the confidence to define the parts nobody had defined yet. 
+
+- Growing design judgment. You think about architecture, data, and failure modes before you build, and you can explain your choices to engineers and non-engineers alike. 
+
+- AI-native development. You already build with AI coding tools, or you're clearly able and eager to get there fast, and you hold a high bar for quality however much of the code AI wrote. 
+
+- Integration skills. REST APIs, webhooks, and integration patterns that make systems talk to each other reliably. 
+
+- Clear communication. You can have a sensible conversation with a business partner, ask the questions that uncover what they need, and translate between technical and non-technical perspectives. 
+
+- Bias for shipping. You trade polish for pace when it's the right call, without letting quality rot. 
  
- Competent, Confident Coding Skills - You can build working solutions end-to-end, write clean and maintainable code, and debug effectively. Whether your skills were honed in a traditional engineering role, through building automations, or shipping side projects, what matters is that you can deliver production-quality work independently. AI & LLM Technical Depth - Strong proficiency in at least one modern scripting language (Python, JavaScript/TypeScript, or similar) and a solid understanding of REST APIs, GraphQL, and integration patterns. Practical, hands-on experience with modern AI technologies, specifically: 
+ Preferred qualifications
 
-- Prompt engineering as a core discipline: designing effective system prompts, managing context windows, structuring multi-turn interactions, evaluating output quality, and iterating systematically on prompt design. 
+- Experience with the GitLab platform and CI/CD workflows. 
 
-- Model selection and cost-performance trade-offs: developing judgment on when a smaller fine-tuned model outperforms a general-purpose large one, when RAG is the right architecture versus expanding the context window, and how to think about capability versus cost. 
+- Snowflake experience. 
 
-- Agentic architecture patterns: tool use, multi-agent orchestration, human-in-the-loop designs, guardrails, evaluation frameworks, and production-grade reliability patterns. 
-
-- Practical fluency across the LLM ecosystem: hands-on experience with models from Anthropic, OpenAI, open-source alternatives, and growing judgment about which to reach for and when. 
-
-- AI Safety & Risk Awareness - You think critically about how the solutions you build could be exploited, misused, or produce unintended consequences. You know how to design appropriate guardrails (input validation, output filtering, access controls, prompt injection defenses, and data leakage prevention) and you treat these as first-class engineering concerns. 
-
-- Curiosity About Flow & Constraints - Comfortable engaging with workflow maps, end-to-end process diagrams, and constraint analysis. You instinctively ask "what's actually blocking flow here?" before asking "what model should I use?" You don't need to be the one leading the diagnosis yet, but you should be eager to learn and contribute. 
-
-- Business System Awareness - Familiarity with the landscape of enterprise business systems: CRM (Salesforce), marketing automation (Marketo), support platforms (Zendesk), integration and orchestration tools (Workato), AI platforms (Relevance AI), and enterprise search and knowledge tools (Glean). You don't need deep experience with all of these, but you should understand what they do, be willing to learn how they fit together, and be ready to build with and across them. 
-
-- Cross-Functional Communication - Comfortable having conversations with stakeholders across diverse domains, willing to invest in understanding their unique needs, and able to translate between technical and business language. 
-
-- Ownership Mindset - Track record of taking scoped initiatives from design through delivery. Comfortable operating with some ambiguity, and knows when to push forward independently versus when to ask for guidance. 
-
-- Product Mindset - Ability to scope MVPs, prioritize ruthlessly, and deliver iteratively. In addition, consider adoption, user experience, and business outcomes. 
-
- Preferred Qualifications 
-
-- Experience with GitLab platform and CI/CD workflows 
-
-- Background in solutions engineering, solutions architecture, consulting, or other stakeholder-facing technical roles, combining strong engineering skills with stakeholder engagement, solution design, and root cause analysis. Experience personally building and shipping production-quality solutions is especially relevant. 
-
-- Familiarity with value stream mapping, flow metrics, or Theory of Constraints thinking 
-
-- Experience with low-code/no-code orchestration tools (n8n, Make, Workato) alongside custom development 
-
-- Previous startup or high-growth company experience 
+- Experience with low-code/no-code or orchestration tools alongside custom development. 
  
- About the team 
+ About the team
 
- You will join the Enterprise Technology & AI team in the CIO organization. We build and improve the internal systems and workflows that help GitLab team members make decisions, operate at scale, and do their best work.
-
- We believe the best AI solutions start with understanding the system, not the technology. We value people who think in constraints and flow, who build with conviction, and who never stop learning. We work in an all-remote, asynchronous setting, guided by GitLab's operating principles of Speed with Quality, Ownership Mindset, and Customer Outcomes, built on a Culture of Excellence.
+ Enterprise Application Development sits within Enterprise AI in GitLab's Enterprise Technology & AI organization. Application development and AI engineering work as one team, alongside Data & Insights and partners across the business. We value people who build with conviction, care about the long-term health of what they ship, and never stop learning. We work all-remote and asynchronously, guided by GitLab's operating principles: Speed with Quality, Ownership Mindset, and Customer Outcomes, built on a Culture of Excellence.
  How GitLab Supports Full-Time Employees 
 
 - Benefits to support your health, finances, and well-being 

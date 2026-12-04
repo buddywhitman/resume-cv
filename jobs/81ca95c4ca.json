@@ -3,6 +3,17 @@
  "category_path": "business/bd_strategy",
  "company": "Infineon Technologies India",
  "dedupe_key": "infineontechnologiesindiainternshipstrategyprojectsfmdiv",
+ "elig": {
+  "checked_with_jd": false,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office internship: internships are remote only (in-office from 2027-05 is for permanent roles)",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
  "employment_type": "internship",
  "first_seen": "2026-11-14T22:23:58Z",
  "history": [],
@@ -14,10 +25,11 @@
   "role family: none (+6)",
   "seniority internship, yoe_min None (+25)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
-  "stack overlap: javascript (+3)"
+  "stack overlap: javascript (+3)",
+  "deep target: Infineon (+15)"
  ],
  "role_type": "internship",
- "score": 39,
+ "score": 54,
  "source": "employed",
  "status": "skipped",
  "tech_stack": [
@@ -26,9 +38,10 @@
   "illustrator"
  ],
  "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "Internship - Strategy Projects (f/m/div)",
  "track": null,
- "updated_at": "2026-11-16T12:20:20Z",
+ "updated_at": "2026-12-04T02:21:23Z",
  "url": "https://infineon.eightfold.ai/careers/job/563808972338772",
  "visa_likelihood": 0.413,
  "work_mode": "remote",

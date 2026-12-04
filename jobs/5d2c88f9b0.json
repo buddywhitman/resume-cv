@@ -25,10 +25,11 @@
   "role family: embedded / firmware / silicon software (+26)",
   "seniority internship, yoe_min None (+25)",
   "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
-  "stack overlap: javascript (+3)"
+  "stack overlap: javascript (+3)",
+  "deep target: Infineon (+15)"
  ],
  "role_type": "internship",
- "score": 59,
+ "score": 74,
  "source": "employed",
  "status": "skipped",
  "tech_stack": [
@@ -37,10 +38,10 @@
   "illustrator"
  ],
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "deep",
  "title": "Internship - Embedded Software Engineer (2027 Winter Internship)",
  "track": "embedded",
- "updated_at": "2026-11-16T12:20:19Z",
+ "updated_at": "2026-12-04T02:21:22Z",
  "url": "https://infineon.eightfold.ai/careers/job/563808972355072",
  "visa_likelihood": 0.275,
  "work_mode": "remote",

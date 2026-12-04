@@ -20,7 +20,7 @@ Munster
 time type
 Full time
 posted on
-Posted 4 Days Ago
+Posted 13 Days Ago
 job requisition id
 R4048326
 Job Description Summary
@@ -121,6 +121,29 @@ Additional Information
 
 Relocation Assistance Provided: No
 
+Similar Jobs (5)
+Staff Software Engineer - Distributed Embedded Systems
+locations
+Madison
+time type
+Full time
+posted on
+Posted 30+ Days Ago
+Staff Software Engineer - CT Image Reconstruction
+locations
+Hino
+time type
+Full time
+posted on
+Posted 23 Days Ago
+Senior Software Engineer (C++)
+locations
+Haifa
+time type
+Full time
+posted on
+Posted 30+ Days Ago
+View All 5 Jobs
 About Us
 
 At GE HealthCare, we see possibilities through innovation. We’re partnering with our customers to fulfill healthcare’s greatest potential through groundbreaking medical technology, intelligent devices, and care solutions. Better tools enabling better patient care. Together, we are not only building a healthier future but living our purpose to create a world where healthcare has no limits.

@@ -3,18 +3,19 @@
  "company": "GitLab",
  "dedupe_key": "gitlabfullstackengineertypescriptaiengineeringduoclientsdk",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'canada' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-15T02:19:51Z",
  "history": [],
  "id": "85377f72df",
+ "jd_failures": 2,
  "location": "Remote, Canada",
  "location_scope": "remote",
  "posted_at": "2026-08-20",
@@ -25,11 +26,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Fullstack Engineer (TypeScript), AI Engineering: Duo Client SDK",
  "track": "full-stack",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:17Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8698330002",
  "work_mode": "remote"
 }

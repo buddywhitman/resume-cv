@@ -4,14 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "gitlabsitereliabilityengineercellsinfrastructure",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T05:41:29Z",
  "gate": "PASS",
@@ -34,6 +34,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 182c934d02`",
  "id": "182c934d02",
+ "jd_failures": 2,
  "jd_match": 0.81,
  "location": "Bangalore, India",
  "location_scope": "india",
@@ -46,11 +47,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Site Reliability Engineer, Cells Infrastructure",
  "track": "platform",
- "updated_at": "2026-11-24T16:08:07Z",
+ "updated_at": "2026-12-04T02:32:17Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8867756002",
  "work_mode": null
 }

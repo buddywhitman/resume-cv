@@ -3,20 +3,20 @@
  "company": "Whitecircle",
  "dedupe_key": "whitecircleresearchscientistengineeragenticsystems",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:06:16Z",
  "history": [],
  "id": "eb2a50e8f5",
+ "jd_failures": 2,
  "location": "Paris",
  "location_scope": "abroad",
  "posted_at": "2026-06-29",
@@ -27,11 +27,11 @@
  ],
  "score": 59,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Research Scientist/Engineer (Agentic Systems)",
  "track": "research",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-12-04T02:33:13Z",
  "url": "https://jobs.ashbyhq.com/whitecircle/6b1ac4a8-00c9-4124-80f6-c533092afab3",
  "work_mode": "hybrid"
 }

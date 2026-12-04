@@ -12,7 +12,8 @@ The Deepgram Voice Agent Platform brings together speech-to-text, text-to-speech
 
 
 
-Operating Principles:
+
+OPERATING PRINCIPLES
 
 Deepgram is a research company that productizes as fast as possible. Four Operating Principles shape how we think, decide, and work together:
 
@@ -33,11 +34,7 @@ AI-FIRST BY DEFAULT
 
 We build AI that millions of people talk to, and we run the company the same way. AI is how we centralize work here, and is core to how we operate.
 
-
-
 That means more than using the tools. We expect you to:
-
-
 
  - Build, not just use. Design your own workflows and agents, and use AI to remove whole categories of work instead of doing the same work faster.
 
@@ -46,8 +43,6 @@ That means more than using the tools. We expect you to:
  - Spend the time you get back at the frontier. The capacity AI creates goes toward problems no one has solved yet.
 
  - Keep pace. Models and tools change every month, and so will your work. You adopt what’s new quickly and drop what no longer earns its place.
-
-
 
 We judge AI by what it helps you deliver and whether you stand behind the result, not by how often you use it. In interviews, expect to walk us through a workflow you built and where you drew the line between AI and your own judgment.
 

@@ -1,13 +1,30 @@
 {
  "title": "Anthropic Fellows Program, ML Systems & Reinforcement Learning",
  "company": "Anthropic",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Anthropic Fellows Program)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Anthropic Fellows Program",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "ml-infra",
   "ai-eng",
   "forward-deployed"
  ],
  "pages": 1,
- "fill": 0.974,
+ "fill": 0.972,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -58,12 +75,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.13",
-   "entry": "exp-solarmobil",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -82,9 +93,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.06",
+   "entry": "exp-dcpr",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -125,6 +148,7 @@
   "education",
   "publications"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "anthropic",
@@ -136,10 +160,10 @@
   ],
   "in_kb_not_on_page": [
    "laws",
-   "human",
+   "scaling",
    "hiring",
-   "employers",
-   "scaling"
+   "human",
+   "employers"
   ],
   "repeated_in_jd_not_in_kb": [
    "meet every single",

@@ -1,0 +1,134 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "(Optional) Personal Preferences",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you open to working in-person in one of our offices 25% of the time?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "When is the earliest you would want to start working with us?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you have any deadlines or timeline considerations we should be aware of?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "AI Policy for Application",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Why Anthropic?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Do you require visa sponsorship?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Will you now or will you in the future require employment visa sponsorship to work in the country in which the job you're applying for is located? ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Additional Information",
+  "required": false,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you open to relocation for this role? ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What is the address from which you plan on working? If you would need to relocate, please type \"relocating\".",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Have you ever interviewed at Anthropic before?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]

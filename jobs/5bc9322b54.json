@@ -8,12 +8,10 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: posting states pay of about 171.6 LPA ($175,000 - $195,000 base plus additional on target), at or above the 12 LPA floor"
+   "no: hiring reserved for people who can work in another region"
   ],
   "remote": true,
-  "verdict": "ok"
+  "verdict": "no"
  },
  "first_seen": "2026-12-01T02:19:59Z",
  "gate": "PASS",
@@ -44,9 +42,10 @@
  "source": "web",
  "status": "skipped",
  "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Research Engineer",
  "track": "research",
- "updated_at": "2026-12-01T02:21:12Z",
+ "updated_at": "2026-12-04T02:21:32Z",
  "url": "https://jobs.lever.co/gauntlet/2fe54b1d-0111-4df8-bb98-d3ae3821fc3c",
  "work_mode": "remote"
 }

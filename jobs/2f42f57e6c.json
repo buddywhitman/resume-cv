@@ -3,19 +3,19 @@
  "company": "Celonis",
  "dedupe_key": "celonisassociatedeploymentengineergalaxygraduateprogram",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "watch: in-office from 2027-02; you are in-office from 2027-05 (remote until then)",
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "watch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T05:40:44Z",
  "history": [],
  "id": "2f42f57e6c",
+ "jd_failures": 2,
  "location": "Bangalore, India",
  "location_scope": "india",
  "posted_at": "2026-10-28",
@@ -27,11 +27,11 @@
  "role_type": "new_grad",
  "score": 88,
  "source": "board:greenhouse",
- "status": "watch",
+ "status": "closed",
  "tier": "mass",
  "title": "Associate Deployment Engineer - Galaxy Graduate Program",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-12-04T02:31:44Z",
  "url": "https://job-boards.greenhouse.io/celonis/jobs/7665962003?gh_jid=7665962003",
  "work_mode": null
 }

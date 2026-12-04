@@ -5,15 +5,14 @@
  "coverage": 1.0,
  "dedupe_key": "workingnomadsremoteembeddedsoftwareengineertoolqualification",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'remote within the united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for up to 2 years (2+ years of relevant experience in Safety-Critical Software development/testing experience)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:19Z",
@@ -32,6 +31,7 @@
  ],
  "hold_reason": "",
  "id": "3b558d0082",
+ "jd_failures": 2,
  "jd_match": 0.75,
  "location": "",
  "location_scope": "unspecified",
@@ -45,7 +45,7 @@
  "role_type": "junior",
  "score": 80,
  "source": "employed",
- "status": "tailored",
+ "status": "closed",
  "tech_stack": [
   "python",
   "javascript",
@@ -60,7 +60,7 @@
  "tier_before_gate": "mass",
  "title": "Remote Embedded Software Engineer – Tool Qualification",
  "track": "embedded",
- "updated_at": "2026-11-25T07:42:04Z",
+ "updated_at": "2026-12-04T02:31:53Z",
  "url": "https://www.working-nomads.com/jobs/quest-defense-systems-and-038-solutions-inc-embedded-software-engineer-tool-qualification-remote-2026-11-13",
  "visa_likelihood": 0.0,
  "visa_supported": false,

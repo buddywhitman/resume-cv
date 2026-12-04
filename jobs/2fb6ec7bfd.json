@@ -3,14 +3,14 @@
  "company": "Coinbase",
  "dedupe_key": "coinbasemachinelearningengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: asks for up to 2 years (2+ years of professional experience in machine learning and software engineering, with exp)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-16T14:22:02Z",
  "history": [
@@ -22,6 +22,7 @@
  ],
  "hold_reason": "could not read the job description (page text too short)",
  "id": "2fb6ec7bfd",
+ "jd_failures": 2,
  "location": "Remote - India",
  "location_scope": "india",
  "posted_at": "2026-06-22",
@@ -32,11 +33,11 @@
  ],
  "score": 66,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-11-16T14:26:04Z",
+ "updated_at": "2026-12-04T02:32:31Z",
  "url": "https://www.coinbase.com/careers/positions/7985187?gh_jid=7985187",
  "work_mode": "remote"
 }

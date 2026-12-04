@@ -6,13 +6,14 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [],
+  "needs": [
+   "stage"
+  ],
   "reasons": [
-   "watch: in-office from 2027-02; you are in-office from 2027-05 (remote until then)",
    "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
-  "verdict": "watch"
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:02Z",
@@ -30,7 +31,7 @@
  "role_type": "new_grad",
  "score": 60,
  "source": "employed",
- "status": "watch",
+ "status": "needs_check",
  "tech_stack": [
   "python",
   "llm",
@@ -46,7 +47,7 @@
  "tier": "mass",
  "title": "Associate Technology Consultant - Galaxy Graduate Program",
  "track": null,
- "updated_at": "2026-11-16T12:20:20Z",
+ "updated_at": "2026-12-04T02:33:12Z",
  "url": "https://in.linkedin.com/jobs/view/associate-technology-consultant-galaxy-graduate-program-at-celonis-4488923863",
  "visa_likelihood": 0.028,
  "work_mode": "hybrid",

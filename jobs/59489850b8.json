@@ -37,18 +37,18 @@
  "packet": "applications/59489850b8",
  "posted_at": "2025-11-07",
  "reasons": [
-  "role family: systems / backend / distributed (+26)",
+  "role family: systems / backend / distributed (+20)",
   "seniority new_grad, yoe_min None (+25)",
   "location: remote, open to India (+20)"
  ],
  "role_type": "new_grad",
- "score": 79,
+ "score": 73,
  "source": "board:greenhouse",
  "status": "overflow",
  "tier": "mass",
  "title": "Junior Ubuntu Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-24T15:37:56Z",
+ "updated_at": "2026-12-04T02:32:11Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/6707669",
  "work_mode": "remote"
 }

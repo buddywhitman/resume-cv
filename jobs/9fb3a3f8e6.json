@@ -3,19 +3,19 @@
  "company": "Rubrik",
  "dedupe_key": "rubriksoftwareengineercloudnativeprotection",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (- 2+ years of relevant work experience,)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-17T02:17:00Z",
  "history": [],
  "id": "9fb3a3f8e6",
+ "jd_failures": 2,
  "location": "Bangalore ",
  "location_scope": "india",
  "posted_at": "2026-11-11",
@@ -26,11 +26,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - Cloud Native Protection",
  "track": "backend",
- "updated_at": "2026-11-17T02:18:07Z",
+ "updated_at": "2026-12-04T02:32:47Z",
  "url": "https://www.rubrik.com/company/careers/departments/job.8327940?gh_jid=8327940",
  "work_mode": null
 }

@@ -4,16 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "tailscalesecurityinfrastructureengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
-  "needs": [],
-  "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: posting states pay of about 192.2 LPA ($218,420 — $273,360 cad), at or above the 12 LPA floor"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T05:43:44Z",
  "gate": "PASS",
@@ -26,6 +24,7 @@
  ],
  "hold_reason": "",
  "id": "623a8b13f0",
+ "jd_failures": 2,
  "jd_match": 0.889,
  "location": "Remote (Canada)",
  "location_scope": "remote",
@@ -39,11 +38,11 @@
  ],
  "score": 79,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "deep",
  "title": "Security Infrastructure Engineer",
  "track": "platform",
- "updated_at": "2026-11-25T07:42:22Z",
+ "updated_at": "2026-12-04T02:31:54Z",
  "url": "https://job-boards.greenhouse.io/tailscale/jobs/4726152005",
  "work_mode": "remote"
 }

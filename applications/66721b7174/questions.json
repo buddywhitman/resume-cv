@@ -1,0 +1,169 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Do you have an eligible work authorization to work in Chile?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What city are you located in?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What is your monthly GROSS salary expectation (in US Dollars)?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you have a Bachelor's in computer science or equivalent related experience?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What year did you graduate with a Bachelor's degree?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Earlier than 2024",
+   "2025",
+   "2026",
+   "Not yet graduated"
+  ]
+ },
+ {
+  "label": "Please upload a copy of your transcripts.",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "What was your undergraduate GPA (Promedio Ponderado)?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Below 4.0",
+   "4.0 - 4.09",
+   "4.1 - 4.19",
+   "4.2 - 4.29",
+   "4.3 - 4.39",
+   "4.4 - 4.49",
+   "4.5 - 4.59",
+   "4.6 - 4.69",
+   "4.7 - 4.79",
+   "4.8 - 4.89",
+   "4.9 - 4.99",
+   "5.0 - 5.09",
+   "5.1 - 5.19",
+   "5.2 - 5.29",
+   "5.3 - 5.39",
+   "5.4 - 5.49",
+   "5.5 - 5.59",
+   "5.6 - 5.69",
+   "5.7 - 5.79",
+   "5.8 - 5.89",
+   "5.9 - 5.99",
+   "6.0 - 6.09",
+   "6.1- 6.19",
+   "6.2 - 6.29",
+   "6.3- 6.39",
+   "6.4 - 6.49",
+   "6.5 - 6.59",
+   "6.6 - 6.69",
+   "6.7 - 6.79",
+   "6.8 - 6.89",
+   "6.9 - 6.99",
+   "7.0",
+   "N/A"
+  ]
+ },
+ {
+  "label": "Do you have previous experience as an accountant or financial analyst?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "How did you hear about this opportunity?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Company Website",
+   "LinkedIn",
+   "Indeed",
+   "Glassdoor",
+   "Referral from a Friend or Colleague",
+   "TikTok",
+   "Facebook",
+   "Instagram",
+   "Other"
+  ]
+ },
+ {
+  "label": "What is your English level?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "A1 – Beginner: I can use basic everyday phrases if the other person speaks slowly and clearly.",
+   "A2 – Elementary: I can communicate in simple, routine exchanges on familiar topics.",
+   "B1 – Intermediate: I can understand the main points on familiar topics and describe experiences and plans.",
+   "B2 – Upper Intermediate: I can speak fluently enough to talk with native speakers without strain, including about technical topics in my field.",
+   "C1 – Advanced: I can express myself fluently and spontaneously for social, academic and professional purposes.",
+   "C2 – Proficient: I can understand virtually everything and express myself precisely, even in complex situations."
+  ]
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

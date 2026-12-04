@@ -3,21 +3,20 @@
  "company": "Mistral AI",
  "dedupe_key": "mistralaiappliedaiforwarddeployedmachinelearningengineerlondon",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (- You have 2+ years as a technical individual contributor (data scientist or software engi)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-16T14:20:40Z",
  "history": [],
  "id": "f95c0cfd7c",
+ "jd_failures": 2,
  "location": "London",
  "location_scope": "abroad",
  "posted_at": "2026-10-09",
@@ -29,11 +28,11 @@
  ],
  "score": 79,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI, Forward Deployed Machine Learning Engineer - London",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T14:21:23Z",
+ "updated_at": "2026-12-04T02:31:55Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/4c57adc5-5beb-49d2-9202-1db0807b9cb7",
  "work_mode": null
 }

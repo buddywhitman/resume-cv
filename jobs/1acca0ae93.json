@@ -8,10 +8,10 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation"
+   "no: on-site abroad with no stated visa sponsorship"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "first_seen": "2026-11-14T17:08:18Z",
  "gate": "PASS",
@@ -36,11 +36,12 @@
  ],
  "score": 59,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Campus ML Research Engineer (Full-Time)",
  "track": "research",
- "updated_at": "2026-11-25T07:52:04Z",
+ "updated_at": "2026-12-04T02:31:03Z",
  "url": "https://www.jumptrading.com/hr/job?gh_jid=7977132",
  "work_mode": null
 }

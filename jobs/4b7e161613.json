@@ -4,14 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "bitgosocanalyst",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T12:15:24Z",
  "gate": "PASS",
@@ -34,6 +34,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 4b7e161613`",
  "id": "4b7e161613",
+ "jd_failures": 2,
  "jd_match": 1.0,
  "location": "India",
  "location_scope": "india",
@@ -46,11 +47,11 @@
  ],
  "score": 63,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "SOC Analyst",
  "track": "embedded",
- "updated_at": "2026-11-24T16:08:32Z",
+ "updated_at": "2026-12-04T02:33:03Z",
  "url": "https://job-boards.greenhouse.io/bitgo/jobs/8527761002",
  "work_mode": null
 }

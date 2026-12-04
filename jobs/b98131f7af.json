@@ -4,14 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "classdojoengineeringleaderplatformengineering",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
-  "needs": [],
-  "reasons": [
-   "stretch: asks for up to 2 years (- 2+ years managing managers, with direct reports who were themselves people managers.)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-15T02:16:48Z",
@@ -30,6 +30,7 @@
  ],
  "hold_reason": "",
  "id": "b98131f7af",
+ "jd_failures": 2,
  "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
@@ -42,12 +43,12 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "tier_before_gate": "mass",
  "title": "Engineering Leader, Platform Engineering",
  "track": "platform",
- "updated_at": "2026-11-25T07:46:29Z",
+ "updated_at": "2026-12-04T02:32:17Z",
  "url": "https://jobs.ashbyhq.com/ClassDojo/9fd92594-833a-4b70-9c65-897b9042ed0c",
  "work_mode": "remote"
 }

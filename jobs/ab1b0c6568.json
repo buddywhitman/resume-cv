@@ -3,15 +3,14 @@
  "company": "Coinbase",
  "dedupe_key": "coinbasethreatintelligenceplatformengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for 2+ years (- 2+ years building and operating threat intelligence platforms or security data pipelines)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-15T02:18:56Z",
  "history": [
@@ -23,6 +22,7 @@
  ],
  "hold_reason": "could not read the job description (page text too short)",
  "id": "ab1b0c6568",
+ "jd_failures": 2,
  "location": "Remote - USA",
  "location_scope": "remote",
  "posted_at": "2026-09-03",
@@ -33,11 +33,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Threat Intelligence Platform Engineer",
  "track": "platform",
- "updated_at": "2026-11-15T02:27:29Z",
+ "updated_at": "2026-12-04T02:33:02Z",
  "url": "https://www.coinbase.com/careers/positions/8177619?gh_jid=8177619",
  "work_mode": "remote"
 }

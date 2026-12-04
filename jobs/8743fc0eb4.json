@@ -42,7 +42,7 @@
    "to": "held"
   }
  ],
- "hold_reason": "inquiry only: gate no (4+ years, VLM/VLA fine-tuning); resume is for the Anika Naik email, not an application",
+ "hold_reason": "no longer matches targeting: title outside target seniority/function",
  "id": "8743fc0eb4",
  "jd_match": 0.812,
  "location": "Panaji, Goa, India",
@@ -54,12 +54,12 @@
  ],
  "score": 0,
  "source": "manual",
- "status": "held",
- "tier": "deep",
+ "status": "skipped",
+ "tier": "skip",
  "tier_before_gate": "deep",
  "title": "Senior Machine Learning Engineer",
  "track": null,
- "updated_at": "2026-11-30T12:33:34Z",
+ "updated_at": "2026-12-04T02:21:34Z",
  "url": "https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33",
  "work_mode": null
 }

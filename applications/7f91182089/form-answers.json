@@ -1,0 +1,163 @@
+{
+ "summary": {
+  "ready": 9,
+  "review": 0,
+  "hold": 6
+ },
+ "holds": [
+  "Do you meet the requirements in the \"Logistics - Fellows Program\" section above?",
+  "Have you applied to the Fellows program before?",
+  "Have you ever interviewed at Anthropic before?",
+  "AI Policy for Application\n",
+  "Why Anthropic?\n"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Do you meet the requirements in the \"Logistics - Fellows Program\" section above?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Have you applied to the Fellows program before?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Have you ever interviewed at Anthropic before?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "LinkedIn",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Publications (e.g. Google Scholar) URL\n",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "GitHub URL",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://github.com/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "AI Policy for Application\n",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Why Anthropic?\n",
+   "required": true,
+   "type": "textarea",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Additional Information",
+   "required": false,
+   "type": "textarea",
+   "options": [],
+   "answer": "",
+   "status": "ready",
+   "source": "optional: leave blank"
+  }
+ ]
+}

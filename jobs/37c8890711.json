@@ -10,7 +10,7 @@
   "needs": [],
   "reasons": [
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (- Typically, 2+ years’ experience.)"
+   "stretch: asks for up to 2 years (Typically, 2+ years’ experience.)"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -32,6 +32,7 @@
  ],
  "hold_reason": "",
  "id": "37c8890711",
+ "jd_failures": 1,
  "jd_match": 1.0,
  "location": "Bengaluru, Karnātaka, India",
  "location_scope": "india",
@@ -46,7 +47,7 @@
  "role_type": "junior",
  "score": 74,
  "source": "employed",
- "status": "tailored",
+ "status": "scored",
  "tech_stack": [
   "c++",
   "cryptography",
@@ -57,7 +58,7 @@
  "tier_before_gate": "mass",
  "title": "Firmware Developer (C/C++ - Security)",
  "track": "embedded",
- "updated_at": "2026-11-25T07:43:47Z",
+ "updated_at": "2026-12-04T02:32:11Z",
  "url": "https://hpe.wd5.myworkdayjobs.com/en-US/jobsathpe/job/Bengaluru-Karntaka-India/Firmware-Developer--C-C-----Security-_1217550-3",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

@@ -3,11 +3,10 @@
  "company": "Synthio Labs",
  "dedupe_key": "synthiolabssolutionsengineersai",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 3+ years (3+ years of experience across software engineering, solutions engineering, forward-deploye); the limit is 2",
    "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
   ],
   "remote": true,
@@ -30,7 +29,7 @@
  "tier_before_gate": "mass",
  "title": "Solutions Engineers, AI",
  "track": "forward-deployed",
- "updated_at": "2026-12-02T14:25:15Z",
+ "updated_at": "2026-12-04T02:21:32Z",
  "url": "https://jobs.gem.com/synthio-labs/am9icG9zdDoGh1hS-lvgv_D-oRTSJExy",
  "work_mode": "remote"
 }

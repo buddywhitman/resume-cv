@@ -8,10 +8,11 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
+   "no: asks for 3+ years (- 3+ years (SDE 2) or 5+ years (SDE 3) building and running production backend services.); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "stretch"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-17T14:17:35Z",
@@ -45,10 +46,11 @@
  "score": 91,
  "source": "board:ashby",
  "status": "skipped",
- "tier": "deep",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "SDE2 - Full Stack",
  "track": "full-stack",
- "updated_at": "2026-11-17T14:24:10Z",
+ "updated_at": "2026-12-04T02:21:27Z",
  "url": "https://jobs.ashbyhq.com/sarvam/fa96b55d-0c77-423d-8eef-f579c8496adb",
  "work_mode": null
 }

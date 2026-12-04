@@ -5,13 +5,14 @@
  "dedupe_key": "dscoutairesearchengineer",
  "elig": {
   "checked_with_jd": true,
-  "contractor_route": true,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: remote listed for 'san francisco  ca' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "remote": false,
+  "verdict": "no"
  },
  "first_seen": "2026-11-26T14:18:38Z",
  "gate": "PASS",
@@ -36,11 +37,12 @@
  ],
  "score": 59,
  "source": "board:greenhouse",
- "status": "tailored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "AI Research Engineer",
  "track": "research",
- "updated_at": "2026-11-27T02:20:15Z",
+ "updated_at": "2026-12-04T02:31:13Z",
  "url": "https://job-boards.greenhouse.io/dscout/jobs/4472409009",
  "work_mode": null
 }

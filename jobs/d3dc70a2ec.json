@@ -3,15 +3,14 @@
  "company": "Dropbox",
  "dedupe_key": "dropboxinfrastructuresoftwareengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'mexico' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for 2+ years (- 2 + years of professional software development experience)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-15T02:19:26Z",
  "history": [
@@ -23,6 +22,7 @@
  ],
  "hold_reason": "could not read the job description (page text too short)",
  "id": "d3dc70a2ec",
+ "jd_failures": 2,
  "location": "Remote - Mexico",
  "location_scope": "remote",
  "posted_at": "2026-04-28",
@@ -33,11 +33,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Infrastructure Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-15T14:22:52Z",
+ "updated_at": "2026-12-04T02:33:18Z",
  "url": "https://jobs.dropbox.com/listing/7758123?gh_jid=7758123",
  "work_mode": "remote"
 }

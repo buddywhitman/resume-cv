@@ -4,15 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "loftorbitalonboardsoftwareengineerdeploymentruntimeenvironments",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "Full time",
  "first_seen": "2026-11-14T05:42:06Z",
@@ -26,6 +25,7 @@
  ],
  "hold_reason": "",
  "id": "ba4265e5a3",
+ "jd_failures": 2,
  "jd_match": 0.812,
  "location": "Toulouse, Occitanie",
  "location_scope": "abroad",
@@ -37,11 +37,11 @@
  ],
  "score": 64,
  "source": "board:lever",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Onboard Software Engineer - Deployment & Runtime Environments",
  "track": "ml-infra",
- "updated_at": "2026-11-25T07:49:38Z",
+ "updated_at": "2026-12-04T02:32:32Z",
  "url": "https://jobs.lever.co/loftorbital/ffebe65c-8691-4e8f-99b0-7a865c6b5764",
  "work_mode": null
 }

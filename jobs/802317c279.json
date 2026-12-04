@@ -5,14 +5,14 @@
  "coverage": 1.0,
  "dedupe_key": "barclaysfullstackengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 429: Too Many Requests)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:12Z",
@@ -36,6 +36,7 @@
  ],
  "hold_reason": "",
  "id": "802317c279",
+ "jd_failures": 2,
  "jd_match": 0.667,
  "location": "Pune, Gera Commerzone SEZ",
  "location_scope": "india",
@@ -50,7 +51,7 @@
  "role_type": "mid",
  "score": 76,
  "source": "employed",
- "status": "tailored",
+ "status": "closed",
  "tech_stack": [
   "java",
   "kubernetes",
@@ -64,7 +65,7 @@
  "tier": "mass",
  "title": "Full Stack Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-25T07:43:28Z",
+ "updated_at": "2026-12-04T02:32:01Z",
  "url": "https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays/job/Pune-Gera-Commerzone-SEZ/Application-Developer_JR-0000116600-1",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

@@ -3,19 +3,19 @@
  "company": "Pinterest",
  "dedupe_key": "pinterestsolutionsengineeradsproductinnovation",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'san francisco  ca  us     us' with no residency or authorisation requirement: apply as a contractor through your Indian company",
-   "stretch: asks for up to 2 years (- Minimum 2 years of Solution/Partner Engineering experience or integration experience; id)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-22T02:15:57Z",
  "history": [],
  "id": "e5507d04ac",
+ "jd_failures": 2,
  "location": "San Francisco, CA, US; Remote, US",
  "location_scope": "remote",
  "posted_at": "2026-11-20",
@@ -26,11 +26,11 @@
  ],
  "score": 73,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Solutions Engineer - Ads Product & Innovation",
  "track": "forward-deployed",
- "updated_at": "2026-11-22T02:18:03Z",
+ "updated_at": "2026-12-04T02:32:16Z",
  "url": "https://www.pinterestcareers.com/jobs?gh_jid=8356222",
  "work_mode": "remote"
 }

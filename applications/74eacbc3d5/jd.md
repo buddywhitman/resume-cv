@@ -1,4 +1,4 @@
-# Applied Science - Research Engineer (Robotics)
+# Research Engineer, Robotics
 Mistral AI · Singapore
 https://jobs.ashbyhq.com/mistral.ai/50656710-0001-42b0-8571-2880492b1233
 
@@ -37,11 +37,11 @@ ABOUT YOU
 
  - Fluent in English with excellent communication skills.
 
- - Expert with PyTorch or JAX.
-
  - Experience with Vision Language Models (VLM), Vision-Language-Action (VLA) models, perception, navigation and manipulation, simulation tools (e.g. Isaac SIM).
 
- - Clean, readable, high-performance Python code.
+ - You write clean, readable, high-performance Python code for scripting
+
+ - You are proficient with C++/Rust for Robotics
 
  - Doesn't need roadmaps. Ships.
 

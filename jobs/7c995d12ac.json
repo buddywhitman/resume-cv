@@ -3,19 +3,19 @@
  "company": "Anthropic",
  "dedupe_key": "anthropicresearchengineerrlscalingscience",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-12T17:10:57Z",
  "history": [],
  "id": "7c995d12ac",
+ "jd_failures": 2,
  "location": "London, UK",
  "location_scope": "abroad",
  "posted_at": "2026-06-22",
@@ -27,11 +27,11 @@
  ],
  "score": 74,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Research Engineer, RL Scaling Science",
  "track": "research",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:06Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5264619008",
  "work_mode": null
 }

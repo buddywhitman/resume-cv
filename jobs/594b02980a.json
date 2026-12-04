@@ -4,16 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "cleraproductengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
-  "needs": [],
-  "reasons": [
-   "ok: remote with no country restriction in the listing",
-   "ok: remote: available from 2026-12",
-   "ok: posting states pay of about 198.0 LPA ($100,000 to $225,000 annually), at or above the 12 LPA floor"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:40:49Z",
@@ -37,6 +35,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 594b02980a`",
  "id": "594b02980a",
+ "jd_failures": 2,
  "jd_match": 0.8,
  "location": "remote",
  "location_scope": "remote",
@@ -49,11 +48,11 @@
  ],
  "score": 76,
  "source": "board:ashby",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Product Engineer",
  "track": "full-stack",
- "updated_at": "2026-11-24T16:07:37Z",
+ "updated_at": "2026-12-04T02:32:01Z",
  "url": "https://jobs.ashbyhq.com/Clera/b18c581a-ed4e-4544-af94-6dddfe49b6bf",
  "work_mode": "remote"
 }

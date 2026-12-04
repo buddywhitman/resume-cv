@@ -125,7 +125,8 @@ I have read Nebius’s Candidates Privacy Policy. *
 
 Candidates Privacy Policy
 
-By checking this box, I agree to allow Nebius to retain my data for future opportunities for employment for up to 720 days after the conclusion of consideration of my current application for employment.
+Do you consent to Nebius retaining your data for consideration for future employment opportunities for up to 720 days? *
+(required)
 Submit application
 Corporate policies
 Legal documents

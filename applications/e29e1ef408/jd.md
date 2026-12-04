@@ -80,11 +80,22 @@ BENEFITS
 
  - 🧠 Work with smart people who will help you grow and make a meaningful impact
 
- - 💵 Base salary: $80k–$120k USD, depending on knowledge, skills, experience, and interview results
-
  - 📈 Stock options - offered in addition to the base salary
 
  - 🎉 Regular team offsites to connect and collaborate
+
+
+
+
+COMPENSATION
+
+The base salary for this role starts at $80K+ USD for Mid-level and $90K+ USD for Senior. Your starting salary will depend on your experience, skills, and the level we align on during the interview process.
+
+ 
+
+🎯 Experience level: We actively recruit Mid-level Engineers and above to support high productivity in our remote-first environment. We are not currently hiring for entry-level or Junior Engineer positions.
+
+
 
 
 

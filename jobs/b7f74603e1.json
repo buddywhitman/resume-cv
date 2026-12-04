@@ -3,19 +3,20 @@
  "company": "Deepgram",
  "dedupe_key": "deepgramembeddedaiengineerondevicemodels",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:07:18Z",
  "history": [],
  "id": "b7f74603e1",
+ "jd_failures": 2,
  "location": "USA - Remote",
  "location_scope": "remote",
  "posted_at": "2026-07-07",
@@ -27,11 +28,11 @@
  ],
  "score": 75,
  "source": "board:ashby",
- "status": "scored",
+ "status": "closed",
  "tier": "deep",
  "title": "Embedded AI Engineer, On-Device Models",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:05Z",
  "url": "https://jobs.ashbyhq.com/Deepgram/0b7494b3-a91e-4540-9439-5b10a1e5b391",
  "work_mode": "remote"
 }

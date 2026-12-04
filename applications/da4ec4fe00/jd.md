@@ -1,4 +1,4 @@
-# Software Engineer: Core
+# Senior Backend Engineer: Core
 Constructor · Remote - EMEA
 https://jobs.ashbyhq.com/constructor/8f6f9407-bd8a-4966-bf41-cd41321eca52
 
@@ -20,6 +20,16 @@ The Core Team sits at the heart of Constructor, shaping Constructor’s in-house
 
 Our systems handle billions of requests daily with exceptional uptime, and we take pride in delivering a highly scalable, resilient, and globally distributed platform. As part of the Core team, you will help design, build, and maintain the critical infrastructure and services that underpin the entire product, ensuring performance, stability, and reliability across the globe.
 
+Our Tech Stack
+
+ - Languages: C++, Rust, Python
+
+ - Cloud Infrastructure: AWS
+
+ - CI/CD: Jenkins, GitHub Actions
+
+ - Monitoring & Observability: Prometheus, Grafana
+
 
 
 REQUIREMENTS
@@ -39,17 +49,6 @@ You’ll thrive in this role if you:
  - Collaborate effectively and contribute to a positive, ownership-driven team culture.
 
 
-OUR TECH STACK
-
- - Languages: Rust, C++, Python
-
- - Cloud Infrastructure: AWS
-
- - CI/CD: Jenkins, GitHub Actions
-
- - Monitoring & Observability: Prometheus, Grafana
-
-
 
 BENEFITS
 
@@ -67,15 +66,23 @@ BENEFITS
 
  - 🧠 Work with smart people who will help you grow and make a meaningful impact
 
- - 💵 Base salary: $80k–$120k USD, depending on knowledge, skills, experience, and interview results
-
  - 📈 Stock options - offered in addition to the base salary
 
  - 🎉 Regular team offsites to connect and collaborate
 
 
 
-DIVERSITY, EQUITY, AND INCLUSION AT CONSTRUCTOR
+
+COMPENSATION
+
+The base salary for this role starts at $80K+ USD for Mid-level and $90K+ USD for Senior. Your starting salary will depend on your experience, skills, and the level we align on during the interview process.
+
+ 
+
+🎯 Experience level: We actively recruit Mid-level Engineers and above to support high productivity in our remote-first environment. We are not currently hiring for entry-level or Junior Engineer positions.
+
+
+Diversity, Equity, and Inclusion at Constructor
 
 At Constructor.io http://Constructor.io we are committed to cultivating a work environment that is diverse, equitable, and inclusive. As an equal opportunity employer, we welcome individuals of all backgrounds and provide equal opportunities to all applicants regardless of their education, diversity of opinion, race, color, religion, gender, gender expression, sexual orientation, national origin, genetics, disability, age, veteran status or affiliation in any other protected group.
 

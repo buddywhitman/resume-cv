@@ -1,0 +1,218 @@
+{
+ "title": "Cloud & Devops Engineer",
+ "company": "Cerebras",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Cloud & Devops Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Cloud & Devops Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "platform",
+  "backend",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.988,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Go",
+   "AI agents",
+   "webhooks",
+   "Docker",
+   "GitHub Actions",
+   "AWS",
+   "Grafana",
+   "Linux",
+   "Jira",
+   "agents",
+   "agentic",
+   "inference",
+   "GPU",
+   "queues",
+   "Kubernetes",
+   "observability",
+   "monitoring",
+   "incident response",
+   "documentation",
+   "open source",
+   "security"
+  ],
+  "on_page": [
+   "Python",
+   "Go",
+   "AI agents",
+   "webhooks",
+   "Docker",
+   "GitHub Actions",
+   "AWS",
+   "Grafana",
+   "Linux",
+   "Jira",
+   "agents",
+   "agentic",
+   "inference",
+   "GPU",
+   "queues",
+   "Kubernetes",
+   "observability",
+   "monitoring",
+   "incident response",
+   "documentation",
+   "open source",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Terraform",
+   "large language models",
+   "GPUs",
+   "Jenkins",
+   "EC2"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.815
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.42",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.43",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.03",
+   "entry": "proj-homelab",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "github actions",
+   "security",
+   "aws",
+   "python",
+   "linux",
+   "github",
+   "actions",
+   "stack",
+   "grafana",
+   "jira",
+   "docker",
+   "kubernetes"
+  ],
+  "in_kb_not_on_page": [
+   "jira confluence",
+   "saas",
+   "scaling",
+   "microsoft",
+   "confluence"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "terraform ansible",
+   "service management",
+   "reliability security",
+   "premises environments",
+   "operational efficiency",
+   "integration and continuous",
+   "event driven",
+   "continuous integration",
+   "continuous delivery pipelines",
+   "cloud devops",
+   "automated workflows",
+   "apis webhooks",
+   "ansible and packer",
+   "access management"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

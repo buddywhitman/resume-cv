@@ -4,15 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "zscalersoftwaredevelopmentengineerjavadistributedsystems",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (- 2+ years of experience in Java coding in a highly distributed and enterprise-scale envir)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-17T14:18:57Z",
  "gate": "PASS",
@@ -35,6 +34,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 7cb41b44ff`",
  "id": "7cb41b44ff",
+ "jd_failures": 2,
  "jd_match": 0.81,
  "location": "Hyderabad, IND",
  "location_scope": "india",
@@ -48,11 +48,11 @@
  ],
  "score": 72,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "deep",
  "title": "Software Development Engineer - Java + Distributed Systems",
  "track": "backend",
- "updated_at": "2026-11-24T16:07:58Z",
+ "updated_at": "2026-12-04T02:32:16Z",
  "url": "https://job-boards.greenhouse.io/zscaler/jobs/5261571007",
  "work_mode": null
 }

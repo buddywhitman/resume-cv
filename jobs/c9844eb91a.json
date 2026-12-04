@@ -3,21 +3,20 @@
  "company": "Supabase",
  "dedupe_key": "supabasesoftwareengineerspark",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
-  "needs": [],
-  "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: startup at Series F (publicly stated)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:43:43Z",
  "history": [],
  "id": "c9844eb91a",
+ "jd_failures": 2,
  "location": "Remote, Global",
  "location_scope": "remote",
  "posted_at": "2026-07-17",
@@ -28,11 +27,11 @@
  ],
  "score": 64,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - Spark",
  "track": "backend",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-12-04T02:32:37Z",
  "url": "https://jobs.ashbyhq.com/supabase/b75ba81e-54cc-4393-a575-bc41776b0113",
  "work_mode": "remote"
 }

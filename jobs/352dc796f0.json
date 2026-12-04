@@ -3,19 +3,20 @@
  "company": "ElevenLabs",
  "dedupe_key": "elevenlabsresearchengineerinference",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:07:18Z",
  "history": [],
  "id": "352dc796f0",
+ "jd_failures": 2,
  "location": "United Kingdom",
  "location_scope": "abroad",
  "posted_at": "2026-08-28",
@@ -27,11 +28,11 @@
  ],
  "score": 79,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Research Engineer - Inference",
  "track": "ml-infra",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-12-04T02:31:55Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/2d7f9a7c-a9e6-4877-bb38-34e4d989054c",
  "work_mode": "hybrid"
 }

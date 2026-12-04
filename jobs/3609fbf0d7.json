@@ -4,16 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "wikimediafoundationsoftwareengineeringinternshipprogram2027",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
-  "needs": [],
-  "reasons": [
-   "ok: remote with no country restriction in the listing",
-   "ok: remote internship before 2027-05",
-   "ok: posting states pay of about 77.1 LPA (us$34.32 to $42.13 per hour with multiple individ), at or above the 12 LPA floor"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-15T02:15:59Z",
  "gate": "PASS",
@@ -36,6 +34,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 3609fbf0d7`",
  "id": "3609fbf0d7",
+ "jd_failures": 2,
  "jd_match": 0.824,
  "location": "Remote",
  "location_scope": "remote",
@@ -49,11 +48,11 @@
  "role_type": "internship",
  "score": 73,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineering Internship Program (2027)",
  "track": "backend",
- "updated_at": "2026-11-24T16:07:48Z",
+ "updated_at": "2026-12-04T02:32:11Z",
  "url": "https://job-boards.greenhouse.io/wikimedia/jobs/8268853",
  "work_mode": "remote"
 }

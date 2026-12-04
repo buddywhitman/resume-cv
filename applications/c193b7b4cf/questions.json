@@ -1,0 +1,104 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "What's the name you'd prefer us to use throughout the interview process?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you subject to any employment agreements and/or post-employment restrictions with your current employer or a past employer?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "It is important to us to create an accessible and inclusive interview experience. Please let us know if there are any adjustments we can make to assist you during the hiring and interview process.",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What is your GitLab username? ",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How many years of professional backend software engineering experience do you have?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Intern / Fresher",
+   "Less than 5 Years",
+   "5-8 Years ",
+   "Above 8+ Years"
+  ]
+ },
+ {
+  "label": "This role requires candidate to be present in Bengaluru, what best describe your situation ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I'm looking for remote opportunity only",
+   "Currently in Bangalore",
+   "I'm elsewhere but can relocate to Bangalore"
+  ]
+ },
+ {
+  "label": "How many years of professional, production experience do you have writing Go (Golang) or Ruby? ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "None",
+   "Less than 1 year",
+   "1-3 Years",
+   "3-6 Years",
+   "6+ Years"
+  ]
+ },
+ {
+  "label": "Tell us about a release, deployment or CI/CD tool you built yourself, in Go or Ruby. What problem did it solve, what did you personally write, and what improved because of it?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ }
+]

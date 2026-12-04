@@ -1,0 +1,95 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Could you please let us know a rough idea of your salary expectations? Include type of currency.",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What are you language skills in a professional setting? Include all. ",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Where is your primary work location?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you legally authorized to work in the country (India) in which this role is located?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Do you now or in the future require Visa sponsorship for employment?         \n* Please note that visa sponsorship is not automatically provided for all positions and varies depending on the specific role and its requirements.",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If \"yes\" to the previous questions, what is the basis of your current work authorization and when does it expire? ",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "OFAC: Please indicate whether you are either a citizen or lawful permanent resident of any of the following countries: Cuba, Crimea, Iran, North Korea, Russia, Syria or Sudan.\n\nFor OFAC Compliance:",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]

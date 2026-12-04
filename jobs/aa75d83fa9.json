@@ -3,18 +3,19 @@
  "company": "Twilio",
  "dedupe_key": "twiliosoftwareengineerplatformengineering",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-19T02:17:00Z",
  "history": [],
  "id": "aa75d83fa9",
+ "jd_failures": 2,
  "location": "Remote - US",
  "location_scope": "remote",
  "posted_at": "2026-11-18",
@@ -25,11 +26,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - Platform Engineering",
  "track": "platform",
- "updated_at": "2026-11-19T02:18:27Z",
+ "updated_at": "2026-12-04T02:32:57Z",
  "url": "https://job-boards.greenhouse.io/twilio/jobs/8385593",
  "work_mode": "remote"
 }

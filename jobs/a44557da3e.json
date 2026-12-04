@@ -3,18 +3,19 @@
  "company": "Pinterest",
  "dedupe_key": "pinterestuniversitygradsoftwareengineer2027usa",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'san francisco  ca  us     us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T17:09:40Z",
  "history": [],
  "id": "a44557da3e",
+ "jd_failures": 2,
  "location": "San Francisco, CA, US; Remote, US",
  "location_scope": "remote",
  "posted_at": "2026-10-01",
@@ -26,11 +27,11 @@
  "role_type": "new_grad",
  "score": 67,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "University Grad Software Engineer 2027 (USA)",
  "track": "backend",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:26Z",
  "url": "https://www.pinterestcareers.com/jobs?gh_jid=7838591",
  "work_mode": "remote"
 }

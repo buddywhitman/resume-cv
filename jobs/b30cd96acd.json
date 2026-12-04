@@ -4,15 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "gushworkforwarddeployedengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (- 1 to 2 years of experience building or delivering software for customers. This can be as)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T17:02:33Z",
  "gate": "PASS",
@@ -25,6 +24,7 @@
  ],
  "hold_reason": "",
  "id": "b30cd96acd",
+ "jd_failures": 2,
  "jd_match": 1.0,
  "location": "Bengaluru",
  "location_scope": "india",
@@ -36,11 +36,11 @@
  ],
  "score": 79,
  "source": "web",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-25T07:42:40Z",
+ "updated_at": "2026-12-04T02:31:54Z",
  "url": "https://jobs.lever.co/gushwork/bf544796-090e-47fd-b05d-79b0b5339f92",
  "work_mode": null
 }

@@ -2,7 +2,6 @@
 Matrice AI · India (Remote)
 https://matrice.ai/careers/job?id=go-engineer
 
-READY
 Platform
 Applications
 Industries

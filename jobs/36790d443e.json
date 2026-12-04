@@ -11,7 +11,7 @@
    "ok: India-based: no work authorisation issue",
    "ok: remote: available from 2026-12",
    "ok: asks for 1 year(s) or fewer",
-   "ok: posting states pay of about 60.0 LPA (60l), at or above the 12 LPA floor"
+   "ok: posting states pay of about 30.0 LPA (30l), at or above the 12 LPA floor"
   ],
   "remote": true,
   "verdict": "ok"
@@ -41,7 +41,7 @@
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-25T07:42:34Z",
+ "updated_at": "2026-12-04T02:31:54Z",
  "url": "https://wellfound.com/jobs/4637063-forward-deployed-engineer",
  "work_mode": null
 }

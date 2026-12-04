@@ -44,11 +44,11 @@
  "role_type": "internship",
  "score": 88,
  "source": "board:greenhouse",
- "status": "skipped",
+ "status": "scored",
  "tier": "deep",
  "title": "Working Student - LLM Quantization & Inference Performance",
  "track": "ml-infra",
- "updated_at": "2026-11-17T02:19:50Z",
+ "updated_at": "2026-12-04T02:31:44Z",
  "url": "https://job-boards.greenhouse.io/tensordyne/jobs/8886436002",
  "work_mode": null
 }

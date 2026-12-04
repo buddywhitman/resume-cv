@@ -3,15 +3,17 @@
  "company": "Lightning AI",
  "dedupe_key": "lightningaiinfrastructureoperationsengineerapac",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
-  "needs": [],
+  "needs": [
+   "jd"
+  ],
   "reasons": [
-   "no: on-site abroad with no stated visa sponsorship",
+   "unknown: on-site abroad: needs the description to see whether it sponsors visas",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "no"
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-16T14:26:53Z",
  "history": [],
@@ -26,12 +28,12 @@
  ],
  "score": 50,
  "source": "web",
- "status": "skipped",
- "tier": "skip",
+ "status": "needs_check",
+ "tier": "deep",
  "tier_before_gate": "deep",
  "title": "Infrastructure Operations Engineer (APAC)",
  "track": null,
- "updated_at": "2026-11-16T14:26:53Z",
+ "updated_at": "2026-12-04T02:21:37Z",
  "url": "https://job-boards.greenhouse.io/lightningai/jobs/7817827003",
  "work_mode": null
 }

@@ -4,15 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "cleraforwarddeployedresearchengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:40:50Z",
@@ -36,6 +35,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 984e039c79`",
  "id": "984e039c79",
+ "jd_failures": 2,
  "jd_match": 0.9,
  "location": "Singapore",
  "location_scope": "abroad",
@@ -48,11 +48,11 @@
  ],
  "score": 64,
  "source": "board:ashby",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Forward Deployed Research Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-24T16:08:23Z",
+ "updated_at": "2026-12-04T02:32:58Z",
  "url": "https://jobs.ashbyhq.com/Clera/b58482e6-b6c4-4072-8efa-9d7e8186a181",
  "work_mode": null
 }

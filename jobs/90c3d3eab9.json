@@ -3,19 +3,20 @@
  "company": "Deepgram",
  "dedupe_key": "deepgramappliedmlengineeredgedevices",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:07:18Z",
  "history": [],
  "id": "90c3d3eab9",
+ "jd_failures": 2,
  "location": "USA - Remote",
  "location_scope": "remote",
  "posted_at": "2026-09-14",
@@ -27,11 +28,11 @@
  ],
  "score": 75,
  "source": "board:ashby",
- "status": "scored",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied ML Engineer -  Edge Devices",
  "track": "ai-eng",
- "updated_at": "2026-11-16T12:20:51Z",
+ "updated_at": "2026-12-04T02:32:06Z",
  "url": "https://jobs.ashbyhq.com/Deepgram/94ae2781-a85f-493a-86c1-ff85a9289355",
  "work_mode": "remote"
 }

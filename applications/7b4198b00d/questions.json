@@ -1,0 +1,74 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Where are you based? (City, country, and time zone) This is an India based position and does not offer relocation. ",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "How many years have you worked on AI/ML systems?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "In 3-5 sentences: What's the hardest AI-related technical problem you've solved? Briefly describe how you approached it and one way you'd prevent similar issues going forward.",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ }
+]

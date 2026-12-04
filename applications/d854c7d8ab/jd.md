@@ -1,4 +1,4 @@
-# Software Engineer (Full-Stack) - Multiple Levels 
+# Software Engineer (Full-Stack) - Mid to Senior Level
 RunPod · Remote - USA
 https://jobs.ashbyhq.com/runpod/d7c53f7a-ce66-4ecb-91f6-75b1565d4d62
 
@@ -36,7 +36,7 @@ Preferred:
 
 What You’ll Receive:
 
- - The competitive base pay for this position ranges from ($130,000 - $200,000). This salary range may be inclusive of several career levels at Runpod and will be narrowed during the interview process based on a number of factors, including the candidate’s experience, qualifications, and location
+ - The competitive base pay for this position ranges from ($159,500 - $239,500). This salary range may be inclusive of several career levels at Runpod and will be narrowed during the interview process based on a number of factors, including the candidate’s experience, qualifications, and location
 
  - Meaningful equity in a fast-growing AI infra company- everyone on the team receives stock options — your impact drives our growth, and you share in the upside.
 

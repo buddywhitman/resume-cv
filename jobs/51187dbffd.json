@@ -4,14 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "commvaultsoftwareengineerpythonproductdevelopmentautomation",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-16T14:22:03Z",
  "gate": "PASS",
@@ -34,6 +34,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 51187dbffd`",
  "id": "51187dbffd",
+ "jd_failures": 2,
  "jd_match": 0.846,
  "location": "Bangalore, India; Hyderbad, India",
  "location_scope": "india",
@@ -46,11 +47,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer (Python)- Product Development & Automation",
  "track": "backend",
- "updated_at": "2026-11-24T16:08:10Z",
+ "updated_at": "2026-12-04T02:32:37Z",
  "url": "https://job-boards.greenhouse.io/commvault/jobs/5459809008",
  "work_mode": null
 }

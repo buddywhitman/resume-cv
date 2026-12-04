@@ -3,14 +3,14 @@
  "company": "Rubrik",
  "dedupe_key": "rubriksoftwareengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-17T02:17:00Z",
  "history": [
@@ -22,6 +22,7 @@
  ],
  "hold_reason": "could not read the job description (page text too short)",
  "id": "89c667fb68",
+ "jd_failures": 2,
  "location": "bangalore",
  "location_scope": "india",
  "posted_at": "2026-11-16",
@@ -32,11 +33,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer ",
  "track": "backend",
- "updated_at": "2026-11-17T02:18:31Z",
+ "updated_at": "2026-12-04T02:32:37Z",
  "url": "https://www.rubrik.com/company/careers/departments/job.8349847?gh_jid=8349847",
  "work_mode": null
 }

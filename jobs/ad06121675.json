@@ -4,15 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "nablesoftwareengineerjava",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (listing estimate)"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T12:16:59Z",
@@ -41,6 +40,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet ad06121675`",
  "id": "ad06121675",
+ "jd_failures": 2,
  "jd_match": 1.0,
  "location": "Bengaluru, India",
  "location_scope": "india",
@@ -53,12 +53,12 @@
  "role_type": "mid",
  "score": 64,
  "source": "employed",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "tier_before_gate": "mass",
  "title": "Software Engineer - Java",
  "track": "backend",
- "updated_at": "2026-11-24T16:08:19Z",
+ "updated_at": "2026-12-04T02:32:43Z",
  "url": "https://globalcareers-n-able.icims.com/jobs/21090/job",
  "work_mode": "unspecified",
  "yoe_min": 2

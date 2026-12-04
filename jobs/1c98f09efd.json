@@ -9,8 +9,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (0 to 2 years of relevant experience, including internships, academic projects, hackathons,)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -44,7 +43,7 @@
  "tier": "mass",
  "title": "Junior Software Engineer 1",
  "track": "backend",
- "updated_at": "2026-11-25T07:48:51Z",
+ "updated_at": "2026-12-04T02:32:31Z",
  "url": "https://crowe.wd12.myworkdayjobs.com/en-US/external_careers/job/Hyderabad-Telangana-India/Junior-Software-Engineer-1_R-52653",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

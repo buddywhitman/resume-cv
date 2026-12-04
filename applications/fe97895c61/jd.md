@@ -10,6 +10,10 @@ We are a dynamic, collaborative team passionate about AI and its potential to tr
 
 
 
+Locations: Paris, London, Munich, Amsterdam, Berlin, Madrid, Marseille, Lausanne, Warsaw, Zurich, Brussels, Luxembourg and Stockholm, plus remote-eligible roles in select European locations. 
+
+
+
 Role Summary
 
 

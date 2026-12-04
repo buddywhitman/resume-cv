@@ -3,11 +3,10 @@
  "company": "Synthio Labs",
  "dedupe_key": "synthiolabsplatformengineer",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 3+ years (3+ years of experience in Platform Engineering, DevOps, SRE, Infrastructure, or a similar ); the limit is 2",
    "no: startup at Seed, below Series A and below the $3M funding threshold, and the posting states no pay of 12 LPA or more"
   ],
   "remote": true,
@@ -30,7 +29,7 @@
  "tier_before_gate": "mass",
  "title": "Platform Engineer",
  "track": "platform",
- "updated_at": "2026-12-02T14:25:15Z",
+ "updated_at": "2026-12-04T02:21:22Z",
  "url": "https://jobs.gem.com/synthio-labs/am9icG9zdDpSICIML4zwdCwOqUbA6aF7",
  "work_mode": "remote"
 }

@@ -4,15 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "n26itsolutionsengineergooglecloud",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
-  "needs": [],
-  "reasons": [
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": false,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "first_seen": "2026-11-14T05:42:21Z",
  "gate": "PASS",
@@ -25,6 +24,7 @@
  ],
  "hold_reason": "",
  "id": "0239bded11",
+ "jd_failures": 2,
  "jd_match": 0.9,
  "location": "Berlin, Vienna, Barcelona",
  "location_scope": "abroad",
@@ -37,11 +37,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "IT Solutions Engineer - Google Cloud",
  "track": "forward-deployed",
- "updated_at": "2026-11-25T07:50:09Z",
+ "updated_at": "2026-12-04T02:32:53Z",
  "url": "https://n26.com/en-eu/careers/positions/8138757?gh_jid=8138757",
  "work_mode": null
 }

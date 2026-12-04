@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineerelevenapi",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:19Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T02:34:38Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "8e09c6431b",
+ "jd_match": 0.938,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/8e09c6431b",
  "posted_at": "2026-11-09",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -29,11 +40,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "tailored",
  "tier": "deep",
  "title": "Full-Stack Engineer - ElevenAPI",
  "track": "full-stack",
- "updated_at": "2026-11-16T12:20:50Z",
+ "updated_at": "2026-12-04T02:35:14Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/108c99e6-ba2b-44a0-b830-7d535e14a152",
  "work_mode": "remote"
 }

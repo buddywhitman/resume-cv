@@ -1,0 +1,169 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Where can we learn more about you?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "What city/metro area are you currently based in?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you open to relocation for this role?",
+  "required": false,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Are you open to working in-person in one of our offices 25% of the time?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "When is the earliest you would want to start working with us?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you have any deadlines or timeline considerations we should be aware of?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Have you ever interviewed at Anthropic before?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Do you require visa sponsorship to maintain a right to work in the United States?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Discover what makes us different - and why AI safety matters:",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Acknowledged"
+  ]
+ },
+ {
+  "label": "Collaborating with AI for this application",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Agree"
+  ]
+ },
+ {
+  "label": "Why do you want to work at Anthropic?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "How many years of professional industry experience (not including internships and co-ops) as a Software Engineer do you have?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Less than 10 years of professional industry experience (not including internships and co-ops) as a Software Engineer",
+   "10+ years of professional industry experience (not including internships and co-ops) as a Software Engineer"
+  ]
+ },
+ {
+  "label": "Which programming language would you likely use for a coding interview?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Additional Information",
+  "required": false,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Please read the arbitration agreement below",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I will read the arbitration agreement below."
+  ]
+ },
+ {
+  "label": "Agreement to Arbitrate",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "I understand and agree to the terms of the Agreement to Arbitrate set forth above."
+  ]
+ }
+]

@@ -1,4 +1,4 @@
-# Applied AI Engineer, Prototyping
+# Applied AI Engineer, Prototyping, Paris
 Mistral AI · Paris
 https://jobs.ashbyhq.com/mistral.ai/52e1cc10-dfe0-4361-81c1-227f70f61e20
 
@@ -13,7 +13,7 @@ We are a dynamic, collaborative team passionate about AI and its potential to tr
 
 THE ROLE
 
-As an Applied AI Engineer on the Proto team, you will lead the design and delivery of robust, production-grade AI systems in rapid development cycles. The Proto team sits at the intersection of product and customer, turning advanced technology into meaningful, real-world solutions. You will be deeply involved in both client-facing and internal projects, ensuring Mistral’s capabilities directly address business needs and drive measurable value.
+As an Applied AI Engineer on the Proto team (now proof of value), you will lead the design and delivery of robust, production-grade AI systems in rapid development cycles. The Proto team sits at the intersection of product and customer, turning advanced technology into meaningful, real-world solutions. You will be deeply involved in both client-facing and internal projects, ensuring Mistral’s capabilities directly address business needs and drive measurable value.
 
 You will translate complex, often ambiguous business requirements into engineered solutions that work at scale. In this role, you guide technical decisions, collaborate closely with internal teams and customers, and help shape product direction by pressure-testing what’s possible. Your work will unlock new business opportunities and help drive continuous product improvement.
 

@@ -3,11 +3,10 @@
  "company": "Pear Vc",
  "dedupe_key": "pearvcfoundingengineerdistributedsystemsoodlebangaloreindia",
  "elig": {
-  "checked_with_jd": true,
+  "checked_with_jd": false,
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "no: asks for 8+ years (- 5-8+ years of relevant work experience); the limit is 2",
    "no: startup at Seed, below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more"
   ],
   "remote": true,
@@ -30,7 +29,7 @@
  "tier_before_gate": "mass",
  "title": "Founding Engineer (Distributed Systems) - Oodle - Bangalore, India",
  "track": "founding-eng",
- "updated_at": "2026-12-01T14:18:44Z",
+ "updated_at": "2026-12-04T02:21:49Z",
  "url": "https://jobs.ashbyhq.com/pear-vc/481d3f8c-8bb9-4c0d-800d-aafd1f10b266",
  "work_mode": "remote"
 }

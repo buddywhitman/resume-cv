@@ -4,14 +4,14 @@
  "coverage": 1.0,
  "dedupe_key": "snowflakesolutionsengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
-  "needs": [],
-  "reasons": [
-   "stretch: remote listed for 'mx mexico' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  "checked_with_jd": false,
+  "needs": [
+   "jd"
   ],
-  "remote": true,
-  "verdict": "stretch"
+  "reasons": [
+   "unknown: could not read the description (page text too short)"
+  ],
+  "verdict": "unknown"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-15T02:14:40Z",
@@ -35,6 +35,7 @@
  ],
  "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 6145db9dc2`",
  "id": "6145db9dc2",
+ "jd_failures": 2,
  "jd_match": 0.75,
  "location": "MX-Mexico-Remote",
  "location_scope": "remote",
@@ -47,11 +48,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Solutions Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-24T16:07:55Z",
+ "updated_at": "2026-12-04T02:32:16Z",
  "url": "https://jobs.ashbyhq.com/snowflake/da8298e6-c9e1-4d12-8af2-2405ba766602",
  "work_mode": "remote"
 }

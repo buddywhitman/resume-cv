@@ -1,4 +1,4 @@
-# Research Engineer, Orchestral
+# Research Engineer, Reinforcement Learning Systems
 Mistral AI · Paris
 https://jobs.ashbyhq.com/mistral.ai/dff09cb5-0c21-4bec-971b-297225d5fbcd
 
@@ -10,7 +10,7 @@ We are a dynamic, collaborative team passionate about AI and its potential to tr
 
 
 
-As a Research Engineer on the Orchestral team, you will help build the agentic platform we use to train and evaluate our models. Orchestral is the system our researchers rely on to run training and evaluation at scale — from the rollout engine that powers agentic workflows to the infrastructure that keeps their workloads running reliably. What you build becomes the foundation the whole science team works on.
+As a Research Engineer on the RL Systems team, you will help build the agentic platform we use to train and evaluate our models. Orchestral is the system our researchers rely on to run training and evaluation at scale — from the rollout engine that powers agentic workflows to the infrastructure that keeps their workloads running reliably. What you build becomes the foundation the whole science team works on.
 
 Your work will span the platform's core: the library, tooling, abstractions and rollout engine — including new capabilities like long-running tasks, subagents and RL features — and the machinery that runs data and jobs at scale, with a focus on resiliency, routing and request handling. You will own significant pieces end to end, from design to production.
 

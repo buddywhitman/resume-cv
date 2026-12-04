@@ -8,8 +8,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
-   "stretch: asks for up to 2 years (At least 2 years of professional experience with Linux systems)"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
   "verdict": "stretch"
@@ -47,7 +46,7 @@
  "tier_before_gate": "mass",
  "title": "HPC Operations Engineer",
  "track": "ml-infra",
- "updated_at": "2026-11-25T07:45:36Z",
+ "updated_at": "2026-12-04T02:32:16Z",
  "url": "https://www.jumptrading.com/hr/job?gh_jid=6786146",
  "work_mode": null
 }

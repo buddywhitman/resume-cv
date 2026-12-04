@@ -8,12 +8,10 @@
   "contractor_route": false,
   "needs": [],
   "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: startup at Series B (publicly stated)"
+   "no: asks for 3+ years (- Minimum experience of 3+ years in a similar technical role: software engineering, custom); the limit is 2"
   ],
   "remote": true,
-  "verdict": "ok"
+  "verdict": "no"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:27Z",
@@ -47,10 +45,11 @@
  "score": 88,
  "source": "board:ashby",
  "status": "skipped",
- "tier": "deep",
+ "tier": "skip",
+ "tier_before_gate": "deep",
  "title": "Deployed Engineer (Singapore) - APAC",
  "track": "forward-deployed",
- "updated_at": "2026-11-16T14:28:24Z",
+ "updated_at": "2026-12-04T02:21:41Z",
  "url": "https://jobs.ashbyhq.com/langchain/c02afa2f-5544-411d-a4e2-8bdc199b0c53",
  "work_mode": "remote"
 }
