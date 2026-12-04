@@ -2,11 +2,11 @@
 
 - Posting: https://jobs.ashbyhq.com/harvey/30df72cf-ee68-4194-864e-47745ca8b6e0
 - Location: Remote (remote)
-- Status: **held** · tier deep · score 89 · eligibility ok
+- Status: **closed** · tier deep · score 89 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `49c270f8ea` (state branch `jobhunt-state`, `applications/49c270f8ea/`)
 - Note: deep: not prepared; posting requires hands-on SFT/RL post-training of LLMs, KB has no evidence. Owner's call.
-- Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote: available from 2026-12; ok: startup at Series D (publicly stated)
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

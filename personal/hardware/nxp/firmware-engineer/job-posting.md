@@ -1,14 +1,13 @@
-# Workday is currently unavailable.
+# Site partially offline | Workday Community
 NXP Semiconductors India · Pune; Bangalore
 https://nxp.wd3.myworkdayjobs.com/en-US/careers/job/Pune/Firmware-Engineer_R-10066152
 
-English
-Workday is currently unavailable.
+Community
+A portion of the Workday Community is temporarily unavailable.
+Some content and navigation elements within Workday Community will be unavailable from 6pm-9pm Pacific Time (1am-4am UTC) while we perform maintenance. We apologize for any inconvenience.
 
-We are experiencing a service interruption.
-
-Your service will be restored as quickly as possible.
-
-We apologize for the inconvenience. If you are a Workday customer and require additional assistance please contact the Workday Administrator within your organization. Otherwise, please check back later.
-
-© 2026 Workday, Inc. All rights reserved.
+You can continue to access other portions of the Community through the home page.
+Privacy
+Legal
+Workday Careers
+© 2026 Workday, Inc.

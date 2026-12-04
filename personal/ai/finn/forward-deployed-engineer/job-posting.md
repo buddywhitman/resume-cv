@@ -18,7 +18,7 @@ Everywhere
 Bangalore Urban
 |1 year of exp
 |Full Time
-Posted: 2 months ago
+Posted: 3 months ago
 Job Location
 Bangalore Urban
 Remote Work Policy
@@ -84,35 +84,35 @@ AI for Image/Video Analytics
 AI Deployment Engineer (AWS)
 ₹8L – ₹12L
 Apply
-Hevo Data
-No Code Data Pipeline
-SDE III _ Tech Lead
-₹30L – ₹60L
+Flux Auto
+Physical AI for Warehouses and Factories
+Robotics Engineer - Path Planning
+₹3L – ₹10L • No equity
 Apply
 OneAssure
 Insurance Distribution Platform & Technology Service Provider
 SDE - Intern
 ₹20,000 – ₹25,000 • No equity
 Apply
-Sosuv Consulting
-We provide specialised Product, Software Development and Support services to the global fi
-Python Developer
-₹10L – ₹15L • No equity
-Apply
 KoiReader Technologies
 AI Powered Smart Operations Platform
 Computer Vision Engineer
 ₹18L – ₹25L
+Apply
+EaseOps
+Salesforce for hospital operations—automating compliance, workflows, and patient services for India
+Backend Intern
+₹1L – ₹2L • No equity
 Apply
 Kawa Space
 ELINT & SIGINT
 Machine Learning Engineer II
 ₹30L – ₹30L • No equity
 Apply
-Swift
-Simplifying Shipping & Checkout for Brands and Businesses
-Frontend Developer - Intern
-₹3.6L – ₹4.8L
+RecordBook
+Register & Excel Sheet App
+React Native Developer
+₹8L – ₹12L • No equity
 Apply
 For Candidates
 Overview

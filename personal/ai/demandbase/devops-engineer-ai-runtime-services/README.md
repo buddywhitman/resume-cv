@@ -2,10 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/demandbase/0cdcc3bc-843f-41d8-a6cc-fcc97f96c5ad
 - Location: Hyderabad (hybrid)
-- Status: **tailored** · tier mass · score 72 · eligibility stretch
+- Status: **closed** · tier mass · score 72 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `36bb8f9a18` (state branch `jobhunt-state`, `applications/36bb8f9a18/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

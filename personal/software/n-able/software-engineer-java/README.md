@@ -2,11 +2,11 @@
 
 - Posting: https://globalcareers-n-able.icims.com/jobs/21090/job
 - Location: Bengaluru, India (unspecified)
-- Status: **held** · tier mass · score 64 · eligibility stretch
+- Status: **closed** · tier mass · score 64 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `ad06121675` (state branch `jobhunt-state`, `applications/ad06121675/`)
 - Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet ad06121675`
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (listing estimate)
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -2,10 +2,10 @@
 
 - Posting: https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays/job/Pune-Gera-Commerzone-SEZ/Application-Developer_JR-0000116600-1
 - Location: Pune, Gera Commerzone SEZ (unspecified)
-- Status: **tailored** · tier mass · score 76 · eligibility stretch
+- Status: **closed** · tier mass · score 76 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `802317c279` (state branch `jobhunt-state`, `applications/802317c279/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: unknown: could not read the description (HTTP Error 429: Too Many Requests)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

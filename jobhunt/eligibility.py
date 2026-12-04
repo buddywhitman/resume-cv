@@ -58,6 +58,8 @@ RESIDENCY_EXTRA = [
     (r"(applicants?|candidates?) (must|should|need to) (already )?(live|reside|be (based|located)|be resident)[^.\n]{0,15}\b(in|within) " + _REG, "must live in a region you are not in"),
     # "our hiring is reserved for potential employees who are able to work within the contiguous United States and Canada" (Gauntlet): a hiring-region statement, not a perk
     (r"hiring (is |are )?(currently |at this time )?(reserved|restricted|limited) (for|to) [^.\n]{0,60}(able|eligible|authori[sz]ed|permitted) to work (within|in) (the )?(contiguous )?" + _REG, "hiring reserved for people who can work in another region"),
+    # "you must have work authorization in the US, UK, or Canada and be located in that country" (Anthropic Fellows)
+    (r"(you )?must (have|hold) (full-time )?work authori[sz]ation in " + _REG + r"[^.\n]{0,40}(and|,) (be )?(located|based|reside)", "must hold work authorisation and be located in another region"),
 ]
 AUTH_BLOCKERS += RESIDENCY_EXTRA
 # Remote roles: only these close the door. Sponsorship wording does not (nobody needs a visa to work from India).
@@ -323,12 +325,22 @@ def comp_lpa(text, intern=False):
 
 
 # ───────────── experience ─────────────
-YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b\.?(.{0,70})", re.I | re.S)
+YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:or\s+(?:more|greater)\s+)?(?:(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b\.?(.{0,70})", re.I | re.S)
 EXP_AFTER = re.compile(r"^\W*(of\b|in\b|with\b|as\b|building|working|developing|designing|writing|shipping|leading|managing|creating|maintaining|operating|running|owning|delivering|deploying|programming|hands|professional|industry|relevant|related|experience|exp\b|post|full|software|engineering|practical|proven|work\b|['’]? ?experience)", re.I)
 EXP_LINE = re.compile(r"experience|\bexp\b|background|track record|expertise", re.I)
 NOT_EXP = re.compile(r"(over the|in the|for the|the) (last|past|next)\W*$|(founded|ago|old|since)\W*$|\bevery\W*$|(within|after|first)\W*$|contract\W*$|warranty\W*$|multi-?$", re.I)
 OPTIONAL = re.compile(r"nice to have|bonus|preferred|a plus|\bplus\b|good to have|desirable|not required|optional", re.I)
 FIELD = re.compile(r"^\W*(required experience|work experience|experience required|experience|years of experience|min(imum)? experience)\W*$", re.I)
+
+
+_NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_NUMW_RE = re.compile(r"\b(%s)\b(?=(?:\s*\+|\s+or\s+(?:more|greater)|\s+plus)?(?:\s*(?:-|\u2013|\u2014|to)\s*(?:%s|\d{1,2}))?(?:\s*\+|\s+or\s+(?:more|greater))?\s*(?:years?|yrs?)\b)"
+                      % ("|".join(_NUMW), "|".join(_NUMW)), re.I)
+
+
+def _digits(line):
+    """'Five or more years' -> '5 or more years', so spelled-out minimums are read like numerals (Cerebras)."""
+    return _NUMW_RE.sub(lambda m: str(_NUMW[m.group(1).lower()]), line)
 
 
 def years_required(text):
@@ -350,6 +362,7 @@ def years_required(text):
             if m:
                 found.append((max(int(m.group(1)), int(m.group(2) or 0)), False, "%s: %s" % (st, nxt)))
             continue
+        line = _digits(line)
         for m in YEARS.finditer(line):
             before = line[: m.start()]
             # "3+ years (SDE 2) or 5+ years (SDE 3) building services": drop the level tags so the verb after them is seen
@@ -571,6 +584,7 @@ def selftest():
         ("remote US, contractors welcome", dict(base, location="Remote - US", work_mode="remote", role_type=None), "This is a contract role; we engage contractors through Deel.", "ok"),
         ("remote, no sponsorship wording", dict(base, location="Remote", work_mode="remote", role_type=None), "We are unable to sponsor visas for this role.", "ok"),
         ("remote worldwide", dict(base, location="Remote", work_mode="remote"), "We hire anywhere in the world.", "ok"),
+        ("work authorisation in US, UK or Canada and be located there is a no (Anthropic Fellows)", dict(base, location="Remote", work_mode="remote"), "Logistics Requirements: To participate in the Fellows program, you must have work authorization in the US, UK, or Canada and be located in that country during the program.", "no"),
         ("hiring reserved for contiguous US and Canada is a no (Gauntlet)", dict(base, location="Remote", work_mode="remote"), "Please note at this time our hiring is reserved for potential employees who are able to work within the contiguous United States and Canada.", "no"),
         ("home based APAC is remote (Canonical)", dict(base, company="Canonical", location="Home Based - APAC", role_type=None), "Work from home anywhere in the Asia-Pacific region.", "ok"),
         ("5+ years in ML systems", dict(base, role_type=None), "Requirements\n5+ years in ML systems.\nLevel: Senior", "no"),
@@ -625,6 +639,8 @@ def selftest():
     assert stage_from_text("A team of 40 employees building agents.") is None
     assert years_required("Over the past 10 years we grew.\n3-5 years of experience in C++.\nBonus: 8+ years with CUDA")[0] == 5   # a range counts by its top number
     assert years_required("\u2022 2\u20135 years in DevOps, SRE, infrastructure or backend engineering")[0] == 5
+    assert years_required("Five or more years of relevant experience in cloud engineering")[0] == 5   # spelled out (Cerebras)
+    assert years_required("Two to three years of experience with Python")[0] == 3
     assert years_required("1-2 years of experience with Python")[0] == 2 and years_required("0-1 years of experience")[0] == 1
     assert years_required("- 5+ years in IT engineering or corporate security engineering, ideally at a cloud-native company.")[0] == 5
     assert years_required("Prior professional experience of 8-10 Years creating technical documentation")[0] == 10

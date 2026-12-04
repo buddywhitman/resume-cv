@@ -2,11 +2,11 @@
 
 - Posting: https://www.coinbase.com/careers/positions/7985187?gh_jid=7985187
 - Location: Remote - India (remote)
-- Status: **held** · tier mass · score 66 · eligibility stretch
+- Status: **closed** · tier mass · score 66 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `2fb6ec7bfd` (state branch `jobhunt-state`, `applications/2fb6ec7bfd/`)
 - Hold: could not read the job description (page text too short)
-- Eligibility reasons: stretch: asks for up to 2 years (2+ years of professional experience in machine learning and software engineering, with exp)
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

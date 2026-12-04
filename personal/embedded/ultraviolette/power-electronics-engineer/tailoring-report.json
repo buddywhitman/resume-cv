@@ -1,0 +1,163 @@
+{
+ "title": "Power Electronics Engineer",
+ "company": "Ultraviolette",
+ "titles_shown": {
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-krop": {
+   "shown": "Embedded Software Engineer",
+   "official": "Embedded Software Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-coreel": {
+   "shown": "Digital Design Engineer",
+   "official": "Digital Design Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-sp-robotics": {
+   "shown": "Student Researcher",
+   "official": "Student Researcher",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.968,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "CAN",
+   "PCB design",
+   "firmware",
+   "testing",
+   "documentation",
+   "compliance"
+  ],
+  "on_page": [
+   "CAN",
+   "PCB design",
+   "firmware",
+   "testing",
+   "documentation",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.16",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.22",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.17",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.21",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.04",
+   "entry": "exp-solarmobil",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-krop.01",
+   "entry": "exp-krop",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.02",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-sp-robotics.01",
+   "entry": "exp-sp-robotics",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-risc-v.01",
+   "entry": "proj-risc-v",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications",
+  "open_source"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "electronics"
+  ],
+  "in_kb_not_on_page": [
+   "code"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "ultraviolette automotive private",
+   "power semiconductor",
+   "power electronics hardware",
+   "intellectual property",
+   "bangalore india",
+   "automotive private limited"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

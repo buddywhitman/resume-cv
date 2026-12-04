@@ -2,11 +2,11 @@
 
 - Posting: https://www.coinbase.com/careers/positions/8177619?gh_jid=8177619
 - Location: Remote - USA (remote)
-- Status: **held** · tier mass · score 64 · eligibility stretch
+- Status: **closed** · tier mass · score 64 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `ab1b0c6568` (state branch `jobhunt-state`, `applications/ab1b0c6568/`)
 - Hold: could not read the job description (page text too short)
-- Eligibility reasons: stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company; stretch: asks for 2+ years (- 2+ years building and operating threat intelligence platforms or security data pipelines)
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

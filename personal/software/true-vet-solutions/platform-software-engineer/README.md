@@ -5,7 +5,7 @@
 - Status: **tailored** · tier mass · score 65 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `0128b236f2` (state branch `jobhunt-state`, `applications/0128b236f2/`)
-- Eligibility reasons: stretch: asks for up to 2 years (2+ years of experience administering Coda, Notion, SharePoint, or similar collaboration/wo)
+- Eligibility reasons: stretch: asks for up to 2 years (listing estimate)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

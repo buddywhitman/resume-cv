@@ -2,10 +2,10 @@
 
 - Posting: https://in.linkedin.com/jobs/view/full-stack-java-and-angular-developer-at-citi-4489580875
 - Location: Chennai, Tamil Nadu, India (unspecified)
-- Status: **tailored** · tier mass · score 85 · eligibility stretch
+- Status: **tailored** · tier mass · score 85 · eligibility ok
 - Deep prepared: no
 - Tracker id: `4487e20027` (state branch `jobhunt-state`, `applications/4487e20027/`)
-- Eligibility reasons: stretch: asks for up to 2 years (0-2 years of relevant experience)
+- Eligibility reasons: ok: India-based: no work authorisation issue; ok: graduate-intake role: a mid-2027 start is the normal case; ok: established employer (established): the startup funding rule does not apply
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

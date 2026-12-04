@@ -24,7 +24,7 @@ Mossville, Illinois
 time type
 Full time
 posted on
-Posted 4 Days Ago
+Posted 13 Days Ago
 job requisition id
 R0000404578
 
@@ -243,23 +243,29 @@ Mossville, Illinois
 time type
 Full time
 posted on
-Posted 26 Days Ago
-Embedded Software Engineering Specialist
+Posted 30+ Days Ago
+Embedded Software Senior Engineer
 locations
 Mossville, Illinois
 time type
 Full time
 posted on
-Posted 5 Days Ago
-Embedded Software Engineering Specialist
+Posted 30+ Days Ago
+2027 Engineering Corporate Parallel Co-op Program
 locations
-Mossville, Illinois
+7 Locations
 time type
-Full time
+Part time
 posted on
-Posted 5 Days Ago
+Posted 30+ Days Ago
 View All 5 Jobs
-Loading
+About Us
+
+There’s more to work at Caterpillar than just the work itself. We hire smart, friendly people and it shows in our culture. We hold ourselves to high standards and make sure our values of integrity, excellence, teamwork, commitment and sustainability come to life in the way we work. We make sure our employees feel continuously challenged while also supported. We provide professional growth opportunities, including leadership programs. We celebrate the diversity of our team, while also working together as one Caterpillar. 
+
+Our culture, like everything at our company, is made possible by each employee’s contribution. Person by person, we create the environment we work in, and we are proud of the Caterpillar we’ve built. 
+
+Read More
 Follow Us
 Caterpillar Global Data Privacy Statement
 © 2026 Workday, Inc. All rights reserved.

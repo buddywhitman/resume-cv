@@ -1,210 +1,138 @@
-# Associate Test Systems Engineer – Controls at GE Vernova — Greater Hyderabad Area | LinkedIn Jobs
+# LinkedIn: Log In or Sign Up
 GE Vernova · Greater Hyderabad Area
 https://in.linkedin.com/jobs/view/associate-test-systems-engineer-%E2%80%93-controls-at-ge-vernova-4489805309
 
 Skip to main content
 LinkedIn
+Top Content
+People
+Learning
 Jobs
-Clear text
-Clear text
+Games
 Sign in
 Join now
-Associate Test Systems Engineer – Controls
-GE Vernova  Greater Hyderabad Area
-1 week ago  114 applicants
-  
+Welcome to your professional community
+Sign in with email
 
-See who GE Vernova has hired for this role
+By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.
 
-Job Description Summary
+New to LinkedIn? Join now
 
-GE Vernova is seeking a motivated and technically curious Associate Test Systems Engineer to join our Controls Test Engineering team in Hyderabad. In this role, you will play a vital part in ensuring the reliability and performance of advanced power generation systems, including turbine controls, Distributed Control Systems (DCS), and excitation technologies.
+Explore top LinkedIn content
 
-This position is designed for an early-career engineer who is eager to bridge the gap between academic theory and high-stakes industrial applications. Working alongside senior engineering experts, you will gain hands-on experience in the full lifecycle of automated test systems, from design and validation troubleshooting and continuous process improvement.
+Discover relevant posts and expert insights — curated by topic and in one place.
 
-ng and continuous process improvement.
-
-Job Description
-
-Key Responsibilities
-
-
-Test System Design & Validation: Support the development and validation of Automated Test Equipment (ATE) to ensure high-quality product output.
-Technical Troubleshooting: Perform root-cause analysis on electrical test failures, identifying and implementing practical, long-term solutions.
-Operational Excellence: Maintain and improve test fixtures, tools, and hardware/software platforms. Ensure all equipment remains calibrated, operational, and compliant with safety standards.
-Documentation & Configuration: Manage Bills of Materials (BOMs), maintain source code, and keep detailed records of configurations and test procedures.
-Cross-Functional Collaboration: Partner with global teams in Engineering, Manufacturing, Quality, and Supply Chain to drive efficiency and support production goals.
-Continuous Improvement: Participate in hardware and software upgrades, proactively identifying opportunities to optimize test processes.
-
-
-Basic Qualifications
-
-
-Education: Bachelor’s degree in electrical, Electronics, Instrumentation, Computer Engineering, or a related field.
-Technical Proficiency:Practical programming skills in C, C++.Strong fundamental understanding of electrical circuit theory, electronic components, and instrumentation.Familiarity with industrial control concepts or embedded systems.
-Soft Skills: Strong analytical mindset, a high level of intellectual curiosity, and the ability to communicate technical findings clearly.
-Agility: A proactive learner who thrives in a collaborative, fast-paced manufacturing environment.
-Flexibility: Willingness to travel domestically or internationally for project support as required.
-
-
-Preferred Qualifications
-
-
-Exposure to industrial software tools (e.g., LabVIEW, TestStand).
-Demonstrated project or internship experience involving C and C++ Programming.
-Passion for energy and industrial automation.
-
-
-Additional Information
-
-Relocation Assistance Provided: No
+Career
+Productivity
+Finance
+Soft Skills & Emotional Intelligence
+Project Management
+Education
+Technology
+Leadership
+Ecommerce
+Show all
+Find the right job or internship for you
+Engineering
+Business Development
+Finance
+Administrative Assistant
+Retail Associate
+Customer Service
+Operations
+Information Technology
+Marketing
+Human Resources
 Show more 
-Seniority level
-Entry level
-Employment type
-Full-time
-Industries
-Energy Technology
-  
+Post your job for millions of people to see
+Post a job
+Discover the best software tools
 
-Referrals increase your chances of interviewing at GE Vernova by 2x
+Connect with buyers who have first-hand experience to find the best products for you.
 
-See who you know
-Get notified when a new job is posted.
-Set alert
+E-Commerce Platforms
+CRM Software
+Human Resources Management Systems
+Recruiting Software
+Sales Intelligence Software
+Project Management Software
+Help Desk Software
+Social Networking Software
+Desktop Publishing Software
+Show all
+Keep your mind sharp with games
+
+Take a break and reconnect with your network through quick daily games.
+
+Patches
+Zip
+Mini Sudoku
+Queens
+Tango
+Pinpoint
+Crossclimb
+Let the right people know you’re open to work
+
+With the Open To Work feature, you can privately tell recruiters or publicly share with the LinkedIn community that you are looking for new job opportunities.
+
+Conversations today could lead to opportunity tomorrow
+
+Sending messages to people you know is a great way to strengthen relationships as you take the next step in your career.
+
+Stay up to date on your industry
+
+From live videos, to stories, to newsletters and more, LinkedIn is full of ways to stay up to date on the latest discussions in your industry.
+
+Connect with people who can help
+Find people you know
+Learn the skills you need to succeed
+Choose a topic to learn about
+Who is LinkedIn for?
+
+Anyone looking to navigate their professional life.
+
+Find a coworker or classmate
+Find a new job
+Find a course or training
+Join your colleagues, classmates, and friends on LinkedIn
+Get started
+General
+Sign Up
+Help Center
+About
+Press
+Blog
+Careers
+Developers
+Browse LinkedIn
+Learning
 Jobs
-Software System Analyst jobs
-Associate Test Systems Engineer – Controls
-Similar jobs
-Test Engineer
-Test Engineer
-Emerson
-Hyderabad, Telangana, India
-2 weeks ago
-NPI & Test Automation Engineer
-NPI & Test Automation Engineer
-Exicom
-Hyderabad, Telangana, India
-4 days ago
-GNC Test Engineer
-GNC Test Engineer
-AST SpaceMobile
-Hyderabad, Telangana, India
-5 months ago
-Engineer - Controls Platform NPI
-Engineer - Controls Platform NPI
-GE Vernova
-Greater Hyderabad Area
-1 week ago
-Validation Engineer
-Validation Engineer
-GE Vernova
-Greater Hyderabad Area
-1 week ago
-UAV Engineer
-UAV Engineer
-Marut Drones
-Hyderabad, Telangana, India
-1 month ago
-Show more jobs like this 
-People also viewed
-Embedded Systems Engineer
-Embedded Systems Engineer
-
-Ayr Energy
-
-Hyderabad, Telangana, India
-5 months ago
-Controls Engineer, Controls Deployment & Service India
-Controls Engineer, Controls Deployment & Service India
-
-Amazon Web Services (AWS)
-
-Hyderabad, Telangana, India
-2 weeks ago
-ELV Engineer - Testing & Commissioning
-ELV Engineer - Testing & Commissioning
-
-Vrinda Global
-
-Hyderabad, Telangana, India
-1 day ago
-System Integration Test Engineer
-System Integration Test Engineer
-
-Grid Dynamics
-
-Hyderabad, Telangana, India
-9 months ago
-Electrical Controls Engineer
-Electrical Controls Engineer
-
-GE Vernova
-
-Greater Hyderabad Area
-4 days ago
-Engineer - Platform NPI
-Engineer - Platform NPI
-
-GE Vernova
-
-Greater Hyderabad Area
-1 week ago
-Engineer - Platform NPI
-Engineer - Platform NPI
-
-GE Vernova
-
-Greater Hyderabad Area
-1 week ago
-Controls - HMI Screens
-Controls - HMI Screens
-
-Quest Global
-
-Hyderabad, Telangana, India
-2 months ago
-Controls - HMI Screens
-Controls - HMI Screens
-
-Quest Global
-
-Hyderabad, Telangana, India
-1 week ago
-Controls ITO Engineer
-Controls ITO Engineer
-
-Quest Global
-
-Hyderabad, Telangana, India
-3 weeks ago
-Similar Searches
-Software System Analyst jobs
-74 open jobs
-Microsoft System Engineer jobs
-50 open jobs
-Associate System Administrator jobs
-19 open jobs
-Content Engineer jobs
-47,608 open jobs
-Senior Associate Engineer jobs
-94 open jobs
-Assistant System Engineer jobs
-1,227 open jobs
-Junior Application Developer jobs
-336 open jobs
-Associate Network Engineer jobs
-96 open jobs
-Citrix Administrator jobs
-1,329 open jobs
-Mission Director jobs
-115 open jobs
-Associate Engineer jobs
-5,311 open jobs
-Oracle Application Developer jobs
-1,611 open jobs
-Show more 
-More searches 
+Games
+Mobile
+Services
+Products
+Top Companies
+Top Startups
+Top Colleges
+Business Solutions
+Talent
+Marketing
+Sales
+Learning
+Directories
+Members
+Jobs
+Companies
+Featured
+Learning
+Posts
+Articles
+Schools
+News
+News Letters
+Services
+Products
+People Search
 LinkedIn
 © 2026
 About

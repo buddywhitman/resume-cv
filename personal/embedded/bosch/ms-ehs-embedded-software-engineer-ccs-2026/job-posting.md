@@ -12,4 +12,4 @@ Qualifications
 BE/B.Tech/ME/M.TECH in ECE, EEE, E&I
 
 Additional Information
-7-8 years
+3-5 years

@@ -8,6 +8,8 @@ Jobs
 Competitions
 Hiring Practice
 Mock Tests
+Skill Practice
+Speak AI
 Mock Interview
 Mentorship
 Prep Zone
@@ -75,22 +77,26 @@ Refer
 & Win
 Refer now
 Featured
-Delphique 2026
-Join Now
+Mondelēz Maestros 2026 - Commercial Track
+Competition
 Tata Crucible Campus Quiz 2026
 Quizzes
+Tata Crucible Business Quiz 2026
+Quizzes
+IdeationX 3.0
+Competition
+Unstop Creator Circle
+Register Now!
+The Challenger
+Register Now
 Dream to be an IITian?
 Register Now!
-ATLAS Hackathon 2026: Prompt to Product
+Whosthat360 National Talent Hunt for Content Creators
 Competition
 L’Oréal Brandstorm 2027
 REGISTER NOW!
-Mondelēz Maestros 2026 - Commercial Track
+ATLAS Hackathon 2026: Prompt to Product
 Competition
-Tata Crucible Business Quiz 2026
-Quizzes
-Amp it Up by Amara Raja
-Explore Now
 Women For Worth
 Register Now
 Powered By
