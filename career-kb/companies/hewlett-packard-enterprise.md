@@ -4,4 +4,5 @@
 
 ## Roles worked
 
+- [Firmware Developer (C/C++ - Security)](../../personal/embedded/hewlett-packard-enterprise/firmware-developer-c-c-security/README.md) · tailored · mass
 - [Embedded Software Engineer](../../personal/embedded/hewlett-packard-enterprise/embedded-software-engineer/README.md) · tailored · mass

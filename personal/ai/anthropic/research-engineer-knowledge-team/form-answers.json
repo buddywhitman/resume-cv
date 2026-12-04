@@ -1,0 +1,244 @@
+{
+ "summary": {
+  "ready": 10,
+  "review": 3,
+  "hold": 10
+ },
+ "holds": [
+  "Are you open to working in-person in one of our offices 25% of the time?",
+  "AI Policy for Application",
+  "Why Anthropic?",
+  "(Optional) Personal Preferences",
+  "Have you ever interviewed at Anthropic before?",
+  "Please read the arbitration agreement below",
+  "Agreement to Arbitrate"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Publications (e.g. Google Scholar) URL",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "GitHub URL",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://github.com/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Are you open to working in-person in one of our offices 25% of the time?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "When is the earliest you would want to start working with us?",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Immediately",
+   "status": "ready",
+   "source": "availability.form_mapping"
+  },
+  {
+   "question": "Do you have any deadlines or timeline considerations we should be aware of?",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "AI Policy for Application",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Why Anthropic?",
+   "required": true,
+   "type": "textarea",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Will you now or will you in the future require employment visa sponsorship to work in the country in which the job you're applying for is located? ",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "No, for a remote engagement from India. Yes, only if the role requires relocating.",
+   "status": "review",
+   "source": "work_authorization.remote_contractor"
+  },
+  {
+   "question": "(Optional) Personal Preferences",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Additional Information",
+   "required": true,
+   "type": "textarea",
+   "options": [],
+   "answer": "",
+   "status": "ready",
+   "source": "optional: leave blank"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Are you open to relocation for this role? ",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+   "status": "review",
+   "source": "relocation"
+  },
+  {
+   "question": "What is the address from which you plan on working? If you would need to relocate, please type \"relocating\".",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+   "status": "review",
+   "source": "relocation"
+  },
+  {
+   "question": "Have you ever interviewed at Anthropic before?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Please read the arbitration agreement below",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "I will read the arbitration agreement below."
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Agreement to Arbitrate",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "I understand and agree to the terms of the Agreement to Arbitrate set forth above."
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

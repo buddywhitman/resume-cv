@@ -1,0 +1,201 @@
+{
+ "title": "Full Stack Engineer: Retail Media",
+ "company": "Constructor",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full Stack Engineer: Retail Media)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Full Stack Engineer: Retail Media",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.974,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "Typescript",
+   "SQL",
+   "transformers",
+   "FastAPI",
+   "Django",
+   "PostgreSQL",
+   "AWS",
+   "GCP",
+   "React",
+   "LLMs",
+   "agents",
+   "distributed systems",
+   "caching",
+   "API design",
+   "networking",
+   "debugging"
+  ],
+  "on_page": [
+   "Python",
+   "Typescript",
+   "SQL",
+   "transformers",
+   "FastAPI",
+   "Django",
+   "PostgreSQL",
+   "AWS",
+   "GCP",
+   "React",
+   "LLMs",
+   "agents",
+   "distributed systems",
+   "caching",
+   "API design",
+   "networking",
+   "debugging"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Flask",
+   "MySQL",
+   "ClickHouse",
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.81
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "full",
+   "stack",
+   "retail",
+   "media",
+   "dashboard",
+   "typescript",
+   "react",
+   "python",
+   "fastapi",
+   "django",
+   "api",
+   "sql",
+   "english"
+  ],
+  "in_kb_not_on_page": [
+   "senior",
+   "junior",
+   "recruitment"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "retail media",
+   "full stack",
+   "stack engineer retail",
+   "retailers and brands",
+   "openness curiosity continuous",
+   "lives better",
+   "empowering everyone",
+   "curiosity continuous improvement",
+   "believe that empowering"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
