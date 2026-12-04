@@ -4,6 +4,7 @@
 |---|---|---|---|
 | [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
+| [Anthropic](anthropic.md) |  | 1 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
 | [Appier](appier.md) | Established | 1 | 0 |
 | [Apple](apple.md) |  | 1 | 0 |
@@ -24,12 +25,13 @@
 | [CERN](cern.md) | Public | 2 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
 | [Citi](citi.md) | Public | 1 | 0 |
+| [Clera](clera.md) | Seed | 2 | 0 |
 | [ClickHouse](clickhouse.md) |  | 1 | 0 |
 | [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
 | [Commvault](commvault.md) | Public | 1 | 0 |
-| [Constructor](constructor.md) |  | 1 | 0 |
+| [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [Crowe](crowe.md) |  | 1 | 0 |
@@ -38,7 +40,7 @@
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
-| [ElevenLabs](elevenlabs.md) |  | 2 | 1 |
+| [ElevenLabs](elevenlabs.md) |  | 3 | 1 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
@@ -48,13 +50,13 @@
 | [G-P](g-p.md) |  | 2 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 1 | 0 |
-| [GitLab](gitlab.md) |  | 1 | 0 |
+| [GitLab](gitlab.md) |  | 2 | 0 |
 | [Google](google.md) |  | 2 | 1 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
 | [Harvey](harvey.md) |  | 1 | 1 |
 | [Hevo Data](hevo-data.md) |  | 2 | 0 |
-| [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 1 | 0 |
+| [Hewlett Packard Enterprise](hewlett-packard-enterprise.md) | Public | 2 | 0 |
 | [HighRadius](highradius.md) |  | 1 | 0 |
 | [ICEYE](iceye.md) | Established | 1 | 0 |
 | [Infineon](infineon.md) |  | 1 | 1 |
@@ -66,7 +68,7 @@
 | [Keplar](keplar.md) | Public | 1 | 0 |
 | [Keyrock](keyrock.md) | Series C | 1 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
-| [Loft Orbital](loft-orbital.md) |  | 1 | 0 |
+| [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
 | [Luma AI](luma-ai.md) | Series C | 2 | 0 |
 | [Masabi](masabi.md) | Series B | 1 | 0 |
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
@@ -78,7 +80,7 @@
 | [Microsoft](microsoft.md) |  | 2 | 2 |
 | [N26](n26.md) |  | 1 | 0 |
 | [n8n](n8n.md) | Raised $5200M | 1 | 0 |
-| [Nebius](nebius.md) | Public | 1 | 0 |
+| [Nebius](nebius.md) | Public | 2 | 0 |
 | [NK Securities Research](nk-securities-research.md) | Established | 2 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
 | [OpenAI](openai.md) |  | 2 | 1 |
@@ -97,7 +99,7 @@
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
-| [Rubrik](rubrik.md) | Public | 1 | 0 |
+| [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
 | [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |

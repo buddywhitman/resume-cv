@@ -4,5 +4,5 @@
 
 ## Roles worked
 
-- [Product Engineer](../../personal/software/clera/product-engineer/README.md) · held · mass
-- [Forward Deployed Research Engineer](../../personal/software/clera/forward-deployed-research-engineer/README.md) · held · mass
+- [Founding Engineer, Inference](../../personal/software/clera/founding-engineer-inference/README.md) · tailored · mass
+- [Founding Engineer, Speech Model Training](../../personal/software/clera/founding-engineer-speech-model-training/README.md) · tailored · mass

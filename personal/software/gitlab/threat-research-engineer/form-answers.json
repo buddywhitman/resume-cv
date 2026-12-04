@@ -1,0 +1,188 @@
+{
+ "summary": {
+  "ready": 6,
+  "review": 4,
+  "hold": 6
+ },
+ "holds": [
+  "Please choose the country in which you are located."
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Please choose the country in which you are located.",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "United States",
+    "Canada",
+    "United Kingdom",
+    "Israel",
+    "Poland",
+    "India - Bangalore Region",
+    "India - Outside of Bangalore",
+    "My Country Is Not Listed"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Will you now or in the future require sponsorship for a visa to remain in your current location?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "No",
+    "Yes, Netherlands Highly Skilled Migrant Visa",
+    "Yes, Ireland Highly Skilled Worker Visa",
+    "Yes, EU Blue Card",
+    "Yes, USMCA Professional (TN) Visa (USA)",
+    "Yes, F-1 Visa OPT (USA)",
+    "Yes, but not one of the visas listed here"
+   ],
+   "answer": "Depends on the country: see work_authorization in answers.yaml (never answer 'no sponsorship' to pass a filter)",
+   "status": "review",
+   "source": "work_authorization"
+  },
+  {
+   "question": "Have you previously worked at or consulted for GitLab?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "No",
+   "status": "review",
+   "source": "verify against the company named"
+  },
+  {
+   "question": "Are you subject to any employment agreements and/or post-employment restrictions with your current employer or a past employer?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Guaq AI (co-founder and CTO)",
+   "status": "review",
+   "source": "career-kb entries"
+  },
+  {
+   "question": "It is important to us to create an accessible and inclusive interview experience. Please let us know if there are any adjustments we can make to assist you during the hiring and interview process.",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Are you currently based in Bangalore or open to relocate? ",
+   "required": false,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "Yes, from Jun 2027: anywhere in India; abroad with visa sponsorship.",
+   "status": "review",
+   "source": "relocation"
+  },
+  {
+   "question": "Do you have programming experience in Golang or Python? ",
+   "required": false,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Do you have hands on experience in LLM APIs or agent frameworks (LangChain, LangGraph, agent SDKs)? ",
+   "required": false,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "How many years of experience you have in vulnerability research, malware analysis, pen-testing and security tooling? ",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  }
+ ]
+}

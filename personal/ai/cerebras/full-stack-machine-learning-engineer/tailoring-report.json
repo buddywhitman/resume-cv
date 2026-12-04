@@ -76,7 +76,6 @@
   "jd_keywords_without_evidence": [
    "quantization",
    "attention",
-   "OpenAI",
    "GPUs",
    "FP8",
    "LLVM",
@@ -84,7 +83,7 @@
    "cache"
   ],
   "coverage": 1.0,
-  "jd_match": 0.724
+  "jd_match": 0.75
  },
  "bullets": [
   {
@@ -163,8 +162,7 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch",
-  "risky"
+  "stretch"
  ],
  "section_order": [
   "open_source",
