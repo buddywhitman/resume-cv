@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineeradsengine",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:19Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T14:21:16Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "796e0b9b90",
+ "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/796e0b9b90",
  "posted_at": "2026-11-02",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -29,11 +40,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Full-Stack Engineer - Ads Engine",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:31:42Z",
+ "updated_at": "2026-12-04T14:21:35Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/3abf96ca-2937-4290-9d23-5208aece08b2",
  "work_mode": "remote"
 }

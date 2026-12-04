@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Anthropic",
+ "coverage": 1.0,
  "dedupe_key": "anthropicresearchengineerknowledgeteam",
  "elig": {
   "checked_with_jd": true,
@@ -13,11 +14,21 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:07:29Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-04T14:21:56Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "461efca61d",
+ "jd_match": 0.778,
  "location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
  "location_scope": "remote",
  "note": "caution: same 25% in-office expectation as e27423f5cb",
+ "packet": "applications/461efca61d",
  "posted_at": "2024-04-23",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -27,11 +38,11 @@
  ],
  "score": 83,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Research Engineer, Knowledge Team",
  "track": "research",
- "updated_at": "2026-12-04T02:31:44Z",
+ "updated_at": "2026-12-04T14:21:56Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/4017331008",
  "work_mode": "remote"
 }

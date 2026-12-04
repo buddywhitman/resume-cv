@@ -1,18 +1,20 @@
-# Cerebras · Full Stack Machine Learning Engineer · research (2026-11-15)
+# Cerebras: Full Stack Machine Learning Engineer (Bengaluru)
 
-Company research, India site and people: `applications/1a2b8b178b/research.md` (ML Systems Performance Engineer, the worked example). Eligibility: stretch (in-office in Bengaluru from May 2027; remote before that).
+Prepared 2026-12-04. Nothing sent. Apply: https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e
 
-## The role
-Model bring-up on Cerebras hardware: load and convert weights, MLIR lowering (dialects, passes, hardware mappings), attention/matmul/normalisation operators,
-fusion, tiling and data movement, prefill/decode and KV-cache tuning, numerical validation, profiling with hardware counters.
+## Role
+Model bring-up on Cerebras hardware: load and convert weights, establish correctness against reference implementations, develop MLIR dialects and lowering passes, support attention, matmul and normalisation through compiler and kernel changes, tune prefill and decode, KV cache, batching and quantization, diagnose bottlenecks with profiling. In-office, Bengaluru. No years of experience are stated.
+Company: builds the wafer-scale AI chip; the Bengaluru office hires for this team. (Funding rule: not checked, Cerebras is a large late-stage company; confirm the stage in the tracker before sending.)
 
-## KB items that map
-1. oss.02 (fused Triton kernel for P-EAGLE drafting in SGLang, 1.6-3.2x) and oss.05 (on-the-fly Ising-energy evaluation inside QOKit's CUDA kernel, 4.9x at 18 qubits, up to 256 MB less VRAM): kernel-level optimisation with measured results.
-2. oss.01 / oss.04: prefill/decode scheduling and serving simulation (the role's "tune prefill and decode performance, KV cache management, batching").
-3. proj-risc-v.01 / proj-hft.01: hardware-aware design (a single-cycle RV32I core in Verilog; an L1-resident order book measured with perf counters).
+## Fit (career-kb only)
+- Inference work in the open: FlowPrefill in vLLM's v1 scheduler (P99 TTFT 21%, 991 to 779 ms); a fused Triton kernel for P-EAGLE speculative drafting in SGLang (1.6-3.2x over the PyTorch reference); an SGLang speculative-decoding checkpoint-convention fix. These map to the preferred lines: speculative decoding, KV cache and scheduling, kernels.
+- C++20 low-latency engine (15 ns SPSC p99, 27 ns match p99, perf-verified): C++ and profiling.
+- Graduating July 2027; in-office from May 2027 is fine.
 
-## Gaps (real)
-- No MLIR or compiler-pass work in the KB; no weight conversion or bring-up on a non-GPU accelerator. The page does not claim either.
+## Gaps, state plainly
+- No MLIR, LLVM or compiler-backend experience on file: the posting lists practical MLIR as required. This is the main gap and the likely screen-out.
+- No work on accelerator hardware other than GPUs; no low-bit quantization work on file.
+- Not yet a graduate: ask whether a July 2027 start is acceptable.
 
-## People
-Shared Cerebras budget (at most 3 people across both Cerebras packets): use the contacts in `1a2b8b178b/outreach.md`; mention this role as the second option in the same thread rather than sending a new message.
+## people_todo
+- LinkedIn: "Cerebras Bengaluru compiler", "Cerebras Bengaluru inference engineer"; engineer first (referral), then hiring manager. Do not guess names.
