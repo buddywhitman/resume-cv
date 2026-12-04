@@ -6,14 +6,14 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "ok: India-based: no work authorisation issue",
+   "ok: graduate-intake role: a mid-2027 start is the normal case",
+   "ok: startup at Series D (publicly stated)"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "ok"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:02Z",
@@ -31,7 +31,7 @@
  "role_type": "new_grad",
  "score": 60,
  "source": "employed",
- "status": "needs_check",
+ "status": "scored",
  "tech_stack": [
   "python",
   "llm",
@@ -47,7 +47,7 @@
  "tier": "mass",
  "title": "Associate Technology Consultant - Galaxy Graduate Program",
  "track": null,
- "updated_at": "2026-12-04T14:18:44Z",
+ "updated_at": "2026-12-04T14:21:03Z",
  "url": "https://in.linkedin.com/jobs/view/associate-technology-consultant-galaxy-graduate-program-at-celonis-4488923863",
  "visa_likelihood": 0.028,
  "work_mode": "hybrid",

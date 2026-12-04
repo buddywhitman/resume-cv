@@ -66,3 +66,4 @@ Each line is a candidate for scraper/targets.json.
 - Mercari India · `workable:mercari-india` · not in the catalogue
 - Axelera · `ashby:axelera` · not in the catalogue
 - Litmus · `ashby:litmus` · not in the catalogue
+- Syntiant · `workable:syntiant` · not in the catalogue

@@ -1,0 +1,36 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Kanini Zohorecruit In",
+ "dedupe_key": "kaninizohorecruitinkaninisoftwaresolutionsaiplatformengineerremotejob",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-04T14:20:34Z",
+ "history": [],
+ "id": "b1192a7252",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "KANINI Software Solutions - AI Platform Engineer - Remote Job",
+ "track": "platform",
+ "updated_at": "2026-12-04T14:21:04Z",
+ "url": "https://kanini.zohorecruit.in/jobs/careers/2887000028214072/AI-Platform-Engineer",
+ "work_mode": null
+}

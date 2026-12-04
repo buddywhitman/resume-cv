@@ -72,6 +72,13 @@
   "source": "posting text: \"since 2000\"",
   "stage": "Established"
  },
+ "Anybotics": {
+  "checked": "2026-12-04",
+  "kind": "startup",
+  "raised_musd": 50.0,
+  "source": "https://www.businesswire.com/news/home/20230516005081/en/ANYbotics-Secures-50M-Series-B-Funding-to-Revolutionize-Industrial-Inspection-with-its-Four-Legged-Robotic-Workforce",
+  "stage": "Series B"
+ },
  "Apex.AI": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -237,6 +244,13 @@
   "kind": "established",
   "source": "posting text: \"since 2012\"",
   "stage": "Established"
+ },
+ "Celonis": {
+  "checked": "2026-12-04",
+  "kind": "startup",
+  "raised_musd": 1000.0,
+  "source": "https://venturebeat.com/business/celonis-raises-1b-to-meet-industrywide-demand-for-execution-management",
+  "stage": "Series D"
  },
  "Cerebras": {
   "checked": "2026-11-12",
@@ -921,6 +935,13 @@
   "kind": "startup",
   "source": "posting text: \"category, and we achieved our series f funding in just four years. our customers include m\"",
   "stage": "Series F"
+ },
+ "Poolside": {
+  "checked": "2026-12-04",
+  "kind": "startup",
+  "raised_musd": 500.0,
+  "source": "https://techcrunch.com/2024/10/02/ai-coding-startup-poolside-raises-500m-from-ebay-nvidia-and-others",
+  "stage": "Series B"
  },
  "PostHog": {
   "checked": "2026-11-14",

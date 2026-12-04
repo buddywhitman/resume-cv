@@ -1,0 +1,36 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Eedgetechnology Zohorecruit In",
+ "dedupe_key": "eedgetechnologyzohorecruitineedgetechnologypvtltdaiengineerpythonaiagentsmachinelearningfullstackremoteremotejob",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (0-5 years of professional experience in AI engineering, machine learning, or full-stack de); the limit is 2",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-04T14:20:26Z",
+ "history": [],
+ "id": "f10fa5c8a8",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "E Edge Technology PVT. LTD. - AI Engineer | Python | AI Agents | Machine Learning | Full Stack | Remote - Remote Job",
+ "track": "full-stack",
+ "updated_at": "2026-12-04T14:20:26Z",
+ "url": "https://eedgetechnology.zohorecruit.in/jobs/Careers/75132000008652021/AI-Engineer-Python-AI-Agents-Machine-Learning-Full-Stack-Remote",
+ "work_mode": null
+}
