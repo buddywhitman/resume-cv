@@ -5,9 +5,9 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-20T16:54:48Z'
+BLOG_AS_OF = '2026-12-05T06:18:08Z'
 
-BLOG_SCHEDULED = ()
+BLOG_SCHEDULED = (('data-analyst-jobs-for-freshers-india', '2026-12-07T13:30:00Z'), ('entry-level-jobs-by-city-india', '2026-12-07T03:30:00Z'), ('india-entry-level-hiring-snapshot-december-2026', '2026-12-06T08:30:00Z'), ('tcs-fresher-hiring-2027-batch-status', '2026-12-06T13:30:00Z'), ('why-entry-level-jobs-ask-for-experience-india', '2026-12-06T03:30:00Z'), ('work-from-home-jobs-for-freshers-india', '2026-12-07T08:30:00Z'))
 
 BLOG_SLUGS = ('deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
