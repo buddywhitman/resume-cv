@@ -1,0 +1,48 @@
+{
+ "ats": "greenhouse",
+ "company": "StarTree",
+ "coverage": 1.0,
+ "dedupe_key": "startreesoftwareengineerdata",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-05T02:15:53Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T02:16:46Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "71a5064f35",
+ "jd_match": 1.0,
+ "location": "India (Remote)",
+ "location_scope": "india",
+ "packet": "applications/71a5064f35",
+ "posted_at": "2026-12-02",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Data ",
+ "track": "backend",
+ "updated_at": "2026-12-05T02:16:46Z",
+ "url": "https://job-boards.greenhouse.io/startree/jobs/6182426004",
+ "work_mode": "remote"
+}

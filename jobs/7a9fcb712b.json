@@ -1,6 +1,7 @@
 {
  "ats": "lever",
  "company": "Anybotics",
+ "coverage": 1.0,
  "dedupe_key": "anyboticsfielddeploymenttechnicianindustrialroboticsremote",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "Employee, full time (100%)",
  "first_seen": "2026-11-26T14:15:02Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T02:16:55Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "7a9fcb712b",
+ "jd_match": 0.5,
  "location": "San Francisco, California",
  "location_scope": "abroad",
+ "packet": "applications/7a9fcb712b",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
   "seniority None, yoe_min None (+16)",
@@ -25,11 +36,11 @@
  ],
  "score": 55,
  "source": "board:lever",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Field Deployment Technician, Industrial Robotics (Remote)",
  "track": "embedded",
- "updated_at": "2026-12-04T14:21:03Z",
+ "updated_at": "2026-12-05T02:16:55Z",
  "url": "https://jobs.lever.co/anybotics/21610dea-72a2-4771-8fb9-0d9c00b7b3dd",
  "work_mode": "hybrid"
 }

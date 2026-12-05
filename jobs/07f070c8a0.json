@@ -2,6 +2,7 @@
  "ats": "generic",
  "category_path": "business/consulting",
  "company": "Celonis",
+ "coverage": 1.0,
  "dedupe_key": "celonisassociatetechnologyconsultantgalaxygraduateprogram",
  "elig": {
   "checked_with_jd": true,
@@ -17,10 +18,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:02Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T02:16:50Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "07f070c8a0",
+ "jd_match": 1.0,
  "location": "Greater Bengaluru Area",
  "location_scope": "india",
+ "packet": "applications/07f070c8a0",
  "posted_at": "2026-11-12",
  "reasons": [
   "role family: none (+6)",
@@ -31,7 +42,7 @@
  "role_type": "new_grad",
  "score": 60,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [
   "python",
   "llm",
@@ -47,7 +58,7 @@
  "tier": "mass",
  "title": "Associate Technology Consultant - Galaxy Graduate Program",
  "track": null,
- "updated_at": "2026-12-04T14:21:03Z",
+ "updated_at": "2026-12-05T02:16:50Z",
  "url": "https://in.linkedin.com/jobs/view/associate-technology-consultant-galaxy-graduate-program-at-celonis-4488923863",
  "visa_likelihood": 0.028,
  "work_mode": "hybrid",

@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Poolside",
+ "coverage": 1.0,
  "dedupe_key": "poolsidememberofengineeringinferenceinfrastructure",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:09:46Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T02:16:40Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "020ef10870",
+ "jd_match": 0.923,
  "location": "Remote (EMEA)",
  "location_scope": "remote",
+ "packet": "applications/020ef10870",
  "posted_at": "2026-07-15",
  "reasons": [
   "role family: inference / ML systems / HPC / kernels (+35)",
@@ -26,11 +37,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Member of Engineering (Inference Infrastructure)",
  "track": "ml-infra",
- "updated_at": "2026-12-04T14:21:03Z",
+ "updated_at": "2026-12-05T02:16:40Z",
  "url": "https://jobs.ashbyhq.com/poolside/1f2a733a-a3fe-48fe-bf61-1425eddb30f6",
  "work_mode": "remote"
 }
