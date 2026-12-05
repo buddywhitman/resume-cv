@@ -20,6 +20,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: blog-publish
@@ -30,10 +31,20 @@ jobs:
     if: vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
     timeout-minutes: 10
+    # Own checkout folder. The edge runner shares one workspace across workflows, and the
+    # liveness sweep and description refresh check out sparsely (one or two files) into it.
+    # After such a run, a full checkout into the same folder left scraper/ unwritten and this
+    # job failed with "build_blogs.py: No such file" (4 Dec 2026, runs 47381297973 and
+    # 47449931801). A separate path means a fresh, full clone every time.
+    defaults:
+      run:
+        working-directory: blog-publish
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
+          path: blog-publish
+          sparse-checkout: ""
       - name: Rebuild blog_data.py
         run: python3 scraper/scripts/maintenance/build_blogs.py
       - name: Commit and deploy if a post is due
@@ -59,3 +70,20 @@ jobs:
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh
           # Tell IndexNow engines (Bing, Yandex, Seznam, Naver) about the new URLs. Best effort.
           python3 scraper/scripts/maintenance/ping_indexnow.py || echo "IndexNow ping failed (non-fatal)"
+      - name: Open an alert issue on failure
+        if: failure()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # One open alert at a time: comment on it if it exists, otherwise open one.
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label blog-alert --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$n" ]; then
+            gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
+          else
+            gh label create blog-alert -R "$GITHUB_REPOSITORY" --color B60205 --description "Blog publishing needs attention" 2>/dev/null || true
+            gh issue create -R "$GITHUB_REPOSITORY" --label blog-alert --assignee chillipepper19 \
+              --title "Blog publishing failed" \
+              --body "The scheduled blog publish job failed, so due posts are not going live. Run: $RUN_URL. Close this issue once fixed; see docs/blogging.md."
+          fi

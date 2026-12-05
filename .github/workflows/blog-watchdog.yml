@@ -1,0 +1,69 @@
+name: Blog watchdog
+
+# Daily end-to-end check that scheduled posts are actually live, run on a hosted runner so it
+# still works when the edge node (which runs blog-publish.yml) is offline and can't report
+# its own silence. ~1 hosted minute a day.
+#
+# Opens or updates a `blog-alert` issue when:
+#   1. a post whose published_at passed more than 36 hours ago is missing from the live
+#      /blogs/index.json (publishing stopped or a build failed), or
+#   2. the last scheduled post is less than 7 days away (the queue is about to run dry).
+on:
+  schedule:
+    - cron: "41 3 * * *"   # 09:11 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scraper/content/blogs
+      - name: Compare the queue with the live site
+        id: check
+        run: |
+          python3 - <<'PY' > report.txt
+          import json, re, os, urllib.request
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          now = datetime.now(timezone.utc)
+          posts = []
+          for f in sorted(Path("scraper/content/blogs").glob("*.md")):
+              head = f.read_text(encoding="utf-8").split("---", 2)[1]
+              slug = re.search(r'^slug:\s*"?([^"\n]+)"?', head, re.M).group(1).strip()
+              when = re.search(r'^published_at:\s*"?([^"\n]+)"?', head, re.M).group(1).strip()
+              posts.append((datetime.fromisoformat(when.replace("Z", "+00:00")), slug))
+          req = urllib.request.Request("https://jobs.guaqai.me/blogs/index.json",
+                                       headers={"User-Agent": "blog-watchdog"})
+          live = {p["slug"] for p in json.load(urllib.request.urlopen(req, timeout=30))["posts"]}
+          missing = [s for t, s in posts if t < now - timedelta(hours=36) and s not in live]
+          last = max(t for t, _ in posts)
+          problems = []
+          if missing:
+              problems.append("%d post(s) due over 36 hours ago are not live: %s"
+                              % (len(missing), ", ".join(missing[:10])))
+          if last < now + timedelta(days=7):
+              problems.append("The scheduled queue ends on %s. Add dated posts to "
+                              "scraper/content/blogs/." % last.strftime("%d %b %Y"))
+          print("\n".join(problems))
+          PY
+          cat report.txt
+      - name: Raise or update the alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s report.txt ] || { echo "All scheduled posts live; queue has 7+ days left."; exit 0; }
+          body="$(cat report.txt) Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          n=$(gh issue list --state open --label blog-alert --json number --jq '.[0].number' || true)
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "$body"
+          else
+            gh label create blog-alert --color B60205 --description "Blog publishing needs attention" 2>/dev/null || true
+            gh issue create --label blog-alert --assignee chillipepper19 --title "Blog publishing needs attention" --body "$body"
+          fi
