@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Deepgram",
+ "coverage": 1.0,
  "dedupe_key": "deepgramresearchengineerposttraining",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T17:07:18Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T02:18:28Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "ceccf6c186",
+ "jd_match": 0.909,
  "location": "USA - Remote",
  "location_scope": "remote",
+ "packet": "applications/ceccf6c186",
  "posted_at": "2026-10-19",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -27,11 +38,11 @@
  ],
  "score": 83,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Research Engineer, Post-Training",
  "track": "research",
- "updated_at": "2026-12-04T02:31:44Z",
+ "updated_at": "2026-12-05T02:18:28Z",
  "url": "https://jobs.ashbyhq.com/Deepgram/dcea53a5-5650-406d-a154-fad077c4b81b",
  "work_mode": "remote"
 }
