@@ -75,7 +75,7 @@ Mumbai's 1,017 entry-level roles in the Employed index split across business (23
 ## 5. Hyderabad, Pune and Chennai
 
 - **Hyderabad** (704 entry-level roles in the Employed index) is evenly split between business (21.7%) and tech (19.6%); Accenture (47), Genpact (30) and DBS (21) post the most.
-- **Pune** (579) is the most tech-heavy at entry level after Bengaluru, at 25.7% tech in the Employed index, with Citi (30) and Qualys (25) the largest entry-level posters.
+- **Pune** (579) has the highest tech share at entry level of any large city, at 25.7% in the Employed index (Bengaluru: 21.4%), with Citi (30) and Qualys (25) the largest entry-level posters.
 - **Chennai** (569) has the highest on-site share of any large city in the Employed index (18.8% of entry-level roles marked on-site), and a strong operations and hardware-engineering mix; Accor hotels (44), Accenture (24) and Valeo (22) lead.
 
 ## 6. Kolkata and Ahmedabad: smaller, but open to graduates
