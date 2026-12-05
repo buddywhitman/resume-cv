@@ -5,6 +5,7 @@
 | [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
 | [Anthropic](anthropic.md) |  | 1 | 0 |
+| [Anybotics](anybotics.md) | Series B | 1 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
 | [Appier](appier.md) | Established | 1 | 0 |
 | [Apple](apple.md) |  | 1 | 0 |
@@ -21,6 +22,7 @@
 | [BuildQ](buildq.md) |  | 1 | 0 |
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
+| [Celonis](celonis.md) | Series D | 1 | 0 |
 | [Cerebras](cerebras.md) | Public | 1 | 1 |
 | [CERN](cern.md) | Public | 2 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
@@ -37,6 +39,7 @@
 | [Crowe](crowe.md) |  | 1 | 0 |
 | [Crowe Capabilities Center – India](crowe-capabilities-center-india.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
+| [Deepgram](deepgram.md) |  | 1 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
@@ -78,6 +81,7 @@
 | [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 1 | 0 |
 | [Microsoft](microsoft.md) |  | 2 | 2 |
+| [Mistral AI](mistral-ai.md) |  | 2 | 0 |
 | [N26](n26.md) |  | 1 | 0 |
 | [n8n](n8n.md) | Raised $5200M | 1 | 0 |
 | [Nebius](nebius.md) | Public | 2 | 0 |
@@ -87,6 +91,7 @@
 | [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Parspec](parspec.md) | Series A | 1 | 0 |
+| [Poolside](poolside.md) | Series B | 1 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
@@ -100,6 +105,7 @@
 | [Render](render.md) | Series C | 2 | 0 |
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
+| [RunPod](runpod.md) | Series A | 1 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
 | [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |
@@ -112,7 +118,7 @@
 | [Smartsheet](smartsheet.md) |  | 1 | 0 |
 | [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
 | [SS&C](ss-c.md) |  | 1 | 0 |
-| [StarTree](startree.md) | Series B | 1 | 0 |
+| [StarTree](startree.md) | Series B | 2 | 0 |
 | [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
