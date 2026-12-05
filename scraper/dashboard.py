@@ -107,6 +107,28 @@ load_dotenv()
 # as a log line on a box nobody is looking at.
 telemetry.init_sentry("dashboard")
 analytics.init("dashboard")
+
+
+def _track_blog_view(handler, kind: str, slug: str = "") -> None:
+    """One cookieless `blog_view` event per /blogs request (see analytics.py).
+
+    No cookie, no IP, no person profile: the distinct id is a constant and person
+    processing is off, so this counts requests, not people. Never raises.
+    """
+    try:
+        agent, agent_type = analytics.classify_user_agent(handler.headers.get("User-Agent", ""))
+        ref_host, ref_source = analytics.classify_referrer(handler.headers.get("Referer", ""))
+        from urllib.parse import parse_qs, urlparse
+        qs = parse_qs(urlparse(handler.path).query)
+        analytics.capture("blog_view", "blog-anonymous", kind=kind, slug=slug,
+                          agent=agent, agent_type=agent_type,
+                          referrer_host=ref_host, referrer_source=ref_source,
+                          utm_source=(qs.get("utm_source") or [""])[0][:64],
+                          **{"$process_person_profile": False})
+    except Exception:
+        pass
+
+
 from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL
 
 SCRAPER_DIR = Path(__file__).parent
@@ -6538,19 +6560,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 2c-ii. Blog routes: Hub, tags, articles, raw markdown, RSS feed, JSON index
         elif path in ("/blogs", "/blogs/"):
+            _track_blog_view(self, "hub")
             self.send_html(render_blog_hub())
             return
 
         elif path.startswith("/blogs/tag/"):
             tag = path[len("/blogs/tag/"):].strip("/")
+            _track_blog_view(self, "tag", tag)
             self.send_html(render_blog_hub(active_tag=tag))
             return
 
         elif path == "/blogs/feed.xml":
+            _track_blog_view(self, "feed")
             self.send_text(BLOG_FEED_XML, "application/rss+xml; charset=utf-8", max_age=3600, allow_cors=True)
             return
 
         elif path == "/blogs/index.json":
+            _track_blog_view(self, "index_json")
             self.send_text(BLOG_INDEX_JSON, "application/json; charset=utf-8", max_age=3600, allow_cors=True)
             return
 
@@ -6559,6 +6585,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if subpath.endswith(".md"):
                 slug = subpath[:-3]
                 if slug in BLOG_POSTS:
+                    _track_blog_view(self, "markdown", slug)
                     raw_md = BLOG_RAW_MARKDOWN.get(slug, "").encode("utf-8")
                     self.send_response(200)
                     self.send_header("Content-Type", "text/markdown; charset=utf-8")
@@ -6578,6 +6605,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # Content negotiation: if Accept has text/markdown and not text/html, serve raw markdown
                     accept = self.headers.get("Accept", "")
                     if "text/markdown" in accept and "text/html" not in accept:
+                        _track_blog_view(self, "markdown", slug)
                         raw_md = BLOG_RAW_MARKDOWN.get(slug, "").encode("utf-8")
                         self.send_response(200)
                         self.send_header("Content-Type", "text/markdown; charset=utf-8")
@@ -6589,6 +6617,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         self.end_headers()
                         self.wfile.write(raw_md)
                         return
+                    _track_blog_view(self, "post", slug)
                     self.send_html(render_blog_post(slug))
                     return
                 self.send_html(NOT_FOUND_HTML, status=404)
