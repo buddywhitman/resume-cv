@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Databricks",
+ "coverage": 1.0,
+ "dedupe_key": "databricksforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'brazil  sao paulo  brazil' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-05T14:16:18Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T14:19:31Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "f19a0a9b9f",
+ "jd_match": 0.789,
+ "location": "Remote - Brazil; Sao Paulo, Brazil",
+ "location_scope": "remote",
+ "packet": "applications/f19a0a9b9f",
+ "posted_at": "2026-12-03",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for brazil  sao paulo  brazil: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-05T14:19:31Z",
+ "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8934111002",
+ "work_mode": "remote"
+}

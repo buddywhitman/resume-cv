@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-05 02:19 UTC. 161 ready · 6 applied · 12 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-05 14:20 UTC. 163 ready · 6 applied · 12 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (17)
 
@@ -34,7 +34,7 @@ Updated 2026-12-05 02:19 UTC. 161 ready · 6 applied · 12 held. Open the résum
 | 79 | Mistral AI | Applied AI Engineer, ML Infrastructure Engineer / Devops - EMEA | Paris | [apply](https://jobs.ashbyhq.com/mistral.ai/0b0c3fab-5c79-43e7-b66c-de7fef7d28b7) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c0e139b92e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c0e139b92e/answers.json) | `c0e139b92e` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 
-## Mass tier (139)
+## Mass tier (141)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -76,8 +76,10 @@ Updated 2026-12-05 02:19 UTC. 161 ready · 6 applied · 12 held. Open the résum
 | 73 | Axon | Field Deployment Engineer, Northern Europe | Belgium-Remote (contractor) | [apply](https://job-boards.greenhouse.io/axon/jobs/8189009003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5bda2a265b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5bda2a265b/answers.json) | `5bda2a265b` |
 | 73 | Poolside | Member of Engineering (Inference Infrastructure) | Remote (EMEA) (contractor) | [apply](https://jobs.ashbyhq.com/poolside/1f2a733a-a3fe-48fe-bf61-1425eddb30f6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/020ef10870/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/020ef10870/answers.json) | `020ef10870` |
 | 73 | Cloudflare | Forward Deployed Engineer, Professional Services | Distributed (contractor) | [apply](https://boards.greenhouse.io/cloudflare/jobs/8043305?gh_jid=8043305) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/334742c360/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/334742c360/answers.json) | `334742c360` |
+| 73 | Databricks | Forward Deployed Engineer | Remote - Brazil; Sao Paulo, Brazil (contractor) | [apply](https://databricks.com/company/careers/open-positions/job?gh_jid=8934111002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f19a0a9b9f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f19a0a9b9f/answers.json) | `f19a0a9b9f` |
 | 73 | Skydio | Solutions Engineer - Commercial | US Remote (contractor) | [apply](https://jobs.ashbyhq.com/skydio/58f2986c-863f-4afb-8d6e-037fbf777394) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/957d51cf8a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/957d51cf8a/answers.json) | `957d51cf8a` |
 | 73 | Canonical | Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu | Home based - Worldwide | [apply](https://job-boards.greenhouse.io/canonical/jobs/8379825) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3442bef92d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3442bef92d/answers.json) | `3442bef92d` |
+| 73 | Databricks | Associate Forward Deployed Engineer (FDE)  | Remote - Brazil; Sao Paulo, Brazil (contractor) | [apply](https://databricks.com/company/careers/open-positions/job?gh_jid=8686204002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/144c83e589/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/144c83e589/answers.json) | `144c83e589` |
 | 73 | Skydio | Solutions Engineer - State, Local, Educational (SLED) | US Remote (contractor) | [apply](https://jobs.ashbyhq.com/skydio/3a04cc3a-0474-4500-8c61-330e25da45f8) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7ac3b4ad64/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7ac3b4ad64/answers.json) | `7ac3b4ad64` |
 | 72 | HighRadius | Forward Deployed Engineer (AP) | Hyderabad, Telangana, India | [apply](https://www.highradius.com/about/careers-list?gh_jid=7601743003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/35bfc0e01d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/35bfc0e01d/answers.json) | `35bfc0e01d` |
 | 72 | Jump Trading | HPC Operations Engineer | Sydney and Mumbai | [apply](https://www.jumptrading.com/hr/job?gh_jid=6786146) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/877a4fa1ee/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/877a4fa1ee/answers.json) | `877a4fa1ee` |
@@ -182,11 +184,11 @@ Updated 2026-12-05 02:19 UTC. 161 ready · 6 applied · 12 held. Open the résum
 
 ```
 {
- "skipped": 1414,
+ "skipped": 1417,
  "closed": 98,
- "overflow": 131,
- "tailored": 161,
- "needs_check": 67,
+ "overflow": 132,
+ "tailored": 163,
+ "needs_check": 66,
  "applied": 6,
  "held": 12,
  "scored": 13,

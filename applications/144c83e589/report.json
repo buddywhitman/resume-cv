@@ -1,0 +1,208 @@
+{
+ "title": "Associate Forward Deployed Engineer (FDE) ",
+ "company": "Databricks",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Associate Forward Deployed Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Associate Forward Deployed Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "forward-deployed",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "AI Agents",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "agents",
+   "testing",
+   "Documentation",
+   "customer-facing",
+   "Open Source",
+   "Security",
+   "Compliance"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "AI Agents",
+   "CI/CD",
+   "AWS",
+   "GCP",
+   "agents",
+   "testing",
+   "Documentation",
+   "customer-facing",
+   "Open Source",
+   "Security",
+   "Compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Apache Spark",
+   "MLOps",
+   "Spark",
+   "Azure"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.765
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.06",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.19",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.30",
+   "entry": "exp-dcpr",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "source integrations",
+   "deployed",
+   "data",
+   "platform",
+   "architecture",
+   "source",
+   "python",
+   "block",
+   "agent",
+   "developers",
+   "migration"
+  ],
+  "in_kb_not_on_page": [
+   "data marketplace",
+   "delivery",
+   "services",
+   "intelligence",
+   "blog",
+   "senior",
+   "accept",
+   "calendar",
+   "suite",
+   "trust",
+   "app"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "deployed engineer fde",
+   "associate forward deployed",
+   "databricks platform",
+   "databricks databricks",
+   "senior fdes",
+   "sao paulo brazil",
+   "san francisco",
+   "remote brazil sao",
+   "manage preferences",
+   "brazil sao paulo",
+   "apache spark",
+   "apache iceberg"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
