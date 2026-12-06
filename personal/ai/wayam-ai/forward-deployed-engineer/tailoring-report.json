@@ -29,14 +29,22 @@
   "founding-eng"
  ],
  "pages": 1,
- "fill": 0.965,
+ "fill": 0.993,
  "keywords": {
-  "jd_keywords_evidenced": [],
-  "on_page": [],
+  "jd_keywords_evidenced": [
+   "AI agents",
+   "agents",
+   "Security"
+  ],
+  "on_page": [
+   "AI agents",
+   "agents",
+   "Security"
+  ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
   "coverage": 1.0,
-  "jd_match": null
+  "jd_match": 1.0
  },
  "bullets": [
   {
@@ -73,6 +81,12 @@
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -115,7 +129,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
   "experience",
@@ -128,15 +143,26 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "deployed"
+   "deployed",
+   "platform",
+   "manufacturing",
+   "agent"
   ],
   "in_kb_not_on_page": [
-   "client sites"
+   "client sites",
+   "end to end",
+   "github"
   ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed",
+   "sites type full-time",
+   "portfolio decks",
    "manufacturing energy",
-   "financial services"
+   "financial services",
+   "deployed engineer forward",
+   "client sites type",
+   "bengaluru and client",
+   "accelerators services"
   ]
  },
  "gate": {

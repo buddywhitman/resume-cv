@@ -53,8 +53,6 @@ experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watc
    (mirror the phrase in a `rewrite` where it truthfully describes the work, otherwise it is a real gap for `research.md`).
    Write `applications/<id>/overrides.yaml` (format in `jobhunt/tailor.py`'s docstring; worked example: `applications/1a2b8b178b/overrides.yaml`):
    - `headline`: the posting's title verbatim + the 2 terms the JD repeats most that the KB evidences;
-   - `title_as` (+ `title_mirror_max: 3`): for customer-facing roles (the sweep prints a hint when the posting talks about customers, deployments, stakeholders or the function is forward deployed),
-     set `title_as: "Forward Deployed Engineer"` so Guaq, Fettle and DCPR show that role name (titles.yaml allows it for those entries; official titles stay on forms and for BGV);
    - `summary`: ≤ 45 words, 3 proof points that answer the JD's top 3 requirements, strongest number first;
    - `sections`: put the section holding the most relevant proof first (for inference roles that is `open_source`, for research `publications`);
    - `pin_bullets`, in the order they should appear: the first bullet of each top entry must mirror a JD requirement. `drop_bullets` / `drop_entries` for anything off-topic;

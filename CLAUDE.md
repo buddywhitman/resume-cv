@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 **Job hunt / career work:** start at `.agents/handoff/README.md` (state, handoff chain, where every packet lives).
-**Tailoring rule (owner standing order):** every résumé, cover letter, outreach or answer for a role draws on a sweep of ALL of `career-kb/` (ledger, derived, legacy-extra, entries, every bullet, taxonomy, answers, dossiers, catalog, progression, rankings, sources, company files), never on `bullets.yaml` alone: run `python jobhunt/kb_sweep.py` (automatic inside `tracker.py packet` for deep and forced packets) and read its `kb_sweep.md`. Customer-facing roles get `title_as: "Forward Deployed Engineer"` in the override. See `.claude/skills/jobhunt-deep/SKILL.md` step 0.
+**Tailoring rule (owner standing order):** every résumé, cover letter, outreach or answer for a role draws on a sweep of ALL of `career-kb/` (ledger, derived, legacy-extra, entries, every bullet, taxonomy, answers, dossiers, catalog, progression, rankings, sources, company files), never on `bullets.yaml` alone: run `python jobhunt/kb_sweep.py` (automatic inside `tracker.py packet` for deep and forced packets) and read its `kb_sweep.md`. See `.claude/skills/jobhunt-deep/SKILL.md` step 0.
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 It's an index, not the full context - each `## Architecture` entry below is a one-line summary with a link to the doc that has the real detail (measurements, gotchas, ADR pointers). Read the linked doc before touching that area; don't rely on the one-liner alone.

@@ -36,6 +36,15 @@ technical-validation paper, and the honest strong framing is "validated against 
 instruments". The old "30-participant trial" bullet came from the released CSVs, which don't match
 the published design (moved to `risky` in bullets.yaml: anyone who opens the paper sees N = 1).
 
+## 0a. The second paper: the pilot randomized trial (Applied Psychophysiology and Biofeedback, published 24 Nov 2026; grade V)
+Srinivasan, C.R., **Kumar, P.**, Meenatchi Sundaram, S. *Effects of Closed-Loop Emotion-Adaptive Multimodal Biofeedback on Resting Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study.* Applied Psychophysiology and Biofeedback (Springer Nature), online 24 Nov 2026, open access (CC BY 4.0), doi:10.1007/s10484-026-09816-3. **Second of three authors.** CTRI/2026/04/107,535 (as printed). Funder: Manipal Academy of Higher Education. Verified 2026-12-06 from the Crossref record and the owner's LinkedIn screenshots; no volume or issue yet (online first).
+- Design: single-blind pilot RCT, **30 participants aged 18-30 with elevated perceived stress**, 15 adaptive closed-loop biofeedback vs 15 fixed 0.10 Hz (6 breaths/min) paced breathing; 20-minute sessions three times a week for four weeks.
+- The adaptive system is the one from the Scientific Reports paper (multimodal sensing + the validated facial-emotion module), here steering respiration toward each participant's own rate of maximal HRV amplitude.
+- Outcomes assessed at baseline and after: HRV (RMSSD, SDNN), respiratory sinus arrhythmia, electrodermal activity, PSS-10; repeated-measures ANOVA and effect sizes.
+- Reported: RMSSD **+38% (d = 0.85)**, SDNN **+42% (d = 1.25)**, significant Group x Time interaction for RSA. The abstract on Crossref is cut after that, so the PSS-10 and EDA results are not on file: do not quote them until the owner or a co-author confirms.
+- Bullet: `res-biofeedback.10`. Never mix its numbers with the Scientific Reports feasibility paper (single participant). The old "30-participant trial" bullet (`res-biofeedback.01`) belongs to this study, but its "Q1-journal" wording is wrong: keep it risky.
+- LinkedIn lists the title without "Effects of Closed-Loop Emotion-Adaptive Multimodal Biofeedback on Resting"; use the full title on CVs and forms.
+
 ## 0b. Engineering detail from the platform (portfolio dossier, 2026-10-26; grade V from git/code)
 - **Architecture:** edge (ESP32 sampling + on-device Pan-Tompkins + breath FSM + 15-breath rolling
   RR) → WebSocket :81 JSON → browser `ESP32WebSocketHandler` (ECG/HRV processor, respiration

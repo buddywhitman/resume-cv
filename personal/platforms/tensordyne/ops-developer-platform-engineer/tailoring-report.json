@@ -146,7 +146,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
   "experience",
@@ -170,8 +171,8 @@
   ],
   "in_kb_not_on_page": [
    "generative",
-   "recruitment",
-   "agencies"
+   "agencies",
+   "recruitment"
   ],
   "repeated_in_jd_not_in_kb": [
    "ops/developer platform",

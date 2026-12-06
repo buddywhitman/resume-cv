@@ -1,0 +1,12 @@
+# Deep-tier override (forced at the owner's request; the recruiter asks 4+ years, the profile has about 2.4 years): Publicis Sapient · AI Engineer / FDE (Bangalore hybrid). Facts from career-kb only.
+headline: "AI Engineer · production agents, FastAPI, client deployments, AWS and GCP"
+summary: "AI engineer who ships agents to production for clients: a trilingual hospital voice agent live on self-hosted LiveKit (first response 4 s to under 800 ms), a LangChain legal RAG citing exact pages (92%), a GCS pipeline that produced 50TB+ of output, a multi-tenant FastAPI backend (195 tests), and an MCP server used from Claude and ChatGPT. CTO of a software company with paying clients since July 2026."
+availability: "Graduating July 2027; Bengaluru hybrid in-office from then, remote or part-time before."
+track: forward-deployed
+sections: [experience, projects, open_source, skills, education, publications]
+pin_entries: [exp-fettle, exp-dcpr, exp-guaq, exp-council]
+pin_bullets: [exp-fettle.10, exp-fettle.20, exp-fettle.19, exp-fettle.05, exp-dcpr.30, exp-dcpr.01, exp-guaq.21, exp-guaq.09, exp-guaq.14, exp-council.01]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+rewrite:
+  exp-dcpr.30: "Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by ~60%."
+extra_keywords: ["Python", "FastAPI", "Generative AI", "agentic AI", "agents", "production", "client-facing", "architecture", "AWS", "GCP", "LangChain", "RAG", "deployment", "cloud-native"]

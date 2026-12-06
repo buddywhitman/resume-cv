@@ -5,7 +5,7 @@
 - Status: **skipped** · tier skip · score 62 · eligibility no
 - Deep prepared: no
 - Tracker id: `b29e30d7df` (state branch `jobhunt-state`, `applications/b29e30d7df/`)
-- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet b29e30d7df`
+- Hold: not eligible: on-site abroad with no stated visa sponsorship
 - Eligibility reasons: no: on-site abroad with no stated visa sponsorship; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (listing estimate)
 
 ## What is in this folder

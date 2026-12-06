@@ -24,8 +24,6 @@ Fettle                                                                          
   code fork.
   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
   agent webhooks), running in Docker in CI.
-  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-  with S3 uploads, bookings, notifications and HR analytics.
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
 Sub Head of Web & Development                                                                                        Sep 2024 - Aug 2025
@@ -38,13 +36,15 @@ DCPR AI                                                                         
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
   shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
+  Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
+  modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 SKILLS
-Infra & Cloud: CI/CD, Docker, Git, Kubernetes, GCP, observability, Linux, AWS, Cloudflare, Kubernetes (K8s)
-Practices: unit testing, security, integration testing, testing, Agile, architecture decision records
+Infra & Cloud: CI/CD, Docker, Git, Kubernetes, observability, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s)
+Practices: unit testing, integration testing, security, testing, Agile, architecture decision records
 Backend & Data: REST APIs, REST, distributed systems, FastAPI, OAuth 2.0/2.1, PostgreSQL, Redis, web scraping
 Languages: Python, Java, SQL, C++, Bash, C, LaTeX, TypeScript, Verilog
 ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, CLIP, LLM evaluation, PyTorch
@@ -54,7 +54,7 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)

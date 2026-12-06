@@ -38,7 +38,6 @@
    "REST APIs",
    "Docker",
    "CI/CD",
-   "GCP",
    "Git",
    "unit testing",
    "REST",
@@ -56,7 +55,6 @@
    "REST APIs",
    "Docker",
    "CI/CD",
-   "GCP",
    "Git",
    "unit testing",
    "REST",
@@ -69,12 +67,10 @@
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
-   "Kafka",
-   "microservices",
-   "Jenkins"
+   "microservices"
   ],
   "coverage": 1.0,
-  "jd_match": 0.842
+  "jd_match": 0.938
  },
  "bullets": [
   {
@@ -114,12 +110,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -144,6 +134,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-teachafy.02",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
    "id": "proj-hft.01",
    "entry": "proj-hft",
    "grade": "V",
@@ -153,7 +149,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
   "experience",
@@ -167,30 +164,22 @@
  "jd_terms": {
   "shared_on_page": [
    "spring boot",
-   "backend",
    "python",
+   "bengaluru",
    "spring",
    "boot",
-   "docker",
+   "sql",
    "kubernetes",
-   "api",
-   "model",
-   "bengaluru",
-   "sql"
+   "api"
   ],
-  "in_kb_not_on_page": [],
+  "in_kb_not_on_page": [
+   "user",
+   "policy",
+   "feedback"
+  ],
   "repeated_in_jd_not_in_kb": [
-   "york solutions",
-   "testing production troubleshooting",
-   "spring boot rest",
-   "python spring boot",
-   "notice period",
-   "java python spring",
-   "java python hybrid",
-   "docker kubernetes ci/cd",
-   "client target",
-   "boot rest apis",
-   "api security"
+   "user agreement",
+   "java python"
   ]
  },
  "gate": {
