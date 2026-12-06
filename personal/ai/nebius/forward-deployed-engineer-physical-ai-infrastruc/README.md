@@ -2,10 +2,11 @@
 
 - Posting: https://careers.nebius.com?gh_jid=4976988101
 - Location: Remote - Europe (remote)
-- Status: **tailored** · tier mass · score 73 · eligibility stretch
+- Status: **skipped** · tier skip · score 73 · eligibility no
 - Deep prepared: no
 - Tracker id: `eb9074e3c0` (state branch `jobhunt-state`, `applications/eb9074e3c0/`)
-- Eligibility reasons: stretch: remote listed for 'europe' with no residency or authorisation requirement: apply as a contractor through your Indian company
+- Hold: not eligible: asks for 3+ years (Three or more years in software engineering, cloud infrastructure, DevOps, ML infrastructu); the limit is 2
+- Eligibility reasons: no: asks for 3+ years (Three or more years in software engineering, cloud infrastructure, DevOps, ML infrastructu); the limit is 2; stretch: remote listed for 'europe' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

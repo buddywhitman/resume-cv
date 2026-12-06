@@ -1,0 +1,60 @@
+                                                        Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+  Research Engineer, Inference · vLLM and SGLang contributor: scheduling, speculative decoding, kernels, MoE serving
+             Bengaluru, India (IST, UTC+5:30) · Graduating July 2027; available from then, able to relocate to Munich with support.
+Inference engineer in the open: FlowPrefill in vLLM's v1 scheduler (P99 TTFT down 21%), a fused Triton speculative-drafting kernel for
+SGLang (1.6-3.2x), disaggregated prefill/decode and MoE scheduling work in Microsoft Vidur, a CUDA kernel change in JPMorgan QOKit
+(4.9x), and a 35B MoE served on one 8 GB GPU.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+  Diagnosed and contributed a fix for an SGLang DSpark checkpoint-convention mismatch that collapsed speculative accept length from
+  ~4 to ~1.1 and ported a gated fix with 8 regression tests.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+Self-hosted Linux infrastructure (homelab)
+  Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
+  hosted multi-agent coding stack.
+EXPERIENCE
+Chief Technology Officer (Research Engineer)                                                                        Jul 2026 - Present
+Guaq AI                                                                                                                  Bengaluru, IN
+  Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation
+  consulting.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+Founding Engineer                                                                                                Jan 2026 - Jun 2026
+Fettle                                                                                                                  Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+Research Engineer                                                                                                 Jul 2024 - Dec 2024
+DCPR AI                                                                                                                  Bengaluru, IN
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
+  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
+SKILLS
+ML / AI: CUDA, GPU, Inference, PyTorch, SGLang, Triton, batching, latency, speculative decoding, vLLM, LLM, LLM serving, MoE,
+TensorRT, throughput
+Infra & Cloud: networking, InfiniBand, Kubernetes, CI/CD, Docker, Linux, Git, AWS, Cloudflare, GCP, Sentry
+Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
+Systems: kernel, profiling, TCP/IP, lock-free data structures
+Backend & Data: caching, PostgreSQL, Redis, FastAPI, OAuth 2.0/2.1, REST APIs, web scraping, BigQuery, Celery, debugging
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+

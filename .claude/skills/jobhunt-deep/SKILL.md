@@ -13,6 +13,15 @@ the candidate must come from `career-kb/` (start at `career-kb/README.md`; numbe
 ## For each role (`python jobhunt/tracker.py list --tier deep --status scored`)
 Only roles with status `scored` are eligible (verdict `ok` or `stretch` from `jobhunt/eligibility.py`: work authorisation, start dates,
 experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watch`, `needs_check` or `skipped` roles.
+0. **KB sweep, every time, no exceptions (owner standing order 2026-12-06).** Before writing anything, make sure you have the most relevant content from
+   EVERY holding area of `career-kb/`, not only `bullets.yaml`: the claims ledger (including `stretch`/`risky`/owner-stated claims such as VeRL/GRPO, AWS, LangChain),
+   `claims/derived.yaml` and `legacy-extra.yaml`, `entries.yaml`, all bullets, `taxonomy/` (skills, titles, tracks), `answers.yaml`, `blockers.md`, every dossier,
+   `catalog.yaml`, `progression.md`, `rankings.md`, `market-strategy.md`, `sources/legacy-inventory.md`, the role's `companies/` file and the `cv/` master.
+   `tracker.py packet` runs `python jobhunt/kb_sweep.py` on every deep or forced packet and writes `applications/<id>/kb_sweep.md`: a manifest of every file scanned,
+   the ledger claims that touch the posting, the bullets not on the page that match it, the dossiers to open and the best matching lines per file.
+   Read `kb_sweep.md` after the first pass, open the dossiers it ranks first, and decide for each listed bullet and claim: pin it, reword it, or say in `research.md` why not.
+   Never conclude "the KB has no evidence" from a bullet search alone: grep the ledger, dossiers and `sources/legacy-inventory.md` too (a past mistake: AWS, LangChain and the 50TB+ GCS pipeline were reported as gaps because only `bullets.yaml` was searched).
+   Owner-stated facts that are new to the KB go into the ledger (status `stretch`, grade A, with the date and what is still unproven) before they appear on a page.
 1. **First pass.** `python jobhunt/tracker.py packet <id>`. It re-checks eligibility against the full description first.
    If it prints a `NO` or `WATCH` verdict, stop work on that role: the reason is recorded and research would be wasted.
    Use `--force` only when you have read `applications/<id>/jd.md` and the rule misread it (for example it took "8 years of history" as an
@@ -51,7 +60,7 @@ experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watc
    - `extra_keywords`: JD terms the report listed under `missing_with_evidence`.
    Then `python jobhunt/tracker.py packet <id> --reviewed`. Read `resume.txt` once as a screener would, for five seconds: the first eight lines must show the
    role title, the 2-3 most relevant proof points with numbers, and the JD's main keywords. No result may appear twice on the page.
-   Check `report.json`: coverage ≥ 0.9, one page, fill ≥ 0.95. Terms under `jd_keywords_without_evidence` are real gaps: never add them to the page.
+   Check `report.json`: coverage ≥ 0.9, one page, fill ≥ 0.95, and that no result is printed twice (for example `exp-guaq.09` and `exp-guaq.34` both carry the 620 downloads: pin only one). Terms under `jd_keywords_without_evidence` are real gaps: never add them to the page.
 5. **Custom questions.** `packet` already wrote `form-answers.json` (`jobhunt/forms.py`): every question the posting asks, answered from `career-kb/answers.yaml` where a canonical answer exists
    (`ready`), flagged `review` (read against the posting: work authorisation, sponsorship, consent boxes) or `hold`. Draft an answer for every required `hold`, add it to `answers_custom.json`,
    and if the question will recur (it is not about this company) add the answer to `answers.yaml → short_answers` and a rule to `forms.py`. Phone goes into forms as `+919003037804` (never the spaced form).

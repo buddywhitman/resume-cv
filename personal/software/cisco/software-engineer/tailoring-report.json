@@ -29,7 +29,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.993,
+ "fill": 0.978,
  "keywords": {
   "jd_keywords_evidenced": [
    "unit testing",
@@ -112,15 +112,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.16",
-   "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -163,21 +157,11 @@
   ],
   "in_kb_not_on_page": [
    "code reviews",
-   "code review",
-   "policy"
+   "code review"
   ],
   "repeated_in_jd_not_in_kb": [
-   "type full time",
-   "time type full",
-   "remote type hybrid",
-   "india time type",
-   "full time posted",
-   "bangalore india time",
-   "posted days ago",
    "secure coding",
-   "personal identifying",
-   "depth and breadth",
-   "create meaningful solutions"
+   "personal identifying"
   ]
  },
  "gate": {

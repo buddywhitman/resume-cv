@@ -36,10 +36,13 @@
    "PyTorch",
    "TensorRT",
    "transformers",
+   "AI agents",
    "computer vision",
    "experimentation",
    "profiling",
    "ROS2",
+   "agents",
+   "MCP",
    "evaluation",
    "inference",
    "GPU",
@@ -51,10 +54,13 @@
    "PyTorch",
    "TensorRT",
    "transformers",
+   "AI agents",
    "computer vision",
    "experimentation",
    "profiling",
    "ROS2",
+   "agents",
+   "MCP",
    "evaluation",
    "inference",
    "GPU",
@@ -68,7 +74,7 @@
    "reinforcement learning"
   ],
   "coverage": 1.0,
-  "jd_match": 0.812
+  "jd_match": 0.842
  },
  "bullets": [
   {
@@ -157,17 +163,38 @@
  "jd_terms": {
   "shared_on_page": [
    "machine",
-   "pytorch",
+   "mcp",
    "python",
+   "pytorch",
+   "vision",
    "gpu",
    "jetson"
   ],
   "in_kb_not_on_page": [
-   "senior"
+   "job postings",
+   "analytics",
+   "senior",
+   "api",
+   "postings",
+   "tuning",
+   "web"
   ],
   "repeated_in_jd_not_in_kb": [
    "senior machine learning",
-   "inference efficiency"
+   "vision-language-action models",
+   "vision multimodal",
+   "vehicles and robotics",
+   "training pipelines",
+   "remote worldwide",
+   "reinforcement learning",
+   "python pytorch",
+   "panaji goa india",
+   "match sign",
+   "jobs jobs data",
+   "inference efficiency",
+   "goa office",
+   "foundation models",
+   "distributed training"
   ]
  },
  "gate": {

@@ -26,10 +26,15 @@ jobs:
     if: vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
     timeout-minutes: 40
+    # Own checkout folder, for the same shared-workspace reason as blog-publish.yml.
+    defaults:
+      run:
+        working-directory: issuer-size
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
+          path: issuer-size
       - name: Rebuild issuer_size.json
         run: |
           python3 -m venv "$RUNNER_TEMP/size-venv"

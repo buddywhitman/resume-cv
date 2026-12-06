@@ -2,11 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/zscaler/jobs/5261571007
 - Location: Hyderabad, IND (india)
-- Status: **held** · tier deep · score 72 · eligibility stretch
+- Status: **closed** · tier deep · score 72 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `7cb41b44ff` (state branch `jobhunt-state`, `applications/7cb41b44ff/`)
 - Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 7cb41b44ff`
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- 2+ years of experience in Java coding in a highly distributed and enterprise-scale envir)
+- Eligibility reasons: unknown: could not read the description (HTTP Error 404: Not Found)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

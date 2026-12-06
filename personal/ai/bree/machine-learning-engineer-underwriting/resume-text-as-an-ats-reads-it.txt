@@ -11,9 +11,8 @@ Guaq AI                                                                         
   integrations, with 92% re-verified live each week.
   Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
   s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
-  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
-  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
-  copies, and Tailscale-only admin access.
+  Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation
+  consulting.
 Machine Learning Engineer                                                                                            Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -26,6 +25,8 @@ Machine Learning Engineer                                                       
 Teachafy Labs                                                                                                               Bengaluru, IN
   Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
   OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
+  Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
+  API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
 Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
@@ -42,17 +43,17 @@ OPEN SOURCE
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
-Infra & Cloud: CI/CD, Docker, AWS, GCP, Kubernetes, monitoring, Linux, Git, Cloudflare, Kubernetes (K8s), Sentry
-ML / AI: PyTorch, Scikit-learn, inference, AI agents, LiveKit Agents, Model Context Protocol (MCP), CLIP
+Infra & Cloud: Docker, CI/CD, AWS, Kubernetes, GCP, monitoring, Linux, Git, Kubernetes (K8s), Cloudflare, Sentry
+ML / AI: PyTorch, inference, Scikit-learn, AI agents, LiveKit Agents, Model Context Protocol (MCP), CLIP
 Languages: Python, SQL, C++, Bash, C, LaTeX, TypeScript, Verilog
-Backend & Data: data pipelines, PostgreSQL, REST APIs, Redis, FastAPI, OAuth 2.0/2.1, web scraping, BigQuery
+Backend & Data: data pipelines, REST APIs, FastAPI, OAuth 2.0/2.1, PostgreSQL, Redis, web scraping, BigQuery
 Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)

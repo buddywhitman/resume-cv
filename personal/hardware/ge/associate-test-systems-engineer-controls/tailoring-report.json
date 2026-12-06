@@ -29,25 +29,15 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
-   "C++",
-   "AWS",
-   "System Design",
-   "embedded",
-   "Accessibility",
-   "Testing",
-   "Documentation"
+   "Networking",
+   "Accessibility"
   ],
   "on_page": [
-   "C++",
-   "AWS",
-   "System Design",
-   "embedded",
-   "Accessibility",
-   "Testing",
-   "Documentation"
+   "Networking",
+   "Accessibility"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
@@ -68,13 +58,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.14",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.13",
+   "id": "exp-guaq.41",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -86,39 +70,39 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.09",
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.02",
+   "id": "exp-dcpr.03",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.04",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
    "id": "exp-guaq.19",
    "entry": "exp-dcpr",
    "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.04",
-   "entry": "exp-dcpr",
-   "grade": "V",
    "status": "ship"
   },
   {
@@ -150,42 +134,26 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "management",
+   "open",
+   "companies",
    "test",
-   "control",
-   "automated",
-   "global",
-   "energy",
-   "platform",
-   "integration",
-   "distributed",
-   "electronics",
-   "web"
+   "service",
+   "networking",
+   "search"
   ],
   "in_kb_not_on_page": [
-   "automated test",
-   "manufacturing",
    "policy",
-   "supply",
-   "services",
-   "quality",
-   "materials"
+   "intelligence",
+   "user",
+   "assistant",
+   "publishing"
   ],
   "repeated_in_jd_not_in_kb": [
-   "jobs open jobs",
-   "hyderabad telangana india",
-   "vernova greater hyderabad",
-   "greater hyderabad area",
-   "hyderabad area week",
-   "associate test",
-   "area week ago",
-   "telangana india months",
-   "india months ago",
-   "global hyderabad telangana",
-   "controls hmi screens",
-   "telangana india weeks",
-   "quest global hyderabad",
-   "open jobs associate",
-   "india weeks ago"
+   "user agreement",
+   "project management",
+   "learning jobs games",
+   "human resources"
   ]
  },
  "gate": {

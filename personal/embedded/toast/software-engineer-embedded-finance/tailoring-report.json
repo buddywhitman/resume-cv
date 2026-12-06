@@ -157,17 +157,17 @@
    "service"
   ],
   "in_kb_not_on_page": [
-   "hiring",
-   "innovation",
-   "secret",
-   "blog",
    "code reviews",
-   "total",
    "personal",
+   "total",
+   "secret",
+   "hiring",
+   "blog",
+   "innovation",
    "policy",
+   "terms",
    "last",
-   "sales",
-   "terms"
+   "sales"
   ],
   "repeated_in_jd_not_in_kb": [
    "embedded finance",

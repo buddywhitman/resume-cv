@@ -2,10 +2,11 @@
 
 - Posting: https://jobs.ashbyhq.com/constructor/bdc3ed45-16f8-4e57-8d4c-a29a99729a4f
 - Location: Remote (remote)
-- Status: **tailored** · tier mass · score 76 · eligibility ok
+- Status: **skipped** · tier skip · score 76 · eligibility no
 - Deep prepared: no
 - Tracker id: `600936c004` (state branch `jobhunt-state`, `applications/600936c004/`)
-- Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote: available from 2026-12; ok: startup at Series B (publicly stated)
+- Hold: not eligible: asks for 4+ years (- A minimum of four years of professional experience or relevant academic experience); the limit is 2
+- Eligibility reasons: no: asks for 4+ years (- A minimum of four years of professional experience or relevant academic experience); the limit is 2
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -38,8 +38,9 @@ work_authorization: India. Others need sponsorship (see market-strategy.md)
 
 ## Publications
 1. Srinivasan, C.R., **Kumar, P.**, Meenatchi Sundaram, S. *Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation.* **Scientific Reports** (Springer Nature, Q1), published Apr 1, 2026. doi:10.1038/s41598-026-46105-9
-2. **Kumar, P.**, Koreboina, V. *Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing.* **IEEE VTC 2026** (accepted Apr 23, 2026; first author).
-3. *Reliable Causal Estimation under Latent Markov Confounding.* **AISTATS 2027** (CORE A; submitted, under review; also the thesis for the data-science minor; double-blind, so don't link the repo while under review if the venue forbids it).
+2. Srinivasan, C.R., **Kumar, P.**, Meenatchi Sundaram, S. *Effects of Closed-Loop Emotion-Adaptive Multimodal Biofeedback on Resting Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study.* **Applied Psychophysiology and Biofeedback** (Springer Nature), published Nov 24, 2026 (2nd of 3 authors). doi:10.1007/s10484-026-09816-3
+3. **Kumar, P.**, Koreboina, V. *Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing.* **IEEE VTC 2026** (accepted Apr 23, 2026; first author).
+4. *Reliable Causal Estimation under Latent Markov Confounding.* **AISTATS 2027** (CORE A; submitted, under review; also the thesis for the data-science minor; double-blind, so don't link the repo while under review if the venue forbids it).
 
 ## Patents (Indian provisional, MAHE/DGIP; outputs of the SolarMobil work)
 - Adaptive EV Interface, 202541050036, filed 2025-05-24

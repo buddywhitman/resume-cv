@@ -66,7 +66,7 @@ metrics:
 # ═════════════ Research ═════════════
   ordml_validation:         {value: "closed-form bias law within 2% of a 4,900-run factorial experiment", grade: V, kind: quality, tracks: [research, ml-eng, quant-research]}
   ordml_ownership:          {value: "511 commits (94%), ~55K lines, CI-checked LaTeX numbers", grade: V, kind: ownership, tracks: [research]}
-  research_output:          {value: "2 peer-reviewed publications + 1 AISTATS (CORE A) submission + 3 provisional patents by the third year of a B.Tech", grade: V, kind: impact, tracks: [research, big_tech, ai_lab]}
+  research_output:          {value: "3 peer-reviewed publications (IEEE VTC 2026, Scientific Reports 2026, Applied Psychophysiology and Biofeedback 2026) + 1 AISTATS (CORE A) submission + 3 provisional patents by the third year of a B.Tech", grade: V, kind: impact, tracks: [research, big_tech, ai_lab]}
 
 # ═════════════ Systems / OSS ═════════════
   hft_perf:                 {value: "15 ns SPSC p99, 27 ns match p99, 57M ops/s, 8.3M FIX msg/s; worst case 11.6 µs disclosed", grade: V, kind: performance, tracks: [quant-dev, systems]}

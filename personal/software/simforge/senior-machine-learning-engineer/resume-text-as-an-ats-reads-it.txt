@@ -42,7 +42,7 @@ Regulatory intelligence platform (Guaq AI)
   Built event-driven ingestion over the Federal Register, eCFR and 50+ US state agencies with LegalBERT topic classification (95%+),
   semantic diffing of rule changes and human-in-the-loop review, delivering updates to compliance teams in under 15 minutes.
 SKILLS
-ML / AI: TensorRT, inference, GPU, PyTorch, computer vision, evaluation, experimentation, transformers, CLIP
+ML / AI: AI agents, TensorRT, inference, GPU, MCP, PyTorch, agents, computer vision, evaluation, experimentation, transformers
 Systems: Jetson, profiling, TCP/IP, lock-free data structures
 Embedded & Hardware: ROS2, ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
@@ -53,7 +53,7 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)

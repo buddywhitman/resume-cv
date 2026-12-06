@@ -32,6 +32,7 @@
  "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
+   "C++",
    "embedded C",
    "CI/CD",
    "Git",
@@ -49,6 +50,7 @@
    "compliance"
   ],
   "on_page": [
+   "C++",
    "embedded C",
    "CI/CD",
    "Git",
@@ -72,7 +74,7 @@
    "operating systems"
   ],
   "coverage": 1.0,
-  "jd_match": 0.833
+  "jd_match": 0.842
  },
  "bullets": [
   {
@@ -100,9 +102,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.12",
+   "id": "exp-solarmobil.15",
    "entry": "exp-solarmobil",
-   "grade": "V",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -164,6 +166,7 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "embedded",
    "english",
    "claude",
    "agile",
@@ -177,6 +180,10 @@
    "consent"
   ],
   "repeated_in_jd_not_in_kb": [
+   "type full time",
+   "time type full",
+   "posted days ago",
+   "full time posted",
    "precision health",
    "patient care",
    "medical technology",

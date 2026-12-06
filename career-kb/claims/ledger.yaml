@@ -451,11 +451,20 @@ metrics:
     optional: ["'Q1' (Scientific Reports is Q1 in SJR Multidisciplinary): fine for research/academic and India readers"]
     risky_variants: ["'A*' rank for VTC (CORE doesn't rank it A*)"]
   apb_paper:
-    canonical: "Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study. Applied Psychophysiology and Biofeedback (Springer Nature), accepted"
+    canonical: "Srinivasan, C.R., Kumar, P., Meenatchi Sundaram, S. Effects of Closed-Loop Emotion-Adaptive Multimodal Biofeedback on Resting Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study. Applied Psychophysiology and Biofeedback (Springer Nature), published online 24 Nov 2026, open access (CC BY 4.0), doi:10.1007/s10484-026-09816-3; 2nd of 3 authors; Clinical Trial Registration CTRI/2026/04/107,535 (as printed in the abstract); funder: Manipal Academy of Higher Education"
+    title_on_linkedin: "Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study (LinkedIn drops the leading 'Effects of Closed-Loop Emotion-Adaptive Multimodal Biofeedback on Resting'; use the full title above on CVs and forms)"
     status: ship
-    source: "(you, 2026-11-14) journal and acceptance; title from your LinkedIn export of 2026-11-14. Not on ORCID yet."
-    todo: "Author position, acceptance date and DOI are not on file: do not state them."
-    risky_variants: ["'published' (it is accepted)", "a volume, year or DOI", "'first author' (position not on file)"]
+    grade: V   # 2026-12-06: the DOI resolves on doi.org and springer.com and Crossref lists the record with the three authors in this order; the owner's LinkedIn publication page matches (date 24 Nov 2026, DOI, CTRI number)
+    source: "Crossref record of doi:10.1007/s10484-026-09816-3 (2026-12-06); owner's LinkedIn screenshots of the same day. Replaces the 'accepted' entry of 2026-11-14."
+    safe_wording: "Co-author (2nd of 3), Applied Psychophysiology and Biofeedback (Springer Nature), published Nov 2026: a single-blind pilot randomized trial of an emotion-adaptive biofeedback system in 30 young adults."
+    risky_variants: ["'first author' (it is second of three)", "volume, issue or page numbers (none assigned yet: online first)", "any outcome beyond the abstract's RMSSD, SDNN and RSA lines (PSS-10 and EDA results are not on file)", "'accepted' or 'in press' (it is published)"]
+    todo: "Add to ORCID. Volume and issue when Springer assigns them. Ask the faculty authors whether the PSS-10 result may be quoted."
+  apb_results:
+    canonical: "Single-blind pilot randomized controlled trial: 30 participants aged 18-30 with elevated perceived stress (15 adaptive biofeedback, 15 fixed 0.10 Hz paced breathing), 20-minute sessions three times a week for four weeks. The adaptive group improved more on resting autonomic measures: RMSSD +38% (d = 0.85), SDNN +42% (d = 1.25), and a significant Group x Time interaction for RSA"
+    grade: V
+    status: ship
+    source: "the published abstract (Crossref, 2026-12-06); the abstract text there is cut after the RSA line, so PSS-10 and EDA outcomes are not on file"
+    framing: "'exploratory pilot randomized trial', 'adaptive vs fixed-rate paced breathing'. The adaptive system reused the facial-emotion module validated in the Scientific Reports paper. This is the 30-participant trial; the Scientific Reports paper is a single-participant feasibility study: never mix their numbers"
   certifications:
     canonical: "Claude Certified Architect - Foundations (Anthropic, issued 2026-07-19, expires 2027-07-19); plus four Coursera Professional Certificates completed Apr-Oct 2026 (AWS Cloud Solutions Architect, ISC2 Systems Security Certified Practitioner (SSCP) training, Snowflake Data Engineering, Microsoft Power BI Developer and Architect)"
     status: ship
@@ -618,7 +627,7 @@ linkedin_2026_11_25:
   publications:
     scirep: "Scientific Reports, published 1 Apr 2026"
     vtc: "IEEE Vehicular Technology Conference, Nice, France, 23 Mar 2026"
-    apb: "accepted, due for publication in Applied Psychophysiology and Biofeedback"
+    apb: "Applied Psychophysiology and Biofeedback (Springer Nature), published 24 Nov 2026, second of three authors"
     causal_paper_linkedin_text: "LinkedIn says 'Due for publication in an A* conference in 2027'. Never copy that: the paper is under review (not accepted) and AISTATS is CORE A, not A*. CV wording: 'under double-blind review'."
   patents:
     - {app: "202541064383", filed: "2025-07-05", what: "race-engineering dashboard for EVs: sensor fusion and GIS analysis, stochastic models over weather, irradiance and elevation recommending speed and SoC, over a long-range lossless telemetry architecture; scalable to commercial fleet monitoring"}
@@ -628,6 +637,27 @@ linkedin_2026_11_25:
 # LinkedIn Profile.pdf (Guaq AI, "B2B inference optimization consulting"): owner-stated, no evidence on file yet.
 linkedin_post_training_claim:
   seen: "delivered multiple successful async VeRL/miles GRPO rollouts for synthetic & semi-synthetic data"
-  status: risky
+  status: stretch   # was risky until 2026-12-06, when the owner confirmed in chat that the work is real
   grade: A
-  todo: "Owner to give model, task, reward, scale and a repo or report. Until then keep it off CVs; it would decide the FoSSE RL track (2026-11-26)."
+  confirmed: "2026-12-06, owner in chat: 'the work is real'. No model, task, reward, scale, repo or report on file yet."
+  safe_wording: "Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data (Guaq AI, B2B inference-optimisation consulting)."
+  rules:
+    - "Use only the safe_wording above: no numbers, model names, rewards or results until the owner supplies them."
+    - "Allowed on research, ml-eng, ml-infra and ai-eng variants (Anthropic, Deepgram, Mistral serving-for-RL, FoSSE RL track)."
+  todo: "Owner to give model, task, reward, scale and a repo or report: each one turns a stretch line into a measured bullet and makes the interview answer safe."
+
+# Owner-stated 2026-12-06 (chat). Services and metrics still to be listed by the owner.
+aws_experience:
+  canonical: "AWS infrastructure across several products: ECS/Fargate for the MAHE fest and ticketing platforms (10x burst, 99.99% uptime, 200K+ attendees), S3 (Fettle voice-agent recordings and transcripts), ELB in front of a Spring Boot API on Kubernetes (student media org), EC2/RDS in an early voice-assistant project."
+  stated_by_owner: "2026-12-06: substantial AWS infrastructure also at Fettle, FoodSwipe, Krop AI and Guaq AI."
+  grade: A
+  status: stretch
+  todo: "Owner to list the AWS services used at Fettle, FoodSwipe, Krop AI and Guaq (and any scale) so each becomes a bullet; until then say 'AWS' with the evidenced services only."
+aws_certification_wording:
+  canonical: "AWS Cloud Solutions Architect Professional Certificate (AWS, on Coursera, issued 2026-04-28)"
+  rule: "Verified on 2026-11-25 as a Coursera Professional Certificate, not the AWS Certified Solutions Architect exam credential. Do not print 'AWS Certified'. If the owner also holds the exam credential, add its validation number or Credly link here and the wording changes."
+  owner_statement: "2026-12-06: owner describes it as 'AWS certified cloud solutions architect'."
+dcpr_rag_accuracy_conflict:
+  note: "dcpr_rag says 92% page-level citation accuracy (ledger, grade A); bullet exp-dcpr.30 says ~98% (LinkedIn Profile.pdf 2026-11-24, grade A). Packets written on 2026-12-06 use 92% until the owner says which is right."
+  langchain: "LangChain at DCPR is allowed (stretch): see dcpr_rag canonical wording."
+  gcs_scale: "The 50TB+ output GCS pipeline (exp-dcpr.01, grade V) is the strongest data-scale proof: say 'tens of terabytes', not petabytes."

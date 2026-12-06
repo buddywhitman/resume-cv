@@ -27,3 +27,16 @@ A post is therefore live within about 30 minutes of its `published_at`.
 - **Post not live after its date:** check the latest `Publish scheduled blog posts` run. If `EDGE_RUNNER_ONLINE` is not `true` the job is skipped; if the build failed, the log names the frontmatter error.
 - **Push rejected or repo not found:** confirm the right repo. Access to `buddywhitman/guaq-ai` is separate from resume-cv.
 - **IndexNow 422:** the key may contain only letters, digits and dashes (fixed in #255).
+
+## Traffic measurement
+
+Blog pages load no PostHog in the browser (only GTM and Clarity, after consent). Since
+Dec 2026 the dashboard records one server-side `blog_view` event per `/blogs` request
+(`_track_blog_view` in `dashboard.py`, classifiers in `analytics.py`): `kind` (hub, tag, post,
+markdown, feed, index_json), `slug`, `agent` / `agent_type` (browser, search_crawler,
+ai_crawler, ai_search, ai_assistant, other_bot), `referrer_host` / `referrer_source`
+(chatgpt, perplexity, claude, gemini, google, bing, linkedin, ..., internal, direct) and
+`utm_source`. No cookie, no IP, no person profile: the distinct id is the constant
+`blog-anonymous` and `$process_person_profile` is false, so it counts requests, not people.
+Human readers: `agent_type = 'browser'`. GEO signal: `agent_type` in the `ai_*` types, and
+`referrer_source` in chatgpt, perplexity, claude, gemini, copilot.

@@ -269,8 +269,16 @@ jobs:
     runs-on: [self-hosted, edge-node]
     # A runner that goes offline mid-run must not hold the job open indefinitely.
     timeout-minutes: 20
+    # Own checkout folder: the edge runner's shared workspace is also used by sparse
+    # checkouts (liveness sweep, description refresh), after which full checkouts into it
+    # were missing files (blog-publish and secret-scan failed this way on 4 Dec 2026).
+    defaults:
+      run:
+        working-directory: ci-deploy
     steps:
       - uses: actions/checkout@v5
+        with:
+          path: ci-deploy
 
       - name: Deploy (stage, swap, smoke-test, roll back on failure)
         run: |

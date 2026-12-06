@@ -1,0 +1,60 @@
+                                                        Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+    Systems Software Engineer · C++20 low-latency engine, AF_XDP/eBPF networking, GPU kernels, production Linux
+                                                     operations
+   Bengaluru, India (IST, UTC+5:30) · Remote; available for a 3-month contract now, part-time alongside studies until graduation in July 2027.
+Systems engineer who writes performance-critical code: a C++20 matching engine (15 ns SPSC p99, 27 ns match p99, perf-verified), a
+zero-copy FIX parser (8.3M msg/s) with an AF_XDP/eBPF ingress path, CUDA and Triton kernel contributions to vLLM, SGLang and
+JPMorgan QOKit, and a self-hosted production server run solo.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+OPEN SOURCE
+  Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and
+  up to 256 MB less VRAM at 26.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+EXPERIENCE
+Chief Technology Officer                                                                                               Jul 2026 - Present
+Guaq AI                                                                                                                     Bengaluru, IN
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Grew the verified index ~14× in nine weeks (42.9K → 616K live postings; 2.1K → 14.4K employer boards) while cutting feed latency
+  22× and scaling the test suite 5.6× to 2,683 tests.
+Founding Engineer                                                                                                    Jan 2026 - Jun 2026
+Fettle                                                                                                                     Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
+  whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
+  Replaced a managed voice platform (Vapi + Twilio) with self-hosted LiveKit SFU, SIP bridge and Asterisk config on an Indian SIP trunk,
+  which gave Fettle control over latency, recordings, languages and per-minute cost.
+Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
+DCPR AI                                                                                                                     Bengaluru, IN
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
+SKILLS
+Systems: concurrency, low latency, systems programming, TCP/IP, performance engineering
+Infra & Cloud: Linux, networking, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
+ML / AI: latency, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, vLLM
+Backend & Data: PostgreSQL, Redis, FastAPI, OAuth 2.0/2.1, REST APIs, web scraping, BigQuery, Celery, Django
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+

@@ -1,0 +1,11 @@
+# Deep-tier override: Sarvam AI Backend Engineer, API Team (Python APIs serving ML models). Facts from career-kb only. Real gaps: no Kafka/Redis Streams, ClickHouse, gRPC, canary/feature-flag rollout or Azure on file.
+headline: "Backend Engineer, API Team · Python FastAPI, WebSockets, PostgreSQL, Redis, Docker, Kubernetes, CI/CD"
+summary: "Backend engineer who built a multi-tenant FastAPI/PostgreSQL platform (38 tables, 195 tests), a hospital voice agent on LiveKit with first response cut from ~4 s to under 800 ms, and a 616K-posting index served at 0.1 s feed latency. Ship through parallel CI/CD; contribute to vLLM and SGLang."
+availability: "Graduating July 2027; available to join in Bengaluru from July 2027."
+track: backend
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-fettle, exp-guaq, exp-dcpr]
+# First bullet of each entry answers a posting line: Python API with FastAPI and Postgres (Fettle .05), low-latency real-time voice (Fettle .20), Redis locks and queues (Fettle .13), feed engine and rate limiting (Guaq .07, .11), CI/CD (Guaq .13), K8s with autoscaling (DCPR .02).
+pin_bullets: [exp-fettle.05, exp-fettle.20, exp-fettle.13, exp-guaq.07, exp-guaq.11, exp-guaq.13, exp-guaq.09, exp-dcpr.02]
+drop_entries: [proj-market-os, exp-teachafy, proj-homelab]
+extra_keywords: ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "Docker", "Kubernetes", "CI/CD", "voice agent", "rate limiting", "authentication", "low-latency", "inference", "open source"]

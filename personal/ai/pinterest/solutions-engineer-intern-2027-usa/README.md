@@ -2,11 +2,11 @@
 
 - Posting: https://www.pinterestcareers.com/jobs?gh_jid=8214788
 - Location: San Francisco, CA, US; Remote, US (remote)
-- Status: **held** · tier mass · score 82 · eligibility stretch
+- Status: **closed** · tier mass · score 82 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `8bce4fdb0b` (state branch `jobhunt-state`, `applications/8bce4fdb0b/`)
 - Hold: could not read the job description (page text too short)
-- Eligibility reasons: stretch: remote listed for 'san francisco  ca  us     us' with no residency or authorisation requirement: apply as a contractor through your Indian company
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -72,11 +72,10 @@
    "Airflow",
    "Helm",
    "Jenkins",
-   "load balancing",
-   "EC2"
+   "load balancing"
   ],
   "coverage": 1.0,
-  "jd_match": 0.609
+  "jd_match": 0.636
  },
  "bullets": [
   {
@@ -173,8 +172,8 @@
    "linux"
   ],
   "in_kb_not_on_page": [
-   "data sources",
    "grafana",
+   "data sources",
    "google",
    "consumer"
   ],

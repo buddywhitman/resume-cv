@@ -1,0 +1,12 @@
+# Deep-tier override (forced at the owner's request): Apple · Software Engineer: AI (IS&T, AI & Data Platforms), Bengaluru/Hyderabad. Facts from career-kb only. Gaps: no LangChain/LlamaIndex named, no AWS/Azure named on file, no enterprise-analytics domain.
+headline: "Software Engineer, AI · RAG pipelines, agentic workflows, full-stack data and AI products"
+summary: "Built RAG over legal and zoning documents with LangChain and vector stores that cites the exact document and page (92%), a distributed GCS pipeline that produced 50TB+ of output, a retrieval and ranking engine over 616K postings (feed 2.2 s to 0.1 s), an MCP server and agent tooling used from Claude and ChatGPT, and full-stack products in Python, Python APIs, React and Next.js."
+availability: "Graduating July 2027; in-office in Bengaluru or Hyderabad from then (remote before)."
+track: ai-eng
+sections: [experience, projects, open_source, skills, education, publications]
+pin_entries: [exp-guaq, exp-dcpr, exp-fettle]
+pin_bullets: [exp-dcpr.30, exp-dcpr.01, exp-guaq.21, exp-guaq.07, exp-guaq.09, exp-guaq.17, exp-fettle.17]
+rewrite:
+  exp-dcpr.30: "Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by ~60%."
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+extra_keywords: ["LangChain", "AWS", "GCS", "Kubernetes", "50TB", "RAG", "embeddings", "vector databases", "semantic search", "agents", "agentic workflows", "Python", "FastAPI", "React", "pipelines", "GenAI", "LLM", "full-stack", "data platform"]

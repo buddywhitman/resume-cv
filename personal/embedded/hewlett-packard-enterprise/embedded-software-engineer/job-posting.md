@@ -8,6 +8,8 @@ Jobs
 Competitions
 Hiring Practice
 Mock Tests
+Skill Practice
+Speak AI
 Mock Interview
 Mentorship
 Prep Zone
@@ -59,23 +61,27 @@ Refer
 & Win
 Refer now
 Featured
-Tata Crucible Business Quiz 2026
-Quizzes
-Women For Worth
-Register Now
-Amp it Up by Amara Raja
-Explore Now
+IdeationX 3.0
+Competition
 Dream to be an IITian?
 Register Now!
-Delphique 2026
-Join Now
-Mondelēz Maestros 2026 - Commercial Track
-Competition
 L’Oréal Brandstorm 2027
 REGISTER NOW!
+Women For Worth
+Register Now
+The Challenger
+Register Now
 ATLAS Hackathon 2026: Prompt to Product
 Competition
+Whosthat360 National Talent Hunt for Content Creators
+Competition
 Tata Crucible Campus Quiz 2026
+Quizzes
+Unstop Creator Circle
+Register Now!
+Mondelēz Maestros 2026 - Commercial Track
+Competition
+Tata Crucible Business Quiz 2026
 Quizzes
 Powered By
 Best Viewed in Chrome, Opera, Mozilla, EDGE & Safari.Copyright © 2026 FLIVE Consulting Pvt Ltd - All rights reserved.

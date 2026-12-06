@@ -136,9 +136,7 @@
   "in_kb_not_on_page": [
    "full"
   ],
-  "repeated_in_jd_not_in_kb": [
-   "search for jobs"
-  ]
+  "repeated_in_jd_not_in_kb": []
  },
  "gate": {
   "passed": true,

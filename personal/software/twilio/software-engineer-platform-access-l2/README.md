@@ -5,7 +5,7 @@
 - Status: **held** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `198a027ed3` (state branch `jobhunt-state`, `applications/198a027ed3/`)
-- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 198a027ed3`
+- Hold: could not read the job description (HTTP Error 404: Not Found)
 - Eligibility reasons: stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company; stretch: asks for up to 2 years (- Experience: 1–2+ years of professional software engineering or DevOps/Platform engineeri)
 
 ## What is in this folder

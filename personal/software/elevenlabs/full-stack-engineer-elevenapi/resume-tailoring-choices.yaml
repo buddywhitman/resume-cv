@@ -1,0 +1,10 @@
+# Deep-tier override: ElevenLabs · Full-Stack Engineer, ElevenAPI (Developer Growth). Facts from career-kb only.
+headline: "Full-Stack Engineer · developer tools, onboarding flows and API products"
+summary: "Full-stack engineer who ships end to end: solo-built a 616K-posting product with a public API, MCP server and CLI used from Claude and ChatGPT, took it from waitlisted beta to launch with 188 sign-ups and 127 completed onboardings in 19 days, and built a real-time React 19/TypeScript dashboard. Mentored younger developers on the student council's development team."
+availability: "Remote, available from July 2027 (graduating); earlier part-time if useful."
+track: full-stack
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-guaq, exp-fettle, exp-teachafy]
+pin_bullets: [exp-guaq.14, exp-guaq.09, exp-guaq.23, exp-fettle.18, exp-guaq.29, exp-guaq.27]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v]
+extra_keywords: ["TypeScript", "React", "Next.js", "Node.js", "Python", "API", "dashboard", "onboarding", "experiments", "developer experience", "SDK", "CLI", "MCP", "OAuth", "automated tests", "Playwright"]

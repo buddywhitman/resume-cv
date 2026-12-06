@@ -1,0 +1,12 @@
+# Deep-tier override: Anthropic · Research Engineer, Knowledge Team. Facts from career-kb only. Stretch: years not stated (tied to job level); no RL fine-tuning on file.
+headline: "Research Engineer · retrieval, ranking and evaluation for LLM systems; first-author research; Anthropic SDK contributor"
+summary: "Solo-built a 616K-posting retrieval and ranking system with an MCP server used from Claude and ChatGPT, RAG that cites the exact document and page, and evaluation suites that caught real failures; first-authored a causal-inference paper under review; contributed to vLLM, SGLang and the Anthropic Python SDK."
+availability: "Graduating July 2027; available from then, able to relocate with visa support."
+track: research
+sections: [experience, research, open_source, projects, skills, education, publications]
+pin_entries: [exp-guaq, res-or-dml, oss, exp-dcpr]
+pin_bullets: [exp-guaq.44, exp-guaq.07, exp-guaq.09, exp-guaq.19, exp-guaq.33, res-or-dml.01, res-or-dml.03, oss.06, oss.01, exp-dcpr.30]
+rewrite:
+  exp-dcpr.30: "Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers by ~60%."
+drop_entries: [proj-hft, proj-risc-v, exp-teachafy]
+extra_keywords: ["GRPO", "VeRL", "reinforcement learning", "post-training", "LangChain", "retrieval", "RAG", "ranking", "evaluation", "evals", "LLM", "agentic search", "Python", "MCP", "knowledge base", "information retrieval", "Claude"]

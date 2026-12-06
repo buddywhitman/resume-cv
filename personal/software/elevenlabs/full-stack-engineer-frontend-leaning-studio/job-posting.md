@@ -68,4 +68,7 @@ Requirements
 
 
 
+
 We are an equal opportunity employer and do not discriminate on the basis of race, religion, national origin, gender, sexual orientation, age, veteran status, disability or other legally protected statuses.
+
+To find out how we use and protect your personal data during the hiring process, please see our Candidate Privacy Notice https://elevenlabs.io/assets/pdf/candidate-privacy-notice.pdf.

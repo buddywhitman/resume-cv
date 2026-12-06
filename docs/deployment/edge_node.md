@@ -279,3 +279,19 @@ backoff signature reappeared immediately after the next job completed.
 - **Compose drift:** the edge `docker-compose.yml` is hand-maintained and the deploy does not
   rewrite it. A new env var must be added on the edge as well as in the repo.
 
+
+## Cloudflare 1033 / 530 with SSH still working (2026-12-06)
+
+Symptom: `jobs.guaqai.me` answers 530 (error 1033), `ssh edge-node` works. The tunnel is down, not the box.
+
+Cause seen: after a reboot the node was on wifi (`wlp2s0`; ethernet `enp0s31f6` DOWN, no global IPv6).
+`cloudflared` prefers IPv6 edge addresses, its startup precheck hard-failed, and `TimeoutStartSec=15`
+killed it in a restart loop. Fix, on the node only (the unit holds the tunnel token, so it is not in the repo):
+
+- `/etc/systemd/system/cloudflared.service`: `ExecStart=... tunnel --edge-ip-version 4 run --token ...`, `TimeoutStartSec=60`
+- `sudo systemctl daemon-reload && sudo systemctl restart cloudflared`
+- Check: `journalctl -u cloudflared -n 20` shows `Registered tunnel connection`; `curl https://jobs.guaqai.me/healthz`.
+- Also check the ethernet cable (`ip -br a`).
+
+The scraper no longer records `ERR_NAME_NOT_RESOLVED` as a target failure while the node's own resolver is down
+(`scraper.local_dns_down`).

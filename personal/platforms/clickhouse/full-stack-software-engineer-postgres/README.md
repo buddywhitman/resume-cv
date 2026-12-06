@@ -5,6 +5,7 @@
 - Status: **skipped** · tier skip · score 69 · eligibility no
 - Deep prepared: no
 - Tracker id: `2869009b52` (state branch `jobhunt-state`, `applications/2869009b52/`)
+- Hold: not eligible: asks for 4+ years (- Experience: 1–4 years in frontend or full-stack development.); the limit is 2
 - Eligibility reasons: no: asks for 4+ years (- Experience: 1–4 years in frontend or full-stack development.); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

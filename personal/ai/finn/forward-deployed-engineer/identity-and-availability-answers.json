@@ -26,7 +26,8 @@
   "is_cs_related": "Yes: EEE with computer architecture, DSP, control systems and programming coursework"
  },
  "work_authorization": {
-  "note": "country not known: use career-kb/answers.yaml work_authorization for the posting's country"
+  "authorized": true,
+  "sponsorship_needed": false
  },
  "availability": {
   "what": [

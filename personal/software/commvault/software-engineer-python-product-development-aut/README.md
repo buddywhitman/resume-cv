@@ -2,11 +2,11 @@
 
 - Posting: https://job-boards.greenhouse.io/commvault/jobs/5459809008
 - Location: Bangalore, India; Hyderbad, India (india)
-- Status: **held** · tier mass · score 64 · eligibility stretch
+- Status: **closed** · tier mass · score 64 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `51187dbffd` (state branch `jobhunt-state`, `applications/51187dbffd/`)
 - Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 51187dbffd`
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: unknown: could not read the description (HTTP Error 404: Not Found)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

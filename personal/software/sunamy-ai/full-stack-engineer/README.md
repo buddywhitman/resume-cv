@@ -5,8 +5,8 @@
 - Status: **skipped** · tier skip · score 85 · eligibility no
 - Deep prepared: no
 - Tracker id: `d0c1bc1ae2` (state branch `jobhunt-state`, `applications/d0c1bc1ae2/`)
-- Hold: no longer matches targeting: asks for 2+ years
-- Eligibility reasons: no: asks for 3+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Hold: not eligible: asks for 3+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t); the limit is 2
+- Eligibility reasons: no: asks for 3+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

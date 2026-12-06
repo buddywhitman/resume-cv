@@ -29,7 +29,7 @@
   "platform"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.976,
  "keywords": {
   "jd_keywords_evidenced": [
    "Gemini"
@@ -92,21 +92,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-teachafy",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-teachafy.03",
    "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.16",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -145,7 +139,8 @@
  "jd_terms": {
   "shared_on_page": [
    "agent",
-   "platform"
+   "platform",
+   "legal"
   ],
   "in_kb_not_on_page": [],
   "repeated_in_jd_not_in_kb": [

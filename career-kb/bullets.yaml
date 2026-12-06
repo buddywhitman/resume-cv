@@ -43,7 +43,7 @@ bullets:
   skills: []
   nameable: true
   source: dossiers/biomedical-research.md#2b. The paper's code and data package (`zeyadehsan/Bio-FeedB
-  risk: 'The published paper is a single-participant feasibility study; "30-participant trial" contradicts it. True near-equal: res-biofeedback.04'
+  risk: 'The Scientific Reports paper is a single-participant feasibility study; "30-participant trial" contradicts it. The 30-participant trial is the Applied Psychophysiology and Biofeedback RCT (published 2026-11-24, ledger apb_paper): use res-biofeedback.10 for it. True near-equal for Scientific Reports: res-biofeedback.04'
 - id: res-biofeedback.02
   entry: res-biofeedback
   component: ecg-vitals-monitor
@@ -3531,3 +3531,54 @@ bullets:
   skills: [linux, docker]
   nameable: true
   source: ops/edge-node/README.md home directory map (2026-11-14)
+
+- id: exp-guaq.44
+  entry: exp-guaq
+  component: null
+  status: stretch
+  grade: A
+  tracks:
+  - research
+  - ml-eng
+  - ml-infra
+  - ai-eng
+  length: 1-line
+  text: Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation consulting.
+  short: Delivered async VeRL/miles GRPO rollouts on synthetic data.
+  claims:
+  - linkedin_post_training_claim
+  skills:
+  - rl
+  - post_training
+  nameable: true
+  source: LinkedIn Profile.pdf (Guaq AI); owner confirmed real in chat 2026-12-06; ledger linkedin_post_training_claim
+
+- id: res-biofeedback.10
+  entry: res-biofeedback
+  component: ecg-vitals-monitor
+  status: ship
+  grade: V
+  tracks:
+  - research
+  - biomedical
+  - embedded
+  - ml-eng
+  industries:
+  - healthtech
+  - medtech
+  - research
+  length: 1-line
+  text: Co-authored an Applied Psychophysiology and Biofeedback (Springer Nature, Nov 2026) pilot randomized trial of 30 young adults in which closed-loop, emotion-adaptive biofeedback raised RMSSD by 38% and SDNN by 42% over fixed 0.10 Hz paced breathing in four weeks.
+  short: 'Co-authored a 30-participant pilot RCT (Applied Psychophysiology and Biofeedback, 2026): RMSSD +38%, SDNN +42%.'
+  claims:
+  - apb_paper
+  - apb_results
+  numbers:
+  - '30'
+  - 38%
+  - 42%
+  skills:
+  - dsp
+  - estimation
+  nameable: true
+  source: claims/ledger.yaml apb_paper and apb_results (Crossref record, 2026-12-06)

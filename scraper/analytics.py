@@ -145,3 +145,84 @@ def flush() -> None:
         _client.flush()
     except Exception as e:
         log.debug("PostHog flush failed: %s", e)
+
+
+# ---------------------------------------------------------------------------
+# Blog traffic (server-side, cookieless)
+#
+# /blogs pages load no PostHog in the browser (only GTM and Clarity, after consent), so
+# until Dec 2026 PostHog had no record of blog traffic at all. These helpers let the
+# dashboard record one `blog_view` per blog request from the server: no cookie, no IP, no
+# person profile, just which page, which kind of agent asked for it (a browser, a search
+# crawler, an AI crawler or assistant) and where the visit came from. That is the SEO and
+# GEO signal the blog programme needs, and it needs no consent banner change because
+# nothing is stored on the visitor's device and nothing identifies them.
+# ---------------------------------------------------------------------------
+
+# (substring in the lowercased User-Agent, agent name, agent type). First match wins, so
+# the user-triggered assistant fetchers sit above the crawlers of the same company.
+_AGENTS = (
+    ("chatgpt-user", "chatgpt-user", "ai_assistant"),
+    ("oai-searchbot", "oai-searchbot", "ai_search"),
+    ("gptbot", "gptbot", "ai_crawler"),
+    ("perplexity-user", "perplexity-user", "ai_assistant"),
+    ("perplexitybot", "perplexitybot", "ai_search"),
+    ("claude-user", "claude-user", "ai_assistant"),
+    ("claude-searchbot", "claude-searchbot", "ai_search"),
+    ("claudebot", "claudebot", "ai_crawler"),
+    ("google-extended", "google-extended", "ai_crawler"),
+    ("googleother", "googleother", "ai_crawler"),
+    ("meta-externalagent", "meta-externalagent", "ai_crawler"),
+    ("bytespider", "bytespider", "ai_crawler"),
+    ("ccbot", "ccbot", "ai_crawler"),
+    ("amazonbot", "amazonbot", "ai_crawler"),
+    ("applebot", "applebot", "search_crawler"),
+    ("googlebot", "googlebot", "search_crawler"),
+    ("bingbot", "bingbot", "search_crawler"),
+    ("duckduckbot", "duckduckbot", "search_crawler"),
+    ("yandexbot", "yandexbot", "search_crawler"),
+)
+_GENERIC_BOT = ("bot", "crawler", "spider", "slurp", "curl/", "wget/", "python-requests",
+                "httpx", "go-http-client", "headless")
+
+# (substring in the referrer host, source name).
+_REFERRERS = (
+    ("chatgpt.com", "chatgpt"), ("chat.openai.com", "chatgpt"),
+    ("perplexity.ai", "perplexity"), ("claude.ai", "claude"),
+    ("gemini.google.com", "gemini"), ("copilot.microsoft.com", "copilot"),
+    ("bing.com", "bing"), ("google.", "google"), ("duckduckgo.com", "duckduckgo"),
+    ("linkedin.com", "linkedin"), ("lnkd.in", "linkedin"), ("reddit.com", "reddit"),
+    ("t.co", "x"), ("twitter.com", "x"), ("x.com", "x"),
+    ("instagram.com", "instagram"), ("facebook.com", "facebook"),
+    ("whatsapp", "whatsapp"), ("t.me", "telegram"), ("youtube.com", "youtube"),
+)
+
+
+def classify_user_agent(ua: str) -> tuple:
+    """(agent, agent_type) for a User-Agent string. Never raises."""
+    u = (ua or "").lower()
+    if not u:
+        return ("unknown", "unknown")
+    for needle, name, kind in _AGENTS:
+        if needle in u:
+            return (name, kind)
+    if any(s in u for s in _GENERIC_BOT):
+        return ("other_bot", "other_bot")
+    return ("browser", "browser")
+
+
+def classify_referrer(referrer: str, own_host: str = "jobs.guaqai.me") -> tuple:
+    """(referrer_host, referrer_source) with the path dropped. Never raises."""
+    try:
+        from urllib.parse import urlparse
+        host = (urlparse(referrer or "").hostname or "").lower()
+    except Exception:
+        host = ""
+    if not host:
+        return ("", "direct")
+    if host == own_host or host.endswith("." + own_host):
+        return (host, "internal")
+    for needle, source in _REFERRERS:
+        if needle in host:
+            return (host, source)
+    return (host, "other")

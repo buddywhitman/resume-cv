@@ -6,3 +6,4 @@
 
 - [Electrical Engineer - Power Electronics](../../personal/embedded/ultraviolette/electrical-engineer-power-electronics/README.md) · tailored · deep · deep-prepared
 - [Project Engineer - Electronics Systems](../../personal/embedded/ultraviolette/project-engineer-electronics-systems/README.md) · tailored · deep · deep-prepared
+- [Power Electronics Engineer](../../personal/embedded/ultraviolette/power-electronics-engineer/README.md) · tailored · deep

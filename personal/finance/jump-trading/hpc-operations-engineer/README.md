@@ -2,10 +2,11 @@
 
 - Posting: https://www.jumptrading.com/hr/job?gh_jid=6786146
 - Location: Sydney and Mumbai (india)
-- Status: **tailored** · tier mass · score 72 · eligibility stretch
+- Status: **held** · tier mass · score 72 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `877a4fa1ee` (state branch `jobhunt-state`, `applications/877a4fa1ee/`)
-- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (At least 2 years of professional experience with Linux systems)
+- Hold: HOLD: only 0% of the posting's keywords are backed by the KB (real gaps: HPC)
+- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

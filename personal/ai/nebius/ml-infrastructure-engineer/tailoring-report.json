@@ -16,11 +16,6 @@
    "shown": "Machine Learning Engineer",
    "official": "Machine Learning Engineer",
    "why": "profile title kept (mirror cap of 2 reached)"
-  },
-  "exp-dcpr": {
-   "shown": "Forward Deployed Engineer",
-   "official": "Forward Deployed Engineer",
-   "why": "profile title kept (mirror cap of 2 reached)"
   }
  },
  "tracks": [
@@ -29,65 +24,14 @@
   "backend"
  ],
  "pages": 1,
- "fill": 0.988,
+ "fill": 0.975,
  "keywords": {
-  "jd_keywords_evidenced": [
-   "Python",
-   "PyTorch",
-   "CUDA",
-   "vLLM",
-   "SGLang",
-   "LLM inference",
-   "TensorRT",
-   "Docker",
-   "AWS",
-   "GCP",
-   "perf",
-   "profiling",
-   "LLM",
-   "Agentic",
-   "inference",
-   "batching",
-   "GPU",
-   "benchmarking",
-   "Kubernetes",
-   "networking",
-   "kernel",
-   "testing"
-  ],
-  "on_page": [
-   "Python",
-   "PyTorch",
-   "CUDA",
-   "vLLM",
-   "SGLang",
-   "LLM inference",
-   "TensorRT",
-   "Docker",
-   "AWS",
-   "GCP",
-   "perf",
-   "profiling",
-   "LLM",
-   "Agentic",
-   "inference",
-   "batching",
-   "GPU",
-   "benchmarking",
-   "Kubernetes",
-   "networking",
-   "kernel",
-   "testing"
-  ],
+  "jd_keywords_evidenced": [],
+  "on_page": [],
   "missing_with_evidence": [],
-  "jd_keywords_without_evidence": [
-   "JAX",
-   "ROCm",
-   "attention",
-   "Azure"
-  ],
+  "jd_keywords_without_evidence": [],
   "coverage": 1.0,
-  "jd_match": 0.846
+  "jd_match": null
  },
  "bullets": [
   {
@@ -97,44 +41,38 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.41",
+   "id": "exp-guaq.33",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.10",
+   "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.14",
+   "id": "exp-fettle.13",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.17",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.08",
+   "id": "exp-fettle.05",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.02",
+   "id": "exp-teachafy.07",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
@@ -145,6 +83,12 @@
    "status": "ship"
   },
   {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
@@ -152,6 +96,12 @@
   },
   {
    "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.04",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -173,38 +123,10 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "remote",
-   "gpu",
-   "first",
-   "docker",
-   "kubernetes",
-   "llm",
-   "sglang",
-   "python",
-   "aws"
+   "remote"
   ],
-  "in_kb_not_on_page": [
-   "vllm sglang",
-   "policy",
-   "early"
-  ],
-  "repeated_in_jd_not_in_kb": [
-   "visualise performance metrics",
-   "types pdf doc",
-   "txt rtf maximum",
-   "rtf maximum size",
-   "remote united states",
-   "remote europe remote",
-   "policy opens",
-   "pdf doc docx",
-   "netherlands remote europe",
-   "nebius nebius",
-   "machine learning",
-   "gpu platforms",
-   "gpu performance",
-   "first name",
-   "file types pdf"
-  ]
+  "in_kb_not_on_page": [],
+  "repeated_in_jd_not_in_kb": []
  },
  "gate": {
   "passed": true,

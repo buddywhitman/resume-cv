@@ -19,8 +19,9 @@ Fettle                                                                          
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-  Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which
-  enabled automated 24 h / 1 h reminder calls.
+  Designed Fettle's multi-tenant FastAPI backend, merging four healthcare products onto one PostgreSQL schema (38 tables, 69
+  indexes) with JWT-derived column tenancy, async SQLAlchemy 2.0 and Alembic. A new hospital became a config row instead of a
+  code fork.
 Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
@@ -29,10 +30,11 @@ Teachafy Labs                                                                   
   last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
 Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
-  Fixed recurring identity bugs across WhatsApp, Twilio and Frappe by standardizing phone handling (last-10 for ERP lookups, E.164 for
-  messaging) and working within Meta's 24-hour template rules.
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
+  and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
+  ~60%.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -40,13 +42,11 @@ HFT engine (C++20)
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
-ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch, SGLang, vLLM, CLIP
-Backend & Data: PostgreSQL, Redis, FastAPI, OAuth 2.0/2.1, REST APIs, web scraping, BigQuery, Celery, Django
+ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), RAG, vLLM, CLIP, LLM inference
+Backend & Data: FastAPI, OAuth 2.0/2.1, PostgreSQL, Redis, REST APIs, web scraping, Prisma, Qdrant, BigQuery
 Infra & Cloud: CI/CD, Docker, Linux, Git, Kubernetes (K8s), AWS, Cloudflare, GCP, Sentry
-Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
+Languages: Python, C++, SQL, Bash, C, LaTeX, TypeScript, Verilog
 Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
@@ -54,8 +54,8 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

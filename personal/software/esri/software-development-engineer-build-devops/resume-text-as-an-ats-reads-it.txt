@@ -19,16 +19,14 @@ Guaq AI                                                                         
   the next cron tick without a restart.
   Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
   self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
-  Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
 Software Development Engineer                                                                                         Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
   agent webhooks), running in Docker in CI.
-  Led the May 2026 outage post-mortem (Docker userland-proxy crash on 10K UDP ports, DNS override, CRLF configs, models
-  downloaded at runtime). Moved voice to host networking, baked models into images and added swap, cutting CPU 30% and
-  stabilizing a 4 GB host.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
 Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
@@ -37,24 +35,27 @@ Forward Deployed Engineer                                                       
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
   Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
   systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
-Infra & Cloud: CI/CD, Docker, Kubernetes, networking, AWS, Prometheus, observability, Linux, Git, Kubernetes (K8s)
+Infra & Cloud: CI/CD, Docker, AWS, Kubernetes, networking, Prometheus, observability, Linux, Git, Kubernetes (K8s)
+Practices: Security, Documentation, GDPR, Testing, compliance, unit testing, Agile, mentoring
 Backend & Data: REST APIs, REST, distributed systems, PostgreSQL, Redis, web scraping, FastAPI, OAuth 2.0/2.1
-Practices: GDPR, compliance, security, unit testing, architecture decision records, Agile, mentoring
-Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
-ML / AI: LiveKit Agents, AI agents, Model Context Protocol (MCP), OpenAI API, CLIP, LLM evaluation, PyTorch
+Languages: Python, Go, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
+Frontend: Accessibility, React, Core Web Vitals, Tailwind CSS
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

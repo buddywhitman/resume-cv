@@ -81,7 +81,7 @@ infra:
   docker:      {ats: [Docker, "Docker Compose"], level: expert, evidence: [exp-guaq, exp-dcpr, exp-fettle]}
   k8s:         {ats: ["Kubernetes (K8s)", HPA, autoscaling], level: proficient, evidence: [exp-dcpr, exp-council], note: "manifests + HPA for DCPR; ECS/Fargate for Council"}
   cicd:        {ats: ["CI/CD", "GitHub Actions"], level: expert, evidence: [exp-guaq, exp-dcpr]}
-  aws:         {ats: [AWS, "ECS", "Fargate", S3, ELB, CloudFront], level: proficient, evidence: [exp-council, exp-mttn, exp-fettle]}
+  aws:         {ats: [AWS, "ECS", "Fargate", S3, ELB, CloudFront, EC2, RDS], level: proficient, evidence: [exp-council, exp-mttn, exp-fettle, exp-guaq, exp-foodswipe, exp-krop], note: "exp-guaq, exp-foodswipe and exp-krop are owner-stated 2026-12-06; services to be listed (ledger aws_experience). Certificate wording: ledger aws_certification_wording."}
   gcp:         {ats: [GCP, "Cloud Storage (GCS)", "Vertex AI", "Cloud Run"], level: proficient, evidence: [exp-dcpr, exp-fettle]}
   cloudflare:  {ats: [Cloudflare, CDN], level: proficient, evidence: [exp-guaq, lead-hackathon-2024]}
   observability: {ats: [Sentry, Prometheus, Grafana, OpenTelemetry, "structured logging", Axiom, PostHog], level: proficient, evidence: [exp-guaq, exp-dcpr, exp-solarmobil], note: "OpenTelemetry: confirm (legacy only)"}

@@ -2,10 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/ClassDojo/9fd92594-833a-4b70-9c65-897b9042ed0c
 - Location: Remote (remote)
-- Status: **tailored** · tier mass · score 70 · eligibility stretch
+- Status: **closed** · tier mass · score 70 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `b98131f7af` (state branch `jobhunt-state`, `applications/b98131f7af/`)
-- Eligibility reasons: stretch: asks for up to 2 years (- 2+ years managing managers, with direct reports who were themselves people managers.)
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

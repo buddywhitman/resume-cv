@@ -394,7 +394,7 @@ entries:
   industries: [healthtech, medtech, research]
   company_fit: [research_lab, semis_hardware, big_tech]
   signals: [research, low_level]
-  claims: [scirep_date, scirep_results, patient_monitoring_alerts, biofeedback_hospital]
+  claims: [scirep_date, scirep_results, apb_paper, apb_results, patient_monitoring_alerts, biofeedback_hospital]
   weight: 7
   recency: 2026-07
   dossier: [dossiers/biomedical-research.md]
@@ -701,7 +701,7 @@ entries:
     - "Kumar, P., Koreboina, V. Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing. IEEE VTC 2026 (accepted)."
     - "Srinivasan, C.R., Kumar, P., Meenatchi Sundaram, S. Technical Validation of a Multimodal Emotion-Adaptive Biofeedback System for Autonomic Regulation. Scientific Reports (Springer Nature), 2026. doi:10.1038/s41598-026-46105-9"
     - "Reliable Causal Estimation under Latent Markov Confounding. AISTATS 2027 (CORE A), submitted. (Also the thesis for the MAHE × JHU BSPH data-science minor.)"
-    - "Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study. Applied Psychophysiology and Biofeedback (Springer Nature), accepted (position, date, DOI not on file)."
+    - "Srinivasan, C.R., Kumar, P., Meenatchi Sundaram, S. Effects of Closed-Loop Emotion-Adaptive Multimodal Biofeedback on Resting Autonomic Regulation and Stress in Young Adults: An Exploratory Pilot Randomized Controlled Intervention Study. Applied Psychophysiology and Biofeedback (Springer Nature), 2026. doi:10.1007/s10484-026-09816-3"
   status: ship
 
 - id: cred-patents

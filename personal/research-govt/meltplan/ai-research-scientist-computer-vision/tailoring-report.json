@@ -29,7 +29,7 @@
   "robotics"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.972,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -69,10 +69,10 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.07",
+   "id": "exp-guaq.44",
    "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
+   "grade": "A",
+   "status": "stretch"
   },
   {
    "id": "exp-solarmobil.13",
@@ -84,12 +84,6 @@
    "id": "exp-solarmobil.12",
    "entry": "exp-solarmobil",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.06",
-   "entry": "exp-solarmobil",
-   "grade": "R",
    "status": "ship"
   },
   {
@@ -146,10 +140,10 @@
    "pytorch"
   ],
   "in_kb_not_on_page": [
-   "object detection",
    "machine",
-   "models",
    "generative",
+   "models",
+   "object detection",
    "ocr"
   ],
   "repeated_in_jd_not_in_kb": [

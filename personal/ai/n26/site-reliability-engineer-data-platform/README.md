@@ -2,10 +2,9 @@
 
 - Posting: https://n26.com/en-eu/careers/positions/8378357?gh_jid=8378357
 - Location: Barcelona, Berlin (abroad)
-- Status: **held** · tier mass · score 55 · eligibility stretch
+- Status: **tailored** · tier mass · score 55 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `1187dbbe93` (state branch `jobhunt-state`, `applications/1187dbbe93/`)
-- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 1187dbbe93`
 - Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

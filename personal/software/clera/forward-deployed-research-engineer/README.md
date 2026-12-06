@@ -2,11 +2,11 @@
 
 - Posting: https://jobs.ashbyhq.com/Clera/b58482e6-b6c4-4072-8efa-9d7e8186a181
 - Location: Singapore (abroad)
-- Status: **held** · tier mass · score 64 · eligibility stretch
+- Status: **closed** · tier mass · score 64 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `984e039c79` (state branch `jobhunt-state`, `applications/984e039c79/`)
 - Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 984e039c79`
-- Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: unknown: could not read the description (page text too short)
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

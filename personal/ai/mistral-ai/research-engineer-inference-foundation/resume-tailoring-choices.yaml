@@ -1,0 +1,10 @@
+# Deep-tier override: Mistral AI · Research Engineer, Inference Foundation (Munich). Facts from career-kb only.
+headline: "Research Engineer, Inference · vLLM and SGLang contributor: scheduling, speculative decoding, kernels, MoE serving"
+summary: "Inference engineer in the open: FlowPrefill in vLLM's v1 scheduler (P99 TTFT down 21%), a fused Triton speculative-drafting kernel for SGLang (1.6-3.2x), disaggregated prefill/decode and MoE scheduling work in Microsoft Vidur, a CUDA kernel change in JPMorgan QOKit (4.9x), and a 35B MoE served on one 8 GB GPU."
+availability: "Graduating July 2027; available from then, able to relocate to Munich with support."
+track: ml-infra
+sections: [open_source, projects, experience, skills, education, publications]
+pin_entries: [oss, proj-homelab, proj-hft, exp-guaq]
+pin_bullets: [exp-guaq.44, oss.01, oss.02, oss.03, oss.04, oss.05, proj-homelab.02, proj-hft.01, exp-guaq.19]
+drop_entries: [proj-market-os, exp-teachafy, proj-risc-v]
+extra_keywords: ["GRPO", "VeRL", "reinforcement learning", "post-training", "vLLM", "SGLang", "inference", "prefill", "decode", "KV cache", "scheduling", "speculative decoding", "MoE", "CUDA", "Triton", "Kubernetes", "PyTorch", "disaggregated serving", "upstream"]

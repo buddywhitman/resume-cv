@@ -1,0 +1,10 @@
+# Deep-tier override: RunPod · Software Engineer (Full-Stack), Remote USA. Facts from career-kb only.
+headline: "Full-Stack Engineer · Python and TypeScript, SDKs, APIs, and open-source inference contributions"
+summary: "Full-stack engineer who ships end to end: solo-built a 616K-posting product with a public API, Python client, CLI and MCP server, a Next.js multi-tenant platform with 471 API tests, and a real-time React 19/TypeScript dashboard; open-source contributor to vLLM, SGLang and Microsoft Vidur."
+availability: "Remote; full-time from July 2027 (graduating), earlier part-time if useful."
+track: full-stack
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-guaq, exp-fettle, oss]
+pin_bullets: [exp-guaq.14, exp-guaq.09, exp-guaq.23, exp-fettle.18, exp-guaq.29, oss.01, oss.02]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v]
+extra_keywords: ["Python", "TypeScript", "React", "FastAPI", "Pydantic", "SDK", "API", "Docker", "open source", "full-stack", "GPU", "inference"]

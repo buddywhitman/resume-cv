@@ -1,0 +1,177 @@
+{
+ "title": "Software Engineer, C++ - 6 Month Internship Opportunity",
+ "company": "Tower Research Capital",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "unchanged"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "unchanged"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "unchanged"
+  }
+ },
+ "tracks": [
+  "quant-dev",
+  "backend",
+  "platform"
+ ],
+ "pages": 1,
+ "fill": 0.989,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "C++",
+   "Linux",
+   "TCP/IP",
+   "FPGA",
+   "throughput",
+   "latency",
+   "Networking",
+   "low latency",
+   "systems programming",
+   "compliance"
+  ],
+  "on_page": [
+   "Python",
+   "C++",
+   "Linux",
+   "TCP/IP",
+   "FPGA",
+   "throughput",
+   "latency",
+   "Networking",
+   "low latency",
+   "systems programming",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "shell",
+   "lock-free"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.846
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.07",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.14",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.02",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.05",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "projects",
+  "open_source",
+  "experience",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "fpga",
+   "linux",
+   "networking",
+   "udp",
+   "python",
+   "english",
+   "fix"
+  ],
+  "in_kb_not_on_page": [
+   "research",
+   "financial"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "tower research capital",
+   "networking tcp/ip",
+   "data structures algorithms",
+   "c++ month internship"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
