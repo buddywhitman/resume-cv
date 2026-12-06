@@ -5,15 +5,12 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [
-   "stage"
-  ],
+  "needs": [],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "unknown"
+  "verdict": "stretch"
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-26T02:16:22Z",
@@ -29,11 +26,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "scored",
  "tier": "mass",
  "title": "Device - Software Engineer (Firmware)",
  "track": "embedded",
- "updated_at": "2026-12-06T14:17:21Z",
+ "updated_at": "2026-12-06T14:18:42Z",
  "url": "https://jobs.ashbyhq.com/span/49e95a7b-944e-4b4c-8a25-2187c092a75d",
  "work_mode": null
 }

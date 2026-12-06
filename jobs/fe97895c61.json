@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Mistral AI",
+ "coverage": 1.0,
  "dedupe_key": "mistralaiappliedaiforwarddeployedengineercybersecurityeurope",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-16T14:20:39Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-06T14:18:51Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "fe97895c61",
+ "jd_match": 0.867,
  "location": "Paris",
  "location_scope": "abroad",
+ "packet": "applications/fe97895c61",
  "posted_at": "2026-07-09",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -29,11 +40,11 @@
  ],
  "score": 79,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Applied AI, Forward Deployed Engineer - CyberSecurity (Europe)",
  "track": "forward-deployed",
- "updated_at": "2026-12-04T02:31:53Z",
+ "updated_at": "2026-12-06T14:19:51Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/647be1ec-19d1-421c-9c49-6bbf12c0c93a",
  "work_mode": null
 }

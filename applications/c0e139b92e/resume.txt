@@ -1,52 +1,51 @@
-                                                       Pulkit Kumar
+                                                        Pulkit Kumar
 +91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
-                                Applied AI Engineer, ML Infrastructure Engineer / Devops - EMEA
-              Bengaluru, India (IST, UTC+5:30) · Remote immediately; able to relocate from May 2027 (requires visa sponsorship).
-Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel
-speculative decoding to SGLang (1.6-3.2x faster draft kernel); ran a production voice-AI stack for hospitals at <800 ms first response;
-built a C++20 matching engine at 27 ns p99.
-OPEN SOURCE
-  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
-  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-  Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative
-  decoding, scheduler preemption, MoE serving simulation, GPU kernels).
+          Applied AI Engineer, ML Infrastructure · self-hosted AI in production, Kubernetes, CI/CD, AWS and GCP
+       Bengaluru, India (IST, UTC+5:30) · Graduating July 2027; able to relocate within Europe from then with visa support, remote before.
+Runs AI products on infrastructure I operate: a trilingual voice agent on self-hosted LiveKit (first response 4 s to under 800 ms on a 4 GB
+host), a 616K-posting index on a self-hosted Linux server, a Kubernetes pipeline with autoscaling that produced 50TB+ of output on GCS,
+AWS ECS/Fargate at 10x burst, and a parallel CI/CD DAG (1,957 tests in 25 s).
 EXPERIENCE
-Chief Technology Officer (Applied AI Engineer)                                                                       Jul 2026 - Present
-Guaq AI                                                                                                                   Bengaluru, IN
-  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-  integrations, with 92% re-verified live each week.
+Chief Technology Officer (Applied AI Engineer)                                                                          Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
   Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
   dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
   copies, and Tailscale-only admin access.
-Applied AI Engineer                                                                                                Jan 2026 - Jun 2026
-Fettle                                                                                                                   Hyderabad, IN
-  Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
-  Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
-  Led the May 2026 outage post-mortem (Docker userland-proxy crash on 10K UDP ports, DNS override, CRLF configs, models
-  downloaded at runtime). Moved voice to host networking, baked models into images and added swap, cutting CPU 30% and
-  stabilizing a 4 GB host.
-  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-  with S3 uploads, bookings, notifications and HR analytics.
-Machine Learning Engineer                                                                                          Jul 2025 - Dec 2025
-Teachafy Labs                                                                                                             Bengaluru, IN
-  Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
-  API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
-  Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
-  OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
+  Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
+  self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
+  Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+Applied AI Engineer                                                                                                   Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Ran a trilingual voice agent reliably on a 4 GB host by capping live calls with crash-safe Redis TTL locks and tuning SIP and echo-
+  cancellation warm-up, which removed clipped first audio and OOM crashes.
+  Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
+  agent webhooks), running in Docker in CI.
+Dev Team Lead                                                                                                       Dec 2024 - Nov 2025
+Student Council, MIT Manipal                                                                                                   Manipal, IN
+  Led the Student Council dev team building distributed ticketing for MAHE’s cultural fest on AWS ECS/Fargate with autoscaling,
+  sustaining 10× burst loads at 99.99% uptime during peak booking windows, validated with JMeter at 100K+ requests/hour.
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative
+  decoding, scheduler preemption, MoE serving simulation, GPU kernels).
 PROJECTS
-HFT engine (C++20)
-  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
-  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 Self-hosted Linux infrastructure (homelab)
-  Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
-  hosted multi-agent coding stack.
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
 SKILLS
-Infra & Cloud: CI/CD, Docker, AWS, Kubernetes, GCP, Linux, Git, Kubernetes (K8s), Cloudflare, Sentry
-ML / AI: GPU, PyTorch, inference, LiveKit Agents, AI agents, Model Context Protocol (MCP), OpenAI API, vLLM
-Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
-Backend & Data: PostgreSQL, Redis, FastAPI, OAuth 2.0/2.1, REST APIs, web scraping, Django, BigQuery, Celery
+Infra & Cloud: CI/CD, Docker, Linux, AWS, GCP, Kubernetes, observability, Git, Kubernetes (K8s), Cloudflare
+ML / AI: GPU, PyTorch, inference, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, vLLM
+Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
+Backend & Data: PostgreSQL, REST APIs, Redis, web scraping, FastAPI, OAuth 2.0/2.1, BigQuery, Celery, Django
 Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)

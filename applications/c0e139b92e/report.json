@@ -12,19 +12,24 @@
    "official": "Founding Engineer",
    "why": "mirrors the posting's role words"
   },
-  "exp-teachafy": {
-   "shown": "Machine Learning Engineer",
-   "official": "Machine Learning Engineer",
+  "exp-council": {
+   "shown": "Dev Team Lead",
+   "official": "Dev Team Lead",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
    "why": "profile title kept (mirror cap of 2 reached)"
   }
  },
  "tracks": [
+  "platform",
   "ml-infra",
-  "ai-eng",
-  "full-stack"
+  "ai-eng"
  ],
  "pages": 1,
- "fill": 0.989,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -33,9 +38,11 @@
    "CI/CD",
    "AWS",
    "GCP",
+   "Linux",
    "inference",
    "GPU",
-   "Kubernetes"
+   "Kubernetes",
+   "observability"
   ],
   "on_page": [
    "Python",
@@ -44,9 +51,11 @@
    "CI/CD",
    "AWS",
    "GCP",
+   "Linux",
    "inference",
    "GPU",
-   "Kubernetes"
+   "Kubernetes",
+   "observability"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
@@ -56,15 +65,9 @@
    "Azure"
   ],
   "coverage": 1.0,
-  "jd_match": 0.692
+  "jd_match": 0.733
  },
  "bullets": [
-  {
-   "id": "exp-guaq.01",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
   {
    "id": "exp-guaq.41",
    "entry": "exp-guaq",
@@ -72,55 +75,61 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.10",
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.14",
+   "id": "exp-fettle.23",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
+   "id": "exp-fettle.08",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.02",
-   "entry": "exp-teachafy",
+   "id": "exp-council.01",
+   "entry": "exp-council",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.03",
-   "entry": "exp-teachafy",
-   "grade": "V",
+   "id": "exp-teachafy.01",
+   "entry": "exp-dcpr",
+   "grade": "R",
    "status": "ship"
   },
   {
-   "id": "proj-hft.01",
-   "entry": "proj-hft",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "proj-homelab.02",
+   "id": "proj-homelab.01",
    "entry": "proj-homelab",
    "grade": "A",
    "status": "ship"
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -135,11 +144,12 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
-  "open_source",
   "experience",
+  "open_source",
   "projects",
   "skills",
   "education",
@@ -150,17 +160,18 @@
   "shared_on_page": [
    "applied",
    "gpu",
-   "english",
    "python",
    "docker",
    "kubernetes",
    "deployed",
-   "pytorch"
+   "pytorch",
+   "linux"
   ],
   "in_kb_not_on_page": [
    "policy",
    "sales",
    "site",
+   "english",
    "cto"
   ],
   "repeated_in_jd_not_in_kb": [

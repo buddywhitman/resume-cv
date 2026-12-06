@@ -69,3 +69,4 @@ Each line is a candidate for scraper/targets.json.
 - Syntiant · `workable:syntiant` · not in the catalogue
 - Ajaia · `workable:ajaia` · not in the catalogue
 - Huzzle · `workable:huzzle` · not in the catalogue
+- Digitals · `workable:digitals` · not in the catalogue
