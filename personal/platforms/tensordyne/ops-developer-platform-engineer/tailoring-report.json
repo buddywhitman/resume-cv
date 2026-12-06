@@ -31,6 +31,7 @@
    "agentic workflows",
    "Docker",
    "CI/CD",
+   "AWS",
    "GCP",
    "Linux",
    "Git",
@@ -44,6 +45,7 @@
    "agentic workflows",
    "Docker",
    "CI/CD",
+   "AWS",
    "GCP",
    "Linux",
    "Git",
@@ -59,7 +61,7 @@
    "MLOps"
   ],
   "coverage": 1.0,
-  "jd_match": 0.786
+  "jd_match": 0.8
  },
  "bullets": [
   {

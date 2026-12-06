@@ -24,7 +24,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.997,
+ "fill": 0.984,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -56,22 +56,23 @@
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
-   "fine-tuning"
+   "fine-tuning",
+   "reinforcement learning"
   ],
   "coverage": 1.0,
-  "jd_match": 0.923
+  "jd_match": 0.857
  },
  "bullets": [
+  {
+   "id": "exp-guaq.44",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "stretch"
+  },
   {
    "id": "exp-guaq.01",
    "entry": "exp-guaq",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.27",
-   "entry": "exp-guaq",
-   "grade": "R",
    "status": "ship"
   },
   {

@@ -8,11 +8,11 @@ Redesign how Claude interacts with external data sources: new information-archit
 ## Fit (career-kb only)
 - Retrieval, ranking and indexing at scale: Employed's in-process feed engine over ~540K rows (feed 2.2 s to 0.1 s, search 9 s to 0.04 s), eligibility-filtered ranking, and a 616K-posting verified index.
 - Agent surface: MCP server with OAuth 2.1 plus npm CLI used from Claude and ChatGPT and 10+ agent marketplaces; a streaming-drain contribution to the Anthropic Python SDK (#1649).
-- Evaluation: query evaluation suite sped 1,364x with PRD precision 0.60 to 1.00; reproducible research pipelines with generated numbers checked in CI; RAG over legal and zoning documents citing exact document and page (~98%).
+- Evaluation: query evaluation suite sped 1,364x with PRD precision 0.60 to 1.00; reproducible research pipelines with generated numbers checked in CI; RAG over legal and zoning documents with LangChain citing exact document and page (92% page-level; see ledger `dcpr_rag_accuracy_conflict`).
 - Research: first-authored a causal-inference paper that is under review (say only "under review"; name no venue, no reviewer feedback, no repo link).
 
 ## Gaps, state plainly
-- No fine-tuning or reinforcement-learning work on language models on file (the posting asks for it): the biggest gap. Do not claim the GRPO or VeRL work unless the owner confirms it is real.
+- Post-training: the owner confirmed on 2026-12-06 that the VeRL/miles GRPO rollout work is real (async rollouts on synthetic and semi-synthetic data, Guaq AI consulting; ledger `linkedin_post_training_claim`, now stretch). No model, task, reward, scale or repo is on file: the line is safe only in the ledger's wording, and an interview will ask for those details. This is now a strength for the role's RL line, not a gap; supervised fine-tuning is still not on file.
 - "Very experienced Python programmer" at a research-lab level; this is a student profile with one summer-length gap to a typical hire; the role level is unknown.
 - US relocation and a visa are needed; graduation July 2027. Owner decision.
 

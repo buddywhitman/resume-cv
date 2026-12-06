@@ -3531,3 +3531,24 @@ bullets:
   skills: [linux, docker]
   nameable: true
   source: ops/edge-node/README.md home directory map (2026-11-14)
+
+- id: exp-guaq.44
+  entry: exp-guaq
+  component: null
+  status: stretch
+  grade: A
+  tracks:
+  - research
+  - ml-eng
+  - ml-infra
+  - ai-eng
+  length: 1-line
+  text: Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation consulting.
+  short: Delivered async VeRL/miles GRPO rollouts on synthetic data.
+  claims:
+  - linkedin_post_training_claim
+  skills:
+  - rl
+  - post_training
+  nameable: true
+  source: LinkedIn Profile.pdf (Guaq AI); owner confirmed real in chat 2026-12-06; ledger linkedin_post_training_claim

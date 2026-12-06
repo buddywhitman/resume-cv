@@ -5,6 +5,6 @@ availability: "Graduating July 2027; available from then, able to relocate to Mu
 track: ml-infra
 sections: [open_source, projects, experience, skills, education, publications]
 pin_entries: [oss, proj-homelab, proj-hft, exp-guaq]
-pin_bullets: [oss.01, oss.02, oss.03, oss.04, oss.05, proj-homelab.02, proj-hft.01, exp-guaq.19]
+pin_bullets: [exp-guaq.44, oss.01, oss.02, oss.03, oss.04, oss.05, proj-homelab.02, proj-hft.01, exp-guaq.19]
 drop_entries: [proj-market-os, exp-teachafy, proj-risc-v]
-extra_keywords: ["vLLM", "SGLang", "inference", "prefill", "decode", "KV cache", "scheduling", "speculative decoding", "MoE", "CUDA", "Triton", "Kubernetes", "PyTorch", "disaggregated serving", "upstream"]
+extra_keywords: ["GRPO", "VeRL", "reinforcement learning", "post-training", "vLLM", "SGLang", "inference", "prefill", "decode", "KV cache", "scheduling", "speculative decoding", "MoE", "CUDA", "Triton", "Kubernetes", "PyTorch", "disaggregated serving", "upstream"]

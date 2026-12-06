@@ -13,7 +13,7 @@ Prepared 2026-12-05. Nothing sent. Apply on the Tensordyne careers page for job 
 - Agentic workflows: MCP server and CLI used from Claude and ChatGPT; heavy coding-agent use.
 
 ## Gaps, state plainly
-- Terraform, GCP and Flyte: none on file. Rust: only a light mention in the KB; do not claim it.
+- Terraform: unverified in the KB (do not claim); Flyte and Rust: none on file. GCP: GCS and Gemini pipelines (50TB+ of output, service-account auth, Kubernetes HPA) and Cloud Storage in the skills taxonomy (proficient). AWS: ECS/Fargate and S3.
 - No on-call team experience at a company; no internal-platform work for a team of engineers (mentoring on a student team only).
 - Munich requires relocation or a contractor arrangement; graduation July 2027.
 

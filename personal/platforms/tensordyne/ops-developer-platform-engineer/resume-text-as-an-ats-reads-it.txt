@@ -43,7 +43,7 @@ Self-hosted Linux infrastructure (homelab)
   Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
   systemd units on NAS-backed storage, with scripted database backups.
 SKILLS
-Infra & Cloud: CI/CD, Docker, Linux, Git, GCP, Kubernetes, AWS, Cloudflare, Kubernetes (K8s), Sentry
+Infra & Cloud: CI/CD, Docker, Linux, Git, AWS, GCP, Kubernetes, Cloudflare, Kubernetes (K8s), Sentry
 ML / AI: agentic workflows, throughput, agentic, inference, OpenAI API, LiveKit Agents, vLLM, CLIP, PyTorch
 Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
 Backend & Data: OAuth 2.0/2.1, PostgreSQL, REST APIs, Redis, web scraping, FastAPI, BigQuery, Celery, Django

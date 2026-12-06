@@ -81,14 +81,21 @@
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
    "Rust",
+   "reinforcement learning",
    "load balancing",
    "RDMA",
    "cache"
   ],
   "coverage": 1.0,
-  "jd_match": 0.857
+  "jd_match": 0.828
  },
  "bullets": [
+  {
+   "id": "exp-guaq.44",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "stretch"
+  },
   {
    "id": "exp-guaq.01",
    "entry": "exp-guaq",
@@ -103,12 +110,6 @@
   },
   {
    "id": "exp-fettle.20",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.11",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
@@ -185,8 +186,8 @@
   ],
   "in_kb_not_on_page": [
    "vllm sglang",
-   "moe models",
-   "policy"
+   "policy",
+   "moe models"
   ],
   "repeated_in_jd_not_in_kb": [
    "inference stack",
