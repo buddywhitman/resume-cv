@@ -8,11 +8,11 @@ ChatGPT.
 EXPERIENCE
 Chief Technology Officer (Forward Deployed Engineer)                                                                    Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
+  Shipped 8 vertical AI-agent demo dashboards (hospitality, real estate, F&B, retail, finance, education, government, events) used in
+  Guaq's sales motion, with a documented production design (n8n ingress, Dify RAG, ~80/20 local-Llama/Gemini routing).
   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
   result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
   downloads.
-  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-  integrations, with 92% re-verified live each week.
 Forward Deployed Engineer                                                                                             Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Deployed and ran the agent for a multi-specialty hospital: onboarded a 38-doctor, ~20-department directory, Excel patient ingestion
@@ -43,7 +43,7 @@ HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 SKILLS
-ML / AI: AI agents, LLM, agents, LLMs, RAG, agentic, OpenAI API, LiveKit Agents, vLLM, CLIP, LLM evaluation
+ML / AI: AI agents, LLM, RAG, agents, LLMs, agentic, OpenAI API, LiveKit Agents, vLLM, CLIP, LLM evaluation
 Practices: customer-facing, documentation, security, unit testing, Agile, architecture decision records
 Languages: Python, SQL, C++, Bash, C, LaTeX, TypeScript, Verilog
 Backend & Data: data pipelines, OAuth 2.0/2.1, Redis, FastAPI, PostgreSQL, REST APIs, web scraping, BigQuery
@@ -56,6 +56,6 @@ PUBLICATIONS, PATENTS & HONOURS
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
   Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 
