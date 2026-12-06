@@ -383,10 +383,13 @@ _T = [
    ("treasury", "Treasury & Capital", "treasury|cash management|liquidity management|"
     "fx trader corporate|capital planning", []),
    ("credit_risk", "Credit, Risk & Underwriting", "credit analyst|credit risk|"
-    "underwriter|underwriting|loan officer|collections analyst|"
+    "underwriter|underwriting|loan officer|collections analyst|collections manager|"
+    "collections executive|collections specialist|collections associate|credit and collections|"
     "market risk|counterparty risk|model risk|risk analyst|risk manager", []),
    ("insurance", "Insurance & Actuarial", "actuary|actuarial|insurance analyst|"
-    "claims adjuster|claims manager|reinsurance|policy administration|"
+    "claims adjuster|claims manager|claims associate|claims management|claims processor|"
+    "claims analyst|claims executive|claims specialist|claims examiner|claims representative|"
+    "reinsurance|policy administration|"
     "insurance underwriter|loss control surveyor|insurance surveyor|"
     "loss adjuster|claims surveyor|risk surveyor|loss control", []),
    ("fin_ops", "Banking & Finance Operations", "banking operations|trade settlement|order to cash|procure to pay|o2c|p2p process|"
