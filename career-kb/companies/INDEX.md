@@ -81,13 +81,13 @@
 | [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
 | [Mercury](mercury.md) |  | 1 | 0 |
 | [Microsoft](microsoft.md) |  | 2 | 2 |
-| [Mistral AI](mistral-ai.md) |  | 2 | 0 |
+| [Mistral AI](mistral-ai.md) |  | 3 | 0 |
 | [N26](n26.md) |  | 1 | 0 |
 | [n8n](n8n.md) | Raised $5200M | 1 | 0 |
 | [Nebius](nebius.md) | Public | 2 | 0 |
 | [NK Securities Research](nk-securities-research.md) | Established | 2 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
-| [OpenAI](openai.md) |  | 2 | 1 |
+| [OpenAI](openai.md) |  | 3 | 1 |
 | [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Parspec](parspec.md) | Series A | 1 | 0 |

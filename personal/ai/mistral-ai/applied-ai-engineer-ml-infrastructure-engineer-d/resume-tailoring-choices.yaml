@@ -1,0 +1,10 @@
+# Deep-tier override: Mistral AI · Applied AI Engineer, ML Infrastructure / DevOps - EMEA (Paris). Facts from career-kb only. Real gaps: no job titled DevOps or SRE (the 2+ years bar), no Terraform or Ansible on file, no Azure.
+headline: "Applied AI Engineer, ML Infrastructure · self-hosted AI in production, Kubernetes, CI/CD, AWS and GCP"
+summary: "Runs AI products on infrastructure I operate: a trilingual voice agent on self-hosted LiveKit (first response 4 s to under 800 ms on a 4 GB host), a 616K-posting index on a self-hosted Linux server, a Kubernetes pipeline with autoscaling that produced 50TB+ of output on GCS, AWS ECS/Fargate at 10x burst, and a parallel CI/CD DAG (1,957 tests in 25 s)."
+availability: "Graduating July 2027; able to relocate within Europe from then with visa support, remote before."
+track: platform
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-fettle, exp-guaq, exp-dcpr, exp-council, oss]
+pin_bullets: [exp-fettle.20, exp-fettle.14, exp-fettle.23, exp-guaq.41, exp-guaq.13, exp-dcpr.02, exp-dcpr.01, exp-council.01, oss.01]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+extra_keywords: ["Kubernetes", "Docker", "CI/CD", "AWS", "GCP", "infrastructure", "deployment", "production", "Python", "GPU", "customers", "ML infrastructure", "observability", "Linux"]
