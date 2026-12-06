@@ -3,8 +3,8 @@
 A user who tracks companies on the profile page and turns on "email me" gets the roles that
 were posted at those companies since their last email. Cadence is set by plan:
 
-    Pro       at most one digest a week
-    Ultimate  at most one digest a day
+    Pro       at most one digest a month
+    Ultimate  at most one digest a week
     Free      never (company alerts are a paid feature; see dashboard.tier_allows)
 
 Each notification is emailed once: a sent row gets emailed_at, so a retry or a second run
@@ -34,7 +34,7 @@ PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip(
 UA = "EmployedAlerts/1.0 (+https://jobs.guaqai.me)"
 
 # Days between digests, per plan. A plan missing from this map gets no email.
-CADENCE_DAYS = {"pro": 7, "ultimate": 1}
+CADENCE_DAYS = {"pro": 30, "ultimate": 7}
 MAX_ROWS_PER_EMAIL = 40
 
 

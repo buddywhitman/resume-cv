@@ -84,13 +84,13 @@ class CadenceTests(unittest.TestCase):
     def test_free_never_gets_email(self):
         self.assertFalse(email_alerts.is_due("free", None, self.NOW))
 
-    def test_pro_is_weekly(self):
-        self.assertTrue(email_alerts.is_due("pro", self.NOW - timedelta(days=7), self.NOW))
-        self.assertFalse(email_alerts.is_due("pro", self.NOW - timedelta(days=6, hours=23), self.NOW))
+    def test_pro_is_monthly(self):
+        self.assertTrue(email_alerts.is_due("pro", self.NOW - timedelta(days=30), self.NOW))
+        self.assertFalse(email_alerts.is_due("pro", self.NOW - timedelta(days=29), self.NOW))
 
-    def test_ultimate_is_daily(self):
-        self.assertTrue(email_alerts.is_due("ultimate", self.NOW - timedelta(days=1), self.NOW))
-        self.assertFalse(email_alerts.is_due("ultimate", self.NOW - timedelta(hours=23), self.NOW))
+    def test_ultimate_is_weekly(self):
+        self.assertTrue(email_alerts.is_due("ultimate", self.NOW - timedelta(days=7), self.NOW))
+        self.assertFalse(email_alerts.is_due("ultimate", self.NOW - timedelta(days=6), self.NOW))
 
     def test_never_sent_is_due_immediately(self):
         self.assertTrue(email_alerts.is_due("pro", None, self.NOW))

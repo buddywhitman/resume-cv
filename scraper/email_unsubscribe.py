@@ -5,7 +5,7 @@ account activity by muting a newsletter).
 Two scopes:
   * "campaign": announcements like the v1.0 release. Opting out here is forever, for every
     future campaign, until the person signs up again.
-  * "digest": the monthly/weekly job digest email. Opting out here only turns off the email
+  * "digest": the quarterly/monthly/weekly job digest email. Opting out here only turns off the email
     channel of the digest; Telegram digests (a separate, explicit toggle) are untouched.
 
 The link in every email carries a signed token, so unsubscribing needs no sign-in: a token

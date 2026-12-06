@@ -713,3 +713,15 @@ route through `dashboard._intel_compute` -> `labour_market.compute`, so they sha
 - `/hiring-intelligence*` pages are rendered once per audience per day.
 - Staff test every audience from their own account at `/?view=intel` (switch with the audience pills).
   To see real seat behaviour (trial caps included), run `python .agent/e2e-open.py [edu gov vc quant]`.
+
+## Email budget (Resend free tier: 100 a day, 3,000 a month)
+
+| Mail | Cadence |
+|---|---|
+| Role digest | Free quarterly, Pro monthly, Ultimate weekly. At most `DIGEST_DAILY_EMAIL_CAP` (default 30) emails per daily run, paid then most overdue first; the rest roll to the next day. |
+| New-role alerts (email) | Ultimate weekly, Pro monthly. Telegram and in-app still after each scrape. |
+| Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
+| Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
+| Outreach (#227) | At most 10 a weekday, sent by hand. |
+
+That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.

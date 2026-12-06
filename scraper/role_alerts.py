@@ -2,6 +2,9 @@
 Profile tab), narrowed to the fields they picked for each company, on every channel they have
 on: the in-app Notifications tab, email and Telegram.
 
+Email goes at most weekly (Ultimate) or monthly (Pro), to stay inside the Resend free tier;
+Telegram and the Notifications tab still update after each scrape.
+
 Runs after each scrape (the edge cron chains it after scraper.py, about every 8 hours), so a
 check happens exactly when there can be something new, and nothing is sent when nothing
 matched. A paid feature (Pro and Ultimate), like following companies itself. Each alert is
@@ -25,7 +28,8 @@ log = logging.getLogger("job_scraper.role_alerts")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 MAX_ROLES = 25
 # An alert older than this is never sent: it is news only while the role is new.
-FRESH_FOR = timedelta(days=14)
+FRESH_FOR = timedelta(days=31)       # must outlast the longest email wait
+EMAIL_EVERY = {"ultimate": timedelta(days=7)}   # any other paid plan: monthly
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS role_alert_state (
@@ -34,6 +38,7 @@ CREATE TABLE IF NOT EXISTS role_alert_state (
     sent_at     TIMESTAMPTZ
 );
 ALTER TABLE role_alert_state ALTER COLUMN last_job_id SET DEFAULT 0;
+ALTER TABLE role_alert_state ADD COLUMN IF NOT EXISTS emailed_at TIMESTAMPTZ;
 """
 
 
@@ -154,6 +159,14 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
             to_email = email if (email and "@" in email and not email.endswith(".local")
                                  and notification_prefs.is_enabled(cur, clerk_id, "email", "role_alerts", email=email)) else None
             to_chat = chat if (chat and tg_on and notification_prefs.is_enabled(cur, clerk_id, "telegram", "role_alerts")) else None
+            if to_email:
+                cur.execute("SELECT emailed_at FROM role_alert_state WHERE clerk_id = %s;", (clerk_id,))
+                row = cur.fetchone()
+                last = row[0] if row else None
+                if last and now - last < EMAIL_EVERY.get((plan or "").lower(), timedelta(days=30)):
+                    to_email = None
+                    if not to_chat:
+                        continue            # email is their only push: keep the roles queued
             if dry_run:
                 report["sent"] += 1
                 print(f"would send {len(roles)} to {clerk_id} via "
@@ -166,6 +179,9 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
                 try:
                     send_email(to_email, subject(roles), text, body, headers)
                     sent += 1
+                    cur.execute("INSERT INTO role_alert_state (clerk_id, sent_at, emailed_at) VALUES (%s, %s, %s) "
+                                "ON CONFLICT (clerk_id) DO UPDATE SET emailed_at = EXCLUDED.emailed_at;",
+                                (clerk_id, now, now))
                 except Exception as e:
                     log.warning("role alert email failed for %s: %s", clerk_id, e)
             if to_chat:

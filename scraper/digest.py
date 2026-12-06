@@ -1,8 +1,12 @@
 """Scheduled role digests, sent by Telegram and email.
 
 Who gets what (one cadence per plan, never two):
-  * Free: monthly, the same roles the feed shows them (FREE_TIER_ROWS), in the feed's order.
-  * Pro: weekly. Ultimate: daily. The top roles, in the feed's order.
+  * Free: quarterly, the same roles the feed shows them (FREE_TIER_ROWS), in the feed's order.
+  * Pro: monthly. Ultimate: weekly. The top roles, in the feed's order.
+
+Email volume is capped per run (DAILY_EMAIL_CAP) so the Resend free tier (100 a day, 3,000 a
+month) also covers alerts, account mail and outreach. The most overdue go first, paid before
+free; the rest stay due and roll into the next day, which spreads everyone across the month.
 
 The role list comes from a feed callable the caller supplies, so the same matching the feed uses
 decides what is sent, and this module only decides who is due and how the message reads. Each
@@ -21,9 +25,11 @@ import notification_prefs
 
 FREE_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 PAID_ROWS = int(os.getenv("DIGEST_PAID_ROWS", "15"))
-PERIOD = {"free": timedelta(days=30), "pro": timedelta(days=7), "ultimate": timedelta(days=1)}
-LABEL = {"free": "Your monthly job digest", "pro": "Your weekly job digest",
-         "ultimate": "Your daily job digest"}
+PERIOD = {"free": timedelta(days=90), "pro": timedelta(days=30), "ultimate": timedelta(days=7)}
+DAILY_EMAIL_CAP = int(os.getenv("DIGEST_DAILY_EMAIL_CAP", "30"))
+LABEL = {"free": "Your quarterly job digest", "pro": "Your monthly job digest",
+         "ultimate": "Your weekly job digest"}
+HOW_OFTEN = {"free": "every three months", "pro": "once a month", "ultimate": "once a week"}
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me")
 
 STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CCFF33",
@@ -91,7 +97,7 @@ CREATE INDEX IF NOT EXISTS idx_digest_sends_clerk ON digest_sends (clerk_id, sen
 
 
 def cadence_for(plan_tier: str) -> str:
-    """"free" (monthly), "pro" (weekly) or "ultimate" (daily). Anything unknown is free."""
+    """"free" (quarterly), "pro" (monthly) or "ultimate" (weekly). Anything unknown is free."""
     plan = (plan_tier or "free").lower()
     return plan if plan in ("pro", "ultimate") else "free"
 
@@ -106,7 +112,7 @@ def is_due(plan_tier: str, last_sent_at, now: datetime) -> bool:
         return True
     if last_sent_at.tzinfo is None:
         last_sent_at = last_sent_at.replace(tzinfo=timezone.utc)
-    # A few hours' slack, so a daily run that starts a little earlier than yesterday's
+    # A few hours' slack, so a run that starts a little earlier than the last one
     # still sends rather than slipping a whole day.
     return now - last_sent_at >= PERIOD[cadence_for(plan_tier)] - timedelta(hours=3)
 
@@ -176,13 +182,14 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str 
     <a href="{PUBLIC_BASE_URL}/feed" class="email-btn-primary" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
   </td></tr>
   <tr><td class="email-footer-band" style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
-    You get this because digests are on for your account.
+    You get this {HOW_OFTEN[cadence_for(plan_tier)]} because digests are on for your account.
     <a href="{unsub_url}" style="color:{st["cream"]};text-decoration:underline">Turn off this email</a>
   </td></tr>
 </table>
 </td></tr></table></body></html>"""
 
     text = f"{label}\n\n" + "\n".join(lines) + f"\n\nOpen your feed: {PUBLIC_BASE_URL}/feed" \
+           f"\nYou get this {HOW_OFTEN[cadence_for(plan_tier)]} because digests are on for your account." \
            f"\nTurn off this email: {unsub_url}"
     return label, text, html_body
 
@@ -218,23 +225,36 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
     the two channels are independent."""
     import user_notify  # noqa: E402
     now = now or datetime.now(timezone.utc)
-    report = {"due": 0, "sent": 0, "skipped": 0, "failed": 0}
+    report = {"due": 0, "sent": 0, "skipped": 0, "failed": 0, "deferred": 0}
+    emailed = 0
     with conn.cursor() as cur:
         cur.execute(SCHEMA_SQL)
+        seen = []
         for acct in accounts:
             cur.execute("SELECT MAX(sent_at) FROM digest_sends WHERE clerk_id = %s;", (acct["clerk_id"],))
-            last = cur.fetchone()[0]
+            seen.append((acct, cur.fetchone()[0]))
+        # paid first, then never sent, then longest waiting
+        seen.sort(key=lambda x: (cadence_for(x[0].get("plan_tier")) == "free", x[1] is not None,
+                                 x[1].timestamp() if x[1] else 0))
+        for acct, last in seen:
             plan = acct.get("plan_tier") or "free"
             if not is_due(plan, last, now):
                 report["skipped"] += 1
                 continue
             report["due"] += 1
+            if acct.get("email") and emailed >= DAILY_EMAIL_CAP and not acct.get("telegram_chat"):
+                report["deferred"] += 1
+                continue
             if dry_run:
+                emailed += bool(acct.get("email"))
                 continue
             roles = feed(acct["clerk_id"], rows_for(plan))[:rows_for(plan)]
             email = acct.get("email")
             if email and not notification_prefs.is_enabled(cur, acct["clerk_id"], "email", "digest", email=email):
                 email = None
+            if email and emailed >= DAILY_EMAIL_CAP:
+                email = None            # over today's cap: Telegram still goes
+            emailed += bool(email)
             telegram_chat = acct.get("telegram_chat")
             if telegram_chat and not notification_prefs.is_enabled(cur, acct["clerk_id"], "telegram", "digest"):
                 telegram_chat = None

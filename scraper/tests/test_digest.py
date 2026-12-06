@@ -19,14 +19,19 @@ class Cadence(unittest.TestCase):
         self.assertEqual(digest.cadence_for("pro"), "pro")
         self.assertEqual(digest.cadence_for("ultimate"), "ultimate")
         self.assertEqual(digest.cadence_for("anything else"), "free")
-        # Free never weekly, Pro never monthly-only or daily, Ultimate daily.
-        self.assertFalse(digest.is_due("free", NOW - timedelta(days=8), NOW))
+        # Free quarterly, Pro monthly, Ultimate weekly (Resend free-tier budget).
+        self.assertFalse(digest.is_due("free", NOW - timedelta(days=60), NOW))
+        self.assertTrue(digest.is_due("free", NOW - timedelta(days=90), NOW))
         self.assertFalse(digest.is_due("pro", NOW - timedelta(days=1), NOW))
-        self.assertTrue(digest.is_due("ultimate", NOW - timedelta(days=1), NOW))
-        self.assertFalse(digest.is_due("ultimate", NOW - timedelta(hours=12), NOW))
-        self.assertIn("daily", digest.render([], "ultimate")[0])
-        self.assertIn("weekly", digest.render([], "pro")[0])
-        self.assertIn("monthly", digest.render([], "free")[0])
+        self.assertTrue(digest.is_due("ultimate", NOW - timedelta(days=7), NOW))
+        self.assertFalse(digest.is_due("ultimate", NOW - timedelta(days=1), NOW))
+        self.assertFalse(digest.is_due("pro", NOW - timedelta(days=8), NOW))
+        self.assertIn("weekly", digest.render([], "ultimate")[0])
+        self.assertIn("monthly", digest.render([], "pro")[0])
+        self.assertIn("quarterly", digest.render([], "free")[0])
+        for plan, word in (("free", "every three months"), ("pro", "once a month"), ("ultimate", "once a week")):
+            self.assertIn(word, digest.render([], plan)[1])
+            self.assertIn(word, digest.render([], plan)[2])
 
     def test_telegram_digest_is_escaped_html(self):
         text = digest.render_telegram([{"title": "R&D <Lead>", "company": "A&B", "url": "https://x/1"}], "pro")
@@ -35,9 +40,10 @@ class Cadence(unittest.TestCase):
 
     def test_due_after_the_period_not_before(self):
         self.assertTrue(digest.is_due("free", None, NOW))
-        self.assertFalse(digest.is_due("free", NOW - timedelta(days=29), NOW))
-        self.assertTrue(digest.is_due("free", NOW - timedelta(days=30), NOW))
+        self.assertFalse(digest.is_due("free", NOW - timedelta(days=60), NOW))
+        self.assertTrue(digest.is_due("free", NOW - timedelta(days=90), NOW))
         self.assertFalse(digest.is_due("pro", NOW - timedelta(days=6), NOW))
+        self.assertTrue(digest.is_due("pro", NOW - timedelta(days=30), NOW))
         self.assertTrue(digest.is_due("ultimate", NOW - timedelta(days=7), NOW))
 
 
@@ -45,13 +51,28 @@ class Render(unittest.TestCase):
     ROLES = [{"title": "Backend <Eng>", "company": "Acme", "url": "https://x.test/1", "match": 91}]
 
     def test_paid_digest_is_titled_weekly_and_ranks_in_order(self):
-        subject, text, body = digest.render(self.ROLES, "pro")
+        subject, text, body = digest.render(self.ROLES, "ultimate")
         self.assertIn("weekly", subject)
         self.assertIn("1. Backend <Eng> - Acme (91% match)", text)
 
-    def test_free_digest_is_monthly_and_escapes_html(self):
+    def test_daily_cap_defers_email_and_sends_paid_first(self):
+        cur = mock.MagicMock()
+        cur.__enter__.return_value = cur
+        cur.fetchone.return_value = (None,)
+        conn = mock.MagicMock()
+        conn.cursor.return_value = cur
+        accts = [{"clerk_id": f"u{i}", "plan_tier": "ultimate" if i == 3 else "free", "email": f"u{i}@x.test",
+                  "telegram_chat": None} for i in range(4)]
+        sent = []
+        with mock.patch.object(digest, "DAILY_EMAIL_CAP", 2),                 mock.patch("notification_prefs.is_enabled", return_value=True), mock.patch("company_alerts.add_notice"):
+            report = digest.run_due(conn, accts, lambda c, n: [], now=NOW,
+                                    send_email=lambda to, *a: sent.append(to))
+        self.assertEqual(sent, ["u3@x.test", "u0@x.test"])
+        self.assertEqual((report["sent"], report["deferred"]), (2, 2))
+
+    def test_free_digest_is_quarterly_and_escapes_html(self):
         subject, text, body = digest.render(self.ROLES, "free")
-        self.assertIn("monthly", subject)
+        self.assertIn("quarterly", subject)
         self.assertIn("Backend &lt;Eng&gt;", body)
         self.assertNotIn("<Eng>", body)
 

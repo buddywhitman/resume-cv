@@ -72,7 +72,7 @@ def lead_paras(row, data):
              "econ": "I run Employed. We read job openings directly from employers' own careers sites every day and keep a daily panel by employer, field and place that may serve as a labour-demand covariate."}[seg]
     who = {"edu": "your placement cell or academic leadership", "gov": "your skilling or research team", "econ": "your labour research team"}[seg]
     return f"{o['area']}: who is hiring and for which skills", ["Hello,", intro,
-        f"In {o['area']} on {data['as_of']} we could classify {tot:,} live openings by field, {ent:,} of them entry level. The four largest fields:", top,
+        f"In {'the ' + o['area'] if o['area'].startswith('United') else o['area']} on {data['as_of']} we could classify {tot:,} live openings by field, {ent:,} of them entry level. The four largest fields:", top,
         "The attached report covers every field and the largest entry-level employers. Percentages are shares of tagged postings: demand named in adverts, not adoption or placements. Our history starts in September 2026.",
         f"Could you pass this to {who}? A free version for your own programmes or cities is one reply away, and universities and public bodies have a research plan with a free 30-day trial.",
         "If you would rather not hear from us, reply \"no\" and I will not write again."]

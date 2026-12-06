@@ -95,7 +95,7 @@ COMMANDS = [
     ("unsubscribe", "Stop every message here"),
     ("help", "All commands"),
 ]
-DIGEST_CADENCE = {"free": "monthly", "pro": "weekly", "ultimate": "daily"}
+DIGEST_CADENCE = {"free": "quarterly", "pro": "monthly", "ultimate": "weekly"}
 BOT_ABOUT = "Job alerts from Employed by Guaq AI: new roles at companies you follow, and your job digest."
 BOT_DESCRIPTION = ("Employed by Guaq AI finds every role you are eligible for, from employers' own career "
                    "sites. Connect this chat to your account to get new roles at the companies you follow "
@@ -157,7 +157,7 @@ def handle_command(cur, chat_id, text: str) -> str:
         dig = notification_prefs.is_enabled(cur, clerk_id, "telegram", "digest")
         return ("<b>This chat receives</b>\n\n"
                 f"New-role alerts: <b>{'on' if alerts else 'off'}</b> (companies you follow, after each scan)\n"
-                f"Job digest: <b>{'on' if dig else 'off'}</b> ({DIGEST_CADENCE.get(plan, 'monthly')} on your plan)\n\n"
+                f"Job digest: <b>{'on' if dig else 'off'}</b> ({DIGEST_CADENCE.get(plan, 'quarterly')} on your plan)\n\n"
                 "Change: /alerts off, /digest off, /unsubscribe")
     return "I don't know that one.\n\n" + _help()
 
