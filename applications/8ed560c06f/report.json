@@ -66,13 +66,13 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.09",
+   "id": "exp-guaq.21",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.09",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -158,12 +158,12 @@
    "deployed",
    "llm",
    "python",
+   "sales",
    "rag",
    "api",
    "metrics"
   ],
   "in_kb_not_on_page": [
-   "sales",
    "time zones"
   ],
   "repeated_in_jd_not_in_kb": [
