@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about Strategic Projects. I can send the write-up of the OAuth consent-phishing fix: what was reported and how it was closed. Is hiring from India, or a contractor arrangement, possible?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Remy Guercio, first note** (268 characters)
+Hi Remy, I shipped an OAuth 2.1 MCP server used from Claude and ChatGPT and closed a reported consent-phishing hole in its authorization flow, so Aperture's identity-linked agent governance is close to my work. Applying to Strategic Projects. No Go yet. Who is hiring?

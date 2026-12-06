@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Wellborn Tech",
+ "coverage": 1.0,
+ "dedupe_key": "wellborntechrustdeveloper3monthcontractwfh",
+ "first_seen": "2026-12-06T03:14:44Z",
+ "forced": true,
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-06T03:15:22Z",
+   "from": "skipped",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "0677f01058",
+ "jd_match": 0.8,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/0677f01058",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 50,
+ "source": "LinkedIn recruiter message 2026-12-05",
+ "status": "tailored",
+ "tier": "skip",
+ "title": "Rust Developer (3-month contract, WFH)",
+ "track": null,
+ "updated_at": "2026-12-06T03:15:22Z",
+ "url": "https://wellborntech.in",
+ "work_mode": "remote"
+}

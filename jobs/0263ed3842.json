@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Apple",
+ "coverage": 1.0,
+ "dedupe_key": "applesoftwareengineeraijobscareers",
+ "first_seen": "2026-12-06T03:13:35Z",
+ "forced": true,
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-06T03:15:05Z",
+   "from": "skipped",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "0263ed3842",
+ "jd_match": 0.789,
+ "location": "Bengaluru, India; Hyderabad, India",
+ "location_scope": "india",
+ "packet": "applications/0263ed3842",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 51,
+ "source": "web",
+ "status": "tailored",
+ "tier": "skip",
+ "title": "Software Engineer: AI",
+ "track": "ai-eng",
+ "updated_at": "2026-12-06T03:15:29Z",
+ "url": "https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai?board=17682",
+ "work_mode": "onsite"
+}

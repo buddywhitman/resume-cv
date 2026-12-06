@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about Inference Foundation. I can send the FlowPrefill benchmark write-up, including the starvation bound I found. Is a July 2027 start, with relocation, workable?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Nicolò Lucchesi, first note** (256 characters)
+Hi Nicolò, congratulations on day-0 Mistral Large 4 in vLLM. I contributed FlowPrefill to vLLM's v1 scheduler (P99 TTFT -21%) and a Triton speculative-drafting kernel to SGLang. Applying to Inference Foundation, Munich. What would a new engineer own first?

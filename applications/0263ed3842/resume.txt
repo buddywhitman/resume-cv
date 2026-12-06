@@ -1,0 +1,62 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                  Software Engineer, AI · RAG pipelines, agentic workflows, full-stack data and AI products
+            Bengaluru, India (IST, UTC+5:30) · Graduating July 2027; in-office in Bengaluru or Hyderabad from then (remote before).
+Built RAG over legal and zoning documents with vector stores that cites the exact document and page (~98%), a retrieval and ranking
+engine over 616K postings (feed 2.2 s to 0.1 s), an MCP server and agent tooling used from Claude and ChatGPT, and full-stack products
+in Python, FastAPI-style APIs, React and Next.js.
+EXPERIENCE
+Chief Technology Officer (Software Engineer: AI)                                                                        Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
+  Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
+  s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Distributed the product as an MCP server and npm CLI (620 downloads/month) across 10+ AI-agent marketplaces.
+  Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+  export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+Founding Engineer                                                                                                     Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+Software Engineer: AI                                                                                                 Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+  Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
+  and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
+  ~60%.
+  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
+  hosted multi-agent coding stack.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+SKILLS
+ML / AI: agentic workflows, LLM, PyTorch, RAG, embeddings, LangChain, agentic, agents, OpenAI API, SGLang
+Infra & Cloud: AWS, GCP, observability, CI/CD, Docker, Git, Linux, Cloudflare, Kubernetes (K8s), Sentry
+Languages: Python, Java, SQL, Bash, C, C++, LaTeX, TypeScript, Verilog
+Backend & Data: FastAPI, OAuth 2.0/2.1, web scraping, PostgreSQL, REST APIs, Redis, BigQuery, Django, Qdrant
+Frontend: React, Core Web Vitals, Tailwind CSS
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+

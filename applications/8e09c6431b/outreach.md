@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the ElevenAPI Full-Stack role. Happy to send a short write-up of how I cut onboarding steps for Employed and what the numbers did. Is a July 2027 start workable?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Paul Asjes, first note** (269 characters)
+Hi Paul, I read your ElevenLabs CLI v1 post. I built Employed alone: a public API, CLI and MCP server (188 sign-ups, 127 completed onboardings in 19 days). Applying for ElevenAPI Full-Stack on your team. What activation metric are you testing now? Graduating July 2027.

@@ -21,3 +21,6 @@ Core of Mistral's inference stack: engine and orchestrator feature work and tuni
 
 ## people_todo
 - LinkedIn: "Mistral inference engineer Munich", "Mistral Inference Foundation". Engineer on the team first (referral), then hiring manager. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Nicolò Lucchesi: led Mistral Large 4 support in vLLM together with the Mistral Inference team, per the vLLM day-0 post (https://vllm.ai/blog/2026-10-29-mistral-large-4, Acknowledgement section). The best public name for this team; the post does not give his title or city, so confirm both on LinkedIn or GitHub.
