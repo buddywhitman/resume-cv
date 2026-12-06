@@ -13,6 +13,10 @@ name: Scraper CI
 #   - the secret scan is a step of unit-tests here (every job bills at least one whole minute)
 #     and its own workflow on the self-hosted runner
 #   - path filters below, and a timeout on every hosted job
+#   - (2026-12-06, Free plan = 2,000/month; Dec 1-6 ran at ~2,400/month) a push to main that
+#     merges a pull request whose head already passed all three suites (`full-ci` label), with
+#     no watched file different from that head, skips the suites and only deploys
+#     (scripts/ci_already_tested.sh)
 # If the quota runs out again: remove push/pull_request below, deploy with
 # scripts/deploy_manual.sh, and run the suites locally (ship-and-verify skill).
 on:
@@ -24,6 +28,7 @@ on:
       - "deploy.ps1"
       - "scripts/deploy_manual.sh"
       - "scripts/secret_scan.sh"
+      - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
   pull_request:
     paths:
@@ -32,6 +37,7 @@ on:
       - "deploy.ps1"
       - "scripts/deploy_manual.sh"
       - "scripts/secret_scan.sh"
+      - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
   # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
   # workflows; it dispatches this one instead, and the deploy job accepts that event.
@@ -50,15 +56,42 @@ jobs:
   unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      tested: ${{ steps.prior.outputs.tested }}
     steps:
       - uses: actions/checkout@v5
 
+      # Records what this run tests: a hash of every watched file as checked out (on a pull
+      # request, GitHub's test merge into main). The push after the merge compares against it.
+      - name: Watched-files hash
+        if: github.event_name == 'pull_request'
+        run: echo "::notice title=watched files::watched-files=$(bash scripts/ci_already_tested.sh hash)"
+
+      # A squash merge of a pull request whose run passed all three suites (full-ci label)
+      # against the same watched files needs no second run: the push skips the suites and goes
+      # straight to deploy, about 9 billed minutes saved per merge (Free plan, 2,000/month).
+      - name: Already tested on the pull request?
+        id: prior
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: bash scripts/ci_already_tested.sh
+
+
       - name: Refuse committed secrets
+        if: steps.prior.outputs.tested != 'true'
         # Was its own job until 2026-11-05: every job bills at least a whole minute, which
         # made a ~5 s grep cost 428 of October's 2,935 minutes. Here it still gates deploy.
         run: bash scripts/secret_scan.sh
 
       - uses: actions/setup-python@v6
+        if: steps.prior.outputs.tested != 'true'
         with:
           python-version: "3.11"
           cache: "pip"
@@ -67,12 +100,15 @@ jobs:
             scraper/requirements-dev.txt
 
       - name: Install Python dependencies
+        if: steps.prior.outputs.tested != 'true'
         run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
 
       - name: Fast syntax bytecode check
+        if: steps.prior.outputs.tested != 'true'
         run: python -m compileall scraper/ -q
 
       - name: Fast unit tests (no server, no DB)
+        if: steps.prior.outputs.tested != 'true'
         working-directory: scraper
         run: python tests/run_fast_tests.py -v
 
@@ -82,9 +118,10 @@ jobs:
     # only the unit tests and the secret scan; this suite runs on the push to main, where it
     # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
     # `full-ci` to run it there too.
+    needs: unit-tests
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
-      && !inputs.deploy_only
+      && !inputs.deploy_only && needs.unit-tests.outputs.tested != 'true'
     runs-on: ubuntu-22.04
     # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
     timeout-minutes: 20
@@ -170,9 +207,10 @@ jobs:
     # tests). Zero-cost: it reads the push payload, no extra job. An empty or unreadable file list
     # (merge commits, >20 commits) runs it, and workflow_dispatch always does. Skipped counts as
     # not-failed for the deploy gate below; the integration suite still runs on every push.
+    needs: unit-tests
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
-      && !inputs.deploy_only
+      && !inputs.deploy_only && needs.unit-tests.outputs.tested != 'true'
       && (github.event_name != 'push'
           || !contains(toJSON(github.event.commits.*.modified), '"')
           || contains(toJSON(github.event.commits.*.modified), 'scraper/dashboard')
