@@ -20,8 +20,14 @@ jobs:
     runs-on: [self-hosted, edge-node]
     timeout-minutes: 20
     steps:
+      # Own folder: the edge runner's shared workspace is also used by sparse checkouts, after
+      # which a plain full checkout into it was missing files (see scraper-ci.yml's deploy job).
       - uses: actions/checkout@v5
+        with:
+          path: ci-staleness
+          sparse-checkout: scraper/scripts/audits
       - name: Run the audit inside the worker (read-only session)
+        working-directory: ci-staleness
         run: |
           set -o pipefail
           docker exec -i job-scraper-worker nice -n 15 python - < scraper/scripts/audits/staleness_audit.py > audit.txt
@@ -32,6 +38,6 @@ jobs:
         with:
           name: staleness-audit-${{ github.run_number }}
           path: |
-            audit.md
-            audit.json
+            ci-staleness/audit.md
+            ci-staleness/audit.json
           retention-days: 30
