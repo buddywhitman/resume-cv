@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-05 14:20 UTC. 163 ready · 6 applied · 12 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-06 02:14 UTC. 166 ready · 6 applied · 12 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (17)
+## Reach out first, then apply (research and messages written) (19)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -20,11 +20,13 @@ Updated 2026-12-05 14:20 UTC. 163 ready · 6 applied · 12 held. Open the résum
 | 79 | Mistral AI | Research Engineer, Inference Foundation | Munich | [apply](https://jobs.ashbyhq.com/mistral.ai/162e8d27-8a88-403e-9f35-2bf541b387d7) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e17728bd07/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e17728bd07/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e17728bd07/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e17728bd07/research.md) | `e17728bd07` |
 | 79 | CrewAI | Forward Deployed Engineer (Bangalore) | Bengaluru, India (Remote) | [apply](https://jobs.workable.com/view/58AJspntQVJmGJsxy1bfBP/remote-forward-deployed-engineer-(bangalore)-in-bengaluru-at-crewai) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8ed560c06f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8ed560c06f/research.md) | `8ed560c06f` |
 | 79 | Sarvam AI | Backend Engineer - API Team | Bengaluru | [apply](https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/698d719370/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/research.md) | `698d719370` |
+| 73 | Tailscale | Software Engineer, Strategic Projects | Remote (United States) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4721714005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b4662cf810/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/research.md) | `b4662cf810` |
+| 70 | Tensordyne | Ops/Developer Platform Engineer  | Munich, Germany (contractor) | [apply](https://job-boards.greenhouse.io/tensordyne/jobs/8911728002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d4e6b844a4/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/research.md) | `d4e6b844a4` |
 | 64 | York Solutions (client: Target) | Backend Software Engineer - Java / Python (Hybrid) | Manyata Tech Park, Bengaluru | [apply](https://www.linkedin.com/messaging/thread/york-solutions-target-backend-java-python) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5663640b1b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/research.md) | `5663640b1b` |
 | 64 | Wayam AI | Forward Deployed Engineer | not stated in the screenshot | [apply](https://www.wayam.ai/careers/forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/417b3d5a36/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/research.md) | `417b3d5a36` |
 | 70 | Rox-Data-Corp | Backend Platform Engineer (BLR) | Bengaluru | [apply](https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/121f3427c2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/research.md) | `121f3427c2` |
 
-## Deep tier (no outreach written yet) (5)
+## Deep tier (no outreach written yet) (6)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -33,6 +35,7 @@ Updated 2026-12-05 14:20 UTC. 163 ready · 6 applied · 12 held. Open the résum
 | 83 | Anthropic | Research Engineer, Knowledge Team | Remote-Friendly (Travel-Required) | San  (contractor) | [apply](https://job-boards.greenhouse.io/anthropic/jobs/4017331008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/461efca61d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/461efca61d/answers.json) | `461efca61d` |
 | 79 | Mistral AI | Applied AI Engineer, ML Infrastructure Engineer / Devops - EMEA | Paris | [apply](https://jobs.ashbyhq.com/mistral.ai/0b0c3fab-5c79-43e7-b66c-de7fef7d28b7) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c0e139b92e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c0e139b92e/answers.json) | `c0e139b92e` |
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
+| 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
 ## Mass tier (141)
 
@@ -184,14 +187,14 @@ Updated 2026-12-05 14:20 UTC. 163 ready · 6 applied · 12 held. Open the résum
 
 ```
 {
- "skipped": 1417,
- "closed": 98,
- "overflow": 132,
- "tailored": 163,
- "needs_check": 66,
+ "skipped": 1416,
+ "closed": 100,
+ "overflow": 131,
+ "tailored": 166,
+ "needs_check": 65,
  "applied": 6,
  "held": 12,
- "scored": 13,
+ "scored": 11,
  "watch": 1
 }
 ```
