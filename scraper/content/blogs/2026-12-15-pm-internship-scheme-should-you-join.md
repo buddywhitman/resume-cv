@@ -77,7 +77,7 @@ Think twice if you are mid-way through a degree that the internship would disrup
 
 ## 5. How it compares with internships on employer career sites
 
-The Employed index recorded 1,604 India internships posted directly on employer career sites in the month to 5 December 2026, mostly in Bengaluru and other metros. PMIS listings are far more numerous and more spread out across districts. If you are in a metro and in tech, apply to both; if you are outside the big cities, PMIS is likely your widest option.
+The Employed index recorded 1,315 India internships posted directly on employer career sites in the month to 5 December 2026, mostly in Bengaluru and other metros. PMIS listings are far more numerous and more spread out across districts. If you are in a metro and in tech, apply to both; if you are outside the big cities, PMIS is likely your widest option.
 
 Find employer-posted internships alongside other entry-level roles on [Employed](https://jobs.guaqai.me/feed).
 

@@ -26,7 +26,7 @@ faqs:
   - question: "Which companies hire freshers in Bangalore?"
     answer: "In the Employed index snapshot, the employers with the most entry-level Bengaluru roles were Hewlett Packard Enterprise (143), Accenture (130), Goldman Sachs (65), Eurofins (64), Cisco (58), Infosys (49) and Bosch India (39)."
   - question: "Are there internships in Bangalore?"
-    answer: "Yes, more than anywhere else in India on employer career sites: 506 of the 1,604 India internships in the Employed index snapshot were in Bengaluru."
+    answer: "Yes, more than anywhere else in India on employer career sites: 319 of the 1,315 India internships in the Employed index snapshot (24.3%) were in Bengaluru."
 cross_links:
   - label: "Which Indian city has the most entry-level jobs?"
     url: "/blogs/entry-level-jobs-by-city-india"
@@ -70,7 +70,7 @@ Hewlett Packard Enterprise (143) and Accenture (130) posted the most entry-level
 
 ## 4. Internships and remote work
 
-Bengaluru had 506 of the 1,604 India internships in the Employed index, by far the most of any city. Remote entry-level roles were rare: 89 (3.5%) were marked remote, 140 hybrid and 269 on-site, with most not saying.
+Bengaluru had 319 of the 1,315 India internships in the Employed index (24.3%), the most of any city. Remote entry-level roles were rare: 89 (3.5%) were marked remote, 140 hybrid and 269 on-site, with most not saying.
 
 ## 5. How to use this
 
