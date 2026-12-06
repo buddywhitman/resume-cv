@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Certifyos",
+ "dedupe_key": "certifyosseniorappliedaiengineervoiceagents",
+ "first_seen": "2026-12-06T02:19:49Z",
+ "history": [],
+ "id": "3e09dfb10f",
+ "location": "Remote US",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Senior Applied AI Engineer, Voice Agents",
+ "track": null,
+ "updated_at": "2026-12-06T02:19:49Z",
+ "url": "https://jobs.ashbyhq.com/certifyos/93ce352f-d177-4574-81c8-dfdfcacca3d1",
+ "work_mode": "remote"
+}
