@@ -595,6 +595,13 @@ def packet(jid, overrides=None, reviewed=False, force=False):
         cmd += ["--reviewed"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     line = (r.stdout.strip().splitlines() or ["{}"])[-1]
+    try:        # sweep every holding area of career-kb for this posting (deep and forced packets); the deep routine reads kb_sweep.md before writing overrides
+        if job.get("tier") == "deep" or force or job.get("forced"):
+            subprocess.run([sys.executable, os.path.join(kb.HERE, "kb_sweep.py"), "--jd", os.path.join(out, "jd.md"), "--title", job["title"],
+                            "--company", job.get("company") or "", "--resume", os.path.join(out, "resume.txt"), "--out", os.path.join(out, "kb_sweep.md")],
+                           capture_output=True, text=True, timeout=120)
+    except Exception as ex:
+        print("kb sweep not written: %s" % ex, file=sys.stderr)
     try:
         res = json.loads(line)
     except ValueError:

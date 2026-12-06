@@ -3,19 +3,19 @@
  "company": "Tailscale",
  "titles_shown": {
   "exp-guaq": {
-   "shown": "Chief Technology Officer (Software Engineer)",
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
    "official": "Chief Technology Officer",
    "why": "function added in parentheses (lead role keeps its title)"
   },
   "exp-fettle": {
-   "shown": "Software Engineer",
+   "shown": "Forward Deployed Engineer",
    "official": "Founding Engineer",
    "why": "mirrors the posting's role words"
   },
   "exp-dcpr": {
    "shown": "Forward Deployed Engineer",
    "official": "Forward Deployed Engineer",
-   "why": "profile title kept (mirror cap of 2 reached)"
+   "why": "already the posting's title"
   }
  },
  "tracks": [
@@ -24,7 +24,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.974,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -101,9 +101,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.34",
+   "id": "exp-guaq.23",
    "entry": "exp-guaq",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {

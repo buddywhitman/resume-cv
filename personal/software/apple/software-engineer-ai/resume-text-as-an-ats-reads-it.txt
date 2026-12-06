@@ -4,19 +4,20 @@
             Bengaluru, India (IST, UTC+5:30) · Graduating July 2027; in-office in Bengaluru or Hyderabad from then (remote before).
 Built RAG over legal and zoning documents with LangChain and vector stores that cites the exact document and page (92%), a
 distributed GCS pipeline that produced 50TB+ of output, a retrieval and ranking engine over 616K postings (feed 2.2 s to 0.1 s), an MCP
-server and agent tooling used from Claude and ChatGPT, and full-stack products in Python, FastAPI-style APIs, React and Next.js.
+server and agent tooling used from Claude and ChatGPT, and full-stack products in Python, Python APIs, React and Next.js.
 EXPERIENCE
-Chief Technology Officer (Software Engineer: AI)                                                                        Jul 2026 - Present
+Chief Technology Officer (Forward Deployed Engineer)                                                                    Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
+  Shipped 8 vertical AI-agent demo dashboards (hospitality, real estate, F&B, retail, finance, education, government, events) used in
+  Guaq's sales motion, with a documented production design (n8n ingress, Dify RAG, ~80/20 local-Llama/Gemini routing).
   Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
   s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
   result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
   downloads.
-  Distributed the product as an MCP server and npm CLI (620 downloads/month) across 10+ AI-agent marketplaces.
   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
-Founding Engineer                                                                                                     Jan 2026 - Jun 2026
+Forward Deployed Engineer                                                                                             Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
   ups via the Meta WABA templates).
@@ -26,7 +27,7 @@ Fettle                                                                          
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Added multi-thread consultations with LLM-generated case titles, doctor unread tracking, multimodal image intake via S3, and a
   prompt the doctor can version without a deploy.
-Software Engineer: AI                                                                                                 Jul 2024 - Dec 2024
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the
   exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers in Mumbai,
