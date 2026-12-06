@@ -722,6 +722,7 @@ route through `dashboard._intel_compute` -> `labour_market.compute`, so they sha
 | New-role alerts (email) | Ultimate weekly, Pro monthly. Telegram and in-app still after each scrape. |
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
+| Application reminders (`reminder_email.py`) | At most one batched email per person a week; runs 11:30 IST after the digest, at most `REMINDER_DAILY_CAP` (15) a day and never past `RESEND_DAILY_TOTAL` (100) minus `REMINDER_RESERVE` (55) minus what Resend says went out today. If Resend cannot be read it sends nothing. |
 | Outreach (#227) | At most 10 a weekday, sent by hand. |
 
 That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.
