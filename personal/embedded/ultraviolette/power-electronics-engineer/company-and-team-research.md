@@ -16,3 +16,8 @@ Prepared 2026-12-04. Nothing sent. Company, funding and people research is share
 
 ## people_todo
 - Search LinkedIn: "Ultraviolette power electronics" and "Ultraviolette hardware"; take the engineer first (referral), then the hiring manager. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Niraj Rajmohan: co-founder and CTO of Ultraviolette (named in the press coverage of Vinayak Bhat's promotion: https://www.autocarpro.in/news/ultraviolette-promotes-vinayak-bhat-to-chief-product-officer--122109).
+- Vinayak Bhat: Chief Product Officer (same source; interview: https://www.electrive.com/2026/10/10/it-is-easier-to-come-down-ultraviolette-automotives-vinayak-bhat-makes-the-case-for-a-top-down-strategy/).
+- No power-electronics or electronics-systems lead is named publicly; these are senior fallbacks for a startup of this size. An engineer on the team (LinkedIn search "Ultraviolette power electronics") is the better first note.

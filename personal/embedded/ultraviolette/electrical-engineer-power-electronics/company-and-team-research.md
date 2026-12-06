@@ -32,3 +32,8 @@ Public figures: co-founders Narayan Subramaniam (CEO) and Niraj Rajmohan (CTO). 
 - people_todo: Ultraviolette, Bengaluru, "program manager" OR "project engineer" OR "NPI", school "Manipal Institute of Technology".
 - people_todo: Ultraviolette recruiters or "talent acquisition" in Bengaluru.
 - people_todo: anyone at Ultraviolette who posted about hiring for UV-2026-543 in the last 30 days.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Niraj Rajmohan: co-founder and CTO of Ultraviolette (named in the press coverage of Vinayak Bhat's promotion: https://www.autocarpro.in/news/ultraviolette-promotes-vinayak-bhat-to-chief-product-officer--122109).
+- Vinayak Bhat: Chief Product Officer (same source; interview: https://www.electrive.com/2026/10/10/it-is-easier-to-come-down-ultraviolette-automotives-vinayak-bhat-makes-the-case-for-a-top-down-strategy/).
+- No power-electronics or electronics-systems lead is named publicly; these are senior fallbacks for a startup of this size. An engineer on the team (LinkedIn search "Ultraviolette power electronics") is the better first note.

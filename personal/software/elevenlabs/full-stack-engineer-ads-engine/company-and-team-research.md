@@ -17,3 +17,8 @@ A founding engineer for a new product area: an ads engine that plans, generates,
 
 ## people_todo
 - LinkedIn: "ElevenLabs ads engine", "ElevenLabs founding engineer"; take the engineer or product lead on this area first. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Mateusz Kopeć: full-stack engineer on the Ads Engine team, based in Warsaw; co-author of the Ads Engine launch post. Source: https://elevenlabs.io/blog/introducing-ads-engine-in-elevencreative (author page /blog/authors/mateusz-kopec).
+- Aneri Amin: leads product and growth for ElevenCreative (Ads Engine's product area); author of the Ads Engine posts. Sources: https://elevenlabs.io/blog/introducing-ads-engine-in-elevencreative and https://elevenlabs.io/blog/how-we-solved-multilingual-advertising-internally-and-why-we-are-launching-it-as-ads-engine.
+- Tim Davis: Head of Paid Marketing, the internal user whose problem became Ads Engine (same second post). A user, not a hiring contact; mention him only to show you read the post.

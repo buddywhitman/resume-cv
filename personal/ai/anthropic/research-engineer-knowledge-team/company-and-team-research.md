@@ -18,3 +18,6 @@ Redesign how Claude interacts with external data sources: new information-archit
 
 ## people_todo
 - LinkedIn: "Anthropic Knowledge team research engineer", "Anthropic retrieval engineer". Engineer first (referral), then hiring manager. Do not guess names.
+
+## Named contacts searched 2026-12-06
+No name found for Anthropic Knowledge team (no engineer or manager named in any public source; the postings and team pages carry no names). Use the LinkedIn search strings above; do not guess names.

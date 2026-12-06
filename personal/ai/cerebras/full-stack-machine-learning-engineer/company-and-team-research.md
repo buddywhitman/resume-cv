@@ -18,3 +18,6 @@ Company: builds the wafer-scale AI chip; the Bengaluru office hires for this tea
 
 ## people_todo
 - LinkedIn: "Cerebras Bengaluru compiler", "Cerebras Bengaluru inference engineer"; engineer first (referral), then hiring manager. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Lakshmi Ramachandran: named Head of Engineering and India Site Lead when Cerebras opened its Bangalore engineering office (Business Wire, 2022-08-29: https://www.businesswire.com/news/home/20220829005746/en). That is four years old: confirm she still holds the role on LinkedIn before writing.

@@ -22,3 +22,6 @@ Own the dashboard and onboarding flows: API keys, usage views, activation experi
 
 ## people_todo
 - LinkedIn: "ElevenLabs Developer Growth", "ElevenLabs ElevenAPI engineer"; take the engineer or team lead first. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Paul Asjes: Developer Experience Engineer on the Developer Growth team at ElevenLabs (the team that owns this role), based in Valencia; ran developer relations at Stripe. Source: https://elevenlabs.io/blog/authors/paul-asjes (his author page links his LinkedIn). Latest post listed: "Introducing the ElevenLabs CLI v1".

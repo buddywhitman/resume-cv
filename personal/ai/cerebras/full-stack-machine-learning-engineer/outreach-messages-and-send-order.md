@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Full Stack ML role. I can send the FlowPrefill benchmark write-up, including the starvation bound I found. Is a July 2027 start workable?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Lakshmi Ramachandran, first note** (276 characters)
+Hi Lakshmi, I contributed FlowPrefill to vLLM (P99 TTFT -21%) and a Triton speculative-drafting kernel to SGLang. Applying for Full Stack ML Engineer in Bengaluru. I have not used MLIR yet. Who on the model bring-up team would you suggest I ask about it? Graduating July 2027.

@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Power Electronics role (UV-2026-266). Happy to send a one-page write-up of the BMS architecture from our race car. Is a July 2027 start workable?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Niraj Rajmohan, CTO (only if no team engineer is found)** (263 characters)
+Hi Niraj, I led electronics for MIT Manipal's solar car: STM32H7 ECU with 40+ CAN drivers, a custom BMS and 4 km telemetry, 8 ESVC awards. Applying for Power Electronics Engineer at Ultraviolette. I have not designed multi-kW converters yet. Graduating July 2027.

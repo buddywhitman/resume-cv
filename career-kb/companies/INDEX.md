@@ -8,7 +8,7 @@
 | [Anybotics](anybotics.md) | Series B | 1 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
 | [Appier](appier.md) | Established | 1 | 0 |
-| [Apple](apple.md) |  | 1 | 0 |
+| [Apple](apple.md) |  | 2 | 0 |
 | [Applied Intuition](applied-intuition.md) | Late stage | 1 | 0 |
 | [Aptiv](aptiv.md) |  | 1 | 0 |
 | [Ares Management](ares-management.md) | Public | 1 | 0 |
@@ -127,6 +127,7 @@
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 2 | 0 |
+| [Tower Research Capital](tower-research-capital.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
 | [Twilio](twilio.md) |  | 2 | 0 |
 | [Ultraviolette](ultraviolette.md) | Series E | 3 | 2 |
@@ -137,5 +138,6 @@
 | [Waabi](waabi.md) |  | 2 | 0 |
 | [Warp](warp.md) | Series B | 1 | 0 |
 | [Wayam AI](wayam-ai.md) |  | 1 | 1 |
+| [Wellborn Tech](wellborn-tech.md) |  | 1 | 0 |
 | [Whitecircle](whitecircle.md) | Series A | 1 | 0 |
 | [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |

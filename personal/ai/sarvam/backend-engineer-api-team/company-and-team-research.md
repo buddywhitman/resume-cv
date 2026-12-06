@@ -32,3 +32,6 @@ Graduating July 2027. In-office in Bengaluru. Ask whether a July 2027 start work
 - people_todo: Sarvam AI, Bengaluru, "backend" OR "platform" OR "API" engineers, school "Manipal Institute of Technology".
 - people_todo: Sarvam AI engineers who posted about the API platform or Sarvam 105B in the last 30 days.
 - people_todo: Sarvam AI recruiter or talent acquisition, Bengaluru.
+
+## Named contacts searched 2026-12-06
+No name found for Sarvam API team (no lead or blog author named in public sources; the careers pages list roles only). Use the LinkedIn search strings above; do not guess names.

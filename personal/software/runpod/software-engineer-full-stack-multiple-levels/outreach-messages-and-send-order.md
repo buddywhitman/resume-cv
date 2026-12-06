@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Full-Stack role. I can send a short write-up of the Employed API and client design. Is hiring from India, or a contractor arrangement, possible?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**An SDK engineer, once chosen from the repo** (236 characters)
+Hi <first name>, I built Employed's public API, Python client, CLI and MCP server alone, so Runpod's SDK work is close to mine. Applying for Full-Stack. No Go yet. I'm in India: do you hire there or via contractor? Graduating July 2027.

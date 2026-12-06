@@ -1,0 +1,61 @@
+                                                        Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+       C++ Software Engineer · low-latency matching engine, FIX/UDP ingress, FPGA parser, benchmarked honestly
+      Bengaluru, India (IST, UTC+5:30) · Available for a six-month internship before graduation in July 2027; needs a Singapore work pass.
+Built a C++20 matching engine with a wait-free SPSC ring and allocation-free order book (15 ns SPSC p99, 27 ns match p99, 57M ops/s,
+perf-verified), a zero-copy FIX 4.2 parser (8.3M msg/s) with an AF_XDP/eBPF ingress path, and a Verilog FIX parser FSM for FPGA;
+contributor to vLLM and SGLang.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+  Wrote a zero-copy FIX 4.2 parser (8.3M msg/s) and an AF_XDP/eBPF ingress path that steers the FIX UDP port into user space,
+  benchmarked against a 1.37 µs recvfrom baseline.
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
+OPEN SOURCE
+  Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and
+  up to 256 MB less VRAM at 26.
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+EXPERIENCE
+Chief Technology Officer                                                                                             Jul 2026 - Present
+Guaq AI                                                                                                                   Bengaluru, IN
+  Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
+  s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
+  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
+  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
+  copies, and Tailscale-only admin access.
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Fettle                                                                                                                   Hyderabad, IN
+  Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
+  Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.
+  Led the May 2026 outage post-mortem (Docker userland-proxy crash on 10K UDP ports, DNS override, CRLF configs, models
+  downloaded at runtime). Moved voice to host networking, baked models into images and added swap, cutting CPU 30% and
+  stabilizing a 4 GB host.
+Forward Deployed Engineer                                                                                          Jul 2024 - Dec 2024
+DCPR AI                                                                                                                   Bengaluru, IN
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
+SKILLS
+Systems: TCP/IP, low latency, systems programming, lock-free data structures, performance engineering
+ML / AI: latency, throughput, LiveKit Agents, AI agents, Model Context Protocol (MCP), OpenAI API, vLLM, RAG
+Infra & Cloud: Linux, Networking, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Languages: Python, C++, SQL, Bash, C, LaTeX, TypeScript, Verilog
+Embedded & Hardware: FPGA, ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, XBee, compliance
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+
