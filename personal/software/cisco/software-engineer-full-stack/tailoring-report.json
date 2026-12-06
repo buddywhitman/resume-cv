@@ -1,13 +1,35 @@
 {
  "title": "Software Engineer – Full Stack",
  "company": "Cisco",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "full-stack",
   "ai-eng",
   "backend"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -73,12 +95,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.13",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -97,20 +113,20 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
-   "entry": "exp-fettle",
+   "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
-   "grade": "A",
+   "grade": "V",
    "status": "ship"
   },
   {
    "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
+   "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
   },
@@ -122,12 +138,6 @@
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -164,8 +174,8 @@
    "kubernetes"
   ],
   "in_kb_not_on_page": [
-   "spring boot",
    "code reviews",
+   "spring boot",
    "spring",
    "boot"
   ],

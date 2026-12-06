@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Forward Deployment Engineer](../../personal/ai/sambanova/forward-deployment-engineer-78b748f349/README.md) · tailored · deep
+- [Forward Deployment Engineer](../../personal/ai/sambanova/forward-deployment-engineer/README.md) · tailored · skip

@@ -2,10 +2,9 @@
 
 - Posting: https://kyndryl.wd5.myworkdayjobs.com/en-US/kyndrylprofessionalcareers/job/Bangalore-Karnataka-India/Agentic-AI-Engineer---Mainframe-Modernization_R-71697
 - Location: Bangalore, Karnataka, India; Pune, Maharashtra, India (unspecified)
-- Status: **held** · tier skip · score 73 · eligibility stretch
+- Status: **tailored** · tier skip · score 73 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `8c3ba0f00d` (state branch `jobhunt-state`, `applications/8c3ba0f00d/`)
-- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 8c3ba0f00d`
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

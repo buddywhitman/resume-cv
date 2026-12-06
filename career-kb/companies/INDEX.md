@@ -37,7 +37,6 @@
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [Crowe](crowe.md) |  | 1 | 0 |
-| [Crowe Capabilities Center – India](crowe-capabilities-center-india.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [Databricks](databricks.md) |  | 2 | 0 |
 | [Deepgram](deepgram.md) |  | 1 | 0 |
@@ -108,12 +107,13 @@
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [RunPod](runpod.md) | Series A | 1 | 0 |
+| [SambaNova](sambanova.md) |  | 1 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
 | [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sentry](sentry.md) |  | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
-| [SimForge](simforge.md) |  | 1 | 1 |
+| [SimForge](simforge.md) |  | 2 | 2 |
 | [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |
 | [Smallest AI](smallest-ai.md) | Series A | 1 | 1 |

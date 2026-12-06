@@ -29,7 +29,7 @@
   "ml-infra"
  ],
  "pages": 1,
- "fill": 0.999,
+ "fill": 0.985,
  "keywords": {
   "jd_keywords_evidenced": [
    "PyTorch",
@@ -114,12 +114,6 @@
    "entry": "oss",
    "grade": "R",
    "status": "ship"
-  },
-  {
-   "id": "oss.02",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
   }
  ],
  "claims_allowed": [
@@ -141,13 +135,13 @@
   "shared_on_page": [
    "infrastructure",
    "pytorch",
-   "parallel",
    "cuda",
    "gpu",
    "mpi",
    "linux"
   ],
   "in_kb_not_on_page": [
+   "parallel",
    "pipeline"
   ],
   "repeated_in_jd_not_in_kb": [

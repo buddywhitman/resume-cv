@@ -109,9 +109,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -158,8 +158,8 @@
   "in_kb_not_on_page": [
    "every minutes",
    "call routing",
-   "edge",
-   "closed"
+   "closed",
+   "edge"
   ],
   "repeated_in_jd_not_in_kb": [
    "register now",

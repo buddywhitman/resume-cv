@@ -29,7 +29,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [
    "TypeScript",
@@ -122,15 +122,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.03",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-teachafy.03",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -170,10 +170,10 @@
    "cursor"
   ],
   "in_kb_not_on_page": [
-   "cto",
    "senior",
-   "junior",
-   "ceo"
+   "cto",
+   "ceo",
+   "junior"
   ],
   "repeated_in_jd_not_in_kb": [
    "production mines",

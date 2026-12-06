@@ -170,6 +170,7 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "applied",
    "llm",
    "api",
    "python",
@@ -178,10 +179,10 @@
   ],
   "in_kb_not_on_page": [
    "real users",
-   "time",
-   "monthly",
    "coverage",
-   "quality scoring"
+   "time",
+   "quality scoring",
+   "monthly"
   ],
   "repeated_in_jd_not_in_kb": [
    "time off flexible",

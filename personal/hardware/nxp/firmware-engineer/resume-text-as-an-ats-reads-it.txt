@@ -18,8 +18,6 @@ Team SolarMobil, MIT Manipal                                                    
    under 5% of the 1 Hz telemetry cycle.
    Wrote the driver-display firmware on an STM32H750 (FreeRTOS tasks and queues for GPS, rear-MCU telemetry and I2C sensors;
    TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
-   Rose from Junior Member to Electronics Head of a ~40-member team in 19 months; designed the annual recruitment taskphase,
-   wrote the STM32 and TouchGFX onboarding curricula, and reviewed juniors’ display and GPS/IMU driver work.
 Founding Engineer                                                                                                     Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -41,6 +39,9 @@ PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+Market OS (quant research platform)
+  Encoded research hygiene as executable assertions (no lookahead, monotonic as-of time, minimum sample size, survivorship, label-
+  shuffle survival) with 84 tests.
 SKILLS
 Systems: Firmware, TCP/IP, lock-free data structures, performance engineering
 ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, vLLM, CLIP
@@ -53,8 +54,8 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

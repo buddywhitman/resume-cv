@@ -29,10 +29,11 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.965,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
+   "Go",
    "REST APIs",
    "Docker",
    "CI/CD",
@@ -43,12 +44,16 @@
    "Kubernetes",
    "observability",
    "networking",
-   "security",
+   "Accessibility",
+   "Testing",
+   "Documentation",
+   "Security",
    "compliance",
    "GDPR"
   ],
   "on_page": [
    "Python",
+   "Go",
    "REST APIs",
    "Docker",
    "CI/CD",
@@ -59,7 +64,10 @@
    "Kubernetes",
    "observability",
    "networking",
-   "security",
+   "Accessibility",
+   "Testing",
+   "Documentation",
+   "Security",
    "compliance",
    "GDPR"
   ],
@@ -71,7 +79,7 @@
    "Jenkins"
   ],
   "coverage": 1.0,
-  "jd_match": 0.778
+  "jd_match": 0.818
  },
  "bullets": [
   {
@@ -99,12 +107,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.10",
    "entry": "exp-fettle",
    "grade": "R",
@@ -117,9 +119,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.14",
+   "id": "exp-fettle.03",
    "entry": "exp-fettle",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -138,6 +140,12 @@
    "id": "proj-homelab.03",
    "entry": "proj-homelab",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
    "status": "ship"
   }
  ],
@@ -158,7 +166,13 @@
  "jd_terms": {
   "shared_on_page": [
    "github actions",
+   "platform",
+   "management",
+   "services",
+   "security",
    "python",
+   "open",
+   "personal",
    "github",
    "actions",
    "docker",
@@ -166,22 +180,46 @@
    "aws"
   ],
   "in_kb_not_on_page": [
-   "arcgis",
-   "open",
-   "telemetry",
+   "government",
+   "student",
+   "digital twin",
    "events",
-   "category",
-   "grafana",
-   "google",
+   "arcgis",
+   "intelligence",
+   "blog",
+   "response",
+   "research",
+   "strategy",
+   "vision",
+   "saas",
+   "twin",
+   "young",
    "level",
-   "microsoft"
+   "terms",
+   "telemetry",
+   "microsoft",
+   "category",
+   "apps",
+   "grafana",
+   "power",
+   "google"
   ],
   "repeated_in_jd_not_in_kb": [
-   "arcgis enterprise",
+   "arcgis online",
    "search jobs",
    "python powershell shell",
+   "public safety",
+   "overview esri",
+   "mapping and analytics",
+   "esri store arcgis",
+   "esri contact",
+   "esri community arcgis",
+   "developer technology",
    "delhi delhi india",
-   "creating positive"
+   "creating positive",
+   "community arcgis blog",
+   "come together",
+   "arcgis pro"
   ]
  },
  "gate": {

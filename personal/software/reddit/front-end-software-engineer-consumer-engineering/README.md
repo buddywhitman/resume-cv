@@ -2,10 +2,9 @@
 
 - Posting: https://job-boards.greenhouse.io/reddit/jobs/8147559
 - Location: Remote - United States (remote)
-- Status: **held** · tier mass · score 58 · eligibility ok
+- Status: **tailored** · tier mass · score 58 · eligibility ok
 - Deep prepared: no
 - Tracker id: `fa7a7ce906` (state branch `jobhunt-state`, `applications/fa7a7ce906/`)
-- Hold: résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet fa7a7ce906`
 - Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: posting states pay of about 144.5 LPA ($164,200 — $229,900 usd), at or above the 12 LPA floor
 
 ## What is in this folder

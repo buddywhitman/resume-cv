@@ -5,6 +5,7 @@
 - Status: **skipped** · tier skip · score 59 · eligibility no
 - Deep prepared: no
 - Tracker id: `0906af1195` (state branch `jobhunt-state`, `applications/0906af1195/`)
+- Hold: not eligible: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)
 - Eligibility reasons: no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude); stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

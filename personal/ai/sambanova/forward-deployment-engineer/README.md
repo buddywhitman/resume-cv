@@ -2,11 +2,10 @@
 
 - Posting: https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004
 - Location: Bengaluru, Karnataka, India (india)
-- Status: **skipped** · tier skip · score 94 · eligibility no
+- Status: **tailored** · tier skip · score 94 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `78b748f349` (state branch `jobhunt-state`, `applications/78b748f349/`)
-- Hold: not eligible: asks for 5+ years (- 5+ years of hands-on engineering experience, with a strong record of shipping production); the limit for this tier is 3
-- Eligibility reasons: no: asks for 5+ years (- 5+ years of hands-on engineering experience, with a strong record of shipping production); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

@@ -29,7 +29,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.999,
+ "fill": 0.985,
  "keywords": {
   "jd_keywords_evidenced": [
    "PyTorch",
@@ -39,6 +39,7 @@
    "agentic",
    "Evaluation",
    "speech",
+   "OpenAI",
    "latency"
   ],
   "on_page": [
@@ -49,16 +50,16 @@
    "agentic",
    "Evaluation",
    "speech",
+   "OpenAI",
    "latency"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
    "fine-tuning",
-   "OpenAI",
    "Spark"
   ],
   "coverage": 1.0,
-  "jd_match": 0.727
+  "jd_match": 0.818
  },
  "bullets": [
   {
@@ -77,12 +78,6 @@
    "id": "exp-solarmobil.12",
    "entry": "exp-solarmobil",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.02",
-   "entry": "exp-solarmobil",
-   "grade": "R",
    "status": "ship"
   },
   {
@@ -140,11 +135,12 @@
  "jd_terms": {
   "shared_on_page": [
    "research",
-   "remote"
+   "remote",
+   "openai"
   ],
   "in_kb_not_on_page": [
-   "staff",
-   "sampling"
+   "sampling",
+   "staff"
   ],
   "repeated_in_jd_not_in_kb": [
    "deep learning",

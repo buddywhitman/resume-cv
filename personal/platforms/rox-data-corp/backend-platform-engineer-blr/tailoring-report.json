@@ -136,8 +136,7 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch",
-  "risky"
+  "stretch"
  ],
  "section_order": [
   "experience",
@@ -152,6 +151,7 @@
   "shared_on_page": [
    "backend",
    "platform",
+   "bengaluru",
    "first",
    "aws",
    "llm",

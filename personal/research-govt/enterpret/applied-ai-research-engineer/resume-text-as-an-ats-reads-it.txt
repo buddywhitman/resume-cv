@@ -3,17 +3,18 @@
                                                | orcid.org/0000-0003-4078-1780
                                                  Applied AI Research Engineer · LLM
                         Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
-Undergraduate researcher with 2 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026), an AISTATS 2027
-submission on causal inference, and open-source contributions to LLM inference systems (vLLM, SGLang, Microsoft Vidur).
+Undergraduate researcher with 3 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026; Applied
+Psychophysiology and Biofeedback 2026), an AISTATS 2027 submission on causal inference, and open-source contributions to LLM
+inference systems (vLLM, SGLang, Microsoft Vidur).
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 RESEARCH
 Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference
@@ -23,8 +24,6 @@ Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Pr
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative
-  decoding, scheduler preemption, MoE serving simulation, GPU kernels).
 EXPERIENCE
 Chief Technology Officer (Applied AI Research Engineer)                                                               Jul 2026 - Present
 Guaq AI                                                                                                                    Bengaluru, IN

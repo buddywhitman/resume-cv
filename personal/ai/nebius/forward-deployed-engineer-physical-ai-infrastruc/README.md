@@ -5,6 +5,7 @@
 - Status: **skipped** · tier skip · score 73 · eligibility no
 - Deep prepared: no
 - Tracker id: `eb9074e3c0` (state branch `jobhunt-state`, `applications/eb9074e3c0/`)
+- Hold: not eligible: asks for 3+ years (Three or more years in software engineering, cloud infrastructure, DevOps, ML infrastructu); the limit is 2
 - Eligibility reasons: no: asks for 3+ years (Three or more years in software engineering, cloud infrastructure, DevOps, ML infrastructu); the limit is 2; stretch: remote listed for 'europe' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

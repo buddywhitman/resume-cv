@@ -32,29 +32,15 @@
  "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
-   "SSO",
-   "Confluence",
-   "monitoring",
-   "testing",
-   "documentation",
-   "Security",
-   "Compliance"
+   "Confluence"
   ],
   "on_page": [
-   "SSO",
-   "Confluence",
-   "monitoring",
-   "testing",
-   "documentation",
-   "Security",
-   "Compliance"
+   "Confluence"
   ],
   "missing_with_evidence": [],
-  "jd_keywords_without_evidence": [
-   "stakeholder"
-  ],
+  "jd_keywords_without_evidence": [],
   "coverage": 1.0,
-  "jd_match": 0.875
+  "jd_match": 1.0
  },
  "bullets": [
   {
@@ -94,13 +80,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.03",
+   "id": "exp-fettle.09",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.03",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -112,9 +98,9 @@
    "status": "ship"
   },
   {
-   "id": "proj-homelab.03",
+   "id": "proj-homelab.01",
    "entry": "proj-homelab",
-   "grade": "V",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -141,50 +127,12 @@
  "jd_terms": {
   "shared_on_page": [
    "platform",
-   "confluence",
-   "management",
-   "operations",
-   "security",
-   "access",
-   "compliance",
-   "architecture",
-   "service",
-   "data",
-   "records",
-   "server",
-   "first"
+   "confluence"
   ],
-  "in_kb_not_on_page": [
-   "microsoft",
-   "time",
-   "migration",
-   "power",
-   "saas",
-   "marketplace",
-   "identity",
-   "digital",
-   "boards",
-   "loop",
-   "online",
-   "jira",
-   "date"
-  ],
+  "in_kb_not_on_page": [],
   "repeated_in_jd_not_in_kb": [
-   "specialist platform",
-   "atlassian confluence cloud",
    "tech ops associate",
-   "digital workplace",
-   "spaces permissions groups",
-   "platform engineer atlassian",
-   "confluence cloud tech",
-   "cloud tech ops",
-   "microsoft entra",
-   "hands-on platform",
-   "confluence data center",
-   "vendor and business",
-   "translate them",
-   "testing cutover",
-   "supportability cost"
+   "search for jobs"
   ]
  },
  "gate": {

@@ -29,14 +29,20 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.975,
+ "fill": 0.988,
  "keywords": {
-  "jd_keywords_evidenced": [],
-  "on_page": [],
+  "jd_keywords_evidenced": [
+   "customer-facing",
+   "security"
+  ],
+  "on_page": [
+   "customer-facing",
+   "security"
+  ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
   "coverage": 1.0,
-  "jd_match": null
+  "jd_match": 1.0
  },
  "bullets": [
   {
@@ -64,12 +70,6 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.33",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
@@ -77,6 +77,12 @@
   },
   {
    "id": "exp-fettle.09",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
@@ -122,17 +128,31 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "digital",
    "platform",
+   "data",
    "global",
-   "data"
+   "dates"
   ],
   "in_kb_not_on_page": [
    "full"
   ],
   "repeated_in_jd_not_in_kb": [
-   "search for jobs",
+   "mwm digital",
+   "platform engineer mwm",
+   "connectivity digital platform",
+   "digital connectivity",
+   "type full time",
+   "time type full",
+   "posted days ago",
    "performance and targeting",
-   "functional performance"
+   "karnataka time type",
+   "functional performance",
+   "full time posted",
+   "edge devices",
+   "customer-facing digital",
+   "connectivity architecture",
+   "bangalore karnataka time"
   ]
  },
  "gate": {

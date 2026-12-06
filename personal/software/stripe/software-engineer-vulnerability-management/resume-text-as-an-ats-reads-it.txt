@@ -42,9 +42,9 @@ OPEN SOURCE
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
-Practices: Documentation, Security, unit testing, architecture decision records, Agile, mentoring
 ML / AI: Agentic, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), PyTorch, SGLang, vLLM
 Backend & Data: Stripe, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery, BigQuery
+Practices: Documentation, unit testing, architecture decision records, Agile, mentoring
 Systems: Embedded, TCP/IP, lock-free data structures, performance engineering
 Infra & Cloud: Linux, CI/CD, Docker, Git, Kubernetes (K8s), AWS, Cloudflare, GCP, Sentry
 EDUCATION
@@ -53,8 +53,8 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

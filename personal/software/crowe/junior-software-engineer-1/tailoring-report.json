@@ -29,61 +29,14 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.989,
+ "fill": 0.99,
  "keywords": {
-  "jd_keywords_evidenced": [
-   "Python",
-   "JavaScript",
-   "SQL",
-   "Java",
-   "Node.js",
-   "PostgreSQL",
-   "REST APIs",
-   "Docker",
-   "CI/CD",
-   "Git",
-   "React",
-   "Agile",
-   "REST",
-   "Kubernetes",
-   "monitoring",
-   "accessibility",
-   "testing",
-   "documentation",
-   "debugging",
-   "Security"
-  ],
-  "on_page": [
-   "Python",
-   "JavaScript",
-   "SQL",
-   "Java",
-   "Node.js",
-   "PostgreSQL",
-   "REST APIs",
-   "Docker",
-   "CI/CD",
-   "Git",
-   "React",
-   "Agile",
-   "REST",
-   "Kubernetes",
-   "monitoring",
-   "accessibility",
-   "testing",
-   "documentation",
-   "debugging",
-   "Security"
-  ],
+  "jd_keywords_evidenced": [],
+  "on_page": [],
   "missing_with_evidence": [],
-  "jd_keywords_without_evidence": [
-   "Azure",
-   "Angular",
-   "HTML",
-   "CSS"
-  ],
+  "jd_keywords_without_evidence": [],
   "coverage": 1.0,
-  "jd_match": 0.833
+  "jd_match": null
  },
  "bullets": [
   {
@@ -93,13 +46,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.41",
+   "id": "exp-guaq.33",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.13",
+   "id": "exp-guaq.07",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -111,25 +64,25 @@
    "status": "ship"
   },
   {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
    "id": "exp-fettle.05",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.08",
-   "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.02",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.03",
+   "id": "exp-dcpr.01",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -141,7 +94,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.01",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
@@ -154,6 +107,12 @@
   },
   {
    "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -174,38 +133,12 @@
  ],
  "context_warnings": [],
  "jd_terms": {
-  "shared_on_page": [
-   "unit tests",
-   "junior",
-   "job",
-   "delivery",
-   "python",
-   "global",
-   "agile",
-   "api",
-   "react",
-   "sql",
-   "postgresql",
-   "github",
-   "docker"
-  ],
+  "shared_on_page": [],
   "in_kb_not_on_page": [
-   "policy",
-   "sprint planning",
-   "code reviews",
-   "json",
-   "typescript",
-   "trust",
-   "operations",
-   "microsoft",
-   "generative"
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
-   "user stories",
-   "tasks defects",
-   "object-oriented programming",
-   "logging and monitoring",
-   "automation components"
+   "crowe careers"
   ]
  },
  "gate": {

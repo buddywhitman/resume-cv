@@ -29,7 +29,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.989,
  "keywords": {
   "jd_keywords_evidenced": [],
   "on_page": [],
@@ -70,7 +70,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.09",
+   "id": "exp-fettle.05",
    "entry": "exp-fettle",
    "grade": "V",
    "status": "ship"
@@ -88,15 +88,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.05",
-   "entry": "exp-dcpr",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.30",
+   "entry": "exp-dcpr",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -107,12 +107,6 @@
   },
   {
    "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.02",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -134,22 +128,12 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "core",
    "page",
-   "job",
-   "platform",
-   "meta"
+   "job"
   ],
-  "in_kb_not_on_page": [
-   "time",
-   "microsoft",
-   "jazzhr",
-   "google"
-  ],
+  "in_kb_not_on_page": [],
   "repeated_in_jd_not_in_kb": [
-   "true vet solutions",
-   "someone who served",
-   "every benefit"
+   "true vet solutions"
   ]
  },
  "gate": {

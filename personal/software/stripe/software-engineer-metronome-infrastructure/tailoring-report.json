@@ -161,13 +161,14 @@
    "target",
    "suite",
    "delivery",
+   "bengaluru",
    "pipeline",
    "app"
   ],
   "in_kb_not_on_page": [
-   "billing",
    "data pipeline",
    "revenue",
+   "billing",
    "financial",
    "marketplace"
   ],
