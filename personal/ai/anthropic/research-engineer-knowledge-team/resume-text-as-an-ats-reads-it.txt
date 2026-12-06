@@ -1,11 +1,53 @@
-                                                       Pulkit Kumar
+                                                        Pulkit Kumar
 +91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
                                                | orcid.org/0000-0003-4078-1780
-                                      Research Engineer, Knowledge Team · Anthropic · LLMs
-  Bengaluru, India (IST, UTC+5:30) · Available immediately, remote from India as a contractor through my own company (no visa or sponsorship
-                                                                     needed).
-Undergraduate researcher with 2 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026), an AISTATS 2027
-submission on causal inference, and open-source contributions to LLM inference systems (vLLM, SGLang, Microsoft Vidur).
+ Research Engineer · retrieval, ranking and evaluation for LLM systems; first-author research; Anthropic SDK contributor
+                Bengaluru, India (IST, UTC+5:30) · Graduating July 2027; available from then, able to relocate with visa support.
+Solo-built a 616K-posting retrieval and ranking system with an MCP server used from Claude and ChatGPT, RAG that cites the exact
+document and page, and evaluation suites that caught real failures; first-authored a causal-inference paper under review; contributed to
+vLLM, SGLang and the Anthropic Python SDK.
+EXPERIENCE
+Chief Technology Officer (Research Engineer)                                                                        Jul 2026 - Present
+Guaq AI                                                                                                                  Bengaluru, IN
+  Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
+  s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+Systems Head                                                                                                     Sep 2023 - Aug 2026
+Team SolarMobil, MIT Manipal                                                                                               Manipal, IN
+  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
+  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+Founding Engineer                                                                                                 Jan 2026 - Jun 2026
+Fettle                                                                                                                  Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+Research Engineer                                                                                                 Jul 2024 - Dec 2024
+DCPR AI                                                                                                                  Bengaluru, IN
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
+RESEARCH
+Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference
+  First-authored an AISTATS 2027 submission on causal inference under latent Markov confounding: identified "phantom causal
+  resolution" (state error inflates λ_min) and derived exact bias laws plus a posterior-adjusted, Neyman-orthogonal regime-aware DML
+  estimator.
+  Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked
+  against result files in CI, and one-command reproduction.
+OPEN SOURCE
+  Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON
+  assembly to block end (fixes #1649).
+PROJECTS
+Market OS (quant research platform)
+ Integrated 29 market and alternative data sources (EDGAR, CFTC, BIS, EIA, Comtrade, NSE, Angel One, hiring signals, flights, weather,
+ prediction markets) into an immutable, hash-verified point-in-time Parquet lake.
+SKILLS
+ML / AI: Anthropic, Claude, MCP, evaluation, LLM, LLMs, RAG, agentic, evals, OpenAI API, AI agents, CLIP
+Languages: Python, LaTeX, SQL, Bash, C, C++, TypeScript, Verilog
+Backend & Data: OAuth 2.0/2.1, FastAPI, PostgreSQL, REST APIs, Redis, web scraping, BigQuery, Celery, Django
+Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
@@ -16,45 +58,4 @@ PUBLICATIONS, PATENTS & HONOURS
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
-RESEARCH
-Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference
-  First-authored an AISTATS 2027 submission on causal inference under latent Markov confounding: identified "phantom causal
-  resolution" (state error inflates λ_min) and derived exact bias laws plus a posterior-adjusted, Neyman-orthogonal regime-aware DML
-  estimator.
-OPEN SOURCE
-  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
-  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed to vLLM, SGLang, Microsoft Vidur, JPMorgan QOKit, FINOS PyLegend and the Anthropic Python SDK (speculative
-  decoding, scheduler preemption, MoE serving simulation, GPU kernels).
-EXPERIENCE
-Chief Technology Officer                                                                                                Jul 2026 - Present
-Guaq AI                                                                                                                      Bengaluru, IN
-  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-  integrations, with 92% re-verified live each week.
-Systems Head (Research Engineer)                                                                                     Sep 2023 - Aug 2026
-Team SolarMobil, MIT Manipal                                                                                                   Manipal, IN
-  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
-  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
-  Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99,
-  under 5% of the 1 Hz telemetry cycle.
-Research Engineer                                                                                                     Jan 2026 - Jun 2026
-Fettle                                                                                                                      Hyderabad, IN
-  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
-  ups via the Meta WABA templates).
-Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
-DCPR AI                                                                                                                      Bengaluru, IN
-  Built compositional fashion image search (per-garment CLIP crops + mask-derived (category, color) attributes in CIE Lab + depth-
-  verified layering) that took color-swap discrimination from 0.60 (vanilla CLIP) to 1.00 at ~32 ms per query.
-SKILLS
-ML / AI: Anthropic, LLM, Claude, LLMs, RAG, agentic, AI agents, LiveKit Agents, Model Context Protocol (MCP)
-Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
-Backend & Data: FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, Redis, web scraping, BigQuery, Celery, Django
-Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
-Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
-PROJECTS
-Market OS (quant research platform)
- Integrated 29 market and alternative data sources (EDGAR, CFTC, BIS, EIA, Comtrade, NSE, Angel One, hiring signals, flights, weather,
- prediction markets) into an immutable, hash-verified point-in-time Parquet lake.
 
