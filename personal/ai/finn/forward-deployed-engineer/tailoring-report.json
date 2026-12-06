@@ -34,34 +34,39 @@
   "jd_keywords_evidenced": [
    "Python",
    "SQL",
+   "Flux",
    "Computer Vision",
    "Node.js",
    "REST APIs",
    "AWS",
+   "React",
    "agents",
    "REST",
    "Testing",
-   "Integration Testing"
+   "Integration Testing",
+   "compliance"
   ],
   "on_page": [
    "Python",
    "SQL",
+   "Flux",
    "Computer Vision",
    "Node.js",
    "REST APIs",
    "AWS",
+   "React",
    "agents",
    "REST",
    "Testing",
-   "Integration Testing"
+   "Integration Testing",
+   "compliance"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
-   "Swift",
    "Prompt Engineering"
   ],
   "coverage": 1.0,
-  "jd_match": 0.833
+  "jd_match": 0.929
  },
  "bullets": [
   {
@@ -71,15 +76,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.07",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-guaq.23",
    "entry": "exp-guaq",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.07",
+   "entry": "exp-guaq",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -101,7 +106,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.17",
+   "id": "exp-fettle.13",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
@@ -125,7 +130,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.02",
+   "id": "exp-teachafy.04",
    "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
@@ -161,29 +166,27 @@
   "shared_on_page": [
    "deployed",
    "remote",
-   "data",
    "platform",
-   "analytics",
-   "code",
-   "pipeline",
-   "service",
    "operations",
-   "vision"
+   "companies",
+   "analytics",
+   "service",
+   "vision",
+   "app",
+   "data"
   ],
   "in_kb_not_on_page": [
-   "trust",
    "time",
-   "data pipeline",
+   "trust",
    "hiring",
-   "hours",
-   "companies",
-   "developers",
-   "policy",
-   "sponsorship",
-   "space",
-   "intelligence",
    "location",
-   "shipping"
+   "sponsorship",
+   "intelligence",
+   "hours",
+   "planning",
+   "space",
+   "policy",
+   "developers"
   ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed",

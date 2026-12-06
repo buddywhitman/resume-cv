@@ -8,7 +8,7 @@ Hacker Newsnew | past | comments | ask | show | jobs | submit	login
 
 	
 	
-lyluo 11 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
+lyluo 22 days ago | parent | context | favorite | on: Ask HN: Who is hiring? (November 2026)
 
 
 CERN | Machine Learning Engineer | Geneva, Switzerland | HYBRID | Full-time, 3-year contract | From CHF 9,236/month, tax-free
@@ -34,12 +34,6 @@ Eligibility: open to nationals of CERN Member and Associate Member States.
 Tax-free salary from CHF 9,236/month, 30 days of leave plus a two-week annual closure, relocation package, health insurance and pension fund. The contract is 3 years, extendable up to 8, with the possibility of applying for an indefinite position.
 
 Apply by 12 December 2026: https://jobs.smartrecruiters.com/CERN/744000161227765-machin...
-
-
-
-	
- help
-
 
 
 

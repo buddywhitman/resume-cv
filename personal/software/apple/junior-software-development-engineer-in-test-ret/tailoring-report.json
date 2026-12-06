@@ -120,13 +120,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.01",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
-   "id": "exp-guaq.19",
+   "id": "exp-teachafy.01",
    "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
@@ -162,21 +162,23 @@
   "shared_on_page": [
    "test",
    "retail",
+   "bengaluru",
    "account",
    "education",
    "government",
+   "stores",
    "web",
    "api",
    "records"
   ],
   "in_kb_not_on_page": [
-   "healthcare",
    "quality",
    "app",
-   "card",
+   "healthcare",
+   "reservations",
    "hours",
    "services",
-   "reservations"
+   "card"
   ],
   "repeated_in_jd_not_in_kb": [
    "apple store",

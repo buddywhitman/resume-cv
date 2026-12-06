@@ -12,8 +12,9 @@ Guaq AI                                                                         
    Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
    dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
    copies, and Tailscale-only admin access.
-   Built a D2C storefront and WhatsApp-first AI concierge for an aquaculture brand: Razorpay checkout with HMAC-verified webhooks,
-   KB-grounded LLM answers with rule fallback, and human-in-the-loop routing of bulk B2B leads to the founder.
+   Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
+   costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
+   six camera angles.
 AI Engineer                                                                                                            Jan 2026 - Jun 2026
 Fettle                                                                                                                       Hyderabad, IN
    Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
@@ -28,11 +29,9 @@ Teachafy Labs                                                                   
    and per-page fault isolation.
 Forward Deployed Engineer                                                                                              Jul 2024 - Dec 2024
 DCPR AI                                                                                                                       Bengaluru, IN
-   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
-   linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
-   Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
-   evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
-   compositional test queries from 0.60 to 1.00.
+   Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
+   and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
+   ~60%.
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
@@ -43,17 +42,18 @@ OPEN SOURCE
   Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
   faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
-ML / AI: LLM, Triton, evaluation, latency, throughput, Anthropic, GPU, LLMs, LangGraph, RAG, TensorRT, inference, model serving
+ML / AI: LLM, OpenAI, RAG, Triton, latency, Anthropic, GPU, LLMs, LangGraph, TensorRT, evaluation, inference, model serving,
+throughput
 Infra & Cloud: CI/CD, AWS, GCP, Kubernetes, observability, Docker, Linux, Git, Cloudflare, Kubernetes (K8s)
-Backend & Data: Pinecone, caching, distributed systems, PostgreSQL, REST APIs, Redis, FastAPI, OAuth 2.0/2.1
+Backend & Data: Pinecone, caching, distributed systems, PostgreSQL, Redis, FastAPI, OAuth 2.0/2.1, REST APIs
 Languages: Python, C++, Go, Bash, C, LaTeX, SQL, TypeScript, Verilog
 Practices: security, prototyping, testing, unit testing, Agile, architecture decision records, mentoring, Kernel
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)

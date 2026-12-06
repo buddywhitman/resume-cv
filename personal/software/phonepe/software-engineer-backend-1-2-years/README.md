@@ -5,6 +5,7 @@
 - Status: **skipped** · tier skip · score 73 · eligibility no
 - Deep prepared: no
 - Tracker id: `b163d99d17` (state branch `jobhunt-state`, `applications/b163d99d17/`)
+- Hold: not eligible: asks for 3+ years (Role Overview We are seeking a highly skilled and motivated Software Engineer with 1 to 3 ); the limit is 2
 - Eligibility reasons: no: asks for 3+ years (Role Overview We are seeking a highly skilled and motivated Software Engineer with 1 to 3 ); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

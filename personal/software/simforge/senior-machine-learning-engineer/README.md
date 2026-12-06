@@ -2,11 +2,10 @@
 
 - Posting: https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33
 - Location: Panaji, Goa, India (india)
-- Status: **skipped** · tier skip · score 0 · eligibility no
+- Status: **tailored** · tier skip · score 0 · eligibility no
 - Deep prepared: yes · contacts: 1
 - Tracker id: `8743fc0eb4` (state branch `jobhunt-state`, `applications/8743fc0eb4/`)
 - Note: owner asked for outreach prep (2026-11-27). Gate said no: posting asks ~4+ years and VLM/VLA fine-tuning; career-kb has neither. Packet forced only to attach an honest ML-flavoured resume to an inquiry email; not an application
-- Hold: no longer matches targeting: title outside target seniority/function
 - Eligibility reasons: no: asks for 4+ years (Around 4+ years of relevant experience in machine learning, computer vision, or robotics. ); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

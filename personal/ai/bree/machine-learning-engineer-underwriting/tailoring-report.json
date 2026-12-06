@@ -29,7 +29,7 @@
   "ml-eng"
  ],
  "pages": 1,
- "fill": 0.976,
+ "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -81,10 +81,10 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.41",
+   "id": "exp-guaq.44",
    "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
+   "grade": "A",
+   "status": "stretch"
   },
   {
    "id": "exp-fettle.20",
@@ -106,6 +106,12 @@
   },
   {
    "id": "exp-dcpr.03",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"

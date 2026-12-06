@@ -181,21 +181,21 @@
    "agent"
   ],
   "in_kb_not_on_page": [
-   "data marketplace",
    "blog",
    "intelligence",
-   "delivery",
    "client sites",
-   "sales",
-   "accept",
+   "delivery",
+   "data marketplace",
+   "services",
    "calendar",
    "depth",
    "app",
-   "services",
-   "trust",
    "field",
+   "sales",
+   "trust",
    "suite",
-   "migration"
+   "migration",
+   "accept"
   ],
   "repeated_in_jd_not_in_kb": [
    "forward deployed",

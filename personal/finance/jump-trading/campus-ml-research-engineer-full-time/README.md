@@ -5,6 +5,7 @@
 - Status: **skipped** · tier skip · score 59 · eligibility no
 - Deep prepared: no
 - Tracker id: `1acca0ae93` (state branch `jobhunt-state`, `applications/1acca0ae93/`)
+- Hold: not eligible: on-site abroad with no stated visa sponsorship
 - Eligibility reasons: no: on-site abroad with no stated visa sponsorship
 
 ## What is in this folder

@@ -29,7 +29,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -113,12 +113,6 @@
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.07",
-   "entry": "oss",
-   "grade": "V",
    "status": "ship"
   }
  ],

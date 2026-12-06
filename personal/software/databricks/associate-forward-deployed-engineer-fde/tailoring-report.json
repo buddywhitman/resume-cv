@@ -174,17 +174,17 @@
    "migration"
   ],
   "in_kb_not_on_page": [
-   "data marketplace",
-   "delivery",
-   "services",
-   "intelligence",
-   "blog",
    "senior",
-   "accept",
-   "calendar",
-   "suite",
+   "delivery",
+   "blog",
+   "intelligence",
+   "services",
+   "data marketplace",
    "trust",
-   "app"
+   "accept",
+   "app",
+   "calendar",
+   "suite"
   ],
   "repeated_in_jd_not_in_kb": [
    "deployed engineer fde",

@@ -5,7 +5,7 @@
 - Status: **skipped** · tier skip · score 85 · eligibility no
 - Deep prepared: no
 - Tracker id: `67d7754673` (state branch `jobhunt-state`, `applications/67d7754673/`)
-- Hold: no longer matches targeting: asks for 2+ years
+- Hold: not eligible: asks for 4+ years (- 2-4 years of experience building modern web applications and full-stack software solutio); the limit is 2
 - Eligibility reasons: no: asks for 4+ years (- 2-4 years of experience building modern web applications and full-stack software solutio); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

@@ -35,15 +35,13 @@
    "Stripe",
    "Agentic",
    "Embedded",
-   "Documentation",
-   "Security"
+   "Documentation"
   ],
   "on_page": [
    "Stripe",
    "Agentic",
    "Embedded",
-   "Documentation",
-   "Security"
+   "Documentation"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
@@ -153,21 +151,25 @@
    "app"
   ],
   "in_kb_not_on_page": [
-   "finance",
    "data pipeline",
-   "strategy",
-   "marketplace"
+   "finance",
+   "marketplace",
+   "strategy"
   ],
   "repeated_in_jd_not_in_kb": [
+   "transformation lead marketing",
    "solutions architect",
-   "abuse investigator security",
+   "lead marketing marketing",
    "united states",
    "solutions program manager",
    "program manager finance",
    "manager finance controllership",
    "south san francisco",
    "professional services",
-   "please reach"
+   "please reach",
+   "japan sales tokyo",
+   "grower japan sales",
+   "account executive"
   ]
  },
  "gate": {

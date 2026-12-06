@@ -1,6 +1,23 @@
 {
  "title": "Agentic AI Engineer – Mainframe Modernization",
  "company": "Kyndryl",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Agentic AI Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Agentic AI Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
  "tracks": [
   "ai-eng",
   "full-stack",
@@ -10,14 +27,14 @@
  "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
+   "Application Security",
    "Agentic",
-   "Accessibility",
-   "security"
+   "Security"
   ],
   "on_page": [
+   "Application Security",
    "Agentic",
-   "Accessibility",
-   "security"
+   "Security"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [],
@@ -39,6 +56,12 @@
   },
   {
    "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.05",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -68,32 +91,26 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.06",
+   "id": "exp-dcpr.06",
    "entry": "exp-teachafy",
-   "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-teachafy.02",
-   "entry": "exp-teachafy",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.01",
-   "entry": "exp-dcpr",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
-   "entry": "exp-dcpr",
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
    "id": "proj-hft.01",
    "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
    "grade": "V",
    "status": "ship"
   },
@@ -125,28 +142,22 @@
  ],
  "context_warnings": [],
  "jd_terms": {
-  "shared_on_page": [],
+  "shared_on_page": [
+   "management",
+   "security",
+   "full"
+  ],
   "in_kb_not_on_page": [
-   "early",
-   "policy",
-   "heart"
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
-   "progress with purpose",
-   "sustainable progress",
-   "upload your resume",
-   "training portfolios",
-   "shared success",
-   "programs and courses",
-   "play video",
-   "learning paths",
-   "learn more early",
-   "learn anytime",
-   "kyndryl early careers",
-   "jumpstart your career",
-   "journeys learn",
-   "integrated learning platform",
-   "increase their competencies"
+   "third party websites",
+   "search for jobs",
+   "professional careers",
+   "personalized web",
+   "external career site",
+   "collect statistics",
+   "authorized partners"
   ]
  },
  "gate": {

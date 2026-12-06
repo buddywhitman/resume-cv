@@ -7,6 +7,11 @@
    "official": "Chief Technology Officer",
    "why": "function added in parentheses (lead role keeps its title)"
   },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
   "exp-fettle": {
    "shown": "Full Stack Java and Angular Developer",
    "official": "Founding Engineer",
@@ -27,39 +32,21 @@
  "fill": 0.99,
  "keywords": {
   "jd_keywords_evidenced": [
-   "Javascript",
    "Java",
-   "AWS",
-   "GCP",
-   "Git",
-   "Jira",
-   "Accessibility",
-   "testing",
-   "debugging",
-   "compliance"
+   "Networking",
+   "Accessibility"
   ],
   "on_page": [
-   "Javascript",
    "Java",
-   "AWS",
-   "GCP",
-   "Git",
-   "Jira",
-   "Accessibility",
-   "testing",
-   "debugging",
-   "compliance"
+   "Networking",
+   "Accessibility"
   ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
-   "Microservices",
-   "Jenkins",
-   "Angular",
-   "HTML",
-   "TDD"
+   "Angular"
   ],
   "coverage": 1.0,
-  "jd_match": 0.667
+  "jd_match": 0.75
  },
  "bullets": [
   {
@@ -75,9 +62,21 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.23",
+   "id": "exp-guaq.32",
    "entry": "exp-guaq",
-   "grade": "R",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.12",
+   "entry": "exp-solarmobil",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -93,20 +92,8 @@
    "status": "ship"
   },
   {
-   "id": "exp-fettle.17",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.09",
    "entry": "exp-fettle",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-dcpr.02",
-   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
@@ -117,14 +104,14 @@
    "status": "ship"
   },
   {
-   "id": "proj-hft.01",
-   "entry": "proj-hft",
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
   },
   {
-   "id": "proj-market-os.01",
-   "entry": "proj-market-os",
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
    "grade": "V",
    "status": "ship"
   },
@@ -157,44 +144,25 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "full",
+   "management",
    "stack",
-   "analysis",
-   "api",
-   "web",
-   "jira",
-   "accessibility",
-   "aws",
-   "interface"
+   "service",
+   "networking"
   ],
   "in_kb_not_on_page": [
-   "script",
-   "spring boot",
-   "services",
-   "unit tests",
    "policy",
-   "spring",
-   "financial",
-   "boot",
-   "e2e",
-   "jmeter"
+   "companies",
+   "user",
+   "intelligence",
+   "assistant",
+   "search",
+   "publishing"
   ],
   "repeated_in_jd_not_in_kb": [
-   "tamil nadu india",
-   "chennai tamil nadu",
-   "jobs open jobs",
-   "india chennai tamil",
-   "nadu india months",
-   "india months ago",
-   "months ago custom",
-   "developer jobs open",
-   "java and angular",
-   "full stack java",
-   "full stack developer",
-   "citi chennai tamil",
-   "angular developer",
-   "web developer jobs",
-   "open jobs web"
+   "user agreement",
+   "project management",
+   "learning jobs games",
+   "human resources"
   ]
  },
  "gate": {

@@ -1,6 +1,6 @@
                                                       Pulkit Kumar
 +91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
-               Product Specialist / Platform Engineer, Atlassian Confluence Cloud, Tech & Ops, Associate · SSO
+                  Product Specialist / Platform Engineer, Atlassian Confluence Cloud, Tech & Ops, Associate
                         Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
 Platform engineer who runs his own production: a 616K-posting job index on a self-hosted bare-metal Linux server (Docker Compose,
 cron-driven ops, self-hosted CI runner, 1,957 tests in 25 s), a distributed OCR pipeline scaled 2.61x on 3 replicas, and a LiveKit/SIP voice
@@ -24,12 +24,12 @@ Product Specialist / Platform Engineer                                          
 Fettle                                                                                                                      Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
-  with S3 uploads, bookings, notifications and HR analytics.
+  Connected the doctors' transcription PWA to the hospital platform, syncing transcripts, diagnoses, medicines and revisit dates, which
+  enabled automated 24 h / 1 h reminder calls.
 Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                                Bengaluru, IN
-  Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
-  OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
 Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
   Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
@@ -39,13 +39,13 @@ OPEN SOURCE
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
 PROJECTS
 Self-hosted Linux infrastructure (homelab)
-  Self-host personal infrastructure on my Linux server (Seafile, Immich, Paperless, search and ingest services) as Docker stacks and
-  systemd units on NAS-backed storage, with scripted database backups.
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
 SKILLS
-Practices: Security, Compliance, Confluence, documentation, testing, unit testing, mentoring
-Backend & Data: SSO, PostgreSQL, Redis, web scraping, FastAPI, REST APIs, Django, BigQuery, Celery, NestJS, Prisma
-Infra & Cloud: monitoring, CI/CD, Docker, Linux, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Practices: Confluence, unit testing, architecture decision records, mentoring
 ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, vLLM, CLIP, LLM evaluation
+Backend & Data: PostgreSQL, Redis, web scraping, FastAPI, OAuth 2.0/2.1, REST APIs, BigQuery, Celery, Django
+Infra & Cloud: CI/CD, Docker, Linux, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
@@ -53,8 +53,8 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

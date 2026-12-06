@@ -19,7 +19,7 @@
  },
  {
   "label": "Phone",
-  "required": false,
+  "required": true,
   "type": "input_text",
   "options": []
  },

@@ -9,8 +9,8 @@ Chief Technology Officer                                                        
 Guaq AI                                                                                                                     Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-  Delivered client sites and 6 vertical AI demos scoring 90-95 Lighthouse performance and 100 best practices on desktop (CA-firm site:
-  95/96/100/92).
+  Delivered AI systems and sites for clients in fashion retail, bag manufacturing, aquaculture D2C, chartered accountancy and
+  education.
   Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and
   operations, documented in 30 architecture decision records.
 Founding Engineer                                                                                                    Jan 2026 - Jun 2026
@@ -19,43 +19,42 @@ Fettle                                                                          
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-  Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
-  escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
+  Consolidated 4 healthcare products onto one multi-tenant FastAPI/PostgreSQL backend (38 tables, 69 indexes, 195 tests), turning
+  each new hospital into a config change instead of a code change.
 Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
 Teachafy Labs                                                                                                               Bengaluru, IN
   Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
   API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
-  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-  and per-page fault isolation.
 Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
 DCPR AI                                                                                                                     Bengaluru, IN
+  Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
+  and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
+  ~60%.
   Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
   shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
-  Automated 5,000+ hours a week of ERP work over WhatsApp for 17+ institutional clients, an estimated ₹4-8 Cr a year of manual
-  operations.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+  Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON
+  assembly to block end (fixes #1649).
 PROJECTS
 HFT engine (C++20)
   Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 SKILLS
 Infra & Cloud: Git, Linux, CI/CD, Docker, Kubernetes (K8s), AWS, Cloudflare, GCP, Sentry
-Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
+Languages: Python, C++, SQL, Bash, C, LaTeX, TypeScript, Verilog
+Practices: Compliance, unit testing, architecture decision records, Agile, mentoring
 Frontend: Accessibility, Core Web Vitals, React, Tailwind CSS
-ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, vLLM, CLIP
-Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, BigQuery, Celery, Django
+ML / AI: AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, RAG, vLLM, CLIP, LLM inference
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

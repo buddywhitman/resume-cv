@@ -144,17 +144,17 @@
   ],
   "in_kb_not_on_page": [
    "portal",
-   "policy",
-   "payment",
    "revenue",
+   "payment",
    "payments",
-   "coding",
-   "suite",
-   "events",
+   "policy",
    "demo",
+   "events",
    "onboarding",
    "analysis",
-   "ledger"
+   "coding",
+   "ledger",
+   "suite"
   ],
   "repeated_in_jd_not_in_kb": [
    "management cash",

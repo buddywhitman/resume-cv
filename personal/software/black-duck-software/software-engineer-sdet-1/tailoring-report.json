@@ -161,9 +161,9 @@
   ],
   "in_kb_not_on_page": [
    "quality",
-   "jira",
+   "confluence",
    "planning",
-   "confluence"
+   "jira"
   ],
   "repeated_in_jd_not_in_kb": [
    "black duck",

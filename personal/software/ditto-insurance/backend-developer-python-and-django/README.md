@@ -2,11 +2,11 @@
 
 - Posting: https://in.linkedin.com/jobs/view/backend-developer-python-and-django-at-ditto-insurance-4489891446
 - Location: Bengaluru, Karnataka, India (on_site)
-- Status: **skipped** · tier skip · score 80 · eligibility no
+- Status: **needs_check** · tier skip · score 80 · eligibility unknown
 - Deep prepared: no
 - Tracker id: `bb54ef264e` (state branch `jobhunt-state`, `applications/bb54ef264e/`)
 - Hold: no longer matches targeting: asks for 2+ years
-- Eligibility reasons: no: asks for 8+ years (2-8 years of experience in backend development.); the limit is 2; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
+- Eligibility reasons: unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
 - `Pulkit_Kumar_Resume_*.pdf`: the résumé to upload for this role.

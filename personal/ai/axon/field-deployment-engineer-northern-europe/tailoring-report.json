@@ -151,9 +151,10 @@
    "security"
   ],
   "in_kb_not_on_page": [
-   "crm",
+   "public",
+   "active",
    "directory",
-   "public"
+   "crm"
   ],
   "repeated_in_jd_not_in_kb": [
    "protect life",

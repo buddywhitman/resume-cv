@@ -5,6 +5,7 @@
 - Status: **skipped** · tier skip · score 76 · eligibility no
 - Deep prepared: no
 - Tracker id: `600936c004` (state branch `jobhunt-state`, `applications/600936c004/`)
+- Hold: not eligible: asks for 4+ years (- A minimum of four years of professional experience or relevant academic experience); the limit is 2
 - Eligibility reasons: no: asks for 4+ years (- A minimum of four years of professional experience or relevant academic experience); the limit is 2
 
 ## What is in this folder
