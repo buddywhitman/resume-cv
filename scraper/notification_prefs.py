@@ -15,7 +15,8 @@ they have configured (a connected Telegram chat, a known email), exactly as toda
 CHANNELS = ("email", "telegram", "in_app")
 # role_alerts: the newest exact matches as they arrive (role_alerts.py), sent on Telegram.
 # intel_alerts: watchlist hiring surges from the organisation workspace (intel_alerts.py).
-CATEGORIES = ("digest", "campaign", "role_alerts", "intel_alerts")
+# reminders: stale saved roles and applications to follow up (reminder_email.py), email only.
+CATEGORIES = ("digest", "campaign", "role_alerts", "intel_alerts", "reminders")
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS notification_prefs (
