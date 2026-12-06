@@ -24,6 +24,8 @@ to `192.168.1.200` (LAN - the only one reachable from outside the home network r
 Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine to be on the
 tailnet). Docker/Compose files are in `scraper/deployment/`.
 
+> **Beta first (2026-12-06):** changes land on the `beta` branch and deploy to `job-scraper-beta` (:8051, own database, no live keys); `main` is promoted from it weekly and is the only thing that deploys production. See [beta.md](beta.md).
+
 ## CI/CD (`.github/workflows/scraper-ci.yml`)
 Triggers: push to `main` and pull requests, **path-filtered** to deployable code (`scraper/**`
 except `*.md`, `deploy.ps1`, `scripts/deploy_manual.sh`, `scripts/secret_scan.sh`, the workflow),
