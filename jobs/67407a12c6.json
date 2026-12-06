@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Supabase",
+ "dedupe_key": "supabasesoftwareengineerobservabilityloggingjapansingapore",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series F (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-06T02:18:50Z",
+ "history": [],
+ "id": "67407a12c6",
+ "location": "Remote, APAC",
+ "location_scope": "remote",
+ "posted_at": "2026-12-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Observability - Logging (Japan, Singapore)",
+ "track": "backend",
+ "updated_at": "2026-12-06T02:19:06Z",
+ "url": "https://jobs.ashbyhq.com/supabase/58bdebab-b544-41df-8c25-de6c7ba60723",
+ "work_mode": "remote"
+}

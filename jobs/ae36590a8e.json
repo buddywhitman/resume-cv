@@ -1,0 +1,46 @@
+{
+ "ats": "generic",
+ "company": "Toast",
+ "coverage": 1.0,
+ "dedupe_key": "toastsoftwareengineertoastdeliveryservices",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-06T02:18:59Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-06T02:19:22Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "ae36590a8e",
+ "jd_match": 0.818,
+ "location": "Remote, US",
+ "location_scope": "remote",
+ "packet": "applications/ae36590a8e",
+ "posted_at": "2026-12-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Toast Delivery Services",
+ "track": "backend",
+ "updated_at": "2026-12-06T02:19:22Z",
+ "url": "https://careers.toasttab.com/jobs?gh_jid=8167216",
+ "work_mode": "remote"
+}
