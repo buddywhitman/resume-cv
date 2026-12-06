@@ -3,19 +3,19 @@
  "company": "Deepgram",
  "titles_shown": {
   "exp-guaq": {
-   "shown": "Chief Technology Officer (Research Engineer)",
+   "shown": "Chief Technology Officer (Forward Deployed Engineer)",
    "official": "Chief Technology Officer",
    "why": "function added in parentheses (lead role keeps its title)"
   },
   "exp-fettle": {
-   "shown": "Research Engineer",
+   "shown": "Forward Deployed Engineer",
    "official": "Founding Engineer",
    "why": "mirrors the posting's role words"
   },
   "exp-dcpr": {
    "shown": "Forward Deployed Engineer",
    "official": "Forward Deployed Engineer",
-   "why": "profile title kept (mirror cap of 2 reached)"
+   "why": "already the posting's title"
   }
  },
  "tracks": [
@@ -157,8 +157,8 @@
    "livekit"
   ],
   "in_kb_not_on_page": [
-   "vapi",
-   "platform"
+   "platform",
+   "vapi"
   ],
   "repeated_in_jd_not_in_kb": [
    "speech-to-text text-to-speech",

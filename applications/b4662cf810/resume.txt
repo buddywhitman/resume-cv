@@ -7,7 +7,7 @@ Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration) u
 OAuth consent-phishing vector in it, and built the CI, tests and architecture records that keep a fast, agent-assisted codebase
 dependable: 94% of 615 commits authored, 2,690 automated tests, 30 ADRs.
 EXPERIENCE
-Chief Technology Officer (Software Engineer)                                                                            Jul 2026 - Present
+Chief Technology Officer (Forward Deployed Engineer)                                                                    Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
   result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
@@ -17,8 +17,9 @@ Guaq AI                                                                         
   Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
   self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
   Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
-  Distributed the product as an MCP server and npm CLI (620 downloads/month) across 10+ AI-agent marketplaces.
-Software Engineer                                                                                                     Jan 2026 - Jun 2026
+  Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
+  Prisma/Postgres (65 models) with BullMQ and 471 API tests.
+Forward Deployed Engineer                                                                                             Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
@@ -46,7 +47,7 @@ ML / AI: Claude, LLM, MCP, LLMs, agentic, agents, OpenAI API, AI agents, LiveKit
 Infra & Cloud: CI/CD, incident response, networking, observability, Linux, Docker, Git, AWS, Cloudflare, GCP
 Practices: security, Open source, customer-facing, testing, unit testing, architecture decision records, Agile
 Languages: Python, Go, TypeScript, Bash, C, C++, LaTeX, SQL, Verilog
-Backend & Data: OAuth, OAuth 2.0/2.1, PostgreSQL, Redis, web scraping, FastAPI, REST APIs, Django, BigQuery, Celery
+Backend & Data: OAuth, OAuth 2.0/2.1, PostgreSQL, Redis, web scraping, FastAPI, REST APIs, Celery, Django, NestJS
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
