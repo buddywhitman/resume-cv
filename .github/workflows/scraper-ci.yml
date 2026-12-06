@@ -17,7 +17,9 @@ name: Scraper CI
 # scripts/deploy_manual.sh, and run the suites locally (ship-and-verify skill).
 on:
   push:
-    branches: [main]
+    # `beta` is the preview channel every change reaches first (docs/deployment/beta.md); `main`
+    # is promoted from it at a much lower frequency and is the only branch that deploys production.
+    branches: [main, beta]
     paths:
       - "scraper/**"
       - "!scraper/**/*.md"
@@ -44,7 +46,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/beta' }}
 
 jobs:
   unit-tests:
@@ -353,3 +355,66 @@ jobs:
           # in production from launch. Go red here instead. (Not rolled back: the image is
           # the same either way - the fix is a rebuild, which the output spells out.)
           docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
+
+  deploy-beta:
+    # A push to `beta` that passed the same suites production's deploy waits for goes to the
+    # beta container on port 8051 (docs/deployment/beta.md). Beta has its own database and no live
+    # keys, so a bad build here costs nothing. Production is untouched by this job.
+    needs: [unit-tests, integration-tests, browser-e2e]
+    if: >-
+      github.ref == 'refs/heads/beta' && github.event_name == 'push'
+      && !cancelled() && !contains(needs.*.result, 'failure') && needs.unit-tests.result == 'success'
+      && vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 25
+    concurrency:
+      group: beta-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ci-deploy-beta
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: ci-deploy-beta
+
+      - name: Deploy to beta (stage, swap, restart, smoke-test)
+        run: |
+          set -euo pipefail
+          BETA=~/guaq-ai/beta
+          mkdir -p "$BETA"
+          # One-time and idempotent: the env file (database login only; no live keys) and the
+          # database (the public job index cloned from production, no personal data).
+          bash scraper/scripts/beta/make_env.sh
+          DB_URL=$(grep -E '^DATABASE_URL=' "$BETA/env/beta.env" | cut -d= -f2-)
+          ADMIN_URL=$(printf '%s' "$DB_URL" | sed -E 's#(/[^/?]+)(\?.*)?$#/postgres\2#')
+          if ! psql -tAc "SELECT 1 FROM pg_database WHERE datname='job_alerts_beta'" "$ADMIN_URL" | grep -q 1; then
+            bash scraper/scripts/beta/refresh_clone.sh
+          fi
+          # Code: the whole directory (tests excluded), swapped by rename; the previous one is
+          # kept as scraper.prev for a manual rollback.
+          rm -rf "$BETA/scraper.new"
+          mkdir -p "$BETA/scraper.new"
+          tar -C scraper --exclude=tests --exclude=__pycache__ --exclude=.env -cf - . | tar -C "$BETA/scraper.new" -xf -
+          if [ -d "$BETA/scraper" ]; then
+            # Runtime state the app writes beside its code survives a deploy.
+            for keep in scraper_state.json scraper.log page_hashes.json dynamic_skills.json; do
+              [ -e "$BETA/scraper/$keep" ] && cp -p "$BETA/scraper/$keep" "$BETA/scraper.new/$keep" || true
+            done
+            rm -rf "$BETA/scraper.prev"; mv "$BETA/scraper" "$BETA/scraper.prev"
+          fi
+          mv "$BETA/scraper.new" "$BETA/scraper"
+          export BETA_IMAGE=$(docker inspect job-scraper-dashboard --format '{{.Image}}')
+          export BETA_ENV_FILE="$BETA/env/beta.env" BETA_CODE_DIR="$BETA/scraper"
+          docker compose -p employed-beta -f scraper/deployment/docker-compose.beta.yml up -d --force-recreate
+
+          for i in $(seq 1 45); do
+            curl -sf -o /dev/null --max-time 5 http://localhost:8051/healthz && break
+            [ "$i" = 45 ] && { echo "::error::beta /healthz never answered 200"; docker logs --tail 40 job-scraper-beta; exit 1; }
+            sleep 3
+          done
+          for path in /v1 /api/pricing; do
+            curl -sf -o /dev/null --max-time 10 "http://localhost:8051$path" || { echo "::error::beta $path failed"; exit 1; }
+          done
+          curl -sf http://localhost:8051/robots.txt | grep -q 'Disallow: /' || { echo "::error::beta robots.txt is not disallow-all"; exit 1; }
+          echo "beta healthy on :8051 ($(git rev-parse --short HEAD))"

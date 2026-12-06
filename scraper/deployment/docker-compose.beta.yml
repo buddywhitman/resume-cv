@@ -1,0 +1,55 @@
+# Beta: the `beta` branch, served on port 8051 beside production's 8050 (docs/deployment/beta.md).
+#
+# A separate compose project (`-p employed-beta`), so recreating beta never touches
+# job-scraper-dashboard or job-scraper-worker. It runs production's own image, so there is no
+# rebuild, and bind-mounts ITS OWN code directory (~/guaq-ai/beta/scraper): a beta checkout cannot
+# leak into production.
+#
+# What beta holds and what it cannot do:
+#   - its own database, job_alerts_beta: the public job index cloned from production, with the
+#     schema of every other table but none of their rows (no accounts, resumes, emails, payments)
+#   - no live keys. This file passes NOTHING from production's environment: the only variables are
+#     the ones named below plus ~/guaq-ai/beta/env/beta.env (built by scripts/beta/make_env.sh),
+#     so beta has no Dodo live key, no Resend key, no Telegram token and no Clerk secret.
+#     Payments run in Dodo's test mode only if someone puts test keys in overrides.env.
+#   - never indexed (APP_CHANNEL=beta: noindex header, disallow-all robots.txt, a BETA badge)
+services:
+  beta:
+    init: true
+    # The image production is running right now; the deploy step exports it.
+    image: ${BETA_IMAGE:?set BETA_IMAGE to the production dashboard image}
+    container_name: job-scraper-beta
+    restart: unless-stopped
+    # Host networking, same as production: the app binds its own port, and Postgres is reached the
+    # same way. 8051 keeps it clear of production's 8050.
+    network_mode: "host"
+    working_dir: /app
+    entrypoint: ["tini", "--"]
+    command: ["python", "dashboard.py", "--port", "8051"]
+    env_file:
+      - ${BETA_ENV_FILE:?set BETA_ENV_FILE to ~/guaq-ai/beta/env/beta.env}
+    # env_file is read first; these win.
+    environment:
+      - APP_CHANNEL=beta
+      - PUBLIC_BASE_URL=${BETA_PUBLIC_BASE_URL:-https://beta.jobs.guaqai.me}
+      - DODO_ENVIRONMENT=test_mode
+      - SENTRY_ENVIRONMENT=beta
+    volumes:
+      - ${BETA_CODE_DIR:?set BETA_CODE_DIR to ~/guaq-ai/beta/scraper}:/app
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 10 -o /dev/null http://localhost:8051/healthz || exit 1"]
+      interval: 30s
+      timeout: 12s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          # The feed index (~150 MB for the cloned rows) plus headroom; half of production's CPU.
+          cpus: '0.5'
+          memory: 1024M
