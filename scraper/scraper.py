@@ -404,6 +404,28 @@ _REMOTE_UNREACHABLE_RE = re.compile(
     re.I)
 
 
+_local_dns_probe = {"at": 0.0, "ok": True}
+
+
+def local_dns_down() -> bool:
+    """True when this machine cannot resolve a name that always exists: a failed lookup of an
+    employer's host then says nothing about the employer. 1,770 targets were marked `error`
+    in 24 minutes (2026-12-05) while the edge node's resolver was down. Cached for 30s."""
+    import socket
+    import time as _t
+    if _t.monotonic() - _local_dns_probe["at"] < 30:
+        return not _local_dns_probe["ok"]
+    try:
+        socket.gethostbyname("cloudflare.com")
+        ok = True
+    except socket.gaierror:
+        ok = False
+    except Exception:
+        ok = True
+    _local_dns_probe.update(at=_t.monotonic(), ok=ok)
+    return not ok
+
+
 def is_remote_unreachable(err: BaseException) -> bool:
     """Whether this failure is the target's server being unreachable or misconfigured.
 
@@ -2248,6 +2270,10 @@ class DB:
         computed in Python, so it survives partial runs and `--target` single-target runs.
         Never raises: health bookkeeping must not be able to fail a scrape."""
         jobs_kept = jobs_found if jobs_kept is None else jobs_kept
+        # Our resolver is down, not their host: keep the previous health row untouched.
+        if status == "error" and "ERR_NAME_NOT_RESOLVED" in (error_message or "") and local_dns_down():
+            log.warning(f"[{target.get('id')}] name not resolved while local DNS is down; health not recorded")
+            return
         # A caller-declared `degraded` (a partial read - see mark_read_incomplete) reached
         # the board and got real rows, so mechanically it is a success: it must not count
         # toward backoff, which is for sources we cannot reach at all.
