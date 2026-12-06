@@ -3,24 +3,24 @@
  "company": "Anthropic",
  "titles_shown": {
   "exp-guaq": {
-   "shown": "Chief Technology Officer",
+   "shown": "Chief Technology Officer (Research Engineer)",
    "official": "Chief Technology Officer",
-   "why": "profile title kept (mirror cap of 2 reached)"
-  },
-  "exp-solarmobil": {
-   "shown": "Systems Head (Research Engineer)",
-   "official": "Systems Head",
    "why": "function added in parentheses (lead role keeps its title)"
   },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
   "exp-fettle": {
-   "shown": "Research Engineer",
+   "shown": "Founding Engineer",
    "official": "Founding Engineer",
-   "why": "mirrors the posting's role words"
+   "why": "profile title kept (mirror cap of 2 reached)"
   },
   "exp-dcpr": {
-   "shown": "Forward Deployed Engineer",
+   "shown": "Research Engineer",
    "official": "Forward Deployed Engineer",
-   "why": "profile title kept (mirror cap of 2 reached)"
+   "why": "mirrors the posting's role words"
   }
  },
  "tracks": [
@@ -29,23 +29,29 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.985,
+ "fill": 1,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
    "RAG",
+   "evals",
    "LLM",
    "LLMs",
    "agentic",
+   "MCP",
+   "evaluation",
    "Anthropic",
    "Claude"
   ],
   "on_page": [
    "Python",
    "RAG",
+   "evals",
    "LLM",
    "LLMs",
    "agentic",
+   "MCP",
+   "evaluation",
    "Anthropic",
    "Claude"
   ],
@@ -55,11 +61,23 @@
    "reinforcement learning"
   ],
   "coverage": 1.0,
-  "jd_match": 0.778
+  "jd_match": 0.833
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.07",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -71,25 +89,13 @@
    "status": "ship"
   },
   {
-   "id": "exp-solarmobil.12",
-   "entry": "exp-solarmobil",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-fettle.20",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "exp-fettle.17",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.16",
+   "id": "exp-guaq.19",
    "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
@@ -107,15 +113,15 @@
    "status": "ship"
   },
   {
-   "id": "oss.01",
-   "entry": "oss",
-   "grade": "R",
+   "id": "res-or-dml.03",
+   "entry": "res-or-dml",
+   "grade": "V",
    "status": "ship"
   },
   {
-   "id": "oss.07",
+   "id": "oss.06",
    "entry": "oss",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   }
  ],
@@ -125,13 +131,13 @@
   "stretch"
  ],
  "section_order": [
-  "education",
-  "publications",
+  "experience",
   "research",
   "open_source",
-  "experience",
+  "projects",
   "skills",
-  "projects"
+  "education",
+  "publications"
  ],
  "context_warnings": [],
  "jd_terms": {
@@ -140,20 +146,21 @@
    "research",
    "anthropic",
    "claude",
-   "laws",
    "python",
    "llm",
    "rag",
+   "laws",
    "hiring",
-   "multimodal"
+   "multimodal",
+   "mcp"
   ],
   "in_kb_not_on_page": [
    "models",
-   "human",
    "target",
-   "scaling",
+   "human",
    "employers",
-   "large"
+   "large",
+   "scaling"
   ],
   "repeated_in_jd_not_in_kb": [
    "language models",
@@ -161,10 +168,12 @@
    "sponsor visas",
    "meet every single",
    "los angeles",
+   "information retrieval",
    "fair chance ordinance",
    "external data",
    "every single qualification",
-   "anthropic recruiters"
+   "anthropic recruiters",
+   "agentic search"
   ]
  },
  "gate": {

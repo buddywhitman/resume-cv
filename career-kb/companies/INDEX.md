@@ -126,7 +126,7 @@
 | [Tensordyne](tensordyne.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
-| [Toast](toast.md) |  | 1 | 0 |
+| [Toast](toast.md) |  | 2 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
 | [Twilio](twilio.md) |  | 2 | 0 |
 | [Ultraviolette](ultraviolette.md) | Series E | 3 | 2 |
