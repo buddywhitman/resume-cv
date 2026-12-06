@@ -96,6 +96,7 @@
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
+| [Publicis Sapient](publicis-sapient.md) |  | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 1 | 0 |
 | [Qualcomm](qualcomm.md) |  | 2 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
