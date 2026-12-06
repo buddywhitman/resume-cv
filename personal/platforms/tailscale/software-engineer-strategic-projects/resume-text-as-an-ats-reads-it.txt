@@ -1,0 +1,60 @@
+                                                        Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+    Software Engineer · prototype to production: MCP and OAuth 2.1 servers, security hardening, heavy coding-agent
+                                                      workflow
+                  Bengaluru, India (IST, UTC+5:30) · Remote; full-time from July 2027 (graduating), earlier part-time if useful.
+Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration) used from Claude and ChatGPT, closed a reported
+OAuth consent-phishing vector in it, and built the CI, tests and architecture records that keep a fast, agent-assisted codebase
+dependable: 94% of 615 commits authored, 2,690 automated tests, 30 ADRs.
+EXPERIENCE
+Chief Technology Officer (Software Engineer)                                                                            Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Closed a reported OAuth consent-phishing vector in a public MCP authorization server (unverified-callback labelling, product-name
+  spoofing blocked, per-IP registration rate limits).
+  Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
+  self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
+  Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+  Distributed the product as an MCP server and npm CLI (620 downloads/month) across 10+ AI-agent marketplaces.
+Software Engineer                                                                                                     Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
+OPEN SOURCE
+  Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON
+  assembly to block end (fixes #1649).
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
+SKILLS
+ML / AI: Claude, LLM, MCP, LLMs, agentic, agents, OpenAI API, AI agents, LiveKit Agents, vLLM, CLIP, PyTorch
+Infra & Cloud: CI/CD, incident response, networking, observability, Linux, Docker, Git, AWS, Cloudflare, GCP
+Practices: security, Open source, customer-facing, testing, unit testing, architecture decision records, Agile
+Languages: Python, Go, TypeScript, Bash, C, C++, LaTeX, SQL, Verilog
+Backend & Data: OAuth, OAuth 2.0/2.1, PostgreSQL, Redis, web scraping, FastAPI, REST APIs, Django, BigQuery, Celery
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+

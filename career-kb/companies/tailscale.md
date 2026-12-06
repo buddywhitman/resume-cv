@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Security Infrastructure Engineer](../../personal/platforms/tailscale/security-infrastructure-engineer/README.md) · tailored · deep
+- [Software Engineer, Strategic Projects](../../personal/platforms/tailscale/software-engineer-strategic-projects/README.md) · tailored · deep
