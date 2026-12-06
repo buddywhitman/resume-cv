@@ -628,6 +628,27 @@ linkedin_2026_11_25:
 # LinkedIn Profile.pdf (Guaq AI, "B2B inference optimization consulting"): owner-stated, no evidence on file yet.
 linkedin_post_training_claim:
   seen: "delivered multiple successful async VeRL/miles GRPO rollouts for synthetic & semi-synthetic data"
-  status: risky
+  status: stretch   # was risky until 2026-12-06, when the owner confirmed in chat that the work is real
   grade: A
-  todo: "Owner to give model, task, reward, scale and a repo or report. Until then keep it off CVs; it would decide the FoSSE RL track (2026-11-26)."
+  confirmed: "2026-12-06, owner in chat: 'the work is real'. No model, task, reward, scale, repo or report on file yet."
+  safe_wording: "Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data (Guaq AI, B2B inference-optimisation consulting)."
+  rules:
+    - "Use only the safe_wording above: no numbers, model names, rewards or results until the owner supplies them."
+    - "Allowed on research, ml-eng, ml-infra and ai-eng variants (Anthropic, Deepgram, Mistral serving-for-RL, FoSSE RL track)."
+  todo: "Owner to give model, task, reward, scale and a repo or report: each one turns a stretch line into a measured bullet and makes the interview answer safe."
+
+# Owner-stated 2026-12-06 (chat). Services and metrics still to be listed by the owner.
+aws_experience:
+  canonical: "AWS infrastructure across several products: ECS/Fargate for the MAHE fest and ticketing platforms (10x burst, 99.99% uptime, 200K+ attendees), S3 (Fettle voice-agent recordings and transcripts), ELB in front of a Spring Boot API on Kubernetes (student media org), EC2/RDS in an early voice-assistant project."
+  stated_by_owner: "2026-12-06: substantial AWS infrastructure also at Fettle, FoodSwipe, Krop AI and Guaq AI."
+  grade: A
+  status: stretch
+  todo: "Owner to list the AWS services used at Fettle, FoodSwipe, Krop AI and Guaq (and any scale) so each becomes a bullet; until then say 'AWS' with the evidenced services only."
+aws_certification_wording:
+  canonical: "AWS Cloud Solutions Architect Professional Certificate (AWS, on Coursera, issued 2026-04-28)"
+  rule: "Verified on 2026-11-25 as a Coursera Professional Certificate, not the AWS Certified Solutions Architect exam credential. Do not print 'AWS Certified'. If the owner also holds the exam credential, add its validation number or Credly link here and the wording changes."
+  owner_statement: "2026-12-06: owner describes it as 'AWS certified cloud solutions architect'."
+dcpr_rag_accuracy_conflict:
+  note: "dcpr_rag says 92% page-level citation accuracy (ledger, grade A); bullet exp-dcpr.30 says ~98% (LinkedIn Profile.pdf 2026-11-24, grade A). Packets written on 2026-12-06 use 92% until the owner says which is right."
+  langchain: "LangChain at DCPR is allowed (stretch): see dcpr_rag canonical wording."
+  gcs_scale: "The 50TB+ output GCS pipeline (exp-dcpr.01, grade V) is the strongest data-scale proof: say 'tens of terabytes', not petabytes."

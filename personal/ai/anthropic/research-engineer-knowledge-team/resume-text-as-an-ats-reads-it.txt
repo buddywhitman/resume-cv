@@ -9,6 +9,8 @@ vLLM, SGLang and the Anthropic Python SDK.
 EXPERIENCE
 Chief Technology Officer (Research Engineer)                                                                        Jul 2026 - Present
 Guaq AI                                                                                                                  Bengaluru, IN
+  Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation
+  consulting.
   Replaced per-click SQL with an in-process columnar feed engine (numpy + pyarrow COPY, ~540K rows, 60 s deltas): feed responses 2.2
   s → 0.1 s and search 9 s → 0.04 s, with row-for-row parity on 18 persona audits.
   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
@@ -33,8 +35,6 @@ Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Pr
   First-authored an AISTATS 2027 submission on causal inference under latent Markov confounding: identified "phantom causal
   resolution" (state error inflates λ_min) and derived exact bias laws plus a posterior-adjusted, Neyman-orthogonal regime-aware DML
   estimator.
-  Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked
-  against result files in CI, and one-command reproduction.
 OPEN SOURCE
   Contributed a linear-time streaming drain path to the Anthropic Python SDK, skipping event construction and deferring text/JSON
   assembly to block end (fixes #1649).
@@ -43,8 +43,8 @@ Market OS (quant research platform)
  Integrated 29 market and alternative data sources (EDGAR, CFTC, BIS, EIA, Comtrade, NSE, Angel One, hiring signals, flights, weather,
  prediction markets) into an immutable, hash-verified point-in-time Parquet lake.
 SKILLS
-ML / AI: Anthropic, Claude, MCP, evaluation, LLM, LLMs, RAG, agentic, evals, OpenAI API, AI agents, CLIP
-Languages: Python, LaTeX, SQL, Bash, C, C++, TypeScript, Verilog
+ML / AI: Anthropic, Claude, MCP, evaluation, LLM, LLMs, LangChain, RAG, agentic, evals, OpenAI API, CLIP
+Languages: Python, SQL, Bash, C, C++, LaTeX, TypeScript, Verilog
 Backend & Data: OAuth 2.0/2.1, FastAPI, PostgreSQL, REST APIs, Redis, web scraping, BigQuery, Celery, Django
 Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee

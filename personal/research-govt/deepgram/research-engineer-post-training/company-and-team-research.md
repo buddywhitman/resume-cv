@@ -11,7 +11,7 @@ Find where voice models fall short, set targets, design evaluations that show wh
 - Open source: vLLM, SGLang and Microsoft Vidur contributions (serving internals).
 
 ## Gaps, state plainly
-- "Deep experience training and fine-tuning deep learning models": limited. On file: an LSTM digital twin for the solar car and an orthogonal-DML estimator; no speech-model training, no distributed training, no data curation for ASR or TTS. Do not claim otherwise.
+- "Deep experience training and fine-tuning deep learning models": partial. The owner confirmed on 2026-12-06 that the VeRL/miles GRPO post-training rollout work is real (ledger `linkedin_post_training_claim`, stretch: no model, task, reward or scale on file). Also on file: an LSTM digital twin for the solar car and an orthogonal-DML estimator; no speech-model training, no distributed training, no data curation for ASR or TTS. Do not claim otherwise.
 - No benchmark releases for voice AI; the voice work used hosted STT and TTS providers rather than training models.
 - US-listed role; employment from India needs a contractor arrangement; graduation July 2027.
 

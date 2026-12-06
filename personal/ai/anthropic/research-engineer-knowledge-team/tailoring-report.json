@@ -34,6 +34,7 @@
   "jd_keywords_evidenced": [
    "Python",
    "RAG",
+   "LangChain",
    "evals",
    "LLM",
    "LLMs",
@@ -46,6 +47,7 @@
   "on_page": [
    "Python",
    "RAG",
+   "LangChain",
    "evals",
    "LLM",
    "LLMs",
@@ -61,9 +63,15 @@
    "reinforcement learning"
   ],
   "coverage": 1.0,
-  "jd_match": 0.833
+  "jd_match": 0.846
  },
  "bullets": [
+  {
+   "id": "exp-guaq.44",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "stretch"
+  },
   {
    "id": "exp-guaq.07",
    "entry": "exp-guaq",
@@ -113,12 +121,6 @@
    "status": "ship"
   },
   {
-   "id": "res-or-dml.03",
-   "entry": "res-or-dml",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "oss.06",
    "entry": "oss",
    "grade": "R",
@@ -155,9 +157,9 @@
    "mcp"
   ],
   "in_kb_not_on_page": [
-   "models",
-   "target",
    "human",
+   "target",
+   "models",
    "employers",
    "large",
    "scaling"
@@ -166,6 +168,7 @@
    "language models",
    "san francisco",
    "sponsor visas",
+   "reinforcement learning",
    "meet every single",
    "los angeles",
    "information retrieval",

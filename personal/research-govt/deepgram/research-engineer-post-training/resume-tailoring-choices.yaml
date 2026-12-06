@@ -5,6 +5,6 @@ availability: "Remote; full-time from July 2027 (graduating), earlier part-time 
 track: ml-eng
 sections: [experience, open_source, research, projects, skills, education, publications]
 pin_entries: [exp-fettle, oss, res-or-dml, exp-guaq]
-pin_bullets: [exp-fettle.10, exp-fettle.20, exp-fettle.22, exp-fettle.23, exp-fettle.17, oss.01, oss.02, res-or-dml.03, exp-guaq.19]
+pin_bullets: [exp-guaq.44, exp-fettle.10, exp-fettle.20, exp-fettle.22, exp-fettle.23, exp-fettle.17, oss.01, oss.02, res-or-dml.03, exp-guaq.19]
 drop_entries: [proj-hft, proj-risc-v, exp-teachafy, proj-market-os]
-extra_keywords: ["speech-to-text", "text-to-speech", "voice agents", "evaluation", "fine-tuning", "PyTorch", "Python", "latency", "production", "benchmarks", "open source", "LiveKit"]
+extra_keywords: ["GRPO", "VeRL", "post-training", "reinforcement learning", "speech-to-text", "text-to-speech", "voice agents", "evaluation", "fine-tuning", "PyTorch", "Python", "latency", "production", "benchmarks", "open source", "LiveKit"]

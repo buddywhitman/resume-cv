@@ -10,7 +10,7 @@ Hi <first name>,
 
 I'm applying for Research Engineer, Inference Foundation. In open source I contributed FlowPrefill to vLLM's scheduler, cutting P99 time to first token by 21%, a fused Triton kernel for speculative drafting to SGLang (1.6 to 3.2 times faster than PyTorch), and MoE and disaggregated prefill/decode modelling to Microsoft Vidur.
 
-To be plain: I have not operated an inference fleet in production or tuned NCCL and InfiniBand paths on real hardware. I graduate in July 2027 and would relocate to Munich. Is there a scheduler or release-gate issue upstream that your team would like fixed? Résumé attached.
+I have also delivered asynchronous VeRL/miles GRPO rollouts. To be plain: I have not operated an inference fleet in production or tuned NCCL and InfiniBand paths on real hardware. I graduate in July 2027 and would relocate to Munich. Is there a scheduler or release-gate issue upstream that your team would like fixed? Résumé attached.
 
 Pulkit
 
