@@ -17,3 +17,7 @@ Find where voice models fall short, set targets, design evaluations that show wh
 
 ## people_todo
 - LinkedIn: "Deepgram research engineer post-training", "Deepgram voice AI research". Engineer first (referral), then hiring manager. Do not guess names.
+
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Andrew Seagraves: VP of Research at Deepgram, quoted on fine-tuning and customer vocabulary in an interview republished on Agora's blog (https://www.agora.io/en/blog/from-dark-matter-to-voice-ai-deepgrams-journey-to-speech-recognition). The post-training hiring manager is not named in any public source I found. Deepgram's leadership page says the CTO leads research and engineering (https://deepgram.com/company/leadership); read the CTO's name there, I did not copy it.

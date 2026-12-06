@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Project Engineer role. Happy to share how we tracked the car's build readiness before ESVC 2025. Is a July 2027 start workable?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Niraj Rajmohan, CTO (only if no team engineer is found)** (277 characters)
+Hi Niraj, I led electronics for MIT Manipal's solar car: STM32H7 ECU with 40+ CAN drivers, a custom BMS and 4 km telemetry, 8 ESVC awards. Applying for Project Engineer, Electronics Systems at Ultraviolette. Which subsystem would a new engineer own first? Graduating July 2027.

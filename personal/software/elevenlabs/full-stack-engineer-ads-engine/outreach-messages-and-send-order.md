@@ -16,3 +16,11 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my Ads Engine note. I can send a two-minute walkthrough of how Employed went from empty page to launch with no spec. Is a July 2027 start workable, with part-time work before?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Mateusz Kopeć, engineer referral (send first)** (266 characters)
+Hi Mateusz, I read the Ads Engine launch post you co-wrote. I built and launched Employed alone with no spec: pipeline, OAuth 2.1 MCP server and CLI. Applying for the founding Full-Stack role. No adtech yet: which platform loop would you build first? Grad July 2027.
+
+**Aneri Amin, product lead (email or InMail, day 2)** (273 characters)
+Hi Aneri, your post on how ElevenLabs solved multilingual ads internally is the clearest case for Ads Engine I have read. I built and shipped Employed alone and am applying for the founding Full-Stack role. May I ask what you would want a first engineer to ship in 30 days?

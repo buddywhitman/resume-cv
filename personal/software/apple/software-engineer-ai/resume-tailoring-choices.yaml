@@ -1,0 +1,10 @@
+# Deep-tier override (forced at the owner's request): Apple · Software Engineer: AI (IS&T, AI & Data Platforms), Bengaluru/Hyderabad. Facts from career-kb only. Gaps: no LangChain/LlamaIndex named, no AWS/Azure named on file, no enterprise-analytics domain.
+headline: "Software Engineer, AI · RAG pipelines, agentic workflows, full-stack data and AI products"
+summary: "Built RAG over legal and zoning documents with vector stores that cites the exact document and page (~98%), a retrieval and ranking engine over 616K postings (feed 2.2 s to 0.1 s), an MCP server and agent tooling used from Claude and ChatGPT, and full-stack products in Python, FastAPI-style APIs, React and Next.js."
+availability: "Graduating July 2027; in-office in Bengaluru or Hyderabad from then (remote before)."
+track: ai-eng
+sections: [experience, projects, open_source, skills, education, publications]
+pin_entries: [exp-guaq, exp-dcpr, exp-fettle]
+pin_bullets: [exp-dcpr.30, exp-guaq.07, exp-guaq.09, exp-guaq.17, exp-guaq.19, exp-fettle.17, exp-guaq.34]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+extra_keywords: ["RAG", "embeddings", "vector databases", "semantic search", "agents", "agentic workflows", "Python", "FastAPI", "React", "pipelines", "GenAI", "LLM", "full-stack", "data platform"]

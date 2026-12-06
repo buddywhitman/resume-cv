@@ -16,3 +16,8 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about Post-Training. I can send a short write-up of how I measured and cut the voice agent's first-response latency. Is a contractor arrangement or a July 2027 start workable?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Andrew Seagraves, first note** (280 characters)
+Hi Andrew, your point that fine-tuning on a small curated corpus fixes customer vocabulary matches what I hit running a trilingual hospital voice agent (Soniox, Cartesia, LiveKit; 4 s to under 800 ms). Applying for Post-Training. I'm in India: do you hire there or via contractor?

@@ -19,3 +19,6 @@ Prepared 2026-12-05. Nothing sent. Apply on the Tensordyne careers page for job 
 
 ## people_todo
 - LinkedIn: "Tensordyne DevOps", "Tensordyne platform engineer Munich". Engineer first (referral), then hiring manager. Do not guess names.
+
+## Named contacts searched 2026-12-06
+No name found for Tensordyne DevOps/MLOps (no CTO or Munich engineering head named in the sources found; the leadership postings are in Sunnyvale). Use the LinkedIn search strings above; do not guess names.

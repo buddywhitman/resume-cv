@@ -19,3 +19,7 @@ Prepared 2026-12-05. Nothing sent. Apply: https://job-boards.greenhouse.io/tails
 
 ## people_todo
 - LinkedIn: "Tailscale strategic projects", "Tailscale engineer MCP". Engineer first (referral), then the engineering manager. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Remy Guercio: Aperture Product Lead at Tailscale and author of the Aperture posts (private alpha 2026-01-27, GA 2026-08-26): https://tailscale.com/blog/aperture-private-alpha and https://tailscale.com/blog/aperture-ga. The posting for this team names Aperture, the identity-aware LLM gateway, as one of its initiatives, so he is adjacent to the team, not necessarily its hiring manager.
+- The team's Engineering Manager and the co-founder it reports to are not named in any public source I found; do not guess them. A one-line question to Remy can ask who is hiring.

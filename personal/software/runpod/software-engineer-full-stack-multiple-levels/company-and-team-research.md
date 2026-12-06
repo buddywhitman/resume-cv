@@ -18,3 +18,6 @@ Prepared 2026-12-05. Nothing sent. Apply: https://jobs.ashbyhq.com/runpod/d7c53f
 
 ## people_todo
 - LinkedIn: "Runpod engineer SDK", "Runpod full-stack". Engineer first (referral), then hiring manager. Do not guess names.
+
+## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
+- Pardeep Singh (CTO) and Zhen Lu (CEO): listed as Runpod co-founders on https://seedtable.com/companies/runpod. Weak evidence (aggregator); no engineering manager or SDK maintainer is named publicly. Prefer an engineer from the open-source SDK repository's commit history (https://github.com/runpod/runpod-python); read the names there yourself and message one, not the founders.
