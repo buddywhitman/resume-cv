@@ -1,7 +1,7 @@
 """Scheduled role digests, sent by Telegram and email.
 
 Who gets what (one cadence per plan, never two):
-  * Free: monthly, the same roles the feed shows them (FREE_TIER_ROWS), in the feed's order.
+  * Free: quarterly, the same roles the feed shows them (FREE_TIER_ROWS), in the feed's order.
   * Pro: monthly. Ultimate: weekly. The top roles, in the feed's order.
 
 Email volume is capped per run (DAILY_EMAIL_CAP) so the Resend free tier (100 a day, 3,000 a
@@ -25,10 +25,11 @@ import notification_prefs
 
 FREE_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 PAID_ROWS = int(os.getenv("DIGEST_PAID_ROWS", "15"))
-PERIOD = {"free": timedelta(days=30), "pro": timedelta(days=30), "ultimate": timedelta(days=7)}
+PERIOD = {"free": timedelta(days=90), "pro": timedelta(days=30), "ultimate": timedelta(days=7)}
 DAILY_EMAIL_CAP = int(os.getenv("DIGEST_DAILY_EMAIL_CAP", "30"))
-LABEL = {"free": "Your monthly job digest", "pro": "Your monthly job digest",
+LABEL = {"free": "Your quarterly job digest", "pro": "Your monthly job digest",
          "ultimate": "Your weekly job digest"}
+HOW_OFTEN = {"free": "every three months", "pro": "once a month", "ultimate": "once a week"}
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me")
 
 STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CCFF33",
@@ -96,7 +97,7 @@ CREATE INDEX IF NOT EXISTS idx_digest_sends_clerk ON digest_sends (clerk_id, sen
 
 
 def cadence_for(plan_tier: str) -> str:
-    """"free" (monthly), "pro" (monthly) or "ultimate" (weekly). Anything unknown is free."""
+    """"free" (quarterly), "pro" (monthly) or "ultimate" (weekly). Anything unknown is free."""
     plan = (plan_tier or "free").lower()
     return plan if plan in ("pro", "ultimate") else "free"
 
@@ -181,13 +182,14 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str 
     <a href="{PUBLIC_BASE_URL}/feed" class="email-btn-primary" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
   </td></tr>
   <tr><td class="email-footer-band" style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
-    You get this because digests are on for your account.
+    You get this {HOW_OFTEN[cadence_for(plan_tier)]} because digests are on for your account.
     <a href="{unsub_url}" style="color:{st["cream"]};text-decoration:underline">Turn off this email</a>
   </td></tr>
 </table>
 </td></tr></table></body></html>"""
 
     text = f"{label}\n\n" + "\n".join(lines) + f"\n\nOpen your feed: {PUBLIC_BASE_URL}/feed" \
+           f"\nYou get this {HOW_OFTEN[cadence_for(plan_tier)]} because digests are on for your account." \
            f"\nTurn off this email: {unsub_url}"
     return label, text, html_body
 

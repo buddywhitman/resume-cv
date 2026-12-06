@@ -6,7 +6,7 @@ reconcile sweep runs:
 Use --dry-run first: it reports how many accounts are due and sends nothing. The first live run
 counts every account as due, because none has a digest record yet.
 
-Free accounts are due monthly and paid accounts weekly (see digest.py). Accounts with no
+Free accounts are due quarterly, Pro monthly and Ultimate weekly (see digest.py), capped per run. Accounts with no
 reachable channel are skipped, and deleted accounts are never selected.
 """
 import logging

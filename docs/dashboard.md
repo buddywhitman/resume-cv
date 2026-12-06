@@ -718,7 +718,7 @@ route through `dashboard._intel_compute` -> `labour_market.compute`, so they sha
 
 | Mail | Cadence |
 |---|---|
-| Role digest | Free and Pro monthly, Ultimate weekly. At most `DIGEST_DAILY_EMAIL_CAP` (default 30) emails per daily run, paid then most overdue first; the rest roll to the next day. |
+| Role digest | Free quarterly, Pro monthly, Ultimate weekly. At most `DIGEST_DAILY_EMAIL_CAP` (default 30) emails per daily run, paid then most overdue first; the rest roll to the next day. |
 | New-role alerts (email) | Ultimate weekly, Pro monthly. Telegram and in-app still after each scrape. |
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |

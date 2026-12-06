@@ -19,15 +19,19 @@ class Cadence(unittest.TestCase):
         self.assertEqual(digest.cadence_for("pro"), "pro")
         self.assertEqual(digest.cadence_for("ultimate"), "ultimate")
         self.assertEqual(digest.cadence_for("anything else"), "free")
-        # Free and Pro monthly, Ultimate weekly (Resend free-tier budget).
-        self.assertFalse(digest.is_due("free", NOW - timedelta(days=8), NOW))
+        # Free quarterly, Pro monthly, Ultimate weekly (Resend free-tier budget).
+        self.assertFalse(digest.is_due("free", NOW - timedelta(days=60), NOW))
+        self.assertTrue(digest.is_due("free", NOW - timedelta(days=90), NOW))
         self.assertFalse(digest.is_due("pro", NOW - timedelta(days=1), NOW))
         self.assertTrue(digest.is_due("ultimate", NOW - timedelta(days=7), NOW))
         self.assertFalse(digest.is_due("ultimate", NOW - timedelta(days=1), NOW))
         self.assertFalse(digest.is_due("pro", NOW - timedelta(days=8), NOW))
         self.assertIn("weekly", digest.render([], "ultimate")[0])
         self.assertIn("monthly", digest.render([], "pro")[0])
-        self.assertIn("monthly", digest.render([], "free")[0])
+        self.assertIn("quarterly", digest.render([], "free")[0])
+        for plan, word in (("free", "every three months"), ("pro", "once a month"), ("ultimate", "once a week")):
+            self.assertIn(word, digest.render([], plan)[1])
+            self.assertIn(word, digest.render([], plan)[2])
 
     def test_telegram_digest_is_escaped_html(self):
         text = digest.render_telegram([{"title": "R&D <Lead>", "company": "A&B", "url": "https://x/1"}], "pro")
@@ -36,9 +40,10 @@ class Cadence(unittest.TestCase):
 
     def test_due_after_the_period_not_before(self):
         self.assertTrue(digest.is_due("free", None, NOW))
-        self.assertFalse(digest.is_due("free", NOW - timedelta(days=29), NOW))
-        self.assertTrue(digest.is_due("free", NOW - timedelta(days=30), NOW))
+        self.assertFalse(digest.is_due("free", NOW - timedelta(days=60), NOW))
+        self.assertTrue(digest.is_due("free", NOW - timedelta(days=90), NOW))
         self.assertFalse(digest.is_due("pro", NOW - timedelta(days=6), NOW))
+        self.assertTrue(digest.is_due("pro", NOW - timedelta(days=30), NOW))
         self.assertTrue(digest.is_due("ultimate", NOW - timedelta(days=7), NOW))
 
 
@@ -65,9 +70,9 @@ class Render(unittest.TestCase):
         self.assertEqual(sent, ["u3@x.test", "u0@x.test"])
         self.assertEqual((report["sent"], report["deferred"]), (2, 2))
 
-    def test_free_digest_is_monthly_and_escapes_html(self):
+    def test_free_digest_is_quarterly_and_escapes_html(self):
         subject, text, body = digest.render(self.ROLES, "free")
-        self.assertIn("monthly", subject)
+        self.assertIn("quarterly", subject)
         self.assertIn("Backend &lt;Eng&gt;", body)
         self.assertNotIn("<Eng>", body)
 

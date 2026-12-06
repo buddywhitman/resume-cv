@@ -471,8 +471,8 @@ of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200
   guessed (145,575 rows were mis-flagged). Internship titles in other languages (Werkstudent,
   stagiaire, becario...) are stated. With no level and no years, front-line titles (cashier,
   caregiver, picker) guess junior/1 year instead of the blanket mid/2. `retag_jobs.py --levels`.
-* **Digests:** one cadence per plan: Free monthly, Pro weekly, Ultimate daily (`digest.py`),
-  in the feed's order, by email and Telegram (`render_telegram`). `digest_runner.py` runs daily.
+* **Digests:** one cadence per plan: Free quarterly, Pro monthly, Ultimate weekly (`digest.py`),
+  in the feed's order, by email and Telegram (`render_telegram`). `digest_runner.py` runs daily and sends at most `DIGEST_DAILY_EMAIL_CAP` emails a run.
 * **New-role alerts** (`role_alerts.py`): new roles at the companies in "Interested in", narrowed
   to each company's field chips (`company_alerts.matches_fields`, by category), on every channel
   that is on (email, Telegram, the Notifications tab; category `role_alerts`). Run after each

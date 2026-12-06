@@ -12296,7 +12296,7 @@ entry-level, and how many show pay.
 - Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
-- Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications
+- Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
 - Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
 - Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}

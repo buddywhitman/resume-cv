@@ -36,8 +36,9 @@ class Commands(unittest.TestCase):
 
     def test_status_names_the_plans_digest_cadence(self):
         with mock.patch("notification_prefs.is_enabled", return_value=True):
-            self.assertIn("daily", tb.handle_command(cur_for(("u", "ultimate", True)), 1, "/status"))
-            self.assertIn("monthly", tb.handle_command(cur_for(("u", "free", True)), 1, "/status"))
+            self.assertIn("weekly", tb.handle_command(cur_for(("u", "ultimate", True)), 1, "/status"))
+            self.assertIn("monthly", tb.handle_command(cur_for(("u", "pro", True)), 1, "/status"))
+            self.assertIn("quarterly", tb.handle_command(cur_for(("u", "free", True)), 1, "/status"))
 
     def test_a_turned_off_chat_is_told_how_to_turn_it_back_on(self):
         self.assertIn("Turn", tb.handle_command(cur_for(("u", "pro", False)), 1, "/alerts on"))

@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS company_alert_sync_state (
 -- working: CREATE TABLE is a no-op on a table that already exists.
 ALTER TABLE company_alert_notifications ADD COLUMN IF NOT EXISTS emailed_at TIMESTAMPTZ;
 -- When role_alerts.py delivered this alert by email/Telegram (or found nothing to deliver
--- it on). NULL: still waiting for the next run, or for a free account's weekly batch.
+-- it on). NULL: still waiting for the next run, or for the account's next email batch (Pro monthly, Ultimate weekly).
 ALTER TABLE company_alert_notifications ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS email_alert_state (
