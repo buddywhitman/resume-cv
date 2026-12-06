@@ -145,7 +145,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
   "experience",
@@ -169,8 +170,8 @@
   "in_kb_not_on_page": [
    "level",
    "code reviews",
-   "quality",
-   "senior"
+   "senior",
+   "quality"
   ],
   "repeated_in_jd_not_in_kb": [
    "python typescript",

@@ -39,11 +39,12 @@ Teachafy Labs                                                                   
   3-replica benchmark.
 Software Engineer                                                                                                  Jul 2024 - Dec 2024
 DCPR AI                                                                                                                   Bengaluru, IN
-  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
-  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+  Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
+  and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
+  ~60%.
 SKILLS
 Practices: debugging, open source, system design, testing, unit testing, Agile, mentoring
-ML / AI: GPU, inference, LiveKit Agents, OpenAI API, AI agents, Model Context Protocol (MCP), PyTorch, vLLM
+ML / AI: GPU, OpenAI, inference, LiveKit Agents, OpenAI API, AI agents, Model Context Protocol (MCP), RAG
 Languages: Python, C++, Bash, C, LaTeX, SQL, TypeScript, Verilog
 Backend & Data: distributed systems, Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, Celery
 Infra & Cloud: Linux, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
@@ -53,8 +54,8 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

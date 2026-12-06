@@ -180,16 +180,16 @@
    "llm"
   ],
   "in_kb_not_on_page": [
-   "events",
-   "sales",
-   "head",
-   "budget",
-   "data pipeline",
-   "crm",
-   "code",
    "rate limits",
-   "soc",
-   "vcs"
+   "sales",
+   "events",
+   "crm",
+   "budget",
+   "code",
+   "head",
+   "data pipeline",
+   "vcs",
+   "soc"
   ],
   "repeated_in_jd_not_in_kb": [
    "data pipelines",

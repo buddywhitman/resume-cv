@@ -8,5 +8,3 @@ pin_entries: [exp-guaq, oss]
 pin_bullets: [exp-guaq.09, exp-guaq.10, exp-guaq.13, exp-guaq.33, exp-guaq.23, oss.06]
 drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
 extra_keywords: ["MCP", "OAuth", "OIDC", "authentication", "security", "hardening", "CI/CD", "testing", "observability", "coding agents", "Claude Code", "LLM", "prototype to production", "API integrations", "TypeScript", "Python"]
-title_as: "Forward Deployed Engineer"
-title_mirror_max: 3

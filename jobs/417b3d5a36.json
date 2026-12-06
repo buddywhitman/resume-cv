@@ -33,7 +33,7 @@
  ],
  "hold_reason": "",
  "id": "417b3d5a36",
- "jd_match": null,
+ "jd_match": 1.0,
  "location": "not stated in the screenshot",
  "location_scope": "abroad",
  "note": "owner asked for this role (2026-11-30). Gate said no because the page gave no location (read as on-site abroad) and no funding is on file. JD copied from the owner screenshot; page is client-rendered. Forced with --force.",
@@ -50,7 +50,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-11-30T14:45:48Z",
+ "updated_at": "2026-12-06T08:49:09Z",
  "url": "https://www.wayam.ai/careers/forward-deployed-engineer",
  "work_mode": null
 }

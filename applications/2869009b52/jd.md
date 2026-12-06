@@ -1,5 +1,5 @@
-# Full Stack Software Engineer - Postgres
-ClickHouse · India
+# Senior Full Stack Software Engineer - Postgres
+ClickHouse · United States
 https://jobs.ashbyhq.com/clickhouse/8d7ef0a5-5a0a-4598-b39d-c4c0ac011547
 
 ABOUT CLICKHOUSE
@@ -104,3 +104,4 @@ EQUAL OPPORTUNITY & PRIVACY
 ClickHouse provides equal employment opportunities to all employees and applicants and prohibits discrimination and harassment of any type based on factors such as race, color, religion, age, sex, national origin, disability status, genetics, protected veteran status, sexual orientation, gender identity or expression, or any other characteristic protected by federal, state or local laws.
 
 Please see here https://clickhouse.com/legal/applicant-privacy-notice for our Privacy Statement.
+Compensation: $170K – $250K • Offers Equity • Multiple Ranges
