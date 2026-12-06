@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-06 02:21 UTC. 167 ready · 6 applied · 12 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-06 03:18 UTC. 170 ready · 6 applied · 12 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (21)
+## Reach out first, then apply (research and messages written) (24)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -27,6 +27,9 @@ Updated 2026-12-06 02:21 UTC. 167 ready · 6 applied · 12 held. Open the résum
 | 64 | York Solutions (client: Target) | Backend Software Engineer - Java / Python (Hybrid) | Manyata Tech Park, Bengaluru | [apply](https://www.linkedin.com/messaging/thread/york-solutions-target-backend-java-python) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5663640b1b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/research.md) | `5663640b1b` |
 | 64 | Wayam AI | Forward Deployed Engineer | not stated in the screenshot | [apply](https://www.wayam.ai/careers/forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/417b3d5a36/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/research.md) | `417b3d5a36` |
 | 70 | Rox-Data-Corp | Backend Platform Engineer (BLR) | Bengaluru | [apply](https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/121f3427c2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/research.md) | `121f3427c2` |
+| 58 | Tower Research Capital | Software Engineer, C++ - 6 Month Internship Opportunity | Singapore | [apply](https://boards.greenhouse.io/towerresearchcapital/jobs/8299894) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2eec2af045/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/research.md) | `2eec2af045` |
+| 51 | Apple | Software Engineer: AI | Bengaluru, India; Hyderabad, India | [apply](https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai?board=17682) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0263ed3842/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/research.md) | `0263ed3842` |
+| 50 | Wellborn Tech | Rust Developer (3-month contract, WFH) | Remote | [apply](https://wellborntech.in) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0677f01058/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0677f01058/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0677f01058/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0677f01058/research.md) | `0677f01058` |
 
 ## Deep tier (no outreach written yet) (4)
 
@@ -188,10 +191,10 @@ Updated 2026-12-06 02:21 UTC. 167 ready · 6 applied · 12 held. Open the résum
 
 ```
 {
- "skipped": 1417,
+ "skipped": 1418,
  "closed": 100,
  "overflow": 132,
- "tailored": 167,
+ "tailored": 170,
  "needs_check": 65,
  "applied": 6,
  "held": 12,
