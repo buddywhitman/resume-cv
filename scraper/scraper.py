@@ -302,7 +302,17 @@ class ScrapeWarningCapture:
 WORKDAY_429_RETRIES = 3
 
 
-def backoff_hours(consecutive_failures: int) -> float:
+# Longest a reachable board may go unread. The 2026-12-06 audit found 79% of targets (JazzHR
+# and HiringThing boards) read every 49h at the median and only 14-22% inside any 24h window,
+# because quiet_interval_hours() said 48h and backoff_hours() said weekly for a board with no
+# openings right now. A board with no openings is a live board that can post tomorrow.
+MAX_READ_INTERVAL_HOURS = float(os.getenv("MAX_READ_INTERVAL_HOURS", "24"))
+# A run stops starting new targets after this many hours so it frees the lock before the
+# next 8-hourly slot. 0 disables.
+RUN_DEADLINE_HOURS = float(os.getenv("RUN_DEADLINE_HOURS", "7.5"))
+
+
+def backoff_hours(consecutive_failures: int, status: Optional[str] = None) -> float:
     """How long to leave a repeatedly-failing target alone before trying it again.
 
     `target_health` recorded failures but nothing ever acted on them, so a target that had
@@ -316,6 +326,10 @@ def backoff_hours(consecutive_failures: int) -> float:
     """
     if consecutive_failures < 3:
         return 0.0        # transient - keep trying every run
+    if status == "empty":
+        # Reached the board, it answered, it just has no openings: not a dead source, and
+        # not something to leave alone for a week (a new posting would sit unread).
+        return MAX_READ_INTERVAL_HOURS
     if consecutive_failures < 6:
         return 16.0       # skip roughly every other run
     if consecutive_failures < 12:
@@ -900,6 +914,28 @@ def _clean_text(fragment: str) -> str:
     text = re.sub(r"<[^>]+>", " ", fragment or "")
     text = html.unescape(text).replace("\xa0", " ")
     return re.sub(r"\s+", " ", text).strip()
+
+
+_INDIA_MARKERS = ("india", "bengaluru", "bangalore", "hyderabad", "pune", "chennai", "mumbai",
+                  "delhi", "gurgaon", "gurugram", "noida", "kolkata")
+
+
+def is_priority_target(t: dict) -> bool:
+    """Boards read first in a run: tier-1/2 employers, anything with Indian offices or an
+    Indian market/region tag, and aggregators. Everything is still read; this only decides
+    who goes first when a run is cut short (host reboot, deadline), so the high-churn and
+    India-heavy boards are never the ones left unread."""
+    if t.get("tier") in (1, 2) or t.get("india_offices"):
+        return True
+    blob = " ".join(str(t.get(k) or "") for k in ("market", "region", "location", "category")).lower()
+    return any(m in blob for m in _INDIA_MARKERS)
+
+
+def interleave_by_priority(targets: list[dict]) -> list[dict]:
+    """Priority boards first, each half interleaved across vendors (see interleave_by_method)."""
+    first = [t for t in targets if is_priority_target(t)]
+    rest = [t for t in targets if not is_priority_target(t)]
+    return interleave_by_method(first) + interleave_by_method(rest)
 
 
 def interleave_by_method(targets: list[dict]) -> list[dict]:
@@ -2193,6 +2229,18 @@ class DB:
                     out[tid] = (int(fails or 0), float(hours) if hours is not None else 1e9)
         except Exception as e:
             log.debug(f"could not load target backoff state: {e}")
+        return out
+
+    def load_empty_targets(self) -> set:
+        """Ids whose last read reached the board and found no openings (status 'empty').
+        backoff_hours() treats these as live-but-quiet rather than as failing sources."""
+        out: set = set()
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT target_id FROM target_health WHERE status = 'empty';")
+                out = {r[0] for r in cur.fetchall()}
+        except Exception as e:
+            log.debug(f"could not load empty targets: {e}")
         return out
 
     def load_quiet_ages(self) -> dict:
@@ -8377,14 +8425,12 @@ def quiet_interval_hours(days_quiet: Optional[float]) -> float:
     """Hours between scrapes of a board whose newest posting we first saw `days_quiet`
     days ago (None: it has never given us one)."""
     if days_quiet is None:
-        return 48.0
+        return MAX_READ_INTERVAL_HOURS
     if days_quiet < 2:
         return 0.0
     if days_quiet < 7:
-        return 16.0
-    if days_quiet < 30:
-        return 24.0
-    return 48.0
+        return min(16.0, MAX_READ_INTERVAL_HOURS)
+    return MAX_READ_INTERVAL_HOURS
 
 
 def apply_quiet_cadence(pending: list[dict], hours_since: dict, days_quiet: dict
@@ -8775,11 +8821,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # every one of them every run. Never a permanent disable - see backoff_hours.
             if not dry_run and not only_target and db:
                 health = db.load_target_backoff()
+                empties = db.load_empty_targets()
                 deferred = []
                 kept = []
                 for t in pending:
                     fails, hours_since = health.get(t["id"], (0, 1e9))
-                    wait = backoff_hours(fails)
+                    wait = backoff_hours(fails, "empty" if t["id"] in empties else None)
                     if wait and hours_since < wait:
                         deferred.append(t["id"])
                     else:
@@ -8809,7 +8856,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # stays reproducible.
             if len(pending) > SCRAPE_CONCURRENCY:
                 before = len({t.get("scrape_method", "?") for t in pending})
-                pending = interleave_by_method(pending)
+                pending = interleave_by_priority(pending)
                 log.info(f"Interleaved {len(pending)} targets across {before} scrape "
                          f"methods so no vendor runs contiguously")
 
@@ -8835,6 +8882,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             sem = asyncio.Semaphore(SCRAPE_CONCURRENCY)
             state_lock = asyncio.Lock()
             run_id = uuid.uuid4().hex
+            run_deadline = (time.monotonic() + RUN_DEADLINE_HOURS * 3600) if RUN_DEADLINE_HOURS > 0 else None
             log.info(f"Scraping {len(pending)} targets with concurrency={SCRAPE_CONCURRENCY}")
             # Live progress for the ops console (ops_progress.py). Off for dry runs, which
             # have no database to report into.
@@ -8863,6 +8911,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             async def _process_target_in_slot(target):
                 nonlocal target_count, browser
                 async with sem:
+                    # A run that outlives its slot holds the flock and makes the next cron
+                    # tick a no-op (a 2026-12-06 run hung ~16h and swallowed a whole cycle).
+                    # Past the deadline, queued targets are left for the next run, which
+                    # reads the longest-unread boards first because they are the due ones.
+                    if run_deadline is not None and time.monotonic() > run_deadline:
+                        return
                     # In flight means holding a slot; begun before the semaphore, every
                     # queued target showed in the ops console as running for hours.
                     waited = await ops_progress.wait_for_memory()
