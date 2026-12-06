@@ -67,3 +67,5 @@ Each line is a candidate for scraper/targets.json.
 - Axelera · `ashby:axelera` · not in the catalogue
 - Litmus · `ashby:litmus` · not in the catalogue
 - Syntiant · `workable:syntiant` · not in the catalogue
+- Ajaia · `workable:ajaia` · not in the catalogue
+- Huzzle · `workable:huzzle` · not in the catalogue

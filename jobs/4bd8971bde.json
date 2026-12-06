@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "Huzzle",
+ "dedupe_key": "huzzlefullstackdeveloperpythonreactai",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-05T14:20:42Z",
+ "history": [],
+ "id": "4bd8971bde",
+ "location": "Pakistan",
+ "location_scope": "abroad",
+ "posted_at": "2026-03-04",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:workable",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Full-Stack Developer (Python, React, AI)",
+ "track": "full-stack",
+ "updated_at": "2026-12-05T14:21:18Z",
+ "url": "https://apply.workable.com/j/E950529CC8",
+ "work_mode": "hybrid"
+}

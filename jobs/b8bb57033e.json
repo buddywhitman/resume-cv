@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Qualcomm",
+ "coverage": 1.0,
  "dedupe_key": "qualcommvoiceaisystemsengineer",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:13Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-05T14:21:49Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "b8bb57033e",
+ "jd_match": 0.8,
  "location": "Hyderabad, India",
  "location_scope": "india",
+ "packet": "applications/b8bb57033e",
  "posted_at": "2026-11-11",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -28,12 +39,12 @@
  "role_type": "mid",
  "score": 72,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "deep",
  "title": "Voice AI Systems Engineer",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:16Z",
+ "updated_at": "2026-12-05T14:21:49Z",
  "url": "https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

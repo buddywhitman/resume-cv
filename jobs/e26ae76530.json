@@ -1,0 +1,24 @@
+{
+ "ats": "lever",
+ "company": "Insider One",
+ "dedupe_key": "insideroneaitransformationengineerremote",
+ "first_seen": "2026-12-05T14:20:30Z",
+ "history": [],
+ "id": "e26ae76530",
+ "location": "Istanbul, Turkiye",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 35,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "AI Transformation Engineer (Remote)",
+ "track": null,
+ "updated_at": "2026-12-05T14:20:30Z",
+ "url": "https://jobs.lever.co/insiderone/49f7e3c9-2a0e-4f45-99bd-1af880b7615b",
+ "work_mode": null
+}

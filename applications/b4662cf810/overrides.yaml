@@ -1,0 +1,10 @@
+# Deep-tier override: Tailscale · Software Engineer, Strategic Projects (Remote). Facts from career-kb only. Real gap: Go is a stated must and none is on file.
+headline: "Software Engineer · prototype to production: MCP and OAuth 2.1 servers, security hardening, heavy coding-agent workflow"
+summary: "Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration) used from Claude and ChatGPT, closed a reported OAuth consent-phishing vector in it, and built the CI, tests and architecture records that keep a fast, agent-assisted codebase dependable: 94% of 615 commits authored, 2,690 automated tests, 30 ADRs."
+availability: "Remote; full-time from July 2027 (graduating), earlier part-time if useful."
+track: backend
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-guaq, oss]
+pin_bullets: [exp-guaq.09, exp-guaq.10, exp-guaq.13, exp-guaq.33, exp-guaq.34, exp-guaq.23, oss.06]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+extra_keywords: ["MCP", "OAuth", "OIDC", "authentication", "security", "hardening", "CI/CD", "testing", "observability", "coding agents", "Claude Code", "LLM", "prototype to production", "API integrations", "TypeScript", "Python"]

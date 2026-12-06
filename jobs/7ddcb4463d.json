@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Shecodes",
+ "dedupe_key": "shecodesfullstackengineeraisystemsatactremote",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-05T14:20:40Z",
+ "history": [],
+ "id": "7ddcb4463d",
+ "location": "",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Full Stack Engineer, AI systems at Act (Remote)",
+ "track": "full-stack",
+ "updated_at": "2026-12-05T14:20:40Z",
+ "url": "https://www.shecodes.io/jobs/full-stack-engineer-ai-systems-act-6ac81b",
+ "work_mode": null
+}

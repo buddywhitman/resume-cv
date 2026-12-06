@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "Ajaia",
+ "dedupe_key": "ajaiafullstackdeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-05T14:20:33Z",
+ "history": [],
+ "id": "1a6992c007",
+ "location": "Philippines",
+ "location_scope": "abroad",
+ "posted_at": "2026-06-01",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:workable",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Full Stack Developer",
+ "track": "full-stack",
+ "updated_at": "2026-12-05T14:20:53Z",
+ "url": "https://apply.workable.com/j/0C6BA6AAA9",
+ "work_mode": "hybrid"
+}

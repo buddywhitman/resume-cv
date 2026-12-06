@@ -29,7 +29,7 @@
   "ml-infra"
  ],
  "pages": 1,
- "fill": 0.99,
+ "fill": 0.975,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -39,6 +39,7 @@
    "AWS",
    "GCP",
    "system design",
+   "OpenAI",
    "GPU",
    "Kubernetes",
    "networking",
@@ -54,6 +55,7 @@
    "AWS",
    "GCP",
    "system design",
+   "OpenAI",
    "GPU",
    "Kubernetes",
    "networking",
@@ -64,12 +66,11 @@
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
    "Rust",
-   "OpenAI",
    "Azure",
    "operating systems"
   ],
   "coverage": 1.0,
-  "jd_match": 0.765
+  "jd_match": 0.824
  },
  "bullets": [
   {
@@ -86,12 +87,6 @@
   },
   {
    "id": "exp-guaq.33",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.13",
    "entry": "exp-guaq",
    "grade": "V",
    "status": "ship"
@@ -127,15 +122,15 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "A",
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.01",
+   "id": "exp-dcpr.04",
    "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -169,6 +164,7 @@
   "shared_on_page": [
    "infrastructure",
    "security",
+   "openai",
    "kubernetes",
    "python",
    "aws"

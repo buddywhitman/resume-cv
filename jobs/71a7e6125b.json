@@ -15,7 +15,7 @@
  "first_seen": "2026-11-14T17:08:49Z",
  "history": [],
  "id": "71a7e6125b",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
  "location_scope": "remote",
  "posted_at": "2026-07-01",
@@ -26,11 +26,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Open Call for Founders / Founding Teams - Product Management and Engineering",
  "track": "founding-eng",
- "updated_at": "2026-12-05T14:18:47Z",
+ "updated_at": "2026-12-05T14:20:48Z",
  "url": "https://job-boards.greenhouse.io/mercury/jobs/6107075004",
  "work_mode": "remote"
 }
