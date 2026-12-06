@@ -15,6 +15,7 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-26T02:13:54Z",
+ "forced": true,
  "gate": "PASS",
  "history": [
   {
@@ -42,7 +43,7 @@
  "tier": "deep",
  "title": "Software Engineer (Full-Stack) - Multiple Levels ",
  "track": "full-stack",
- "updated_at": "2026-12-05T02:18:49Z",
+ "updated_at": "2026-12-06T05:14:36Z",
  "url": "https://jobs.ashbyhq.com/runpod/d7c53f7a-ce66-4ecb-91f6-75b1565d4d62",
  "work_mode": "remote"
 }

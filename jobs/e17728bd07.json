@@ -16,6 +16,7 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T17:10:44Z",
+ "forced": true,
  "gate": "PASS",
  "history": [
   {
@@ -26,7 +27,7 @@
  ],
  "hold_reason": "",
  "id": "e17728bd07",
- "jd_match": 0.857,
+ "jd_match": 0.828,
  "location": "Munich",
  "location_scope": "abroad",
  "packet": "applications/e17728bd07",
@@ -43,7 +44,7 @@
  "tier": "deep",
  "title": "Research Engineer, Inference Foundation",
  "track": "ml-infra",
- "updated_at": "2026-12-05T02:18:09Z",
+ "updated_at": "2026-12-06T05:14:30Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/162e8d27-8a88-403e-9f35-2bf541b387d7",
  "work_mode": "hybrid"
 }

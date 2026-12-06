@@ -16,7 +16,7 @@ Core of Mistral's inference stack: engine and orchestrator feature work and tuni
 
 ## Gaps, state plainly
 - No production serving at fleet scale or Kubernetes operations at scale on file; no NCCL or InfiniBand/RDMA hands-on beyond simulation (Vidur).
-- No RL/post-training serving work.
+- RL and post-training: the owner confirmed on 2026-12-06 that the VeRL/miles GRPO rollout work is real (async rollouts on synthetic data; ledger `linkedin_post_training_claim`). It matches the role's "serving for frontier training" line. Which inference engine ran the rollouts (vLLM or SGLang) is not on file: ask the owner before saying it.
 - Not yet graduated (July 2027); Munich is on-site/hybrid, so it needs relocation and a visa: the posting says relocation support exists but nothing about sponsorship for this role, so ask. Owner decision: whether to relocate to Germany.
 
 ## people_todo

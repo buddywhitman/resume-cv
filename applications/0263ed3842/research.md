@@ -9,15 +9,16 @@ Minimum: bachelor's degree or equivalent with 1+ years in software and applied A
 In-office; Bengaluru or Hyderabad; permanent job. Both fit the owner's rule (India, permanent, in-office from May 2027; remote before).
 
 ## Fit (career-kb only)
-- RAG: legal and zoning RAG on OpenAI Assistants with Pinecone and Qdrant that cites the exact document and page (~98%); PDF OCR pipeline on Kubernetes; Employed's retrieval and ranking engine over 616K postings (feed 2.2 s to 0.1 s, search 9 s to 0.04 s); evaluation on 2,010 generated queries.
+- RAG: legal and zoning RAG on OpenAI Assistants and LangChain with Pinecone and Qdrant that cites the exact document and page (92% page-level; the older bullet says ~98%, see ledger `dcpr_rag_accuracy_conflict`); PDF OCR pipeline on Kubernetes; Employed's retrieval and ranking engine over 616K postings (feed 2.2 s to 0.1 s, search 9 s to 0.04 s); evaluation on 2,010 generated queries.
 - Agents: MCP server and CLI used from Claude and ChatGPT; LLM post-call analysis pipeline and a hospital voice agent; multi-agent coding stack on a self-hosted model.
 - Full-stack: React, Next.js and Python APIs; CI with 1,957 unit tests in 25 s.
 
 ## Gaps, state plainly
-- LangChain and LlamaIndex are not named anywhere in career-kb: the agent work was built directly on APIs and MCP. Say "built without a framework".
-- No AWS, Azure or enterprise data-warehouse (petabyte) experience; no Retail, Finance or Sales analytics domain work.
+- LangChain was used at DCPR (ledger `dcpr_rag`, stretch wording); LlamaIndex is not on file. The MCP and agent work was built directly on APIs and MCP.
+- AWS: ECS/Fargate (fest and ticketing platforms at 10x burst, 99.99% uptime), S3, ELB, EC2/RDS; owner says more AWS infrastructure at Fettle, FoodSwipe, Krop AI and Guaq (services to be listed). Certificate: AWS Cloud Solutions Architect Professional Certificate (Coursera, verified), not the AWS exam credential unless the owner supplies it. No Azure.
+- Data scale: the GCS pipeline produced 50TB+ of output (verified). That is tens of terabytes, not petabytes: say it that way. No enterprise-warehouse (Snowflake or Teradata) production work beyond a Snowflake Professional Certificate; no Retail, Finance or Sales analytics domain work.
 - The minimum asks 1+ years of professional AI/ML engineering; the profile is a student with internships and a company (CTO since July 2026), so state it as is.
 - Apple's own application route: one application per role via the Apple careers portal; do not apply twice.
 
-## people (public sources)
-- No named person found. Apple does not publish team pages. Search LinkedIn: "Apple AI & Data Platforms Bengaluru", "Apple IS&T Bengaluru engineering manager", and MIT Manipal alumni at Apple in Bengaluru or Hyderabad for a referral (Apple's referral route is employee-submitted).
+## people (public sources, searched twice on 2026-12-06)
+- No named person found for AiDP in Bengaluru or Hyderabad: Apple publishes no team pages and the searches returned only job postings. Not contacts: Yael Garten (director, AI/ML engineering, 2022 Fortune talk, a different Apple group), Nicholas Mehr (Apple engineer, Databricks Data+AI Summit speaker, asset delivery and ML integration), Amar Subramanya (VP of AI, not IS&T). Do not write to them for this role. Apple does not publish team pages. Search LinkedIn: "Apple AI & Data Platforms Bengaluru", "Apple IS&T Bengaluru engineering manager", and MIT Manipal alumni at Apple in Bengaluru or Hyderabad for a referral (Apple's referral route is employee-submitted).

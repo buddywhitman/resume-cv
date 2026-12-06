@@ -12,7 +12,7 @@ Prepared 2026-12-05. Nothing sent. Apply: https://jobs.ashbyhq.com/runpod/d7c53f
 - Open-source contributions to vLLM, SGLang and Microsoft Vidur (relevant to a GPU cloud).
 
 ## Gaps, state plainly
-- Go: none on file. Docker and cloud exposure is light; no distributed-computing operations at scale.
+- Go: none on file. Cloud: AWS (ECS/Fargate, S3), Docker, Kubernetes with autoscaling and a GCS pipeline that produced 50TB+ of output; no GPU-cluster operations.
 - Mid-to-senior title versus a student profile; July 2027 graduation.
 - US-only listing: employment from India depends on RunPod accepting a contractor or global arrangement.
 

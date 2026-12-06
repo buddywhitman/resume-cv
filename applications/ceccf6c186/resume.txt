@@ -9,11 +9,10 @@ SGLang; first-authored a research paper under review.
 EXPERIENCE
 Chief Technology Officer (Research Engineer)                                                                            Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
+  Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation
+  consulting.
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-  Built a generative design tool for a bag manufacturer: an LLM picks a 3D template and proposes variations with a bill of materials
-  costed from the factory's real inventory and budget tiers, rendered photoreal through depth/normal-guided FLUX ControlNet across
-  six camera angles.
 Research Engineer                                                                                                     Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and

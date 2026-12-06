@@ -24,7 +24,7 @@
   "backend"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -41,6 +41,7 @@
    "embeddings",
    "agents",
    "agentic",
+   "Kubernetes",
    "observability"
   ],
   "on_page": [
@@ -58,6 +59,7 @@
    "embeddings",
    "agents",
    "agentic",
+   "Kubernetes",
    "observability"
   ],
   "missing_with_evidence": [],
@@ -68,7 +70,7 @@
    "Azure"
   ],
   "coverage": 1.0,
-  "jd_match": 0.789
+  "jd_match": 0.8
  },
  "bullets": [
   {
@@ -114,6 +116,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-fettle.02",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
    "grade": "A",
@@ -121,12 +129,6 @@
   },
   {
    "id": "exp-guaq.17",
-   "entry": "exp-dcpr",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.19",
    "entry": "exp-dcpr",
    "grade": "R",
    "status": "ship"
@@ -169,18 +171,19 @@
    "data",
    "python",
    "rag",
+   "aws",
    "react",
    "fastapi",
    "pytorch"
   ],
   "in_kb_not_on_page": [
-   "data pipeline",
-   "operations",
-   "retail finance",
-   "sales",
    "finance",
-   "retail",
-   "services"
+   "sales",
+   "operations",
+   "services",
+   "data pipeline",
+   "retail finance",
+   "retail"
   ],
   "repeated_in_jd_not_in_kb": [
    "semantic search",

@@ -14,6 +14,7 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:07:13Z",
+ "forced": true,
  "gate": "PASS",
  "history": [
   {
@@ -34,7 +35,7 @@
  ],
  "hold_reason": "",
  "id": "d4e6b844a4",
- "jd_match": 0.786,
+ "jd_match": 0.8,
  "location": "Munich, Germany",
  "location_scope": "abroad",
  "packet": "applications/d4e6b844a4",
@@ -51,7 +52,7 @@
  "tier": "deep",
  "title": "Ops/Developer Platform Engineer ",
  "track": "platform",
- "updated_at": "2026-12-06T02:14:00Z",
+ "updated_at": "2026-12-06T05:14:34Z",
  "url": "https://job-boards.greenhouse.io/tensordyne/jobs/8911728002",
  "work_mode": null
 }
