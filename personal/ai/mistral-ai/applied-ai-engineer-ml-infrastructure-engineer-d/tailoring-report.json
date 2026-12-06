@@ -148,6 +148,7 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
+   "applied",
    "gpu",
    "english",
    "python",
@@ -158,9 +159,9 @@
   ],
   "in_kb_not_on_page": [
    "policy",
+   "sales",
    "site",
-   "cto",
-   "sales"
+   "cto"
   ],
   "repeated_in_jd_not_in_kb": [
    "policy https legal.mistral.ai/terms/applicant-privacy-policy",

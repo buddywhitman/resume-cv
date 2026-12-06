@@ -6,8 +6,8 @@ Full-stack engineer who ships end to end: solo-built a 616K-posting product with
 dashboard in React 19/TypeScript, a Next.js multi-tenant platform, and analysed satellite imagery of coastal infrastructure for a policy
 white paper.
 EXPERIENCE
-Chief Technology Officer (Full Stack Engineer)                                                                      Jul 2026 - Present
-Guaq AI                                                                                                                  Bengaluru, IN
+Chief Technology Officer (Full Stack Engineer)                                                                     Jul 2026 - Present
+Guaq AI                                                                                                                 Bengaluru, IN
   Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and
   operations, documented in 30 architecture decision records.
   Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
@@ -17,16 +17,16 @@ Guaq AI                                                                         
   Prisma/Postgres (65 models) with BullMQ and 471 API tests.
   Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
   export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
-Full Stack Engineer                                                                                               Jan 2026 - Jun 2026
-Fettle                                                                                                                  Hyderabad, IN
+Full Stack Engineer                                                                                              Jan 2026 - Jun 2026
+Fettle                                                                                                                 Hyderabad, IN
   Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
   GitHub Actions build-and-deploy.
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
-Machine Learning Engineer                                                                                         Jul 2025 - Dec 2025
-Teachafy Labs                                                                                                            Bengaluru, IN
-  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-  and per-page fault isolation.
+Machine Learning Engineer                                                                                        Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                           Bengaluru, IN
+  Deployed the distributed PDF OCR and translation pipeline on Kubernetes with HPA autoscaling (1-10 workers at 70% CPU), a global
+  API rate limiter shared across 8-way page concurrency, health and metrics endpoints, and graceful SIGTERM shutdown.
 RESEARCH
 Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): biomedical signal processing
   Built a real-time multi-axis SciChart.js (WebGL) dashboard in React 19/TypeScript that renders a 250 Hz ECG stream with FIFO
@@ -40,7 +40,7 @@ Self-hosted Linux infrastructure (homelab)
   Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
   hosted multi-agent coding stack.
 SKILLS
-ML / AI: Claude, agentic, agents, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM
+ML / AI: AI agents, Claude, MCP, agentic, agents, OpenAI API, LiveKit Agents, Model Context Protocol (MCP)
 Practices: Playwright, debugging, prototyping, architecture decision records, Agile, mentoring
 Backend & Data: Playwright, Node.js, OAuth 2.0/2.1, PostgreSQL, FastAPI, REST APIs, Redis, Celery, Django, Prisma
 Languages: Python, TypeScript, Bash, C, C++, LaTeX, SQL, Verilog
@@ -51,7 +51,7 @@ B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Da
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)

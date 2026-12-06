@@ -10,5 +10,3 @@ rewrite:
   exp-dcpr.30: "Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by ~60%."
 drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
 extra_keywords: ["LangChain", "AWS", "GCS", "Kubernetes", "50TB", "RAG", "embeddings", "vector databases", "semantic search", "agents", "agentic workflows", "Python", "FastAPI", "React", "pipelines", "GenAI", "LLM", "full-stack", "data platform"]
-title_as: "Forward Deployed Engineer"
-title_mirror_max: 3

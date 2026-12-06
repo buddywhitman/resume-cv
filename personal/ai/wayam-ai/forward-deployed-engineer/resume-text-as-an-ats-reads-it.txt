@@ -23,6 +23,8 @@ Fettle                                                                          
   with immutable upload batches for campaign targeting, and on-site debugging of live calls via journald and Redis.
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
   Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
   whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
 Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
@@ -42,18 +44,18 @@ Regulatory intelligence platform (Guaq AI)
   Built event-driven ingestion over the Federal Register, eCFR and 50+ US state agencies with LegalBERT topic classification (95%+),
   semantic diffing of rule changes and human-in-the-loop review, delivering updates to compliance teams in under 15 minutes.
 SKILLS
-ML / AI: OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), CLIP, LLM evaluation, PyTorch
-Backend & Data: REST APIs, Redis, web scraping, FastAPI, OAuth 2.0/2.1, PostgreSQL, Celery, Stripe, Supabase
-Infra & Cloud: CI/CD, Docker, Git, Linux, Kubernetes (K8s), AWS, Cloudflare, GCP, Sentry
+ML / AI: AI agents, agents, OpenAI API, LiveKit Agents, Model Context Protocol (MCP), CLIP, LLM evaluation
+Practices: Security, unit testing, Agile, architecture decision records, mentoring
+Backend & Data: REST APIs, Redis, web scraping, FastAPI, OAuth 2.0/2.1, PostgreSQL, Celery, Django, Stripe, NestJS
+Infra & Cloud: CI/CD, Docker, Git, Linux, AWS, Kubernetes (K8s), Cloudflare, GCP, Sentry
 Languages: Python, Bash, C, C++, LaTeX, SQL, TypeScript, Verilog
-Embedded & Hardware: ESP32, CAN, FreeRTOS, NVIDIA Jetson, STM32, TouchGFX, Vivado, XBee
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
   3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)

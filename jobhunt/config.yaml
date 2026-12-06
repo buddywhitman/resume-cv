@@ -19,7 +19,7 @@ profile:
     dates: "Jul 2023 - Jul 2027 (expected)"
   credentials:                              # compact lines for the Publications / Patents / Honours block
     - "IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing"
-    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress"
+    - "Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)"
     - "AISTATS 2027 submission, first author (causal inference, under review)"
     - "3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering Design twice)"
   availability:                             # (you, 2026-11-14) the dates the eligibility gate enforces are under `eligibility`
@@ -106,7 +106,7 @@ tiers:
 # numbers must match career-kb/claims. A deep-tier run may replace it per posting (overrides.yaml).
 summaries:
   ml-infra: "Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel speculative decoding to SGLang (1.6-3.2x faster draft kernel); ran a production voice-AI stack for hospitals at <800 ms first response; built a C++20 matching engine at 27 ns p99."
-  research: "Undergraduate researcher with 2 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026), an AISTATS 2027 submission on causal inference, and open-source contributions to LLM inference systems (vLLM, SGLang, Microsoft Vidur)."
+  research: "Undergraduate researcher with 3 peer-reviewed publications (IEEE VTC 2026, first author; Scientific Reports 2026; Applied Psychophysiology and Biofeedback 2026), an AISTATS 2027 submission on causal inference, and open-source contributions to LLM inference systems (vLLM, SGLang, Microsoft Vidur)."
   forward-deployed: "Engineer who ships AI inside customer operations: deployed a trilingual hospital voice agent (20K+ users across the company's products), automated ~5,000 hours/week of ERP work over WhatsApp for 17+ institutions, and co-founded an AI studio at $25K MRR."
   full-stack: "Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack."
   founding-eng: "Co-founder and CTO who builds 0 → 1: grew Guaq AI's B2B side to $25K MRR (ex-Employed) in about 3 months and solo-built Employed, a live index of 616K+ job postings from 14K employer boards (2,690 tests, MCP server in 10+ agent marketplaces)."
@@ -115,7 +115,7 @@ summaries:
   platform: "Platform engineer: run a 24/7 ingestion system over 14K employer boards with CI of 1,957 tests in 25 s, scaled a distributed OCR pipeline 2.61x on 3 replicas with exactly-once delivery, and self-hosted a LiveKit/SIP voice stack on a 4 GB host."
   data-eng: "Data engineer: built a 50TB+ distributed OCR pipeline (6.5x throughput), a live index of 616K+ job postings re-verified at ~81K/day, and a point-in-time Parquet lake over 29 market data sources."
   embedded: "Embedded engineer and Electronics Head of a solar race-car team: STM32H7/FreeRTOS ECU with 40+ CAN sensor drivers, custom BMS, 4 km sub-GHz telemetry; 2 patents from this work, IEEE VTC 2026 first author, 8 competition awards."
-  ml-eng: "ML engineer with research depth: 2 peer-reviewed publications and an AISTATS 2027 submission, compositional image retrieval at P@5 0.817, a trilingual production voice agent, and open-source contributions to vLLM and SGLang."
+  ml-eng: "ML engineer with research depth: 3 peer-reviewed publications and an AISTATS 2027 submission, compositional image retrieval at P@5 0.817, a trilingual production voice agent, and open-source contributions to vLLM and SGLang."
 
 # A summary keyed by role family wins over the track's summary (same rule: every number is in career-kb/claims).
 summaries_by_family:

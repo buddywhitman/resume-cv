@@ -29,6 +29,7 @@
   "jd_keywords_evidenced": [
    "Python",
    "TypeScript",
+   "AI agents",
    "Node.js",
    "Playwright",
    "React",
@@ -36,6 +37,7 @@
    "Playwright",
    "agents",
    "agentic",
+   "MCP",
    "Claude",
    "monitoring",
    "prototyping",
@@ -44,6 +46,7 @@
   "on_page": [
    "Python",
    "TypeScript",
+   "AI agents",
    "Node.js",
    "Playwright",
    "React",
@@ -51,6 +54,7 @@
    "Playwright",
    "agents",
    "agentic",
+   "MCP",
    "Claude",
    "monitoring",
    "prototyping",
@@ -99,7 +103,7 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.06",
+   "id": "exp-dcpr.02",
    "entry": "exp-teachafy",
    "grade": "V",
    "status": "ship"
@@ -148,29 +152,41 @@
  "jd_terms": {
   "shared_on_page": [
    "stack",
+   "mcp",
    "typescript",
    "react",
    "next.js",
    "python",
-   "webgl",
+   "web",
    "claude",
+   "webgl",
+   "api",
+   "analytics",
    "playwright"
   ],
   "in_kb_not_on_page": [
    "automated tests",
+   "job postings",
+   "code",
    "human-in-the-loop review",
-   "code"
+   "postings"
   ],
   "repeated_in_jd_not_in_kb": [
+   "full stack",
    "typescript react next.js",
    "simcloud and simscene",
+   "remote worldwide",
    "react next.js node.js",
    "next.js node.js python",
+   "match sign",
+   "machine learning",
+   "jobs jobs data",
+   "jobs full-stack jobs",
    "job submission simulation",
    "geospatial data",
-   "full stack",
    "data visualisation",
-   "backend apis"
+   "data analytics",
+   "claude code"
   ]
  },
  "gate": {

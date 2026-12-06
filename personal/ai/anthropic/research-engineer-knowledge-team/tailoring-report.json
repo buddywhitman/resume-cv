@@ -130,7 +130,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
   "experience",
@@ -157,12 +158,12 @@
    "mcp"
   ],
   "in_kb_not_on_page": [
-   "human",
    "target",
+   "human",
    "models",
    "employers",
-   "large",
-   "scaling"
+   "scaling",
+   "large"
   ],
   "repeated_in_jd_not_in_kb": [
    "language models",

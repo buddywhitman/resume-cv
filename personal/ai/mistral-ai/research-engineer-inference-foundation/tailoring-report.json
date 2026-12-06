@@ -160,7 +160,8 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch"
+  "stretch",
+  "risky"
  ],
  "section_order": [
   "open_source",
@@ -186,8 +187,8 @@
   ],
   "in_kb_not_on_page": [
    "vllm sglang",
-   "policy",
-   "moe models"
+   "moe models",
+   "policy"
   ],
   "repeated_in_jd_not_in_kb": [
    "inference stack",

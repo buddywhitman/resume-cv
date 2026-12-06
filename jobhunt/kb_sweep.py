@@ -24,7 +24,6 @@ import kb  # noqa: E402
 
 SKIP_DIRS = {"cv"}                                   # binary and build files: the master CV is generated from the KB
 TEXT_EXT = (".md", ".yaml", ".yml")
-FDE_WORDS = re.compile(r"\b(customers?|clients?|stakeholders?|deploy\w*|onboard\w*|integrat\w*|implementation|business teams?|work(?:ing)? directly with|solutions?)\b", re.I)
 
 
 def areas():
@@ -144,13 +143,9 @@ def main():
         L.append("| %s | %d | %d | %d |" % (g, by[g][0], by[g][1] // 1024, n))
     L += ["", "## Posting terms searched (%d)" % len(terms), ", ".join(sorted(terms, key=lambda t: -terms[t])[:45]), ""]
 
-    # title / forward-deployed hint
-    fde = len(FDE_WORDS.findall(jd))
+    # title mapping (informational: titles are mirrored by the tailor's standard rules, nothing to set)
     fn = kb.jd_function(a.title) if a.title else None
-    L += ["## Role title", "Posting title `%s` maps to function `%s`. Customer, deployment or stakeholder words in the posting: %d." % (a.title, fn, fde)]
-    if fde >= 8 or fn == "forward_deployed":
-        L.append("**Customer-facing role: set `title_as: Forward Deployed Engineer` in overrides.yaml** (allowed by titles.yaml for exp-dcpr, exp-fettle and exp-guaq; the official titles stay on forms) and lead the summary with customer deployments.")
-    L.append("")
+    L += ["## Role title", "Posting title `%s` maps to function `%s`." % (a.title, fn), ""]
 
     # ledger flags
     fl = ledger_flags(terms)
@@ -184,8 +179,8 @@ def main():
     text = "\n".join(L) + "\n"
     if a.out:
         open(a.out, "w", encoding="utf-8").write(text)
-    print("kb_sweep: %d files, %d terms, %d files with hits, %d unused matching bullets, %d ledger flags, fde_words=%d"
-          % (len(files), len(terms), len(hits), len(ub), len(fl), fde))
+    print("kb_sweep: %d files, %d terms, %d files with hits, %d unused matching bullets, %d ledger flags "
+          % (len(files), len(terms), len(hits), len(ub), len(fl)))
     return 0
 
 
