@@ -8,6 +8,36 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 
 | Date | To |
 |---|---|
+| 2026-12-06 | deanacademics@shooliniuniversity.com |
+| 2026-12-06 | partnerships@500.co |
+| 2026-12-06 | partnerships@bcit.ca |
+| 2026-12-06 | partnerships@uts.edu.au |
+| 2026-12-06 | placement@acropolis.in |
+| 2026-12-06 | placement@fcrit.ac.in |
+| 2026-12-06 | placement@ietlucknow.ac.in |
+| 2026-12-06 | placement@iiitdm.ac.in |
+| 2026-12-06 | placement@iiitg.ac.in |
+| 2026-12-06 | placement@ldce.ac.in |
+| 2026-12-06 | placement@nie.ac.in |
+| 2026-12-06 | placement@panimalar.ac.in |
+| 2026-12-06 | placement@paruluniversity.ac.in |
+| 2026-12-06 | placement@saec.ac.in |
+| 2026-12-06 | placement@skcet.ac.in |
+| 2026-12-06 | placementcell@iiitk.ac.in |
+| 2026-12-06 | placements@aissmscoe.com |
+| 2026-12-06 | placements@iiitl.ac.in |
+| 2026-12-06 | placements@mits.ac.in |
+| 2026-12-06 | placements@sit.ac.in |
+| 2026-12-06 | placements@staffs.ac.uk |
+| 2026-12-06 | placements@tkmce.ac.in |
+| 2026-12-06 | placements@vcet.edu.in |
+| 2026-12-06 | procurement@teesvalley-ca.gov.uk |
+| 2026-12-06 | procurement@westofengland-ca.gov.uk (BOUNCED) |
+| 2026-12-06 | tpo@ddu.ac.in |
+| 2026-12-06 | tpo@jssaten.ac.in |
+| 2026-12-06 | tpo@medicaps.ac.in |
+| 2026-12-06 | tpo@oriental.ac.in |
+| 2026-12-06 | tpo@vgecg.ac.in |
 | 2026-12-03 | cdc@iitism.ac.in |
 | 2026-12-03 | placement-office@iimtrichy.ac.in |
 | 2026-12-03 | placement@hindustanuniv.ac.in |
@@ -28,51 +58,6 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 | 2026-12-03 | placements@fsm.ac.in |
 | 2026-12-03 | tpo@vit.edu |
 | 2026-12-03 | tpo@vjti.ac.in |
-
-## Day 3
-
-| Segment | Country | To | Mailbox type |
-|---|---|---|---|
-| edu | IN  | placement@iiitdm.ac.in | role |
-| edu | IN  | placementcell@iiitk.ac.in | role |
-| edu | IN  | placements@iiitl.ac.in | role |
-| edu | IN  | placement@iiitg.ac.in | role |
-| edu | IN  | placement@ietlucknow.ac.in | role |
-| edu | IN  | tpo@jssaten.ac.in | role |
-| edu | IN  | placements@sit.ac.in | role |
-| edu | IN  | placement@nie.ac.in | role |
-| edu | IN  | placements@aissmscoe.com | role |
-| edu | IN  | placement@fcrit.ac.in | role |
-
-## Day 4
-
-| Segment | Country | To | Mailbox type |
-|---|---|---|---|
-| edu | IN  | placements@vcet.edu.in | role |
-| edu | IN  | placement@saec.ac.in | role |
-| edu | IN  | placement@panimalar.ac.in | role |
-| edu | IN  | placement@skcet.ac.in | role |
-| edu | IN  | placement@ldce.ac.in | role |
-| edu | IN  | tpo@vgecg.ac.in | role |
-| edu | IN  | placement@paruluniversity.ac.in | role |
-| edu | IN  | tpo@ddu.ac.in | role |
-| edu | IN  | placements@tkmce.ac.in | role |
-| edu | IN  | placements@mits.ac.in | role |
-
-## Day 5
-
-| Segment | Country | To | Mailbox type |
-|---|---|---|---|
-| edu | IN  | deanacademics@shooliniuniversity.com | role |
-| edu | IN  | tpo@medicaps.ac.in | role |
-| edu | IN  | placement@acropolis.in | role |
-| edu | IN  | tpo@oriental.ac.in | role |
-| edu | GB  | placements@staffs.ac.uk | role |
-| edu | AU  | partnerships@uts.edu.au | role |
-| edu | CA  | partnerships@bcit.ca | role |
-| gov | GB  | procurement@westofengland-ca.gov.uk | role |
-| gov | GB  | procurement@teesvalley-ca.gov.uk | role |
-| fund | US  | partnerships@500.co | role |
 
 ## Day 6
 
