@@ -39,6 +39,7 @@
 | [Crowe](crowe.md) |  | 1 | 0 |
 | [Crowe Capabilities Center – India](crowe-capabilities-center-india.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
+| [Databricks](databricks.md) |  | 2 | 0 |
 | [Deepgram](deepgram.md) |  | 1 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
@@ -96,7 +97,7 @@
 | [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 1 | 0 |
-| [Qualcomm](qualcomm.md) |  | 1 | 0 |
+| [Qualcomm](qualcomm.md) |  | 2 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 2 | 0 |
 | [Ramp](ramp.md) |  | 2 | 0 |
@@ -121,6 +122,8 @@
 | [StarTree](startree.md) | Series B | 2 | 0 |
 | [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
+| [Tailscale](tailscale.md) |  | 1 | 0 |
+| [Tensordyne](tensordyne.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 1 | 0 |
