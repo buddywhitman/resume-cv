@@ -29,7 +29,7 @@
    "to": "skipped"
   }
  ],
- "hold_reason": "no: employs only people already authorised to work in that country",
+ "hold_reason": "not eligible: employs only people already authorised to work in that country",
  "id": "f08ee7bffa",
  "jd_match": 0.75,
  "location": "Remote",
@@ -47,10 +47,10 @@
  "status": "skipped",
  "tech_stack": [],
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "GE Vernova Technical Field Advisor Intern - 2027",
  "track": null,
- "updated_at": "2026-12-04T02:21:25Z",
+ "updated_at": "2026-12-06T08:54:14Z",
  "url": "https://gevernova.wd5.myworkdayjobs.com/en-US/only_confidential_executive_recruiting/job/Remote/GE-Vernova-Technical-Field-Advisor-Intern---2027_R5058143-2",
  "visa_likelihood": 0.0,
  "visa_supported": false,

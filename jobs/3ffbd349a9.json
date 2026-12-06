@@ -38,10 +38,10 @@
  "source": "board:greenhouse",
  "status": "skipped",
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "Backend Engineer, Developer & End-user Experience Platform",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:44Z",
+ "updated_at": "2026-12-06T09:01:25Z",
  "url": "https://stripe.com/jobs/search?gh_jid=7292520",
  "work_mode": "remote"
 }

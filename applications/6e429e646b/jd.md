@@ -72,7 +72,7 @@ Toast is committed to creating an accessible and inclusive hiring process. As pa
 
 For roles in the United States, it is unlawful in Massachusetts to require or administer a lie detector test as a condition of employment or continued employment. An employer who violates this law shall be subject to criminal penalties and civil liability.
 
-Bready* for a change?
+Ready for what's next?
 
 APPLY NOW
 
@@ -127,7 +127,7 @@ Notice on fraudulent jobs
 
 We have been made aware of instances of fraudulent job postings and/or fraudulent recruiting activity by bad actors, purporting to represent Toast.  These fraudulent schemes often seek monetary contributions or payments from job seekers (such as for "start up costs" or "equipment"), or seek to collect sensitive personal or banking information from job seekers.  These job postings and offers are not authorized by Toast, and Toast is not responsible for fraudulent offers or requests for personal information or payments.  Toast will never ask for any financial commitment or contribution from a candidate at any stage of the recruitment process.  Candidates who have questions about the validity of Toast job postings or offers should consult the job postings on our careers.toasttab.com career site. If you think you've been scammed, reference this site for more info.
 
-Check out other rolls*
+Explore careers at Toast
 
  
 

@@ -1,55 +1,68 @@
-# DevOps Engineer
+# Deployment Engineer
 Sarvam AI · Bengaluru
 https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf
 
-About the Role
+LOCATION  - New Delhi or Bengaluru
+EXPERIENCE - 3 to 12 years, level set by experience
+TRAVEL - About 25 to 40% to customer sites
 
-Sarvam’s Work Agents team builds the harness for developing, evaluating, and serving autonomous agents at scale. The harness is the backbone behind how agents are run, tested, orchestrated, and deployed and it needs infrastructure that is as reliable and fast-moving as the agents themselves.
 
-This role sits across both sides of infrastructure. You will build the tooling, pipelines, and automation that make the harness self-service and reproducible, and you will operate the day-to-day keeping CI/CD healthy, environments consistent, networks and tunnels up, and deployments running smoothly. It is a mix of engineering and operations, not pure SRE-on-call and not pure platform-product work.
+You install, upgrade and run Sarvam's AI platform and products (our models, voice and chat agents, and the applications built on them) inside the data centres of government departments and large enterprises, often with no internet access. You partner with our Forward Deployed Engineers: you make the platform run, they make it useful.
 
-You should be a hands-on DevOps engineer fluent in Kubernetes, comfortable with cloud infrastructure (AWS primarily, Azure secondarily), and literate in the networking and CI/CD concerns that keep a multi-cluster, multi-tenant environment running. You will work closely with the engineers building the harness; your job is to make their work shippable, observable, and operable at scale. 
+We are hiring at every level, from engineers to the person who leads this team.
 
-What You’ll Do
+What you will do
 
-• Kubernetes platform operations. Run and maintain multi-cluster Kubernetes environments — upgrades, node lifecycle, RBAC, namespace hygiene, policy enforcement, and troubleshooting across environments.
+• Install Sarvam's products at customer sites on single servers and on existing Kubernetes or OpenShift clusters,
 
-• CI/CD and release engineering. Own the pipelines that take the harness from commit to production - build, test, scan, sign, and deploy across environments, with rollout patterns (canary, blue-green, rollback) wired into the platform.
+using our Helm charts, Ansible playbooks and offline release bundles.
 
-• Cloud infrastructure (AWS primary, Azure secondary). Provision and maintain cloud resources via infrastructure-as-code - VPCs, subnets, IAM, compute, storage, and managed services - with reproducibility and cost awareness built in.
+• Plan each install with the customer's IT, network and security teams: sizing, firewall rules, DNS, certificates, time
 
-• Networking and connectivity. Manage platform-level network plumbing — CNI configuration, ingress and service routing, network policies, and secure cross-cluster and on-prem connectivity via VPN tunnels, peering, and transit paths.
+sync, storage and access.
 
-• Automation and tooling. Build the glue that makes the harness self-service — CLIs, scripts, operators, and internal tooling that reduce toil and let engineers get work done without filing tickets.
+• Run upgrades, apply fixes and handle support for live sites, remotely where possible and on-site where not.
 
-• Observability and reliability. Maintain the metrics, logging, and tracing pipeline; set and tune alerts; and participate in incident response and postmortems so the platform keeps getting better.
+• Diagnose problems across the stack: Linux, networking, containers, Kubernetes, databases and the application.
 
-• Provisioning and infrastructure-as-code. Keep environments standing reproducibly — Terraform / Crossplane, image management, and multi-vendor cluster bring-up alongside the team.
+• Turn every manual step into code: improve the playbooks, preflight checks, runbooks and troubleshooting guides so the next install is faster.
 
-What We’re Looking For
+• Prepare what customers ask for, such as install reports, architecture notes, security review answers and software bills of materials.
 
-• 3+ years in DevOps, SRE, or platform / infrastructure engineering, with hands-on ownership of systems you ran and improved - not just scripts that worked once.
+• Own on-prem delivery for every Sarvam product end to end: release bundles, upgrade paths, rollbacks and site certification.
 
-• Kubernetes fluency - you can operate clusters day-to-day, understand the scheduler and API machinery well enough to debug failures, and have written or maintained operators, Helm charts, or controllers.
+• Hire, lead and coach a team of Deployment Engineers across Delhi and Bengaluru.
 
-• Cloud proficiency - solid AWS (VPC, EC2, EKS, IAM, storage, networking) with working knowledge of Azure equivalents; comfort provisioning via Terraform or similar IaC.
+• Set up the support model: rotation, response targets, remote access standards and site health reporting.
 
-• Networking depth - practical understanding of CNI, ingress, service routing, network policies, and VPN / tunneling (IPsec, WireGuard, site-to-site) for secure multi-cluster and hybrid connectivity.
+• Be the senior technical voice with customer leadership, security auditors and our platform teams.
 
-• CI/CD experience - you have built and maintained pipelines (GitLab CI, GitHub Actions, Argo CD, Flux, or similar) and understand release engineering at a level beyond “it deploys on push.”
+What you need
 
-• DevOps tooling chops - comfort across the toolchain: container runtimes, Helm / Kustomize, Prometheus / Grafana, ELK or Loki, and the judgment to pick the right tool for the job.
+• Strong Linux administration: networking, DNS, TLS and certificates, NTP, storage, systemd, logs and permissions.
 
-• Strong software engineering fundamentals - Python or Go preferred; you write maintainable automation, not throwaway scripts.
+• Hands-on Kubernetes operations and Helm: you have debugged pods, networking, storage and failed releases
 
-• A product mindset toward internal users - you measure success by adoption and reduced toil, not by tickets closed.
+yourself, not only through a cloud console.
 
-Bonus Points
+• Working Ansible and shell scripting; some Python is a plus.
 
-• Experience with on-premise infrastructure and deployments.
+• Containers and registries: building, tagging, moving and mirroring images.
 
-• Experience operating in air-gapped or restricted-network environments - offline package management, image registries, and disconnected cluster bring-up.
+• Clear, calm communication with customer IT teams, in English and Hindi or a regional language.
 
-• Multi-cluster or multi-tenant Kubernetes in production, including RBAC and isolation as self-service.
+• Willingness to travel to customer sites and occasionally work outside normal hours during installs and upgrades.
 
-• Open-source contributions to Kubernetes, CI/CD, or infrastructure tooling.
+• For lead candidates: 8 or more years, experience delivering software into customer data centres, and a track record of hiring and leading engineers.
+
+Good to have
+
+• Airgapped or offline deployments, private registries and package mirrors.
+
+• OpenShift, RKE2 or Rancher; RHCSA, RHCE, CKA or CKS certification.
+
+• Government, defence, banking or telecom customers and their security reviews.
+
+• PostgreSQL, Redis or object storage operations; Argo CD, Vault or OpenBao.
+
+• GPU servers and AI model serving (NVIDIA drivers, GPU Operator, inference servers).

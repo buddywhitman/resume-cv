@@ -1,5 +1,5 @@
 # Software Engineer - Infrastructure
-Celonis · Remote, US, Massachusetts
+Celonis · Cambridge, US, Massachusetts 
 https://job-boards.greenhouse.io/celonis/jobs/8190831003?gh_jid=8190831003
 
 Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into operational clarity. World's leading companies trust Celonis and its global ecosystem of partners to make their AI agents, people, systems, and processes work together, achieving transformational outcomes. We believe there's a massive opportunity to unlock global productivity and sustainability by giving AI the context to understand how every business process really works. Join our mission to make processes work for people, companies, and the planet.

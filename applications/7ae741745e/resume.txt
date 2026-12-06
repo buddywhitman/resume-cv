@@ -30,6 +30,9 @@ Teachafy Labs                                                                   
    and per-page fault isolation.
 Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
 DCPR AI                                                                                                                      Bengaluru, IN
+   Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
+   and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
+   ~60%.
    Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
    shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
 PROJECTS
@@ -39,20 +42,18 @@ HFT engine (C++20)
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 SKILLS
-ML / AI: AI agents, LLM, Agentic, LLMs, LangChain, RAG, agents, embeddings, LiveKit Agents, OpenAI API, vLLM
-Backend & Data: FastAPI, PostgreSQL, REST APIs, REST, pgvector, OAuth 2.0/2.1, Redis, web scraping, Prisma, Celery
+ML / AI: AI agents, LLM, OpenAI, RAG, Agentic, LLMs, LangChain, agents, embeddings, LiveKit Agents, vLLM
+Backend & Data: FastAPI, PostgreSQL, REST APIs, pgvector, REST, OAuth 2.0/2.1, Redis, web scraping, Prisma, Celery
 Infra & Cloud: CI/CD, Docker, Git, Kubernetes, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Languages: Python, SQL, Go, C++, Bash, C, LaTeX, TypeScript, Verilog
 Practices: documentation, testing, unit testing, Agile, architecture decision records, mentoring, Kernel, React
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)

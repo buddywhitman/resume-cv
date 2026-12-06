@@ -69,7 +69,7 @@ A remote location is defined as being 35 miles (56 kilometers) or more from one 
 
 Pay and benefits
 
-The annual US base salary range for this role is $142,600 - $259,600. For sales roles, the range provided is the role’s On Target Earnings ("OTE") range, meaning that the range includes both the sales commissions/sales bonuses target and annual base salary for the role. This salary range may be inclusive of several career levels at Stripe and will be narrowed during the interview process based on a number of factors, including the candidate’s experience, qualifications, and location. Applicants interested in this role and who are not located in the US may request the annual salary range for their location during the interview process.
+The annual US base salary range for this role is $156,800 - $235,200. For sales roles, the range provided is the role’s On Target Earnings ("OTE") range, meaning that the range includes both the sales commissions/sales bonuses target and annual base salary for the role. This salary range may be inclusive of several career levels at Stripe and will be narrowed during the interview process based on a number of factors, including the candidate’s experience, qualifications, and location. Applicants interested in this role and who are not located in the US may request the annual salary range for their location during the interview process.
 
 Additional benefits for this role may include: equity, company bonus or sales commissions/bonuses; 401(k) plan; medical, dental, and vision benefits; and wellness stipends.
 
@@ -88,7 +88,7 @@ Stripe
 Team
 Infrastructure & Corporate Tech
 Office locations
-Chicago, Seattle, South San Francisco HQ
+Seattle, South San Francisco HQ
 Remote location
 Remote in United States
 Employment type
@@ -107,7 +107,6 @@ Connect
 Crypto
 Crypto Onramp
 Data Pipeline
-Elements
 Financial Connections
 Global Payouts
 Identity
@@ -183,6 +182,7 @@ About
 Careers
 Newsroom
 Stripe Press
+Public Goods at Stripe
 Contact sales
 Support
 Get support

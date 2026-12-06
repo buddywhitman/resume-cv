@@ -29,7 +29,7 @@
   "forward-deployed"
  ],
  "pages": 1,
- "fill": 1,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -106,12 +106,6 @@
    "id": "exp-solarmobil.12",
    "entry": "exp-solarmobil",
    "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.02",
-   "entry": "exp-solarmobil",
-   "grade": "R",
    "status": "ship"
   },
   {

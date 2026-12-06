@@ -39,10 +39,10 @@
  "source": "board:greenhouse",
  "status": "skipped",
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "Software Engineer- Python",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:54Z",
+ "updated_at": "2026-12-06T09:04:08Z",
  "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8147013002",
  "work_mode": null
 }

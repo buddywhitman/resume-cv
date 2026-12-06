@@ -39,10 +39,10 @@
  "source": "board:greenhouse",
  "status": "skipped",
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "Software Engineer - Infrastructure",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:56Z",
+ "updated_at": "2026-12-06T09:05:08Z",
  "url": "https://job-boards.greenhouse.io/celonis/jobs/8190831003?gh_jid=8190831003",
  "work_mode": "remote"
 }

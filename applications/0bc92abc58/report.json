@@ -1,22 +1,48 @@
 {
  "title": "Research Associate I - Patient Centered Research, Evidera",
  "company": "Thermo Fisher Scientific",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
  "tracks": [
   "research",
   "ml-eng",
   "embedded"
  ],
  "pages": 1,
- "fill": 0.985,
+ "fill": 0.999,
  "keywords": {
-  "jd_keywords_evidenced": [],
-  "on_page": [],
+  "jd_keywords_evidenced": [
+   "Accessibility"
+  ],
+  "on_page": [
+   "Accessibility"
+  ],
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
    "attention"
   ],
   "coverage": 1.0,
-  "jd_match": 0.0
+  "jd_match": 0.5
  },
  "bullets": [
   {
@@ -26,10 +52,10 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.16",
+   "id": "exp-guaq.44",
    "entry": "exp-guaq",
-   "grade": "R",
-   "status": "ship"
+   "grade": "A",
+   "status": "stretch"
   },
   {
    "id": "exp-solarmobil.13",
@@ -56,9 +82,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.01",
+   "id": "exp-guaq.16",
    "entry": "exp-dcpr",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -94,36 +120,43 @@
   "skills",
   "projects"
  ],
+ "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
    "research",
    "patient",
    "scientific",
-   "innovation"
+   "remote",
+   "innovation",
+   "applied",
+   "lab"
   ],
   "in_kb_not_on_page": [
-   "excel",
-   "access"
+   "access",
+   "page",
+   "services",
+   "excel"
   ],
   "repeated_in_jd_not_in_kb": [
    "thermo fisher scientific",
-   "research associate",
    "patient centered research",
    "centered research evidera",
-   "scientific field",
-   "integrity intensity",
+   "type fully remote",
+   "type full time",
+   "time type full",
+   "remote type fully",
+   "remote mexico time",
+   "posted days ago",
+   "mexico time type",
    "healthier cleaner",
-   "global scale",
-   "data entry",
-   "data collection",
-   "clinical research",
-   "cleaner and safer"
+   "full time posted",
+   "cleaner and safer",
+   "sex sexual",
+   "scientific field"
   ]
  },
  "gate": {
-  "passed": false,
-  "problems": [
-   "only 0% of the posting's keywords are backed by the KB (real gaps: attention)"
-  ]
+  "passed": true,
+  "problems": []
  }
 }

@@ -38,10 +38,10 @@
  "source": "board:greenhouse",
  "status": "skipped",
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "Software Engineer - Mercury Command",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:47Z",
+ "updated_at": "2026-12-06T09:02:06Z",
  "url": "https://job-boards.greenhouse.io/mercury/jobs/6233238004",
  "work_mode": "remote"
 }

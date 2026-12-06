@@ -24,7 +24,7 @@
  ],
  "hold_reason": "",
  "id": "ce458f92e4",
- "jd_match": 0.824,
+ "jd_match": 0.882,
  "location": "Remote within US and Canada",
  "location_scope": "remote",
  "packet": "applications/ce458f92e4",
@@ -40,7 +40,7 @@
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-25T07:53:21Z",
+ "updated_at": "2026-12-06T09:05:35Z",
  "url": "https://job-boards.greenhouse.io/warp/jobs/4324888004",
  "work_mode": "remote"
 }

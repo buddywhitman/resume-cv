@@ -24,7 +24,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 5+ years (- Five or more years of relevant experience in cloud engineering, DevOps, infrastructure e); the limit is 2",
  "id": "86f9aff0b0",
  "jd_match": 0.815,
  "location": "Bengaluru, IND",
@@ -41,10 +41,10 @@
  "source": "board:ashby",
  "status": "skipped",
  "tier": "skip",
- "tier_before_gate": "deep",
+ "tier_before_gate": "skip",
  "title": "Cloud & Devops Engineer",
  "track": "platform",
- "updated_at": "2026-12-04T02:22:22Z",
+ "updated_at": "2026-12-06T09:00:04Z",
  "url": "https://jobs.ashbyhq.com/cerebras/9a1770a8-a0e5-4be1-9b4d-bc98e56f012d",
  "work_mode": "hybrid"
 }

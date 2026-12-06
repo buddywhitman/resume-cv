@@ -1,4 +1,4 @@
-# Software Engineer - Mercury Command
+# Software Engineer - AI Experiences
 Mercury · San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States
 https://job-boards.greenhouse.io/mercury/jobs/6233238004
 

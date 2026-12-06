@@ -25,7 +25,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "no longer matches targeting: asks for 2+ years",
+ "hold_reason": "not eligible: asks for 4+ years (- 2-4 years of experience building modern web applications and full-stack software solutio); the limit is 2",
  "id": "67d7754673",
  "jd_match": 0.786,
  "location": "Local Office Pune (Global Function)",
@@ -69,10 +69,10 @@
   "retail merchandising"
  ],
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "Software Engineer I (Full Stack)",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:21:36Z",
+ "updated_at": "2026-12-06T08:58:42Z",
  "url": "https://puma.wd502.myworkdayjobs.com/en-US/jobs_at_puma/job/Local-Office-Pune-Global-Function/Software-Engineer-I--Full-Stack-_R44422",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

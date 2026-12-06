@@ -15,7 +15,7 @@ Site Reliability Engineer - Data Platform
 Department:
 Tech - Data Platform
 Location:
-Barcelona, Berlin
+Berlin
 Apply for this position
 About the opportunity
 We are seeking a Site Reliability Engineer to join the Data Storage Team within the Platform Engineering Domain. 
@@ -57,7 +57,7 @@ A relocation package with visa support for those who need it.
 Who we are
 N26 has reimagined banking for today’s digital world. Technology and design empower everything we do and it’s how we are building the global banking platform the world loves to use.
 We've eliminated physical branches, paperwork, and hidden fees for an elegant digital experience and supreme savings. Giving people the power to live and bank their way is what gets us out of bed in the morning and inspires the work that we do. 
-We are headquartered in Berlin with offices in multiple cities across Europe, including Vienna and Barcelona, and a 1,500-strong team of more than 80 nationalities.
+We are headquartered in Berlin with offices in multiple cities across Europe, including Madrid and Barcelona, and a 1,700-strong team of more than 80 nationalities.
 Sounds good? Apply now for this position.
 Equal Opportunities:
 We recognize that our strength lies in our people and the varied perspectives they bring to our workforce. We strive to build talented and diverse teams to drive our business success and empower our people to reach their full potential.

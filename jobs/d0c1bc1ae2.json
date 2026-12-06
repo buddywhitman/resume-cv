@@ -10,7 +10,8 @@
   "needs": [],
   "reasons": [
    "no: asks for 3+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t); the limit is 2",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
   "remote": false,
   "verdict": "no"
@@ -25,7 +26,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "no longer matches targeting: asks for 2+ years",
+ "hold_reason": "not eligible: asks for 3+ years (2-3 years of relevant experience preferred but freshers with relevant skills are welcome t); the limit is 2",
  "id": "d0c1bc1ae2",
  "jd_match": 0.722,
  "location": "Chennai, Tamil Nadu, India",
@@ -57,10 +58,10 @@
   "microservices"
  ],
  "tier": "skip",
- "tier_before_gate": "mass",
+ "tier_before_gate": "skip",
  "title": "Full Stack Engineer",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:21:31Z",
+ "updated_at": "2026-12-06T08:57:02Z",
  "url": "https://in.linkedin.com/jobs/view/full-stack-engineer-at-sunamy-ai-4487463377",
  "visa_likelihood": 0.193,
  "work_mode": "unspecified",

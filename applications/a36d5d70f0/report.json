@@ -48,6 +48,7 @@
    "evaluation",
    "inference",
    "model serving",
+   "OpenAI",
    "Anthropic",
    "GPU",
    "throughput",
@@ -78,6 +79,7 @@
    "evaluation",
    "inference",
    "model serving",
+   "OpenAI",
    "Anthropic",
    "GPU",
    "throughput",
@@ -95,12 +97,11 @@
   "jd_keywords_without_evidence": [
    "Terraform",
    "ONNX",
-   "OpenAI",
    "Azure",
    "memory management"
   ],
   "coverage": 1.0,
-  "jd_match": 0.848
+  "jd_match": 0.879
  },
  "bullets": [
   {
@@ -116,9 +117,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.20",
+   "id": "exp-guaq.27",
    "entry": "exp-guaq",
-   "grade": "V",
+   "grade": "R",
    "status": "ship"
   },
   {
@@ -146,15 +147,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-dcpr.04",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
-   "id": "exp-guaq.19",
-   "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -193,10 +188,9 @@
  "jd_terms": {
   "shared_on_page": [
    "github actions",
-   "b2b",
-   "delivery",
    "langgraph",
    "inference",
+   "openai",
    "rag",
    "triton",
    "server",
@@ -206,21 +200,17 @@
    "python",
    "anthropic",
    "kernel",
+   "pinecone",
    "aws",
    "llm"
   ],
   "in_kb_not_on_page": [
-   "growth",
    "data sources",
-   "sales",
    "semantic"
   ],
   "repeated_in_jd_not_in_kb": [
-   "inbev growth group",
-   "selection processes",
    "prompt injection",
-   "frameworks langchain langgraph",
-   "beer brands"
+   "frameworks langchain langgraph"
   ]
  },
  "gate": {

@@ -157,9 +157,9 @@
    "api"
   ],
   "in_kb_not_on_page": [
-   "vision",
-   "demo",
    "code reviews",
+   "demo",
+   "vision",
    "query"
   ],
   "repeated_in_jd_not_in_kb": [

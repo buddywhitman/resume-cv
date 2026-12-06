@@ -29,7 +29,7 @@
   "quant-research"
  ],
  "pages": 1,
- "fill": 0.972,
+ "fill": 0.985,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -149,8 +149,8 @@
   "in_kb_not_on_page": [
    "order book",
    "layer",
-   "acquisition",
-   "series"
+   "series",
+   "acquisition"
   ],
   "repeated_in_jd_not_in_kb": [
    "quant research intern",

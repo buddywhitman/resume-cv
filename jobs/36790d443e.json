@@ -27,7 +27,7 @@
  ],
  "hold_reason": "",
  "id": "36790d443e",
- "jd_match": 0.833,
+ "jd_match": 0.929,
  "location": "Bangalore Urban (Remote)",
  "packet": "applications/36790d443e",
  "reasons": [
@@ -41,7 +41,7 @@
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-12-04T02:31:54Z",
+ "updated_at": "2026-12-06T08:56:57Z",
  "url": "https://wellfound.com/jobs/4637063-forward-deployed-engineer",
  "work_mode": null
 }

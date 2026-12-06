@@ -29,7 +29,7 @@
   "ml-infra"
  ],
  "pages": 1,
- "fill": 0.999,
+ "fill": 0.985,
  "keywords": {
   "jd_keywords_evidenced": [
    "PyTorch",
@@ -85,6 +85,12 @@
    "status": "ship"
   },
   {
+   "id": "exp-guaq.44",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "stretch"
+  },
+  {
    "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
    "grade": "A",
@@ -98,12 +104,6 @@
   },
   {
    "id": "exp-fettle.20",
-   "entry": "exp-fettle",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "exp-fettle.17",
    "entry": "exp-fettle",
    "grade": "R",
    "status": "ship"
@@ -130,12 +130,6 @@
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.07",
-   "entry": "oss",
-   "grade": "V",
    "status": "ship"
   }
  ],

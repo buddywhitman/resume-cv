@@ -7,13 +7,15 @@
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
-  "needs": [],
+  "needs": [
+   "stage"
+  ],
   "reasons": [
-   "no: asks for 8+ years (2-8 years of experience in backend development.); the limit is 2",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
-  "verdict": "no"
+  "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:13Z",
@@ -41,7 +43,7 @@
  "role_type": "junior",
  "score": 80,
  "source": "employed",
- "status": "skipped",
+ "status": "needs_check",
  "tech_stack": [
   "python",
   "java",
@@ -58,7 +60,7 @@
  "tier_before_gate": "mass",
  "title": "Backend Developer (Python and Django)",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:42Z",
+ "updated_at": "2026-12-06T09:00:54Z",
  "url": "https://in.linkedin.com/jobs/view/backend-developer-python-and-django-at-ditto-insurance-4489891446",
  "visa_likelihood": 0.193,
  "work_mode": "on_site",

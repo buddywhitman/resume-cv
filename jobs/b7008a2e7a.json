@@ -10,7 +10,7 @@
   "contractor_route": null,
   "needs": [],
   "reasons": [
-   "no: asks for 3+ years (• 3+ years in DevOps, SRE, or platform / infrastructure engineering, with hands-on ownersh); the limit is 2",
+   "no: asks for 12+ years (EXPERIENCE - 3 to 12 years, level set by experience); the limit is 2",
    "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
   "remote": false,
@@ -26,7 +26,7 @@
    "to": "tailored"
   }
  ],
- "hold_reason": "",
+ "hold_reason": "not eligible: asks for 12+ years (EXPERIENCE - 3 to 12 years, level set by experience); the limit is 2",
  "id": "b7008a2e7a",
  "jd_match": 0.682,
  "location": "Bengaluru",
@@ -44,10 +44,10 @@
  "source": "board:ashby",
  "status": "skipped",
  "tier": "skip",
- "tier_before_gate": "deep",
+ "tier_before_gate": "skip",
  "title": "DevOps Engineer",
  "track": "platform",
- "updated_at": "2026-12-04T02:21:56Z",
+ "updated_at": "2026-12-06T09:05:08Z",
  "url": "https://jobs.ashbyhq.com/sarvam/d2d593e6-be5a-4431-b1fa-86f18d1c7edf",
  "work_mode": null
 }

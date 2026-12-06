@@ -40,7 +40,7 @@
   },
   {
    "question": "Phone",
-   "required": false,
+   "required": true,
    "type": "input_text",
    "options": [],
    "answer": "+919003037804",

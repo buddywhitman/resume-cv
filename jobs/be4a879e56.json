@@ -37,9 +37,14 @@
    "at": "2026-11-24T16:07:20Z",
    "from": "tailored",
    "to": "held"
+  },
+  {
+   "at": "2026-12-06T08:59:47Z",
+   "from": "held",
+   "to": "tailored"
   }
  ],
- "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet be4a879e56`",
+ "hold_reason": "",
  "id": "be4a879e56",
  "jd_match": 0.889,
  "location": "Bangalore, India",
@@ -55,7 +60,7 @@
  "role_type": "mid",
  "score": 83,
  "source": "employed",
- "status": "held",
+ "status": "tailored",
  "tech_stack": [
   "python",
   "java",
@@ -71,7 +76,7 @@
  "tier": "mass",
  "title": "Software Engineer – Full Stack",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:31:44Z",
+ "updated_at": "2026-12-06T08:59:47Z",
  "url": "https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Full-Stack_2029300",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

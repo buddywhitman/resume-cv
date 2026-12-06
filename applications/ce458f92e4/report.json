@@ -29,7 +29,7 @@
   "ai-eng"
  ],
  "pages": 1,
- "fill": 0.974,
+ "fill": 0.988,
  "keywords": {
   "jd_keywords_evidenced": [
    "Gemini",
@@ -39,6 +39,7 @@
    "code review",
    "agents",
    "Agentic",
+   "OpenAI",
    "Claude",
    "rest",
    "Figma",
@@ -55,6 +56,7 @@
    "code review",
    "agents",
    "Agentic",
+   "OpenAI",
    "Claude",
    "rest",
    "Figma",
@@ -66,11 +68,10 @@
   "missing_with_evidence": [],
   "jd_keywords_without_evidence": [
    "Rust",
-   "Shell",
-   "OpenAI"
+   "Shell"
   ],
   "coverage": 1.0,
-  "jd_match": 0.824
+  "jd_match": 0.882
  },
  "bullets": [
   {
@@ -122,9 +123,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-teachafy.03",
+   "id": "exp-dcpr.30",
    "entry": "exp-dcpr",
-   "grade": "R",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -159,19 +160,20 @@
    "code review",
    "platform",
    "code",
-   "google",
    "claude",
    "gemini",
    "cli",
-   "docker"
+   "docker",
+   "openai"
   ],
   "in_kb_not_on_page": [
+   "google",
+   "time",
    "ceo",
    "paid",
-   "time",
+   "health",
    "field",
-   "sota",
-   "health"
+   "sota"
   ],
   "repeated_in_jd_not_in_kb": [
    "warp factories",

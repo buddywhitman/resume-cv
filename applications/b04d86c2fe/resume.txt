@@ -18,8 +18,8 @@ Team SolarMobil, MIT Manipal                                                    
   (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
   Wrote the driver-display firmware on an STM32H750 (FreeRTOS tasks and queues for GPS, rear-MCU telemetry and I2C sensors;
   TouchGFX UI; QSPI external-memory boot; Tracealyzer profiling).
-  Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99,
-  under 5% of the 1 Hz telemetry cycle.
+  Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted
+  upstream by FastBit Embedded Systems.
 Founding Engineer                                                                                                    Jan 2026 - Jun 2026
 Fettle                                                                                                                     Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
@@ -43,18 +43,18 @@ HFT engine (C++20)
   resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 SKILLS
 Practices: unit testing, Agile, compliance, debugging, documentation, testing, architecture decision records
-Systems: TCP/IP, firmware, Embedded, lock-free data structures, performance engineering
+Systems: Embedded, TCP/IP, firmware, lock-free data structures, performance engineering
 Infra & Cloud: CI/CD, Git, Docker, Linux, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
-Embedded & Hardware: CAN, RTOS, ESP32, TouchGFX, Vivado, NVIDIA Jetson, STM32, XBee
-ML / AI: Claude, LiveKit Agents, AI agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang, vLLM, embedded C
+Languages: C++, embedded C, Python, Verilog, Bash, LaTeX, SQL, TypeScript
+Embedded & Hardware: CAN, RTOS, ESP32, TouchGFX, Vivado, NVIDIA Jetson, STM32, XBee, Claude
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
 PUBLICATIONS, PATENTS & HONOURS
   IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
   Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
-  Biofeedback (Springer Nature), accepted: RCT pilot on autonomic regulation and stress
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
   AISTATS 2027 submission, first author (causal inference, under review)
-  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2025 · 8 awards, ESVC 2025-26 (Best Engineering
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
   Design twice)
 

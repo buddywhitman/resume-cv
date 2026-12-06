@@ -32,7 +32,7 @@
    "to": "held"
   }
  ],
- "hold_reason": "résumé predates the 2026-11-24 profile dates and the posting could not be re-read to rebuild it (closed, rate-limited or blocked): re-check the posting, then run `tracker.py packet 63c90121ca`",
+ "hold_reason": "could not read the job description (HTTP Error 404: Not Found)",
  "id": "63c90121ca",
  "jd_match": 0.625,
  "location": "India",
@@ -50,7 +50,7 @@
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-11-24T16:08:51Z",
+ "updated_at": "2026-12-06T09:05:29Z",
  "url": "https://job-boards.greenhouse.io/singlestore/jobs/8212128",
  "work_mode": null
 }

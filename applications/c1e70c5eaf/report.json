@@ -141,11 +141,11 @@
    "bash"
   ],
   "in_kb_not_on_page": [
-   "platform",
    "test suite",
+   "platform",
    "member",
-   "test",
-   "suite"
+   "suite",
+   "test"
   ],
   "repeated_in_jd_not_in_kb": [
    "ubuntu linux kernel",

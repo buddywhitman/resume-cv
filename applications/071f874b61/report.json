@@ -153,8 +153,8 @@
   ],
   "in_kb_not_on_page": [
    "renders",
-   "series",
    "saas",
+   "series",
    "dns"
   ],
   "repeated_in_jd_not_in_kb": [
@@ -166,8 +166,7 @@
    "interview process",
    "first colocation site",
    "empty cage",
-   "cloud bare metal",
-   "bare metal infrastructure",
+   "cloud infrastructure",
    "bare metal fleets"
   ]
  },
