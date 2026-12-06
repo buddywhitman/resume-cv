@@ -7,13 +7,13 @@ Built and ran a production trilingual voice agent for hospitals on self-hosted L
 response from about 4 s to under 800 ms, and wrote the post-call LLM analysis and evaluation pipelines; contributor to vLLM and
 SGLang; first-authored a research paper under review.
 EXPERIENCE
-Chief Technology Officer (Research Engineer)                                                                            Jul 2026 - Present
+Chief Technology Officer (Forward Deployed Engineer)                                                                    Jul 2026 - Present
 Guaq AI                                                                                                                      Bengaluru, IN
   Delivered multiple asynchronous VeRL/miles GRPO rollouts on synthetic and semi-synthetic data for B2B inference-optimisation
   consulting.
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-Research Engineer                                                                                                     Jan 2026 - Jun 2026
+Forward Deployed Engineer                                                                                             Jan 2026 - Jun 2026
 Fettle                                                                                                                      Hyderabad, IN
   Built a production voice agent for hospitals in English, Hindi and Telugu on self-hosted LiveKit + SIP, with Soniox STT, GPT-4o and
   Cartesia TTS, taking first-response latency from ~4 s to under 800 ms.

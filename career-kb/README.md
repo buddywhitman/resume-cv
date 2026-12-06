@@ -24,6 +24,8 @@ Rebuilt 2026-10-26.
 | **L3 dossiers** | [`dossiers/`](dossiers/README.md) (24 files) | 2-8K each | only for the 3-5 selected entries, when writing a new bullet or prepping an interview | architecture, ownership, decisions, problems, metrics, drill Q&A |
 | **L4 evidence** | [`catalog.yaml`](catalog.yaml) (repo-level scores and inventory) · [`progression.md`](progression.md) (first → last commit gains, the DCPR benchmark) · [`rankings.md`](rankings.md) · [`market-strategy.md`](market-strategy.md) · [`next-steps.md`](next-steps.md) | large | audits, strategy, "is this claim real?" | raw evidence and analysis |
 
+**Sweep rule:** the layers are for reading order, not for skipping areas. Before tailoring anything for a role, `python jobhunt/kb_sweep.py` scans every file above (ledger, derived, legacy-extra, entries, all bullets, taxonomy, answers, blockers, every dossier, catalog, progression, rankings, market strategy, sources, company files) against the posting and lists what the page is missing. It runs automatically on deep and forced packets (`applications/<id>/kb_sweep.md`).
+
 **Why the layers:** L0-L2 for one job costs about 20K tokens, and it never forces the agent to
 read 500KB of dossiers to write one page. Facts live in exactly one place (the ledger); entries
 and bullets point to it by id, so a correction propagates everywhere.

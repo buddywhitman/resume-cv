@@ -12,6 +12,8 @@ overrides.yaml (optional, written by the deep-tier agent after research):
     pin_bullets: [id, ...]     drop_bullets: [id, ...]   rewrite: {bullet_id: "new text"}
     pin_entries: [id, ...]     drop_entries: [id, ...]   extra_keywords: [..]
     sections: [open_source, experience, projects, skills, education, publications]   # section order for this posting
+    title_as: "Forward Deployed Engineer"   # display the entries' titles as this role instead of the posting's own words (only functions titles.yaml allows per entry);
+                                             # title_mirror_max: 3   # how many entries may change title (default config title_mirror_max)
 """
 import argparse
 import html
@@ -340,14 +342,14 @@ def build_html(model, args, ov, rows):
             cands = []
             for it in model["sections"]["experience"]:
                 f0 = kb.entry_facts(it["eid"])
-                sh, off, why = kb.display_title(it["eid"], args.title, f0["title"])
+                sh, off, why = kb.display_title(it["eid"], ov.get("title_as") or args.title, f0["title"])
                 if sh != off:
                     cands.append((-(it.get("score") or 0), it["eid"]))
-            cap = 0 if ov.get("mirror_titles") is False else int((kb.config().get("title_mirror_max") or 2))      # override mirror_titles: false keeps every official title
+            cap = 0 if ov.get("mirror_titles") is False else int(ov.get("title_mirror_max") or (kb.config().get("title_mirror_max") or 2))      # override mirror_titles: false keeps every official title
             allowed_mirror = {eid for _, eid in sorted(cands)[:cap]}      # the most relevant entries only; the rest keep their profile title
             for it in model["sections"]["experience"]:
                 f = kb.entry_facts(it["eid"])
-                shown, official, why = kb.display_title(it["eid"], args.title, f["title"])
+                shown, official, why = kb.display_title(it["eid"], ov.get("title_as") or args.title, f["title"])
                 if shown != official and it["eid"] not in allowed_mirror:
                     shown, why = official, "profile title kept (mirror cap of %d reached)" % cap
                 model.setdefault("titles_shown", {})[it["eid"]] = {"shown": shown, "official": official, "why": why}
