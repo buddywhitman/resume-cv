@@ -1,0 +1,423 @@
+segment,country,city,domain,listed
+edu,IN,Tamil Nadu,vit.ac.in,yes
+edu,IN,Tamil Nadu,bharathuniv.ac.in,no
+edu,IN,Tamil Nadu,vistas.ac.in,no
+edu,IN,Tamil Nadu,kalasalingam.ac.in,no
+edu,IN,Tamil Nadu,karunya.edu,no
+edu,IN,Tamil Nadu,kongu.ac.in,no
+edu,IN,Tamil Nadu,bitsathy.ac.in,no
+edu,IN,Tamil Nadu,licet.ac.in,no
+edu,IN,Tamil Nadu,sairam.edu.in,no
+edu,IN,Tamil Nadu,rmkec.ac.in,no
+edu,IN,Tamil Nadu,veltech.edu.in,yes
+edu,IN,Tamil Nadu,avit.ac.in,no
+edu,IN,Tamil Nadu,srec.ac.in,no
+edu,IN,Tamil Nadu,rmd.ac.in,no
+edu,IN,Tamil Nadu,sriramachandra.edu.in,no
+edu,IN,Tamil Nadu,srmist.edu.in,yes
+edu,IN,Tamil Nadu,sathyabama.ac.in,yes
+edu,IN,Tamil Nadu,saveetha.com,yes
+edu,IN,Tamil Nadu,hindustanuniv.ac.in,yes
+edu,IN,Tamil Nadu,sastra.edu,yes
+edu,IN,Tamil Nadu,amrita.edu,yes
+edu,IN,Tamil Nadu,ssn.edu.in,yes
+edu,IN,Tamil Nadu,psgtech.edu,yes
+edu,IN,Tamil Nadu,kct.ac.in,yes
+edu,IN,Tamil Nadu,tce.edu,yes
+edu,IN,Tamil Nadu,skcet.ac.in,yes
+edu,IN,Tamil Nadu,sritcbe.ac.in,yes
+edu,IN,Tamil Nadu,mepcoeng.ac.in,yes
+edu,IN,Tamil Nadu,panimalar.ac.in,yes
+edu,IN,Tamil Nadu,rajalakshmi.org,yes
+edu,IN,Tamil Nadu,crescent.education,yes
+edu,IN,Tamil Nadu,loyolacollege.edu,yes
+edu,IN,Tamil Nadu,citchennai.edu.in,no
+edu,IN,Tamil Nadu,rec.ac.in,no
+edu,IN,Tamil Nadu,vec.ac.in,no
+edu,IN,Tamil Nadu,sret.edu.in,no
+edu,IN,Tamil Nadu,sec.edu.in,no
+edu,IN,Tamil Nadu,kpriet.ac.in,no
+edu,IN,Tamil Nadu,nec.edu.in,no
+edu,IN,Tamil Nadu,psnacet.edu.in,no
+edu,IN,Tamil Nadu,tec.ac.in,no
+edu,IN,Tamil Nadu,ritchennai.org,no
+edu,IN,Tamil Nadu,stjosephs.ac.in,yes
+edu,IN,Tamil Nadu,vmkvec.edu.in,no
+edu,IN,Tamil Nadu,aurora.edu.in,no
+edu,IN,Karnataka,christuniversity.in,yes
+edu,IN,Karnataka,jainuniversity.ac.in,yes
+edu,IN,Karnataka,presidencyuniversity.in,yes
+edu,IN,Karnataka,reva.edu.in,yes
+edu,IN,Karnataka,dsu.edu.in,yes
+edu,IN,Karnataka,alliance.edu.in,yes
+edu,IN,Karnataka,pes.edu,yes
+edu,IN,Karnataka,rvce.edu.in,yes
+edu,IN,Karnataka,rvu.edu.in,no
+edu,IN,Karnataka,bmsce.ac.in,yes
+edu,IN,Karnataka,bmsit.ac.in,no
+edu,IN,Karnataka,msrit.edu,yes
+edu,IN,Karnataka,msruas.ac.in,no
+edu,IN,Karnataka,dsce.edu.in,yes
+edu,IN,Karnataka,nmit.ac.in,yes
+edu,IN,Karnataka,sit.ac.in,yes
+edu,IN,Karnataka,mvjce.edu.in,yes
+edu,IN,Karnataka,cmrit.ac.in,yes
+edu,IN,Karnataka,kssem.edu.in,yes
+edu,IN,Karnataka,rnsit.ac.in,no
+edu,IN,Karnataka,jyothyit.ac.in,no
+edu,IN,Karnataka,kletech.ac.in,no
+edu,IN,Karnataka,nitte.edu.in,no
+edu,IN,Karnataka,sahyadri.edu.in,no
+edu,IN,Karnataka,yenepoya.edu.in,no
+edu,IN,Karnataka,srinivasuniversity.edu.in,no
+edu,IN,Karnataka,jssstuniv.in,no
+edu,IN,Karnataka,sdmcet.ac.in,no
+edu,IN,Karnataka,git.edu,no
+edu,IN,Karnataka,atria.edu,yes
+edu,IN,Karnataka,newhorizonindia.edu,yes
+edu,IN,Karnataka,bit-bangalore.edu.in,yes
+edu,IN,Karnataka,mahe.ac.in,no
+edu,IN,Karnataka,manipal.edu,yes
+edu,IN,Karnataka,cambridge.edu.in,no
+edu,IN,Karnataka,acsce.edu.in,no
+edu,IN,Karnataka,ghousia.edu.in,no
+edu,IN,Karnataka,cmr.edu.in,no
+edu,IN,Karnataka,sirmvit.edu,yes
+edu,IN,Karnataka,bangaloreuniversity.ac.in,no
+edu,IN,Karnataka,rvitm.edu.in,no
+edu,IN,Maharashtra,mitwpu.edu.in,yes
+edu,IN,Maharashtra,dypatil.edu,yes
+edu,IN,Maharashtra,somaiya.edu,yes
+edu,IN,Maharashtra,siu.edu.in,yes
+edu,IN,Maharashtra,scmhrd.edu,no
+edu,IN,Maharashtra,vit.edu,yes
+edu,IN,Maharashtra,mitaoe.ac.in,no
+edu,IN,Maharashtra,bharatividyapeeth.edu,no
+edu,IN,Maharashtra,viit.ac.in,no
+edu,IN,Maharashtra,ritindia.edu,no
+edu,IN,Maharashtra,atharvacoe.ac.in,no
+edu,IN,Maharashtra,welingkar.org,no
+edu,IN,Maharashtra,jbims.edu,no
+edu,IN,Maharashtra,mgmu.ac.in,no
+edu,IN,Maharashtra,dypiu.ac.in,no
+edu,IN,Maharashtra,ajeenkyadypatiluniversity.edu.in,no
+edu,IN,Maharashtra,nmims.edu,yes
+edu,IN,Maharashtra,mpstme.edu.in,no
+edu,IN,Maharashtra,sinhgad.edu,yes
+edu,IN,Maharashtra,coep.ac.in,no
+edu,IN,Maharashtra,cumminscollege.org,yes
+edu,IN,Maharashtra,pccoepune.com,yes
+edu,IN,Maharashtra,spit.ac.in,yes
+edu,IN,Maharashtra,djsce.ac.in,yes
+edu,IN,Maharashtra,tsec.edu,yes
+edu,IN,Maharashtra,rait.ac.in,yes
+edu,IN,Maharashtra,fcrit.ac.in,yes
+edu,IN,Maharashtra,vjti.ac.in,yes
+edu,IN,Maharashtra,flame.edu.in,yes
+edu,IN,Maharashtra,spjimr.org,yes
+edu,IN,Maharashtra,mu.ac.in,yes
+edu,IN,Maharashtra,gnkhalsa.edu.in,no
+edu,IN,Maharashtra,vcet.edu.in,yes
+edu,IN,Maharashtra,thakureducation.org,no
+edu,IN,Maharashtra,mitsom.edu.in,no
+edu,IN,Maharashtra,pict.edu,yes
+edu,IN,Maharashtra,vupune.ac.in,no
+edu,IN,Delhi NCR,amity.edu,yes
+edu,IN,Delhi NCR,sharda.ac.in,yes
+edu,IN,Delhi NCR,galgotiasuniversity.edu.in,yes
+edu,IN,Delhi NCR,bennett.edu.in,yes
+edu,IN,Delhi NCR,snu.edu.in,yes
+edu,IN,Delhi NCR,ashoka.edu.in,yes
+edu,IN,Delhi NCR,sgtuniversity.ac.in,no
+edu,IN,Delhi NCR,mru.edu.in,no
+edu,IN,Delhi NCR,northcap.edu.in,no
+edu,IN,Delhi NCR,gdgoenka.ac.in,no
+edu,IN,Delhi NCR,ansaluniversity.edu.in,no
+edu,IN,Delhi NCR,lingayasvidyapeeth.edu.in,no
+edu,IN,Delhi NCR,sushantuniversity.edu.in,no
+edu,IN,Delhi NCR,tmu.ac.in,no
+edu,IN,Delhi NCR,glauniversity.in,no
+edu,IN,Delhi NCR,niu.edu.in,no
+edu,IN,Delhi NCR,jiit.ac.in,no
+edu,IN,Delhi NCR,iilm.edu,no
+edu,IN,Delhi NCR,bmu.edu.in,yes
+edu,IN,Delhi NCR,jgu.edu.in,yes
+edu,IN,Delhi NCR,manavrachna.edu.in,yes
+edu,IN,Delhi NCR,krmangalam.edu.in,yes
+edu,IN,Delhi NCR,apeejay.edu,no
+edu,IN,Delhi NCR,ncuindia.edu,yes
+edu,IN,Delhi NCR,abes.ac.in,yes
+edu,IN,Delhi NCR,akgec.ac.in,yes
+edu,IN,Delhi NCR,kiet.edu,yes
+edu,IN,Delhi NCR,jssaten.ac.in,yes
+edu,IN,Delhi NCR,niet.co.in,yes
+edu,IN,Delhi NCR,glbitm.org,yes
+edu,IN,Delhi NCR,geu.ac.in,yes
+edu,IN,Delhi NCR,nsut.ac.in,yes
+edu,IN,Delhi NCR,dtu.ac.in,yes
+edu,IN,Delhi NCR,jmi.ac.in,yes
+edu,IN,Delhi NCR,sgtbkhalsa.du.ac.in,no
+edu,IN,Delhi NCR,bpitindia.com,no
+edu,IN,Delhi NCR,mait.ac.in,no
+edu,IN,Delhi NCR,adgitmdelhi.ac.in,no
+edu,IN,Delhi NCR,ip.edu,no
+edu,IN,Delhi NCR,bvpindia.com,no
+edu,IN,Delhi NCR,nitdelhi.ac.in,yes
+edu,IN,Delhi NCR,iiitd.ac.in,yes
+edu,IN,Uttar Pradesh,integraluniversity.ac.in,no
+edu,IN,Uttar Pradesh,invertisuniversity.ac.in,no
+edu,IN,Uttar Pradesh,srmu.ac.in,no
+edu,IN,Uttar Pradesh,shobhituniversity.ac.in,no
+edu,IN,Uttar Pradesh,mangalayatan.edu.in,no
+edu,IN,Uttar Pradesh,bbdu.ac.in,no
+edu,IN,Uttar Pradesh,rkgit.edu.in,no
+edu,IN,Uttar Pradesh,imsec.ac.in,yes
+edu,IN,Uttar Pradesh,iul.ac.in,no
+edu,IN,Uttar Pradesh,era.ac.in,yes
+edu,IN,Uttar Pradesh,lkouniv.ac.in,yes
+edu,IN,Uttar Pradesh,bhu.ac.in,yes
+edu,IN,Uttar Pradesh,amu.ac.in,yes
+edu,IN,Uttar Pradesh,gcet.edu.in,yes
+edu,IN,Uttar Pradesh,galgotias.edu,no
+edu,IN,Uttar Pradesh,bietjhs.ac.in,yes
+edu,IN,Punjab and Chandigarh,chitkara.edu.in,yes
+edu,IN,Punjab and Chandigarh,chitkarauniversity.edu.in,yes
+edu,IN,Punjab and Chandigarh,lpu.in,yes
+edu,IN,Punjab and Chandigarh,cuchd.in,yes
+edu,IN,Punjab and Chandigarh,cgc.edu.in,yes
+edu,IN,Punjab and Chandigarh,thapar.edu,yes
+edu,IN,Punjab and Chandigarh,plaksha.edu.in,no
+edu,IN,Punjab and Chandigarh,rayatbahra.com,no
+edu,IN,Punjab and Chandigarh,puchd.ac.in,yes
+edu,IN,Punjab and Chandigarh,gnu.ac.in,no
+edu,IN,Punjab and Chandigarh,rimt.ac.in,no
+edu,IN,Punjab and Chandigarh,dav.edu.in,no
+edu,IN,Punjab and Chandigarh,iitrpr.ac.in,yes
+edu,IN,Punjab and Chandigarh,pec.ac.in,no
+edu,IN,Rajasthan,jaipur.manipal.edu,no
+edu,IN,Rajasthan,jklu.edu.in,no
+edu,IN,Rajasthan,poornima.edu.in,yes
+edu,IN,Rajasthan,jecrcuniversity.edu.in,yes
+edu,IN,Rajasthan,mody.ac.in,no
+edu,IN,Rajasthan,skit.ac.in,no
+edu,IN,Rajasthan,gyanvihar.org,no
+edu,IN,Rajasthan,vgu.ac.in,no
+edu,IN,Rajasthan,suas.ac.in,yes
+edu,IN,Rajasthan,bits-pilani.ac.in,yes
+edu,IN,Rajasthan,mnit.ac.in,yes
+edu,IN,Rajasthan,anantuniversity.edu.in,no
+edu,IN,Gujarat,nirmauni.ac.in,yes
+edu,IN,Gujarat,nirmauniversity.ac.in,yes
+edu,IN,Gujarat,pdpu.ac.in,yes
+edu,IN,Gujarat,ahduni.edu.in,yes
+edu,IN,Gujarat,charusat.ac.in,yes
+edu,IN,Gujarat,marwadiuniversity.ac.in,yes
+edu,IN,Gujarat,paruluniversity.ac.in,yes
+edu,IN,Gujarat,ganpatuniversity.ac.in,yes
+edu,IN,Gujarat,indusuni.ac.in,no
+edu,IN,Gujarat,silveroakuni.ac.in,no
+edu,IN,Gujarat,raiuniversity.edu,no
+edu,IN,Gujarat,unitedworld.school,no
+edu,IN,Gujarat,gtu.ac.in,yes
+edu,IN,Gujarat,iitgn.ac.in,yes
+edu,IN,Gujarat,daiict.ac.in,yes
+edu,IN,Gujarat,ldce.ac.in,yes
+edu,IN,Gujarat,nfsu.ac.in,no
+edu,IN,Telangana and Andhra Pradesh,mahindrauniversity.edu.in,yes
+edu,IN,Telangana and Andhra Pradesh,gitam.edu,yes
+edu,IN,Telangana and Andhra Pradesh,kluniversity.in,yes
+edu,IN,Telangana and Andhra Pradesh,vitap.ac.in,no
+edu,IN,Telangana and Andhra Pradesh,srmap.edu.in,no
+edu,IN,Telangana and Andhra Pradesh,anurag.edu.in,no
+edu,IN,Telangana and Andhra Pradesh,vnrvjiet.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,mgit.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,gnits.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,griet.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,cvr.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,bvrit.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,snist.edu.in,yes
+edu,IN,Telangana and Andhra Pradesh,iare.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,ifheindia.org,no
+edu,IN,Telangana and Andhra Pradesh,klh.edu.in,no
+edu,IN,Telangana and Andhra Pradesh,woxsen.edu.in,yes
+edu,IN,Telangana and Andhra Pradesh,sru.edu.in,no
+edu,IN,Telangana and Andhra Pradesh,cbit.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,mrcet.ac.in,no
+edu,IN,Telangana and Andhra Pradesh,vardhaman.org,yes
+edu,IN,Telangana and Andhra Pradesh,jntuh.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,osmania.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,anits.edu.in,yes
+edu,IN,Telangana and Andhra Pradesh,gvpce.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,svecw.edu.in,yes
+edu,IN,Telangana and Andhra Pradesh,rvrjc.ac.in,yes
+edu,IN,Telangana and Andhra Pradesh,srkrec.ac.in,no
+edu,IN,Telangana and Andhra Pradesh,vrsiddhartha.ac.in,no
+edu,IN,Telangana and Andhra Pradesh,lendi.org,no
+edu,IN,Kerala,saintgits.org,yes
+edu,IN,Kerala,rajagiritech.ac.in,yes
+edu,IN,Kerala,scmsgroup.org,yes
+edu,IN,Kerala,mbcet.ac.in,no
+edu,IN,Kerala,tkmce.ac.in,yes
+edu,IN,Kerala,cusat.ac.in,yes
+edu,IN,Kerala,gecthrissur.ac.in,yes
+edu,IN,Kerala,viswajyothi.ac.in,no
+edu,IN,Kerala,toched.ac.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",kiit.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",soa.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",cutm.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",bitmesra.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",xim.edu.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",xlri.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",adamas.ac.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",brainwareuniversity.ac.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",techno.edu,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",iem.edu.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",heritageit.edu,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",jaduniv.edu.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",makautwb.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",caluniv.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",nitrkl.ac.in,yes
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",birlainstitute.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",kalingauniversity.ac.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",gietu.edu,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",centurionuniv.edu.in,no
+edu,IN,"Odisha, West Bengal, Jharkhand, Bihar and East",cit.ac.in,no
+edu,IN,Madhya Pradesh and Chhattisgarh,vitbhopal.ac.in,no
+edu,IN,Madhya Pradesh and Chhattisgarh,sagaruniversity.com,no
+edu,IN,Madhya Pradesh and Chhattisgarh,medicaps.ac.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,acropolis.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,rgpv.ac.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,sgsits.ac.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,mits.ac.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,jaipuria.ac.in,no
+edu,IN,Madhya Pradesh and Chhattisgarh,oriental.ac.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,lnct.ac.in,no
+edu,IN,Madhya Pradesh and Chhattisgarh,itm.edu,no
+edu,IN,Madhya Pradesh and Chhattisgarh,manit.ac.in,yes
+edu,IN,Madhya Pradesh and Chhattisgarh,nitrr.ac.in,yes
+edu,IN,"Uttarakhand, Himachal and North",upes.ac.in,yes
+edu,IN,"Uttarakhand, Himachal and North",gehu.ac.in,no
+edu,IN,"Uttarakhand, Himachal and North",graphicera.ac.in,no
+edu,IN,"Uttarakhand, Himachal and North",dituniversity.edu.in,yes
+edu,IN,"Uttarakhand, Himachal and North",uttaranchaluniversity.ac.in,no
+edu,IN,"Uttarakhand, Himachal and North",uumail.ac.in,no
+edu,IN,"Uttarakhand, Himachal and North",shooliniuniversity.com,yes
+edu,IN,"Uttarakhand, Himachal and North",nituk.ac.in,yes
+edu,IN,"Uttarakhand, Himachal and North",nith.ac.in,yes
+edu,IN,"Uttarakhand, Himachal and North",iitr.ac.in,yes
+edu,IN,More deemed and private (batch 2),avinashilingam.edu.in,no
+edu,IN,More deemed and private (batch 2),kahedu.edu.in,no
+edu,IN,More deemed and private (batch 2),vignan.ac.in,yes
+edu,IN,More deemed and private (batch 2),dmiher.edu.in,no
+edu,IN,More deemed and private (batch 2),jamiahamdard.ac.in,no
+edu,IN,More deemed and private (batch 2),dpu.edu.in,no
+edu,IN,More deemed and private (batch 2),nimsuniversity.org,no
+edu,IN,More deemed and private (batch 2),jnujaipur.ac.in,no
+edu,IN,More deemed and private (batch 2),cahet.edu.in,no
+edu,IN,More deemed and private (batch 2),chettinadtech.ac.in,no
+edu,IN,More deemed and private (batch 2),cit.edu.in,no
+edu,IN,More deemed and private (batch 2),gct.ac.in,no
+edu,IN,More deemed and private (batch 2),mkce.ac.in,no
+edu,IN,More deemed and private (batch 2),kec.ac.in,no
+edu,IN,More deemed and private (batch 2),snsce.ac.in,no
+edu,IN,More deemed and private (batch 2),sece.ac.in,no
+edu,IN,More deemed and private (batch 2),jct.ac.in,no
+edu,IN,More deemed and private (batch 2),skct.edu.in,no
+edu,IN,More deemed and private (batch 2),nandha.ac.in,no
+edu,IN,More deemed and private (batch 2),indiraedu.com,no
+edu,IN,More deemed and private (batch 2),sandipuniversity.edu.in,no
+edu,IN,More deemed and private (batch 2),zealeducation.com,no
+edu,IN,More deemed and private (batch 2),jspm.edu.in,no
+edu,IN,More deemed and private (batch 2),sfit.ac.in,no
+edu,IN,More deemed and private (batch 2),ves.ac.in,yes
+edu,IN,More deemed and private (batch 2),kjsce.somaiya.edu,no
+edu,IN,More deemed and private (batch 2),xaviers.edu,yes
+edu,IN,More deemed and private (batch 2),sjbit.edu.in,no
+edu,IN,More deemed and private (batch 2),bnmit.in,no
+edu,IN,More deemed and private (batch 2),kristujayanti.com,no
+edu,IN,More deemed and private (batch 2),mallareddyuniversity.ac.in,no
+edu,IN,More deemed and private (batch 2),mrec.ac.in,no
+edu,IN,More deemed and private (batch 2),cmrcet.ac.in,no
+edu,IN,More deemed and private (batch 2),sreenidhi.edu.in,no
+edu,IN,More deemed and private (batch 2),vasavi.ac.in,no
+edu,IN,More deemed and private (batch 2),jbiet.edu.in,no
+edu,IN,More deemed and private (batch 2),imsuc.ac.in,no
+edu,IN,More deemed and private (batch 2),lloyd.edu.in,no
+edu,IN,More deemed and private (batch 2),jims.edu,no
+edu,IN,More deemed and private (batch 2),mmumullana.org,no
+edu,IN,More deemed and private (batch 2),mmu.ac.in,no
+edu,IN,More deemed and private (batch 2),bvuict.in,no
+edu,IN,More deemed and private (batch 2),vpmthane.org,no
+edu,IN,More deemed and private (batch 2),tcetmumbai.in,no
+edu,IN,More deemed and private (batch 2),apsit.edu.in,no
+edu,IN,More deemed and private (batch 2),atharvaoe.ac.in,no
+edu,IN,More deemed and private (batch 2),ycce.edu,no
+edu,IN,More deemed and private (batch 2),vnit.ac.in,yes
+edu,IN,More deemed and private (batch 2),rknec.edu,no
+edu,IN,More deemed and private (batch 2),gcoen.ac.in,no
+edu,IN,More deemed and private (batch 2),sggs.ac.in,no
+edu,IN,More deemed and private (batch 2),coeptech.ac.in,yes
+edu,IN,More deemed and private (batch 2),walchandsangli.ac.in,yes
+edu,IN,More deemed and private (batch 2),kitcoek.in,no
+edu,IN,More deemed and private (batch 2),rit.ac.in,no
+edu,IN,More deemed and private (batch 2),dkte.ac.in,no
+edu,IN,More deemed and private (batch 2),sanjivani.org.in,no
+edu,IN,More deemed and private (batch 2),mescoepune.org,no
+edu,IN,More deemed and private (batch 2),jscoe.edu.in,no
+edu,IN,More deemed and private (batch 2),vishwakarma.edu.in,no
+edu,IN,More deemed and private (batch 2),vit.edu.in,no
+edu,IN,More deemed and private (batch 2),adypsoe.in,no
+edu,IN,More deemed and private (batch 2),bvcoepune.edu.in,no
+edu,IN,More deemed and private (batch 2),sknscoe.ac.in,no
+edu,IN,More deemed and private (batch 2),tcoer.edu.in,no
+edu,IN,More deemed and private (batch 2),nbnscoe.edu.in,no
+edu,IN,More deemed and private (batch 2),pvgcoet.ac.in,no
+edu,IN,More deemed and private (batch 2),gcoeara.ac.in,no
+edu,IN,More deemed and private (batch 2),svpcet.ac.in,no
+edu,IN,More deemed and private (batch 2),rcoem.in,no
+edu,IN,More deemed and private (batch 2),hvpmcoet.in,no
+edu,IN,More deemed and private (batch 2),ghrce.raisoni.net,no
+edu,IN,More deemed and private (batch 2),ghrcem.raisoni.net,no
+edu,IN,More deemed and private (batch 2),ritm.edu.in,no
+edu,IN,More deemed and private (batch 2),kcgcollege.edu.in,no
+edu,IN,More deemed and private (batch 2),mcet.in,no
+edu,IN,More deemed and private (batch 2),ceg.annauniv.edu,no
+edu,IN,More deemed and private (batch 2),mitindia.edu,no
+edu,IN,More deemed and private (batch 2),ptuniv.edu.in,no
+edu,IN,More deemed and private (batch 2),spec.edu.in,no
+edu,IN,More deemed and private (batch 2),jerusalemengg.ac.in,no
+edu,IN,More deemed and private (batch 2),pmu.edu,no
+edu,IN,More deemed and private (batch 2),skasc.ac.in,no
+edu,IN,More deemed and private (batch 2),psgcas.ac.in,no
+edu,IN,More deemed and private (batch 2),vvpedulink.ac.in,no
+edu,IN,More deemed and private (batch 2),rku.ac.in,no
+edu,IN,More deemed and private (batch 2),gardividyapith.ac.in,no
+edu,IN,More deemed and private (batch 2),atmiya.edu.in,no
+edu,IN,More deemed and private (batch 2),gujaratuniversity.ac.in,no
+edu,IN,More deemed and private (batch 2),lduce.ac.in,no
+edu,IN,More deemed and private (batch 2),vgecg.ac.in,yes
+edu,IN,More deemed and private (batch 2),sal.edu.in,no
+edu,IN,More deemed and private (batch 2),adit.ac.in,no
+edu,IN,More deemed and private (batch 2),birlaiTpilani.ac.in,no
+edu,IN,More deemed and private (batch 2),vimsr.edu.in,no
+edu,IN,More deemed and private (batch 2),sitnagpur.siu.edu.in,no
+edu,IN,More deemed and private (batch 2),saveetha.ac.in,no
+edu,IN,More deemed and private (batch 2),vistasuniversity.edu.in,no
+edu,IN,More deemed and private (batch 2),kristujayantiuniversity.ac.in,no
+edu,IN,More deemed and private (batch 2),sduaher.ac.in,no
+edu,IN,More deemed and private (batch 2),gat.ac.in,no
+edu,IN,More deemed and private (batch 2),rrcollege.ac.in,no
+edu,IN,More deemed and private (batch 2),iiitkalyani.ac.in,no
+edu,IN,More deemed and private (batch 2),iiitu.ac.in,no
+edu,IN,More deemed and private (batch 2),iiitm.ac.in,yes
+edu,IN,More deemed and private (batch 2),nitandhra.ac.in,no
+edu,IN,More deemed and private (batch 2),nitpy.ac.in,yes
+edu,IN,More deemed and private (batch 2),nit.ac.in,no
+edu,IN,More deemed and private (batch 2),aot.edu.in,no
+edu,IN,More deemed and private (batch 2),nsec.ac.in,no
+edu,IN,More deemed and private (batch 2),kgec.ac.in,no
+edu,IN,More deemed and private (batch 2),iemcal.com,no
+edu,IN,More deemed and private (batch 2),sxcce.edu.in,no
+edu,IN,More deemed and private (batch 2),jisuniversity.ac.in,no
+edu,IN,More deemed and private (batch 2),mcet.edu.in,no
+edu,IN,More deemed and private (batch 2),tmv.edu.in,no
