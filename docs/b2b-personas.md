@@ -129,3 +129,5 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
   says whether the break is within 2 days of a day with unusually many newly read boards,
   overnight board steps or a re-tag (checked on prod 2026-12-03: 10-23, 11-05..07, 11-16
   and 11-19 all coincide).
+
+Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).
