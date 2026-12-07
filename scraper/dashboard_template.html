@@ -15628,7 +15628,7 @@ function iaInit(){
   ]).then(function(){
     delete IA.cache["/api/intel/settings"];
     iaApplyDensity();
-    var pers = iaX("persona"), h = iaHashRead();
+    var pers = iaX("persona") || window.ORG_AUDIENCE || "", h = iaHashRead();
     IA.persona = IA_PERSONAS[pers] ? pers : "quant";
     if (h && iaPersonaOf(h.tab)) IA.persona = iaPersonaOf(h.tab);
     IA.f = iaLoadFilters(IA.persona);
@@ -17211,7 +17211,10 @@ async function bootApp(){
               // system from. /admin now accepts this same Clerk session, so there is no
               // second password prompt.
               window.location.href = "/admin";
-            } else if (state.role === "analyst") {
+            } else if (state.role === "analyst" || (prof.organization && prof.organization.org_key)) {
+              // Any seat of an organisation (admin, analyst or viewer) opens its workspace, in the
+              // audience the organisation was tagged with. Their registered address is the key.
+              window.ORG_AUDIENCE = (prof.organization && prof.organization.audience) || "";
               // Analysts are the B2B customer, not staff - hiring intelligence is their
               // product.
               enterIntel();

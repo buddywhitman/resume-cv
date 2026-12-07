@@ -129,7 +129,8 @@ class TestStaffRoutingInTheClient(unittest.TestCase):
         self.assertIn('state.role === "admin"', TPL)
         admin_branch = TPL[TPL.index('if (state.role === "admin")'):][:700]
         self.assertIn('window.location.href = "/admin"', admin_branch)
-        analyst_branch = TPL[TPL.index('} else if (state.role === "analyst")'):][:400]
+        # Analysts, and any seat of an organisation, reach the workspace (test_org_audience).
+        analyst_branch = TPL[TPL.index('} else if (state.role === "analyst"'):][:600]
         self.assertIn("enterIntel()", analyst_branch)
 
     def test_the_staff_check_runs_before_the_onboarding_branch(self):
