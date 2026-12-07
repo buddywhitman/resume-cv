@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Employed by Guaq AI for Employers</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{max-width:72rem;margin:auto;padding:1.4rem}header,nav,.row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}h1{margin:.8em 0 .2em}a{color:LinkText}button,input,select,textarea{font:inherit;padding:.45rem;border-radius:.4rem}textarea{max-width:100%;box-sizing:border-box}button{cursor:pointer}label{display:flex;flex-direction:column;gap:.25rem}label.check{display:block}section,article,details.setup{border:1px solid GrayText;padding:1rem;margin:1rem 0;border-radius:.6rem}article h3{margin:0}summary{cursor:pointer}ul{padding-left:1.45rem}.badge{display:inline-block;border:1px solid GrayText;padding:.1em .45em;border-radius:.55rem;font-size:.86em}[hidden]{display:none!important}
+</style>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@5.128.0/dist/clerk.browser.js"></script>
+<script defer src="/assets/employer-workspace.js"></script>
+<header>
+  <strong>Employed by Guaq AI for Employers</strong>
+  <a href="/">Employed</a>
+  <button type="button" id="signOut" hidden>Sign out</button>
+</header>
+<main>
+  <h1 id="title">Employer workspace</h1>
+  <p id="status" role="status">Loading your workspace…</p>
+  <button type="button" id="signIn" hidden>Sign in with your registered work email or SSO</button>
+  <nav id="workspaces" aria-label="Switch workspace" hidden></nav>
+  <div id="dashboard" hidden>
+    <section aria-labelledby="applicationsTitle">
+      <h2 id="applicationsTitle">Applicant analysis</h2>
+      <div class="row">
+        <label>Role <select id="role"></select></label>
+        <label>Source <select id="source"><option value="all">All applicants</option><option value="referral">Verified Employed referrals</option></select></label>
+        <button type="button" id="sync" hidden>Sync from Ashby</button>
+      </div>
+      <p id="summary"></p>
+      <div id="applications"></div>
+    </section>
+    <details id="setup" class="setup" hidden>
+      <summary>Configure an Ashby role</summary>
+      <form id="roleForm">
+        <p>Ask Guaq Ops to configure the organisation’s read-only Ashby key. Use Ashby field IDs to map the role’s application form.</p>
+        <div class="row">
+          <label>Role title <input name="title" required maxlength="120"></label>
+          <label>Ashby job ID <input name="ashby_job_id" required></label>
+        </div>
+        <p><label>Eligibility rules (JSON)<textarea name="rules" rows="3" cols="70" placeholder='[{"id":"field-id","label":"Approved location","allowed":["yes"]}]'></textarea></label></p>
+        <div class="row">
+          <label>Ashby evidence URL field ID <input name="evidence_field"></label>
+          <label>Evidence criteria, one per line <textarea name="criteria" rows="3"></textarea></label>
+          <label class="check"><input type="checkbox" name="model"> Enable model verification</label>
+        </div>
+        <button type="submit">Save role</button>
+      </form>
+    </details>
+    <section>
+      <h2>Hiring intelligence</h2>
+      <p>Explore hiring demand and market activity in your Hiring Intel workspaces.</p>
+      <div id="intel"></div>
+    </section>
+  </div>
+</main>
+</html>

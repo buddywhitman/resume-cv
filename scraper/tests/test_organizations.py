@@ -33,7 +33,7 @@ class _Cur:
         st = self.store
         if q.startswith("SELECT o.id, o.seats_limit"):
             used = len([m for m in st["members"] if m["is_active"]])
-            self._res = [(1, st["org"]["seats_limit"], used, None)]  # + clerk_org_id (unsynced here)
+            self._res = [(1, st["org"]["seats_limit"], used, None, st["org"].get("workspaces", []))]
         elif q.startswith("SELECT o.id, COUNT(m.id) FILTER"):
             used = len([m for m in st["members"] if m["is_active"]])
             self._res = [(1, used)]
@@ -41,15 +41,19 @@ class _Cur:
             hit = [m for m in st["members"] if m["email"] == params[1]]
             self._res = [(1, hit[0]["is_active"])] if hit else []
         elif q.startswith("INSERT INTO organization_members"):
-            org_id, email, role = params[0], params[1], params[2]
+            org_id, email, role, _actor, _token, workspaces = params
             hit = [m for m in st["members"] if m["email"] == email]
             if hit:
                 hit[0].update(role=role, is_active=True)
+                if workspaces is not None:
+                    hit[0]["workspaces"] = workspaces
+                workspaces = hit[0].get("workspaces")
             else:
-                st["members"].append({"email": email, "role": role, "is_active": True})
+                st["members"].append({"email": email, "role": role, "is_active": True,
+                                      "workspaces": workspaces})
             self.description = [("id",), ("email",), ("role",), ("is_active",),
-                                ("invite_token",), ("accepted_at",)]
-            self._res = [(1, email, role, True, "tok", None)]
+                                ("invite_token",), ("accepted_at",), ("workspaces",)]
+            self._res = [(1, email, role, True, "tok", None, workspaces)]
         elif q.startswith("SELECT id FROM organizations"):
             self._res = [(1,)]
         elif q.startswith("SELECT id, clerk_org_id FROM organizations"):
@@ -189,7 +193,7 @@ class TestApiSurface(unittest.TestCase):
     def test_operator_errors_come_back_as_400_not_500(self):
         """A seat limit is something the operator can act on; a 500 makes them read logs."""
         i = DASH.index('path.startswith("/api/admin/orgs")')
-        self.assertIn("except ValueError", DASH[i:i + 3600])
+        self.assertIn("except ValueError", DASH[i:DASH.index("\n        elif path", i)])
 
     def test_send_json_serialises_db_types_globally(self):
         """Decimal and datetime broke three separate endpoints, each fixed locally. The
