@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-07T05:35:12Z'
+BLOG_AS_OF = '2026-12-07T12:10:18Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-analyst-jobs-for-freshers-india', '2026-12-07T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'), ('work-from-home-jobs-for-freshers-india', '2026-12-07T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-analyst-jobs-for-freshers-india', '2026-12-07T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('do-us-job-postings-show-salary', '2026-12-08T12:00:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-same-store-index', '2026-12-08T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'))
 
-BLOG_SLUGS = ('entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -20049,10 +20049,495 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                               'recruiters run fresher hiring '
                                               'through drives instead of '
                                               'postings and are '
-                                              'under-represented.</p>'}}
+                                              'under-represented.</p>'},
+  'work-from-home-jobs-for-freshers-india': { 'slug': 'work-from-home-jobs-for-freshers-india',
+                                              'title': 'Work From Home Jobs '
+                                                       'for Freshers in India: '
+                                                       'How Many Are Real, and '
+                                                       'How to Spot the Scams',
+                                              'description': 'Only 3.4% of '
+                                                             'entry-level '
+                                                             'roles on '
+                                                             'employer career '
+                                                             'sites are marked '
+                                                             'remote. What '
+                                                             'genuine remote '
+                                                             'fresher roles '
+                                                             'look like, and '
+                                                             'the warning '
+                                                             'signs of a '
+                                                             'work-from-home '
+                                                             'scam.',
+                                              'seo_title': 'Work From Home '
+                                                           'Jobs for Freshers: '
+                                                           'Real vs Scam',
+                                              'seo_description': 'Only 3.4% of '
+                                                                 'entry-level '
+                                                                 'India roles '
+                                                                 'on employer '
+                                                                 'sites are '
+                                                                 'remote. '
+                                                                 'Where real '
+                                                                 'WFH fresher '
+                                                                 'roles are, '
+                                                                 'and how to '
+                                                                 'spot online '
+                                                                 'task and '
+                                                                 'data entry '
+                                                                 'scams.',
+                                              'published_at': '2026-12-07T08:30:00Z',
+                                              'updated_at': '2026-12-07T08:30:00Z',
+                                              'author': { 'name': 'Guaq AI '
+                                                                  'Research '
+                                                                  'Team',
+                                                          'role': 'Career and '
+                                                                  'Hiring '
+                                                                  'Research',
+                                                          'url': 'https://jobs.guaqai.me',
+                                                          'avatar_url': '/assets/brand/wordmark-light.png'},
+                                              'category': 'Career & Hiring',
+                                              'tags': [ 'work-from-home',
+                                                        'remote-jobs',
+                                                        'freshers',
+                                                        'job-scams'],
+                                              'reading_time_minutes': 5,
+                                              'word_count': 657,
+                                              'featured': False,
+                                              'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                              'faqs': [ { 'question': 'Are '
+                                                                      'there '
+                                                                      'real '
+                                                                      'work '
+                                                                      'from '
+                                                                      'home '
+                                                                      'jobs '
+                                                                      'for '
+                                                                      'freshers '
+                                                                      'in '
+                                                                      'India?',
+                                                          'answer': 'Yes, but '
+                                                                    'few. In '
+                                                                    'the '
+                                                                    'Employed '
+                                                                    'index, '
+                                                                    '328 '
+                                                                    'entry-level '
+                                                                    'India '
+                                                                    'roles '
+                                                                    'were '
+                                                                    'marked '
+                                                                    'remote '
+                                                                    'between 5 '
+                                                                    'November '
+                                                                    'and 5 '
+                                                                    'December '
+                                                                    '2026, '
+                                                                    '3.4% of '
+                                                                    'all '
+                                                                    'entry-level '
+                                                                    'roles on '
+                                                                    'the '
+                                                                    'employer '
+                                                                    'career '
+                                                                    'sites it '
+                                                                    'reads. '
+                                                                    'Most were '
+                                                                    'junior '
+                                                                    'software, '
+                                                                    'sales and '
+                                                                    'marketing '
+                                                                    'roles.'},
+                                                        { 'question': 'How do '
+                                                                      'I know '
+                                                                      'if a '
+                                                                      'work '
+                                                                      'from '
+                                                                      'home '
+                                                                      'job is '
+                                                                      'a scam?',
+                                                          'answer': 'Warning '
+                                                                    'signs: it '
+                                                                    'reaches '
+                                                                    'you by '
+                                                                    'WhatsApp, '
+                                                                    'Telegram '
+                                                                    'or SMS '
+                                                                    'rather '
+                                                                    'than an '
+                                                                    "employer's "
+                                                                    'careers '
+                                                                    'page; it '
+                                                                    'asks you '
+                                                                    'to pay a '
+                                                                    'registration, '
+                                                                    'training '
+                                                                    'or '
+                                                                    'security '
+                                                                    'fee; it '
+                                                                    'promises '
+                                                                    'daily '
+                                                                    'payment '
+                                                                    'for '
+                                                                    'liking, '
+                                                                    'rating or '
+                                                                    'reviewing; '
+                                                                    'or it '
+                                                                    'moves you '
+                                                                    'to a task '
+                                                                    'group '
+                                                                    'that asks '
+                                                                    'you to '
+                                                                    'deposit '
+                                                                    'money '
+                                                                    'before '
+                                                                    'you can '
+                                                                    'withdraw '
+                                                                    'earnings.'},
+                                                        { 'question': 'Where '
+                                                                      'do I '
+                                                                      'report '
+                                                                      'a job '
+                                                                      'scam in '
+                                                                      'India?',
+                                                          'answer': 'On the '
+                                                                    "government's "
+                                                                    'National '
+                                                                    'Cyber '
+                                                                    'Crime '
+                                                                    'Reporting '
+                                                                    'Portal at '
+                                                                    'cybercrime.gov.in. '
+                                                                    'Victims '
+                                                                    'of '
+                                                                    'financial '
+                                                                    'cyber '
+                                                                    'fraud can '
+                                                                    'call the '
+                                                                    '1930 '
+                                                                    'helpline '
+                                                                    'listed on '
+                                                                    'that '
+                                                                    'portal.'}],
+                                              'cross_links': [ { 'label': 'Which '
+                                                                          'Indian '
+                                                                          'city '
+                                                                          'has '
+                                                                          'the '
+                                                                          'most '
+                                                                          'entry-level '
+                                                                          'jobs?',
+                                                                 'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                               { 'label': 'Browse '
+                                                                          'live '
+                                                                          'remote '
+                                                                          'roles',
+                                                                 'url': '/feed'}],
+                                              'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                              'roles '
+                                                                                              'confirmed '
+                                                                                              'live '
+                                                                                              'on '
+                                                                                              'employer '
+                                                                                              'career '
+                                                                                              'sites, '
+                                                                                              '5 '
+                                                                                              'November '
+                                                                                              'to '
+                                                                                              '5 '
+                                                                                              'December '
+                                                                                              '2026"'},
+                                                                'National '
+                                                                'Cyber Crime '
+                                                                'Reporting '
+                                                                'Portal, '
+                                                                'cybercrime.gov.in, '
+                                                                'read 5 '
+                                                                'December '
+                                                                '2026'],
+                                              'toc': [ { 'id': '1-remote-is-the-exception-even-for-experienced-people',
+                                                         'text': '1. Remote is '
+                                                                 'the '
+                                                                 'exception, '
+                                                                 'even for '
+                                                                 'experienced '
+                                                                 'people',
+                                                         'level': 2},
+                                                       { 'id': '2-what-real-remote-fresher-roles-are',
+                                                         'text': '2. What real '
+                                                                 'remote '
+                                                                 'fresher '
+                                                                 'roles are',
+                                                         'level': 2},
+                                                       { 'id': '3-warning-signs-of-a-work-from-home-scam',
+                                                         'text': '3. Warning '
+                                                                 'signs of a '
+                                                                 'work-from-home '
+                                                                 'scam',
+                                                         'level': 2},
+                                                       { 'id': '4-if-you-have-already-paid',
+                                                         'text': '4. If you '
+                                                                 'have already '
+                                                                 'paid',
+                                                         'level': 2},
+                                                       { 'id': '5-a-better-route-to-remote-work',
+                                                         'text': '5. A better '
+                                                                 'route to '
+                                                                 'remote work',
+                                                         'level': 2},
+                                                       { 'id': 'limits',
+                                                         'text': 'Limits',
+                                                         'level': 3}],
+                                              'html': '<p><strong>Genuine '
+                                                      'work-from-home jobs for '
+                                                      'freshers exist, but '
+                                                      'they are rare.</strong> '
+                                                      'Of the 9,611 '
+                                                      'entry-level India roles '
+                                                      'live on employer career '
+                                                      'sites in the Employed '
+                                                      'index between 5 '
+                                                      'November and 5 December '
+                                                      '2026, only 328 (3.4%) '
+                                                      'were marked remote. So '
+                                                      'when a &quot;work from '
+                                                      'home job, no experience '
+                                                      'needed, earn '
+                                                      'daily&quot; reaches you '
+                                                      'through WhatsApp or '
+                                                      'Telegram, the odds are '
+                                                      'against it being a real '
+                                                      'role.</p>\n'
+                                                      '<p>This guide shows '
+                                                      'what real remote '
+                                                      'fresher roles look '
+                                                      'like, using roles '
+                                                      'employers published on '
+                                                      'their own career sites, '
+                                                      'and the warning signs '
+                                                      'that separate them from '
+                                                      'the scams.</p>\n'
+                                                      '<p>Checked on 5 '
+                                                      'December 2026.</p>\n'
+                                                      '<h2 '
+                                                      'id="1-remote-is-the-exception-even-for-experienced-people" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#1-remote-is-the-exception-even-for-experienced-people" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '1. Remote is the '
+                                                      'exception, even for '
+                                                      'experienced '
+                                                      'people</h2>\n'
+                                                      '<div '
+                                                      'class="table-wrap"><table '
+                                                      'class="reftable"><thead><tr><th>Work '
+                                                      'arrangement (as stated '
+                                                      'in the '
+                                                      'posting)</th><th>Share '
+                                                      'of entry-level '
+                                                      'roles</th><th>Share of '
+                                                      'all India '
+                                                      'roles</th></tr></thead><tbody><tr><td>Remote</td><td>3.4%</td><td>3.9%</td></tr><tr><td>Hybrid</td><td>3.7%</td><td>5.9%</td></tr><tr><td>On-site</td><td>12.7%</td><td>9.3%</td></tr><tr><td>Not '
+                                                      'stated</td><td>80.3%</td><td>80.9%</td></tr></tbody></table></div>\n'
+                                                      '<p>Source: Employed '
+                                                      'index, India roles live '
+                                                      '5 November to 5 '
+                                                      'December 2026.</p>\n'
+                                                      '<p>Most postings in the '
+                                                      'Employed index do not '
+                                                      'state an arrangement, '
+                                                      'and in practice '
+                                                      '&quot;not stated&quot; '
+                                                      'usually means '
+                                                      'office-based (our '
+                                                      'inference). Remote work '
+                                                      'is uncommon at every '
+                                                      'level, and slightly '
+                                                      'rarer at entry level, '
+                                                      'because new joiners are '
+                                                      'usually trained in '
+                                                      'person.</p>\n'
+                                                      '<h2 '
+                                                      'id="2-what-real-remote-fresher-roles-are" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#2-what-real-remote-fresher-roles-are" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '2. What real remote '
+                                                      'fresher roles are</h2>\n'
+                                                      '<p>Of the 328 remote '
+                                                      'entry-level roles in '
+                                                      'the Employed index, 255 '
+                                                      'were junior roles, 37 '
+                                                      'new-grad roles and 36 '
+                                                      'internships. By title, '
+                                                      'the largest groups were '
+                                                      'software engineering '
+                                                      'and development (63), '
+                                                      'sales and business '
+                                                      'development (37), '
+                                                      'marketing and content '
+                                                      '(22) and data science '
+                                                      'and AI (18). They sit '
+                                                      'on the careers pages of '
+                                                      'named companies, list '
+                                                      'specific skills, and go '
+                                                      'through an application '
+                                                      'and interview.</p>\n'
+                                                      '<p>That is the pattern '
+                                                      'to look for: a named '
+                                                      'employer, a posting you '
+                                                      'can find on that '
+                                                      'employer&#x27;s own '
+                                                      'site, a defined role '
+                                                      'and a selection '
+                                                      'process.</p>\n'
+                                                      '<h2 '
+                                                      'id="3-warning-signs-of-a-work-from-home-scam" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#3-warning-signs-of-a-work-from-home-scam" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '3. Warning signs of a '
+                                                      'work-from-home '
+                                                      'scam</h2>\n'
+                                                      '<p>These are the '
+                                                      'recurring patterns; '
+                                                      'none of them appears in '
+                                                      'a genuine '
+                                                      'employer&#x27;s '
+                                                      'process.</p>\n'
+                                                      '<ol><li><strong>It '
+                                                      'found you, on a '
+                                                      'messaging app.</strong> '
+                                                      'A stranger offers a job '
+                                                      'by WhatsApp, Telegram '
+                                                      'or SMS, often with a '
+                                                      'link to a '
+                                                      'group.</li><li><strong>You '
+                                                      'are paid for tasks, not '
+                                                      'a role.</strong> Liking '
+                                                      'videos, rating hotels, '
+                                                      'reviewing products or '
+                                                      '&quot;boosting&quot; '
+                                                      'apps for per-task '
+                                                      'pay.</li><li><strong>You '
+                                                      'are asked to pay '
+                                                      'first.</strong> A '
+                                                      'registration fee, a '
+                                                      'training fee, a '
+                                                      'security deposit, or a '
+                                                      '&quot;recharge&quot; '
+                                                      'before bigger tasks or '
+                                                      'withdrawals are '
+                                                      'allowed.</li><li><strong>The '
+                                                      'first payouts are '
+                                                      'real.</strong> Small '
+                                                      'early payments build '
+                                                      'trust before the '
+                                                      'request for a larger '
+                                                      'deposit.</li><li><strong>No '
+                                                      'careers page.</strong> '
+                                                      'The company name does '
+                                                      'not lead to a real '
+                                                      'careers page listing '
+                                                      'the role, or the domain '
+                                                      'is new or imitates a '
+                                                      'known brand.</li></ol>\n'
+                                                      '<p>Real employers state '
+                                                      'this directly. TCS, for '
+                                                      'example, says on its <a '
+                                                      'href="https://www.tcs.com/careers/india/tcs-bps-fresher-hiring">hiring '
+                                                      'pages</a> that it '
+                                                      '&quot;does not ask '
+                                                      'candidates to deposit '
+                                                      'any money for job '
+                                                      'offers&quot; and does '
+                                                      'not send hiring '
+                                                      'communication from '
+                                                      'Gmail, Yahoo or similar '
+                                                      'addresses.</p>\n'
+                                                      '<h2 '
+                                                      'id="4-if-you-have-already-paid" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#4-if-you-have-already-paid" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '4. If you have already '
+                                                      'paid</h2>\n'
+                                                      '<p>Stop paying, keep '
+                                                      'screenshots of chats '
+                                                      'and payment records, '
+                                                      'and report it on the '
+                                                      'government&#x27;s <a '
+                                                      'href="https://cybercrime.gov.in/">National '
+                                                      'Cyber Crime Reporting '
+                                                      'Portal</a>. The portal '
+                                                      'states that any victim '
+                                                      'of financial cyber '
+                                                      'fraud can dial the 1930 '
+                                                      'helpline. Report '
+                                                      'quickly; it gives the '
+                                                      'best chance of a '
+                                                      'payment being '
+                                                      'traced.</p>\n'
+                                                      '<h2 '
+                                                      'id="5-a-better-route-to-remote-work" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#5-a-better-route-to-remote-work" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '5. A better route to '
+                                                      'remote work</h2>\n'
+                                                      '<ol><li>Build a year of '
+                                                      'office-based experience '
+                                                      'first; remote roles '
+                                                      'open up with experience '
+                                                      '(3.9% of all India '
+                                                      'roles in the Employed '
+                                                      'index are remote, '
+                                                      'against 3.4% at entry '
+                                                      'level).</li><li>Search '
+                                                      'employer career sites '
+                                                      'directly for '
+                                                      '&quot;remote&quot; '
+                                                      'alongside your '
+                                                      'role.</li><li>Never pay '
+                                                      'to get or keep a '
+                                                      'job.</li></ol>\n'
+                                                      '<p>Employed lists roles '
+                                                      'only from employer '
+                                                      'career sites, with the '
+                                                      'work arrangement the '
+                                                      'posting states. Filter '
+                                                      'for remote entry-level '
+                                                      'roles on <a '
+                                                      'href="https://jobs.guaqai.me/feed">the '
+                                                      'live feed</a>.</p>\n'
+                                                      '<h3 id="limits" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#limits" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      'Limits</h3>\n'
+                                                      '<p>The Employed index '
+                                                      'covers about 5,000 '
+                                                      'employer career sites, '
+                                                      'not every remote '
+                                                      'employer, and 80.3% of '
+                                                      'entry-level postings do '
+                                                      'not state an '
+                                                      'arrangement, so the '
+                                                      'true remote share could '
+                                                      'be somewhat higher than '
+                                                      '3.4%. Freelance and gig '
+                                                      'platforms are not '
+                                                      'covered.</p>'}}
 
-BLOG_TAGS = { 'cities': ['entry-level-jobs-by-city-india'],
-  'freshers': [ 'entry-level-jobs-by-city-india',
+BLOG_TAGS = { 'work-from-home': ['work-from-home-jobs-for-freshers-india'],
+  'remote-jobs': ['work-from-home-jobs-for-freshers-india'],
+  'freshers': [ 'work-from-home-jobs-for-freshers-india',
+                'entry-level-jobs-by-city-india',
                 'tcs-fresher-hiring-2027-batch-status',
                 'india-entry-level-hiring-snapshot-december-2026',
                 'why-entry-level-jobs-ask-for-experience-india',
@@ -20087,6 +20572,8 @@ BLOG_TAGS = { 'cities': ['entry-level-jobs-by-city-india'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'job-scams': ['work-from-home-jobs-for-freshers-india'],
+  'cities': ['entry-level-jobs-by-city-india'],
   'bengaluru': ['entry-level-jobs-by-city-india'],
   'delhi-ncr': ['entry-level-jobs-by-city-india'],
   'entry-level': [ 'entry-level-jobs-by-city-india',
@@ -20206,8 +20693,8 @@ BLOG_TAGS = { 'cities': ['entry-level-jobs-by-city-india'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': ['entry-level-jobs-by-city-india'],
-  'Career & Hiring': [ 'tcs-fresher-hiring-2027-batch-status',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'work-from-home-jobs-for-freshers-india',
+                       'tcs-fresher-hiring-2027-batch-status',
                        'why-entry-level-jobs-ask-for-experience-india',
                        'deloitte-usi-analyst-eligibility-freshers',
                        'amazon-india-sde-eligibility-freshers',
@@ -20241,6 +20728,7 @@ BLOG_CATEGORIES = { 'Market Intelligence': ['entry-level-jobs-by-city-india'],
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
+  'Market Intelligence': ['entry-level-jobs-by-city-india'],
   'Data Reports': ['india-entry-level-hiring-snapshot-december-2026'],
   'Engineering & ATS': ['state-of-ats-ingestion-460k-jobs']}
 
@@ -30191,13 +30679,292 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                     'sites Employed reads; some large mass '
                                     'recruiters run fresher hiring through '
                                     'drives instead of postings and are '
-                                    'under-represented.\n'}
+                                    'under-represented.\n',
+  'work-from-home-jobs-for-freshers-india': '---\n'
+                                            'title: "Work From Home Jobs for '
+                                            'Freshers in India: How Many Are '
+                                            'Real, and How to Spot the Scams"\n'
+                                            'slug: '
+                                            '"work-from-home-jobs-for-freshers-india"\n'
+                                            'description: "Only 3.4% of '
+                                            'entry-level roles on employer '
+                                            'career sites are marked remote. '
+                                            'What genuine remote fresher roles '
+                                            'look like, and the warning signs '
+                                            'of a work-from-home scam."\n'
+                                            'seo_title: "Work From Home Jobs '
+                                            'for Freshers: Real vs Scam"\n'
+                                            'seo_description: "Only 3.4% of '
+                                            'entry-level India roles on '
+                                            'employer sites are remote. Where '
+                                            'real WFH fresher roles are, and '
+                                            'how to spot online task and data '
+                                            'entry scams."\n'
+                                            'published_at: '
+                                            '"2026-12-07T08:30:00Z"\n'
+                                            'updated_at: '
+                                            '"2026-12-07T08:30:00Z"\n'
+                                            'author:\n'
+                                            '  name: "Guaq AI Research Team"\n'
+                                            '  role: "Career and Hiring '
+                                            'Research"\n'
+                                            '  url: "https://jobs.guaqai.me"\n'
+                                            '  avatar_url: '
+                                            '"/assets/brand/wordmark-light.png"\n'
+                                            'category: "Career & Hiring"\n'
+                                            'tags:\n'
+                                            '  - "work-from-home"\n'
+                                            '  - "remote-jobs"\n'
+                                            '  - "freshers"\n'
+                                            '  - "job-scams"\n'
+                                            'reading_time_minutes: 5\n'
+                                            'featured: false\n'
+                                            'og_image: '
+                                            '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                            'faqs:\n'
+                                            '  - question: "Are there real '
+                                            'work from home jobs for freshers '
+                                            'in India?"\n'
+                                            '    answer: "Yes, but few. In the '
+                                            'Employed index, 328 entry-level '
+                                            'India roles were marked remote '
+                                            'between 5 November and 5 December '
+                                            '2026, 3.4% of all entry-level '
+                                            'roles on the employer career '
+                                            'sites it reads. Most were junior '
+                                            'software, sales and marketing '
+                                            'roles."\n'
+                                            '  - question: "How do I know if a '
+                                            'work from home job is a scam?"\n'
+                                            '    answer: "Warning signs: it '
+                                            'reaches you by WhatsApp, Telegram '
+                                            "or SMS rather than an employer's "
+                                            'careers page; it asks you to pay '
+                                            'a registration, training or '
+                                            'security fee; it promises daily '
+                                            'payment for liking, rating or '
+                                            'reviewing; or it moves you to a '
+                                            'task group that asks you to '
+                                            'deposit money before you can '
+                                            'withdraw earnings."\n'
+                                            '  - question: "Where do I report '
+                                            'a job scam in India?"\n'
+                                            '    answer: "On the government\'s '
+                                            'National Cyber Crime Reporting '
+                                            'Portal at cybercrime.gov.in. '
+                                            'Victims of financial cyber fraud '
+                                            'can call the 1930 helpline listed '
+                                            'on that portal."\n'
+                                            'cross_links:\n'
+                                            '  - label: "Which Indian city has '
+                                            'the most entry-level jobs?"\n'
+                                            '    url: '
+                                            '"/blogs/entry-level-jobs-by-city-india"\n'
+                                            '  - label: "Browse live remote '
+                                            'roles"\n'
+                                            '    url: "/feed"\n'
+                                            'data_sources:\n'
+                                            '  - "Employed index snapshot: '
+                                            'India roles confirmed live on '
+                                            'employer career sites, 5 November '
+                                            'to 5 December 2026"\n'
+                                            '  - "National Cyber Crime '
+                                            'Reporting Portal, '
+                                            'cybercrime.gov.in, read 5 '
+                                            'December 2026"\n'
+                                            '---\n'
+                                            '\n'
+                                            '**Genuine work-from-home jobs for '
+                                            'freshers exist, but they are '
+                                            'rare.** Of the 9,611 entry-level '
+                                            'India roles live on employer '
+                                            'career sites in the Employed '
+                                            'index between 5 November and 5 '
+                                            'December 2026, only 328 (3.4%) '
+                                            'were marked remote. So when a '
+                                            '"work from home job, no '
+                                            'experience needed, earn daily" '
+                                            'reaches you through WhatsApp or '
+                                            'Telegram, the odds are against it '
+                                            'being a real role.\n'
+                                            '\n'
+                                            'This guide shows what real remote '
+                                            'fresher roles look like, using '
+                                            'roles employers published on '
+                                            'their own career sites, and the '
+                                            'warning signs that separate them '
+                                            'from the scams.\n'
+                                            '\n'
+                                            'Checked on 5 December 2026.\n'
+                                            '\n'
+                                            '## 1. Remote is the exception, '
+                                            'even for experienced people\n'
+                                            '\n'
+                                            '| Work arrangement (as stated in '
+                                            'the posting) | Share of '
+                                            'entry-level roles | Share of all '
+                                            'India roles |\n'
+                                            '|---|---|---|\n'
+                                            '| Remote | 3.4% | 3.9% |\n'
+                                            '| Hybrid | 3.7% | 5.9% |\n'
+                                            '| On-site | 12.7% | 9.3% |\n'
+                                            '| Not stated | 80.3% | 80.9% |\n'
+                                            '\n'
+                                            'Source: Employed index, India '
+                                            'roles live 5 November to 5 '
+                                            'December 2026.\n'
+                                            '\n'
+                                            'Most postings in the Employed '
+                                            'index do not state an '
+                                            'arrangement, and in practice "not '
+                                            'stated" usually means '
+                                            'office-based (our inference). '
+                                            'Remote work is uncommon at every '
+                                            'level, and slightly rarer at '
+                                            'entry level, because new joiners '
+                                            'are usually trained in person.\n'
+                                            '\n'
+                                            '## 2. What real remote fresher '
+                                            'roles are\n'
+                                            '\n'
+                                            'Of the 328 remote entry-level '
+                                            'roles in the Employed index, 255 '
+                                            'were junior roles, 37 new-grad '
+                                            'roles and 36 internships. By '
+                                            'title, the largest groups were '
+                                            'software engineering and '
+                                            'development (63), sales and '
+                                            'business development (37), '
+                                            'marketing and content (22) and '
+                                            'data science and AI (18). They '
+                                            'sit on the careers pages of named '
+                                            'companies, list specific skills, '
+                                            'and go through an application and '
+                                            'interview.\n'
+                                            '\n'
+                                            'That is the pattern to look for: '
+                                            'a named employer, a posting you '
+                                            "can find on that employer's own "
+                                            'site, a defined role and a '
+                                            'selection process.\n'
+                                            '\n'
+                                            '## 3. Warning signs of a '
+                                            'work-from-home scam\n'
+                                            '\n'
+                                            'These are the recurring patterns; '
+                                            'none of them appears in a genuine '
+                                            "employer's process.\n"
+                                            '\n'
+                                            '1. **It found you, on a messaging '
+                                            'app.** A stranger offers a job by '
+                                            'WhatsApp, Telegram or SMS, often '
+                                            'with a link to a group.\n'
+                                            '2. **You are paid for tasks, not '
+                                            'a role.** Liking videos, rating '
+                                            'hotels, reviewing products or '
+                                            '"boosting" apps for per-task '
+                                            'pay.\n'
+                                            '3. **You are asked to pay '
+                                            'first.** A registration fee, a '
+                                            'training fee, a security deposit, '
+                                            'or a "recharge" before bigger '
+                                            'tasks or withdrawals are '
+                                            'allowed.\n'
+                                            '4. **The first payouts are '
+                                            'real.** Small early payments '
+                                            'build trust before the request '
+                                            'for a larger deposit.\n'
+                                            '5. **No careers page.** The '
+                                            'company name does not lead to a '
+                                            'real careers page listing the '
+                                            'role, or the domain is new or '
+                                            'imitates a known brand.\n'
+                                            '\n'
+                                            'Real employers state this '
+                                            'directly. TCS, for example, says '
+                                            'on its [hiring '
+                                            'pages](https://www.tcs.com/careers/india/tcs-bps-fresher-hiring) '
+                                            'that it "does not ask candidates '
+                                            'to deposit any money for job '
+                                            'offers" and does not send hiring '
+                                            'communication from Gmail, Yahoo '
+                                            'or similar addresses.\n'
+                                            '\n'
+                                            '## 4. If you have already paid\n'
+                                            '\n'
+                                            'Stop paying, keep screenshots of '
+                                            'chats and payment records, and '
+                                            "report it on the government's "
+                                            '[National Cyber Crime Reporting '
+                                            'Portal](https://cybercrime.gov.in/). '
+                                            'The portal states that any victim '
+                                            'of financial cyber fraud can dial '
+                                            'the 1930 helpline. Report '
+                                            'quickly; it gives the best chance '
+                                            'of a payment being traced.\n'
+                                            '\n'
+                                            '## 5. A better route to remote '
+                                            'work\n'
+                                            '\n'
+                                            '1. Build a year of office-based '
+                                            'experience first; remote roles '
+                                            'open up with experience (3.9% of '
+                                            'all India roles in the Employed '
+                                            'index are remote, against 3.4% at '
+                                            'entry level).\n'
+                                            '2. Search employer career sites '
+                                            'directly for "remote" alongside '
+                                            'your role.\n'
+                                            '3. Never pay to get or keep a '
+                                            'job.\n'
+                                            '\n'
+                                            'Employed lists roles only from '
+                                            'employer career sites, with the '
+                                            'work arrangement the posting '
+                                            'states. Filter for remote '
+                                            'entry-level roles on [the live '
+                                            'feed](https://jobs.guaqai.me/feed).\n'
+                                            '\n'
+                                            '### Limits\n'
+                                            '\n'
+                                            'The Employed index covers about '
+                                            '5,000 employer career sites, not '
+                                            'every remote employer, and 80.3% '
+                                            'of entry-level postings do not '
+                                            'state an arrangement, so the true '
+                                            'remote share could be somewhat '
+                                            'higher than 3.4%. Freelance and '
+                                            'gig platforms are not covered.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 37,
-  "generated_at": "2026-12-07T03:30:00Z",
+  "total_posts": 38,
+  "generated_at": "2026-12-07T08:30:00Z",
   "posts": [
+    {
+      "slug": "work-from-home-jobs-for-freshers-india",
+      "title": "Work From Home Jobs for Freshers in India: How Many Are Real, and How to Spot the Scams",
+      "description": "Only 3.4% of entry-level roles on employer career sites are marked remote. What genuine remote fresher roles look like, and the warning signs of a work-from-home scam.",
+      "published_at": "2026-12-07T08:30:00Z",
+      "updated_at": "2026-12-07T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/work-from-home-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/work-from-home-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "work-from-home",
+        "remote-jobs",
+        "freshers",
+        "job-scams"
+      ],
+      "word_count": 657,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "entry-level-jobs-by-city-india",
       "title": "Which Indian City Has the Most Entry-Level Jobs? A City-by-City Breakdown",
@@ -31102,8 +31869,37 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 08:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Work From Home Jobs for Freshers in India: How Many Are Real, and How to Spot the Scams</title>
+      <link>https://jobs.guaqai.me/blogs/work-from-home-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/work-from-home-jobs-for-freshers-india</guid>
+      <pubDate>Mon, 07 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Only 3.4% of entry-level roles on employer career sites are marked remote. What genuine remote fresher roles look like, and the warning signs of a work-from-home scam.</description>
+      <content:encoded><![CDATA[<p><strong>Genuine work-from-home jobs for freshers exist, but they are rare.</strong> Of the 9,611 entry-level India roles live on employer career sites in the Employed index between 5 November and 5 December 2026, only 328 (3.4%) were marked remote. So when a &quot;work from home job, no experience needed, earn daily&quot; reaches you through WhatsApp or Telegram, the odds are against it being a real role.</p>
+<p>This guide shows what real remote fresher roles look like, using roles employers published on their own career sites, and the warning signs that separate them from the scams.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-remote-is-the-exception-even-for-experienced-people" class="blog-heading"><a href="#1-remote-is-the-exception-even-for-experienced-people" class="heading-anchor" aria-hidden="true">#</a> 1. Remote is the exception, even for experienced people</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Work arrangement (as stated in the posting)</th><th>Share of entry-level roles</th><th>Share of all India roles</th></tr></thead><tbody><tr><td>Remote</td><td>3.4%</td><td>3.9%</td></tr><tr><td>Hybrid</td><td>3.7%</td><td>5.9%</td></tr><tr><td>On-site</td><td>12.7%</td><td>9.3%</td></tr><tr><td>Not stated</td><td>80.3%</td><td>80.9%</td></tr></tbody></table></div>
+<p>Source: Employed index, India roles live 5 November to 5 December 2026.</p>
+<p>Most postings in the Employed index do not state an arrangement, and in practice &quot;not stated&quot; usually means office-based (our inference). Remote work is uncommon at every level, and slightly rarer at entry level, because new joiners are usually trained in person.</p>
+<h2 id="2-what-real-remote-fresher-roles-are" class="blog-heading"><a href="#2-what-real-remote-fresher-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What real remote fresher roles are</h2>
+<p>Of the 328 remote entry-level roles in the Employed index, 255 were junior roles, 37 new-grad roles and 36 internships. By title, the largest groups were software engineering and development (63), sales and business development (37), marketing and content (22) and data science and AI (18). They sit on the careers pages of named companies, list specific skills, and go through an application and interview.</p>
+<p>That is the pattern to look for: a named employer, a posting you can find on that employer&#x27;s own site, a defined role and a selection process.</p>
+<h2 id="3-warning-signs-of-a-work-from-home-scam" class="blog-heading"><a href="#3-warning-signs-of-a-work-from-home-scam" class="heading-anchor" aria-hidden="true">#</a> 3. Warning signs of a work-from-home scam</h2>
+<p>These are the recurring patterns; none of them appears in a genuine employer&#x27;s process.</p>
+<ol><li><strong>It found you, on a messaging app.</strong> A stranger offers a job by WhatsApp, Telegram or SMS, often with a link to a group.</li><li><strong>You are paid for tasks, not a role.</strong> Liking videos, rating hotels, reviewing products or &quot;boosting&quot; apps for per-task pay.</li><li><strong>You are asked to pay first.</strong> A registration fee, a training fee, a security deposit, or a &quot;recharge&quot; before bigger tasks or withdrawals are allowed.</li><li><strong>The first payouts are real.</strong> Small early payments build trust before the request for a larger deposit.</li><li><strong>No careers page.</strong> The company name does not lead to a real careers page listing the role, or the domain is new or imitates a known brand.</li></ol>
+<p>Real employers state this directly. TCS, for example, says on its <a href="https://www.tcs.com/careers/india/tcs-bps-fresher-hiring">hiring pages</a> that it &quot;does not ask candidates to deposit any money for job offers&quot; and does not send hiring communication from Gmail, Yahoo or similar addresses.</p>
+<h2 id="4-if-you-have-already-paid" class="blog-heading"><a href="#4-if-you-have-already-paid" class="heading-anchor" aria-hidden="true">#</a> 4. If you have already paid</h2>
+<p>Stop paying, keep screenshots of chats and payment records, and report it on the government&#x27;s <a href="https://cybercrime.gov.in/">National Cyber Crime Reporting Portal</a>. The portal states that any victim of financial cyber fraud can dial the 1930 helpline. Report quickly; it gives the best chance of a payment being traced.</p>
+<h2 id="5-a-better-route-to-remote-work" class="blog-heading"><a href="#5-a-better-route-to-remote-work" class="heading-anchor" aria-hidden="true">#</a> 5. A better route to remote work</h2>
+<ol><li>Build a year of office-based experience first; remote roles open up with experience (3.9% of all India roles in the Employed index are remote, against 3.4% at entry level).</li><li>Search employer career sites directly for &quot;remote&quot; alongside your role.</li><li>Never pay to get or keep a job.</li></ol>
+<p>Employed lists roles only from employer career sites, with the work arrangement the posting states. Filter for remote entry-level roles on <a href="https://jobs.guaqai.me/feed">the live feed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>The Employed index covers about 5,000 employer career sites, not every remote employer, and 80.3% of entry-level postings do not state an arrangement, so the true remote share could be somewhat higher than 3.4%. Freelance and gig platforms are not covered.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Which Indian City Has the Most Entry-Level Jobs? A City-by-City Breakdown</title>
       <link>https://jobs.guaqai.me/blogs/entry-level-jobs-by-city-india</link>

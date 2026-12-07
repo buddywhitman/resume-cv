@@ -1228,6 +1228,33 @@
     "scrape_method": "amazon_api"
   },
   {
+    "id": "amazon-india",
+    "timeout_seconds": 1500,
+    "name": "Amazon",
+    "tier": 1,
+    "track": [
+      "hardware",
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.amazon.jobs/en/search?country=IND",
+    "scrape_url": "https://www.amazon.jobs/en/search.json",
+    "scrape_method": "amazon_api",
+    "search_params": {
+      "normalized_country_code[]": "IND"
+    },
+    "max_pages": 25,
+    "india_offices": [
+      "Bengaluru",
+      "Hyderabad",
+      "Chennai",
+      "Pune",
+      "Gurugram",
+      "Mumbai"
+    ],
+    "notes": "India-only walk (country filter is server-side). The worldwide target reads the newest 1,200 roles and held 3 Bengaluru rows against ~2,000 India listings."
+  },
+  {
     "id": "ambuja-cements",
     "name": "Ambuja Cements",
     "tier": 1,
@@ -8165,15 +8192,20 @@
   },
   {
     "id": "ebay",
-    "name": "Ebay",
+    "name": "eBay",
     "tier": 2,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://ebay.ai/careers",
-    "scrape_url": "https://ebay.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://ebay.wd5.myworkdayjobs.com/apply",
+    "scrape_url": "https://ebay.wd5.myworkdayjobs.com/wday/cxs/ebay/apply/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Bengaluru"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "ecfr",
@@ -15313,6 +15345,8 @@
   },
   {
     "id": "mastercard",
+    "unresolvable": true,
+    "unresolvable_reason": "Placeholder marketing URL; the real Workday board is already read by target mastercard-corporatecareers.",
     "name": "Mastercard",
     "tier": 2,
     "track": [
@@ -17571,10 +17605,15 @@
     "track": [
       "life_sciences"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.novartis.com/careers",
-    "scrape_url": "https://www.novartis.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://novartis.wd3.myworkdayjobs.com/Novartis_Careers",
+    "scrape_url": "https://novartis.wd3.myworkdayjobs.com/wday/cxs/novartis/Novartis_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Hyderabad"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "novo-nordisk",
@@ -19309,6 +19348,8 @@
   },
   {
     "id": "procter-gamble",
+    "unresolvable": true,
+    "unresolvable_reason": "Placeholder marketing URL; the real Workday board is already read by target pg-1000.",
     "name": "Procter & Gamble",
     "tier": 1,
     "track": [
@@ -26944,10 +26985,16 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://wellsfargo.com/careers",
-    "scrape_url": "https://wellsfargo.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://wf.wd1.myworkdayjobs.com/WellsFargoJobs",
+    "scrape_url": "https://wf.wd1.myworkdayjobs.com/wday/cxs/wf/WellsFargoJobs/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Bengaluru",
+      "Hyderabad"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "wepay",
@@ -27292,6 +27339,8 @@
   },
   {
     "id": "workday",
+    "unresolvable": true,
+    "unresolvable_reason": "Placeholder marketing URL; the real Workday board is already read by target workday-workday.",
     "name": "Workday",
     "tier": 2,
     "track": [
@@ -177785,5 +177834,37 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "gartner",
+    "name": "Gartner",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://gartner.wd5.myworkdayjobs.com/wday/cxs/gartner/EXT/jobs",
+    "careers_url": "https://gartner.wd5.myworkdayjobs.com/EXT",
+    "india_offices": [
+      "Gurugram"
+    ],
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list"
+  },
+  {
+    "id": "fico",
+    "name": "FICO",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://fico.wd1.myworkdayjobs.com/wday/cxs/fico/External/jobs",
+    "careers_url": "https://fico.wd1.myworkdayjobs.com/External",
+    "india_offices": [
+      "Bengaluru"
+    ],
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list"
   }
 ]
