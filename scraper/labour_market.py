@@ -200,7 +200,7 @@ PERSONA_TABS = {
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
 }
-LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 50, "regions": 8,
+LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 500, "regions": 8,
           "concepts": 30, "keywords_per_concept": 20}
 
 FILTER_DIMS = ("country", "city", "function", "category", "seniority", "education", "yoe", "level",
@@ -646,6 +646,9 @@ def entity_codes(ctx, conn, key: str) -> list:
     """Company codes for an entity key (T:/P:/S:/I:/M:/E:/F:/C: via company_entities) or a bare
     employer name (case-insensitive exact match on the index's names)."""
     key = key.strip()
+    if key[:2].upper() == "N:":          # an employer group from lm_search (several spellings)
+        import lm_search
+        return lm_search.codes_for_group(ctx, key[2:])
     if len(key) > 2 and key[1] == ":" and key[0].upper() in "TPSIMEFC":
         import intel
         names = intel.resolve_entity(conn, key)["companies"]
@@ -1663,6 +1666,26 @@ def concept_row(ctx, conn, sel: Sel, cid, name, kws, preset, flow=None, mat=None
             "top_co_skills": co_sk, "series": series}
 
 
+def lm_portfolio(ctx, conn, query):
+    import lm_pf
+    return lm_pf.lm_portfolio(ctx, conn, query)
+
+
+def lm_resolve(ctx, conn, query):
+    import lm_pf
+    return lm_pf.lm_resolve(ctx, conn, query)
+
+
+def lm_portfolio_skills(ctx, conn, query):
+    import lm_pf
+    return lm_pf.lm_portfolio_skills(ctx, conn, query)
+
+
+def lm_search(ctx, conn, query):
+    import lm_search as _s
+    return _s.search(ctx, _q1(query, "kind", "company"), _q1(query, "q"), _int(_q1(query, "limit"), 12, 1, 50))
+
+
 def lm_concepts(ctx, conn, query):
     sel = parse_filters(ctx, conn, query)
     concepts = parse_concepts(query.get("c") or [])
@@ -1880,7 +1903,17 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
         for _, k in regions:
             sal += [dict(x) for x in tab.get(k, [])]
         sal.sort(key=lambda x: -x["n"])
-    return {"region": region_obj(regions), "total": total, "filters": sel.applied,
+    # The same region with none of the other filters: a scorecard that quietly carries a saved
+    # level/sector/function filter reads as "the region has N roles" (a gov seat saw ~6k for
+    # Bengaluru with level=experienced and sector filters on, against ~17.6k live roles).
+    other = {k: v for k, v in sel.applied.items() if k not in ("country", "city", "exclude_aggregators")}
+    region_total = total
+    if other:
+        rq = {k: v for k, v in region_query(query, regions).items() if k in ("country", "city", "exclude_aggregators")}
+        rs_ = parse_filters(ctx, conn, rq)
+        region_total = int(len(rs_.rows[ctx.noagg[rs_.rows]]))
+    return {"region": region_obj(regions), "total": total, "region_total": region_total,
+            "filters_excluded_roles": region_total - total, "other_filters": other, "filters": sel.applied,
             "share_of_market": _r(total / market_total) if market_total else None,
             "new_30d": int(ctx.newrow[rows].sum()),
             "levels": {k: _r(lv[i] / len(lrows)) if len(lrows) else None for i, k in enumerate(LEVELS)},
@@ -2136,6 +2169,10 @@ def match_company(ctx, conn, q: str):
     codes = entity_codes(ctx, conn, q)
     names = [ctx.ix.v_company.values[c] for c in codes]
     label = names[0] if len(names) == 1 else (q.split(":", 1)[1] if ":" in q[:3] else q)
+    if q[:2].upper() == "N:" and codes:
+        import lm_search
+        r = lm_search.companies(ctx)["by_canon"].get(q[2:].strip().lower())
+        label = r["label"] if r else label
     return label, codes
 
 
@@ -2198,7 +2235,7 @@ def _windows(conn, query):
     return {30: growth_window(conn, query, 30), 90: growth_window(conn, query, 90)}
 
 
-def lm_portfolio(ctx, conn, query):
+def lm_portfolio_legacy(ctx, conn, query):
     names = _list(query, "companies")[:LIMITS["portfolio"]]
     if not names:
         raise ValueError("companies= is required (names or entity keys, comma-separated).")
@@ -2408,7 +2445,8 @@ def lm_market_map(ctx, conn, query):
 
 
 def lm_radar(ctx, conn, query):
-    names_q = _list(query, "companies")[:LIMITS["portfolio"]]
+    import lm_pf
+    names_q = lm_pf.parse_names(query)
     kws = theme_keywords(_list(query, "kw"))
     limit = _int(_q1(query, "limit"), 25, 1, 100)
     min_base = _int(_q1(query, "min_base"), 20, 1, 100000)
@@ -2497,6 +2535,7 @@ ENDPOINTS = {
     "lm_curriculum": lm_curriculum, "lm_employers": lm_employers, "lm_flow": lm_flow, "lm_region": lm_region,
     "lm_regions": lm_regions, "lm_fdi": lm_fdi, "lm_clusters": lm_clusters, "lm_portfolio": lm_portfolio,
     "lm_peers": lm_peers, "lm_screener": lm_screener, "lm_market_map": lm_market_map, "lm_radar": lm_radar,
+    "lm_search": lm_search, "lm_resolve": lm_resolve, "lm_portfolio_skills": lm_portfolio_skills,
 }
 TTL = {"lm_meta": 1800, "lm_flow": 1800}
 

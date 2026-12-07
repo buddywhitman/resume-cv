@@ -249,7 +249,8 @@ TOOLS = [
                        "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
                        "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
-                       "lm_radar. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
+                       "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
+                       "lm_portfolio_skills (companies= or companies_nl=, up to 500). Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
                        "when it cannot be stated; say why. visa_breaks rows carry coverage: a break that "
                        "coincides with our own board or re-tag events is not evidence of policy. "
                        "Counts are live roles; new_30d is first seen by us, not posted-on; "
@@ -279,13 +280,16 @@ TOOLS = [
                                       "lm_peers",
                                       "lm_screener",
                                       "lm_market_map",
-                                      "lm_radar"]},
+                                      "lm_radar",
+                                      "lm_search",
+                                      "lm_resolve",
+                                      "lm_portfolio_skills"]},
                 "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
                            "employer name; comma-separated for compare."},
                 "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},
                 "dim": {"type": "string", "enum": ["total", "country", "city", "function", "seniority", "skill"]},
                 "key": {"type": "string", "description": "Value of dim, e.g. india or engineering."},
-                "kind": {"type": "string", "description": "movers: what moved (same values as dim)."},
+                "kind": {"type": "string", "description": "movers: what moved (same values as dim); lm_search: company, location, city, country, skill or sector."},
                 "group": {"type": "string", "enum": ["company", "ticker", "sector", "industry",
                                                      "cap_band", "employee_band", "funding_stage", "market"]},
                 "level": {"type": "string", "description": "geography: country or city. sectors: "
@@ -319,7 +323,11 @@ TOOLS = [
                 "taught": {"type": "string", "description": "lm_curriculum: comma-separated skills taught."},
                 "programme": {"type": "string", "description": "lm_curriculum: preset id from lm_meta."},
                 "company": {"type": "string", "description": "lm_peers: employer or entity key."},
-                "companies": {"type": "string", "description": "lm_portfolio, lm_radar: comma-separated."},
+                "companies": {"type": "string", "description": "lm_portfolio, lm_radar, lm_resolve, lm_portfolio_skills: comma-separated (up to 500)."},
+                "companies_nl": {"type": "string", "description": "Same, one name per line (names with commas)."},
+                "q": {"type": "string", "description": "lm_search: text to find."},
+                "offset": {"type": "integer", "description": "lm_portfolio: first company of the page."},
+                "page_size": {"type": "integer", "description": "lm_portfolio: companies per page (<=100)."},
                 "peers": {"type": "string", "description": "lm_peers: employers; lm_fdi: regions "
                           "country:us,country:uk."},
                 "regions": {"type": "string", "description": "lm_regions: country:india,city:bengaluru."},

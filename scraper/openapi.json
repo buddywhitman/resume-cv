@@ -349,7 +349,10 @@
                 "lm_peers",
                 "lm_screener",
                 "lm_market_map",
-                "lm_radar"
+                "lm_radar",
+                "lm_search",
+                "lm_resolve",
+                "lm_portfolio_skills"
               ]
             }
           },
