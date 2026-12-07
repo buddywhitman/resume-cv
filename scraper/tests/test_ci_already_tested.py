@@ -1,0 +1,93 @@
+"""The push-to-main shortcut that skips suites a pull request already passed.
+
+Private repo on the Free plan: 2,000 hosted minutes a month. December 1-6 2026 ran at about
+2,400 because a `full-ci` pull request ran all three suites and its squash merge ran them
+again. `scripts/ci_already_tested.sh` decides whether the push may skip them. These checks
+keep the wiring honest: the suites must still run on pull requests, the deploy must still
+require unit-tests to succeed, and the hash must cover exactly the paths the workflow watches
+(a watched path left out of the hash would let an untested change deploy).
+"""
+import re
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+WORKFLOW = REPO_ROOT / ".github" / "workflows" / "scraper-ci.yml"
+SCRIPT = REPO_ROOT / "scripts" / "ci_already_tested.sh"
+
+
+def _job(text, name):
+    m = re.search(rf"^  {name}:\n(.*?)(?=^  [a-z-]+:\n|\Z)", text, re.S | re.M)
+    assert m, name
+    return m.group(1)
+
+
+@unittest.skipUnless(WORKFLOW.exists() and SCRIPT.exists(), "needs the repo checkout")
+class AlreadyTestedGate(unittest.TestCase):
+    def setUp(self):
+        self.wf = WORKFLOW.read_text(encoding="utf-8").replace("\r\n", "\n")
+        self.sh = SCRIPT.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    def test_check_runs_only_on_push(self):
+        unit = _job(self.wf, "unit-tests")
+        self.assertIn("id: prior", unit)
+        self.assertIn("if: github.event_name == 'push'", unit)
+        self.assertIn("tested: ${{ steps.prior.outputs.tested }}", unit)
+
+    def test_every_unit_step_after_the_check_is_gated(self):
+        unit = _job(self.wf, "unit-tests")
+        after = unit.split("id: prior", 1)[1]
+        steps = re.split(r"\n      - ", after)[1:]
+        self.assertTrue(steps)
+        for step in steps:
+            self.assertIn("steps.prior.outputs.tested != 'true'", step, step[:60])
+
+    def test_suites_skip_only_on_the_output(self):
+        for name in ("integration-tests", "browser-e2e"):
+            job = _job(self.wf, name)
+            self.assertIn("needs: unit-tests", job)
+            self.assertIn("needs.unit-tests.outputs.tested != 'true'", job)
+
+    def test_deploy_still_requires_unit_tests_success(self):
+        deploy = _job(self.wf, "deploy")
+        self.assertIn("needs.unit-tests.result == 'success'", deploy)
+        self.assertIn("!contains(needs.*.result, 'failure')", deploy)
+
+    def test_needs_read_permissions(self):
+        unit = _job(self.wf, "unit-tests")
+        self.assertIn("actions: read", unit)
+        self.assertIn("pull-requests: read", unit)
+
+    def test_script_requires_all_three_suites_on_a_pull_request_run(self):
+        self.assertIn("^(unit-tests|integration-tests|browser-e2e) ", self.sh)
+        self.assertIn('[ "$ok" = "3" ]', self.sh)
+        self.assertIn("event=pull_request", self.sh)
+
+    def test_script_defaults_to_running_the_suites(self):
+        # one line can say true (inside the loop, only on a hash match); the script ends on false
+        trues = [line for line in self.sh.splitlines() if "out true" in line]
+        self.assertEqual(len(trues), 1)
+        self.assertIn('[ "$theirs" = "$mine" ]', trues[0])
+        self.assertTrue(self.sh.rstrip().splitlines()[-1].startswith("out false"))
+
+    def test_pull_requests_record_the_hash(self):
+        unit = _job(self.wf, "unit-tests")
+        self.assertIn("if: github.event_name == 'pull_request'", unit)
+        self.assertIn("watched-files=$(bash scripts/ci_already_tested.sh hash)", unit)
+        self.assertIn('startswith("watched-files=")', self.sh)
+
+    def test_hash_covers_the_workflow_paths(self):
+        on_push = self.wf.split("  pull_request:", 1)[0]
+        paths = re.findall(r'^      - "([^"!][^"]*)"$', on_push, re.M)
+        self.assertIn("scripts/ci_already_tested.sh", paths)
+        listed = re.search(r'git ls-tree -r "\$\{1:-HEAD\}" -- (.*?)\n\s*\|', self.sh, re.S).group(1)
+        listed = listed.replace("\\", " ").split()
+        for p in paths:
+            self.assertIn(p.replace("/**", ""), listed, p)
+        # the workflow ignores scraper/**/*.md, so the hash must too
+        self.assertIn('"!scraper/**/*.md"', self.wf)
+        self.assertIn("grep -v -E $'\\tscraper/.*\\.md$'", self.sh)
+
+
+if __name__ == "__main__":
+    unittest.main()
