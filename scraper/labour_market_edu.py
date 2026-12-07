@@ -1,5 +1,5 @@
 """Universities workspace endpoints: lm_programmes, lm_programme, lm_programme_compare,
-lm_institutions, lm_institution, lm_institution_compare.
+lm_unit, lm_unit_compare, lm_match, lm_skill_groups.
 
 Registered into labour_market.ENDPOINTS (see the last line). Same rules as labour_market.py:
 answers come from the in-memory FeedIndex, `scraped_at` is never "posted on", sourced and
@@ -8,9 +8,12 @@ ONE bounded aggregate over live entry-level rows (stated entry salary, named gra
 cached for six hours like labour_market.salary_table.
 
 A programme (programmes.py) maps to the job functions/categories its graduates enter and the
-skills it teaches. An institution is the set of programmes its published titles map to.
-Demand is the live roles in those categories: an estimate of the market a graduate faces, not a
-count of jobs only that programme qualifies for, and never a placement figure.
+skills it teaches. A unit (campus, school or department) is whatever the university defines: a
+name, the cities it recruits in and the programmes it runs, taken from the user's uploaded
+documents or picks, never from a built-in list of institutions. Demand is the live roles in
+those categories: an estimate of the market a graduate faces, not a count of jobs only that
+programme qualifies for, and never a placement figure. When a niche programme has too few roles
+the view is widened in steps (programme, discipline, parent function) and the step is reported.
 """
 from __future__ import annotations
 
@@ -28,6 +31,8 @@ LEVEL_ORDER = ["ug", "pg", "diploma", "certificate", "doctoral"]
 MAX_TAUGHT = 200
 MAX_COMPARE = 6
 MAX_FIELDS = 60
+MIN_ROLES = 30          # below this many entry roles a programme view is widened one step
+MAX_UNITS = 6
 STUDENT_TYPES = ("internship", "apprenticeship", "trainee", "new_grad_program")
 AGG_TTL = 6 * 3600
 PROGRAMME_NOTE = ("A programme is mapped to the job functions and categories its graduates usually enter, "
@@ -99,7 +104,6 @@ def lm_programmes(ctx, conn, query):
         view = catalogue.programme_view(p)
         view["taught"] = catalogue.skills_of(p, lm._q1(query, "specialisation"))
         view["education_req"] = {lv: catalogue.education_req(lv) for lv in p["levels"]}
-        view["offered"] = p.get("offered", {})
         return {"programme": view, "meta": catalogue.meta()}
     level = lm._q1(query, "plevel").lower()
     disc = lm._q1(query, "discipline").lower()
@@ -119,8 +123,7 @@ def lm_programmes(ctx, conn, query):
     lv = [dict(x, programmes=sum(1 for p in catalogue.all_programmes() if x["id"] in p["levels"])) for x in catalogue.levels()]
     return {"levels": lv, "disciplines": discs, "programmes": rows[:limit], "total": len(rows),
             "specialisations": sum(r["specialisation_count"] for r in rows), "meta": catalogue.meta(),
-            "institutions": [{k: i[k] for k in ("id", "name", "short", "titles")} for i in catalogue.institutions()],
-            "method": "Static catalogue built from MAHE and Amity published programme lists plus common programmes. "
+            "method": "A reviewed generic taxonomy on the Indian regulators' degree names (see meta.sources). "
                       "Taught skills are a generic reading of each field, to be replaced by an uploaded syllabus."}
 
 
@@ -160,18 +163,41 @@ def _resolve(query):
     return p, name, list(dict.fromkeys(taught))[:MAX_TAUGHT], funcs, cats, plevel, spec
 
 
-def _selection(ctx, conn, query, funcs, cats):
-    """(sel at entry level, sel over every level, defaults used)."""
+def _selection(ctx, conn, query, funcs, cats, p=None):
+    """(sel at entry level, sel over every level, defaults used, widening info).
+
+    The ladder is programme categories, then the discipline's categories, then the parent
+    functions; the first step with MIN_ROLES entry roles wins, else the widest. Explicit
+    function/category filters or widen=off pin the first step. The step used is always reported."""
     explicit = {d for d in ("function", "category") if lm._list(query, d)}
-    defaults = {}
-    if not explicit:
-        if cats and lm._q1(query, "scope", "category") != "function":
-            defaults["category"] = cats
-        elif funcs:
-            defaults["function"] = funcs
-    sel = lm.parse_filters(ctx, conn, query, defaults=dict(defaults, level=["entry"]))
-    sel_all = lm.parse_filters(ctx, conn, query, defaults=defaults, skip=("level",))
-    return sel, sel_all, defaults
+    ladder = []
+    if cats and lm._q1(query, "scope", "category") != "function":
+        ladder.append(("programme categories", {"category": cats}))
+        d = catalogue.discipline(p["discipline"]) if p else None
+        if d and set(d["categories"]) - set(cats):
+            ladder.append(("discipline categories", {"category": list(dict.fromkeys(cats + d["categories"]))}))
+    if funcs:
+        ladder.append(("parent functions", {"function": funcs}))
+    if explicit or not ladder:
+        sel = lm.parse_filters(ctx, conn, query, defaults=dict({}, level=["entry"]))
+        sel_all = lm.parse_filters(ctx, conn, query, defaults={}, skip=("level",))
+        return sel, sel_all, {}, {"used": "your filters", "steps": [], "min_roles": MIN_ROLES, "widened": False, "note": None}
+    widen = lm._q1(query, "widen", "on") != "off"
+    steps, chosen = [], None
+    for label, d in ladder:
+        sel = lm.parse_filters(ctx, conn, query, defaults=dict(d, level=["entry"]))
+        n = int(len(sel.rows[ctx.noagg[sel.rows]]))
+        steps.append({"basis": label, "entry_roles": n})
+        chosen = (label, d, sel)
+        if n >= MIN_ROLES or not widen:
+            break
+    label, d, sel = chosen
+    sel_all = lm.parse_filters(ctx, conn, query, defaults=d, skip=("level",))
+    first = ladder[0][0]
+    info = {"used": label, "steps": steps, "min_roles": MIN_ROLES, "widened": label != first,
+            "note": (f"Only {steps[0]['entry_roles']} entry-level roles matched {first}, so the view was widened to {label} "
+                     f"({steps[-1]['entry_roles']} roles). Counts below are for the wider set." if label != first else None)}
+    return sel, sel_all, d, info
 
 
 def _mix(codes, keys, rows, total, limit=12, label=None):
@@ -186,7 +212,7 @@ def _city_order(rows_out: list, priority: list) -> list:
 
 
 def _core(ctx, conn, query, sel, sel_all, taught, plevel, funcs, limit, home, priority, extra_funcs=None):
-    """Every demand section for one selection of live rows (a programme or an institution)."""
+    """Every demand section for one selection of live rows (a programme or a unit)."""
     ix = ctx.ix
     rows = sel.rows[ctx.noagg[sel.rows]]
     total = int(len(rows))
@@ -358,14 +384,15 @@ def _home_of(query):
 
 
 def _priority(query):
-    return [c.lower() for c in lm._list(query, "priority_cities")] or list(catalogue.meta().get("priority_cities", []))
+    """Cities the user wants listed first (their recruiting cities), in the order given."""
+    return [c.lower() for c in lm._list(query, "priority_cities")]
 
 
 def lm_programme(ctx, conn, query):
     p, name, taught, funcs, cats, plevel, spec = _resolve(query)
     if not p and not taught and not funcs and not cats:
         raise ValueError("programme= (a catalogue id) or taught=/pfunction=/pcategory= is required.")
-    sel, sel_all, defaults = _selection(ctx, conn, query, funcs, cats)
+    sel, sel_all, defaults, widening = _selection(ctx, conn, query, funcs, cats, p)
     limit = lm._int(lm._q1(query, "limit"), 25, 1, 200)
     home = _home_of(query)
     core = _core(ctx, conn, query, sel, sel_all, taught, plevel, funcs, limit, home, _priority(query))
@@ -373,7 +400,7 @@ def lm_programme(ctx, conn, query):
         programme=({"id": p["id"], "name": p["name"], "discipline": p["discipline"], "level": plevel,
                     "specialisation": spec or None, "preset_id": p.get("preset_id")} if p else
                    {"id": None, "name": name, "level": plevel or None}),
-        scope={"functions": funcs, "categories": cats, "used": defaults, "home_country": home},
+        scope={"functions": funcs, "categories": cats, "used": defaults, "home_country": home}, widening=widening,
         method=lm.METHOD_ROLES + " " + PROGRAMME_NOTE + " Education is the posting's stated requirement; roles that state none are unstated.",
         **core)
 
@@ -405,7 +432,7 @@ def _compare_row(head, r):
             "coverage": r["skills"]["coverage"], "demand_weighted_coverage": r["skills"]["demand_weighted_coverage"],
             "missing": [s["skill"] for s in r["skills"]["missing"][:6]],
             "top_employers": [{"company": e["company"], "roles": e["programme_roles"]} for e in r["employers"][:5]],
-            "trend_growth_4w": (r.get("trend") or {}).get("growth_4w"), "taught_count": len(r["taught"])}
+            "trend_growth_4w": (r.get("trend") or {}).get("growth_4w"), "taught_count": len(r["taught"]), "widening": r.get("widening")}
 
 
 def _overlap(sets):
@@ -419,172 +446,324 @@ def _overlap(sets):
 
 
 # ---------------------------------------------------------------------------------------
-# Institutions: the programmes its published titles map to
+# Units: a campus, school or department the user defines (name, cities, programmes)
 # ---------------------------------------------------------------------------------------
-def _inst_view(i, full=True):
-    out = {k: i[k] for k in ("id", "name", "short", "kind", "website", "titles", "units_basis")}
-    out["campuses"] = i["campuses"]
-    out["units"] = i["units"]
-    out["levels"] = sorted({t["level"] for t in catalogue.titles(i["id"])}, key=LEVEL_ORDER.index)
-    return out
+def _token_programme(tok):
+    """A unit's programme token -> (id, name, taught, funcs, cats). Catalogue id, `fn:<function>`
+    or `cat:<category>` (an uploaded programme with no catalogue match carries its own mapping)."""
+    t = tok.strip().lower()
+    if t.startswith("fn:") or t.startswith("cat:"):
+        kind, _, val = t.partition(":")
+        if kind == "fn":
+            if val not in _roots():
+                raise ValueError(f"Unknown function {val!r}.")
+            return t, "Any " + val.replace("_", " ") + " role", [], [val], []
+        import taxonomy
+        if val not in set(taxonomy.CATEGORY_ORDER):
+            raise ValueError(f"Unknown category {val!r}.")
+        return t, val, [], [val.split("/")[0]], [val]
+    p = catalogue.get(t)
+    if not p:
+        raise ValueError(f"Unknown programme {tok!r}. Use lm_programmes to list ids.")
+    return p["id"], p["name"], catalogue.skills_of(p), list(p["functions"]), list(p["categories"])
 
 
-def lm_institutions(ctx, conn, query):
-    iid = lm._q1(query, "id").lower()
-    if not iid:
-        return {"institutions": [_inst_view(i) for i in catalogue.institutions()], "meta": catalogue.meta()}
-    i = catalogue.institution(iid)
-    if not i:
-        raise ValueError(f"Unknown institution {iid!r}. Use lm_institutions to list ids.")
-    unit, campus, level = lm._q1(query, "unit").lower(), lm._q1(query, "campus").lower(), lm._q1(query, "plevel").lower()
-    q = lm._q1(query, "q").lower()
-    limit = lm._int(lm._q1(query, "limit"), 300, 1, 1500)
-    ts = catalogue.titles(iid, unit, campus, level)
-    if q:
-        ts = [t for t in ts if q in t["title"].lower()]
-    fields = []
-    for r in catalogue.fields_of(iid, unit, campus, level):
-        p = catalogue.get(r["field"])
-        fields.append(dict(r, name=p["name"], discipline=p["discipline"], functions=p["functions"]))
-    unmapped = sum(1 for t in ts if not t["field"])
-    return {"institution": _inst_view(i), "filters": {"unit": unit, "campus": campus, "plevel": level, "q": q},
-            "titles_total": len(ts), "titles_unmapped": unmapped, "titles": ts[:limit], "fields": fields,
-            "method": "Titles are the institution's own published programme names (MAHE: the programme page URL; Amity: its course finder). "
-                      "Each is mapped to a catalogue field by name; the score shows how sure the match is. Unmapped titles are listed, not hidden."}
+def _parse_unit(raw):
+    """'Label~city1+city2~prog1+prog2' -> {label, cities, programmes}."""
+    parts = (str(raw).split("~") + ["", "", ""])[:3]
+    label = parts[0].strip()[:60] or "Unit"
+    cities = [c.strip().lower() for c in parts[1].split("+") if c.strip()][:20]
+    progs = [x.strip() for x in parts[2].split("+") if x.strip()][:MAX_FIELDS]
+    if not progs:
+        raise ValueError(f"Unit {label!r} needs at least one programme: Label~city1+city2~prog1+prog2.")
+    return {"label": label, "cities": cities, "programmes": progs}
 
 
-def _inst_fields(spec_str):
-    """'mahe', 'mahe:manipal', 'amity:noida:abs' -> (institution, campus, unit)."""
-    parts = (spec_str.split(":") + ["", ""])[:3]
-    inst = catalogue.institution(parts[0].lower())
-    if not inst:
-        raise ValueError(f"Unknown institution {parts[0]!r}.")
-    campus, unit = parts[1].lower(), parts[2].lower()
-    if campus and campus not in {c["id"] for c in inst["campuses"]}:
-        raise ValueError(f"{inst['short']} has no campus {campus!r}.")
-    return inst, campus, unit
+def _union_selection(ctx, conn, query, progs, cities, widen=True):
+    """Entry-level rows of the union of the programmes' categories, optionally only in `cities`.
+    Widened in steps when too thin. -> (sel, sel_all, info dict)."""
+    toks = [_token_programme(t) for t in progs]
+    cats = list(dict.fromkeys(c for t in toks for c in t[4]))
+    funcs = list(dict.fromkeys(f for t in toks for f in t[3]))
+    taught = list(dict.fromkeys(s for t in toks for s in t[2]))[:MAX_TAUGHT]
+    base = {k: v for k, v in query.items() if k not in ("function", "category", "city", "programmes", "units", "taught")}
+    if cities:
+        base["city"] = cities
+    ladder = [("programme categories", {"category": cats} if cats else {"function": funcs})]
+    if cats and funcs:
+        ladder.append(("parent functions", {"function": funcs}))
+    steps, chosen = [], None
+    for label, d in ladder:
+        sel = lm.parse_filters(ctx, conn, base, defaults=dict(d, level=["entry"]))
+        n = int(len(sel.rows[ctx.noagg[sel.rows]]))
+        steps.append({"basis": label, "entry_roles": n})
+        chosen = (label, d, sel)
+        if n >= MIN_ROLES or not widen:
+            break
+    label, d, sel = chosen
+    sel_all = lm.parse_filters(ctx, conn, base, defaults=d, skip=("level",))
+    info = {"used": label, "steps": steps, "min_roles": MIN_ROLES, "widened": label != ladder[0][0],
+            "note": (f"Only {steps[0]['entry_roles']} entry-level roles matched the programmes' own categories, so the view was widened to "
+                     f"{label} ({steps[-1]['entry_roles']} roles)." if label != ladder[0][0] else None)}
+    return sel, sel_all, info, toks, taught, funcs, cats
 
 
-def _inst_selection(ctx, conn, query, inst, campus, unit, level, scope):
-    """Union of the entry-level rows of every programme the institution offers (optionally only
-    in the campus's city catchment). Returns (sel, sel_all, fields rows, taught, funcs, cats)."""
-    flds = catalogue.fields_of(inst["id"], unit, campus, level)[:MAX_FIELDS]
-    if not flds:
-        raise ValueError("No programmes match that institution, campus, unit and level.")
+def _programme_rows(ctx, toks, sel):
+    """Per-programme demand inside the unit's selection: one cheap row each."""
     cat_codes, ckeys = ctx.dim("category")
     fn_codes, fkeys = ctx.dim("function")
-    want_cats, want_funcs, taught, per_field = set(), set(), [], []
-    for r in flds:
-        p = catalogue.get(r["field"])
-        want_cats |= set(p["categories"])
-        want_funcs |= set(p["functions"])
-        taught += catalogue.skills_of(p)
-    cat_ok = np.zeros(len(ckeys) + 1, dtype=bool)
-    for i, k in enumerate(ckeys):
-        if k in want_cats:
-            cat_ok[i] = True
-    base = {k: v for k, v in query.items() if k not in ("function", "category")}
-    sel = lm.parse_filters(ctx, conn, base, defaults={"level": ["entry"]})
-    sel_all = lm.parse_filters(ctx, conn, base, skip=("level",))
-    if campus and scope == "catchment":
-        ctch = inst["catchments"].get(campus, [])
-        cic, cik = ctx.dim("city")
-        city_ok = np.zeros(len(cik) + 1, dtype=bool)
-        for i, k in enumerate(cik):
-            if k in ctch:
-                city_ok[i] = True
-        sel = lm.Sel(ctx, sel.mask & city_ok[cic], dict(sel.applied, city=ctch), sel.ignored)
-        sel_all = lm.Sel(ctx, sel_all.mask & city_ok[cic], dict(sel_all.applied, city=ctch), sel_all.ignored)
-    cm = cat_ok[cat_codes]
-    sel = lm.Sel(ctx, sel.mask & cm, dict(sel.applied, category=sorted(want_cats)), sel.ignored)
-    sel_all = lm.Sel(ctx, sel_all.mask & cm, dict(sel_all.applied, category=sorted(want_cats)), sel_all.ignored)
-    return sel, sel_all, flds, list(dict.fromkeys(taught))[:MAX_TAUGHT], sorted(want_funcs), sorted(want_cats)
-
-
-def _programme_rows(ctx, conn, query, sel, flds, priority):
-    """Per-programme demand inside the institution's selection: one cheap row each."""
-    cat_codes, ckeys = ctx.dim("category")
     cic, cik = ctx.dim("city")
     rows = []
-    for r in flds:
-        p = catalogue.get(r["field"])
+    for tid, name, _t, funcs, cats in toks:
         ok = np.zeros(len(ckeys) + 1, dtype=bool)
         for i, k in enumerate(ckeys):
-            if k in p["categories"]:
+            if k in cats or (not cats and k.split("/")[0] in funcs):
                 ok[i] = True
-        m = sel.mask & ok[cat_codes] & ctx.noagg
-        idx = np.flatnonzero(m)
+        idx = np.flatnonzero(sel.mask & ok[cat_codes] & ctx.noagg)
         n = int(len(idx))
         city = lm.top_counts(cic[idx], cik, 1) if n else []
-        emp = int(len(np.unique(ctx.ix.company[idx]))) if n else 0
-        rows.append({"field": r["field"], "name": p["name"], "level": r["level"], "discipline": p["discipline"], "titles": r["titles"],
-                     "specialisations": r["specialisations"][:6], "entry_roles": n, "employers": emp,
-                     "top_city": city[0][0] if city else None, "new_30d": int(ctx.newrow[idx].sum()) if n else 0,
-                     "roles_per_title": lm._r(n / r["titles"]) if r["titles"] else None})
+        rows.append({"id": tid, "name": name, "entry_roles": n, "employers": int(len(np.unique(ctx.ix.company[idx]))) if n else 0,
+                     "top_city": city[0][0] if city else None, "new_30d": int(ctx.newrow[idx].sum()) if n else 0})
     rows.sort(key=lambda r: -r["entry_roles"])
     return rows
 
 
-def lm_institution(ctx, conn, query):
-    inst, campus, unit = _inst_fields(lm._q1(query, "institution"))
-    level = lm._q1(query, "plevel").lower()
-    scope = lm._q1(query, "scope", "catchment" if campus else "all")
-    sel, sel_all, flds, taught, funcs, cats = _inst_selection(ctx, conn, query, inst, campus, unit, level, scope)
+def lm_unit(ctx, conn, query):
+    raw = lm._q1(query, "unit")
+    if raw:
+        u = _parse_unit(raw)
+    else:
+        u = {"label": lm._q1(query, "name") or "Unit", "cities": [c.lower() for c in lm._list(query, "city")],
+             "programmes": lm._list(query, "programmes")}
+        if not u["programmes"]:
+            raise ValueError("unit=Label~city1+city2~prog1+prog2 or programmes=a,b is required.")
+    sel, sel_all, info, toks, taught, funcs, cats = _union_selection(ctx, conn, query, u["programmes"], u["cities"],
+                                                                      lm._q1(query, "widen", "on") != "off")
     custom = [t.lower() for t in lm._list(query, "taught")]
     limit = lm._int(lm._q1(query, "limit"), 25, 1, 200)
-    home = _home_of(query)
-    priority = _priority(query)
-    core = _core(ctx, conn, query, sel, sel_all, custom or taught, "", funcs, limit, home, priority)
+    core = _core(ctx, conn, query, sel, sel_all, custom or taught, "", funcs, limit, _home_of(query), _priority(query))
     core["education_fit"] = None
-    prog = _programme_rows(ctx, conn, query, sel, flds, priority)
     return sel.env(
-        institution={"id": inst["id"], "name": inst["name"], "short": inst["short"], "campus": campus or None, "unit": unit or None,
-                     "level": level or None, "scope": scope,
-                     "catchment": inst["catchments"].get(campus, []) if campus else None},
-        programmes=prog, programmes_count=len(flds), titles=sum(r["titles"] for r in flds),
-        taught_basis="your own list (taught=)" if custom else "catalogue: the generic reading of each field the institution offers; replace with uploaded syllabi",
-        scope_note=("Demand is limited to the campus's city catchment (" + ", ".join(inst["catchments"].get(campus, [])) + ")."
-                    if campus and scope == "catchment" else "Demand is measured across the filters chosen, not limited to one campus city."),
-        method=lm.METHOD_ROLES + " " + PROGRAMME_NOTE + " An institution's rows are the union of its programmes' categories, so a role that "
-               "suits two programmes counts once. These are market-side figures: no placement, salary or outcome is taken from the institution.",
+        unit={"label": u["label"], "cities": u["cities"], "programmes": [{"id": t[0], "name": t[1]} for t in toks]},
+        widening=info, programmes_rows=_programme_rows(ctx, toks, sel),
+        taught_basis="your own list (taught=)" if custom else "the generic catalogue reading of each programme; replace it with your uploaded syllabi",
+        method=lm.METHOD_ROLES + " " + PROGRAMME_NOTE + " A unit's rows are the union of its programmes' categories, so a role that suits two "
+               "programmes counts once. Market-side figures only: no placement, salary or outcome is taken from you or from any peer.",
         **core)
 
 
-def lm_institution_compare(ctx, conn, query):
-    items = lm._list(query, "institutions")[:MAX_COMPARE]
-    if len(items) < 2:
-        raise ValueError("institutions= needs two or more, e.g. institutions=mahe:manipal,mahe:bengaluru,amity:noida.")
-    level = lm._q1(query, "plevel").lower()
+def lm_unit_compare(ctx, conn, query):
+    raws = []
+    for v in query.get("units") or []:
+        raws += [x for x in str(v).split("|") if x.strip()]
+    units = [_parse_unit(r) for r in raws[:MAX_UNITS]]
+    if len(units) < 2:
+        raise ValueError("units= needs two or more: Label~city1+city2~prog1+prog2|Label2~city~prog.")
     cols, matrix = [], {}
-    for it in items:
-        inst, campus, unit = _inst_fields(it)
-        scope = lm._q1(query, "scope", "catchment" if campus else "all")
-        sel, sel_all, flds, taught, funcs, cats = _inst_selection(ctx, conn, query, inst, campus, unit, level, scope)
-        prog = _programme_rows(ctx, conn, query, sel, flds, [])
+    cic, cik = ctx.dim("city")
+    sc, sk = ctx.dim("seniority")
+    for u in units:
+        sel, sel_all, info, toks, taught, funcs, cats = _union_selection(ctx, conn, query, u["programmes"], u["cities"])
+        prog = _programme_rows(ctx, toks, sel)
         rows = sel.rows[ctx.noagg[sel.rows]]
-        cic, cik = ctx.dim("city")
-        sc, sk = ctx.dim("seniority")
         n = int(len(rows))
         intern = int((sc[rows] == sk.index("internship")).sum()) if n and "internship" in sk else 0
-        cols.append({"id": it, "label": inst["short"] + (" " + next(c["name"] for c in inst["campuses"] if c["id"] == campus) if campus else "")
-                     + (" / " + unit.upper() if unit else ""), "institution": inst["id"], "campus": campus or None, "unit": unit or None,
-                     "programmes": len(flds), "titles": sum(r["titles"] for r in flds), "entry_roles": n,
+        top_emp = lm.top_counts(ctx.ix.company[rows], ctx.ix.v_company.values, 5, ctx.C + 1) if n else []
+        cols.append({"label": u["label"], "cities": u["cities"], "programmes": len(toks), "entry_roles": n,
                      "employers": int(len(np.unique(ctx.ix.company[rows]))) if n else 0, "new_30d": int(ctx.newrow[rows].sum()) if n else 0,
-                     "internship_share": lm._r(intern / n) if n else None,
-                     "cities": [{"key": k, "roles": c} for k, c in lm.top_counts(cic[rows], cik, 5)],
-                     "scope": scope, "catchment": inst["catchments"].get(campus) if campus else None,
-                     "top_programmes": [{"field": r["field"], "name": r["name"], "entry_roles": r["entry_roles"]} for r in prog[:5]]})
+                     "internship_share": lm._r(intern / n) if n else None, "widening": info,
+                     "cities_by_roles": [{"key": k, "roles": c} for k, c in lm.top_counts(cic[rows], cik, 5)] if n else [],
+                     "top_employers": [{"company": k, "roles": c} for k, c in top_emp],
+                     "top_programmes": prog[:5]})
         for r in prog:
-            matrix.setdefault(r["field"], {"field": r["field"], "name": r["name"], "cells": {}})["cells"][it] = {"entry_roles": r["entry_roles"], "titles": r["titles"]}
+            matrix.setdefault(r["id"], {"id": r["id"], "name": r["name"], "cells": {}})["cells"][u["label"]] = {"entry_roles": r["entry_roles"], "employers": r["employers"]}
     both = [m for m in matrix.values() if len(m["cells"]) >= 2]
     both.sort(key=lambda m: -sum(c["entry_roles"] for c in m["cells"].values()))
-    return {"as_of": lm._iso(ctx.ix.loaded_at), "institutions": cols, "shared_programmes": both[:40],
-            "only_in_one": sorted([{"field": m["field"], "name": m["name"], "in": list(m["cells"])[0]} for m in matrix.values() if len(m["cells"]) == 1],
+    return {"as_of": lm._iso(ctx.ix.loaded_at), "units": cols, "shared_programmes": both[:40],
+            "only_in_one": sorted([{"id": m["id"], "name": m["name"], "in": list(m["cells"])[0]} for m in matrix.values() if len(m["cells"]) == 1],
                                   key=lambda r: r["name"])[:60],
-            "method": lm.METHOD_ROLES + " Programmes are compared on market-side demand only, each measured in its own campus catchment when a campus is named. "
-                      "A peer institution's placements, fees or outcomes are never inferred: only the roles its programme fields face."}
+            "method": lm.METHOD_ROLES + " Units are compared on market-side demand only, each in its own cities. "
+                      "A peer's placements, fees or outcomes are never inferred: only the roles its programmes face."}
+
+
+# ---------------------------------------------------------------------------------------
+# Custom skills and concepts: say how a term is matched, and what it would find, before it is saved
+# ---------------------------------------------------------------------------------------
+def _near(term, vocab, n=5):
+    import difflib
+    out = difflib.get_close_matches(term, vocab, n=n, cutoff=0.6)
+    if len(out) < n:
+        first = term.split()[0] if term.split() else term
+        out += [v for v in vocab if first and len(first) >= 4 and first in v and v not in out][: n - len(out)]
+    return out[:n]
+
+
+def lm_match(ctx, conn, query):
+    terms = lm._list(query, "terms") or lm._list(query, "term")
+    if not terms:
+        raise ValueError("terms= is required: one or more skill names or keywords, comma separated.")
+    terms = list(dict.fromkeys(t.lower() for t in terms))[:12]
+    import hierarchical_tagger as ht
+    import taxonomy
+    ix = ctx.ix
+    sel = lm.parse_filters(ctx, conn, query)
+    sv = ix.v_skill
+    vocab = list(sv.values)
+    cic, cik = ctx.dim("city")
+    rows_out, union = [], np.zeros(ctx.n, dtype=bool)
+    aliases = {}
+    for alias, canon in taxonomy.SKILL_ALIASES.items():
+        aliases.setdefault(canon.lower(), []).append(alias)
+    for t in terms:
+        rs, rt = ctx.kw_rows(t)
+        a = rs[sel.mask[rs]]
+        b = rt[sel.mask[rt]]
+        ma = np.zeros(ctx.n, dtype=bool)
+        ma[a] = True
+        mb = np.zeros(ctx.n, dtype=bool)
+        mb[b] = True
+        both = ma & mb
+        either = ma | mb
+        union |= either
+        idx = np.flatnonzero(either & ctx.noagg)
+        pat = ht.SKILL_PATTERNS.get(t)
+        in_vocab = t in sv.codes
+        words = [w for w in re_split(t)]
+        if pat is not None:
+            how = [{"kind": "skill tag", "pattern": pat[0].pattern, "synonyms": _alts(pat[0].pattern),
+                    "note": "Our skill vocabulary reads the posting's description and tags a role with this skill when the pattern matches."}]
+        elif t in ht.TECH_KEYWORDS:
+            how = [{"kind": "skill tag", "pattern": ht.TECH_KEYWORDS[t].pattern, "synonyms": [],
+                    "note": "A technical keyword in our vocabulary, matched against the posting's description."}]
+        else:
+            how = [{"kind": "skill tag", "pattern": None, "synonyms": [],
+                    "note": "Not in our skill vocabulary, so no description pattern exists for it: only the title can match."}]
+        how.append({"kind": "title", "pattern": " ".join(words), "synonyms": [],
+                    "note": "A role also matches when every word of the term is a whole word of its title (case ignored). Words are not stemmed, so 'nurse' does not match 'nursing'."})
+        samples = []
+        if len(idx):
+            seen = set()
+            order = idx[np.argsort(~ctx.newrow[idx].astype(bool), kind="stable")]
+            for i in order:
+                key = (int(ix.title[i]), int(ix.company[i]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                samples.append({"title": ix.v_title.values[ix.title[i]], "company": ix.v_company.values[ix.company[i]],
+                                "city": cik[cic[i]] if 0 <= cic[i] < len(cik) else None,
+                                "matched_by": "skill and title" if both[i] else "skill tag" if ma[i] else "title"})
+                if len(samples) >= 5:
+                    break
+        n = int(len(idx))
+        sug = []
+        if n == 0:
+            near = _near(t, vocab)
+            if near:
+                sug.append({"kind": "vocabulary", "text": "Closest skills we track: " + ", ".join(near) + ". Use one of these to get a demand figure.", "terms": near})
+            ws = t.split()
+            if len(ws) > 1:
+                sug.append({"kind": "shorter", "text": f"Try a shorter phrase such as '{ws[-1]}' or '{ws[0]}': a title must contain every word you type.", "terms": [ws[-1], ws[0]]})
+            if t.endswith("s") and len(t) > 4:
+                sug.append({"kind": "singular", "text": f"Words are not stemmed; try '{t[:-1]}'.", "terms": [t[:-1]]})
+            if not sug:
+                sug.append({"kind": "none", "text": "No role under the current filters mentions it. Widen the filters or remove it; it will be kept as a topic with no demand figure.", "terms": []})
+        rows_out.append({"term": t, "in_vocabulary": in_vocab, "skill_label": taxonomy.skill_label(t) if in_vocab else None,
+                         "known_aliases": sorted(aliases.get(t, []))[:6], "how": how,
+                         "matches": {"roles": n, "via_skill_tag": int((ma & ctx.noagg).sum()), "via_title": int((mb & ctx.noagg).sum()),
+                                     "via_both": int((both & ctx.noagg).sum()),
+                                     "entry_roles": int(((ctx.lvl == 0) & either & ctx.noagg).sum()), "share": lm._r(n / max(1, int((sel.mask & ctx.noagg).sum())))},
+                         "samples": samples, "suggestions": sug})
+    tot = np.flatnonzero(union & ctx.noagg)
+    return sel.env(
+        terms=rows_out, union_roles=int(len(tot)), employers=int(len(np.unique(ix.company[tot]))) if len(tot) else 0,
+        where_matched=["Skill tags: the skills our reader extracts from the posting description (list of patterns shown per term).",
+                       "Title: whole words of the job title.", "Not searched: the free text of the description beyond those skill patterns, tags, or company names."],
+        method="Counts are live roles under the current filters, aggregators excluded; a role matching by skill and title counts once.")
+
+
+def re_split(t):
+    import re
+    return re.findall(r"[a-z0-9+#.]+", t.lower())
+
+
+def _alts(pattern):
+    """The literal alternatives inside a skill pattern, for display (best effort)."""
+    import re
+    out = []
+    for part in pattern.split("|"):
+        txt = re.sub(r"\(\?<!\[\\w\+#\]\)|\(\?!\[\\w\+#\]\)", "", part)
+        txt = txt.replace(r"\s+", " ").replace("[\\s-]?", "-").replace("(?:&|and)", "and")
+        txt = re.sub(r"\\(.)", r"\1", txt)
+        if txt.strip():
+            out.append(txt.strip())
+    return out[:12]
+
+
+_GROUPS = {}
+
+
+def _skill_area_map():
+    if "m" not in _GROUPS:
+        import hierarchical_tagger as ht
+        import taxonomy
+        m = {}
+        for aid, label, items in taxonomy.SKILL_AREAS:
+            for it in items:
+                m.setdefault(ht._skill_key(it), (aid, label))
+        _GROUPS["m"] = m
+    return _GROUPS["m"]
+
+
+def lm_skill_groups(ctx, conn, query):
+    """Every skill we track, grouped by taxonomy area, with live roles, searchable and sortable."""
+    import taxonomy
+    sel = lm.parse_filters(ctx, conn, query)
+    q = lm._q1(query, "q").lower()
+    sort = lm._q1(query, "sort", "roles")
+    if sort not in ("roles", "growth", "name", "entry"):
+        raise ValueError("sort must be roles, growth, name or entry.")
+    min_roles = lm._int(lm._q1(query, "min_roles"), 1, 0, 100000)
+    per = lm._int(lm._q1(query, "per_group"), 40, 1, 400)
+    area = lm._q1(query, "area").lower()
+    st = lm.skill_stats(ctx, sel.mask)
+    gfn = lm.growth_fn(ctx, conn, sel)
+    sv = ctx.ix.v_skill
+    amap = _skill_area_map()
+    groups = {}
+    for i, k in enumerate(sv.values):
+        n = int(st["roles"][i])
+        if n < min_roles or (q and q not in k):
+            continue
+        aid, alabel = amap.get(k, ("other", "Other skills"))
+        if area and aid != area:
+            continue
+        g = groups.setdefault(aid, {"area": aid, "label": alabel, "skills": [], "roles": 0})
+        g["skills"].append({"skill": k, "label": taxonomy.skill_label(k), "roles": n, "share": lm._r(n / sel.total) if sel.total else None,
+                            "entry_share": lm._r(st["entry"][i] / n) if n else None, "new_30d": int(st["new"][i])})
+        g["roles"] += n
+    out = []
+    for g in groups.values():
+        n_all = len(g["skills"])
+        if sort == "name":
+            g["skills"].sort(key=lambda r: r["skill"])
+        elif sort == "entry":
+            g["skills"].sort(key=lambda r: (-(r["entry_share"] or 0), -r["roles"]))
+        else:
+            g["skills"].sort(key=lambda r: -r["roles"])
+        g["count"] = n_all
+        g["skills"] = g["skills"][:per]
+        for r in g["skills"]:
+            r["growth_4w"] = gfn(r["skill"])
+        if sort == "growth":
+            g["skills"].sort(key=lambda r: (r["growth_4w"] is None, -(r["growth_4w"] or 0)))
+        out.append(g)
+    out.sort(key=lambda g: -g["roles"])
+    return sel.env(groups=out, areas=[{"area": g["area"], "label": g["label"], "count": g["count"]} for g in out],
+                   skills_total=sum(g["count"] for g in out),
+                   method=lm.METHOD_ROLES + " Skills are the tags our reader extracts from posting descriptions; areas follow the onboarding skill list. "
+                          "A skill we do not track has no entry here: add it as a custom skill and use lm_match to see how it would be found.")
 
 
 ENDPOINTS = {"lm_programmes": lm_programmes, "lm_programme": lm_programme, "lm_programme_compare": lm_programme_compare,
-             "lm_institutions": lm_institutions, "lm_institution": lm_institution, "lm_institution_compare": lm_institution_compare}
+             "lm_unit": lm_unit, "lm_unit_compare": lm_unit_compare, "lm_match": lm_match, "lm_skill_groups": lm_skill_groups}
 lm.ENDPOINTS.update(ENDPOINTS)

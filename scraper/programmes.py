@@ -2,7 +2,7 @@
 specialisation, each programme mapped to the skills it teaches and to the job functions and
 categories its graduates enter.
 
-Built from published programme lists (MAHE, Amity) plus common programmes; provenance and the
+A reviewed generic taxonomy on the Indian regulators' degree nomenclature; provenance and the
 builder live in data/programmes.json's _meta and scripts/maintenance/build_programmes.py. Pure
 data access: no database, no index. Demand numbers come from labour_market_edu.py, which reads
 this module for the mapping.
@@ -86,7 +86,7 @@ def programme_view(p: dict, full: bool = True) -> dict:
     d = _load()
     disc = d["disc"][p["discipline"]]
     out = {"id": p["id"], "name": p["name"], "discipline": p["discipline"], "discipline_name": disc["name"],
-           "group": disc["group"], "levels": p["levels"], "sources": p["sources"], "units": p["units"],
+           "group": disc["group"], "levels": p["levels"], "sources": p["sources"],
            "functions": p["functions"], "categories": p["categories"],
            "specialisation_count": len(p["specialisations"])}
     if p.get("preset_id"):
@@ -132,23 +132,35 @@ def _tokens(s: str) -> set:
     return {w for w in _WORD.findall((s or "").lower()) if w not in _STOP and len(w) > 1}
 
 
+def _degrees(p: dict) -> set:
+    out = p.get("_deg")
+    if out is None:
+        out = p["_deg"] = {re.sub(r"[^a-z0-9]", "", d["degree"].lower()) for ds in p["levels"].values() for d in ds}
+    return out
+
+
 def search(q: str, level: str = "", limit: int = 20) -> list:
     """Programmes ranked by how well the query matches name, alias or specialisation. Exact
     id/name matches first, then token overlap; programmes that do not offer `level` are skipped."""
     qt = _tokens(q)
     ql = (q or "").strip().lower()
+    qn = re.sub(r"[^a-z0-9]", "", ql)
     scored = []
     for p in all_programmes():
         if level and level not in p["levels"]:
             continue
         s = 0.0
         names = [p["name"]] + p["aliases"]
+        if qn and qn in _degrees(p):
+            s = 60                                    # the degree itself: "B.Des", "BHM", "MBBS"
         if ql and (ql == p["id"] or ql in (n.lower() for n in names)):
             s = 100
+        if s >= 100:
+            pass
         elif qt:
             best = max((len(qt & _tokens(n)) / max(1, len(qt | _tokens(n))) for n in names), default=0)
             sp = max((len(qt & _tokens(x["name"])) / max(1, len(qt)) for x in p["specialisations"]), default=0)
-            s = 10 * max(best, 0.45 * sp)
+            s = max(s, 10 * max(best, 0.45 * sp))
             if ql and any(ql in n.lower() for n in names):
                 s += 4
         if s > 0:
@@ -162,48 +174,3 @@ def best_match(name: str, level: str = "", min_score: float = 2.0) -> list:
     token-overlap score, shown to the user; never a silent answer)."""
     return [m for m in search(name, level, 3) if m["score"] >= min_score] or \
            [m for m in search(name, "", 3) if m["score"] >= min_score]
-
-
-# ------------------------------------------------------------------ institutions
-def institutions() -> list:
-    return _load()["d"].get("institutions", [])
-
-
-def institution(iid: str) -> Optional[dict]:
-    iid = (iid or "").strip().lower()
-    return next((i for i in institutions() if i["id"] == iid), None)
-
-
-def titles(inst: str = "", unit: str = "", campus: str = "", level: str = "", field: str = "") -> list:
-    """Published programme titles, filtered. `unit` is a MAHE unit code or an Amity school code
-    (Amity's school is inferred from the field; see the institution's units_basis)."""
-    out = []
-    for t in _load()["d"].get("titles", []):
-        if inst and t["inst"] != inst:
-            continue
-        if unit and unit != t.get("unit") and unit not in t.get("schools", []):
-            continue
-        if campus and campus not in t["campuses"]:
-            continue
-        if level and t["level"] != level:
-            continue
-        if field and t["field"] != field:
-            continue
-        out.append(t)
-    return out
-
-
-def fields_of(inst: str, unit: str = "", campus: str = "", level: str = "") -> list:
-    """[{field, level, titles, specialisations}] the institution offers (by published titles that
-    map to a catalogue field), most titles first."""
-    agg: dict = {}
-    for t in titles(inst, unit, campus, level):
-        if not t["field"]:
-            continue
-        a = agg.setdefault((t["field"], t["level"]), {"field": t["field"], "level": t["level"], "titles": 0, "specialisations": set()})
-        a["titles"] += 1
-        if t.get("specialisation"):
-            a["specialisations"].add(t["specialisation"])
-    rows = [dict(a, specialisations=sorted(a["specialisations"])) for a in agg.values()]
-    rows.sort(key=lambda r: (-r["titles"], r["field"]))
-    return rows

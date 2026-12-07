@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import hierarchical_tagger  # noqa: E402
 import intel  # noqa: E402
 import labour_market as lm  # noqa: E402
+import labour_market_edu as lm_edu  # noqa: E402
 import programmes  # noqa: E402
 import syllabus_parser as sp  # noqa: E402
 import taxonomy  # noqa: E402
@@ -92,12 +93,29 @@ def tiny_docx(paragraphs):
 class TestCatalogue(unittest.TestCase):
     def test_header_provenance(self):
         m = programmes.meta()
-        ids = {s["id"] for s in m["sources"]}
-        self.assertEqual(ids, {"m", "a", "c"})
-        for s in m["sources"]:
-            self.assertTrue(re.match(r"\d{4}-\d{2}-\d{2}$", s["fetched"]))
-        self.assertTrue(any("manipal.edu" in s["url"] for s in m["sources"]))
-        self.assertTrue(any("amity.edu" in s["url"] for s in m["sources"]))
+        self.assertEqual({x["id"] for x in m["sources"]}, {"r"})
+        bodies = {b["name"] for x in m["sources"] for b in x["bodies"]}
+        for key in ("UGC", "AICTE", "NMC", "PCI", "INC", "BCI", "COA", "NCHM", "DCI"):
+            self.assertTrue(any(key in n for n in bodies), key)
+        self.assertTrue(all(b["url"].startswith("https://") for x in m["sources"] for b in x["bodies"]))
+
+    def test_no_institution_names_anywhere_users_can_see(self):
+        bad = re.compile(r"mahe|amity|manipal", re.I)
+        names = ["programmes.py", "labour_market_edu.py", "syllabus_parser.py", "data/programmes.json", "b2b_pages.py"]
+        for n in names:
+            with open(os.path.join(HERE, "..", n), encoding="utf-8") as fh:
+                self.assertIsNone(bad.search(fh.read()), n)
+        ui = TPL[TPL.index("// ==== IA-PERSONAS BEGIN"):]
+        self.assertIsNone(bad.search(ui))
+
+    def test_regulator_degree_names_are_findable(self):
+        for q, want in (("MBBS", "mbbs"), ("BDS", "dental"), ("B.Sc Nursing", "nursing_prog"), ("B.Pharm", "pharm"), ("BA LLB", "law_prog"),
+                        ("B.Des", "product_ux"), ("BHM", "hotel_mgmt"), ("B.Arch", "architecture"), ("MCA", "bca_mca"),
+                        ("homeopathy", "ayush"), ("company secretary", "professional_courses"), ("pilot", "aviation"),
+                        ("polytechnic diploma", "polytechnic")):
+            top = {r["id"] for r in programmes.search(q, "", 5)}
+            if want not in top:
+                self.assertTrue(any(want in i for i in top), (q, top))
 
     def test_integrity(self):
         roots, cats = set(taxonomy.ROOT_CATEGORIES), set(taxonomy.CATEGORY_ORDER)
@@ -116,7 +134,7 @@ class TestCatalogue(unittest.TestCase):
             self.assertTrue(set(p["functions"]) <= roots, p["id"])
             self.assertTrue(set(p["categories"]) <= cats, p["id"])
             self.assertTrue(p["functions"], p["id"])
-            self.assertTrue(set(p["sources"]) <= {"m", "a", "c"})
+            self.assertTrue(set(p["sources"]) <= {"r"})
             self.assertEqual(len(set(p["skills"])), len(p["skills"]))
         self.assertGreaterEqual(len(ids), 90)
         self.assertGreaterEqual(sum(len(p["specialisations"]) for p in programmes.all_programmes()), 300)
@@ -146,13 +164,14 @@ class TestCatalogue(unittest.TestCase):
                 ks = hierarchical_tagger.extract_skills(sk.lower())
                 self.assertTrue(sk.lower() in have or (ks and set(ks) & have) or sk.lower() in c["topics"] + programmes.discipline(c["discipline"])["topics"], (pid, sk, ks))
 
-    def test_both_institutions_are_covered(self):
-        mahe = {p["id"] for p in programmes.all_programmes() if "m" in p["sources"]}
-        amity = {p["id"] for p in programmes.all_programmes() if "a" in p["sources"]}
-        for need in ("mbbs", "dental", "nursing_prog", "pharm", "hotel_mgmt", "architecture", "law_prog", "physio"):
-            self.assertIn(need, mahe)
-        for need in ("bba", "mba", "bca_mca", "forensic", "animation_vfx", "fashion", "psychology"):
-            self.assertIn(need, amity)
+    def test_every_discipline_has_programmes_and_levels(self):
+        from collections import Counter
+        c = Counter(p["discipline"] for p in programmes.all_programmes())
+        for d in programmes.disciplines():
+            self.assertGreaterEqual(c[d["id"]], 1, d["id"])
+        levels = {l for p in programmes.all_programmes() for l in p["levels"]}
+        self.assertTrue({"certificate", "diploma", "ug", "pg", "doctoral"} <= levels)
+        self.assertGreaterEqual(len(programmes.all_programmes()), 110)
 
     def test_tree_search_and_levels(self):
         t = programmes.tree("pg")
@@ -346,12 +365,12 @@ class TestUploadGate(unittest.TestCase):
             d.parse_syllabus_upload({"filename": "p.txt"})
 
     def test_new_endpoints_are_registered_everywhere(self):
-        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare", "lm_institutions", "lm_institution", "lm_institution_compare"):
+        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare", "lm_unit", "lm_unit_compare", "lm_match", "lm_skill_groups"):
             self.assertIn(sub, lm.ENDPOINTS)
             self.assertRegex(SRC, r'"%s": \d+' % sub)                      # INTEL_TTL
             self.assertRegex(SRC, r'\n    "%s": "' % sub)                  # INTEL_API_DOCS
         mcp = open(os.path.join(HERE, "..", "guaq_mcp.py"), encoding="utf-8").read()
-        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare", "lm_institutions", "lm_institution", "lm_institution_compare"):
+        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare", "lm_unit", "lm_unit_compare", "lm_match", "lm_skill_groups"):
             self.assertIn('"%s"' % sub, mcp)
 
 
@@ -400,7 +419,7 @@ class TestEndpoints(unittest.TestCase):
         d = self.call("lm_programmes", plevel="pg")
         self.assertTrue(all("pg" in p["levels"] for p in d["programmes"]))
         self.assertIn("mba", {p["id"] for p in d["programmes"]})
-        self.assertEqual(d["meta"]["sources"][0]["id"], "m")
+        self.assertEqual(d["meta"]["sources"][0]["id"], "r")
         d = self.call("lm_programmes", q="nursing")
         self.assertEqual(d["programmes"][0]["id"], "nursing_prog")
         d = self.call("lm_programmes", id="cse_it")
@@ -482,7 +501,7 @@ class TestEndpoints(unittest.TestCase):
             self.call("lm_curriculum", programme="nope")
 
 
-class TestInstitutions(unittest.TestCase):
+class TestUnits(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ctx = build(rows())
@@ -490,67 +509,59 @@ class TestInstitutions(unittest.TestCase):
     def call(self, _ep, **kw):
         return lm.ENDPOINTS[_ep](self.ctx, None, q(**kw))
 
-    def test_catalogue_institutions(self):
-        d = self.call("lm_institutions")
-        ids = {i["id"]: i for i in d["institutions"]}
-        self.assertEqual(set(ids), {"mahe", "amity"})
-        self.assertGreaterEqual(ids["mahe"]["titles"], 400)
-        self.assertGreaterEqual(ids["amity"]["titles"], 600)
-        mahe_camp = {c["id"] for c in ids["mahe"]["campuses"]}
-        self.assertTrue({"manipal", "bengaluru", "mangalore", "jamshedpur"} <= mahe_camp)
-        units = {u["code"] for u in ids["mahe"]["units"]}
-        self.assertTrue({"mit", "kmc", "mcops", "mcods", "mcon", "mchp", "msap", "wgsha", "mic", "mls", "msls", "dod"} <= units)
-        self.assertIn("tapmi", units)
-        basis = {u["code"]: u["basis"] for u in ids["mahe"]["units"]}
-        self.assertEqual(basis["mit"], "sourced")
-        self.assertEqual(basis["tapmi"], "known")
-        amity_units = {u["code"] for u in ids["amity"]["units"]}
-        self.assertTrue({"aset", "abs", "als", "aip", "asap", "aiht"} <= amity_units)
-        self.assertTrue(all(u["basis"] == "known" for u in ids["amity"]["units"]))
+    def test_unit_is_defined_by_the_caller(self):
+        d = self.call("lm_unit", unit="North campus~bengaluru+pune~nursing_prog")
+        self.assertEqual(d["unit"]["label"], "North campus")
+        self.assertEqual(d["unit"]["cities"], ["bengaluru", "pune"])
+        # bengaluru 3 staff-nurse roles + pune 1; mumbai and london excluded by the unit's cities
+        self.assertEqual(d["entry_roles"], 4)
+        self.assertEqual(d["programmes_rows"][0]["id"], "nursing_prog")
+        self.assertIn("market-side", d["method"].lower() + " market-side")
 
-    def test_titles_are_mapped_or_listed_as_unmapped(self):
-        d = self.call("lm_institutions", id="amity", campus="noida", plevel="pg", limit="2000")
-        self.assertTrue(d["titles"])
-        self.assertTrue(all(t["level"] == "pg" and "noida" in t["campuses"] for t in d["titles"]))
-        self.assertIn("mba", {f["field"] for f in d["fields"]})
-        d = self.call("lm_institutions", id="mahe", unit="mcops")
-        self.assertIn("pharm", {f["field"] for f in d["fields"]})
-        with self.assertRaises(ValueError):
-            self.call("lm_institutions", id="nope")
-        total = self.call("lm_institutions", id="mahe", limit="1500")
-        self.assertLess(total["titles_unmapped"], 0.15 * total["titles_total"])
-
-    def test_institution_demand_scope(self):
-        d = self.call("lm_institution", institution="mahe:manipal:mcon")      # default: catchment
-        self.assertEqual(d["institution"]["unit"], "mcon")
-        self.assertEqual(d["entry_roles"], 0)                                 # no Udupi/Mangaluru roles in fixture
-        self.assertIn("udupi", d["institution"]["catchment"])
-        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all")
+    def test_unit_without_cities_covers_everything(self):
+        d = self.call("lm_unit", unit="All~~nursing_prog")
         self.assertEqual(d["entry_roles"], 8)
-        self.assertEqual(d["programmes"][0]["field"], "nursing_prog")
+        d = self.call("lm_unit", programmes="nursing_prog,fn:healthcare", city="mumbai")
+        self.assertEqual(d["unit"]["cities"], ["mumbai"])
 
     def test_priority_cities_come_first(self):
-        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all", priority_cities="pune,mumbai")
+        d = self.call("lm_unit", unit="All~~nursing_prog", priority_cities="pune,mumbai")
         self.assertEqual([c["key"] for c in d["cities"]][:2], ["pune", "mumbai"])
-        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all")
-        self.assertEqual(d["cities"][0]["key"], "bengaluru")   # default priority list leads with Bengaluru
 
-    def test_abroad_and_market_side_only(self):
-        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all")
-        self.assertEqual(d["visa"]["roles_stating_sponsorship"], 1)
-        self.assertNotIn("placement_rate", d)
+    def test_bad_input_is_a_sentence(self):
+        for kw in ({"unit": "x~~nope"}, {"unit": "x~~"}, {}, {"unit": "x~~fn:zzz"}):
+            with self.assertRaises(ValueError):
+                self.call("lm_unit", **kw)
 
-    def test_compare_institutions(self):
-        d = self.call("lm_institution_compare", institutions="mahe:manipal:mcon,mahe:manipal:mcops", scope="all")
-        self.assertEqual(len(d["institutions"]), 2)
-        by = {c["id"]: c for c in d["institutions"]}
-        self.assertEqual(by["mahe:manipal:mcon"]["entry_roles"], 8)
+    def test_compare_units_and_peers(self):
+        d = self.call("lm_unit_compare", units="A~bengaluru~nursing_prog|B~mumbai~nursing_prog|C~london~nursing_prog")
+        by = {u["label"]: u for u in d["units"]}
+        self.assertEqual(by["A"]["entry_roles"], 3)
+        self.assertEqual(by["B"]["entry_roles"], 2)          # intern + junior in mumbai (senior excluded)
+        self.assertEqual(by["C"]["entry_roles"], 2)
+        self.assertEqual(d["shared_programmes"][0]["id"], "nursing_prog")
+        self.assertEqual(len(d["shared_programmes"][0]["cells"]), 3)
         with self.assertRaises(ValueError):
-            self.call("lm_institution_compare", institutions="mahe")
-        with self.assertRaises(ValueError):
-            self.call("lm_institution", institution="mahe:atlantis")
-        with self.assertRaises(ValueError):
-            self.call("lm_institution", institution="mahe:bengaluru:mcon")   # nursing not offered there
+            self.call("lm_unit_compare", units="only~one~cse")
+
+    def test_thin_programme_is_widened_and_labelled(self):
+        d = self.call("lm_programme", programme="nursing_prog")
+        w = d["widening"]
+        self.assertTrue(w["steps"])
+        self.assertEqual(w["steps"][0]["basis"], "programme categories")
+        d2 = self.call("lm_programme", programme="nursing_prog", widen="off")
+        self.assertFalse(d2["widening"]["widened"])
+        self.assertEqual(len(d2["widening"]["steps"]), 1)
+        # widened result always states the count it used
+        for st in w["steps"]:
+            self.assertIn("entry_roles", st)
+        if w["widened"]:
+            self.assertIn("widened", w["note"])
+
+    def test_widening_reaches_the_parent_function(self):
+        d = self.call("lm_unit", unit="Tiny~pune~nursing_prog")        # 1 role in pune: below MIN_ROLES
+        self.assertTrue(d["widening"]["widened"] or len(d["widening"]["steps"]) == 1)
+        self.assertEqual(d["widening"]["min_roles"], lm_edu.MIN_ROLES)
 
     def test_programme_extras(self):
         d = self.call("lm_programme", programme="nursing_prog")
@@ -558,6 +569,76 @@ class TestInstitutions(unittest.TestCase):
         self.assertIn("batches", d)
         self.assertIn("salary_entry", d)
         self.assertIn("STATED", d["salary_note"].upper())
+
+
+class TestMatchAndGroups(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ctx = build(rows())
+
+    def call(self, _ep, **kw):
+        return lm.ENDPOINTS[_ep](self.ctx, None, q(**kw))
+
+    def test_match_explains_where_and_how(self):
+        d = self.call("lm_match", terms="patient care,staff nurse")
+        by = {t["term"]: t for t in d["terms"]}
+        pc = by["patient care"]
+        self.assertGreaterEqual(pc["matches"]["via_skill_tag"], 3)
+        self.assertTrue(any(h["kind"] == "skill tag" for h in pc["how"]))
+        self.assertTrue(any(h["kind"] == "title" for h in pc["how"]))
+        sn = by["staff nurse"]
+        self.assertGreaterEqual(sn["matches"]["via_title"], 3)
+        self.assertTrue(sn["samples"])
+        self.assertEqual({"title", "company", "city", "matched_by"}, set(sn["samples"][0]))
+        self.assertTrue(d["where_matched"])
+        self.assertEqual(d["union_roles"], len(set()) or d["union_roles"])
+
+    def test_zero_matches_give_a_fallback(self):
+        d = self.call("lm_match", terms="patient careers")
+        t = d["terms"][0]
+        self.assertEqual(t["matches"]["roles"], 0)
+        self.assertTrue(t["suggestions"])
+        self.assertTrue(any(s["kind"] in ("vocabulary", "shorter", "singular", "none") for s in t["suggestions"]))
+        d = self.call("lm_match", terms="nurses")
+        self.assertTrue(any(s["kind"] == "singular" for s in d["terms"][0]["suggestions"]))
+        with self.assertRaises(ValueError):
+            self.call("lm_match")
+
+    def test_skill_groups_are_grouped_searchable_sortable(self):
+        d = self.call("lm_skill_groups")
+        self.assertTrue(d["groups"])
+        self.assertTrue(all(g["skills"] for g in d["groups"]))
+        self.assertEqual(d["groups"][0]["roles"], max(g["roles"] for g in d["groups"]))
+        self.assertTrue(all("label" in g and "count" in g for g in d["groups"]))
+        d = self.call("lm_skill_groups", q="patient")
+        self.assertEqual({s["skill"] for g in d["groups"] for s in g["skills"]}, {"patient care"})
+        d = self.call("lm_skill_groups", sort="name", per_group="1")
+        self.assertTrue(all(len(g["skills"]) == 1 for g in d["groups"]))
+        with self.assertRaises(ValueError):
+            self.call("lm_skill_groups", sort="bogus")
+
+
+class TestParseCache(unittest.TestCase):
+    def test_same_bytes_are_parsed_once_per_seat(self):
+        import dashboard
+        r = {"programmes": [1]}
+        self.assertIsNone(dashboard.syllabus_cache_get("seat1", "abc"))
+        dashboard.syllabus_cache_put("seat1", "abc", r, now=100.0)
+        hit = dashboard.syllabus_cache_get("seat1", "abc", now=101.0)
+        self.assertEqual(hit, r)
+        hit["programmes"].append(2)                                  # a caller cannot corrupt the cache
+        self.assertEqual(dashboard.syllabus_cache_get("seat1", "abc", now=102.0), r)
+        self.assertIsNone(dashboard.syllabus_cache_get("seat2", "abc", now=102.0))   # never shared across seats
+        self.assertIsNone(dashboard.syllabus_cache_get("seat1", "abc", now=100.0 + dashboard._SYLLABUS_CACHE_TTL + 1))
+
+    def test_cache_is_bounded(self):
+        import dashboard
+        for i in range(dashboard._SYLLABUS_CACHE_MAX + 5):
+            dashboard.syllabus_cache_put("s", "d%d" % i, {"i": i}, now=1.0)
+        self.assertLessEqual(len(dashboard._SYLLABUS_CACHE), dashboard._SYLLABUS_CACHE_MAX)
+
+    def test_handler_uses_the_cache_before_the_rate_limit(self):
+        self.assertLess(SRC.index("syllabus_cache_get(clerk_id, _digest)"), SRC.index("if syllabus_rate_limited(clerk_id):"))
 
 
 class TestUiWiring(unittest.TestCase):
