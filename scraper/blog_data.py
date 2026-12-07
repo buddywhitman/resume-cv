@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-06T17:02:03Z'
+BLOG_AS_OF = '2026-12-07T05:35:12Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-analyst-jobs-for-freshers-india', '2026-12-07T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('entry-level-jobs-by-city-india', '2026-12-07T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'), ('work-from-home-jobs-for-freshers-india', '2026-12-07T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-analyst-jobs-for-freshers-india', '2026-12-07T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'), ('work-from-home-jobs-for-freshers-india', '2026-12-07T08:30:00Z'))
 
-BLOG_SLUGS = ('tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -19658,12 +19658,402 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                              'Seniority is '
                                                              'Employed&#x27;s '
                                                              'rule-based '
-                                                             'tag.</p>'}}
+                                                             'tag.</p>'},
+  'entry-level-jobs-by-city-india': { 'slug': 'entry-level-jobs-by-city-india',
+                                      'title': 'Which Indian City Has the Most '
+                                               'Entry-Level Jobs? A '
+                                               'City-by-City Breakdown',
+                                      'description': 'Bengaluru has the most '
+                                                     'entry-level roles live '
+                                                     'on employer career '
+                                                     'sites, but Delhi NCR, '
+                                                     'Mumbai and Chennai give '
+                                                     'freshers a larger share. '
+                                                     'Counts, employers and '
+                                                     'role types by city.',
+                                      'seo_title': 'Entry-Level Jobs by City '
+                                                   'in India (December 2026)',
+                                      'seo_description': 'Bengaluru, Delhi '
+                                                         'NCR, Mumbai, '
+                                                         'Hyderabad, Pune and '
+                                                         'Chennai compared on '
+                                                         'live entry-level '
+                                                         'roles, top employers '
+                                                         'and role types, from '
+                                                         'employer career '
+                                                         'sites.',
+                                      'published_at': '2026-12-07T03:30:00Z',
+                                      'updated_at': '2026-12-07T03:30:00Z',
+                                      'author': { 'name': 'Guaq AI Research '
+                                                          'Team',
+                                                  'role': 'Career and Hiring '
+                                                          'Research',
+                                                  'url': 'https://jobs.guaqai.me',
+                                                  'avatar_url': '/assets/brand/wordmark-light.png'},
+                                      'category': 'Market Intelligence',
+                                      'tags': [ 'cities',
+                                                'freshers',
+                                                'bengaluru',
+                                                'delhi-ncr',
+                                                'entry-level'],
+                                      'reading_time_minutes': 6,
+                                      'word_count': 813,
+                                      'featured': False,
+                                      'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                      'faqs': [ { 'question': 'Which city is '
+                                                              'best for '
+                                                              'freshers to '
+                                                              'find a job in '
+                                                              'India?',
+                                                  'answer': 'By count, '
+                                                            'Bengaluru: 2,553 '
+                                                            'entry-level roles '
+                                                            'were live on '
+                                                            'employer career '
+                                                            'sites in the '
+                                                            'Employed index '
+                                                            'between 5 '
+                                                            'November and 5 '
+                                                            'December 2026. By '
+                                                            'share, Delhi NCR '
+                                                            '(23.3% of its '
+                                                            'live roles are '
+                                                            'entry-level) and '
+                                                            'Mumbai (22.0%) '
+                                                            'are friendlier to '
+                                                            'freshers than '
+                                                            'Bengaluru '
+                                                            '(14.8%). The best '
+                                                            'city depends on '
+                                                            'the kind of role '
+                                                            'you want.'},
+                                                { 'question': 'Is Bengaluru '
+                                                              'only good for '
+                                                              'software '
+                                                              'freshers?',
+                                                  'answer': 'Software is the '
+                                                            'largest '
+                                                            'entry-level '
+                                                            'family in '
+                                                            'Bengaluru in the '
+                                                            'Employed index '
+                                                            '(280 roles by '
+                                                            'title), but '
+                                                            'sales, marketing, '
+                                                            'finance and data '
+                                                            'roles together '
+                                                            'outnumber it '
+                                                            'there.'},
+                                                { 'question': 'Which city has '
+                                                              'the most '
+                                                              'non-tech '
+                                                              'fresher jobs?',
+                                                  'answer': 'Delhi NCR. In the '
+                                                            'Employed index '
+                                                            'snapshot, 28.6% '
+                                                            "of NCR's "
+                                                            'entry-level roles '
+                                                            'are tagged '
+                                                            'business and '
+                                                            '14.0% finance, '
+                                                            'against 8.4% '
+                                                            'tech.'}],
+                                      'cross_links': [ { 'label': 'India '
+                                                                  'entry-level '
+                                                                  'hiring, '
+                                                                  'December '
+                                                                  '2026',
+                                                         'url': '/blogs/india-entry-level-hiring-snapshot-december-2026'},
+                                                       { 'label': 'Browse live '
+                                                                  'roles by '
+                                                                  'city',
+                                                         'url': '/feed'}],
+                                      'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                      'roles '
+                                                                                      'confirmed '
+                                                                                      'live '
+                                                                                      'on '
+                                                                                      'employer '
+                                                                                      'career '
+                                                                                      'sites, '
+                                                                                      '5 '
+                                                                                      'November '
+                                                                                      'to '
+                                                                                      '5 '
+                                                                                      'December '
+                                                                                      '2026; '
+                                                                                      'city '
+                                                                                      'mapped '
+                                                                                      'from '
+                                                                                      'the '
+                                                                                      'posting '
+                                                                                      'location"'}],
+                                      'toc': [ { 'id': '1-the-cities-side-by-side',
+                                                 'text': '1. The cities side '
+                                                         'by side',
+                                                 'level': 2},
+                                               { 'id': '2-bengaluru-the-biggest-pool-led-by-software',
+                                                 'text': '2. Bengaluru: the '
+                                                         'biggest pool, led by '
+                                                         'software',
+                                                 'level': 2},
+                                               { 'id': '3-delhi-ncr-the-strongest-city-for-non-tech-freshers',
+                                                 'text': '3. Delhi NCR: the '
+                                                         'strongest city for '
+                                                         'non-tech freshers',
+                                                 'level': 2},
+                                               { 'id': '4-mumbai-finance-operations-and-media',
+                                                 'text': '4. Mumbai: finance, '
+                                                         'operations and media',
+                                                 'level': 2},
+                                               { 'id': '5-hyderabad-pune-and-chennai',
+                                                 'text': '5. Hyderabad, Pune '
+                                                         'and Chennai',
+                                                 'level': 2},
+                                               { 'id': '6-kolkata-and-ahmedabad-smaller-but-open-to-graduates',
+                                                 'text': '6. Kolkata and '
+                                                         'Ahmedabad: smaller, '
+                                                         'but open to '
+                                                         'graduates',
+                                                 'level': 2},
+                                               { 'id': 'how-to-use-this',
+                                                 'text': 'How to use this',
+                                                 'level': 2},
+                                               { 'id': 'limits',
+                                                 'text': 'Limits',
+                                                 'level': 3}],
+                                      'html': '<p><strong>Bengaluru has the '
+                                              'most entry-level jobs in India, '
+                                              'but it is not the easiest city '
+                                              'for freshers.</strong> In the '
+                                              'Employed index, 2,553 '
+                                              'entry-level roles were live in '
+                                              'Bengaluru between 5 November '
+                                              'and 5 December 2026, more than '
+                                              'any other city. Yet only 14.8% '
+                                              'of Bengaluru&#x27;s live roles '
+                                              'in the Employed index are '
+                                              'entry-level, against 23.3% in '
+                                              'Delhi NCR and 22.0% in Mumbai. '
+                                              'If you are not set on software, '
+                                              'NCR, Mumbai and Chennai offer a '
+                                              'better ratio of openings meant '
+                                              'for you.</p>\n'
+                                              '<p>All figures count roles that '
+                                              'employers published on their '
+                                              'own career sites, as read by '
+                                              'the Employed index, not '
+                                              'job-board reposts.</p>\n'
+                                              '<p>Checked on 5 December '
+                                              '2026.</p>\n'
+                                              '<h2 '
+                                              'id="1-the-cities-side-by-side" '
+                                              'class="blog-heading"><a '
+                                              'href="#1-the-cities-side-by-side" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 1. The '
+                                              'cities side by side</h2>\n'
+                                              '<div class="table-wrap"><table '
+                                              'class="reftable"><thead><tr><th>City</th><th>Entry-level '
+                                              'roles</th><th>Entry share of '
+                                              'the city&#x27;s live '
+                                              'roles</th><th>Distinct '
+                                              'employers hiring at entry '
+                                              'level</th></tr></thead><tbody><tr><td>Bengaluru</td><td>2,553</td><td>14.8%</td><td>677</td></tr><tr><td>Delhi '
+                                              'NCR</td><td>1,528</td><td>23.3%</td><td>546</td></tr><tr><td>Mumbai</td><td>1,017</td><td>22.0%</td><td>422</td></tr><tr><td>Hyderabad</td><td>704</td><td>15.0%</td><td>289</td></tr><tr><td>Pune</td><td>579</td><td>14.8%</td><td>258</td></tr><tr><td>Chennai</td><td>569</td><td>20.9%</td><td>246</td></tr><tr><td>Kolkata</td><td>125</td><td>23.8%</td><td>44</td></tr><tr><td>Ahmedabad</td><td>115</td><td>24.2%</td><td>73</td></tr></tbody></table></div>\n'
+                                              '<p>Source: Employed index, '
+                                              'entry-level India roles '
+                                              '(internship, new grad or '
+                                              'junior, as tagged by Employed) '
+                                              'live 5 November to 5 December '
+                                              '2026. Delhi NCR = Delhi, '
+                                              'Gurugram, Noida, Ghaziabad and '
+                                              'Faridabad.</p>\n'
+                                              '<p>The second column is the one '
+                                              'most people skip. A high count '
+                                              'with a low share, as in '
+                                              'Bengaluru and Pune, means a '
+                                              'large market where most '
+                                              'openings want experience. A '
+                                              'lower count with a high share, '
+                                              'as in NCR, Mumbai and Chennai, '
+                                              'means a smaller market more '
+                                              'open to graduates.</p>\n'
+                                              '<h2 '
+                                              'id="2-bengaluru-the-biggest-pool-led-by-software" '
+                                              'class="blog-heading"><a '
+                                              'href="#2-bengaluru-the-biggest-pool-led-by-software" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 2. '
+                                              'Bengaluru: the biggest pool, '
+                                              'led by software</h2>\n'
+                                              '<p>Software engineering is the '
+                                              'largest entry-level family in '
+                                              'Bengaluru in the Employed '
+                                              'index, with 280 roles by title, '
+                                              'and 21.4% of the city&#x27;s '
+                                              'entry-level roles are tagged '
+                                              'tech. But Bengaluru is not only '
+                                              'software: sales and business '
+                                              'development (164), marketing '
+                                              'and content (102), finance and '
+                                              'accounts (100) and data science '
+                                              'and AI (96) together outnumber '
+                                              'it. The employers with the most '
+                                              'entry-level roles in Bengaluru '
+                                              'in the Employed index were '
+                                              'Hewlett Packard Enterprise '
+                                              '(143), Accenture (130), Goldman '
+                                              'Sachs (65), Eurofins (64) and '
+                                              'Cisco (58).</p>\n'
+                                              '<h2 '
+                                              'id="3-delhi-ncr-the-strongest-city-for-non-tech-freshers" '
+                                              'class="blog-heading"><a '
+                                              'href="#3-delhi-ncr-the-strongest-city-for-non-tech-freshers" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 3. '
+                                              'Delhi NCR: the strongest city '
+                                              'for non-tech freshers</h2>\n'
+                                              '<p>In the Employed index, 28.6% '
+                                              'of NCR&#x27;s entry-level roles '
+                                              'are tagged business and 14.0% '
+                                              'finance; only 8.4% are tech. '
+                                              'Sales and business development '
+                                              '(193 roles by title) and '
+                                              'finance and accounts (178) are '
+                                              'the two biggest families. EY '
+                                              '(157), Ebizon (84), HDB '
+                                              'Financial Services (76), '
+                                              'Stryker (70) and Genpact (32) '
+                                              'posted the most entry-level '
+                                              'roles in NCR in the Employed '
+                                              'index. For commerce, BBA and '
+                                              'economics graduates, this is '
+                                              'the deepest pool in the country '
+                                              'on employer career sites.</p>\n'
+                                              '<h2 '
+                                              'id="4-mumbai-finance-operations-and-media" '
+                                              'class="blog-heading"><a '
+                                              'href="#4-mumbai-finance-operations-and-media" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 4. '
+                                              'Mumbai: finance, operations and '
+                                              'media</h2>\n'
+                                              '<p>Mumbai&#x27;s 1,017 '
+                                              'entry-level roles in the '
+                                              'Employed index split across '
+                                              'business (23.4%), operations '
+                                              '(14.9%) and finance (14.8%), '
+                                              'with design and media (6.8%) '
+                                              'more prominent than in other '
+                                              'cities. Accenture (60), Accor '
+                                              'hotels (42), HDB Financial '
+                                              'Services (38) and JPMorgan '
+                                              'Chase (31) led the city&#x27;s '
+                                              'entry-level postings in the '
+                                              'Employed index.</p>\n'
+                                              '<h2 '
+                                              'id="5-hyderabad-pune-and-chennai" '
+                                              'class="blog-heading"><a '
+                                              'href="#5-hyderabad-pune-and-chennai" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 5. '
+                                              'Hyderabad, Pune and '
+                                              'Chennai</h2>\n'
+                                              '<ul><li><strong>Hyderabad</strong> '
+                                              '(704 entry-level roles in the '
+                                              'Employed index) is evenly split '
+                                              'between business (21.7%) and '
+                                              'tech (19.6%); Accenture (47), '
+                                              'Genpact (30) and DBS (21) post '
+                                              'the '
+                                              'most.</li><li><strong>Pune</strong> '
+                                              '(579) has the highest tech '
+                                              'share at entry level of any '
+                                              'large city, at 25.7% in the '
+                                              'Employed index (Bengaluru: '
+                                              '21.4%), with Citi (30) and '
+                                              'Qualys (25) the largest '
+                                              'entry-level '
+                                              'posters.</li><li><strong>Chennai</strong> '
+                                              '(569) has the highest on-site '
+                                              'share of any large city in the '
+                                              'Employed index (18.8% of '
+                                              'entry-level roles marked '
+                                              'on-site), and a strong '
+                                              'operations and '
+                                              'hardware-engineering mix; Accor '
+                                              'hotels (44), Accenture (24) and '
+                                              'Valeo (22) lead.</li></ul>\n'
+                                              '<h2 '
+                                              'id="6-kolkata-and-ahmedabad-smaller-but-open-to-graduates" '
+                                              'class="blog-heading"><a '
+                                              'href="#6-kolkata-and-ahmedabad-smaller-but-open-to-graduates" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 6. '
+                                              'Kolkata and Ahmedabad: smaller, '
+                                              'but open to graduates</h2>\n'
+                                              '<p>Both cities have under 130 '
+                                              'entry-level roles in the '
+                                              'Employed index, but about a '
+                                              'quarter of their live roles are '
+                                              'entry-level. In Kolkata, PwC '
+                                              'alone posted 46 of the 125 '
+                                              'entry-level roles in the '
+                                              'Employed index, so one '
+                                              'employer&#x27;s hiring cycle '
+                                              'moves the whole city. '
+                                              'Ahmedabad&#x27;s entry-level '
+                                              'roles in the Employed index are '
+                                              '40.9% business, led by Asian '
+                                              'Paints (13).</p>\n'
+                                              '<h2 id="how-to-use-this" '
+                                              'class="blog-heading"><a '
+                                              'href="#how-to-use-this" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> How to '
+                                              'use this</h2>\n'
+                                              '<ol><li>Pick a city by the role '
+                                              'you want, not by headline size: '
+                                              'software points to Bengaluru, '
+                                              'Pune or Hyderabad; sales, '
+                                              'finance and consulting point to '
+                                              'Delhi NCR or Mumbai.</li><li>In '
+                                              'a small market like Kolkata, '
+                                              'check which employer is driving '
+                                              'the count before '
+                                              'relocating.</li><li>Expect to '
+                                              'work from the office. Across '
+                                              'all cities, only 3.4% of '
+                                              'entry-level roles in the '
+                                              'Employed index are marked '
+                                              'remote.</li></ol>\n'
+                                              '<p>Filter live entry-level '
+                                              'roles by city on <a '
+                                              'href="https://jobs.guaqai.me/feed">Employed</a>, '
+                                              'which reads these employer '
+                                              'career sites directly.</p>\n'
+                                              '<h3 id="limits" '
+                                              'class="blog-heading"><a '
+                                              'href="#limits" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> '
+                                              'Limits</h3>\n'
+                                              '<p>16.9% of India roles in the '
+                                              'Employed index name only '
+                                              '&quot;India&quot; or a state, '
+                                              'so they are not counted in any '
+                                              'city. Counts cover the roughly '
+                                              '5,000 employer career sites '
+                                              'Employed reads; some large mass '
+                                              'recruiters run fresher hiring '
+                                              'through drives instead of '
+                                              'postings and are '
+                                              'under-represented.</p>'}}
 
-BLOG_TAGS = { 'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
-           'tcs-eligibility-branch-batch-degree-criteria'],
-  'tcs-nqt': ['tcs-fresher-hiring-2027-batch-status'],
-  'freshers': [ 'tcs-fresher-hiring-2027-batch-status',
+BLOG_TAGS = { 'cities': ['entry-level-jobs-by-city-india'],
+  'freshers': [ 'entry-level-jobs-by-city-india',
+                'tcs-fresher-hiring-2027-batch-status',
                 'india-entry-level-hiring-snapshot-december-2026',
                 'why-entry-level-jobs-ask-for-experience-india',
                 'deloitte-usi-analyst-eligibility-freshers',
@@ -19697,6 +20087,15 @@ BLOG_TAGS = { 'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'bengaluru': ['entry-level-jobs-by-city-india'],
+  'delhi-ncr': ['entry-level-jobs-by-city-india'],
+  'entry-level': [ 'entry-level-jobs-by-city-india',
+                   'india-entry-level-hiring-snapshot-december-2026',
+                   'why-entry-level-jobs-ask-for-experience-india',
+                   'early-career-tech-hiring-trends-2026'],
+  'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
+           'tcs-eligibility-branch-batch-degree-criteria'],
+  'tcs-nqt': ['tcs-fresher-hiring-2027-batch-status'],
   '2027-batch': ['tcs-fresher-hiring-2027-batch-status'],
   'companies': [ 'tcs-fresher-hiring-2027-batch-status',
                  'deloitte-usi-analyst-eligibility-freshers',
@@ -19712,9 +20111,6 @@ BLOG_TAGS = { 'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
                  'tech-companies-all-branches-allowed-directory'],
   'data-report': ['india-entry-level-hiring-snapshot-december-2026'],
   'india-hiring': ['india-entry-level-hiring-snapshot-december-2026'],
-  'entry-level': [ 'india-entry-level-hiring-snapshot-december-2026',
-                   'why-entry-level-jobs-ask-for-experience-india',
-                   'early-career-tech-hiring-trends-2026'],
   'experience': ['why-entry-level-jobs-ask-for-experience-india'],
   'job-search': [ 'why-entry-level-jobs-ask-for-experience-india',
                   'best-job-portals-for-freshers-india'],
@@ -19810,7 +20206,8 @@ BLOG_TAGS = { 'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'tcs-fresher-hiring-2027-batch-status',
+BLOG_CATEGORIES = { 'Market Intelligence': ['entry-level-jobs-by-city-india'],
+  'Career & Hiring': [ 'tcs-fresher-hiring-2027-batch-status',
                        'why-entry-level-jobs-ask-for-experience-india',
                        'deloitte-usi-analyst-eligibility-freshers',
                        'amazon-india-sde-eligibility-freshers',
@@ -29554,13 +29951,278 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                    'states a minimum '
                                                    'experience figure. '
                                                    "Seniority is Employed's "
-                                                   'rule-based tag.\n'}
+                                                   'rule-based tag.\n',
+  'entry-level-jobs-by-city-india': '---\n'
+                                    'title: "Which Indian City Has the Most '
+                                    'Entry-Level Jobs? A City-by-City '
+                                    'Breakdown"\n'
+                                    'slug: "entry-level-jobs-by-city-india"\n'
+                                    'description: "Bengaluru has the most '
+                                    'entry-level roles live on employer career '
+                                    'sites, but Delhi NCR, Mumbai and Chennai '
+                                    'give freshers a larger share. Counts, '
+                                    'employers and role types by city."\n'
+                                    'seo_title: "Entry-Level Jobs by City in '
+                                    'India (December 2026)"\n'
+                                    'seo_description: "Bengaluru, Delhi NCR, '
+                                    'Mumbai, Hyderabad, Pune and Chennai '
+                                    'compared on live entry-level roles, top '
+                                    'employers and role types, from employer '
+                                    'career sites."\n'
+                                    'published_at: "2026-12-07T03:30:00Z"\n'
+                                    'updated_at: "2026-12-07T03:30:00Z"\n'
+                                    'author:\n'
+                                    '  name: "Guaq AI Research Team"\n'
+                                    '  role: "Career and Hiring Research"\n'
+                                    '  url: "https://jobs.guaqai.me"\n'
+                                    '  avatar_url: '
+                                    '"/assets/brand/wordmark-light.png"\n'
+                                    'category: "Market Intelligence"\n'
+                                    'tags:\n'
+                                    '  - "cities"\n'
+                                    '  - "freshers"\n'
+                                    '  - "bengaluru"\n'
+                                    '  - "delhi-ncr"\n'
+                                    '  - "entry-level"\n'
+                                    'reading_time_minutes: 6\n'
+                                    'featured: false\n'
+                                    'og_image: '
+                                    '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                    'faqs:\n'
+                                    '  - question: "Which city is best for '
+                                    'freshers to find a job in India?"\n'
+                                    '    answer: "By count, Bengaluru: 2,553 '
+                                    'entry-level roles were live on employer '
+                                    'career sites in the Employed index '
+                                    'between 5 November and 5 December 2026. '
+                                    'By share, Delhi NCR (23.3% of its live '
+                                    'roles are entry-level) and Mumbai (22.0%) '
+                                    'are friendlier to freshers than Bengaluru '
+                                    '(14.8%). The best city depends on the '
+                                    'kind of role you want."\n'
+                                    '  - question: "Is Bengaluru only good for '
+                                    'software freshers?"\n'
+                                    '    answer: "Software is the largest '
+                                    'entry-level family in Bengaluru in the '
+                                    'Employed index (280 roles by title), but '
+                                    'sales, marketing, finance and data roles '
+                                    'together outnumber it there."\n'
+                                    '  - question: "Which city has the most '
+                                    'non-tech fresher jobs?"\n'
+                                    '    answer: "Delhi NCR. In the Employed '
+                                    "index snapshot, 28.6% of NCR's "
+                                    'entry-level roles are tagged business and '
+                                    '14.0% finance, against 8.4% tech."\n'
+                                    'cross_links:\n'
+                                    '  - label: "India entry-level hiring, '
+                                    'December 2026"\n'
+                                    '    url: '
+                                    '"/blogs/india-entry-level-hiring-snapshot-december-2026"\n'
+                                    '  - label: "Browse live roles by city"\n'
+                                    '    url: "/feed"\n'
+                                    'data_sources:\n'
+                                    '  - "Employed index snapshot: India roles '
+                                    'confirmed live on employer career sites, '
+                                    '5 November to 5 December 2026; city '
+                                    'mapped from the posting location"\n'
+                                    '---\n'
+                                    '\n'
+                                    '**Bengaluru has the most entry-level jobs '
+                                    'in India, but it is not the easiest city '
+                                    'for freshers.** In the Employed index, '
+                                    '2,553 entry-level roles were live in '
+                                    'Bengaluru between 5 November and 5 '
+                                    'December 2026, more than any other city. '
+                                    "Yet only 14.8% of Bengaluru's live roles "
+                                    'in the Employed index are entry-level, '
+                                    'against 23.3% in Delhi NCR and 22.0% in '
+                                    'Mumbai. If you are not set on software, '
+                                    'NCR, Mumbai and Chennai offer a better '
+                                    'ratio of openings meant for you.\n'
+                                    '\n'
+                                    'All figures count roles that employers '
+                                    'published on their own career sites, as '
+                                    'read by the Employed index, not job-board '
+                                    'reposts.\n'
+                                    '\n'
+                                    'Checked on 5 December 2026.\n'
+                                    '\n'
+                                    '## 1. The cities side by side\n'
+                                    '\n'
+                                    '| City | Entry-level roles | Entry share '
+                                    "of the city's live roles | Distinct "
+                                    'employers hiring at entry level |\n'
+                                    '|---|---|---|---|\n'
+                                    '| Bengaluru | 2,553 | 14.8% | 677 |\n'
+                                    '| Delhi NCR | 1,528 | 23.3% | 546 |\n'
+                                    '| Mumbai | 1,017 | 22.0% | 422 |\n'
+                                    '| Hyderabad | 704 | 15.0% | 289 |\n'
+                                    '| Pune | 579 | 14.8% | 258 |\n'
+                                    '| Chennai | 569 | 20.9% | 246 |\n'
+                                    '| Kolkata | 125 | 23.8% | 44 |\n'
+                                    '| Ahmedabad | 115 | 24.2% | 73 |\n'
+                                    '\n'
+                                    'Source: Employed index, entry-level India '
+                                    'roles (internship, new grad or junior, as '
+                                    'tagged by Employed) live 5 November to 5 '
+                                    'December 2026. Delhi NCR = Delhi, '
+                                    'Gurugram, Noida, Ghaziabad and '
+                                    'Faridabad.\n'
+                                    '\n'
+                                    'The second column is the one most people '
+                                    'skip. A high count with a low share, as '
+                                    'in Bengaluru and Pune, means a large '
+                                    'market where most openings want '
+                                    'experience. A lower count with a high '
+                                    'share, as in NCR, Mumbai and Chennai, '
+                                    'means a smaller market more open to '
+                                    'graduates.\n'
+                                    '\n'
+                                    '## 2. Bengaluru: the biggest pool, led by '
+                                    'software\n'
+                                    '\n'
+                                    'Software engineering is the largest '
+                                    'entry-level family in Bengaluru in the '
+                                    'Employed index, with 280 roles by title, '
+                                    "and 21.4% of the city's entry-level roles "
+                                    'are tagged tech. But Bengaluru is not '
+                                    'only software: sales and business '
+                                    'development (164), marketing and content '
+                                    '(102), finance and accounts (100) and '
+                                    'data science and AI (96) together '
+                                    'outnumber it. The employers with the most '
+                                    'entry-level roles in Bengaluru in the '
+                                    'Employed index were Hewlett Packard '
+                                    'Enterprise (143), Accenture (130), '
+                                    'Goldman Sachs (65), Eurofins (64) and '
+                                    'Cisco (58).\n'
+                                    '\n'
+                                    '## 3. Delhi NCR: the strongest city for '
+                                    'non-tech freshers\n'
+                                    '\n'
+                                    "In the Employed index, 28.6% of NCR's "
+                                    'entry-level roles are tagged business and '
+                                    '14.0% finance; only 8.4% are tech. Sales '
+                                    'and business development (193 roles by '
+                                    'title) and finance and accounts (178) are '
+                                    'the two biggest families. EY (157), '
+                                    'Ebizon (84), HDB Financial Services (76), '
+                                    'Stryker (70) and Genpact (32) posted the '
+                                    'most entry-level roles in NCR in the '
+                                    'Employed index. For commerce, BBA and '
+                                    'economics graduates, this is the deepest '
+                                    'pool in the country on employer career '
+                                    'sites.\n'
+                                    '\n'
+                                    '## 4. Mumbai: finance, operations and '
+                                    'media\n'
+                                    '\n'
+                                    "Mumbai's 1,017 entry-level roles in the "
+                                    'Employed index split across business '
+                                    '(23.4%), operations (14.9%) and finance '
+                                    '(14.8%), with design and media (6.8%) '
+                                    'more prominent than in other cities. '
+                                    'Accenture (60), Accor hotels (42), HDB '
+                                    'Financial Services (38) and JPMorgan '
+                                    "Chase (31) led the city's entry-level "
+                                    'postings in the Employed index.\n'
+                                    '\n'
+                                    '## 5. Hyderabad, Pune and Chennai\n'
+                                    '\n'
+                                    '- **Hyderabad** (704 entry-level roles in '
+                                    'the Employed index) is evenly split '
+                                    'between business (21.7%) and tech '
+                                    '(19.6%); Accenture (47), Genpact (30) and '
+                                    'DBS (21) post the most.\n'
+                                    '- **Pune** (579) has the highest tech '
+                                    'share at entry level of any large city, '
+                                    'at 25.7% in the Employed index '
+                                    '(Bengaluru: 21.4%), with Citi (30) and '
+                                    'Qualys (25) the largest entry-level '
+                                    'posters.\n'
+                                    '- **Chennai** (569) has the highest '
+                                    'on-site share of any large city in the '
+                                    'Employed index (18.8% of entry-level '
+                                    'roles marked on-site), and a strong '
+                                    'operations and hardware-engineering mix; '
+                                    'Accor hotels (44), Accenture (24) and '
+                                    'Valeo (22) lead.\n'
+                                    '\n'
+                                    '## 6. Kolkata and Ahmedabad: smaller, but '
+                                    'open to graduates\n'
+                                    '\n'
+                                    'Both cities have under 130 entry-level '
+                                    'roles in the Employed index, but about a '
+                                    'quarter of their live roles are '
+                                    'entry-level. In Kolkata, PwC alone posted '
+                                    '46 of the 125 entry-level roles in the '
+                                    "Employed index, so one employer's hiring "
+                                    "cycle moves the whole city. Ahmedabad's "
+                                    'entry-level roles in the Employed index '
+                                    'are 40.9% business, led by Asian Paints '
+                                    '(13).\n'
+                                    '\n'
+                                    '## How to use this\n'
+                                    '\n'
+                                    '1. Pick a city by the role you want, not '
+                                    'by headline size: software points to '
+                                    'Bengaluru, Pune or Hyderabad; sales, '
+                                    'finance and consulting point to Delhi NCR '
+                                    'or Mumbai.\n'
+                                    '2. In a small market like Kolkata, check '
+                                    'which employer is driving the count '
+                                    'before relocating.\n'
+                                    '3. Expect to work from the office. Across '
+                                    'all cities, only 3.4% of entry-level '
+                                    'roles in the Employed index are marked '
+                                    'remote.\n'
+                                    '\n'
+                                    'Filter live entry-level roles by city on '
+                                    '[Employed](https://jobs.guaqai.me/feed), '
+                                    'which reads these employer career sites '
+                                    'directly.\n'
+                                    '\n'
+                                    '### Limits\n'
+                                    '\n'
+                                    '16.9% of India roles in the Employed '
+                                    'index name only "India" or a state, so '
+                                    'they are not counted in any city. Counts '
+                                    'cover the roughly 5,000 employer career '
+                                    'sites Employed reads; some large mass '
+                                    'recruiters run fresher hiring through '
+                                    'drives instead of postings and are '
+                                    'under-represented.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 36,
-  "generated_at": "2026-12-06T13:30:00Z",
+  "total_posts": 37,
+  "generated_at": "2026-12-07T03:30:00Z",
   "posts": [
+    {
+      "slug": "entry-level-jobs-by-city-india",
+      "title": "Which Indian City Has the Most Entry-Level Jobs? A City-by-City Breakdown",
+      "description": "Bengaluru has the most entry-level roles live on employer career sites, but Delhi NCR, Mumbai and Chennai give freshers a larger share. Counts, employers and role types by city.",
+      "published_at": "2026-12-07T03:30:00Z",
+      "updated_at": "2026-12-07T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/entry-level-jobs-by-city-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/entry-level-jobs-by-city-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "cities",
+        "freshers",
+        "bengaluru",
+        "delhi-ncr",
+        "entry-level"
+      ],
+      "word_count": 813,
+      "reading_time_minutes": 6
+    },
     {
       "slug": "tcs-fresher-hiring-2027-batch-status",
       "title": "TCS Fresher Hiring for the 2027 Batch: What TCS Has Actually Opened (December 2026)",
@@ -30440,8 +31102,38 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 06 Dec 2026 13:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Which Indian City Has the Most Entry-Level Jobs? A City-by-City Breakdown</title>
+      <link>https://jobs.guaqai.me/blogs/entry-level-jobs-by-city-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/entry-level-jobs-by-city-india</guid>
+      <pubDate>Mon, 07 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Bengaluru has the most entry-level roles live on employer career sites, but Delhi NCR, Mumbai and Chennai give freshers a larger share. Counts, employers and role types by city.</description>
+      <content:encoded><![CDATA[<p><strong>Bengaluru has the most entry-level jobs in India, but it is not the easiest city for freshers.</strong> In the Employed index, 2,553 entry-level roles were live in Bengaluru between 5 November and 5 December 2026, more than any other city. Yet only 14.8% of Bengaluru&#x27;s live roles in the Employed index are entry-level, against 23.3% in Delhi NCR and 22.0% in Mumbai. If you are not set on software, NCR, Mumbai and Chennai offer a better ratio of openings meant for you.</p>
+<p>All figures count roles that employers published on their own career sites, as read by the Employed index, not job-board reposts.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-cities-side-by-side" class="blog-heading"><a href="#1-the-cities-side-by-side" class="heading-anchor" aria-hidden="true">#</a> 1. The cities side by side</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Entry-level roles</th><th>Entry share of the city&#x27;s live roles</th><th>Distinct employers hiring at entry level</th></tr></thead><tbody><tr><td>Bengaluru</td><td>2,553</td><td>14.8%</td><td>677</td></tr><tr><td>Delhi NCR</td><td>1,528</td><td>23.3%</td><td>546</td></tr><tr><td>Mumbai</td><td>1,017</td><td>22.0%</td><td>422</td></tr><tr><td>Hyderabad</td><td>704</td><td>15.0%</td><td>289</td></tr><tr><td>Pune</td><td>579</td><td>14.8%</td><td>258</td></tr><tr><td>Chennai</td><td>569</td><td>20.9%</td><td>246</td></tr><tr><td>Kolkata</td><td>125</td><td>23.8%</td><td>44</td></tr><tr><td>Ahmedabad</td><td>115</td><td>24.2%</td><td>73</td></tr></tbody></table></div>
+<p>Source: Employed index, entry-level India roles (internship, new grad or junior, as tagged by Employed) live 5 November to 5 December 2026. Delhi NCR = Delhi, Gurugram, Noida, Ghaziabad and Faridabad.</p>
+<p>The second column is the one most people skip. A high count with a low share, as in Bengaluru and Pune, means a large market where most openings want experience. A lower count with a high share, as in NCR, Mumbai and Chennai, means a smaller market more open to graduates.</p>
+<h2 id="2-bengaluru-the-biggest-pool-led-by-software" class="blog-heading"><a href="#2-bengaluru-the-biggest-pool-led-by-software" class="heading-anchor" aria-hidden="true">#</a> 2. Bengaluru: the biggest pool, led by software</h2>
+<p>Software engineering is the largest entry-level family in Bengaluru in the Employed index, with 280 roles by title, and 21.4% of the city&#x27;s entry-level roles are tagged tech. But Bengaluru is not only software: sales and business development (164), marketing and content (102), finance and accounts (100) and data science and AI (96) together outnumber it. The employers with the most entry-level roles in Bengaluru in the Employed index were Hewlett Packard Enterprise (143), Accenture (130), Goldman Sachs (65), Eurofins (64) and Cisco (58).</p>
+<h2 id="3-delhi-ncr-the-strongest-city-for-non-tech-freshers" class="blog-heading"><a href="#3-delhi-ncr-the-strongest-city-for-non-tech-freshers" class="heading-anchor" aria-hidden="true">#</a> 3. Delhi NCR: the strongest city for non-tech freshers</h2>
+<p>In the Employed index, 28.6% of NCR&#x27;s entry-level roles are tagged business and 14.0% finance; only 8.4% are tech. Sales and business development (193 roles by title) and finance and accounts (178) are the two biggest families. EY (157), Ebizon (84), HDB Financial Services (76), Stryker (70) and Genpact (32) posted the most entry-level roles in NCR in the Employed index. For commerce, BBA and economics graduates, this is the deepest pool in the country on employer career sites.</p>
+<h2 id="4-mumbai-finance-operations-and-media" class="blog-heading"><a href="#4-mumbai-finance-operations-and-media" class="heading-anchor" aria-hidden="true">#</a> 4. Mumbai: finance, operations and media</h2>
+<p>Mumbai&#x27;s 1,017 entry-level roles in the Employed index split across business (23.4%), operations (14.9%) and finance (14.8%), with design and media (6.8%) more prominent than in other cities. Accenture (60), Accor hotels (42), HDB Financial Services (38) and JPMorgan Chase (31) led the city&#x27;s entry-level postings in the Employed index.</p>
+<h2 id="5-hyderabad-pune-and-chennai" class="blog-heading"><a href="#5-hyderabad-pune-and-chennai" class="heading-anchor" aria-hidden="true">#</a> 5. Hyderabad, Pune and Chennai</h2>
+<ul><li><strong>Hyderabad</strong> (704 entry-level roles in the Employed index) is evenly split between business (21.7%) and tech (19.6%); Accenture (47), Genpact (30) and DBS (21) post the most.</li><li><strong>Pune</strong> (579) has the highest tech share at entry level of any large city, at 25.7% in the Employed index (Bengaluru: 21.4%), with Citi (30) and Qualys (25) the largest entry-level posters.</li><li><strong>Chennai</strong> (569) has the highest on-site share of any large city in the Employed index (18.8% of entry-level roles marked on-site), and a strong operations and hardware-engineering mix; Accor hotels (44), Accenture (24) and Valeo (22) lead.</li></ul>
+<h2 id="6-kolkata-and-ahmedabad-smaller-but-open-to-graduates" class="blog-heading"><a href="#6-kolkata-and-ahmedabad-smaller-but-open-to-graduates" class="heading-anchor" aria-hidden="true">#</a> 6. Kolkata and Ahmedabad: smaller, but open to graduates</h2>
+<p>Both cities have under 130 entry-level roles in the Employed index, but about a quarter of their live roles are entry-level. In Kolkata, PwC alone posted 46 of the 125 entry-level roles in the Employed index, so one employer&#x27;s hiring cycle moves the whole city. Ahmedabad&#x27;s entry-level roles in the Employed index are 40.9% business, led by Asian Paints (13).</p>
+<h2 id="how-to-use-this" class="blog-heading"><a href="#how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> How to use this</h2>
+<ol><li>Pick a city by the role you want, not by headline size: software points to Bengaluru, Pune or Hyderabad; sales, finance and consulting point to Delhi NCR or Mumbai.</li><li>In a small market like Kolkata, check which employer is driving the count before relocating.</li><li>Expect to work from the office. Across all cities, only 3.4% of entry-level roles in the Employed index are marked remote.</li></ol>
+<p>Filter live entry-level roles by city on <a href="https://jobs.guaqai.me/feed">Employed</a>, which reads these employer career sites directly.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>16.9% of India roles in the Employed index name only &quot;India&quot; or a state, so they are not counted in any city. Counts cover the roughly 5,000 employer career sites Employed reads; some large mass recruiters run fresher hiring through drives instead of postings and are under-represented.</p>]]></content:encoded>
+    </item>
     <item>
       <title>TCS Fresher Hiring for the 2027 Batch: What TCS Has Actually Opened (December 2026)</title>
       <link>https://jobs.guaqai.me/blogs/tcs-fresher-hiring-2027-batch-status</link>
