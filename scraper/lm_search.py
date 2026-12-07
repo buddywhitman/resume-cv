@@ -301,6 +301,34 @@ def codes_for_group(ctx, canonical: str) -> list:
     return list(r["codes"]) if r else []
 
 
+def fuzzy(ctx, text: str, limit: int = 3, cutoff: float = 0.86) -> list:
+    """Near spellings of `text` (typos: Swigy -> Swiggy) as candidate records, best first. Only ever
+    offered as a suggestion for the user to confirm; never counted as a match."""
+    import difflib
+    q = fold(text)
+    if len(q) < 4:
+        return []
+    c = companies(ctx)
+    buckets = c.get("_buckets")
+    if buckets is None:
+        buckets = {}
+        for i, ns in enumerate(c["index"].names):
+            for n in ns:
+                if n:
+                    buckets.setdefault(n[:1], []).append((n, i))
+        c["_buckets"] = buckets
+    cand = buckets.get(q[:1], [])
+    best: dict = {}
+    for n, i in cand:
+        if abs(len(n) - len(q)) > 3:
+            continue
+        r = difflib.SequenceMatcher(None, q, n).ratio()
+        if r >= cutoff and r > best.get(i, 0):
+            best[i] = r
+    recs = c["index"].recs
+    return [recs[i] for i in sorted(best, key=lambda i: (-best[i], -recs[i]["roles"]))[:limit]]
+
+
 def lookup(ctx, text: str, limit: int = 3) -> list:
     """Candidate employers for free text (a pasted portfolio name): [(record, score)], best first.
     Score 1000 = same spelling after normalisation; lower = prefix/word match."""

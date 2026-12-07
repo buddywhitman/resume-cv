@@ -48,7 +48,8 @@ def _key_form(name: str) -> bool:
     return len(name) > 2 and name[1] == ":" and name[0].upper() in "TPSIMEFCN"
 
 
-def resolve_one(ctx, conn, name: str) -> dict:
+def resolve_one(ctx, conn, name: str, fuzzy_budget=None) -> dict:
+    fuzzy_budget = fuzzy_budget if fuzzy_budget is not None else [60]
     out = {"input": name, "status": "not_covered", "value": None, "label": name, "roles": 0,
            "candidates": [], "ticker": None, "sector": None, "stage": None}
     if _key_form(name):
@@ -91,6 +92,11 @@ def resolve_one(ctx, conn, name: str) -> dict:
     cands = [(r, s) for r, s in hits if s >= 600]
     if cands:
         out.update(status="suggested", candidates=[_cand(r) for r, _s in cands[:3]])
+    elif fuzzy_budget[0] > 0:
+        fuzzy_budget[0] -= 1
+        near = lm_search.fuzzy(ctx, name)
+        if near:
+            out.update(status="suggested", candidates=[_cand(r) for r in near], fuzzy=True)
     return out
 
 
@@ -102,8 +108,9 @@ def _cand(r: dict) -> dict:
 def resolve_all(ctx, conn, names: list, accept: Optional[dict] = None) -> list:
     """Resolve every name; `accept` maps an input to a candidate value the user has confirmed."""
     out = []
+    budget = [60]          # near-spelling searches per call: a pasted list must stay fast
     for n in names:
-        r = resolve_one(ctx, conn, n)
+        r = resolve_one(ctx, conn, n, budget)
         v = (accept or {}).get(n)
         if v and r["status"] in ("suggested", "ambiguous"):
             pick = next((c for c in r["candidates"] if c["value"] == v), None)
