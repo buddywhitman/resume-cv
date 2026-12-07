@@ -1228,6 +1228,33 @@
     "scrape_method": "amazon_api"
   },
   {
+    "id": "amazon-india",
+    "timeout_seconds": 1500,
+    "name": "Amazon",
+    "tier": 1,
+    "track": [
+      "hardware",
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.amazon.jobs/en/search?country=IND",
+    "scrape_url": "https://www.amazon.jobs/en/search.json",
+    "scrape_method": "amazon_api",
+    "search_params": {
+      "normalized_country_code[]": "IND"
+    },
+    "max_pages": 25,
+    "india_offices": [
+      "Bengaluru",
+      "Hyderabad",
+      "Chennai",
+      "Pune",
+      "Gurugram",
+      "Mumbai"
+    ],
+    "notes": "India-only walk (country filter is server-side). The worldwide target reads the newest 1,200 roles and held 3 Bengaluru rows against ~2,000 India listings."
+  },
+  {
     "id": "ambuja-cements",
     "name": "Ambuja Cements",
     "tier": 1,

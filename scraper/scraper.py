@@ -2643,8 +2643,13 @@ class AmazonScraper:
     async def scrape(self, target: dict) -> list[JobPosting]:
         jobs: list[JobPosting] = []
         offset, hits = 0, None
+        # `search_params` narrows the walk server-side (the `amazon-india` target passes
+        # normalized_country_code[]=IND). Without it the newest 1,200 roles worldwide held
+        # 3 Bengaluru postings while Amazon lists ~2,000 in India (measured 2026-12-07).
+        extra = target.get("search_params") or {}
+        max_pages = int(target.get("max_pages") or self.MAX_PAGES)
         while True:
-            params = {"result_limit": self.PAGE, "offset": offset, "sort": "recent"}
+            params = {"result_limit": self.PAGE, "offset": offset, "sort": "recent", **extra}
             try:
                 r = await self.client.get(self.BASE, params=params, timeout=REQUEST_TIMEOUT)
                 r.raise_for_status()
@@ -2704,7 +2709,7 @@ class AmazonScraper:
             # ceiling on `hits`, so this is the walk's real bound, not a guess.
             if offset >= 10000:
                 break
-            if offset >= self.MAX_PAGES * self.PAGE:
+            if offset >= max_pages * self.PAGE:
                 log.info(f"[amazon] stopping at {offset} of {hits} (newest first) - "
                          f"see MAX_PAGES")
                 break
