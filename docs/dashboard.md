@@ -726,3 +726,11 @@ route through `dashboard._intel_compute` -> `labour_market.compute`, so they sha
 | Outreach (#227) | At most 10 a weekday, sent by hand. |
 
 That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.
+
+## Intel pickers and search index (2026-12)
+
+`lm_search.py` builds an in-memory prefix/word index per kind from the FeedIndex derived dims, `company_entities`
+and `targets.json` names, rebuilt when the index generation changes (`lm_jd.py` holds the partial description-mention
+store). In the template, `iaCombo`/`iaSearchFn(kind)` render every picker; selection applies at once. Portfolio mode
+lives in the `vc_home` tab (`iaPostLm` posts long lists). Shared `iaSkillBrowser`, `iaConceptPreview` and
+`iaConceptBuilder` are generic so other tabs can adopt them.

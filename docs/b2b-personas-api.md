@@ -608,3 +608,21 @@ Params: filters, `kw=` (skills/phrases/concept ids; defaults to the portfolio's 
   whose move is a new board or a coverage step are excluded.
 * `overlap`: employers outside the portfolio with the most roles naming the portfolio's top ten
   skills.
+
+## Search, resolve, portfolio paging, concepts (2026-12)
+
+All go through `intel_cached` and the warm loop. Mirrors exist under `/v1/intel/<name>` and the MCP `intel` tool.
+
+* `lm_search?kind=company|location|city|country|skill|sector&q=...&limit=` returns `{results:[{value,label,roles,status,aliases...}]}`.
+  Company results are grouped by canonical employer, ranked by match then live roles; aggregator-only names are
+  excluded; tracked employers with no live roles are returned with status `tracked`. Locations resolve aliases
+  (Bangalore=Bengaluru, Gurgaon=Gurugram, Bombay=Mumbai).
+* `lm_resolve?companies=a,b,c` (or POST body `companies`) returns one row per name with `status`
+  (`matched|suggested|ambiguous|no_open_roles|not_covered`), the entity `value`, and suggestions. `accept=<input>=<value>` confirms one.
+* `lm_portfolio?companies=...&offset=&page_size=&sort=&export=1` pages up to 500 names; `aggregate` carries roles,
+  new_30d, levels, same-store growth, functions, countries, cities, sectors, funding stages, top skills, weekly new roles
+  and competitors; `resolution` and `counts` report match statuses.
+* `lm_portfolio_skills` skills with lift vs market, new in 30d vs previous 30d, vendors, description mentions.
+* `lm_concept_check?terms=...` how a custom concept matches, live count, samples, did-you-mean and broader parents.
+* `lm_skill_tree` skills grouped by taxonomy area with counts.
+* `POST /api/intel/coverage-request {name}` records a coverage request; `GET|POST /api/admin/coverage-requests` lists / sets status.
