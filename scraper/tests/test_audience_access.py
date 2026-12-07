@@ -177,10 +177,10 @@ class Tagging(unittest.TestCase):
 
     def test_set_audience_updates_one_row(self):
         class Cur:
-            rowcount = 1
             def __enter__(self): return self
             def __exit__(self, *a): return False
             def execute(self, sql, p=()): self.sql, self.p = " ".join(sql.split()), p; Conn.last = self
+            def fetchone(self): return ([],)
         class Conn:
             last = None
             def cursor(self): return Cur()

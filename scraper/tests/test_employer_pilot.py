@@ -81,6 +81,11 @@ def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
                     (other, ["edu"]))
         cur.execute("INSERT INTO jobs (id,url) VALUES (1,%s)", (url,))
     conn.commit()
+    orgs.set_workspaces(conn, org, ["employers", "quant"])
+    with pytest.raises(ValueError, match="enabled workspace"):
+        orgs.set_audience(conn, org, "university")
+    conn.rollback()
+    assert orgs.set_audience(conn, org, "public_markets")
     orgs.add_seat(conn, org, email, "org_admin", invited_by="ops", workspaces=["employers", "quant"])
     orgs.add_seat(conn, other, email, "analyst", invited_by="ops", workspaces=["edu"])
     dispatch(handler, "/api/workspaces", {})
