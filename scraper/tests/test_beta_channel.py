@@ -147,6 +147,21 @@ class TestCloneNeedsNoHostClient(unittest.TestCase):
         self.assertLess(text.index("CREATE EXTENSION IF NOT EXISTS"), restore)
         self.assertIn('-L "$WORK/schema.list"', text)
 
+    def test_if_missing_means_no_complete_clone(self):
+        # The first deploy created job_alerts_beta, died in pg_restore, and every later
+        # --if-missing run skipped the half-built database because it existed.
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        self.assertIn("shobj_description", text)
+        self.assertNotIn("SELECT 1 FROM pg_database WHERE datname", text)
+        # The stamp is the last database write, after both restores.
+        self.assertLess(text.rindex("pgtool pg_restore"), text.index("COMMENT ON DATABASE"))
+
+    def test_beta_container_writes_no_root_owned_bytecode(self):
+        compose = (HERE / "deployment/docker-compose.beta.yml").read_text()
+        self.assertIn("PYTHONDONTWRITEBYTECODE=1", compose)
+        wf = (HERE.parent / ".github/workflows/scraper-ci.yml").read_text()
+        self.assertIn("--entrypoint rm", wf)
+
     def test_deploy_does_not_call_host_psql(self):
         wf = (HERE.parent / ".github/workflows/scraper-ci.yml").read_text()
         self.assertIn("refresh_clone.sh --if-missing", wf)
