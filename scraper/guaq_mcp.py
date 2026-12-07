@@ -283,7 +283,9 @@ TOOLS = [
                                       "lm_radar",
                                       "lm_search",
                                       "lm_resolve",
-                                      "lm_portfolio_skills"]},
+                                      "lm_portfolio_skills",
+                                      "lm_concept_check",
+                                      "lm_skill_tree"]},
                 "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
                            "employer name; comma-separated for compare."},
                 "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},

@@ -352,7 +352,9 @@
                 "lm_radar",
                 "lm_search",
                 "lm_resolve",
-                "lm_portfolio_skills"
+                "lm_portfolio_skills",
+                "lm_concept_check",
+                "lm_skill_tree"
               ]
             }
           },

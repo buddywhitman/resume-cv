@@ -205,6 +205,60 @@ class TestConcepts(Base):
         lm_jd.reset()
 
 
+class TestConceptBuilderAndSkillTree(Base):
+    def test_check_explains_the_match_and_samples(self):
+        r = self.call("lm_concept_check", c="Mine:deepspeed|fsdp|zzzmissing")["concept"]
+        self.assertEqual(r["roles"], 3)
+        pats = {p["keyword"]: p for p in r["how_matched"]["patterns"]}
+        self.assertEqual(pats["deepspeed"]["via"], "description")
+        self.assertEqual(pats["zzzmissing"]["roles"], 0)
+        self.assertTrue(any("description" in f for f in r["how_matched"]["fields"]))
+        self.assertTrue(r["samples"] and r["samples"][0]["title"])
+
+    def test_thin_and_empty_concepts_say_so_and_offer_a_parent(self):
+        r = self.call("lm_concept_check", c="Tiny:pytorc|pytorch")["concept"]
+        self.assertEqual(r["status"], "thin")
+        self.assertIn("too few", r["message"])
+        self.assertEqual(r["did_you_mean"][0]["try"], ["pytorch"])
+        self.assertTrue(r["broader"] and r["broader"][0]["id"].startswith("area:"))
+        z = self.call("lm_concept_check", c="Nothing:qwertyuiop")["concept"]
+        self.assertEqual((z["status"], z["roles"]), ("none", 0))
+        self.assertIn("No live role", z["message"])
+        # the offered parent can be asked for as a concept
+        parent = self.call("lm_concept_check", c=r["broader"][0]["id"])["concept"]
+        self.assertEqual(parent["roles"], r["broader"][0]["roles"])
+
+    def test_every_preset_reports_a_status_and_no_all_none_breakdown(self):
+        out = self.call("lm_concepts")["concepts"]
+        for c in out:
+            self.assertIn(c["status"], ("ok", "thin", "none"))
+            if c["roles"]:
+                self.assertTrue(c["top_countries"], c["id"])
+                self.assertTrue(c["top_employers"], c["id"])
+            else:
+                self.assertTrue(c["message"], c["id"])
+
+    def test_weekly_series_is_never_empty_when_roles_exist(self):
+        # a board whose only roles are all inside its first week: the new-board rule would blank the chart
+        rows = [job(1, "Solo Labs", title="Quantum Engineer", age_days=3, skills=["qiskit"])]
+        ctx = build(rows, {})
+        c = lm.lm_concepts(ctx, None, q(c="Q:qiskit"))["concepts"][0]
+        self.assertEqual(c["roles"], 1)
+        self.assertEqual(sum(c["series"]["values"]), 0 if c["series"]["roles_outside_window"] else 1)
+
+    def test_skill_tree_is_hierarchical_searchable_sortable(self):
+        t = self.call("lm_skill_tree")
+        labels = {a["label"] for a in t["areas"]}
+        self.assertIn("Programming languages", labels)
+        self.assertEqual(sum(len(a["skills"]) for a in t["areas"]), t["skills_total"])
+        s = self.call("lm_skill_tree", q="pytorch")
+        self.assertEqual([x["skill"] for a in s["areas"] for x in a["skills"]], ["pytorch"])
+        by_name = self.call("lm_skill_tree", sort="name")["areas"][0]["skills"]
+        self.assertEqual([x["skill"] for x in by_name], sorted(x["skill"] for x in by_name))
+        with self.assertRaises(ValueError):
+            self.call("lm_skill_tree", sort="nope")
+
+
 class TestRegionScorecard(Base):
     def test_filters_are_disclosed(self):
         r = self.call("lm_region", city="bengaluru", level="experienced")
