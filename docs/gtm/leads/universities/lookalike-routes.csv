@@ -1,0 +1,429 @@
+region,domain,route_status,quality,route,source_page,crm_state
+Tamil Nadu,vit.ac.in,found,role,placement@vit.ac.in,https://vit.ac.in/,sent
+Tamil Nadu,bharathuniv.ac.in,unreachable,,,,
+Tamil Nadu,vistas.ac.in,none,,,,
+Tamil Nadu,kalasalingam.ac.in,none,,,,
+Tamil Nadu,karunya.edu,none,,,,
+Tamil Nadu,kongu.ac.in,none,,,,
+Tamil Nadu,bitsathy.ac.in,none,,,,
+Tamil Nadu,licet.ac.in,found,role,placement@licet.ac.in,https://licet.ac.in/placement/,not sent
+Tamil Nadu,sairam.edu.in,unreachable,,,,
+Tamil Nadu,rmkec.ac.in,none,,,,
+Tamil Nadu,veltech.edu.in,none,,,,
+Tamil Nadu,avit.ac.in,found,generic,info@avit.ac.in,https://avit.ac.in/,not sent
+Tamil Nadu,srec.ac.in,none,,,,
+Tamil Nadu,rmd.ac.in,none,,,,
+Tamil Nadu,sriramachandra.edu.in,robots,,,,
+Tamil Nadu,srmist.edu.in,found,role,placement@srmist.edu.in,https://www.srmist.edu.in/placements/,sent
+Tamil Nadu,sathyabama.ac.in,none,,,,
+Tamil Nadu,saveetha.com,none,,,,
+Tamil Nadu,hindustanuniv.ac.in,found,role,placement@hindustanuniv.ac.in,https://hindustanuniv.ac.in/placements,sent
+Tamil Nadu,sastra.edu,unreachable,,,,
+Tamil Nadu,amrita.edu,none,,,,
+Tamil Nadu,ssn.edu.in,none,,,,
+Tamil Nadu,psgtech.edu,unreachable,,,,
+Tamil Nadu,kct.ac.in,found,generic,info@kct.ac.in,https://kct.ac.in/,not sent
+Tamil Nadu,tce.edu,none,,,,
+Tamil Nadu,skcet.ac.in,found,role,placement@skcet.ac.in,https://skcet.ac.in/,sent
+Tamil Nadu,sritcbe.ac.in,none,,,,
+Tamil Nadu,mepcoeng.ac.in,robots,,,,
+Tamil Nadu,panimalar.ac.in,found,role,placement@panimalar.ac.in,https://www.panimalar.ac.in/placement.php,sent
+Tamil Nadu,rajalakshmi.org,none,,,,
+Tamil Nadu,crescent.education,unreachable,,,,
+Tamil Nadu,loyolacollege.edu,none,,,,
+Tamil Nadu,citchennai.edu.in,none,,,,
+Tamil Nadu,rec.ac.in,none,,,,
+Tamil Nadu,vec.ac.in,none,,,,
+Tamil Nadu,sret.edu.in,none,,,,
+Tamil Nadu,sec.edu.in,none,,,,
+Tamil Nadu,kpriet.ac.in,found,role,placement@kpriet.ac.in,https://kpriet.ac.in/placement,not sent
+Tamil Nadu,nec.edu.in,none,,,,
+Tamil Nadu,psnacet.edu.in,unreachable,,,,
+Tamil Nadu,tec.ac.in,none,,,,
+Tamil Nadu,ritchennai.org,none,,,,
+Tamil Nadu,stjosephs.ac.in,none,,,,
+Tamil Nadu,vmkvec.edu.in,unreachable,,,,
+Tamil Nadu,aurora.edu.in,unreachable,,,,
+Karnataka,christuniversity.in,none,,,,
+Karnataka,jainuniversity.ac.in,none,,,,
+Karnataka,presidencyuniversity.in,none,,,,
+Karnataka,reva.edu.in,none,,,,
+Karnataka,dsu.edu.in,unreachable,,,,
+Karnataka,alliance.edu.in,found,role,placement@alliance.edu.in,https://alliance.edu.in/placements/,sent
+Karnataka,pes.edu,none,,,,
+Karnataka,rvce.edu.in,unreachable,,,,
+Karnataka,rvu.edu.in,found,role,placements@rvu.edu.in,https://rvu.edu.in/placements/,not sent
+Karnataka,bmsce.ac.in,found,role,placement@bmsce.ac.in,https://bmsce.ac.in/home/About-Placements,sent
+Karnataka,bmsit.ac.in,none,,,,
+Karnataka,msrit.edu,found,role,placement@msrit.edu,https://www.msrit.edu/placement.html,sent
+Karnataka,msruas.ac.in,none,,,,
+Karnataka,dsce.edu.in,none,,,,
+Karnataka,nmit.ac.in,none,,,,
+Karnataka,sit.ac.in,found,role,placements@sit.ac.in,https://sit.ac.in/,sent
+Karnataka,mvjce.edu.in,none,,,,
+Karnataka,cmrit.ac.in,found,generic,info@cmrit.ac.in,https://www.cmrit.ac.in/,not sent
+Karnataka,kssem.edu.in,none,,,,
+Karnataka,rnsit.ac.in,found,role,placement@rnsit.ac.in,https://www.rnsit.ac.in/placements/,not sent
+Karnataka,jyothyit.ac.in,found,role,placement@jyothyit.ac.in,https://jyothyit.ac.in/placements/,not sent
+Karnataka,kletech.ac.in,found,role,placement@kletech.ac.in,https://www.kletech.ac.in/placements/about-placements,not sent
+Karnataka,nitte.edu.in,found,generic,info@nitte.edu.in,https://nitte.edu.in/,not sent
+Karnataka,sahyadri.edu.in,none,,,,
+Karnataka,yenepoya.edu.in,none,,,,
+Karnataka,srinivasuniversity.edu.in,found,generic,info@srinivasuniversity.edu.in,https://www.srinivasuniversity.edu.in/,not sent
+Karnataka,jssstuniv.in,none,,,,
+Karnataka,sdmcet.ac.in,none,,,,
+Karnataka,git.edu,found,role,placementcell@git.edu,https://www.git.edu/campus-life/placements,not sent
+Karnataka,atria.edu,none,,,,
+Karnataka,newhorizonindia.edu,none,,,,
+Karnataka,bit-bangalore.edu.in,none,,,,
+Karnataka,mahe.ac.in,unreachable,,,,
+Karnataka,manipal.edu,none,,,,
+Karnataka,cambridge.edu.in,found,generic,info@cambridge.edu.in,https://www.cambridge.edu.in/,not sent
+Karnataka,acsce.edu.in,none,,,,
+Karnataka,ghousia.edu.in,unreachable,,,,
+Karnataka,cmr.edu.in,found,role,careers@cmr.edu.in,https://cmr.edu.in/careers/,not sent
+Karnataka,sirmvit.edu,robots,,,,
+Karnataka,bangaloreuniversity.ac.in,unreachable,,,,
+Karnataka,rvitm.edu.in,none,,,,
+Maharashtra,mitwpu.edu.in,none,,,,
+Maharashtra,dypatil.edu,none,,,,
+Maharashtra,somaiya.edu,none,,,,
+Maharashtra,siu.edu.in,robots,,,,
+Maharashtra,scmhrd.edu,found,generic,info@scmhrd.edu,https://scmhrd.edu/,not sent
+Maharashtra,vit.edu,found,role,tpo@vit.edu,https://www.vit.edu/placement/,sent
+Maharashtra,mitaoe.ac.in,none,,,,
+Maharashtra,bharatividyapeeth.edu,unreachable,,,,
+Maharashtra,viit.ac.in,robots,,,,
+Maharashtra,ritindia.edu,none,,,,
+Maharashtra,atharvacoe.ac.in,none,,,,
+Maharashtra,welingkar.org,none,,,,
+Maharashtra,jbims.edu,found,role,placements@jbims.edu,https://www.jbims.edu/committees/Placement-committee,not sent
+Maharashtra,mgmu.ac.in,found,generic,contact@mgmu.ac.in,https://www.mgmu.ac.in/,not sent
+Maharashtra,dypiu.ac.in,found,role,Placements@dypiu.ac.in,https://www.dypiu.ac.in/placements,not sent
+Maharashtra,ajeenkyadypatiluniversity.edu.in,unreachable,,,,
+Maharashtra,nmims.edu,none,,,,
+Maharashtra,mpstme.edu.in,unreachable,,,,
+Maharashtra,sinhgad.edu,none,,,,
+Maharashtra,coep.ac.in,unreachable,,,,
+Maharashtra,cumminscollege.org,none,,,,
+Maharashtra,pccoepune.com,none,,,,
+Maharashtra,spit.ac.in,none,,,,
+Maharashtra,djsce.ac.in,found,generic,info@djsce.ac.in,https://www.djsce.ac.in/,not sent
+Maharashtra,tsec.edu,none,,,,
+Maharashtra,rait.ac.in,unreachable,,,,
+Maharashtra,fcrit.ac.in,found,role,placement@fcrit.ac.in,https://www.fcrit.ac.in/Collegesystem/templates/Training&Placement/Home.php,sent
+Maharashtra,vjti.ac.in,found,role,tpo@vjti.ac.in,https://vjti.ac.in/training-and-placement-office/,sent
+Maharashtra,flame.edu.in,found,generic,enquiry@flame.edu.in,https://www.flame.edu.in/,not sent
+Maharashtra,spjimr.org,found,generic,info@spjimr.org,https://www.spjimr.org/,not sent
+Maharashtra,mu.ac.in,none,,,,
+Maharashtra,gnkhalsa.edu.in,found,generic,info@gnkhalsa.edu.in,https://gnkhalsa.edu.in/,not sent
+Maharashtra,vcet.edu.in,found,role,placements@vcet.edu.in,https://vcet.edu.in/placement-2/,sent
+Maharashtra,thakureducation.org,found,role,careers@thakureducation.org,https://www.thakureducation.org/contact,not sent
+Maharashtra,mitsom.edu.in,unreachable,,,,
+Maharashtra,pict.edu,found,role,placement@pict.edu,https://pict.edu/placement/,sent
+Maharashtra,vupune.ac.in,found,role,placements@vupune.ac.in,https://www.vupune.ac.in/placement,not sent
+Delhi NCR,amity.edu,found,role,placement@amity.edu,http://amity.edu/placement/,"ON HOLD: in talks, founder-led"
+Delhi NCR,sharda.ac.in,none,,,,
+Delhi NCR,galgotiasuniversity.edu.in,found,generic,registrar@galgotiasuniversity.edu.in,https://www.galgotiasuniversity.edu.in/,not sent
+Delhi NCR,bennett.edu.in,found,generic,info@bennett.edu.in,https://www.bennett.edu.in/,not sent
+Delhi NCR,snu.edu.in,none,,,,
+Delhi NCR,ashoka.edu.in,none,,,,
+Delhi NCR,sgtuniversity.ac.in,none,,,,
+Delhi NCR,mru.edu.in,none,,,,
+Delhi NCR,northcap.edu.in,unreachable,,,,
+Delhi NCR,gdgoenka.ac.in,unreachable,,,,
+Delhi NCR,ansaluniversity.edu.in,unreachable,,,,
+Delhi NCR,lingayasvidyapeeth.edu.in,found,generic,registrar@lingayasvidyapeeth.edu.in,https://www.lingayasvidyapeeth.edu.in/contact-us/,not sent
+Delhi NCR,sushantuniversity.edu.in,found,generic,info@sushantuniversity.edu.in,https://sushantuniversity.edu.in,not sent
+Delhi NCR,tmu.ac.in,none,,,,
+Delhi NCR,glauniversity.in,none,,,,
+Delhi NCR,niu.edu.in,found,role,placement@niu.edu.in,https://niu.edu.in/placement/,not sent
+Delhi NCR,jiit.ac.in,none,,,,
+Delhi NCR,iilm.edu,none,,,,
+Delhi NCR,bmu.edu.in,found,role,placements@bmu.edu.in,https://www.bmu.edu.in/placements/,sent
+Delhi NCR,jgu.edu.in,unreachable,,,,
+Delhi NCR,manavrachna.edu.in,none,,,,
+Delhi NCR,krmangalam.edu.in,none,,,,
+Delhi NCR,apeejay.edu,unreachable,,,,
+Delhi NCR,ncuindia.edu,found,role,career@ncuindia.edu,https://www.ncuindia.edu/careers/,not sent
+Delhi NCR,abes.ac.in,found,generic,info@abes.ac.in,https://www.abes.ac.in/,not sent
+Delhi NCR,akgec.ac.in,none,,,,
+Delhi NCR,kiet.edu,found,generic,registrar@kiet.edu,https://www.kiet.edu/,not sent
+Delhi NCR,jssaten.ac.in,found,role,tpo@jssaten.ac.in,https://www.jssaten.ac.in/placement,sent
+Delhi NCR,niet.co.in,found,generic,enquiry@niet.co.in,https://www.niet.co.in/,not sent
+Delhi NCR,glbitm.org,none,,,,
+Delhi NCR,geu.ac.in,found,generic,enquiry@geu.ac.in,https://geu.ac.in/,not sent
+Delhi NCR,nsut.ac.in,unreachable,,,,
+Delhi NCR,dtu.ac.in,unreachable,,,,
+Delhi NCR,jmi.ac.in,none,,,,
+Delhi NCR,sgtbkhalsa.du.ac.in,unreachable,,,,
+Delhi NCR,bpitindia.com,none,,,,
+Delhi NCR,mait.ac.in,none,,,,
+Delhi NCR,adgitmdelhi.ac.in,unreachable,,,,
+Delhi NCR,ip.edu,unreachable,,,,
+Delhi NCR,bvpindia.com,none,,,,
+Delhi NCR,nitdelhi.ac.in,none,,,,
+Delhi NCR,iiitd.ac.in,unreachable,,,,
+Uttar Pradesh,integraluniversity.ac.in,unreachable,,,,
+Uttar Pradesh,invertisuniversity.ac.in,none,,,,
+Uttar Pradesh,srmu.ac.in,none,,,,
+Uttar Pradesh,shobhituniversity.ac.in,none,,,,
+Uttar Pradesh,mangalayatan.edu.in,found,generic,info@mangalayatan.edu.in,https://www.mangalayatan.in/,not sent
+Uttar Pradesh,bbdu.ac.in,found,generic,info@bbdu.ac.in,https://bbdu.ac.in/,not sent
+Uttar Pradesh,rkgit.edu.in,found,generic,registrar@rkgit.edu.in,https://www.rkgit.edu.in/,not sent
+Uttar Pradesh,imsec.ac.in,unreachable,,,,
+Uttar Pradesh,iul.ac.in,found,generic,info@iul.ac.in,https://www.iul.ac.in/index.html,not sent
+Uttar Pradesh,era.ac.in,unreachable,,,,
+Uttar Pradesh,lkouniv.ac.in,found,role,placement_cell@lkouniv.ac.in,https://www.lkouniv.ac.in/en/page/counselling-and-placement-cell,sent
+Uttar Pradesh,bhu.ac.in,none,,,,
+Uttar Pradesh,amu.ac.in,unreachable,,,,
+Uttar Pradesh,gcet.edu.in,found,generic,info@gcet.edu.in,https://www.gcet.edu.in/,not sent
+Uttar Pradesh,galgotias.edu,unreachable,,,,
+Uttar Pradesh,bietjhs.ac.in,none,,,,
+Punjab and Chandigarh,chitkara.edu.in,none,,,,
+Punjab and Chandigarh,chitkarauniversity.edu.in,found,generic,registrar@chitkarauniversity.edu.in,https://www.chitkarauniversity.edu.in/contact,not sent
+Punjab and Chandigarh,lpu.in,none,,,,
+Punjab and Chandigarh,cuchd.in,none,,,,
+Punjab and Chandigarh,cgc.edu.in,found,generic,info@cgc.edu.in,https://www.cgc.edu.in/contact-us,not sent
+Punjab and Chandigarh,thapar.edu,unreachable,,,,
+Punjab and Chandigarh,plaksha.edu.in,found,generic,registrar@plaksha.edu.in,https://plaksha.edu.in/contact-us,not sent
+Punjab and Chandigarh,rayatbahra.com,none,,,,
+Punjab and Chandigarh,puchd.ac.in,none,,,,
+Punjab and Chandigarh,gnu.ac.in,unreachable,,,,
+Punjab and Chandigarh,rimt.ac.in,found,generic,info@rimt.ac.in,https://rimt.ac.in/,not sent
+Punjab and Chandigarh,dav.edu.in,unreachable,,,,
+Punjab and Chandigarh,iitrpr.ac.in,none,,,,
+Punjab and Chandigarh,pec.ac.in,none,,,,
+Rajasthan,jaipur.manipal.edu,found,role,placement@jaipur.manipal.edu,https://www.jaipur.manipal.edu/placement-contact-us.php,"ON HOLD: in talks, founder-led"
+Rajasthan,jklu.edu.in,found,role,placement@jklu.edu.in,https://jklu.edu.in/placements,not sent
+Rajasthan,poornima.edu.in,none,,,,
+Rajasthan,jecrcuniversity.edu.in,none,,,,
+Rajasthan,mody.ac.in,unreachable,,,,
+Rajasthan,skit.ac.in,found,generic,info@skit.ac.in,https://www.skit.ac.in/,not sent
+Rajasthan,gyanvihar.org,none,,,,
+Rajasthan,vgu.ac.in,unreachable,,,,
+Rajasthan,suas.ac.in,unreachable,,,,
+Rajasthan,bits-pilani.ac.in,none,,,,
+Rajasthan,mnit.ac.in,none,,,,
+Rajasthan,anantuniversity.edu.in,unreachable,,,,
+Gujarat,nirmauni.ac.in,none,,,,
+Gujarat,nirmauniversity.ac.in,unreachable,,,,
+Gujarat,pdpu.ac.in,none,,,,
+Gujarat,ahduni.edu.in,found,role,careers@ahduni.edu.in,https://ahduni.edu.in/careers/,not sent
+Gujarat,charusat.ac.in,found,generic,info@charusat.ac.in,https://www.charusat.ac.in/,not sent
+Gujarat,marwadiuniversity.ac.in,found,generic,info@marwadiuniversity.ac.in,https://www.marwadiuniversity.ac.in/,not sent
+Gujarat,paruluniversity.ac.in,found,role,placement@paruluniversity.ac.in,https://www.paruluniversity.ac.in/placement-team/,sent
+Gujarat,ganpatuniversity.ac.in,found,generic,info@ganpatuniversity.ac.in,https://www.ganpatuniversity.ac.in/,not sent
+Gujarat,indusuni.ac.in,found,role,careers@indusuni.ac.in,https://indusuni.ac.in/career.php,not sent
+Gujarat,silveroakuni.ac.in,found,generic,info@silveroakuni.ac.in,https://silveroakuni.ac.in/,not sent
+Gujarat,raiuniversity.edu,none,,,,
+Gujarat,unitedworld.school,unreachable,,,,
+Gujarat,gtu.ac.in,none,,,,
+Gujarat,iitgn.ac.in,none,,,,
+Gujarat,daiict.ac.in,none,,,,
+Gujarat,ldce.ac.in,found,role,placement@ldce.ac.in,https://www.ldce.ac.in/placement,sent
+Gujarat,nfsu.ac.in,found,generic,info@nfsu.ac.in,https://www.nfsu.ac.in/,not sent
+Telangana and Andhra Pradesh,mahindrauniversity.edu.in,found,generic,info@mahindrauniversity.edu.in,https://www.mahindrauniversity.edu.in/,not sent
+Telangana and Andhra Pradesh,gitam.edu,none,,,,
+Telangana and Andhra Pradesh,kluniversity.in,unreachable,,,,
+Telangana and Andhra Pradesh,vitap.ac.in,found,generic,info@vitap.ac.in,https://www.vitap.ac.in/contact-us,not sent
+Telangana and Andhra Pradesh,srmap.edu.in,found,generic,info@srmap.edu.in,https://www.srmap.edu.in/research/phd-programmes/,not sent
+Telangana and Andhra Pradesh,anurag.edu.in,found,role,placements@anurag.edu.in,https://www.anurag.edu.in/placements,not sent
+Telangana and Andhra Pradesh,vnrvjiet.ac.in,found,generic,info@vnrvjiet.ac.in,https://www.vnrvjiet.ac.in/,not sent
+Telangana and Andhra Pradesh,mgit.ac.in,none,,,,
+Telangana and Andhra Pradesh,gnits.ac.in,none,,,,
+Telangana and Andhra Pradesh,griet.ac.in,found,generic,info@griet.ac.in,https://griet.ac.in/,not sent
+Telangana and Andhra Pradesh,cvr.ac.in,none,,,,
+Telangana and Andhra Pradesh,bvrit.ac.in,found,generic,info@bvrit.ac.in,https://bvrit.ac.in/,not sent
+Telangana and Andhra Pradesh,snist.edu.in,unreachable,,,,
+Telangana and Andhra Pradesh,iare.ac.in,found,generic,info@iare.ac.in,https://www.iare.ac.in/,not sent
+Telangana and Andhra Pradesh,ifheindia.org,none,,,,
+Telangana and Andhra Pradesh,klh.edu.in,none,,,,
+Telangana and Andhra Pradesh,woxsen.edu.in,none,,,,
+Telangana and Andhra Pradesh,sru.edu.in,unreachable,,,,
+Telangana and Andhra Pradesh,cbit.ac.in,none,,,,
+Telangana and Andhra Pradesh,mrcet.ac.in,none,,,,
+Telangana and Andhra Pradesh,vardhaman.org,none,,,,
+Telangana and Andhra Pradesh,jntuh.ac.in,none,,,,
+Telangana and Andhra Pradesh,osmania.ac.in,unreachable,,,,
+Telangana and Andhra Pradesh,anits.edu.in,none,,,,
+Telangana and Andhra Pradesh,gvpce.ac.in,none,,,,
+Telangana and Andhra Pradesh,svecw.edu.in,none,,,,
+Telangana and Andhra Pradesh,rvrjc.ac.in,unreachable,,,,
+Telangana and Andhra Pradesh,srkrec.ac.in,found,generic,info@srkrec.ac.in,https://www.srkrec.ac.in/,not sent
+Telangana and Andhra Pradesh,vrsiddhartha.ac.in,found,role,placements@vrsiddhartha.ac.in,https://siddhartha.edu.in/,not sent
+Telangana and Andhra Pradesh,lendi.org,unreachable,,,,
+Kerala,saintgits.org,none,,,,
+Kerala,rajagiritech.ac.in,robots,,,,
+Kerala,scmsgroup.org,found,role,careers@scmsgroup.org,https://scmsgroup.org/careers/,not sent
+Kerala,mbcet.ac.in,none,,,,
+Kerala,tkmce.ac.in,found,role,placements@tkmce.ac.in,https://www.tkmce.ac.in/contact,sent
+Kerala,cusat.ac.in,found,generic,registrar@cusat.ac.in,https://www.cusat.ac.in/contact,not sent
+Kerala,gecthrissur.ac.in,unreachable,,,,
+Kerala,viswajyothi.ac.in,unreachable,,,,
+Kerala,toched.ac.in,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",kiit.ac.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",soa.ac.in,found,generic,info@soa.ac.in,https://www.soa.ac.in/contact-us,not sent
+"Odisha, West Bengal, Jharkhand, Bihar and East",cutm.ac.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",bitmesra.ac.in,found,generic,registrar@bitmesra.ac.in,https://bitmesra.ac.in/,not sent
+"Odisha, West Bengal, Jharkhand, Bihar and East",xim.edu.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",xlri.ac.in,found,generic,info@xlri.ac.in,https://www.xlri.ac.in/,not sent
+"Odisha, West Bengal, Jharkhand, Bihar and East",adamas.ac.in,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",brainwareuniversity.ac.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",techno.edu,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",iem.edu.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",heritageit.edu,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",jaduniv.edu.in,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",makautwb.ac.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",caluniv.ac.in,none,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",nitrkl.ac.in,found,generic,registrar@nitrkl.ac.in,https://www.nitrkl.ac.in/,not sent
+"Odisha, West Bengal, Jharkhand, Bihar and East",birlainstitute.in,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",kalingauniversity.ac.in,found,role,tpo@kalingauniversity.ac.in,https://www.kalingauniversity.ac.in/training-and-placements,not sent
+"Odisha, West Bengal, Jharkhand, Bihar and East",gietu.edu,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",centurionuniv.edu.in,unreachable,,,,
+"Odisha, West Bengal, Jharkhand, Bihar and East",cit.ac.in,none,,,,
+Madhya Pradesh and Chhattisgarh,vitbhopal.ac.in,found,role,placement@vitbhopal.ac.in,https://vitbhopal.ac.in/placements,not sent
+Madhya Pradesh and Chhattisgarh,sagaruniversity.com,unreachable,,,,
+Madhya Pradesh and Chhattisgarh,medicaps.ac.in,found,role,tpo@medicaps.ac.in,https://www.medicaps.ac.in/placements,sent
+Madhya Pradesh and Chhattisgarh,acropolis.in,found,role,placement@acropolis.in,https://acropolis.in/important-contacts/,sent
+Madhya Pradesh and Chhattisgarh,rgpv.ac.in,none,,,,
+Madhya Pradesh and Chhattisgarh,sgsits.ac.in,none,,,,
+Madhya Pradesh and Chhattisgarh,mits.ac.in,found,role,placements@mits.ac.in,https://mits.ac.in/placementcontact,sent
+Madhya Pradesh and Chhattisgarh,jaipuria.ac.in,found,role,placements@jaipuria.ac.in,https://www.jaipuria.ac.in/placements/,not sent
+Madhya Pradesh and Chhattisgarh,oriental.ac.in,found,role,tpo@oriental.ac.in,https://www.oriental.ac.in/,sent
+Madhya Pradesh and Chhattisgarh,lnct.ac.in,found,generic,info@lnct.ac.in,https://lnct.ac.in/,not sent
+Madhya Pradesh and Chhattisgarh,itm.edu,found,role,careers@itm.edu,https://www.itm.edu/,not sent
+Madhya Pradesh and Chhattisgarh,manit.ac.in,none,,,,
+Madhya Pradesh and Chhattisgarh,nitrr.ac.in,unreachable,,,,
+"Uttarakhand, Himachal and North",upes.ac.in,found,role,careers@upes.ac.in,https://www.upes.ac.in/about-us/careers,not sent
+"Uttarakhand, Himachal and North",gehu.ac.in,found,generic,enquiry@gehu.ac.in,https://gehu.ac.in/,not sent
+"Uttarakhand, Himachal and North",graphicera.ac.in,unreachable,,,,
+"Uttarakhand, Himachal and North",dituniversity.edu.in,none,,,,
+"Uttarakhand, Himachal and North",uttaranchaluniversity.ac.in,unreachable,,,,
+"Uttarakhand, Himachal and North",uumail.ac.in,unreachable,,,,
+"Uttarakhand, Himachal and North",shooliniuniversity.com,found,role,deanacademics@shooliniuniversity.com,https://shooliniuniversity.com/contact,sent
+"Uttarakhand, Himachal and North",nituk.ac.in,none,,,,
+"Uttarakhand, Himachal and North",nith.ac.in,found,role,tpo@nith.ac.in,https://tpo.nith.ac.in,sent
+"Uttarakhand, Himachal and North",iitr.ac.in,found,generic,registrar@iitr.ac.in,https://www.iitr.ac.in/,not sent
+More deemed and private (batch 2),avinashilingam.edu.in,unreachable,,,,
+More deemed and private (batch 2),kahedu.edu.in,found,generic,info@kahedu.edu.in,https://kahedu.edu.in/,not sent
+More deemed and private (batch 2),vignan.ac.in,found,generic,info@vignan.ac.in,https://www.vignan.ac.in/,not sent
+More deemed and private (batch 2),dmiher.edu.in,none,,,,
+More deemed and private (batch 2),jamiahamdard.ac.in,found,generic,registrar@jamiahamdard.ac.in,https://www.jamiahamdard.ac.in/,not sent
+More deemed and private (batch 2),dpu.edu.in,found,generic,info@dpu.edu.in,https://www.dpu.edu.in/,not sent
+More deemed and private (batch 2),nimsuniversity.org,none,,,,
+More deemed and private (batch 2),jnujaipur.ac.in,found,role,tpo@jnujaipur.ac.in,https://www.jnujaipur.ac.in/placement/corporate-resource-cell,not sent
+More deemed and private (batch 2),cahet.edu.in,unreachable,,,,
+More deemed and private (batch 2),chettinadtech.ac.in,none,,,,
+More deemed and private (batch 2),cit.edu.in,found,role,placement@cit.edu.in,https://cit.edu.in/placements/placement-cell,not sent
+More deemed and private (batch 2),gct.ac.in,none,,,,
+More deemed and private (batch 2),mkce.ac.in,found,role,careers@mkce.ac.in,https://www.mkce.ac.in/career,not sent
+More deemed and private (batch 2),kec.ac.in,none,,,,
+More deemed and private (batch 2),snsce.ac.in,none,,,,
+More deemed and private (batch 2),sece.ac.in,found,role,deanacademics@sece.ac.in,https://sece.ac.in/research-ethics-committee/,not sent
+More deemed and private (batch 2),jct.ac.in,found,generic,info@jct.ac.in,https://jct.ac.in/,not sent
+More deemed and private (batch 2),skct.edu.in,found,generic,info@skct.edu.in,https://skct.edu.in/,not sent
+More deemed and private (batch 2),nandha.ac.in,unreachable,,,,
+More deemed and private (batch 2),indiraedu.com,found,generic,info@indiraedu.com,https://www.indiraedu.com/,not sent
+More deemed and private (batch 2),sandipuniversity.edu.in,found,generic,info@sandipuniversity.edu.in,https://www.sandipuniversity.edu.in/,not sent
+More deemed and private (batch 2),zealeducation.com,found,role,career@zealeducation.com,https://zealeducation.com/career/,not sent
+More deemed and private (batch 2),jspm.edu.in,unreachable,,,,
+More deemed and private (batch 2),sfit.ac.in,found,role,tpo@sfit.ac.in,https://www.sfit.ac.in/Training-Placement-Division.php,not sent
+More deemed and private (batch 2),ves.ac.in,none,,,,
+More deemed and private (batch 2),kjsce.somaiya.edu,none,,,,
+More deemed and private (batch 2),xaviers.edu,none,,,,
+More deemed and private (batch 2),sjbit.edu.in,none,,,,
+More deemed and private (batch 2),bnmit.in,none,,,,
+More deemed and private (batch 2),kristujayanti.com,found,generic,info@kristujayanti.com,https://kristujayanti.edu.in:443/,not sent
+More deemed and private (batch 2),mallareddyuniversity.ac.in,found,role,placements@mallareddyuniversity.ac.in,https://www.mallareddyuniversity.ac.in/placements,not sent
+More deemed and private (batch 2),mrec.ac.in,none,,,,
+More deemed and private (batch 2),cmrcet.ac.in,found,role,placements@cmrcet.ac.in,https://cmrcet.ac.in/page/contact,not sent
+More deemed and private (batch 2),sreenidhi.edu.in,found,generic,info@sreenidhi.edu.in,https://sreenidhi.edu.in/contact,not sent
+More deemed and private (batch 2),vasavi.ac.in,unreachable,,,,
+More deemed and private (batch 2),jbiet.edu.in,found,generic,info@jbiet.edu.in,http://www.jbiet.edu.in/contact.php,not sent
+More deemed and private (batch 2),imsuc.ac.in,none,,,,
+More deemed and private (batch 2),lloyd.edu.in,unreachable,,,,
+More deemed and private (batch 2),jims.edu,unreachable,,,,
+More deemed and private (batch 2),mmumullana.org,none,,,,
+More deemed and private (batch 2),mmu.ac.in,unreachable,,,,
+More deemed and private (batch 2),bvuict.in,none,,,,
+More deemed and private (batch 2),vpmthane.org,found,role,career@vpmthane.org,https://www.vpmthane.org/,not sent
+More deemed and private (batch 2),tcetmumbai.in,none,,,,
+More deemed and private (batch 2),apsit.edu.in,none,,,,
+More deemed and private (batch 2),atharvaoe.ac.in,unreachable,,,,
+More deemed and private (batch 2),ycce.edu,found,generic,registrar@ycce.edu,https://ycce.edu/contact-us/,not sent
+More deemed and private (batch 2),vnit.ac.in,none,,,,
+More deemed and private (batch 2),rknec.edu,found,role,placements@rknec.edu,https://www.rknec.edu/placements/,not sent
+More deemed and private (batch 2),gcoen.ac.in,none,,,,
+More deemed and private (batch 2),sggs.ac.in,none,,,,
+More deemed and private (batch 2),coeptech.ac.in,none,,,,
+More deemed and private (batch 2),walchandsangli.ac.in,found,generic,info@walchandsangli.ac.in,https://walchandsangli.ac.in/,not sent
+More deemed and private (batch 2),kitcoek.in,found,generic,registrar@kitcoek.in,https://www.kitcoek.in/contact,not sent
+More deemed and private (batch 2),rit.ac.in,none,,,,
+More deemed and private (batch 2),dkte.ac.in,none,,,,
+More deemed and private (batch 2),sanjivani.org.in,unreachable,,,,
+More deemed and private (batch 2),mescoepune.org,unreachable,,,,
+More deemed and private (batch 2),jscoe.edu.in,unreachable,,,,
+More deemed and private (batch 2),vishwakarma.edu.in,unreachable,,,,
+More deemed and private (batch 2),vit.edu.in,none,,,,
+More deemed and private (batch 2),adypsoe.in,none,,,,
+More deemed and private (batch 2),bvcoepune.edu.in,unreachable,,,,
+More deemed and private (batch 2),sknscoe.ac.in,found,role,tpo@sknscoe.ac.in,https://www.sknscoe.ac.in/,not sent
+More deemed and private (batch 2),tcoer.edu.in,unreachable,,,,
+More deemed and private (batch 2),nbnscoe.edu.in,unreachable,,,,
+More deemed and private (batch 2),pvgcoet.ac.in,found,role,tpo@pvgcoet.ac.in,https://www.pvgcoet.ac.in/industry-institute-cell-training-placement/,not sent
+More deemed and private (batch 2),gcoeara.ac.in,found,role,tpo@gcoeara.ac.in,https://www.gcoeara.ac.in/training-placement,not sent
+More deemed and private (batch 2),svpcet.ac.in,unreachable,,,,
+More deemed and private (batch 2),rcoem.in,none,,,,
+More deemed and private (batch 2),hvpmcoet.in,none,,,,
+More deemed and private (batch 2),ghrce.raisoni.net,none,,,,
+More deemed and private (batch 2),ghrcem.raisoni.net,unreachable,,,,
+More deemed and private (batch 2),ritm.edu.in,unreachable,,,,
+More deemed and private (batch 2),kcgcollege.edu.in,unreachable,,,,
+More deemed and private (batch 2),mcet.in,unreachable,,,,
+More deemed and private (batch 2),ceg.annauniv.edu,none,,,,
+More deemed and private (batch 2),mitindia.edu,found,role,placement@mitindia.edu,http://www.placement.mitindia.edu/,not sent
+More deemed and private (batch 2),ptuniv.edu.in,unreachable,,,,
+More deemed and private (batch 2),spec.edu.in,none,,,,
+More deemed and private (batch 2),jerusalemengg.ac.in,none,,,,
+More deemed and private (batch 2),pmu.edu,none,,,,
+More deemed and private (batch 2),skasc.ac.in,found,generic,info@skasc.ac.in,https://skasc.ac.in/,not sent
+More deemed and private (batch 2),psgcas.ac.in,unreachable,,,,
+More deemed and private (batch 2),vvpedulink.ac.in,found,generic,info@vvpedulink.ac.in,https://vvpedulink.ac.in/,not sent
+More deemed and private (batch 2),rku.ac.in,found,role,tpo@rku.ac.in,https://www.rku.ac.in/contact-us,not sent
+More deemed and private (batch 2),gardividyapith.ac.in,found,generic,info@gardividyapith.ac.in,https://www.gardividyapith.ac.in/,not sent
+More deemed and private (batch 2),atmiya.edu.in,unreachable,,,,
+More deemed and private (batch 2),gujaratuniversity.ac.in,found,role,placement@gujaratuniversity.ac.in,https://www.gujaratuniversity.ac.in/University/PlacementCell,not sent
+More deemed and private (batch 2),lduce.ac.in,unreachable,,,,
+More deemed and private (batch 2),vgecg.ac.in,found,role,tpo@vgecg.ac.in,https://www.vgecg.ac.in/Contact_us.php,sent
+More deemed and private (batch 2),sal.edu.in,found,role,placement@sal.edu.in,https://www.sal.edu.in/contact-placement-cells,not sent
+More deemed and private (batch 2),adit.ac.in,found,role,placements@adit.ac.in,https://www.adit.ac.in/placement.php,not sent
+More deemed and private (batch 2),birlaiTpilani.ac.in,unreachable,,,,
+More deemed and private (batch 2),vimsr.edu.in,unreachable,,,,
+More deemed and private (batch 2),sitnagpur.siu.edu.in,none,,,,
+More deemed and private (batch 2),saveetha.ac.in,found,role,placement@saveetha.ac.in,https://saveetha.ac.in/placement/,not sent
+More deemed and private (batch 2),vistasuniversity.edu.in,unreachable,,,,
+More deemed and private (batch 2),kristujayantiuniversity.ac.in,unreachable,,,,
+More deemed and private (batch 2),sduaher.ac.in,none,,,,
+More deemed and private (batch 2),gat.ac.in,found,role,placement@gat.ac.in,https://www.gat.ac.in/placements.html,not sent
+More deemed and private (batch 2),rrcollege.ac.in,unreachable,,,,
+More deemed and private (batch 2),iiitkalyani.ac.in,none,,,,
+More deemed and private (batch 2),iiitu.ac.in,none,,,,
+More deemed and private (batch 2),iiitm.ac.in,found,generic,registrar@iiitm.ac.in,https://www.iiitm.ac.in/contact-us,not sent
+More deemed and private (batch 2),nitandhra.ac.in,none,,,,
+More deemed and private (batch 2),nitpy.ac.in,unreachable,,,,
+More deemed and private (batch 2),nit.ac.in,found,generic,info@nit.ac.in,https://www.nit.ac.in/,not sent
+More deemed and private (batch 2),aot.edu.in,none,,,,
+More deemed and private (batch 2),nsec.ac.in,found,generic,info@nsec.ac.in,https://www.nsec.ac.in/,not sent
+More deemed and private (batch 2),kgec.ac.in,none,,,,
+More deemed and private (batch 2),iemcal.com,robots,,,,
+More deemed and private (batch 2),sxcce.edu.in,none,,,,
+More deemed and private (batch 2),jisuniversity.ac.in,none,,,,
+More deemed and private (batch 2),mcet.edu.in,unreachable,,,,
+More deemed and private (batch 2),tmv.edu.in,none,,,,
+MAHE group,manipal.edu,found,role,quality@manipal.edu,https://www.manipal.edu/reports/nirf,"ON HOLD: in talks, founder-led"
+MAHE group,jaipur.manipal.edu,found,role,tpo@jaipur.manipal.edu,https://jaipur.manipal.edu/placement-contact-us.php,"ON HOLD: in talks, founder-led"
+MAHE group,smu.edu.in,found,role,placement@smit.smu.edu.in,https://www.smu.edu.in/smit/placements-contact-us-smit.php,"ON HOLD: in talks, founder-led"
+MAHE group,mutbimanipal.org,found,role,mutbi.mit@manipal.edu,https://mutbimanipal.org/contact,"ON HOLD: in talks, founder-led"
+Amity group,ranchi.amity.edu,found,role,placements@rnc.amity.edu,https://ranchi.amity.edu/placement.aspx,"ON HOLD: in talks, founder-led"
+Amity group,kolkata.amity.edu,found,role,atpc@kol.amity.edu,https://kolkata.amity.edu/placement.aspx,"ON HOLD: in talks, founder-led"
