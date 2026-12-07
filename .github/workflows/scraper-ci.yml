@@ -64,6 +64,7 @@ jobs:
       pull-requests: read
     outputs:
       tested: ${{ steps.prior.outputs.tested }}
+      heavy: ${{ steps.prior.outputs.heavy }}
     steps:
       - uses: actions/checkout@v5
 
@@ -71,7 +72,7 @@ jobs:
       # request, GitHub's test merge into main). The push after the merge compares against it.
       - name: Watched-files hash
         if: github.event_name == 'pull_request'
-        run: echo "::notice title=watched files::watched-files=$(bash scripts/ci_already_tested.sh hash)"
+        run: echo "::notice title=watched files::$(bash scripts/ci_already_tested.sh hash)"
 
       # A squash merge of a pull request whose run passed all three suites (full-ci label)
       # against the same watched files needs no second run: the push skips the suites and goes
@@ -123,7 +124,7 @@ jobs:
     needs: unit-tests
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
-      && !inputs.deploy_only && needs.unit-tests.outputs.tested != 'true'
+      && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
     runs-on: ubuntu-22.04
     # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
     timeout-minutes: 20
@@ -212,7 +213,7 @@ jobs:
     needs: unit-tests
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
-      && !inputs.deploy_only && needs.unit-tests.outputs.tested != 'true'
+      && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
       && (github.event_name != 'push'
           || !contains(toJSON(github.event.commits.*.modified), '"')
           || contains(toJSON(github.event.commits.*.modified), 'scraper/dashboard')
