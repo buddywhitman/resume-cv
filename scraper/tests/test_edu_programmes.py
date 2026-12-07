@@ -346,12 +346,12 @@ class TestUploadGate(unittest.TestCase):
             d.parse_syllabus_upload({"filename": "p.txt"})
 
     def test_new_endpoints_are_registered_everywhere(self):
-        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare"):
+        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare", "lm_institutions", "lm_institution", "lm_institution_compare"):
             self.assertIn(sub, lm.ENDPOINTS)
             self.assertRegex(SRC, r'"%s": \d+' % sub)                      # INTEL_TTL
             self.assertRegex(SRC, r'\n    "%s": "' % sub)                  # INTEL_API_DOCS
         mcp = open(os.path.join(HERE, "..", "guaq_mcp.py"), encoding="utf-8").read()
-        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare"):
+        for sub in ("lm_programmes", "lm_programme", "lm_programme_compare", "lm_institutions", "lm_institution", "lm_institution_compare"):
             self.assertIn('"%s"' % sub, mcp)
 
 
@@ -368,6 +368,7 @@ def rows():
             skills=["nursing care", "patient care", "bls"], title="Staff Nurse", edu="bachelors")
     add("CityHospital", loc="mumbai", scope="india", cat="healthcare/nursing", rt="internship", yoe=0, age_days=120,
         skills=["patient care"], title="Nursing Intern", edu="bachelors")
+    r[-1] = r[-1][:10] + ("internship",) + r[-1][11:]      # employment type: internship
     add("Mercy", loc="mumbai", scope="india", cat="healthcare/nursing", rt="junior", yoe=0, age_days=120,
         skills=["wound care", "infection control"], title="Staff Nurse", edu="masters")
     add("Mercy", loc="mumbai", scope="india", cat="healthcare/nursing", rt="senior", yoe=9, age_days=120,
@@ -479,6 +480,84 @@ class TestEndpoints(unittest.TestCase):
         self.assertEqual(self.call("lm_curriculum", programme="nursing")["programme"]["id"], "nursing")
         with self.assertRaises(ValueError):
             self.call("lm_curriculum", programme="nope")
+
+
+class TestInstitutions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ctx = build(rows())
+
+    def call(self, _ep, **kw):
+        return lm.ENDPOINTS[_ep](self.ctx, None, q(**kw))
+
+    def test_catalogue_institutions(self):
+        d = self.call("lm_institutions")
+        ids = {i["id"]: i for i in d["institutions"]}
+        self.assertEqual(set(ids), {"mahe", "amity"})
+        self.assertGreaterEqual(ids["mahe"]["titles"], 400)
+        self.assertGreaterEqual(ids["amity"]["titles"], 600)
+        mahe_camp = {c["id"] for c in ids["mahe"]["campuses"]}
+        self.assertTrue({"manipal", "bengaluru", "mangalore", "jamshedpur"} <= mahe_camp)
+        units = {u["code"] for u in ids["mahe"]["units"]}
+        self.assertTrue({"mit", "kmc", "mcops", "mcods", "mcon", "mchp", "msap", "wgsha", "mic", "mls", "msls", "dod"} <= units)
+        self.assertIn("tapmi", units)
+        basis = {u["code"]: u["basis"] for u in ids["mahe"]["units"]}
+        self.assertEqual(basis["mit"], "sourced")
+        self.assertEqual(basis["tapmi"], "known")
+        amity_units = {u["code"] for u in ids["amity"]["units"]}
+        self.assertTrue({"aset", "abs", "als", "aip", "asap", "aiht"} <= amity_units)
+        self.assertTrue(all(u["basis"] == "known" for u in ids["amity"]["units"]))
+
+    def test_titles_are_mapped_or_listed_as_unmapped(self):
+        d = self.call("lm_institutions", id="amity", campus="noida", plevel="pg", limit="2000")
+        self.assertTrue(d["titles"])
+        self.assertTrue(all(t["level"] == "pg" and "noida" in t["campuses"] for t in d["titles"]))
+        self.assertIn("mba", {f["field"] for f in d["fields"]})
+        d = self.call("lm_institutions", id="mahe", unit="mcops")
+        self.assertIn("pharm", {f["field"] for f in d["fields"]})
+        with self.assertRaises(ValueError):
+            self.call("lm_institutions", id="nope")
+        total = self.call("lm_institutions", id="mahe", limit="1500")
+        self.assertLess(total["titles_unmapped"], 0.15 * total["titles_total"])
+
+    def test_institution_demand_scope(self):
+        d = self.call("lm_institution", institution="mahe:manipal:mcon")      # default: catchment
+        self.assertEqual(d["institution"]["unit"], "mcon")
+        self.assertEqual(d["entry_roles"], 0)                                 # no Udupi/Mangaluru roles in fixture
+        self.assertIn("udupi", d["institution"]["catchment"])
+        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all")
+        self.assertEqual(d["entry_roles"], 8)
+        self.assertEqual(d["programmes"][0]["field"], "nursing_prog")
+
+    def test_priority_cities_come_first(self):
+        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all", priority_cities="pune,mumbai")
+        self.assertEqual([c["key"] for c in d["cities"]][:2], ["pune", "mumbai"])
+        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all")
+        self.assertEqual(d["cities"][0]["key"], "bengaluru")   # default priority list leads with Bengaluru
+
+    def test_abroad_and_market_side_only(self):
+        d = self.call("lm_institution", institution="mahe:manipal:mcon", scope="all")
+        self.assertEqual(d["visa"]["roles_stating_sponsorship"], 1)
+        self.assertNotIn("placement_rate", d)
+
+    def test_compare_institutions(self):
+        d = self.call("lm_institution_compare", institutions="mahe:manipal:mcon,mahe:manipal:mcops", scope="all")
+        self.assertEqual(len(d["institutions"]), 2)
+        by = {c["id"]: c for c in d["institutions"]}
+        self.assertEqual(by["mahe:manipal:mcon"]["entry_roles"], 8)
+        with self.assertRaises(ValueError):
+            self.call("lm_institution_compare", institutions="mahe")
+        with self.assertRaises(ValueError):
+            self.call("lm_institution", institution="mahe:atlantis")
+        with self.assertRaises(ValueError):
+            self.call("lm_institution", institution="mahe:bengaluru:mcon")   # nursing not offered there
+
+    def test_programme_extras(self):
+        d = self.call("lm_programme", programme="nursing_prog")
+        self.assertEqual(d["student_programmes"]["internship"], 1)
+        self.assertIn("batches", d)
+        self.assertIn("salary_entry", d)
+        self.assertIn("STATED", d["salary_note"].upper())
 
 
 class TestUiWiring(unittest.TestCase):

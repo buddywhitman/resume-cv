@@ -384,7 +384,8 @@ INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 90
              "lm_clusters": 900, "lm_portfolio": 900, "lm_peers": 900, "lm_screener": 900,
              "lm_market_map": 900, "lm_radar": 900,
              # universities workspace (labour_market_edu.py): the catalogue is static, the rest is index reads
-             "lm_programmes": 3600, "lm_programme": 900, "lm_programme_compare": 900}
+             "lm_programmes": 3600, "lm_programme": 900, "lm_programme_compare": 900,
+             "lm_institutions": 3600, "lm_institution": 900, "lm_institution_compare": 900}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
 
 
@@ -777,6 +778,13 @@ INTEL_API_DOCS = {
                     "roles abroad, new employers. programme=<id> or taught=,pfunction=,pcategory=; plevel, specialisation, "
                     "limit, filters",
     "lm_programme_compare": "Programmes side by side under the same filters. programmes=cse,ece (2 to 6), filters",
+    "lm_institutions": "MAHE and Amity: campuses, units/schools and every published programme title mapped to the catalogue. "
+                       "id=mahe|amity, unit, campus, plevel, q, limit",
+    "lm_institution": "Market-side demand for an institution's programmes (or one campus's city catchment / unit): entry roles, "
+                      "programmes ranked, cities (Bengaluru, Mangaluru/Udupi, NCR first), employers, skill gap, stated entry pay, "
+                      "internships, abroad visa-stated roles. institution=mahe|mahe:manipal|amity:noida:abs, plevel, scope, filters",
+    "lm_institution_compare": "Institutions, campuses or units side by side and programme by programme, from market data only. "
+                              "institutions=mahe:manipal,mahe:bengaluru,amity:noida",
 }
 
 
@@ -852,6 +860,7 @@ INTEL_WARM_QUERIES = [
     ("lm_meta", {}),
     ("lm_flow", {}),
     ("lm_programmes", {}),
+    ("lm_institutions", {}),
 ]
 # A warmed answer must outlive the gap to the next warm pass (the sleep plus the pass
 # itself), or views with a short INTEL_TTL are cold again for most of every cycle.
