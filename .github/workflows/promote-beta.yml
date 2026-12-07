@@ -1,0 +1,41 @@
+name: Promote beta to main
+
+# Production deploys only from `main`, and `main` only moves by merging beta into it
+# (docs/deployment/beta.md). This opens (or refreshes) one pull request, beta -> main, listing every
+# commit that would ship, so promotion is a deliberate, low-frequency act: review the beta site,
+# then merge. Weekly by default; run it by hand for an urgent fix. It never merges anything.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or update the promotion PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ahead=$(gh api "repos/$REPO/compare/main...beta" --jq '.ahead_by')
+          if [ "$ahead" = "0" ]; then echo "beta has nothing main lacks"; exit 0; fi
+          list=$(gh api "repos/$REPO/compare/main...beta" --jq '[.commits[] | "- " + (.commit.message | split("\n")[0])] | .[:60] | join("\n")')
+          body=$(printf '%s\n\n%s\n\n%s\n' \
+            "Promotes **$ahead** commit(s) already live on the beta site (port 8051) to production." \
+            "$list" \
+            "Before merging: open the beta site, check the pages these touch, and read the beta CI run. Merging deploys production.")
+          existing=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:beta&base=main" --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/pulls/$existing" -f body="$body" >/dev/null
+            echo "updated #$existing"
+          else
+            gh api -X POST "repos/$REPO/pulls" -f title="Promote beta to production" -f head=beta -f base=main -f body="$body" --jq '.html_url'
+          fi

@@ -153,6 +153,19 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 # nitpick. Local dev / CI must now set ENABLE_DEV_BYPASS=true explicitly.
 ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "false").lower() in ("true", "1", "yes")
 
+# The deploy channel. "beta" is the preview environment that every change reaches first
+# (docs/deployment/beta.md): a separate container and database with no personal data and no live
+# payment or email keys. It is never indexed and every page says so, so nobody mistakes it for
+# production. Anything else (unset) is production.
+APP_CHANNEL = os.getenv("APP_CHANNEL", "production").strip().lower()
+IS_BETA = APP_CHANNEL == "beta"
+_BETA_BADGE = (
+    '<div role="status" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);'
+    'z-index:2147483000;background:#7c3aed;color:#fff;font:600 12px/1 system-ui,sans-serif;'
+    'padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.3);'
+    'pointer-events:none;letter-spacing:.02em">BETA - preview build, not production</div>'
+)
+
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@marketintel.local")
 # Where a suspended user is told to appeal. Shown on the block screen and in the appeal
 # confirmation - never buried, since the whole point of naming it is that a wrongly
@@ -6138,6 +6151,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
     _gzip_cache: dict = {}
 
     def send_html(self, html: str, status=200):
+        if IS_BETA and "</body>" in html:
+            html = html.replace("</body>", _BETA_BADGE + "</body>", 1)
         body_bytes = html.encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
         key = hashlib.sha1(body_bytes).digest()
@@ -6228,6 +6243,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
                                                "payment=(), usb=()")
+        if IS_BETA:
+            self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
+            self.send_header("X-App-Channel", "beta")
 
     def send_text(self, text: str, content_type: str, max_age: int = 0, allow_cors: bool = False):
         """Small public text resources (robots.txt, sitemap.xml, favicon, blog feeds). Cacheable,
@@ -6873,7 +6891,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._handle_go(path[len("/go/"):], query)
             return
         elif path == "/robots.txt":
-            self.send_text(ROBOTS_TXT, "text/plain; charset=utf-8", max_age=86400)
+            self.send_text("User-agent: *\nDisallow: /\n" if IS_BETA else ROBOTS_TXT,
+                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 86400)
             return
 
         elif path == "/sitemap.xml":
