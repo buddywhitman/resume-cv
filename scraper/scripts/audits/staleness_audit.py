@@ -29,7 +29,10 @@ if not DSN:
 
 # Same normalisation on both sides of every twin comparison: letters and digits only, lower case.
 NORM = "lower(regexp_replace({c}, '[^a-zA-Z0-9]+', '', 'g'))"
-COMPANY = NORM.format(c="company")
+# The employer name with its legal suffix dropped, so "Acme Inc." on a job board meets "Acme" on the
+# careers page.
+COMPANY = NORM.format(c=("regexp_replace(lower(company), "
+                         "'\\m(inc|llc|ltd|limited|corp|corporation|gmbh|plc|co|company|pvt|private|ag|sa|bv|lp)\\M\\.?', '', 'g')"))
 TITLE = NORM.format(c="title")
 LOCATION = NORM.format(c="COALESCE(location,'')")
 
@@ -143,18 +146,18 @@ WITH k AS (
          {LOCATION} AS l, last_seen_at
   FROM jobs WHERE is_active AND title IS NOT NULL AND company IS NOT NULL
 ), g AS (
-  SELECT c, t, {{loc}} AS l,
+  SELECT c, t{{sel}},
          COUNT(*) FILTER (WHERE agg) AS agg_rows,
          COUNT(*) FILTER (WHERE NOT agg) AS own_rows,
          COUNT(DISTINCT target_id) FILTER (WHERE NOT agg) AS own_targets
-  FROM k GROUP BY c, t, {{loc}}
+  FROM k GROUP BY c, t{{grp}}
 )
 SELECT {{select}} FROM g WHERE {{where}}
 """
-for label, loc in (("title+company", "''"), ("title+company+location", "l")):
-    n_agg = q(twin_sql.format(loc=loc, select="COALESCE(SUM(agg_rows),0)", where="agg_rows > 0 AND own_rows > 0"))[0][0]
-    n_x = q(twin_sql.format(loc=loc, select="COALESCE(SUM(own_rows - 1),0)", where="own_targets > 1"))[0][0]
-    n_in = q(twin_sql.format(loc=loc, select="COALESCE(SUM(own_rows - 1),0)", where="own_targets = 1 AND own_rows > 1"))[0][0]
+for label, grp in (("title+company", ""), ("title+company+location", ", l")):
+    n_agg = q(twin_sql.format(grp=grp, sel=grp, select="COALESCE(SUM(agg_rows),0)", where="agg_rows > 0 AND own_rows > 0"))[0][0]
+    n_x = q(twin_sql.format(grp=grp, sel=grp, select="COALESCE(SUM(own_rows - 1),0)", where="own_targets > 1"))[0][0]
+    n_in = q(twin_sql.format(grp=grp, sel=grp, select="COALESCE(SUM(own_rows - 1),0)", where="own_targets = 1 AND own_rows > 1"))[0][0]
     out[f"twins[{label}]"] = {"aggregator_copies_of_an_employer_row": int(n_agg),
                                "extra_rows_same_role_across_targets": int(n_x),
                                "extra_rows_same_role_within_one_target": int(n_in)}
