@@ -1,4 +1,5 @@
 import functools
+import freshness
 import gzip
 import itertools
 import os
@@ -152,6 +153,19 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 # deployment that never set this var - a real, silent monetization bug, not a hardening
 # nitpick. Local dev / CI must now set ENABLE_DEV_BYPASS=true explicitly.
 ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "false").lower() in ("true", "1", "yes")
+
+# The deploy channel. "beta" is the preview environment that every change reaches first
+# (docs/deployment/beta.md): a separate container and database with no personal data and no live
+# payment or email keys. It is never indexed and every page says so, so nobody mistakes it for
+# production. Anything else (unset) is production.
+APP_CHANNEL = os.getenv("APP_CHANNEL", "production").strip().lower()
+IS_BETA = APP_CHANNEL == "beta"
+_BETA_BADGE = (
+    '<div role="status" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);'
+    'z-index:2147483000;background:#7c3aed;color:#fff;font:600 12px/1 system-ui,sans-serif;'
+    'padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.3);'
+    'pointer-events:none;letter-spacing:.02em">BETA - preview build, not production</div>'
+)
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@marketintel.local")
 # Where a suspended user is told to appeal. Shown on the block screen and in the appeal
@@ -5449,6 +5463,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "employment_types": [e[0] for e in taxonomy.EMPLOYMENT_TYPES],
                     "cities": sorted(taxonomy.CITY_ALIASES),
                 }
+                # Data age per source, so a caller can tell how stale an answer may be.
+                with conn.cursor() as _fc:
+                    payload["freshness"] = freshness.get(_fc)
             else:
                 self.send_json({"error": f"Unknown endpoint /v1/{sub}",
                                 "endpoints": api_index()["endpoints"]}, status=404)
@@ -6138,6 +6155,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
     _gzip_cache: dict = {}
 
     def send_html(self, html: str, status=200):
+        if IS_BETA and "</body>" in html:
+            html = html.replace("</body>", _BETA_BADGE + "</body>", 1)
         body_bytes = html.encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
         key = hashlib.sha1(body_bytes).digest()
@@ -6228,6 +6247,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
                                                "payment=(), usb=()")
+        if IS_BETA:
+            self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
+            self.send_header("X-App-Channel", "beta")
 
     def send_text(self, text: str, content_type: str, max_age: int = 0, allow_cors: bool = False):
         """Small public text resources (robots.txt, sitemap.xml, favicon, blog feeds). Cacheable,
@@ -6873,7 +6895,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._handle_go(path[len("/go/"):], query)
             return
         elif path == "/robots.txt":
-            self.send_text(ROBOTS_TXT, "text/plain; charset=utf-8", max_age=86400)
+            self.send_text("User-agent: *\nDisallow: /\n" if IS_BETA else ROBOTS_TXT,
+                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 86400)
             return
 
         elif path == "/sitemap.xml":
@@ -8966,6 +8989,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "   WHEN scraped_at > NOW() - INTERVAL '30 days' THEN '7-30 days'"
                         "   ELSE 'over 30 days' END, COUNT(*)"
                         " FROM jobs WHERE is_active GROUP BY 1 ORDER BY 2 DESC")]
+                    out["read_freshness"] = freshness.get(cur)
                     lr = rows("SELECT MAX(last_run_at) FROM target_health")
                     out["last_scrape"] = lr[0][0].isoformat() if lr and lr[0][0] else None
 
@@ -13376,6 +13400,22 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       (note ? '<div class="note">'+esc(note)+'</div>' : '') + '</div>';
   }
 
+  // How recently boards were READ (not when postings were first seen): the number that says
+  // whether "nothing new today" means the market was quiet or the crawler was.
+  function readFreshness(){
+    var f = D.read_freshness || {};
+    if (!f.targets) return "";
+    var share = f.share_read_24h == null ? "n/a" : Math.round(f.share_read_24h*100) + "%";
+    var rows = [
+      {key: "targets read OK in 24h (" + share + ")", n: f.targets_read_24h},
+      {key: "targets not read in 24h", n: Math.max(0, f.targets - f.targets_read_24h)}
+    ];
+    var days = (f.first_seen_per_day || []).map(function(d){ return {key: "first seen " + d.day, n: d.first_seen}; });
+    return '<div class="sect">Board reads (median last-read age ' + (f.median_age_hours==null?"n/a":f.median_age_hours+"h") +
+      ', p90 ' + (f.p90_age_hours==null?"n/a":f.p90_age_hours+"h") + ')</div>' + bars(rows) +
+      '<div class="sect">Postings first seen per day</div>' + bars(days);
+  }
+
   function render(){
     var t = D.totals || {};
     document.getElementById("lastScrape").textContent =
@@ -13385,7 +13425,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
     document.getElementById("kpis").innerHTML =
       kpi("Live roles", num(t.active_jobs), num(t.companies)+" companies") +
-      kpi("Added 24h", num(t.added_24h), num(t.added_7d)+" in 7 days") +
+      kpi("First seen 24h", num(t.added_24h), num(t.added_7d)+" in 7 days · "+((D.read_freshness||{}).share_read_24h==null?"":Math.round(D.read_freshness.share_read_24h*100)+"% of boards read in 24h")) +
       kpi("Targets", num(t.targets_configured), "configured sources") +
       kpi("Users", num(t.users), num(t.onboarded)+" onboarded · "+num(t.pro_users)+" pro") +
       kpi("Denylisted", num((D.risk_totals||{}).denylisted), num((D.risk_totals||{}).shared_devices)+" shared devices");
@@ -13409,6 +13449,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<div class="grid2"><div>' +
         '<div class="sect">Target status</div>' + bars(st) +
         '<div class="sect">Index freshness</div>' + bars(D.freshness) +
+        readFreshness() +
       '</div><div>' +
         '<div class="sect">Repairs applied</div>' + bars(D.repairs) +
         (pendingRepairs

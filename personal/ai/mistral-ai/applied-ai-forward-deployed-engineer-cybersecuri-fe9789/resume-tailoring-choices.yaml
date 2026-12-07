@@ -1,0 +1,12 @@
+# Deep-tier override: Mistral AI · Applied AI, Forward Deployed Engineer - CyberSecurity (Europe). Facts from career-kb only. Real gaps: no offensive-security or red-team work on file; Europe on-site needs relocation and a visa.
+headline: "Applied AI Forward Deployed Engineer · production agents, RAG, evals and a closed OAuth phishing hole"
+summary: "Ships agentic systems to clients in production: a trilingual hospital voice agent (first response 4 s to under 800 ms), a LangChain legal RAG citing exact pages (92%), an OAuth 2.1 MCP server used from Claude and ChatGPT whose reported consent-phishing hole I closed, and async VeRL/miles GRPO rollouts; vLLM and SGLang contributor."
+availability: "Graduating July 2027; able to relocate within Europe from then with visa support, remote before."
+track: forward-deployed
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-fettle, exp-guaq, exp-dcpr, oss]
+pin_bullets: [exp-fettle.10, exp-fettle.20, exp-fettle.19, exp-guaq.10, exp-guaq.09, exp-guaq.44, exp-dcpr.30, exp-guaq.17, oss.01, oss.02]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+rewrite:
+  exp-dcpr.30: "Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by ~60%."
+extra_keywords: ["agents", "agentic", "RAG", "evals", "context engineering", "orchestration", "Python", "APIs", "security", "OAuth", "LLM", "open source", "client-facing", "GRPO"]
