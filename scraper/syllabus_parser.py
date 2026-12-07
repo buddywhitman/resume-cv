@@ -410,7 +410,8 @@ def _build_programme(rec: dict, filename: str) -> dict:
     name_for_match = (h["degree"] + joiner + h["field"]).strip() if h["field"] else h["degree"]
     if h["specialisation"]:
         name_for_match += " (" + h["specialisation"] + ")"
-    matches = catalogue.best_match(" ".join(x for x in (h["field"], h["specialisation"]) if x) or name_for_match, h["level"] or "")
+    # match on the field first: a specialisation in brackets must not outvote the programme itself
+    matches = (h["field"] and catalogue.best_match(h["field"], h["level"] or "")) or         catalogue.best_match(" ".join(x for x in (h["field"], h["specialisation"]) if x) or name_for_match, h["level"] or "")
     have = {s["skill"] for s in skills}
     sugg = []
     if matches:
