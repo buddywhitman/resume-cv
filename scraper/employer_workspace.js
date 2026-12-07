@@ -76,6 +76,44 @@ function addStartForm(article,app) {
     } catch (error) { showError(error); submit.disabled = false; }
   };
 }
+function addReviewForm(article, app) {
+  const form = add(article, 'form');
+  const verdict = add(add(form, 'label', 'Evidence assessment '), 'select');
+  for (const [value, label] of Object.entries({
+    '': 'Choose an assessment', supported: 'Supported', mixed: 'Mixed',
+    unsupported: 'Unsupported', insufficient: 'Insufficient evidence'
+  })) add(verdict, 'option', label).value = value;
+  verdict.required = true;
+  verdict.value = app.review_verdict || '';
+  const minutes = add(add(form, 'label', ' Review minutes (optional) '), 'input');
+  minutes.type = 'number';
+  minutes.min = '1';
+  minutes.max = '240';
+  minutes.value = app.review_minutes ?? '';
+  const submit = add(form, 'button', 'Save assessment');
+  const status = add(form, 'span');
+  status.setAttribute('role', 'status');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    const job = ui('role').value;
+    try {
+      await api('/api/employers', {
+        action: 'save-review', org_key: seat.org_key, application_id: app.application_id,
+        verdict: verdict.value, minutes: minutes.value ? Number(minutes.value) : null
+      }, true);
+      if (ui('role').value === job) {
+        await loadRole(job);
+        ui('status').textContent = 'Evidence assessment saved.';
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
 function renderApplications() {
   const host = ui('applications');
   host.replaceChildren();
@@ -93,6 +131,7 @@ function renderApplications() {
     findings(article,'Work evidence',proof.evidence);
     if (!proof.evidence?.length) add(article,'p','No linked public evidence available. Review private or alternative evidence in Ashby.');
     findings(article,'Model-assisted claim review',proof.model);
+    if (seat.role === 'analyst' || seat.role === 'org_admin') addReviewForm(article, app);
     if (app.actual_start) add(article,'p','Confirmed start ' + app.actual_start + ' · ' + app.commission_state);
     else if (seat.role === 'org_admin' && app.referral_verified && app.ats_status.toLowerCase() === 'hired') addStartForm(article,app);
   }
@@ -106,6 +145,14 @@ async function loadRole(job) {
   for (const role of result.roles.filter(role => role.active)) add(select,'option',role.title).value = role.ashby_job_id;
   select.value = result.active_job || '';
   ui('sync').hidden = seat.role !== 'org_admin' || !result.active_job;
+  const metrics = result.review_metrics;
+  ui('review-metrics').textContent = metrics ? [
+    metrics.reviewed + ' of ' + metrics.applications + ' reviewed',
+    metrics.with_evidence + ' with linked evidence',
+    metrics.with_model_findings + ' with model findings',
+    metrics.supported + ' of ' + metrics.reviews + ' assessments marked supported',
+    metrics.median_minutes === null ? '' : 'Median review ' + metrics.median_minutes + ' min'
+  ].filter(Boolean).join(' · ') : '';
   applications = result.applications;
   renderApplications();
 }

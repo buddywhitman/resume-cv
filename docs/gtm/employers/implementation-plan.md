@@ -85,6 +85,8 @@ Start with a deterministic reason and evidence display in shadow mode. Compare b
 | **3. Source and settlement** | Ship approved link admin, `/go/` integration, ATS-backed badge and start attestation/ledger. Require the employer/brand source matrix and complete dry-run statement reconciliation before enabling billing. Track clicks, source-verified applications, attribution dispute rate and confirmed starts as distinct counts. |
 | **4. Decide what expands** | With repeat weekly use and a paid pilot decision, consider Greenhouse or Lever based on the next signed design partner. Expand write-back, a second ATS or a unified API only when a demonstrated customer need outweighs the extra access and operating cost. Keep generic custom link onboarding available even where ATS attribution remains unverified. |
 
+The employer workspace records per-reviewer evidence assessments and optional review duration. Role summaries show evidence coverage, model findings, reviewed applications, supported assessments and median review time. Compare these with manual screening during the shadow pilot before drawing conclusions about time savings.
+
 Ship slices behind independent org flags for employer review, model verification, tracking link activation and commissions. Disable ingestion and revoke secrets on disconnect. Expire or migrate derived records per agreed retention and preserve the minimum finance records needed for settlement.
 
 See [employer pitches and target queue](employer-outreach.md) and [ATS partner sequencing and drafts](ats-partner-outreach.md).

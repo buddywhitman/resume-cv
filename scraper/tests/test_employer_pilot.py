@@ -4,6 +4,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -40,7 +41,8 @@ def pilot_db():
             cur.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema)))
             cur.execute(orgs.SCHEMA_SQL)
             cur.execute(pilot.SCHEMA_SQL)
-            cur.execute("CREATE TABLE jobs (id BIGINT PRIMARY KEY, url TEXT NOT NULL)")
+            cur.execute("CREATE TABLE jobs (id BIGINT PRIMARY KEY, url TEXT NOT NULL, target_id BIGINT)")
+            cur.execute("CREATE TABLE users (clerk_id TEXT, is_suspended BOOLEAN, suspended_until TIMESTAMPTZ)")
         conn.commit()
         yield conn
     finally:
@@ -52,7 +54,20 @@ def pilot_db():
 
 
 def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
+    import dashboard
+
     conn = pilot_db
+    monkeypatch.setattr(dashboard, "db_pool", Mock(getconn=Mock(return_value=conn)))
+    handler = Mock()
+    handler.headers = {}
+    dispatch = dashboard.DashboardHandler._employer_request
+    dispatch(handler, "/api/workspaces", {})
+    assert handler.send_json.call_args.args[1] == 401
+    handler.headers = {"Authorization": "Bearer local-fixture"}
+    monkeypatch.setattr(dashboard, "verify_clerk_session_token",
+                        lambda token: {"sub": "user_registered"} if token == "local-fixture" else None)
+    monkeypatch.setattr(dashboard, "verified_email_for", lambda cur, actor: email)
+    monkeypatch.setattr(dashboard, "job_liveness_gate", lambda conn, job_id: {"state": "active"})
     org, other = "org_test_employer", "org_test_university"
     ashby_job, source, positive, negative, application, candidate = [str(uuid4()) for _ in range(6)]
     posting = str(uuid4())
@@ -68,7 +83,12 @@ def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
     conn.commit()
     orgs.add_seat(conn, org, email, "org_admin", invited_by="ops", workspaces=["employers", "quant"])
     orgs.add_seat(conn, other, email, "analyst", invited_by="ops", workspaces=["edu"])
-    seats = orgs.memberships_for(conn, "user_registered", email)
+    dispatch(handler, "/api/workspaces", {})
+    seats = handler.send_json.call_args.args[0]["organizations"]
+    dispatch(handler, "/api/employers", {"org_key": other})
+    assert handler.send_json.call_args.args[1] == 403
+    dispatch(handler, "/api/employers", {"org_key": org})
+    assert handler.send_json.call_args.args[0]["applications"] == []
     assert {seat["org_key"]: seat["workspaces"] for seat in seats} == {
         org: ["employers", "quant"], other: ["edu"]}
     seat = orgs.membership_for(conn, "user_registered", org_key=org)
@@ -98,6 +118,8 @@ def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
             "source_id": source, "fee_minor": 90000, "currency": "USD", "terms_ref": "pilot-eg",
             "positive_app": positive, "negative_app": negative}
     pilot.save_link(conn, org, "ops", link)
+    dashboard.DashboardHandler._handle_go(handler, "1", {"s": ["feed"]})
+    handler.send_header.assert_any_call("Location", link["url"])
     with conn.cursor() as cur:
         cur.execute("UPDATE employer_apply_links SET verified_at=NOW()-INTERVAL '25 minutes'")
     conn.commit()
@@ -107,6 +129,18 @@ def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
     assert {app["application_id"] for app in apps if app["referral_verified"]} == {application}
     assert pilot.list_applications(conn, org_id + 1, ashby_job) == []
 
+    feedback = {"application_id": application, "verdict": "mixed", "minutes": 12}
+    with pytest.raises(ValueError, match="No review access"):
+        pilot.save_review(conn, {**seat, "org_id": org_id + 1}, feedback)
+    pilot.save_review(conn, seat, feedback)
+    pilot.save_review(conn, seat, {**feedback, "verdict": "supported", "minutes": 8})
+    reviewed = next(app for app in pilot.list_applications(conn, org_id, ashby_job, seat["member_id"])
+                    if app["application_id"] == application)
+    assert (reviewed["review_verdict"], reviewed["review_minutes"]) == ("supported", 8)
+    assert all(app["review_verdict"] is None for app in apps)
+    metrics = pilot.review_metrics(conn, org_id, ashby_job)
+    assert (metrics["reviews"], metrics["reviewed"], metrics["median_minutes"]) == (1, 1, 8)
+
     start = {"application_id": application, "actual_start": date.today().isoformat(), "attested": True}
     with pytest.raises(ValueError, match="does not show"):
         pilot.confirm_start(conn, seat, email, start)
@@ -114,7 +148,8 @@ def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
     records[application]["status"] = "Hired"
     with pytest.raises(ValueError, match="Attest"):
         pilot.confirm_start(conn, seat, email, {**start, "attested": False})
-    pilot.confirm_start(conn, seat, email, start)
+    dispatch(handler, "/api/employers", {"org_key": org, "action": "confirm-start", **start}, write=True)
+    assert handler.send_json.call_args.args[0] == {"ok": True}
     pilot.confirm_start(conn, seat, email, start)
     assert [row["state"] for row in pilot.settlement(conn, org)] == ["payable"]
     assert not pilot.settlement(conn, other)

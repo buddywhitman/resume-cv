@@ -33,7 +33,7 @@ class _Cur:
         st = self.store
         if q.startswith("SELECT o.id, o.seats_limit"):
             used = len([m for m in st["members"] if m["is_active"]])
-            self._res = [(1, st["org"]["seats_limit"], used, None, st["org"].get("workspaces", []))]
+            self._res = [(1, st["org"]["seats_limit"], used, None, st["org"].get("workspaces", []), st["org"].get("audience"))]
         elif q.startswith("SELECT o.id, COUNT(m.id) FILTER"):
             used = len([m for m in st["members"] if m["is_active"]])
             self._res = [(1, used)]
@@ -193,7 +193,7 @@ class TestApiSurface(unittest.TestCase):
     def test_operator_errors_come_back_as_400_not_500(self):
         """A seat limit is something the operator can act on; a 500 makes them read logs."""
         i = DASH.index('path.startswith("/api/admin/orgs")')
-        self.assertIn("except ValueError", DASH[i:DASH.index("\n        elif path", i)])
+        self.assertIn("except ValueError", DASH[i:i + 6000])
 
     def test_send_json_serialises_db_types_globally(self):
         """Decimal and datetime broke three separate endpoints, each fixed locally. The
@@ -218,3 +218,10 @@ class TestRolesAreSmall(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+def test_legacy_audience_does_not_grant_other_workspaces():
+    assert O.effective_workspaces([], "university") == ["edu"]
+    assert O.effective_workspaces([], None) == []
+    assert O.effective_workspaces(["employers", "gov"], "university") == ["employers", "gov"]

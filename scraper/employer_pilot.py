@@ -42,6 +42,16 @@ CREATE TABLE IF NOT EXISTS employer_applications (
     PRIMARY KEY (org_id, application_id),
     FOREIGN KEY (org_id, ashby_job_id) REFERENCES employer_roles(org_id, ashby_job_id)
 );
+CREATE TABLE IF NOT EXISTS employer_application_reviews (
+    org_id INTEGER NOT NULL,
+    application_id TEXT NOT NULL,
+    member_id INTEGER NOT NULL REFERENCES organization_members(id) ON DELETE CASCADE,
+    verdict TEXT NOT NULL CHECK (verdict IN ('supported','mixed','unsupported','insufficient')),
+    minutes INTEGER CHECK (minutes BETWEEN 1 AND 240),
+    reviewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (org_id, application_id, member_id),
+    FOREIGN KEY (org_id, application_id) REFERENCES employer_applications(org_id, application_id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS employer_apply_links (
     job_id BIGINT PRIMARY KEY,
     org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -522,17 +532,66 @@ def list_role_context(conn, org_id):
         return _rows(cur)
 
 
-def list_applications(conn, org_id, job_id):
+def save_review(conn, seat, fields):
+    app = _uuid(fields.get("application_id"))
+    verdict = fields.get("verdict")
+    minutes = fields.get("minutes")
+    if verdict not in ("supported", "mixed", "unsupported", "insufficient"):
+        raise ValueError("Choose an evidence assessment.")
+    if minutes is not None and (type(minutes) is not int or not 1 <= minutes <= 240):
+        raise ValueError("Enter review time in whole minutes between 1 and 240.")
+    with conn.cursor() as cur:
+        cur.execute("""INSERT INTO employer_application_reviews (org_id,application_id,member_id,verdict,minutes)
+                       SELECT a.org_id,a.application_id,m.id,%s,%s
+                       FROM employer_applications a JOIN employer_roles r
+                         ON r.org_id=a.org_id AND r.ashby_job_id=a.ashby_job_id AND r.active
+                       JOIN organization_members m ON m.org_id=a.org_id
+                       JOIN organizations o ON o.id=a.org_id
+                       WHERE a.org_id=%s AND a.application_id=%s AND m.id=%s
+                         AND m.is_active AND NOT m.suspended AND o.is_active AND NOT o.suspended
+                         AND m.role IN ('analyst','org_admin') AND 'employers'=ANY(m.workspaces)
+                         AND 'employers'=ANY(o.workspaces)
+                       ON CONFLICT (org_id,application_id,member_id) DO UPDATE SET
+                         verdict=EXCLUDED.verdict, minutes=EXCLUDED.minutes""",
+                    (verdict, minutes, seat["org_id"], app, seat["member_id"]))
+        if not cur.rowcount:
+            raise ValueError("No review access for this application.")
+    conn.commit()
+
+
+def review_metrics(conn, org_id, job_id):
+    with conn.cursor() as cur:
+        cur.execute("""SELECT COUNT(*) AS applications,
+                              COUNT(*) FILTER (WHERE COALESCE(findings->'evidence','[]') <> '[]') AS with_evidence,
+                              COUNT(*) FILTER (WHERE COALESCE(findings->'model','[]') <> '[]') AS with_model_findings
+                       FROM employer_applications WHERE org_id=%s AND ashby_job_id=%s""",
+                    (org_id, job_id))
+        metrics = _rows(cur)[0]
+        cur.execute("""SELECT COUNT(DISTINCT a.application_id) AS reviewed,
+                              COUNT(*) AS reviews,
+                              COUNT(*) FILTER (WHERE f.verdict='supported') AS supported,
+                              percentile_cont(0.5) WITHIN GROUP (ORDER BY f.minutes) AS median_minutes
+                       FROM employer_application_reviews f JOIN employer_applications a
+                         ON a.org_id=f.org_id AND a.application_id=f.application_id
+                       WHERE a.org_id=%s AND a.ashby_job_id=%s""", (org_id, job_id))
+        metrics.update(_rows(cur)[0])
+        return metrics
+
+
+def list_applications(conn, org_id, job_id, member_id=None):
     with conn.cursor() as cur:
         cur.execute("""SELECT a.application_id,a.ats_status,a.submitted_at,a.referral_verified,
-                              a.findings,c.actual_start,c.state AS commission_state,c.invoice_ref
+                              a.findings,c.actual_start,c.state AS commission_state,c.invoice_ref,
+                              f.verdict AS review_verdict,f.minutes AS review_minutes
                        FROM employer_applications a JOIN employer_roles r
                          ON r.org_id=a.org_id AND r.ashby_job_id=a.ashby_job_id AND r.active
                        LEFT JOIN employer_start_commissions c
                          ON c.org_id=a.org_id AND c.application_id=a.application_id
+                       LEFT JOIN employer_application_reviews f
+                         ON f.org_id=a.org_id AND f.application_id=a.application_id AND f.member_id=%s
                        WHERE a.org_id=%s AND a.ashby_job_id=%s
                        ORDER BY a.submitted_at DESC NULLS LAST,a.application_id LIMIT 500""",
-                    (org_id, _uuid(job_id)))
+                    (member_id, org_id, _uuid(job_id)))
         return _rows(cur)
 
 
