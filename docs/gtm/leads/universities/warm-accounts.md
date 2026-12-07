@@ -2,6 +2,8 @@
 
 # Warm accounts: MAHE (Manipal) and Amity (mapped 2026-12-06)
 
+**ON HOLD (user, 2026-12-07): accounts in active talks, founder-led. Send nothing to MAHE or Amity at any campus, including overseas campuses. The sequences and maps below are kept for reference only. The user's need for these two is a richer programme list and offering in the product, not outreach.**
+
 Source of every row: the unit's own official pages, read 2026-12-06 by a research pass. `[TO VERIFY]` means a third-party page, a partial fetch or a search snippet: open the unit's own page before any send. Rankings and NAAC grades must be re-read on nirfindia.org / naac.gov.in on the send day; do not quote a rank in any touch (see [accreditation-angle.md](accreditation-angle.md)).
 
 ## 0. State and rules for these two accounts

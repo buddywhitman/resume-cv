@@ -2,10 +2,13 @@
 
 # University outreach scale-up (2026-12-06)
 
+**MAHE and Amity: ON HOLD (2026-12-07), in active talks, founder-led. Nothing goes to any of their campuses. Focus: universities abroad first ([abroad.md](abroad.md)), then the Indian lookalike list.**
+
 | File | What |
 |---|---|
 | [warm-accounts.md](warm-accounts.md) | MAHE and Amity campus maps, decision-maker roles, per-campus sequence |
 | [accreditation-angle.md](accreditation-angle.md) | NAAC / NIRF angle, message lines, never-say list, demo gate |
+| [abroad.md](abroad.md), [abroad-routes.csv](abroad-routes.csv) | Universities abroad first: hook, sequence, per-country counts (198 listed, 74 verified + 88 unverified mailboxes) |
 | [lookalike-routes.csv](lookalike-routes.csv) | 422 private/deemed/other Indian institution domains, 151 with a published route (80 role mailboxes, rest generic), CRM state |
 | [lookalike-domains.csv](lookalike-domains.csv) | Candidate domains by region (`_build_domains.py` regenerates; edit the region lists there) |
 
