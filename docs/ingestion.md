@@ -359,3 +359,37 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
 - **Global search caps hide a country.** The `amazon` target reads the newest 1,200 roles
   worldwide and held 3 Bengaluru rows; `amazon-india` passes `search_params`
   (`normalized_country_code[]=IND`, server-side, ~2,000 roles) and `max_pages`.
+
+## Custom career sites: `custom_site` (2026-12-07)
+
+For employers on no ATS (IBM, Oracle, SAP, Walmart, Flipkart, Myntra and the long tail).
+`scraper/custom_site.py` (pure, no scraper.py import) does the fetching; `CustomSiteScraper`
+in `scraper.py` turns records into `JobPosting`, so title cleaning, `is_eligible` and the main
+loop's `is_valid_job_url`/`is_probably_a_job_title` gate apply as for any ATS.
+
+Preference order for a site: (1) a public JSON endpoint the site itself uses, via `json_feed`;
+(2) `site.kind = "sitemap"` (job URLs from the sitemap, schema.org `JobPosting` JSON-LD on each
+detail page); (3) `"listing"` (JSON-LD on listing pages, optional `job_url` regex for links to
+detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; nothing is guessed.
+
+```json
+"scrape_method": "custom_site",
+"site": {"kind": "sitemap", "url": "https://x.com/sitemap.xml", "job_url": "/jobs/\d+", "max_details": 40}
+```
+
+- **Single fetch**: one conditional GET (ETag / Last-Modified, stored) for the sitemap, feed or
+  listing per run. A 304 costs no body. Detail pages are fetched only for URLs that are new or
+  whose sitemap `lastmod` moved (or, with no `lastmod`, after 7 days), at most `max_details` per
+  run; every cached record is re-emitted on later runs so the posting stays seen. A URL dropped
+  from the sitemap, or a 404/410, retires the posting.
+- **Conduct** (same rules as the rest, see "Crawl conduct"): the shared client carries the
+  `EmployedBot` UA and the `crawl_policy` robots.txt/Crawl-delay hook; one request at a time per
+  host and at least `CUSTOM_SITE_MIN_GAP` (2 s) apart; a short `Retry-After` is waited once; a
+  403/429 stops the site for the run and backs it off 24 h, doubling to 7 days
+  (`blocked_until` in the state file), with **no Playwright fallback**. A backed-off site returns
+  `None` (a failed read, never "no openings"), so its postings are not retired.
+- **State**: `scraper/custom_site_state/<target id>.json` (git-ignored; the dir is inside the
+  bind-mounted scraper directory, so it survives deploys).
+- XML from third parties refuses any DTD/entity declaration.
+- Tests: `tests/test_custom_site.py` (recorded fixture shapes, request counting, 304 reuse,
+  429/403 back-off, host spacing).
