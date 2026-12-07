@@ -54,6 +54,8 @@ def extract_document_text(data: bytes, filename: str) -> tuple[str, dict]:
         raise ValueError("That file is too large. Upload a file under 15 MB (split a long prospectus by school).")
     ext = (filename.rsplit(".", 1)[-1] if "." in filename else "").lower()
     head = data[:8]
+    if ext in ("txt", "md", "text", "csv", "tsv") and (head.startswith(_PDF_MAGIC) or head.startswith(_ZIP_MAGIC)):
+        raise ValueError("That file is not plain text.")
     if head.startswith(_PDF_MAGIC) or ext == "pdf":
         if not head.startswith(_PDF_MAGIC):
             raise ValueError("That file is named .pdf but is not a PDF.")
@@ -171,20 +173,20 @@ def _degree_level(deg: str) -> Optional[str]:
 
 def _heading(line: str) -> Optional[dict]:
     s = line.strip()
-    if not (4 <= len(s) <= 150):
+    if not (3 <= len(s) <= 150) or _CODE_ROW.match(s):
         return None
     m = _HEAD.match(s)
     if not m:
         return None
     deg_raw = m.group("deg")
     deg = re.sub(r"\s+", " ", deg_raw).strip()
-    if re.sub(r"[\s.]", "", deg) in {re.sub(r"[\s.]", "", x) for x in _CASE_SENSITIVE} and not deg_raw.isupper() and deg not in ("MCh",):
-        return None
-    if re.fullmatch(r"(?i)diploma|certificate|bachelor|master|fellowship", deg) is None and len(deg.replace(".", "")) <= 3 and not deg.replace(".", "").isupper():
+    if re.sub(r"[\s.]", "", deg).upper() in {x.upper() for x in _CASE_SENSITIVE} and not deg_raw.isupper() and deg not in ("MCh",):
         return None
     rest = m.group("rest").strip(" \t:-–—|")
     # a sentence ("Master the basics of ...", "Bachelor degree holders may apply") is not a heading
     if re.match(r"(?i)^(the|of|degree|holders?|students?|candidates?|who|will|is|are|and|from|at|as)\b", rest) and not re.match(r"(?i)^of\s+[A-Z]", m.group("rest").strip()):
+        return None
+    if re.match(r"\d", rest) or re.search(r"\b(?:is|are|was|were|will|can|may|should|used|has|have)\b", rest):
         return None
     if len(rest.split()) > 16 or rest.endswith("."):
         return None

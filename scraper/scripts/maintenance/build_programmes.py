@@ -43,22 +43,16 @@ _cache = {}
 
 
 def resolve(label):
-    """(key | None) for a skill label as the live index spells it."""
+    """[keys] for a skill label as the live index spells it ([] when the vocabulary has none)."""
     label = label.strip().lower()
     if not label:
-        return None
+        return []
     if label in _cache:
         return _cache[label]
     keys = hierarchical_tagger.extract_skills(label)
-    out = None
-    for k in keys:
-        if _norm(k) == _norm(label) or _norm(k) == _norm(re.sub(r"\s*\([^)]*\)", "", label)):
-            out = k
-            break
-    if out is None and keys:
-        out = keys[0] if len(keys) == 1 else None
-    _cache[label] = out
-    return out
+    out = [k for k in keys if _norm(k) == _norm(label) or _norm(k) == _norm(re.sub(r"\s*\([^)]*\)", "", label))]
+    _cache[label] = out or list(keys)
+    return _cache[label]
 
 
 def split_skills(text):
@@ -67,10 +61,9 @@ def split_skills(text):
         part = part.strip()
         if not part:
             continue
-        k = resolve(part)
-        if k:
-            if k not in skills:
-                skills.append(k)
+        ks = resolve(part)
+        if ks:
+            skills += [k for k in ks if k not in skills]
         elif part.lower() not in topics:
             topics.append(part.lower())
     return skills, topics
@@ -114,9 +107,10 @@ def build():
         if preset:
             lp = legacy[preset]
             for s in lp[3]:
-                k = resolve(s) or s.lower()
-                if k not in sk:
-                    sk.append(k)
+                ks = resolve(s)
+                if not ks and s.lower() not in tp:
+                    tp.append(s.lower())
+                sk += [k for k in ks if k not in sk]
         funcs = extra.get("funcs") or list(legacy[preset][2] if preset else dfun)
         cats = extra.get("cats") or list(dcat)
         for f in funcs:

@@ -382,7 +382,9 @@ INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 90
              "lm_meta": 1800, "lm_breakdown": 900, "lm_skills": 900, "lm_concepts": 900, "lm_curriculum": 900,
              "lm_employers": 900, "lm_flow": 1800, "lm_region": 900, "lm_regions": 900, "lm_fdi": 900,
              "lm_clusters": 900, "lm_portfolio": 900, "lm_peers": 900, "lm_screener": 900,
-             "lm_market_map": 900, "lm_radar": 900}
+             "lm_market_map": 900, "lm_radar": 900,
+             # universities workspace (labour_market_edu.py): the catalogue is static, the rest is index reads
+             "lm_programmes": 3600, "lm_programme": 900, "lm_programme_compare": 900}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
 
 
@@ -766,6 +768,15 @@ INTEL_API_DOCS = {
     "lm_market_map": "Employers hiring for a theme. kw=skills,phrases,preset ids; min_roles, sort",
     "lm_radar": "Theme entrants, contracting employers and competitors hiring for the portfolio's skills. "
                 "kw=, companies=",
+    # Universities (docs/b2b-personas-api.md, "Universities workspace")
+    "lm_programmes": "Tiered programme catalogue (level > discipline > programme > specialisation), built from MAHE and "
+                     "Amity published lists plus common programmes. plevel, discipline, q, limit; id=<programme> for the "
+                     "detail with taught skills",
+    "lm_programme": "Demand for one programme's graduates: entry roles, education stated, internship mix, countries, "
+                    "cities, employers (outreach), taught-vs-demanded skills, emerging skills, salary medians, visa-stated "
+                    "roles abroad, new employers. programme=<id> or taught=,pfunction=,pcategory=; plevel, specialisation, "
+                    "limit, filters",
+    "lm_programme_compare": "Programmes side by side under the same filters. programmes=cse,ece (2 to 6), filters",
 }
 
 
@@ -840,6 +851,7 @@ INTEL_WARM_QUERIES = [
     ("flow", {"weeks": ["6"]}),
     ("lm_meta", {}),
     ("lm_flow", {}),
+    ("lm_programmes", {}),
 ]
 # A warmed answer must outlive the gap to the next warm pass (the sleep plus the pass
 # itself), or views with a short INTEL_TTL are cold again for most of every cycle.
@@ -1770,6 +1782,48 @@ def record_admin_failure(ip: str) -> None:
                 _admin_failures.pop(k, None)
     if total > 50:
         time.sleep(1.0)
+
+
+
+# Brochure / syllabus parsing (syllabus_parser.py) is CPU work on an uploaded file, so it is held
+# to: an org analyst or admin seat, a signed-in identity, 2 parses at a time for the whole
+# container and 8 per seat per 10 minutes. The file is parsed from memory and discarded; only
+# what the user confirms is stored (intel settings, `edu_programmes`).
+SYLLABUS_SLOTS = threading.BoundedSemaphore(2)
+SYLLABUS_WINDOW_S, SYLLABUS_MAX_PER_WINDOW = 600, 8
+_syllabus_hits: dict = {}
+_syllabus_lock = threading.Lock()
+
+
+def syllabus_rate_limited(clerk_id: str, now: float = None) -> bool:
+    now = time.time() if now is None else now
+    with _syllabus_lock:
+        hits = [t for t in _syllabus_hits.get(clerk_id, []) if now - t < SYLLABUS_WINDOW_S]
+        if len(hits) >= SYLLABUS_MAX_PER_WINDOW:
+            _syllabus_hits[clerk_id] = hits
+            return True
+        hits.append(now)
+        _syllabus_hits[clerk_id] = hits
+        if len(_syllabus_hits) > 2000:
+            for k in [k for k, v in _syllabus_hits.items() if not v or now - v[-1] > SYLLABUS_WINDOW_S]:
+                _syllabus_hits.pop(k, None)
+    return False
+
+
+def parse_syllabus_upload(body: dict) -> dict:
+    """The parse result for a base64 `data_base64` + `filename` body. Raises ValueError with a
+    sentence meant for the uploader."""
+    import syllabus_parser
+    filename = str(body.get("filename") or "")[:200]
+    b64 = body.get("data_base64") or ""
+    if not filename or not b64:
+        raise ValueError("No file provided.")
+    try:
+        data = base64.b64decode(b64, validate=False)
+    except Exception:
+        raise ValueError("The upload could not be decoded.")
+    text, info = syllabus_parser.extract_document_text(data, filename)
+    return syllabus_parser.parse_document(text, filename, info)
 
 
 def is_rate_limited(ip: str, max_requests: int = MAX_REQUESTS_PER_MINUTE) -> bool:
@@ -9412,7 +9466,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _declared = int(self.headers.get("Content-Length", 0) or 0)
         except ValueError:
             _declared = -1
-        _limit = 21 * 1024 * 1024 if path == "/api/onboarding/import-resume" else 1024 * 1024
+        _limit = 21 * 1024 * 1024 if path in ("/api/onboarding/import-resume", "/api/intel/syllabus/parse") else 1024 * 1024
         if _declared < 0 or _declared > _limit:
             self.send_json({"error": "Request body too large."}, status=413)
             return
@@ -9635,6 +9689,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"success": True, "prefs": prefs}, 200)
             finally:
                 db_pool.putconn(conn)
+            return
+        if path == "/api/intel/syllabus/parse":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            conn = db_pool.getconn()
+            try:
+                role = self.intel_role(conn, clerk_id)
+            finally:
+                db_pool.putconn(conn)
+            if role is None:
+                self.send_json(INTEL_FORBIDDEN, 403)
+                return
+            if syllabus_rate_limited(clerk_id):
+                self.send_json({"error": "rate_limited", "message": "Too many uploads. Wait a few minutes and try again."}, 429)
+                return
+            if not SYLLABUS_SLOTS.acquire(blocking=False):
+                self.send_json(dict(_INTEL_BUSY, message="Other documents are being read. Retry in a few seconds."), 503)
+                return
+            try:
+                result = parse_syllabus_upload(body)
+            except ValueError as e:
+                self.send_json({"error": str(e)}, 400)
+                return
+            except Exception as e:
+                log.warning("syllabus parse failed: %s", type(e).__name__)
+                self.send_json({"error": "Could not read that document. Try a PDF with selectable text, or DOCX."}, 400)
+                return
+            finally:
+                SYLLABUS_SLOTS.release()
+            self.send_json(result, 200, cache_control="no-store")
             return
         if path == "/api/intel/settings":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))

@@ -1604,6 +1604,56 @@ def _s(v, n=80) -> str:
     return re.sub(r"[\x00-\x1f]", "", str(v or ""))[:n]
 
 
+EDU_PROGRAMME_LEVELS = ("certificate", "diploma", "ug", "pg", "doctoral")
+EDU_MAX_PROGRAMMES = 30
+
+
+def clean_edu_programmes(items: list) -> list:
+    """The programmes a university has confirmed (from an uploaded brochure/syllabus or picked
+    from the catalogue). Only the structured result is kept; the document itself is never stored.
+    Every field is bounded; skills are lower-cased keys, courses keep a code, title, credits and
+    semester."""
+    out, seen = [], set()
+    for it in items[:EDU_MAX_PROGRAMMES * 2]:
+        if not isinstance(it, dict):
+            continue
+        name = _s(it.get("name"), 120).strip()
+        if not name:
+            continue
+        pid = re.sub(r"[^a-z0-9_\-]+", "-", _s(it.get("id") or name, 60).lower()).strip("-") or "programme"
+        if pid in seen:
+            continue
+        seen.add(pid)
+        rec = {"id": pid, "name": name,
+               "source": it.get("source") if it.get("source") in ("document", "catalogue", "manual") else "manual",
+               "level": it.get("level") if it.get("level") in EDU_PROGRAMME_LEVELS else None,
+               "degree": _s(it.get("degree"), 40), "specialisation": _s(it.get("specialisation"), 100),
+               "catalogue_id": _s(it.get("catalogue_id"), 40) or None, "document": _s(it.get("document"), 120) or None}
+        try:
+            rec["years"] = max(0.0, min(float(it["years"]), 10.0)) if it.get("years") is not None else None
+        except (TypeError, ValueError):
+            rec["years"] = None
+        for k, cap, n in (("skills", 200, 60), ("topics", 80, 100), ("functions", 15, 30), ("categories", 20, 60)):
+            v = it.get(k) if isinstance(it.get(k), list) else []
+            rec[k] = list(dict.fromkeys(x for x in (_s(a, n).strip().lower() for a in v[:cap * 2]) if x))[:cap]
+        courses = []
+        for c in (it.get("courses") if isinstance(it.get("courses"), list) else [])[:150]:
+            if isinstance(c, dict) and _s(c.get("title"), 120).strip():
+                try:
+                    cr = float(c["credits"]) if c.get("credits") is not None else None
+                except (TypeError, ValueError):
+                    cr = None
+                sem = c.get("semester")
+                courses.append({"code": _s(c.get("code"), 20), "title": _s(c.get("title"), 120).strip(),
+                                "credits": cr if cr is not None and 0 < cr <= 40 else None,
+                                "semester": sem if isinstance(sem, int) and 0 < sem <= 20 else None})
+        rec["courses"] = courses
+        out.append(rec)
+        if len(out) >= EDU_MAX_PROGRAMMES:
+            break
+    return out
+
+
 def clean_settings(doc: Any) -> dict:
     """Validate a settings document field by field; unknown keys are dropped."""
     if not isinstance(doc, dict):
@@ -1671,6 +1721,8 @@ def clean_settings(doc: Any) -> dict:
     if isinstance(doc.get("taught_skills"), list):
         out["taught_skills"] = list(dict.fromkeys(x for x in (_s(v, 60).strip().lower() for v in
                                                               doc["taught_skills"][:400]) if x))[:200]
+    if isinstance(doc.get("edu_programmes"), list):
+        out["edu_programmes"] = clean_edu_programmes(doc["edu_programmes"])
     if isinstance(doc.get("concepts"), list):
         cs = []
         for c in doc["concepts"][:60]:
