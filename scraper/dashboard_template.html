@@ -10,10 +10,13 @@ if(v==='granted'){load();return}
 if(v==='denied')return;
 if(location.search.indexOf('e2e_bypass=1')>-1)return;  /* the fixed banner covers bottom controls at 360px and blocked every phone-width E2E click */
 function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');b.setAttribute('aria-label','Analytics consent');
-b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;background:#111;color:#fff;border:2px solid #fff;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center';
-b.innerHTML='<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:#bef264">Details</a></span><button type="button" data-c="denied" style="padding:6px 12px;font:inherit;cursor:pointer">Decline</button><button type="button" data-c="granted" style="padding:6px 12px;font:inherit;cursor:pointer;background:#bef264;border:0">Accept</button>';
-b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();if(c==='granted')load()};
-document.body.appendChild(b)}
+var dk=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,bg=dk?'#1b1916':'#FFF9EC',fg=dk?'#FFF9EC':'#14120f';
+b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:120px;overflow:auto;margin:0 auto;padding:10px 12px;background:'+bg+';color:'+fg+';border:2px solid '+fg+';border-radius:10px;box-shadow:4px 4px 0 '+fg+';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box';
+var bs='padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid '+fg+';min-height:36px;';
+b.innerHTML='<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><button type="button" data-c="denied" style="'+bs+'background:'+bg+';color:'+fg+'">Decline</button><button type="button" data-c="granted" style="'+bs+'background:#CCFF33;color:#14120f">Accept</button>';
+var pad=document.body.style.paddingBottom;
+b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted')load()};
+document.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+'px'}
 if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})();</script>
 <!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
      @media (prefers-color-scheme: dark) fallback decides - before any paint, so there is
@@ -1790,6 +1793,7 @@ body.detail-open{overflow:hidden}
 
 /* Visible only to assistive tech. Needed wherever a control's label would be visual
    noise but its absence leaves a screen reader announcing an unnamed field. */
+.plan-badge{display:inline-block;margin-left:6px;padding:1px 7px;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
@@ -2483,7 +2487,7 @@ body.detail-open{overflow:hidden}
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
         <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
+        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Invite friends</button>
         <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
@@ -4163,6 +4167,7 @@ var I18N = {
     loading: "Loading…",
     last_checked: "Last checked {ago} on {src}",
     verified_live: "Verified live on {src} · checked {ago}",
+    via_board: "Via {src} (a job board, not the employer's own site) · checked {ago}",
     saved_btn: "Saved",
     save_btn: "Save",
     kind_full_time: "Full Time",
@@ -4175,7 +4180,7 @@ var I18N = {
     b_new: "New",
     b_seen: "Seen {ago}",
     b_posted: "Posted {ago}",
-    feed: "Feed", saved: "Tracker", referrals: "Referrals",
+    feed: "Feed", saved: "Tracker", referrals: "Invite friends",
     feedback: "Feedback", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
@@ -4308,6 +4313,7 @@ var I18N = {
     loading: "Chargement…",
     last_checked: "Dernier contrôle {ago} sur {src}",
     verified_live: "Vérifiée en ligne sur {src} · contrôlée {ago}",
+    via_board: "Via {src} (un site d'emploi, pas celui de l'employeur) · contrôlée {ago}",
     saved_btn: "Enregistré",
     save_btn: "Enregistrer",
     kind_full_time: "Temps plein",
@@ -4320,7 +4326,7 @@ var I18N = {
     b_new: "Nouveau",
     b_seen: "Vu {ago}",
     b_posted: "Publié {ago}",
-    feed: "Flux", saved: "Suivi", referrals: "Parrainage",
+    feed: "Flux", saved: "Suivi", referrals: "Inviter des amis",
     feedback: "Retours", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
     filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
@@ -4453,6 +4459,7 @@ var I18N = {
     loading: "Wird geladen…",
     last_checked: "Zuletzt geprüft {ago} auf {src}",
     verified_live: "Live bestätigt auf {src} · geprüft {ago}",
+    via_board: "Über {src} (eine Jobbörse, nicht die Seite des Arbeitgebers) · geprüft {ago}",
     saved_btn: "Gemerkt",
     save_btn: "Merken",
     kind_full_time: "Vollzeit",
@@ -4465,7 +4472,7 @@ var I18N = {
     b_new: "Neu",
     b_seen: "Gesehen {ago}",
     b_posted: "Veröffentlicht {ago}",
-    feed: "Feed", saved: "Tracker", referrals: "Empfehlungen",
+    feed: "Feed", saved: "Tracker", referrals: "Freunde einladen",
     feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
     filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
@@ -4598,6 +4605,7 @@ var I18N = {
     loading: "Cargando…",
     last_checked: "Última comprobación {ago} en {src}",
     verified_live: "Verificado en {src} · comprobado {ago}",
+    via_board: "Vía {src} (un portal de empleo, no la web del empleador) · comprobado {ago}",
     saved_btn: "Guardado",
     save_btn: "Guardar",
     kind_full_time: "Tiempo completo",
@@ -4610,7 +4618,7 @@ var I18N = {
     b_new: "Nuevo",
     b_seen: "Visto {ago}",
     b_posted: "Publicado {ago}",
-    feed: "Ofertas", saved: "Seguimiento", referrals: "Referidos",
+    feed: "Ofertas", saved: "Seguimiento", referrals: "Invitar amigos",
     feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
     filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
@@ -4743,6 +4751,7 @@ var I18N = {
     loading: "Carregando…",
     last_checked: "Última verificação {ago} em {src}",
     verified_live: "Verificada em {src} · checada {ago}",
+    via_board: "Via {src} (um site de vagas, não o do empregador) · checada {ago}",
     saved_btn: "Salva",
     save_btn: "Salvar",
     kind_full_time: "Tempo integral",
@@ -4755,7 +4764,7 @@ var I18N = {
     b_new: "Nova",
     b_seen: "Vista {ago}",
     b_posted: "Publicada {ago}",
-    feed: "Vagas", saved: "Acompanhamento", referrals: "Indicações",
+    feed: "Vagas", saved: "Acompanhamento", referrals: "Convidar amigos",
     feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
     filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
@@ -4888,6 +4897,7 @@ var I18N = {
     loading: "Caricamento…",
     last_checked: "Ultimo controllo {ago} su {src}",
     verified_live: "Verificata su {src} · controllata {ago}",
+    via_board: "Tramite {src} (un portale di lavoro, non il sito del datore) · controllata {ago}",
     saved_btn: "Salvata",
     save_btn: "Salva",
     kind_full_time: "Tempo pieno",
@@ -4900,7 +4910,7 @@ var I18N = {
     b_new: "Nuova",
     b_seen: "Vista {ago}",
     b_posted: "Pubblicata {ago}",
-    feed: "Offerte", saved: "Tracciamento", referrals: "Referral",
+    feed: "Offerte", saved: "Tracciamento", referrals: "Invita amici",
     feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
     filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
@@ -5033,6 +5043,7 @@ var I18N = {
     loading: "Laden…",
     last_checked: "Laatst gecontroleerd {ago} op {src}",
     verified_live: "Live bevestigd op {src} · gecontroleerd {ago}",
+    via_board: "Via {src} (een vacaturesite, niet de site van de werkgever) · gecontroleerd {ago}",
     saved_btn: "Bewaard",
     save_btn: "Bewaren",
     kind_full_time: "Voltijd",
@@ -5045,7 +5056,7 @@ var I18N = {
     b_new: "Nieuw",
     b_seen: "Gezien {ago}",
     b_posted: "Geplaatst {ago}",
-    feed: "Vacatures", saved: "Tracker", referrals: "Referrals",
+    feed: "Vacatures", saved: "Tracker", referrals: "Vrienden uitnodigen",
     feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
     filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
@@ -5178,6 +5189,7 @@ var I18N = {
     loading: "読み込み中…",
     last_checked: "最終確認 {ago}（{src}）",
     verified_live: "{src} で掲載中を確認 · {ago}にチェック",
+    via_board: "{src}(求人サイト。企業の公式サイトではありません)経由 · {ago}にチェック",
     saved_btn: "保存済み",
     save_btn: "保存",
     kind_full_time: "正社員",
@@ -5190,7 +5202,7 @@ var I18N = {
     b_new: "新着",
     b_seen: "{ago}に確認",
     b_posted: "{ago}に掲載",
-    feed: "求人", saved: "トラッカー", referrals: "リファラル",
+    feed: "求人", saved: "トラッカー", referrals: "友達を招待",
     feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
     filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
@@ -5323,6 +5335,7 @@ var I18N = {
     loading: "加载中…",
     last_checked: "最后核查于{ago}（{src}）",
     verified_live: "已在 {src} 确认在招 · {ago}核查",
+    via_board: "来自 {src}(招聘网站,非雇主官网)· {ago}核查",
     saved_btn: "已收藏",
     save_btn: "收藏",
     kind_full_time: "全职",
@@ -5335,7 +5348,7 @@ var I18N = {
     b_new: "新",
     b_seen: "{ago}发现",
     b_posted: "{ago}发布",
-    feed: "职位", saved: "追踪", referrals: "内推",
+    feed: "职位", saved: "追踪", referrals: "邀请好友",
     feedback: "反馈", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
     filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
@@ -5468,6 +5481,7 @@ var I18N = {
     loading: "불러오는 중…",
     last_checked: "마지막 확인 {ago} ({src})",
     verified_live: "{src}에서 게시 중 확인 · {ago} 확인",
+    via_board: "{src}(채용 사이트, 회사 공식 사이트 아님) 경유 · {ago} 확인",
     saved_btn: "저장됨",
     save_btn: "저장",
     kind_full_time: "정규직",
@@ -5480,7 +5494,7 @@ var I18N = {
     b_new: "신규",
     b_seen: "{ago} 확인",
     b_posted: "{ago} 게시",
-    feed: "채용", saved: "트래커", referrals: "리퍼럴",
+    feed: "채용", saved: "트래커", referrals: "친구 초대",
     feedback: "피드백", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
     filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
@@ -5613,6 +5627,7 @@ var I18N = {
     loading: "Загрузка…",
     last_checked: "Последняя проверка {ago} на {src}",
     verified_live: "Подтверждено на {src} · проверено {ago}",
+    via_board: "Через {src} (сайт вакансий, не сайт работодателя) · проверено {ago}",
     saved_btn: "Сохранено",
     save_btn: "Сохранить",
     kind_full_time: "Полная занятость",
@@ -5625,7 +5640,7 @@ var I18N = {
     b_new: "Новое",
     b_seen: "Замечено {ago}",
     b_posted: "Опубликовано {ago}",
-    feed: "Вакансии", saved: "Трекер", referrals: "Рефералы",
+    feed: "Вакансии", saved: "Трекер", referrals: "Пригласить друзей",
     feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
     filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
@@ -5758,6 +5773,7 @@ var I18N = {
     loading: "جارٍ التحميل…",
     last_checked: "آخر فحص {ago} على {src}",
     verified_live: "تم التحقق من نشرها على {src} · فُحصت {ago}",
+    via_board: "عبر {src} (موقع وظائف، وليس موقع صاحب العمل) · تم التحقق {ago}",
     saved_btn: "محفوظة",
     save_btn: "حفظ",
     kind_full_time: "دوام كامل",
@@ -5770,7 +5786,7 @@ var I18N = {
     b_new: "جديد",
     b_seen: "رُصدت {ago}",
     b_posted: "نُشرت {ago}",
-    feed: "الوظائف", saved: "المتابعة", referrals: "الإحالات",
+    feed: "الوظائف", saved: "المتابعة", referrals: "ادعُ أصدقاءك",
     feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
     filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
@@ -5903,6 +5919,7 @@ var I18N = {
     loading: "Memuat…",
     last_checked: "Terakhir dicek {ago} di {src}",
     verified_live: "Terverifikasi aktif di {src} · dicek {ago}",
+    via_board: "Melalui {src} (situs lowongan, bukan situs perusahaan) · dicek {ago}",
     saved_btn: "Tersimpan",
     save_btn: "Simpan",
     kind_full_time: "Penuh waktu",
@@ -5915,7 +5932,7 @@ var I18N = {
     b_new: "Baru",
     b_seen: "Terlihat {ago}",
     b_posted: "Diposting {ago}",
-    feed: "Lowongan", saved: "Pelacak", referrals: "Referal",
+    feed: "Lowongan", saved: "Pelacak", referrals: "Undang teman",
     feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
     filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
@@ -6048,6 +6065,7 @@ var I18N = {
     loading: "Đang tải…",
     last_checked: "Kiểm tra lần cuối {ago} trên {src}",
     verified_live: "Đã xác minh còn tuyển trên {src} · kiểm tra {ago}",
+    via_board: "Qua {src} (trang tuyển dụng, không phải trang của nhà tuyển dụng) · kiểm tra {ago}",
     saved_btn: "Đã lưu",
     save_btn: "Lưu",
     kind_full_time: "Toàn thời gian",
@@ -6060,7 +6078,7 @@ var I18N = {
     b_new: "Mới",
     b_seen: "Thấy {ago}",
     b_posted: "Đăng {ago}",
-    feed: "Việc làm", saved: "Theo dõi", referrals: "Giới thiệu",
+    feed: "Việc làm", saved: "Theo dõi", referrals: "Mời bạn bè",
     feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
     filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
@@ -6193,6 +6211,7 @@ var I18N = {
     loading: "Yükleniyor…",
     last_checked: "Son kontrol {ago}, {src}",
     verified_live: "{src} üzerinde yayında olduğu doğrulandı · {ago} kontrol edildi",
+    via_board: "{src} üzerinden (iş ilanı sitesi, işverenin sitesi değil) · {ago} kontrol edildi",
     saved_btn: "Kaydedildi",
     save_btn: "Kaydet",
     kind_full_time: "Tam zamanlı",
@@ -6205,7 +6224,7 @@ var I18N = {
     b_new: "Yeni",
     b_seen: "{ago} görüldü",
     b_posted: "{ago} yayınlandı",
-    feed: "İlanlar", saved: "Takip", referrals: "Referanslar",
+    feed: "İlanlar", saved: "Takip", referrals: "Arkadaşlarını davet et",
     feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
     filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
@@ -6338,6 +6357,7 @@ var I18N = {
     loading: "Ładowanie…",
     last_checked: "Ostatnio sprawdzono {ago} na {src}",
     verified_live: "Potwierdzono na {src} · sprawdzono {ago}",
+    via_board: "Przez {src} (portal z ofertami, nie strona pracodawcy) · sprawdzono {ago}",
     saved_btn: "Zapisano",
     save_btn: "Zapisz",
     kind_full_time: "Pełny etat",
@@ -6350,7 +6370,7 @@ var I18N = {
     b_new: "Nowe",
     b_seen: "Zauważono {ago}",
     b_posted: "Opublikowano {ago}",
-    feed: "Oferty", saved: "Śledzenie", referrals: "Polecenia",
+    feed: "Oferty", saved: "Śledzenie", referrals: "Zaproś znajomych",
     feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
     filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
@@ -6904,6 +6924,10 @@ function agoLabel(j){
 var LIVE_CHECK_MINS = 48 * 60;
 function verifiedLine(j){
   var checked = j.checked_mins != null ? j.checked_mins : j.mins;
+  // A job board is never presented as the source of truth for an employer's role
+  // (design brief T3): no tick, and the line says what the source is.
+  if (j.via_board)
+    return '<div class="verified stale">' + esc(fmt(t("via_board"), { src: j.src, ago: ago(checked) })) + '</div>';
   if (checked <= LIVE_CHECK_MINS) {
     return '<div class="verified"><span class="tick" aria-hidden="true">✓</span>' +
       esc(fmt(t("verified_live"), { src: j.src, ago: ago(checked) })) + '</div>';
@@ -7812,7 +7836,7 @@ function card(j){
       '<span class="b plain">' + esc(kindLabel(j.kind)) + '</span>' +
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
-      '<span class="fact">' + esc(j.field) + '</span>' +
+      '<span class="fact">' + esc(primaryCategory(j)) + '</span>' +
       (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
                           esc(fmtPay(j.salary)) + '</span>' : '') +
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
@@ -8526,6 +8550,14 @@ function factRow(k, v, inferred){
          esc(v) + (inferred ? ' <span class="b soft" title="Deduced from the posting, not stated in it">estimated</span>' : '') +
          '</span></div>';
 }
+// The category a job is shown under, everywhere it is shown: the specific taxonomy node
+// when the tagger found one, else the broad field. The card and the detail pane both call
+// this, so they cannot disagree about the same job.
+function primaryCategory(j){ return (j && (j.category_name || j.field)) || ""; }
+function sameCategory(a, b){
+  a = String(a || "").toLowerCase(); b = String(b || "").toLowerCase();
+  return a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
+}
 function detailFacts(j){
   var inf = j.inferred || [];
   function was(name){ return inf.indexOf(name) >= 0; }
@@ -8540,7 +8572,12 @@ function detailFacts(j){
     rows.push(factRow("Pay (stated in posting)",
                       [payKind, pay].filter(Boolean).join(" · "), false));
 
-  if (j.category_name) rows.push(factRow("Category", j.category_name, false));
+  // One source for the card chip and this row (design brief T5): the card shows the
+  // primary category, and this row shows the same value, with the broad field beside
+  // it, labelled, only when the two classifiers name different things.
+  if (primaryCategory(j)) rows.push(factRow("Category", primaryCategory(j), false));
+  if (j.category_name && j.field && !sameCategory(j.field, j.category_name))
+    rows.push(factRow("Broad field", j.field, false));
   if (j.seniority)     rows.push(factRow("Level stated", vocabLabel(TAX.seniority, j.seniority), false));
   if (j.leadership === "ic")           rows.push(factRow("Track", "Individual contributor", false));
   else if (j.leadership === "manager") rows.push(factRow("Track", "People management", false));
@@ -8623,7 +8660,7 @@ function renderDetail(){
       (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
                      : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
       '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
-      '<span class="fact">' + esc(j.field) + '</span>' +
+      '<span class="fact">' + esc(primaryCategory(j)) + '</span>' +
       '<span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
     // Same rule as the card: "verified live" only for a check in the last 48h, read off
     // checked_mins (our clock), never mins (the employer's).
@@ -8644,7 +8681,11 @@ function renderDetail(){
     // every card in the list.
     '<div class="sec-h" style="font-size:18px;margin-top:22px">Get referred</div>' +
     '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a first message you can send them.</span></p>' +
-    '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts</button></div>' +
+    // Paid (Ultimate; the endpoint answers 402 otherwise): say so on the button, before the
+    // click, not in an upgrade sheet after it (design brief T8).
+    '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts' +
+      (state.planTier === "ultimate" ? '' : ' <span class="plan-badge" aria-label="Ultimate plan">Ultimate</span>') + '</button>' +
+      (state.planTier === "ultimate" ? '' : '<p class="sub" style="margin-top:6px"><span class="s">Included in Ultimate: named employees, why each one fits, and a first message.</span></p>') + '</div>' +
     '</div>';
 }
 
