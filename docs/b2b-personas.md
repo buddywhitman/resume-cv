@@ -111,6 +111,52 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
 - Test accounts: one org per persona on prod (`e2e-edu`, `e2e-gov`, `e2e-vc`,
   `e2e-quant`), created by the owner-approved session on 2026-12-02.
 
+## Audience tagging, enforcement and help (2026-12-07)
+
+An organisation is tagged with one audience by staff. A seat sees that audience's workspace
+only. Written from the code in `scraper/audience_access.py`, `organizations.py`, `help_pages.py`
+and `help_content.py`; the tests are `tests/test_audience_access.py` and `tests/test_help_pages.py`.
+
+**Tag.** `organizations.audience` is `university`, `government`, `private_markets`,
+`public_markets` or NULL (`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` in `organizations.SCHEMA_SQL`).
+Staff set it in the ops console (Organisations: a select on create, a select and Set button per
+org, and a red NO AUDIENCE warning when it is empty). `POST /api/admin/orgs {action: "audience"}`
+changes it; clearing asks for confirmation. `organizations.AUDIENCE_PERSONA` maps it to the
+workspace pill (`edu`, `gov`, `vc`, `quant`).
+
+**One rule for every sign-in route.** Registered email, domain match and SSO all end in an
+`organization_members` row (`_membership_upserted`), so the audience is read from the org, not from
+how the person arrived. `membership_for` and `api_keys.entitlements_for` both return it.
+
+**Enforcement is on the server, by URL.** `audience_access.decide(ctx, endpoint)` is the single
+decision. Every `/api/intel/<name>` and `/v1/intel/<name>` name sits in exactly one set: shared
+(`SHARED`: settings, data, roles, geography, visa, news and the other tools) or one audience's
+(`BY_AUDIENCE`). A test fails when a new endpoint is not classified.
+
+| Caller | Result |
+|---|---|
+| Staff (admin, analyst) and the dev bypass | everything, plus `/?view=intel` |
+| Seat, endpoint of its audience or shared | allowed |
+| Seat, another audience's endpoint | 403 `audience_forbidden` |
+| Seat, org has no audience | 403 `workspace_pending` (only `settings` answers, so the page can say so) |
+
+The legacy `/api/org/hiring-intel` is allowed for staff and `public_markets` seats. The `/v1` index
+lists only the caller's endpoints. The browser is presentation: `IA.locked` pins the pill, drops a
+deep link into another audience's tab and shows "Your workspace is being set up" for an untagged org.
+
+**Roll-out.** Orgs that existed before the column have NULL and show the set-up state until tagged.
+Run `scripts/maintenance/backfill_org_audience.py` (dry run) to get a proposal from members' saved
+workspace choice, then tag in the console. It never overwrites a tag and skips split orgs.
+
+**Help.** Public pages `/help`, `/help/basics`, `/help/universities`, `/help/government`,
+`/help/investors`, `/help/markets` (`help_pages.py`, content in `help_content.py`; in the sitemap and
+`llms.txt`; HowTo and FAQ JSON-LD). Signed in, `/help/center.js` adds a Help menu (tour, guide,
+reset tips), a first-run tip card per tab (`localStorage guaq.help.seen.<tab>`), a "?" on each card
+(measures, source, caveat) and next-step text in empty states. `GET /api/help` returns the caller's
+own audience help only; staff pick with `?persona=`. `help_content.RECHECK` lists what to re-read
+after `feat/universities-tab`, `feat/investor-markets-pickers` and `feat/intel-responsive` merge.
+A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HELP`; a test enforces it.
+
 ## Status (2026-12-03)
 
 - Shipped: PR #337 (workspaces, `labour_market.py`, wizard, tours, audience pages) and
