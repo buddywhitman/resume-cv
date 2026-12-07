@@ -161,6 +161,33 @@ class TestSitemapSingleFetch(Base):
         self.assertEqual([r["job_id"] for r in self.read(site, self.SITE)], ["R-101"])
 
 
+    def test_off_site_urls_are_never_fetched(self):
+        evil = SITEMAP.replace("https://careers.example.com/jobs/102", "http://169.254.169.254/jobs/102")
+        routes = {"https://careers.example.com/sitemap.xml": evil,
+                  "https://careers.example.com/jobs/101": DETAIL % "101"}
+        site = Site(routes)
+        out = self.read(site, self.SITE)
+        self.assertEqual([r["job_id"] for r in out], ["R-101"])
+        self.assertFalse(any("169.254" in u for u in site.log))
+
+    def test_dtd_anywhere_in_the_body_is_refused(self):
+        late = SITEMAP + " " * 6000 + '<!DOCTYPE x [<!ENTITY a "b">]>'
+        self.assertEqual(cs.parse_sitemap(late), ([], []))
+
+    def test_body_is_cut_at_the_cap(self):
+        old = cs.BODY_LIMIT
+        cs.BODY_LIMIT = 100
+        try:
+            site = Site({"https://a.example/big": "x" * 5000}, etags=False)
+
+            async def go():
+                async with httpx.AsyncClient(transport=httpx.MockTransport(site)) as c:
+                    return await cs.polite_get(c, "https://a.example/big")
+            self.assertLessEqual(len(run(go())[1]), 100)
+        finally:
+            cs.BODY_LIMIT = old
+
+
 class TestListingAndFeed(Base):
     def test_listing_jsonld(self):
         site = Site({"https://example.net/careers": LISTING})
