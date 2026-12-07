@@ -14,7 +14,7 @@ class TestIntelGateHonoursSeats(unittest.TestCase):
     def test_intel_gate_grants_org_admin_and_analyst_seats(self):
         gate = SRC.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
         self.assertIn("org_membership(conn, clerk_id)", gate)
-        self.assertRegex(gate, r'in \("org_admin", "analyst"\)')
+        self.assertRegex(gate, r'in \("org_admin", "analyst", "viewer"\)')
         handler = SRC.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
         self.assertIn("self.intel_gate(conn, clerk_id)", handler)
         self.assertIn('if sub == "flow":', SRC.split("def _intel_compute(")[1].split("\ndef ")[0])

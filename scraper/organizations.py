@@ -38,6 +38,11 @@ log = logging.getLogger("job_scraper.orgs")
 # the research, who may only look).
 ROLES = ("org_admin", "analyst", "viewer")
 
+# The audience tag on an organisation: which of the four workspaces opens by default when one of
+# its members signs in (the `IA_PERSONAS` keys in dashboard_template.html). Blank means the member
+# picks one themselves. Set by the operator when the organisation is created or sold.
+AUDIENCES = ("edu", "gov", "vc", "quant")
+
 # Entitlements by org tier. `None` means unlimited.
 # intel_history_days: how far back /v1/intel/* may look (None = the whole panel). A trial
 # sees enough to judge the data, not enough to backtest on it. datasets: the bulk daily
@@ -135,6 +140,8 @@ ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended_reason TEXT;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS deal_ref TEXT;
 -- Trial clock: NULL means created_at + TRIAL_DAYS. Set by extend_trial() for an agreed extension.
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
+-- The workspace this organisation opens in: edu | gov | vc | quant (NULL = member chooses).
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS audience TEXT;
 -- Seat-level: clerk_membership_id once accepted, clerk_invitation_id while pending.
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_membership_id TEXT;
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_invitation_id TEXT;
@@ -171,8 +178,9 @@ def clean_slug(raw: str) -> str:
 
 def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
                created_by: str = "", seats: Optional[int] = None, deal_ref: str = "",
-               slug: str = "") -> dict:
+               slug: str = "", audience: str = "") -> dict:
     tier = tier if tier in TIERS else "trial"
+    audience = clean_audience(audience)
     seats = seats if seats is not None else TIERS[tier]["seats"]
     org_key = "org_" + secrets.token_urlsafe(9)
     name = name.strip()[:120]
@@ -201,12 +209,12 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
-                                           clerk_org_id, deal_ref)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                                           clerk_org_id, deal_ref, audience)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
-                          clerk_org_id, suspended, deal_ref;
+                          clerk_org_id, suspended, deal_ref, audience;
             """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
-                  clerk_org_id, (deal_ref or "").strip()[:200] or None))
+                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience or None))
             org = _row(cur)
         conn.commit()
     except Exception:
@@ -226,12 +234,28 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
     return org
 
 
+def clean_audience(value) -> str:
+    """The audience tag if it names one of the four workspaces, else "" (member chooses)."""
+    v = str(value or "").strip().lower()
+    return v if v in AUDIENCES else ""
+
+
+def set_audience(conn, org_key: str, audience: str) -> bool:
+    """Change which workspace an organisation opens in. "" clears it. False for an unknown key."""
+    with conn.cursor() as cur:
+        cur.execute("UPDATE organizations SET audience = %s WHERE org_key = %s;",
+                    (clean_audience(audience) or None, org_key))
+        ok = cur.rowcount > 0
+    conn.commit()
+    return ok
+
+
 def list_orgs(conn) -> list[dict]:
     with conn.cursor() as cur:
         cur.execute("""
             SELECT o.id, o.org_key, o.name, o.tier, o.seats_limit, o.billing_email,
                    o.is_active, o.created_at, o.clerk_org_id, o.suspended, o.suspended_reason,
-                   o.deal_ref, o.trial_ends_at,
+                   o.deal_ref, o.trial_ends_at, o.audience,
                    COUNT(m.id) FILTER (WHERE m.is_active) AS seats_used
             FROM organizations o
             LEFT JOIN organization_members m ON m.org_id = o.id
@@ -454,7 +478,8 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
     with conn.cursor() as cur:
         cur.execute("""
             SELECT o.org_key, o.name, o.tier, o.seats_limit, m.role, m.email, m.id AS member_id,
-                   o.created_at AS org_created_at, o.trial_ends_at, m.clerk_id AS bound_to
+                   o.created_at AS org_created_at, o.trial_ends_at, m.clerk_id AS bound_to,
+                   o.audience
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
             WHERE m.is_active AND NOT m.suspended AND o.is_active AND NOT o.suspended

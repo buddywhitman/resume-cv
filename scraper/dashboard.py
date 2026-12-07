@@ -5894,7 +5894,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return role, None, False
         if clerk_id not in SYNTHETIC_IDENTITIES:
             seat = org_membership(conn, clerk_id)
-            if seat and seat.get("role") in ("org_admin", "analyst"):
+            # A viewer seat reads the workspace too ("may only look"); what it cannot do is
+            # administer the organisation, which no intel route does.
+            if seat and seat.get("role") in ("org_admin", "analyst", "viewer"):
                 if seat.get("trial_expired"):
                     return None, None, True
                 return "analyst", seat.get("entitlements") or {}, False
@@ -7124,6 +7126,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             user_info["organization"] = {
                                 "org_key": _m["org_key"], "name": _m["name"],
                                 "tier": _m["tier"], "role": _m["role"],
+                                "audience": orgs.clean_audience(_m.get("audience")),
                                 "entitlements": _m["entitlements"],
                             }
                             # An analyst seat reaches the intelligence workspace; a viewer
@@ -11009,8 +11012,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         created_by=ADMIN_EMAIL,
                         seats=body.get("seats"),
                         deal_ref=body.get("deal_ref", ""),
-                        slug=body.get("slug", ""))
+                        slug=body.get("slug", ""),
+                        audience=body.get("audience", ""))
                     self.send_json({"organization": org})
+                elif action == "audience":
+                    ok = orgs.set_audience(conn, body.get("org_key", ""), body.get("audience", ""))
+                    self.send_json({"ok": ok} if ok else {"error": "unknown organisation"},
+                                   status=200 if ok else 404)
                 elif action == "seats":
                     org_key = body.get("org_key", "")
                     if body.get("suspend") is not None:
@@ -13530,6 +13538,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<input id="orgDeal" placeholder="Deal ref (receipt / agreement no.)">' +
         '<input id="orgSlug" placeholder="URL slug (optional, e.g. acme-corp)" maxlength="48">' +
         '<select id="orgTier"></select>' +
+        '<select id="orgAudience" title="Which workspace opens when a member signs in">' +
+          '<option value="">Audience: member chooses</option><option value="edu">Universities</option>' +
+          '<option value="gov">Government</option><option value="vc">Investors</option>' +
+          '<option value="quant">Markets</option></select>' +
         '<button class="abtn" id="orgCreate">Create</button>' +
       '</div>' +
       '<div id="orgErr" class="note" role="alert" style="color:var(--bad)"></div>' +
@@ -13743,6 +13755,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           billing_email: document.getElementById("orgEmail").value.trim(),
           tier: document.getElementById("orgTier").value,
           deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim(),
+          audience: (document.getElementById("orgAudience") || {value: ""}).value,
           slug: (document.getElementById("orgSlug") || {value: ""}).value.trim()
         }, function(){ loadOrgs(); });
       }

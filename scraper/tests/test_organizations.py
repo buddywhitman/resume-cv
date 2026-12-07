@@ -189,7 +189,7 @@ class TestApiSurface(unittest.TestCase):
     def test_operator_errors_come_back_as_400_not_500(self):
         """A seat limit is something the operator can act on; a 500 makes them read logs."""
         i = DASH.index('path.startswith("/api/admin/orgs")')
-        self.assertIn("except ValueError", DASH[i:i + 3600])
+        self.assertIn("except ValueError", DASH[i:i + 4800])
 
     def test_send_json_serialises_db_types_globally(self):
         """Decimal and datetime broke three separate endpoints, each fixed locally. The
