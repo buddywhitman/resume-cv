@@ -349,6 +349,13 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
   each board and edits `targets.json` as text. An employer that publishes no vacancies is not a
   gap: Ola (ANI Technologies) is on TurboHire and its public page says "no vacancies"; Razorpay
   (16), CRED (11) and Swiggy (141 on SmartRecruiters) match what their boards publish.
+- **Check for an existing target before repairing a placeholder.** On 2026-12-07 three
+  placeholders already had a live board under another id: `mastercard` (read by
+  `mastercard-corporatecareers`), `procter-gamble` (`pg-1000`) and `workday` (`workday-workday`).
+  These placeholders are now marked `unresolvable`, and the old id keeps its history. LSEG is read by
+  `london-stock-exchange-group`. Pointing a second target at the same board fails
+  `test_no_two_active_targets_scrape_the_same_board`. Repaired in place that day: Wells
+  Fargo, Novartis, eBay. Added: Gartner, FICO, `amazon-india`.
 - **Global search caps hide a country.** The `amazon` target reads the newest 1,200 roles
   worldwide and held 3 Bengaluru rows; `amazon-india` passes `search_params`
   (`normalized_country_code[]=IND`, server-side, ~2,000 roles) and `max_pages`.
