@@ -114,3 +114,24 @@ class ComposeIsolation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCloneNeedsNoHostClient(unittest.TestCase):
+    """The edge host has no PostgreSQL client: the first beta deploy failed on `pg_dump`."""
+
+    def test_clone_runs_every_pg_tool_through_the_wrapper(self):
+        import re
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        for line in text.splitlines():
+            code = line.split("#", 1)[0]
+            if re.search(r"(^|[\s;|&(])(pg_dump|pg_restore|psql)\s", code):
+                self.assertIn("pgtool", code, line)
+
+    def test_fresh_database_drops_public_before_restore(self):
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        self.assertLess(text.index("DROP SCHEMA public CASCADE"), text.index("pgtool pg_restore"))
+
+    def test_deploy_does_not_call_host_psql(self):
+        wf = (HERE.parent / ".github/workflows/scraper-ci.yml").read_text()
+        self.assertIn("refresh_clone.sh --if-missing", wf)
+        self.assertNotIn("if ! psql", wf)
