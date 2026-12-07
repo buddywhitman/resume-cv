@@ -15345,21 +15345,17 @@
   },
   {
     "id": "mastercard",
+    "unresolvable": true,
+    "unresolvable_reason": "Placeholder marketing URL; the real Workday board is already read by target mastercard-corporatecareers.",
     "name": "Mastercard",
     "tier": 2,
     "track": [
       "finance"
     ],
-    "ats": "workday",
-    "careers_url": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers",
-    "scrape_url": "https://mastercard.wd1.myworkdayjobs.com/wday/cxs/mastercard/CorporateCareers/jobs",
-    "scrape_method": "workday_api",
-    "repaired_from": "playwright_html",
-    "india_offices": [
-      "Pune",
-      "Gurugram"
-    ],
-    "discovered_from": "bangalore_employer_list"
+    "ats": "custom",
+    "careers_url": "https://mastercard.com",
+    "scrape_url": "https://mastercard.com",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "mastercard-corporatecareers",
@@ -19352,21 +19348,18 @@
   },
   {
     "id": "procter-gamble",
+    "unresolvable": true,
+    "unresolvable_reason": "Placeholder marketing URL; the real Workday board is already read by target pg-1000.",
     "name": "Procter & Gamble",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "workday",
-    "careers_url": "https://pg.wd5.myworkdayjobs.com/1000",
-    "scrape_url": "https://pg.wd5.myworkdayjobs.com/wday/cxs/pg/1000/jobs",
-    "scrape_method": "workday_api",
-    "market": "us",
-    "repaired_from": "playwright_html",
-    "india_offices": [
-      "Mumbai"
-    ],
-    "discovered_from": "bangalore_employer_list"
+    "ats": "custom",
+    "careers_url": "https://www.procter-gamble.com/careers",
+    "scrape_url": "https://www.procter-gamble.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
   },
   {
     "id": "prodrive",
@@ -27346,20 +27339,18 @@
   },
   {
     "id": "workday",
+    "unresolvable": true,
+    "unresolvable_reason": "Placeholder marketing URL; the real Workday board is already read by target workday-workday.",
     "name": "Workday",
     "tier": 2,
     "track": [
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://workday.wd5.myworkdayjobs.com/Workday",
-    "scrape_url": "https://workday.wd5.myworkdayjobs.com/wday/cxs/workday/Workday/jobs",
-    "scrape_method": "workday_api",
-    "repaired_from": "playwright_html",
-    "india_offices": [
-      "Pune"
-    ],
-    "discovered_from": "bangalore_employer_list"
+    "careers_url": "https://workday.com/careers",
+    "scrape_url": "https://workday.com/careers",
+    "scrape_method": "playwright_html",
+    "repaired_from": "verify_targets:mismethod"
   },
   {
     "id": "workday-workday",
@@ -177853,22 +177844,6 @@
     "careers_url": "https://gartner.wd5.myworkdayjobs.com/EXT",
     "india_offices": [
       "Gurugram"
-    ],
-    "tier": 2,
-    "track": [
-      "software"
-    ],
-    "discovered_from": "bangalore_employer_list"
-  },
-  {
-    "id": "lseg",
-    "name": "LSEG",
-    "ats": "workday",
-    "scrape_method": "workday_api",
-    "scrape_url": "https://lseg.wd3.myworkdayjobs.com/wday/cxs/lseg/Careers/jobs",
-    "careers_url": "https://lseg.wd3.myworkdayjobs.com/Careers",
-    "india_offices": [
-      "Bengaluru"
     ],
     "tier": 2,
     "track": [
