@@ -51,12 +51,19 @@ URLS = {
     "terms": f"{SITE}/terms-of-service",
 }
 NAME = "employed"
+# The board count and its date come from scraper/public_numbers.py, the one dated set every
+# static description cites (this script never ships to the public mirror, the server does).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scraper"))
+import public_numbers  # noqa: E402
+
+_BOARDS_VERIFIED = public_numbers.boards_phrase().replace("employer boards", "verified employer boards")
+
 DISPLAY = "Employed by Guaq AI"
 SHORT = ("Search live jobs verified on real employer ATS boards, research employers' hiring, "
          "and brief hiring markets with Employed by Guaq AI.")
 LONG = (
-    "Employed by Guaq AI is a live job index built from about 5,000 verified employer "
-    "applicant-tracking boards (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). "
+    "Employed by Guaq AI is a live job index built from " + _BOARDS_VERIFIED + ", read on "
+    "their own applicant-tracking systems (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). "
     "Search roles by domain, seniority, location, work mode, technology and visa signal, open an "
     "employer's hiring profile, and turn the data into a short hiring-market brief. Every role links "
     "to the employer's own apply page. Visa sponsorship marked likely is an inference from posting "
@@ -346,7 +353,7 @@ def registry_server_json() -> dict:
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": REGISTRY_NAMESPACE,
         "title": DISPLAY,
-        "description": "Live jobs from ~5,000 employer ATS boards, hiring profiles, your job profile and tracker.",
+        "description": "Live jobs from 13,000+ employer ATS boards (Dec 2026), hiring profiles, your profile, tracker.",
         "version": REGISTRY_VERSION,
         "websiteUrl": URLS["website"],
         "repository": {"url": PUBLIC_REPO, "source": "github"},
