@@ -124,12 +124,28 @@ class TestCloneNeedsNoHostClient(unittest.TestCase):
         text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
         for line in text.splitlines():
             code = line.split("#", 1)[0]
+            code = re.sub(r"command -v \S+", "", code)   # a PATH lookup runs nothing
             if re.search(r"(^|[\s;|&(])(pg_dump|pg_restore|psql)\s", code):
                 self.assertIn("pgtool", code, line)
 
     def test_fresh_database_drops_public_before_restore(self):
         text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
         self.assertLess(text.index("DROP SCHEMA public CASCADE"), text.index("pgtool pg_restore"))
+
+    def test_client_major_follows_the_server(self):
+        # pg_dump 17 against a 16 server wrote SET transaction_timeout, which the restore rejected.
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        self.assertIn("server_version_num", text)
+        self.assertIn('postgres:${SRV_MAJOR}-alpine', text)
+        self.assertLess(text.index("server_version_num"), text.index("pgtool pg_dump"))
+
+    def test_extensions_are_recreated_before_the_schema_restore(self):
+        # DROP SCHEMA public CASCADE removed pg_trgm, and a -n public dump never recreates it.
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        restore = text.index("pgtool pg_restore --exit-on-error")
+        self.assertLess(text.index("FROM pg_extension"), restore)
+        self.assertLess(text.index("CREATE EXTENSION IF NOT EXISTS"), restore)
+        self.assertIn('-L "$WORK/schema.list"', text)
 
     def test_deploy_does_not_call_host_psql(self):
         wf = (HERE.parent / ".github/workflows/scraper-ci.yml").read_text()

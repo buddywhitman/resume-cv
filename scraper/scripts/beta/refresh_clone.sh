@@ -41,16 +41,27 @@ trap 'rm -rf "$WORK"' EXIT
 
 # The edge host has no PostgreSQL client (only postgresql-common's wrapper, which errors), so
 # the tools run from the official image on the host network, with the work dir mounted at the
-# same path. A newer client dumps and restores an older server; PG_IMAGE pins it.
-PG_IMAGE="${PG_IMAGE:-postgres:17-alpine}"
+# same path. The client's major version must equal the server's: a newer pg_dump writes
+# settings an older server rejects on restore (17 emits SET transaction_timeout, which 16
+# does not know), so the image is picked from the server's own version. PG_IMAGE overrides.
+# Any working host client can read the server version; only one of the same major may dump.
+HOST_DUMP=$(command -v pg_dump 2>/dev/null || true)
+LOCAL_OK=""
+if [ -n "$HOST_DUMP" ] && "$HOST_DUMP" --version >/dev/null 2>&1; then LOCAL_OK=1; fi
+PG_IMAGE_SET="${PG_IMAGE:-}"
+PG_IMAGE="${PG_IMAGE:-postgres:17-alpine}"        # only for the version probe below
 pgtool() {
   local tool="$1"; shift
-  if command -v "$tool" >/dev/null 2>&1 && "$tool" --version >/dev/null 2>&1; then
-    nice -n 15 "$tool" "$@"
-  else
-    nice -n 15 docker run --rm --network host -v "$WORK:$WORK" "$PG_IMAGE" "$tool" "$@"
-  fi
+  if [ -n "$LOCAL_OK" ]; then nice -n 15 "$tool" "$@"
+  else nice -n 15 docker run --rm --network host -v "$WORK:$WORK" "$PG_IMAGE" "$tool" "$@"; fi
 }
+SRV_NUM=$(pgtool psql -tAc "SHOW server_version_num" -d "$SRC_URL" | tr -d '[:space:]')
+SRV_MAJOR=$(( ${SRV_NUM:-0} / 10000 ))
+if [ "$SRV_MAJOR" -lt 10 ]; then echo "could not read the server version (got '$SRV_NUM')" >&2; exit 1; fi
+PG_IMAGE="${PG_IMAGE_SET:-postgres:${SRV_MAJOR}-alpine}"
+if [ -n "$LOCAL_OK" ] && ! "$HOST_DUMP" --version | grep -qE " ${SRV_MAJOR}(\.|$| )"; then LOCAL_OK=""; fi
+if [ -n "$LOCAL_OK" ]; then CLIENT="host $HOST_DUMP"; else CLIENT="$PG_IMAGE"; fi
+echo "source server is PostgreSQL $SRV_MAJOR; client: $CLIENT"
 
 if [ "$IF_MISSING" = 1 ] && pgtool psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DST_DB'" -d "$ADMIN_URL" | grep -q 1; then
   echo "$DST_DB exists; nothing to do (run without --if-missing to rebuild it)"
@@ -73,9 +84,18 @@ pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
 # The dump (-n public) recreates schema public; a fresh database already has it, and that one
 # error makes pg_restore exit non-zero, which under `set -e` stopped the run before any rows.
 pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "DROP SCHEMA public CASCADE;"
+# A -n public dump carries no CREATE EXTENSION, and the drop above removed any that lived in
+# public (pg_trgm backs the company/title trigram indexes), so recreate the source's own set.
+EXTS=$(pgtool psql -tAc "SELECT extname FROM pg_extension WHERE extname <> 'plpgsql' ORDER BY 1" -d "$SRC_URL")
+pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "CREATE SCHEMA public;"
+for ext in $EXTS; do
+  pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "CREATE EXTENSION IF NOT EXISTS \"$ext\" SCHEMA public;"
+done
+# The schema now exists, so its own CREATE SCHEMA entry is left out of the restore list.
+pgtool pg_restore -l "$WORK/schema.dump" | grep -vE '^[0-9]+; [0-9]+ [0-9]+ SCHEMA - public ' > "$WORK/schema.list"
 
 echo "restoring schema, then the public rows"
-pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/schema.dump"
+pgtool pg_restore --exit-on-error --no-owner --no-privileges -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
 
 echo "done: $DST_DB holds the public index of $SRC_DB, nothing else"
