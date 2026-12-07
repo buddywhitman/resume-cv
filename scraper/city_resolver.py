@@ -134,6 +134,16 @@ def _fold(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
+def _narrowest(cards) -> Optional[str]:
+    """The one card whose spellings are all spellings of every other card too (a city inside a
+    metro card), or None."""
+    sets = {c: {p.strip("%").lower() for p in taxonomy.city_patterns(c)} for c in cards}
+    for c, sc in sets.items():
+        if all(sc < other for o, other in sets.items() if o != c):
+            return c
+    return None
+
+
 @functools.lru_cache(maxsize=1)
 def _alias_index() -> dict[str, list[tuple[str, str]]]:
     """alias (folded, lowercase) -> [(card, scope)]. An alias on two different cards inside
@@ -160,10 +170,13 @@ def _alias_index() -> dict[str, list[tuple[str, str]]]:
             keep = set()
             for scope, cards in per_scope.items():
                 own = {c for c in cards if c.lower() == a}
+                narrow = _narrowest(cards)
                 if len(cards) == 1:
                     keep |= {(c, scope) for c in cards}
                 elif len(own) == 1:
                     keep |= {(c, scope) for c in own}
+                elif narrow:
+                    keep.add((narrow, scope))      # Gurugram's {gurugram, gurgaon} sits inside Delhi's
                 else:
                     keep = None
                     break
