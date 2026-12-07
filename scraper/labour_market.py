@@ -195,7 +195,8 @@ PROGRAMMES = [
 PROGRAMME_BY_ID = {p[0]: p for p in PROGRAMMES}
 
 PERSONA_TABS = {
-    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach"],
+    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
+            "edu_compare", "edu_outreach", "edu_report"],
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
 }

@@ -1572,7 +1572,8 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
-PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach",
+PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
+                   "edu_compare", "edu_outreach", "edu_report",
                    "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast",
                    "vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
 TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
@@ -1723,6 +1724,19 @@ def clean_settings(doc: Any) -> dict:
                                                               doc["taught_skills"][:400]) if x))[:200]
     if isinstance(doc.get("edu_programmes"), list):
         out["edu_programmes"] = clean_edu_programmes(doc["edu_programmes"])
+    if isinstance(doc.get("custom_skills"), list):          # skills the user asked us to track, as typed
+        out["custom_skills"] = list(dict.fromkeys(x for x in (_s(v, 60).strip().lower() for v in doc["custom_skills"][:120]) if x))[:60]
+    if isinstance(doc.get("edu_cities"), list):             # the cities a university recruits in, listed first
+        out["edu_cities"] = list(dict.fromkeys(x for x in (_s(v, 40).strip().lower() for v in doc["edu_cities"][:40]) if x))[:20]
+    if isinstance(doc.get("edu_units"), list):              # campuses, schools or departments the user defines
+        us = []
+        for u in doc["edu_units"][:16]:
+            if not isinstance(u, dict) or not _s(u.get("label"), 60).strip():
+                continue
+            cs = [x for x in (_s(c, 40).strip().lower() for c in (u.get("cities") if isinstance(u.get("cities"), list) else [])[:40]) if x]
+            ps = [x for x in (_s(c, 60).strip().lower() for c in (u.get("programmes") if isinstance(u.get("programmes"), list) else [])[:80]) if x]
+            us.append({"label": _s(u["label"], 60).strip(), "cities": list(dict.fromkeys(cs))[:20], "programmes": list(dict.fromkeys(ps))[:60]})
+        out["edu_units"] = us[:8]
     if isinstance(doc.get("concepts"), list):
         cs = []
         for c in doc["concepts"][:60]:

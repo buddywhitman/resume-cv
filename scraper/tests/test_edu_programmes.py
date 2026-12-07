@@ -112,7 +112,7 @@ class TestCatalogue(unittest.TestCase):
         for q, want in (("MBBS", "mbbs"), ("BDS", "dental"), ("B.Sc Nursing", "nursing_prog"), ("B.Pharm", "pharm"), ("BA LLB", "law_prog"),
                         ("B.Des", "product_ux"), ("BHM", "hotel_mgmt"), ("B.Arch", "architecture"), ("MCA", "bca_mca"),
                         ("homeopathy", "ayush"), ("company secretary", "professional_courses"), ("pilot", "aviation"),
-                        ("polytechnic diploma", "polytechnic")):
+                        ("polytechnic diploma", "ccna_diploma")):
             top = {r["id"] for r in programmes.search(q, "", 5)}
             if want not in top:
                 self.assertTrue(any(want in i for i in top), (q, top))

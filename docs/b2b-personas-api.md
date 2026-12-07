@@ -18,14 +18,16 @@ settings`:
 
 | persona | tab ids |
 |---|---|
-| edu | `edu_home edu_skills edu_concepts edu_curriculum edu_programmes edu_outreach` |
+| edu | `edu_home edu_skills edu_concepts edu_catalogue edu_curriculum edu_programmes edu_insights edu_compare edu_outreach edu_report` |
 | gov | `gov_home gov_compare gov_fdi gov_clusters gov_forecast` |
 | vc | `vc_home vc_peers vc_screener vc_map vc_radar` |
 | quant | the existing tabs |
 
 Suggested data sources: `edu_home` lm_meta + lm_breakdown, `edu_skills` lm_skills, `edu_concepts`
 lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by function/category)
-+ lm_curriculum, `edu_outreach` lm_employers, `gov_home` lm_region, `gov_compare` lm_regions,
++ lm_curriculum, `edu_catalogue` lm_programmes + `POST /api/intel/syllabus/parse`, `edu_insights` lm_programme / lm_unit,
+`edu_compare` lm_programme_compare / lm_unit_compare, `edu_skills` lm_skill_groups + lm_match, `edu_report` lm_programme + lm_unit,
+`edu_outreach` lm_employers, `gov_home` lm_region, `gov_compare` lm_regions,
 `gov_fdi` lm_fdi, `gov_clusters` lm_clusters, `gov_forecast` lm_flow, `vc_home` lm_portfolio,
 `vc_peers` lm_peers, `vc_screener` lm_screener, `vc_map` lm_market_map, `vc_radar` lm_radar.
 
@@ -44,7 +46,12 @@ lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by f
   },
   "tours_done": ["edu", "gov"],
   "taught_skills": ["python", "sql", "machine learning"],
-  "concepts": [{"name": "LLM serving", "keywords": ["vllm", "tensorrt", "inference optimization"]}]
+  "concepts": [{"name": "LLM serving", "keywords": ["vllm", "tensorrt", "inference optimization"]}],
+  "custom_skills": ["wound care"],
+  "edu_cities": ["bengaluru", "pune"],
+  "edu_units": [{"label": "North campus", "cities": ["bengaluru"], "programmes": ["cse", "mba", "cat:healthcare/nursing"]}],
+  "edu_programmes": [{"id": "b-sc-nursing-ug", "name": "B.Sc Nursing", "source": "document", "level": "ug",
+                      "catalogue_id": "nursing_prog", "skills": ["patient care"], "courses": [{"code": "NUR101", "title": "Fundamentals of Nursing", "credits": 4, "semester": 1}]}]
 }
 ```
 
@@ -54,7 +61,9 @@ personas, each list max 30 strings of 80 chars (`portfolio` max 50), `tours_done
 `education` (`high_school|diploma|bachelors|masters|phd|unspecified`) are the saved filter choices
 (`[]` = all), `level_focus` (`entry|all`) and `talent_focus` (`experienced|entry|both`) the wizard
 answers; the browser keeps `localStorage` only as a cache,
-`taught_skills` max 200 strings, `concepts` max 30 objects, `keywords` max 20 each.
+`taught_skills` max 200 strings, `concepts` max 30 objects, `keywords` max 20 each, `custom_skills` max 60 strings,
+`edu_cities` max 20, `edu_units` max 8 units (20 cities and 60 programme tokens each), `edu_programmes` max 30 programmes (200 skills, 150 courses each;
+only the confirmed structured result, never the uploaded file).
 Keys not set are absent from the saved document (defaults: `persona` absent = show the
 onboarding wizard).
 
@@ -608,3 +617,50 @@ Params: filters, `kw=` (skills/phrases/concept ids; defaults to the portfolio's 
   whose move is a new board or a coverage step are excluded.
 * `overlap`: employers outside the portfolio with the most roles naming the portfolio's top ten
   skills.
+
+## Universities workspace (`labour_market_edu.py`, programmes.py, syllabus_parser.py)
+
+No institution is built in. A university's own structure (programmes, campuses, schools, cities) comes only from what it uploads or picks.
+The catalogue is a reviewed generic taxonomy on the Indian regulators' degree nomenclature (UGC, AICTE, NMC, DCI, PCI, INC, BCI, COA, NCHM): 113
+programmes in 29 disciplines, 480 specialisations, levels certificate / diploma / ug / pg / doctoral. Rebuild with
+`scripts/maintenance/build_programmes.py` from `programme_catalogue_spec.py` (`--check` fails when `data/programmes.json` is stale). Taught skills are a
+generic reading of each field and are resolved to the exact keys postings are tagged with; a skill with no key is kept as a topic with no demand figure.
+
+Every endpoint below is cached through `intel_cached` (see `INTEL_TTL`), is mirrored at `/v1/intel/<name>`, and answers from the in-memory index. The only SQL
+is one bounded 6 h aggregate (stated entry pay by function and country, named graduating years). `lm_programmes` and `lm_skill_groups` and the `cse` and `mba`
+programme views are in the warm loop.
+
+| endpoint | params | returns |
+|---|---|---|
+| `lm_programmes` | `plevel`, `discipline`, `q`, `limit`; `id=<programme>[&specialisation=]` | levels, disciplines, programmes (search by name, alias, specialisation or the degree itself such as `B.Des`), `meta` with sources and caveats; with `id` the detail incl. taught skills |
+| `lm_programme` | `programme=<id>` or `taught=`/`pfunction=`/`pcategory=`/`name=`; `plevel`, `specialisation`, `widen=off`, `priority_cities=`, filters | every demand section for one programme (below) |
+| `lm_programme_compare` | `programmes=a,b` (2-6) | rows side by side, skill overlap (Jaccard) |
+| `lm_unit` | `unit=Label~city1+city2~prog1+prog2` or `programmes=a,b`+`city=`; programme tokens are catalogue ids, `fn:<function>`, `cat:<category>`; `taught=`, `priority_cities=` | the same sections for a campus, school or department the caller defines (union of its programmes, optionally only in its cities) |
+| `lm_unit_compare` | `units=` 2-6 unit specs separated by `\|` | units side by side, programme-by-unit matrix, programmes only in one unit |
+| `lm_match` | `terms=a,b` (<=12), filters | per term: `in_vocabulary`, `how` (skill-tag pattern and synonyms; title rule), role counts by skill tag / title / both, entry roles, sample roles (title, company, city, matched_by), `suggestions` when the count is 0 |
+| `lm_skill_groups` | `q`, `sort=roles\|growth\|name\|entry`, `min_roles`, `per_group`, `area`, filters | every tracked skill grouped by taxonomy area with roles, share, entry share, new 30 d, growth |
+
+URL-encode `+` as `%2B` in unit specs (a bare `+` is read as a space).
+
+`lm_programme` and `lm_unit` sections: `entry_roles`, `employers_count`, `new_30d`, `levels`, `education` and `education_fit` (stated only, unstated shown apart),
+`role_types`, `internship_share`, `graduate_role_share`, `employment_types`, `student_programmes` (internship, apprenticeship, trainee, graduate programme counts),
+`arrangements`, `countries`, `cities` (priority cities first), `employers` (outreach list), `new_employers`, `skills` (`top`, `missing`, `emerging`, `low_demand`,
+coverage, demand-weighted coverage), `salary_entry` (STATED pay quartiles with n, groups of 5 or more only, never converted), `batches` (named graduating years: a floor),
+`trend` (weekly first-seen, function level, says so), `visa` (roles abroad that STATE sponsorship; inferred is never used), `widening`.
+
+**Widening.** When fewer than 30 entry-level roles match, the view widens one step at a time (programme categories, then discipline categories, then parent
+functions; units go programme categories then parent functions). `widening` = `{used, steps:[{basis, entry_roles}], min_roles, widened, note}`: the count of every step
+is shown and the page labels the widened view. `widen=off` or an explicit `function`/`category` filter pins the first step.
+
+**Custom skills and concepts.** A role matches a keyword when the keyword is a skill tag read from its description (patterns shown) or a whole word of its title
+(words are not stemmed). Nothing else is searched. `lm_match` states this, previews the count and samples, and suggests the closest tracked skills, a shorter phrase or the
+singular when nothing matches. The UI shows it before a custom skill or a custom concept is saved.
+
+### `POST /api/intel/syllabus/parse`
+
+Body `{clerk_id, filename, data_base64}` (PDF, DOCX or TXT, 15 MB, 21 MB body cap). Org seat or staff only (same gate as `/api/intel/*`), refuses anonymous callers,
+8 uploads per seat per 10 minutes and two parses at a time (503 busy). The file is parsed from memory and never stored; the parsed structure is kept in a bounded
+per-seat in-memory cache (24 entries, 1 h) keyed by the SHA-256 of the bytes, so a re-upload is instant, not rate limited and flagged `"cached": true`. Deterministic: headings,
+course rows (code, title, credits, semester) and skills read with `hierarchical_tagger.extract_skills`, concepts from `labour_market.CONCEPTS`, catalogue `match`
+candidates with a score, `suggested_skills` kept apart from found skills, `warnings`. No AI model, no image reading (a scanned PDF gets a clear refusal). The caller reviews and
+saves the confirmed result as `edu_programmes` through `/api/intel/settings`.

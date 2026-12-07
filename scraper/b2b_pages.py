@@ -648,14 +648,17 @@ AUDIENCES = {
         "title": "Hiring intelligence for universities and colleges",
         "h1": "Teach what employers are asking for this term",
         "lede": ("For deans, curriculum committees and placement offices: live entry-level demand by city, field and skill, "
-                 "read from employer careers pages, set against what your programmes teach."),
+                 "read from employer careers pages, set against the programmes you upload."),
         "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
         "cases": [
-            ("Curriculum gap against entry-level demand", "List the skills a programme teaches and see the share of entry-level postings that ask for at least one, which demanded skills are missing and which taught skills see little demand.", "Curriculum coverage"),
+            ("Read your brochures and syllabi", "Upload a programme brochure, course plan or syllabus (PDF, DOCX or TXT). We read the programmes, courses and the skills they teach with fixed rules, no AI model, you confirm the result, and the file itself is never stored. No document yet? Pick from a taxonomy of degrees, levels and specialisations.", "Document upload and programme catalogue"),
+            ("Curriculum gap against entry-level demand", "See the share of entry-level postings that ask for at least one skill you teach, which demanded skills are missing, which are emerging, and which taught skills see little demand.", "Curriculum coverage and skills gap"),
+            ("Demand for each programme", "Live entry-level roles, employers, cities, internships, stated entry pay, named graduating years, trend and roles abroad that state visa sponsorship. Thin programmes widen in labelled steps, with the count shown.", "Programme insights"),
+            ("Programme, campus and peer comparison", "Set programmes, campuses or schools against each other, or against a peer you define, on market demand only.", "Compare"),
             ("Tool and concept tracking", "Follow a vendor tool such as vLLM next to a concept such as distributed training, with entry, mid and experienced splits, top employers and weekly flow.", "Concept tracker, skills with co-occurrence"),
             ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
             ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
-            ("Evidence for accreditation and funding reviews", "Dated demand figures per field and city for self-study reports and skilling proposals.", "Breakdowns and exports"),
+            ("Evidence for accreditation and funding reviews", "A printable report and a CSV that lists every figure with its basis and date, for NAAC, NIRF and funding files. Your own placement outcomes are never guessed.", "Report and evidence export"),
         ],
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),

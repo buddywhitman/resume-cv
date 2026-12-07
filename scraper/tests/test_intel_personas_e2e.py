@@ -21,11 +21,23 @@ DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
 URL = f"{BASE}/?e2e_bypass=1&view=intel"
 
 TABS = {
-    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach"],
+    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
+            "edu_compare", "edu_outreach", "edu_report"],
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
     "quant": ["overview", "watchlist", "compare", "movers", "sectors", "skills"],
 }
+EDU_DOC = """Sample Handbook
+B.Sc Nursing (4 years)
+Semester 1
+NUR 101 Fundamentals of Nursing 4
+NUR 201 Patient Care and Infection Control 4
+Basic Life Support (BLS) certification
+MBA (Hospital Administration) (2 years)
+Semester 1
+HA 101 Healthcare Management 4
+HA 102 Financial Accounting and Advanced Excel 3
+"""
 TOOLS = ["roles", "geography", "visa", "news", "data", "settings"]
 # Third-party noise present on every page in the bypass posture, not ours.
 NOISE = ("clerk", "posthog", "sentry", "favicon", "googleapis", "gstatic", "fonts.", "ERR_BLOCKED", "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET", "Content Security Policy")
@@ -189,6 +201,39 @@ async def main():
             await page.keyboard.press("Escape")
             assert not errors, errors[:5]
             print("  [OK] mobile 375 dark: section select, tabs fit, tour card inside viewport")
+            await ctx.close()
+
+            # ---- Universities: read a document, confirm, pick from the catalogue, explain a custom skill ----
+            ctx, page, errors = await new_page(browser, persona="edu")
+            await page.goto(URL, wait_until="domcontentloaded")
+            await page.wait_for_function("() => typeof window.iaShow === 'function'", timeout=30000)
+            await page.evaluate("() => window.iaShow('edu_catalogue')")
+            await page.wait_for_selector("#eduDrop", timeout=20000)
+            assert await page.get_attribute("#eduFile", "accept") == ".pdf,.docx,.txt"
+            assert "Nothing was stored" in await page.inner_text("#ecUp")
+            await page.set_input_files("#eduFile", files=[{"name": "handbook.txt", "mimeType": "text/plain", "buffer": EDU_DOC.encode()}])
+            await page.wait_for_selector("#eduReview .ia-rev", timeout=20000)
+            assert await page.locator("#eduReview .ia-rev").count() == 2
+            await page.click("#eduSaveRev")
+            await page.wait_for_selector("#ecMine .ia-prow", timeout=15000)
+            assert await page.locator("#ecMine .ia-prow").count() == 2
+            await page.select_option("#ecPk select.ia-pks", value="mba")       # a dropdown pick adds at once
+            await page.wait_for_function("() => document.querySelectorAll('#ecMine .ia-prow').length === 3", timeout=15000)
+            saved = await ctx.request.get(f"{BASE}/api/intel/settings?clerk_id=dev_admin")
+            assert len((await saved.json())["settings"]["edu_programmes"]) == 3
+            await page.evaluate("() => window.iaShow('edu_insights')")
+            await page.wait_for_function("() => document.querySelector('#intelScreen').innerText.includes('Internship share')", timeout=30000)
+            await page.evaluate("() => window.iaShow('edu_skills')")
+            await page.wait_for_selector("#escIn", timeout=20000)
+            await page.fill("#escIn", "wound care")
+            await page.wait_for_selector("#escPrev .ia-mt", timeout=20000)
+            txt = await page.inner_text("#escPrev")
+            assert "skill tag" in txt.lower() and "title" in txt.lower(), txt[:300]
+            await page.evaluate("() => window.iaShow('edu_report')")
+            await page.wait_for_selector(".eduRep", timeout=30000)
+            assert "NAAC" in await page.inner_text("#erCsv")
+            assert not errors, errors[:5]
+            print("  [OK] universities: document read, confirmed, catalogue pick adds at once, custom skill explained, report built")
             await ctx.close()
 
             await browser.close()
