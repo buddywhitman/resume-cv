@@ -15,6 +15,7 @@ $ErrorActionPreference = "Stop"
 # so the container kept running a stale copy that re-fabricated targets every scrape.
 $Files = @(
     "dashboard.py",
+    "freshness.py",
     "dashboard_template.html",
     "hierarchical_tagger.py",
     "taxonomy.py",

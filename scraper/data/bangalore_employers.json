@@ -1,0 +1,2082 @@
+[
+ {
+  "id": "walmart",
+  "name": "Walmart Global Tech",
+  "sector": "gcc"
+ },
+ {
+  "id": "target",
+  "name": "Target in India",
+  "sector": "gcc"
+ },
+ {
+  "id": "dell",
+  "name": "Dell Technologies",
+  "sector": "gcc"
+ },
+ {
+  "id": "ibm",
+  "name": "IBM",
+  "sector": "gcc"
+ },
+ {
+  "id": "oracle",
+  "name": "Oracle",
+  "sector": "gcc"
+ },
+ {
+  "id": "sap",
+  "name": "SAP Labs India",
+  "sector": "gcc"
+ },
+ {
+  "id": "salesforce",
+  "name": "Salesforce",
+  "sector": "gcc"
+ },
+ {
+  "id": "adobe",
+  "name": "Adobe",
+  "sector": "gcc"
+ },
+ {
+  "id": "intuit",
+  "name": "Intuit",
+  "sector": "gcc"
+ },
+ {
+  "id": "vmware",
+  "name": "VMware by Broadcom",
+  "sector": "gcc"
+ },
+ {
+  "id": "broadcom",
+  "name": "Broadcom",
+  "sector": "gcc"
+ },
+ {
+  "id": "netapp",
+  "name": "NetApp",
+  "sector": "gcc"
+ },
+ {
+  "id": "nutanix",
+  "name": "Nutanix",
+  "sector": "gcc"
+ },
+ {
+  "id": "pure-storage",
+  "name": "Pure Storage",
+  "sector": "gcc"
+ },
+ {
+  "id": "western-digital",
+  "name": "Western Digital",
+  "sector": "gcc"
+ },
+ {
+  "id": "seagate",
+  "name": "Seagate",
+  "sector": "gcc"
+ },
+ {
+  "id": "micron",
+  "name": "Micron",
+  "sector": "gcc"
+ },
+ {
+  "id": "texas-instruments",
+  "name": "Texas Instruments",
+  "sector": "gcc"
+ },
+ {
+  "id": "nxp",
+  "name": "NXP",
+  "sector": "gcc"
+ },
+ {
+  "id": "stmicroelectronics",
+  "name": "STMicroelectronics",
+  "sector": "gcc"
+ },
+ {
+  "id": "analog-devices",
+  "name": "Analog Devices",
+  "sector": "gcc"
+ },
+ {
+  "id": "synopsys",
+  "name": "Synopsys",
+  "sector": "gcc"
+ },
+ {
+  "id": "cadence",
+  "name": "Cadence",
+  "sector": "gcc"
+ },
+ {
+  "id": "mathworks",
+  "name": "MathWorks",
+  "sector": "gcc"
+ },
+ {
+  "id": "ansys",
+  "name": "Ansys",
+  "sector": "gcc"
+ },
+ {
+  "id": "autodesk",
+  "name": "Autodesk",
+  "sector": "gcc"
+ },
+ {
+  "id": "servicenow",
+  "name": "ServiceNow",
+  "sector": "gcc"
+ },
+ {
+  "id": "workday",
+  "name": "Workday",
+  "sector": "gcc"
+ },
+ {
+  "id": "atlassian",
+  "name": "Atlassian",
+  "sector": "gcc"
+ },
+ {
+  "id": "paypal",
+  "name": "PayPal",
+  "sector": "gcc"
+ },
+ {
+  "id": "visa",
+  "name": "Visa",
+  "sector": "gcc"
+ },
+ {
+  "id": "mastercard",
+  "name": "Mastercard",
+  "sector": "gcc"
+ },
+ {
+  "id": "american-express",
+  "name": "American Express",
+  "sector": "gcc"
+ },
+ {
+  "id": "capital-one",
+  "name": "Capital One",
+  "sector": "gcc"
+ },
+ {
+  "id": "goldman-sachs",
+  "name": "Goldman Sachs",
+  "sector": "gcc"
+ },
+ {
+  "id": "morgan-stanley",
+  "name": "Morgan Stanley",
+  "sector": "gcc"
+ },
+ {
+  "id": "jpmorgan-chase",
+  "name": "JPMorgan Chase",
+  "sector": "gcc"
+ },
+ {
+  "id": "wells-fargo",
+  "name": "Wells Fargo",
+  "sector": "gcc"
+ },
+ {
+  "id": "citi",
+  "name": "Citi",
+  "sector": "gcc"
+ },
+ {
+  "id": "barclays",
+  "name": "Barclays",
+  "sector": "gcc"
+ },
+ {
+  "id": "hsbc",
+  "name": "HSBC",
+  "sector": "gcc"
+ },
+ {
+  "id": "standard-chartered",
+  "name": "Standard Chartered",
+  "sector": "gcc"
+ },
+ {
+  "id": "deutsche-bank",
+  "name": "Deutsche Bank",
+  "sector": "gcc"
+ },
+ {
+  "id": "bny",
+  "name": "BNY",
+  "sector": "gcc"
+ },
+ {
+  "id": "state-street",
+  "name": "State Street",
+  "sector": "gcc"
+ },
+ {
+  "id": "fidelity",
+  "name": "Fidelity Investments",
+  "sector": "gcc"
+ },
+ {
+  "id": "blackrock",
+  "name": "BlackRock",
+  "sector": "gcc"
+ },
+ {
+  "id": "ubs",
+  "name": "UBS",
+  "sector": "gcc"
+ },
+ {
+  "id": "nomura",
+  "name": "Nomura",
+  "sector": "gcc"
+ },
+ {
+  "id": "tesco",
+  "name": "Tesco Bengaluru",
+  "sector": "gcc"
+ },
+ {
+  "id": "lowes",
+  "name": "Lowe's India",
+  "sector": "gcc"
+ },
+ {
+  "id": "home-depot",
+  "name": "The Home Depot",
+  "sector": "gcc"
+ },
+ {
+  "id": "kroger",
+  "name": "Kroger",
+  "sector": "gcc"
+ },
+ {
+  "id": "nike",
+  "name": "Nike",
+  "sector": "gcc"
+ },
+ {
+  "id": "ikea",
+  "name": "IKEA",
+  "sector": "gcc"
+ },
+ {
+  "id": "unilever",
+  "name": "Unilever",
+  "sector": "gcc"
+ },
+ {
+  "id": "pepsico",
+  "name": "PepsiCo",
+  "sector": "gcc"
+ },
+ {
+  "id": "procter-gamble",
+  "name": "Procter & Gamble",
+  "sector": "gcc"
+ },
+ {
+  "id": "abbvie",
+  "name": "AbbVie",
+  "sector": "gcc"
+ },
+ {
+  "id": "novartis",
+  "name": "Novartis",
+  "sector": "gcc"
+ },
+ {
+  "id": "sanofi",
+  "name": "Sanofi",
+  "sector": "gcc"
+ },
+ {
+  "id": "astrazeneca",
+  "name": "AstraZeneca",
+  "sector": "gcc"
+ },
+ {
+  "id": "gsk",
+  "name": "GSK",
+  "sector": "gcc"
+ },
+ {
+  "id": "roche",
+  "name": "Roche",
+  "sector": "gcc"
+ },
+ {
+  "id": "pfizer",
+  "name": "Pfizer",
+  "sector": "gcc"
+ },
+ {
+  "id": "abbott",
+  "name": "Abbott",
+  "sector": "gcc"
+ },
+ {
+  "id": "medtronic",
+  "name": "Medtronic",
+  "sector": "gcc"
+ },
+ {
+  "id": "siemens",
+  "name": "Siemens",
+  "sector": "gcc"
+ },
+ {
+  "id": "honeywell",
+  "name": "Honeywell",
+  "sector": "gcc"
+ },
+ {
+  "id": "ge-aerospace",
+  "name": "GE Aerospace",
+  "sector": "gcc"
+ },
+ {
+  "id": "ge-vernova",
+  "name": "GE Vernova",
+  "sector": "gcc"
+ },
+ {
+  "id": "schneider-electric",
+  "name": "Schneider Electric",
+  "sector": "gcc"
+ },
+ {
+  "id": "abb",
+  "name": "ABB",
+  "sector": "gcc"
+ },
+ {
+  "id": "rolls-royce",
+  "name": "Rolls-Royce",
+  "sector": "gcc"
+ },
+ {
+  "id": "boeing",
+  "name": "Boeing",
+  "sector": "gcc"
+ },
+ {
+  "id": "airbus",
+  "name": "Airbus",
+  "sector": "gcc"
+ },
+ {
+  "id": "lockheed-martin",
+  "name": "Lockheed Martin",
+  "sector": "gcc"
+ },
+ {
+  "id": "bosch",
+  "name": "Bosch",
+  "sector": "gcc"
+ },
+ {
+  "id": "continental",
+  "name": "Continental",
+  "sector": "gcc"
+ },
+ {
+  "id": "mercedes-benz",
+  "name": "Mercedes-Benz R&D India",
+  "sector": "gcc"
+ },
+ {
+  "id": "bmw",
+  "name": "BMW Group",
+  "sector": "gcc"
+ },
+ {
+  "id": "volvo",
+  "name": "Volvo Group",
+  "sector": "gcc"
+ },
+ {
+  "id": "cummins",
+  "name": "Cummins",
+  "sector": "gcc"
+ },
+ {
+  "id": "caterpillar",
+  "name": "Caterpillar",
+  "sector": "gcc"
+ },
+ {
+  "id": "john-deere",
+  "name": "John Deere",
+  "sector": "gcc"
+ },
+ {
+  "id": "philips",
+  "name": "Philips",
+  "sector": "gcc"
+ },
+ {
+  "id": "lam-research",
+  "name": "Lam Research",
+  "sector": "gcc"
+ },
+ {
+  "id": "applied-materials",
+  "name": "Applied Materials",
+  "sector": "gcc"
+ },
+ {
+  "id": "kla",
+  "name": "KLA",
+  "sector": "gcc"
+ },
+ {
+  "id": "intel",
+  "name": "Intel",
+  "sector": "gcc"
+ },
+ {
+  "id": "amd",
+  "name": "AMD",
+  "sector": "gcc"
+ },
+ {
+  "id": "nvidia",
+  "name": "NVIDIA",
+  "sector": "gcc"
+ },
+ {
+  "id": "qualcomm",
+  "name": "Qualcomm",
+  "sector": "gcc"
+ },
+ {
+  "id": "arm",
+  "name": "Arm",
+  "sector": "gcc"
+ },
+ {
+  "id": "samsung",
+  "name": "Samsung R&D",
+  "sector": "gcc"
+ },
+ {
+  "id": "cisco",
+  "name": "Cisco",
+  "sector": "gcc"
+ },
+ {
+  "id": "juniper",
+  "name": "Juniper Networks",
+  "sector": "gcc"
+ },
+ {
+  "id": "arista",
+  "name": "Arista Networks",
+  "sector": "gcc"
+ },
+ {
+  "id": "palo-alto-networks",
+  "name": "Palo Alto Networks",
+  "sector": "gcc"
+ },
+ {
+  "id": "fortinet",
+  "name": "Fortinet",
+  "sector": "gcc"
+ },
+ {
+  "id": "zscaler",
+  "name": "Zscaler",
+  "sector": "gcc"
+ },
+ {
+  "id": "crowdstrike",
+  "name": "CrowdStrike",
+  "sector": "gcc"
+ },
+ {
+  "id": "akamai",
+  "name": "Akamai",
+  "sector": "gcc"
+ },
+ {
+  "id": "cloudera",
+  "name": "Cloudera",
+  "sector": "gcc"
+ },
+ {
+  "id": "databricks",
+  "name": "Databricks",
+  "sector": "gcc"
+ },
+ {
+  "id": "snowflake",
+  "name": "Snowflake",
+  "sector": "gcc"
+ },
+ {
+  "id": "mongodb",
+  "name": "MongoDB",
+  "sector": "gcc"
+ },
+ {
+  "id": "confluent",
+  "name": "Confluent",
+  "sector": "gcc"
+ },
+ {
+  "id": "elastic",
+  "name": "Elastic",
+  "sector": "gcc"
+ },
+ {
+  "id": "splunk",
+  "name": "Splunk",
+  "sector": "gcc"
+ },
+ {
+  "id": "thoughtworks",
+  "name": "Thoughtworks",
+  "sector": "gcc"
+ },
+ {
+  "id": "epam",
+  "name": "EPAM",
+  "sector": "gcc"
+ },
+ {
+  "id": "ebay",
+  "name": "eBay",
+  "sector": "gcc"
+ },
+ {
+  "id": "expedia",
+  "name": "Expedia",
+  "sector": "gcc"
+ },
+ {
+  "id": "booking",
+  "name": "Booking.com",
+  "sector": "gcc"
+ },
+ {
+  "id": "linkedin",
+  "name": "LinkedIn",
+  "sector": "gcc"
+ },
+ {
+  "id": "meta",
+  "name": "Meta",
+  "sector": "gcc"
+ },
+ {
+  "id": "apple",
+  "name": "Apple",
+  "sector": "gcc"
+ },
+ {
+  "id": "amazon",
+  "name": "Amazon",
+  "sector": "gcc"
+ },
+ {
+  "id": "google",
+  "name": "Google",
+  "sector": "gcc"
+ },
+ {
+  "id": "microsoft",
+  "name": "Microsoft",
+  "sector": "gcc"
+ },
+ {
+  "id": "uber",
+  "name": "Uber",
+  "sector": "gcc"
+ },
+ {
+  "id": "lyft",
+  "name": "Lyft",
+  "sector": "gcc"
+ },
+ {
+  "id": "airbnb",
+  "name": "Airbnb",
+  "sector": "gcc"
+ },
+ {
+  "id": "netflix",
+  "name": "Netflix",
+  "sector": "gcc"
+ },
+ {
+  "id": "spotify",
+  "name": "Spotify",
+  "sector": "gcc"
+ },
+ {
+  "id": "twilio",
+  "name": "Twilio",
+  "sector": "gcc"
+ },
+ {
+  "id": "okta",
+  "name": "Okta",
+  "sector": "gcc"
+ },
+ {
+  "id": "zoom",
+  "name": "Zoom",
+  "sector": "gcc"
+ },
+ {
+  "id": "dropbox",
+  "name": "Dropbox",
+  "sector": "gcc"
+ },
+ {
+  "id": "slack",
+  "name": "Slack",
+  "sector": "gcc"
+ },
+ {
+  "id": "sap-concur",
+  "name": "SAP Concur",
+  "sector": "gcc"
+ },
+ {
+  "id": "gartner",
+  "name": "Gartner",
+  "sector": "gcc"
+ },
+ {
+  "id": "mckinsey",
+  "name": "McKinsey",
+  "sector": "gcc"
+ },
+ {
+  "id": "bcg",
+  "name": "BCG",
+  "sector": "gcc"
+ },
+ {
+  "id": "bain",
+  "name": "Bain",
+  "sector": "gcc"
+ },
+ {
+  "id": "kpmg",
+  "name": "KPMG",
+  "sector": "gcc"
+ },
+ {
+  "id": "deloitte",
+  "name": "Deloitte",
+  "sector": "gcc"
+ },
+ {
+  "id": "pwc",
+  "name": "PwC",
+  "sector": "gcc"
+ },
+ {
+  "id": "ey",
+  "name": "EY",
+  "sector": "gcc"
+ },
+ {
+  "id": "accenture",
+  "name": "Accenture",
+  "sector": "gcc"
+ },
+ {
+  "id": "jll",
+  "name": "JLL",
+  "sector": "gcc"
+ },
+ {
+  "id": "cbre",
+  "name": "CBRE",
+  "sector": "gcc"
+ },
+ {
+  "id": "lseg",
+  "name": "LSEG",
+  "sector": "gcc"
+ },
+ {
+  "id": "thomson-reuters",
+  "name": "Thomson Reuters",
+  "sector": "gcc"
+ },
+ {
+  "id": "wolters-kluwer",
+  "name": "Wolters Kluwer",
+  "sector": "gcc"
+ },
+ {
+  "id": "elsevier",
+  "name": "Elsevier",
+  "sector": "gcc"
+ },
+ {
+  "id": "s-p-global",
+  "name": "S&P Global",
+  "sector": "gcc"
+ },
+ {
+  "id": "moodys",
+  "name": "Moody's",
+  "sector": "gcc"
+ },
+ {
+  "id": "fico",
+  "name": "FICO",
+  "sector": "gcc"
+ },
+ {
+  "id": "nielsen",
+  "name": "Nielsen",
+  "sector": "gcc"
+ },
+ {
+  "id": "flipkart",
+  "name": "Flipkart",
+  "sector": "unicorn"
+ },
+ {
+  "id": "myntra",
+  "name": "Myntra",
+  "sector": "unicorn"
+ },
+ {
+  "id": "swiggy",
+  "name": "Swiggy",
+  "sector": "unicorn"
+ },
+ {
+  "id": "zomato",
+  "name": "Zomato (Eternal)",
+  "sector": "unicorn"
+ },
+ {
+  "id": "ola",
+  "name": "Ola",
+  "sector": "unicorn"
+ },
+ {
+  "id": "ola-electric",
+  "name": "Ola Electric",
+  "sector": "unicorn"
+ },
+ {
+  "id": "razorpay",
+  "name": "Razorpay",
+  "sector": "unicorn"
+ },
+ {
+  "id": "cred",
+  "name": "CRED",
+  "sector": "unicorn"
+ },
+ {
+  "id": "phonepe",
+  "name": "PhonePe",
+  "sector": "unicorn"
+ },
+ {
+  "id": "paytm",
+  "name": "Paytm",
+  "sector": "unicorn"
+ },
+ {
+  "id": "meesho",
+  "name": "Meesho",
+  "sector": "unicorn"
+ },
+ {
+  "id": "zepto",
+  "name": "Zepto",
+  "sector": "unicorn"
+ },
+ {
+  "id": "dream11",
+  "name": "Dream11",
+  "sector": "unicorn"
+ },
+ {
+  "id": "groww",
+  "name": "Groww",
+  "sector": "unicorn"
+ },
+ {
+  "id": "zerodha",
+  "name": "Zerodha",
+  "sector": "unicorn"
+ },
+ {
+  "id": "upstox",
+  "name": "Upstox",
+  "sector": "unicorn"
+ },
+ {
+  "id": "slice",
+  "name": "Slice",
+  "sector": "unicorn"
+ },
+ {
+  "id": "jupiter",
+  "name": "Jupiter",
+  "sector": "unicorn"
+ },
+ {
+  "id": "navi",
+  "name": "Navi",
+  "sector": "unicorn"
+ },
+ {
+  "id": "freshworks",
+  "name": "Freshworks",
+  "sector": "unicorn"
+ },
+ {
+  "id": "zoho",
+  "name": "Zoho",
+  "sector": "unicorn"
+ },
+ {
+  "id": "postman",
+  "name": "Postman",
+  "sector": "unicorn"
+ },
+ {
+  "id": "browserstack",
+  "name": "BrowserStack",
+  "sector": "unicorn"
+ },
+ {
+  "id": "chargebee",
+  "name": "Chargebee",
+  "sector": "unicorn"
+ },
+ {
+  "id": "druva",
+  "name": "Druva",
+  "sector": "unicorn"
+ },
+ {
+  "id": "icertis",
+  "name": "Icertis",
+  "sector": "unicorn"
+ },
+ {
+  "id": "innovaccer",
+  "name": "Innovaccer",
+  "sector": "unicorn"
+ },
+ {
+  "id": "ather-energy",
+  "name": "Ather Energy",
+  "sector": "unicorn"
+ },
+ {
+  "id": "urban-company",
+  "name": "Urban Company",
+  "sector": "unicorn"
+ },
+ {
+  "id": "lenskart",
+  "name": "Lenskart",
+  "sector": "unicorn"
+ },
+ {
+  "id": "nykaa",
+  "name": "Nykaa",
+  "sector": "unicorn"
+ },
+ {
+  "id": "bigbasket",
+  "name": "BigBasket",
+  "sector": "unicorn"
+ },
+ {
+  "id": "blinkit",
+  "name": "Blinkit",
+  "sector": "unicorn"
+ },
+ {
+  "id": "rapido",
+  "name": "Rapido",
+  "sector": "unicorn"
+ },
+ {
+  "id": "porter",
+  "name": "Porter",
+  "sector": "unicorn"
+ },
+ {
+  "id": "delhivery",
+  "name": "Delhivery",
+  "sector": "unicorn"
+ },
+ {
+  "id": "ola-krutrim",
+  "name": "Krutrim",
+  "sector": "unicorn"
+ },
+ {
+  "id": "cars24",
+  "name": "CARS24",
+  "sector": "unicorn"
+ },
+ {
+  "id": "spinny",
+  "name": "Spinny",
+  "sector": "unicorn"
+ },
+ {
+  "id": "licious",
+  "name": "Licious",
+  "sector": "unicorn"
+ },
+ {
+  "id": "pharmeasy",
+  "name": "PharmEasy",
+  "sector": "unicorn"
+ },
+ {
+  "id": "1mg",
+  "name": "Tata 1mg",
+  "sector": "unicorn"
+ },
+ {
+  "id": "cure-fit",
+  "name": "Cult.fit",
+  "sector": "unicorn"
+ },
+ {
+  "id": "byjus",
+  "name": "BYJU'S",
+  "sector": "unicorn"
+ },
+ {
+  "id": "unacademy",
+  "name": "Unacademy",
+  "sector": "unicorn"
+ },
+ {
+  "id": "vedantu",
+  "name": "Vedantu",
+  "sector": "unicorn"
+ },
+ {
+  "id": "upgrad",
+  "name": "upGrad",
+  "sector": "unicorn"
+ },
+ {
+  "id": "physicswallah",
+  "name": "PhysicsWallah",
+  "sector": "unicorn"
+ },
+ {
+  "id": "sharechat",
+  "name": "ShareChat",
+  "sector": "unicorn"
+ },
+ {
+  "id": "dailyhunt",
+  "name": "Dailyhunt",
+  "sector": "unicorn"
+ },
+ {
+  "id": "inmobi",
+  "name": "InMobi",
+  "sector": "unicorn"
+ },
+ {
+  "id": "games24x7",
+  "name": "Games24x7",
+  "sector": "unicorn"
+ },
+ {
+  "id": "mpl",
+  "name": "Mobile Premier League",
+  "sector": "unicorn"
+ },
+ {
+  "id": "rupeek",
+  "name": "Rupeek",
+  "sector": "unicorn"
+ },
+ {
+  "id": "lendingkart",
+  "name": "Lendingkart",
+  "sector": "unicorn"
+ },
+ {
+  "id": "cashfree",
+  "name": "Cashfree Payments",
+  "sector": "unicorn"
+ },
+ {
+  "id": "juspay",
+  "name": "Juspay",
+  "sector": "unicorn"
+ },
+ {
+  "id": "zeta",
+  "name": "Zeta",
+  "sector": "unicorn"
+ },
+ {
+  "id": "open",
+  "name": "Open Financial",
+  "sector": "unicorn"
+ },
+ {
+  "id": "acko",
+  "name": "Acko",
+  "sector": "unicorn"
+ },
+ {
+  "id": "policybazaar",
+  "name": "PolicyBazaar",
+  "sector": "unicorn"
+ },
+ {
+  "id": "cleartax",
+  "name": "ClearTax",
+  "sector": "unicorn"
+ },
+ {
+  "id": "khatabook",
+  "name": "Khatabook",
+  "sector": "unicorn"
+ },
+ {
+  "id": "okcredit",
+  "name": "OkCredit",
+  "sector": "unicorn"
+ },
+ {
+  "id": "simpl",
+  "name": "Simpl",
+  "sector": "unicorn"
+ },
+ {
+  "id": "uni-cards",
+  "name": "Uni Cards",
+  "sector": "unicorn"
+ },
+ {
+  "id": "fampay",
+  "name": "FamPay",
+  "sector": "unicorn"
+ },
+ {
+  "id": "bharatpe",
+  "name": "BharatPe",
+  "sector": "unicorn"
+ },
+ {
+  "id": "mobikwik",
+  "name": "MobiKwik",
+  "sector": "unicorn"
+ },
+ {
+  "id": "pine-labs",
+  "name": "Pine Labs",
+  "sector": "unicorn"
+ },
+ {
+  "id": "phonepe-pincode",
+  "name": "Pincode",
+  "sector": "unicorn"
+ },
+ {
+  "id": "zetwerk",
+  "name": "Zetwerk",
+  "sector": "unicorn"
+ },
+ {
+  "id": "udaan",
+  "name": "Udaan",
+  "sector": "unicorn"
+ },
+ {
+  "id": "dunzo",
+  "name": "Dunzo",
+  "sector": "unicorn"
+ },
+ {
+  "id": "whitehat",
+  "name": "WhiteHat Jr",
+  "sector": "unicorn"
+ },
+ {
+  "id": "mindtickle",
+  "name": "Mindtickle",
+  "sector": "unicorn"
+ },
+ {
+  "id": "whatfix",
+  "name": "Whatfix",
+  "sector": "unicorn"
+ },
+ {
+  "id": "clevertap",
+  "name": "CleverTap",
+  "sector": "unicorn"
+ },
+ {
+  "id": "moengage",
+  "name": "MoEngage",
+  "sector": "unicorn"
+ },
+ {
+  "id": "hasura",
+  "name": "Hasura",
+  "sector": "unicorn"
+ },
+ {
+  "id": "gupshup",
+  "name": "Gupshup",
+  "sector": "unicorn"
+ },
+ {
+  "id": "haptik",
+  "name": "Haptik",
+  "sector": "unicorn"
+ },
+ {
+  "id": "sarvam-ai",
+  "name": "Sarvam AI",
+  "sector": "unicorn"
+ },
+ {
+  "id": "fractal",
+  "name": "Fractal Analytics",
+  "sector": "unicorn"
+ },
+ {
+  "id": "tredence",
+  "name": "Tredence",
+  "sector": "unicorn"
+ },
+ {
+  "id": "latentview",
+  "name": "LatentView",
+  "sector": "unicorn"
+ },
+ {
+  "id": "capillary",
+  "name": "Capillary Technologies",
+  "sector": "unicorn"
+ },
+ {
+  "id": "leadsquared",
+  "name": "LeadSquared",
+  "sector": "unicorn"
+ },
+ {
+  "id": "darwinbox",
+  "name": "Darwinbox",
+  "sector": "unicorn"
+ },
+ {
+  "id": "sprinklr",
+  "name": "Sprinklr",
+  "sector": "unicorn"
+ },
+ {
+  "id": "netradyne",
+  "name": "Netradyne",
+  "sector": "unicorn"
+ },
+ {
+  "id": "ola-cabs",
+  "name": "Ola Consumer",
+  "sector": "unicorn"
+ },
+ {
+  "id": "tcs",
+  "name": "TCS",
+  "sector": "it"
+ },
+ {
+  "id": "infosys",
+  "name": "Infosys",
+  "sector": "it"
+ },
+ {
+  "id": "wipro",
+  "name": "Wipro",
+  "sector": "it"
+ },
+ {
+  "id": "hcltech",
+  "name": "HCLTech",
+  "sector": "it"
+ },
+ {
+  "id": "tech-mahindra",
+  "name": "Tech Mahindra",
+  "sector": "it"
+ },
+ {
+  "id": "cognizant",
+  "name": "Cognizant",
+  "sector": "it"
+ },
+ {
+  "id": "capgemini",
+  "name": "Capgemini",
+  "sector": "it"
+ },
+ {
+  "id": "ltimindtree",
+  "name": "LTIMindtree",
+  "sector": "it"
+ },
+ {
+  "id": "mphasis",
+  "name": "Mphasis",
+  "sector": "it"
+ },
+ {
+  "id": "coforge",
+  "name": "Coforge",
+  "sector": "it"
+ },
+ {
+  "id": "hexaware",
+  "name": "Hexaware",
+  "sector": "it"
+ },
+ {
+  "id": "persistent",
+  "name": "Persistent Systems",
+  "sector": "it"
+ },
+ {
+  "id": "zensar",
+  "name": "Zensar",
+  "sector": "it"
+ },
+ {
+  "id": "cyient",
+  "name": "Cyient",
+  "sector": "it"
+ },
+ {
+  "id": "birlasoft",
+  "name": "Birlasoft",
+  "sector": "it"
+ },
+ {
+  "id": "sonata-software",
+  "name": "Sonata Software",
+  "sector": "it"
+ },
+ {
+  "id": "mastek",
+  "name": "Mastek",
+  "sector": "it"
+ },
+ {
+  "id": "happiest-minds",
+  "name": "Happiest Minds",
+  "sector": "it"
+ },
+ {
+  "id": "kpit",
+  "name": "KPIT",
+  "sector": "it"
+ },
+ {
+  "id": "tata-elxsi",
+  "name": "Tata Elxsi",
+  "sector": "it"
+ },
+ {
+  "id": "quest-global",
+  "name": "Quest Global",
+  "sector": "it"
+ },
+ {
+  "id": "virtusa",
+  "name": "Virtusa",
+  "sector": "it"
+ },
+ {
+  "id": "genpact",
+  "name": "Genpact",
+  "sector": "it"
+ },
+ {
+  "id": "wns",
+  "name": "WNS",
+  "sector": "it"
+ },
+ {
+  "id": "exl",
+  "name": "EXL",
+  "sector": "it"
+ },
+ {
+  "id": "firstsource",
+  "name": "Firstsource",
+  "sector": "it"
+ },
+ {
+  "id": "concentrix",
+  "name": "Concentrix",
+  "sector": "it"
+ },
+ {
+  "id": "teleperformance",
+  "name": "Teleperformance",
+  "sector": "it"
+ },
+ {
+  "id": "conduent",
+  "name": "Conduent",
+  "sector": "it"
+ },
+ {
+  "id": "tata-consultancy",
+  "name": "TCS iON",
+  "sector": "it"
+ },
+ {
+  "id": "nagarro",
+  "name": "Nagarro",
+  "sector": "it"
+ },
+ {
+  "id": "globallogic",
+  "name": "GlobalLogic",
+  "sector": "it"
+ },
+ {
+  "id": "ust",
+  "name": "UST",
+  "sector": "it"
+ },
+ {
+  "id": "publicis-sapient",
+  "name": "Publicis Sapient",
+  "sector": "it"
+ },
+ {
+  "id": "ltts",
+  "name": "L&T Technology Services",
+  "sector": "it"
+ },
+ {
+  "id": "l-t-infotech",
+  "name": "L&T",
+  "sector": "it"
+ },
+ {
+  "id": "brillio",
+  "name": "Brillio",
+  "sector": "it"
+ },
+ {
+  "id": "tavant",
+  "name": "Tavant",
+  "sector": "it"
+ },
+ {
+  "id": "incedo",
+  "name": "Incedo",
+  "sector": "it"
+ },
+ {
+  "id": "infogain",
+  "name": "Infogain",
+  "sector": "it"
+ },
+ {
+  "id": "ness",
+  "name": "Ness Digital",
+  "sector": "it"
+ },
+ {
+  "id": "cgi",
+  "name": "CGI",
+  "sector": "it"
+ },
+ {
+  "id": "dxc",
+  "name": "DXC Technology",
+  "sector": "it"
+ },
+ {
+  "id": "kyndryl",
+  "name": "Kyndryl",
+  "sector": "it"
+ },
+ {
+  "id": "unisys",
+  "name": "Unisys",
+  "sector": "it"
+ },
+ {
+  "id": "ntt-data",
+  "name": "NTT DATA",
+  "sector": "it"
+ },
+ {
+  "id": "fujitsu",
+  "name": "Fujitsu",
+  "sector": "it"
+ },
+ {
+  "id": "hitachi",
+  "name": "Hitachi",
+  "sector": "it"
+ },
+ {
+  "id": "harman",
+  "name": "Harman",
+  "sector": "it"
+ },
+ {
+  "id": "aptiv",
+  "name": "Aptiv",
+  "sector": "it"
+ },
+ {
+  "id": "hdfc-bank",
+  "name": "HDFC Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "icici-bank",
+  "name": "ICICI Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "axis-bank",
+  "name": "Axis Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "kotak",
+  "name": "Kotak Mahindra Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "sbi",
+  "name": "State Bank of India",
+  "sector": "bank"
+ },
+ {
+  "id": "yes-bank",
+  "name": "YES Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "indusind",
+  "name": "IndusInd Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "idfc-first",
+  "name": "IDFC FIRST Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "federal-bank",
+  "name": "Federal Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "bajaj-finserv",
+  "name": "Bajaj Finserv",
+  "sector": "bank"
+ },
+ {
+  "id": "bajaj-finance",
+  "name": "Bajaj Finance",
+  "sector": "bank"
+ },
+ {
+  "id": "tata-capital",
+  "name": "Tata Capital",
+  "sector": "bank"
+ },
+ {
+  "id": "aditya-birla-capital",
+  "name": "Aditya Birla Capital",
+  "sector": "bank"
+ },
+ {
+  "id": "hdfc-life",
+  "name": "HDFC Life",
+  "sector": "bank"
+ },
+ {
+  "id": "sbi-life",
+  "name": "SBI Life",
+  "sector": "bank"
+ },
+ {
+  "id": "icici-prudential",
+  "name": "ICICI Prudential",
+  "sector": "bank"
+ },
+ {
+  "id": "lic",
+  "name": "LIC",
+  "sector": "bank"
+ },
+ {
+  "id": "max-life",
+  "name": "Max Life",
+  "sector": "bank"
+ },
+ {
+  "id": "cholamandalam",
+  "name": "Cholamandalam",
+  "sector": "bank"
+ },
+ {
+  "id": "muthoot",
+  "name": "Muthoot Finance",
+  "sector": "bank"
+ },
+ {
+  "id": "equitas",
+  "name": "Equitas",
+  "sector": "bank"
+ },
+ {
+  "id": "ujjivan",
+  "name": "Ujjivan",
+  "sector": "bank"
+ },
+ {
+  "id": "au-small-finance-bank",
+  "name": "AU Small Finance Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "rbl",
+  "name": "RBL Bank",
+  "sector": "bank"
+ },
+ {
+  "id": "nse",
+  "name": "NSE",
+  "sector": "bank"
+ },
+ {
+  "id": "bse",
+  "name": "BSE",
+  "sector": "bank"
+ },
+ {
+  "id": "cams",
+  "name": "CAMS",
+  "sector": "bank"
+ },
+ {
+  "id": "kfin",
+  "name": "KFin Technologies",
+  "sector": "bank"
+ },
+ {
+  "id": "biocon",
+  "name": "Biocon",
+  "sector": "pharma"
+ },
+ {
+  "id": "dr-reddys",
+  "name": "Dr. Reddy's",
+  "sector": "pharma"
+ },
+ {
+  "id": "sun-pharma",
+  "name": "Sun Pharma",
+  "sector": "pharma"
+ },
+ {
+  "id": "cipla",
+  "name": "Cipla",
+  "sector": "pharma"
+ },
+ {
+  "id": "lupin",
+  "name": "Lupin",
+  "sector": "pharma"
+ },
+ {
+  "id": "zydus",
+  "name": "Zydus",
+  "sector": "pharma"
+ },
+ {
+  "id": "aurobindo",
+  "name": "Aurobindo Pharma",
+  "sector": "pharma"
+ },
+ {
+  "id": "glenmark",
+  "name": "Glenmark",
+  "sector": "pharma"
+ },
+ {
+  "id": "mankind",
+  "name": "Mankind Pharma",
+  "sector": "pharma"
+ },
+ {
+  "id": "alkem",
+  "name": "Alkem",
+  "sector": "pharma"
+ },
+ {
+  "id": "torrent",
+  "name": "Torrent Pharma",
+  "sector": "pharma"
+ },
+ {
+  "id": "syngene",
+  "name": "Syngene",
+  "sector": "pharma"
+ },
+ {
+  "id": "piramal",
+  "name": "Piramal",
+  "sector": "pharma"
+ },
+ {
+  "id": "divi-s",
+  "name": "Divi's Laboratories",
+  "sector": "pharma"
+ },
+ {
+  "id": "eurofins",
+  "name": "Eurofins",
+  "sector": "pharma"
+ },
+ {
+  "id": "iqvia",
+  "name": "IQVIA",
+  "sector": "pharma"
+ },
+ {
+  "id": "parexel",
+  "name": "Parexel",
+  "sector": "pharma"
+ },
+ {
+  "id": "thermo-fisher",
+  "name": "Thermo Fisher",
+  "sector": "pharma"
+ },
+ {
+  "id": "ge-healthcare",
+  "name": "GE HealthCare",
+  "sector": "pharma"
+ },
+ {
+  "id": "siemens-healthineers",
+  "name": "Siemens Healthineers",
+  "sector": "pharma"
+ },
+ {
+  "id": "takeda",
+  "name": "Takeda",
+  "sector": "pharma"
+ },
+ {
+  "id": "apollo-hospitals",
+  "name": "Apollo Hospitals",
+  "sector": "hospital"
+ },
+ {
+  "id": "fortis",
+  "name": "Fortis Healthcare",
+  "sector": "hospital"
+ },
+ {
+  "id": "manipal",
+  "name": "Manipal Hospitals",
+  "sector": "hospital"
+ },
+ {
+  "id": "narayana-health",
+  "name": "Narayana Health",
+  "sector": "hospital"
+ },
+ {
+  "id": "aster-dm",
+  "name": "Aster DM Healthcare",
+  "sector": "hospital"
+ },
+ {
+  "id": "columbia-asia",
+  "name": "Columbia Asia",
+  "sector": "hospital"
+ },
+ {
+  "id": "max-healthcare",
+  "name": "Max Healthcare",
+  "sector": "hospital"
+ },
+ {
+  "id": "sakra",
+  "name": "Sakra World Hospital",
+  "sector": "hospital"
+ },
+ {
+  "id": "cloudnine",
+  "name": "Cloudnine",
+  "sector": "hospital"
+ },
+ {
+  "id": "rainbow-hospitals",
+  "name": "Rainbow Hospitals",
+  "sector": "hospital"
+ },
+ {
+  "id": "sparsh",
+  "name": "Sparsh Hospital",
+  "sector": "hospital"
+ },
+ {
+  "id": "nimhans",
+  "name": "NIMHANS",
+  "sector": "hospital"
+ },
+ {
+  "id": "bgs-gleneagles",
+  "name": "BGS Gleneagles",
+  "sector": "hospital"
+ },
+ {
+  "id": "vydehi",
+  "name": "Vydehi",
+  "sector": "hospital"
+ },
+ {
+  "id": "st-johns",
+  "name": "St. John's Medical College",
+  "sector": "hospital"
+ },
+ {
+  "id": "practo",
+  "name": "Practo",
+  "sector": "hospital"
+ },
+ {
+  "id": "even-healthcare",
+  "name": "Even Healthcare",
+  "sector": "hospital"
+ },
+ {
+  "id": "taj-ihcl",
+  "name": "Taj (IHCL)",
+  "sector": "hospitality"
+ },
+ {
+  "id": "itc-hotels",
+  "name": "ITC Hotels",
+  "sector": "hospitality"
+ },
+ {
+  "id": "marriott",
+  "name": "Marriott",
+  "sector": "hospitality"
+ },
+ {
+  "id": "hilton",
+  "name": "Hilton",
+  "sector": "hospitality"
+ },
+ {
+  "id": "hyatt",
+  "name": "Hyatt",
+  "sector": "hospitality"
+ },
+ {
+  "id": "accor",
+  "name": "Accor",
+  "sector": "hospitality"
+ },
+ {
+  "id": "radisson",
+  "name": "Radisson",
+  "sector": "hospitality"
+ },
+ {
+  "id": "oberoi",
+  "name": "Oberoi",
+  "sector": "hospitality"
+ },
+ {
+  "id": "leela",
+  "name": "The Leela",
+  "sector": "hospitality"
+ },
+ {
+  "id": "lemon-tree",
+  "name": "Lemon Tree Hotels",
+  "sector": "hospitality"
+ },
+ {
+  "id": "oyo",
+  "name": "OYO",
+  "sector": "hospitality"
+ },
+ {
+  "id": "treebo",
+  "name": "Treebo",
+  "sector": "hospitality"
+ },
+ {
+  "id": "fabhotels",
+  "name": "FabHotels",
+  "sector": "hospitality"
+ },
+ {
+  "id": "sterling-holiday",
+  "name": "Sterling Holiday",
+  "sector": "hospitality"
+ },
+ {
+  "id": "club-mahindra",
+  "name": "Club Mahindra",
+  "sector": "hospitality"
+ },
+ {
+  "id": "wonderla",
+  "name": "Wonderla",
+  "sector": "hospitality"
+ },
+ {
+  "id": "embassy-group",
+  "name": "Embassy Group",
+  "sector": "hospitality"
+ },
+ {
+  "id": "prestige-group",
+  "name": "Prestige Group",
+  "sector": "hospitality"
+ },
+ {
+  "id": "brigade-group",
+  "name": "Brigade Group",
+  "sector": "hospitality"
+ },
+ {
+  "id": "sobha",
+  "name": "Sobha",
+  "sector": "hospitality"
+ },
+ {
+  "id": "puravankara",
+  "name": "Puravankara",
+  "sector": "hospitality"
+ },
+ {
+  "id": "toyota-kirloskar",
+  "name": "Toyota Kirloskar",
+  "sector": "auto"
+ },
+ {
+  "id": "bosch-mobility",
+  "name": "Bosch Mobility",
+  "sector": "auto"
+ },
+ {
+  "id": "tvs-motor",
+  "name": "TVS Motor",
+  "sector": "auto"
+ },
+ {
+  "id": "bajaj-auto",
+  "name": "Bajaj Auto",
+  "sector": "auto"
+ },
+ {
+  "id": "hero-motocorp",
+  "name": "Hero MotoCorp",
+  "sector": "auto"
+ },
+ {
+  "id": "mahindra",
+  "name": "Mahindra",
+  "sector": "auto"
+ },
+ {
+  "id": "tata-motors",
+  "name": "Tata Motors",
+  "sector": "auto"
+ },
+ {
+  "id": "maruti-suzuki",
+  "name": "Maruti Suzuki",
+  "sector": "auto"
+ },
+ {
+  "id": "ashok-leyland",
+  "name": "Ashok Leyland",
+  "sector": "auto"
+ },
+ {
+  "id": "bharat-forge",
+  "name": "Bharat Forge",
+  "sector": "auto"
+ },
+ {
+  "id": "hal",
+  "name": "Hindustan Aeronautics",
+  "sector": "auto"
+ },
+ {
+  "id": "bel",
+  "name": "Bharat Electronics",
+  "sector": "auto"
+ },
+ {
+  "id": "isro",
+  "name": "ISRO",
+  "sector": "auto"
+ },
+ {
+  "id": "drdo",
+  "name": "DRDO",
+  "sector": "auto"
+ },
+ {
+  "id": "bhel",
+  "name": "BHEL",
+  "sector": "auto"
+ },
+ {
+  "id": "l-t",
+  "name": "Larsen & Toubro",
+  "sector": "auto"
+ },
+ {
+  "id": "airtel",
+  "name": "Bharti Airtel",
+  "sector": "telecom"
+ },
+ {
+  "id": "jio",
+  "name": "Reliance Jio",
+  "sector": "telecom"
+ },
+ {
+  "id": "vodafone-idea",
+  "name": "Vi",
+  "sector": "telecom"
+ },
+ {
+  "id": "tata-communications",
+  "name": "Tata Communications",
+  "sector": "telecom"
+ },
+ {
+  "id": "ericsson",
+  "name": "Ericsson",
+  "sector": "telecom"
+ },
+ {
+  "id": "nokia",
+  "name": "Nokia",
+  "sector": "telecom"
+ },
+ {
+  "id": "tejas-networks",
+  "name": "Tejas Networks",
+  "sector": "telecom"
+ },
+ {
+  "id": "jiostar",
+  "name": "JioStar",
+  "sector": "media"
+ },
+ {
+  "id": "sony",
+  "name": "Sony India",
+  "sector": "media"
+ },
+ {
+  "id": "zee",
+  "name": "Zee",
+  "sector": "media"
+ },
+ {
+  "id": "times-internet",
+  "name": "Times Internet",
+  "sector": "media"
+ },
+ {
+  "id": "inshorts",
+  "name": "Inshorts",
+  "sector": "media"
+ },
+ {
+  "id": "hotstar",
+  "name": "Disney+ Hotstar",
+  "sector": "media"
+ },
+ {
+  "id": "amazon-prime-video",
+  "name": "Prime Video",
+  "sector": "media"
+ },
+ {
+  "id": "dentsu",
+  "name": "Dentsu",
+  "sector": "media"
+ },
+ {
+  "id": "wpp",
+  "name": "WPP",
+  "sector": "media"
+ },
+ {
+  "id": "ogilvy",
+  "name": "Ogilvy",
+  "sector": "media"
+ },
+ {
+  "id": "omnicom",
+  "name": "Omnicom",
+  "sector": "media"
+ },
+ {
+  "id": "publicis",
+  "name": "Publicis Groupe",
+  "sector": "media"
+ },
+ {
+  "id": "ihs-markit",
+  "name": "S&P Global Market Intelligence",
+  "sector": "media"
+ }
+]
