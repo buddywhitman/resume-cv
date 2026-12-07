@@ -1,0 +1,5322 @@
+{
+"source": "https://www.amity.edu/course-list.aspx?fd=All",
+"fetched": "2026-12-06",
+"note": "Full-time courses, titles as listed; campuses as listed per title (Dubai is Amity University Dubai).",
+"courses": [
+{
+"title": "Advance Diploma in Child Guidance and Counselling",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "Amity-Merck Certificate programe in Advanced Technique and Instrumentation in Biological Sciences",
+"years": 0.5,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A.,LL.B (Hons)",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Dubai",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "B.A. (Acting)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Acting) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Administration)",
+"years": 3.0,
+"campuses": [
+"Ranchi",
+"Patna",
+"Hyderabad"
+]
+},
+{
+"title": "B.A. (Administration) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Ranchi",
+"Patna",
+"Hyderabad"
+]
+},
+{
+"title": "B.A. (Applied Psychology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "B.A.B.Ed.Spl.Ed.(ID-PS) ISITEP",
+"years": 4.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "B.A. (Business Economics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor in Clinical Psychology",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "Bachelor in Nutrition and Dietetics (Honours)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Bachelor in Psychology",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor of Architecture",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Dubai",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "Bachelor of Arts (Psychology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Ranchi",
+"Patna",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "Bachelor of Audiology & Speech Language Pathology",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Bachelor of Computer Applications (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "Bachelor of Fashion Technology",
+"years": 4.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "Bachelor of Fine Arts",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Kolkata"
+]
+},
+{
+"title": "Bachelor of Fine Arts (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "Bachelor of Hotel Management",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Dubai",
+"Kolkata"
+]
+},
+{
+"title": "Bachelor of Hotel Management (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Bachelor of Interior Design",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Dubai",
+"Raipur",
+"Kolkata",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "Bachelor of Interior Design (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "Bachelor of Medical Laboratory Science",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Noida"
+]
+},
+{
+"title": "Bachelor of Occupational Therapy",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor of Optometry",
+"years": 5.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Bachelor of Performing Arts - Hindustani Music (Vocal)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor of Performing Arts (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Bachelor of Performing Arts - Instrumental Music (Sitar/Violin)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor of Performing Arts (Tabla)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor of Pharmacy",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Mohali",
+"Bengaluru"
+]
+},
+{
+"title": "Bachelor of Physical Education & Sports",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Bachelor of Physiotherapy",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "Bachelor of Planning",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "Bachelor of Planning (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "Bachelor of Science (Bioinformatics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "Bachelor of Science (Human Genetics and molecular medicine) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "Bachelor of Science (Nutrition & Dietetics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "Bachelor of Social Work",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "Bachelor of Social Work (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Mumbai"
+]
+},
+{
+"title": "Bachelor of Statistics",
+"years": 3.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "Bachelor of Statistics (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "Bachelor of Tourism & Travel Management (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.A. (Defence & Strategic Studies) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Economics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.A. (English, Psychology & Political Science)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.A. (English) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.A. (Film, Television & Web Series)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Film, Television & Web Series) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Film, TV & OTT Production) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.A. (Film Making) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.A. (Film & Television Production)",
+"years": 3.0,
+"campuses": [
+"Dubai"
+]
+},
+{
+"title": "B.A. (French) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Game Design & Development)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Game Design & Development) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Geography) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (German) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (History) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Gwalior",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (H) Liberal Arts",
+"years": 3.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.A. (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Applied Psychology",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Dubai",
+"Greater Noida",
+"Kolkata",
+"Bengaluru"
+]
+},
+{
+"title": "B.A. (Hons) - Applied Psychology (3 Continent)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Applied Psychology (International)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Business Economics",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Economics",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Dubai",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.A. (Hons) - English",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.A. (Hons) - French",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Hons) - Geography",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - German",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Hons) History",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Hons) - International Relations",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) International Relations (3 Continent)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Political Science",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Greater Noida",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Hons) - PPE Philosophy,Politics & Economics",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A.(Hons) - Psychology",
+"years": 3.0,
+"campuses": [
+"Ranchi",
+"Patna",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "B.A. (Hons) - Public Administration",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Sociology",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Hons) - Spanish",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (International Relation) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Journalism & Mass Communication)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Dubai",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Bengaluru"
+]
+},
+{
+"title": "B.A. (Journalism & Mass Communication) - 3 Continent",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.A. (Journalism & Mass Communication) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna"
+]
+},
+{
+"title": "B.A. (Journalism & Mass Communication) - International",
+"years": 3.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.A. (Liberal Arts) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Jaipur",
+"Gurugram (Manesar)",
+"Mumbai",
+"Mohali"
+]
+},
+{
+"title": "B.A. LL.B",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. - M.A. (Clinical Psychology) – Dual Degree",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BA+MA-Hons(Psychology) -( Integrated)",
+"years": 5.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.A. (Multimedia & Gaming) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.A. (Philosophy, Politics & Economics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Philosophy) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Political Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Gwalior",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Psychology, Sociology & Economics)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.A. (Public Administration) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Sanskrit) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Sociology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Spanish) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.A. (Tourism Administration)",
+"years": 3.0,
+"campuses": [
+"Dubai",
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Tourism Administration) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.A. (Visual Effects, Animation & Comics)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.A. (Visual Effects, Animation & Comics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "BBA (3 Continent)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "BBA (Artificial Intelligence)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Artificial Intelligence) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Banking, Financial Services and Insurance)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Banking, Financial Services and Insurance) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Banking & Finance) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "BBA (Business Analytics)",
+"years": 3.0,
+"campuses": [
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "BBA (Business Analytics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "BBA (Business Development)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Business Development) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Business Intelligence & Data Analytics)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "BBA (Business Intelligence & Data Analytics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Business Psychology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "BBA (Digital Marketing)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Kolkata",
+"Ranchi",
+"Patna"
+]
+},
+{
+"title": "BBA (Digital Marketing) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Kolkata",
+"Patna"
+]
+},
+{
+"title": "BBA (Family Business & Entrepreneurship)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Family Business & Entrepreneurship) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Fashion Business Management) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "BBA (Financial Services and Markets)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "BBA (Financial Services & Markets) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (FinTech) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Healthcare Management)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Healthcare Management) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "BBA (Hospital and HealthCare Management) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "BBA (Hospitality Services & Events Management) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "BBA(International)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "BBA (International Business)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (International Business Artificial Intelligence) - 3 Continent",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (International Business Artificial Intelligence) - International",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (International Business) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (International Business with Artificial Intelligence)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (International Business with Artificial Intelligence) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA LL.B. (Hons)",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "BBA (Marketing & Sales)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Marketing & Sales) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA - MBA (Dual Degree)",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA - MBA (International Business) – Dual Degree",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BBA (Real Estate and Urban Infrastructure)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Bengaluru"
+]
+},
+{
+"title": "BBA (Real Estate and Urban Infrastructure) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Mumbai"
+]
+},
+{
+"title": "BBA (Sports Management)",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "BBA (Tourism Management)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "BBA (Tourism Management) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "BCA",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Greater Noida",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "BCA (Artificial Intelligence & Cyber Security) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "BCA (Data Science & Artificial Intelligence)",
+"years": 3.0,
+"campuses": [
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "BCA (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Hyderabad"
+]
+},
+{
+"title": "BCA + MCA (Dual Degree)",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Greater Noida",
+"Patna"
+]
+},
+{
+"title": "B.Com., LL.B. (Hons)",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Kolkata"
+]
+},
+{
+"title": "B.Com. (Corporate Secretaryship) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Raipur"
+]
+},
+{
+"title": "B.Com. (Finance & Accounting) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Com. (Forensic Accounting) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Com. (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.Com. (Hons)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Dubai",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru"
+]
+},
+{
+"title": "B.Com. (Hons) - (Accounting and Finance) Integrated with ACCA",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Kolkata",
+"Ranchi",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "B.Com. (Hons) - Banking & Capital Markets",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Com. (Hons) - Financial Analytics",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B. Des. (Fashion Communication)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "B. Des. (Fashion Communication) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B. Des. (Fashion Design)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Dubai",
+"Raipur",
+"Kolkata",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "B. Des. (Fashion Design) - 3 Continent",
+"years": 4.0,
+"campuses": [
+"Lucknow",
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B. Des. (Fashion Design) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B. Des. (Fashion Design & Technology) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B. Des. (Fashion Styling & Image Design) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B. Des. (Fashion Technology)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B. Des. (Product Design)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B. Des. (Textile Design)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B. Des. (Textile Product Design) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Des. (User Experience Design)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Ed.",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "B.Ed. - Special Education (Autism Spectrum Disorder)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Ed. - Special Education (Learning Disability)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "B.El.Ed. (Bachelor of Elementary Education)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "BFA (Animation)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Dubai",
+"Kolkata"
+]
+},
+{
+"title": "BFA (Visual Communication)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.P. Ed. (Bachelor of Physical Education)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Actuarial Science)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Actuarial Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc.(Animation | Game Design)",
+"years": 3.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Animation & VFX)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Animation & VFX) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Sc. - Animation & Visual Graphics",
+"years": 3.0,
+"campuses": [
+"Jaipur",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Animation & Visual Graphics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Anthropology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Applied Psychology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Jaipur",
+"Raipur"
+]
+},
+{
+"title": "B.Sc. (Artificial Intelligence & Data Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Artificial Intelligence & Machine Learning)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Biochemistry) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Biology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "B.Sc. (Biomedical Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Biotechnology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Botany) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Chemistry) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Mumbai",
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "B.Sc. (Clinical Psychology)",
+"years": 3.0,
+"campuses": [
+"Kolkata",
+"Patna",
+"Mohali",
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Clinical Psychology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Kolkata",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.Sc. Clinical Psychology (Hons.)",
+"years": 4.0,
+"campuses": [
+"Greater Noida"
+]
+},
+{
+"title": "B.Sc. (Clinical Research) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Sc. (Cognitive Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Computer Science, Mathematics, & Statistics)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Computer Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "B.Sc. (Cyber Security) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Data Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Kolkata",
+"Hyderabad"
+]
+},
+{
+"title": "B.Sc. (Dietetics & Applied Nutrition)",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Dietetics & Applied Nutrition) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Economics)",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Economics, Mathematics & Statistics)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Economics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Environmental Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Environmental Sciences)",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Food Science & Technology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Sc. - Forensic Sciences",
+"years": 3.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Forensic Sciences) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Forestry) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Geography) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Geo-Informatics)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Geo-Informatics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Hons) - Agriculture",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Hons) - Anthropology",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc(Hons) Bio-Informatics",
+"years": 3.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Hons) - Biotechnology",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata",
+"Ranchi",
+"Mohali",
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Hons) - Biotechnology (International)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Hons) - Chemistry",
+"years": 3.0,
+"campuses": [
+"Lucknow",
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "B.Sc. (Hons) - Data Science",
+"years": 3.0,
+"campuses": [
+"Kolkata",
+"Hyderabad"
+]
+},
+{
+"title": "B.Sc. (Hons) - Forensic Sciences",
+"years": 3.0,
+"campuses": [
+"Dubai"
+]
+},
+{
+"title": "B.Sc. (Hons) - Forestry",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Hons) - Geography",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc-(Hons)Human Genetics and molecular medicine",
+"years": 3.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Hons) Life Sciences",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Hons) - Mathematics",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Hons) - Microbiology",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "B.Sc. (Hons)(Nutrition & Dietetics)",
+"years": 3.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Hons) - Physics",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Hons.) – Statistics",
+"years": 3.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Hons) - Yoga",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Hons) - Zoology",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (International)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (IT)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Dubai",
+"Greater Noida",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.Sc. IT (Animation & Visual Graphics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "B.Sc. - (IT) (Artificial Intelligence & Data Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "B.Sc. (IT) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida",
+"Mumbai",
+"Raipur",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Life Science) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc (Mathematics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Medical Biotechnology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Medical Microbiology and Immunology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Microbiology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Raipur"
+]
+},
+{
+"title": "B.Sc. (Molecular Medicine & Stem Cell Technologies) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Sc. + M.Sc. - Biotechnology (Dual Degree)",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Gwalior"
+]
+},
+{
+"title": "B.Sc. + M.Sc. (Hons) Forensic Sciences - Integrated",
+"years": 5.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Sc. (Nanoscience) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Neurosciences) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Nursing)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Sc. (Physics, Chemistry & Mathematics)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Physics, Maths & Computer Science)",
+"years": 3.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Sc. (Physics) (Engineering Physics / Semiconductor Physics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Sc. (Physics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "B.Sc. (Zoology) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Aeronautical Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Aeronautical Engineering) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Aerospace Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Dubai",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Aerospace Engineering) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech. (Artificial Intelligence)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Greater Noida",
+"Kolkata"
+]
+},
+{
+"title": "B.Tech (Artificial Intelligence & Data Science)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech (Artificial Intelligence & Machine Learning) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Automobile Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Automobile Engineering) for Working Professionals (Part Time)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Automobile Engineering) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Avionics)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Bioinformatics)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "B.Tech (Bioinformatics) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Biomedical Engineering) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Biotechnology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Mohali",
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech. (Biotechnology) - 3 Continent",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Biotechnology) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Biotechnology) - International",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Chemical Engineering)",
+"years": 4.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "B. Tech (Civil Engg.) - 3 Continent",
+"years": 4.0,
+"campuses": [
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Civil Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Dubai",
+"Greater Noida",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "B.Tech (Civil Engineering) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Cloud Computing & Cyber Security) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Computer Science & Business Systems)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Greater Noida",
+"Hyderabad"
+]
+},
+{
+"title": "B. Tech (Computer Science & Engg.) - 3 Continent",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech(Computer Science Engg. - International)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech. - Computer Science & Engg. + MBA (Dual Degree)",
+"years": 5.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Computer Science & Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Dubai",
+"Greater Noida",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Artificial Intelligence & Data Science)",
+"years": 4.0,
+"campuses": [
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Artificial Intelligence & Machine Learning)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Artificial Intelligence & Machine Learning) Integrated",
+"years": 4.0,
+"campuses": [
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Cloud Computing)",
+"years": 4.0,
+"campuses": [
+"Kolkata",
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Cyber Security)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Mohali",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Cyber Security with Blockchain Technology)",
+"years": 4.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Data Analytics)",
+"years": 4.0,
+"campuses": [
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Data Analytics) Integrated",
+"years": 4.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Data Science)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Greater Noida",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (DevOps)",
+"years": 4.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Fintech)",
+"years": 4.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Full Stack Development)",
+"years": 4.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech (Computer Science & Engineering) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Internet of Things)",
+"years": 4.0,
+"campuses": [
+"Jaipur",
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Internet of Things and Blockchain)",
+"years": 4.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Internet of Things and Cyber Security Including Block Chain Technology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Quantum Computing)",
+"years": 4.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Quantum Computing) Integrated",
+"years": 4.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech Computer Science & Engineering (Robotics)",
+"years": 4.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech (Computer Science & Social Sciences)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech (Data Science & Engineering) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Data Sciences) (Honours/Honours with Research)",
+"years": 4.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Defence Technology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Defence Technology) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Electrical & Computer Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Electrical & Electronics Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Dubai",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech Electrical & Electronics Engineering (Electric Vehicle Technology)",
+"years": 4.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech (Electrical & Electronics Engineering) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Electronics & Communication Engg.)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Greater Noida",
+"Raipur",
+"Kolkata",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech (Electronics & Communication Engg.) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B. Tech (Electronics & Communications Engg.) - 3 Continent",
+"years": 4.0,
+"campuses": [
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech Electronics Engineering (VLSI Design and Technology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Greater Noida",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech (Electronics & Telecommunication)",
+"years": 4.0,
+"campuses": [
+"Dubai"
+]
+},
+{
+"title": "B.Tech (Embedded System & VLSI)",
+"years": 4.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "B.Tech (Food Science Technology and Processing)",
+"years": 4.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "B.Tech (Food Technology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "B.Tech (Information Technology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Greater Noida",
+"Raipur"
+]
+},
+{
+"title": "B.Tech (International)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Internet of Things)",
+"years": 4.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "B.Tech (Mechanical & Automation Engg.)",
+"years": 4.0,
+"campuses": [
+"Jaipur",
+"Kolkata"
+]
+},
+{
+"title": "B.Tech (Mechanical Engineering)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior",
+"Dubai",
+"Greater Noida",
+"Raipur"
+]
+},
+{
+"title": "B.Tech (Mechanical Engineering) - 3 Continent",
+"years": 4.0,
+"campuses": [
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Mechanical Engineering) (Honours/Honours With Research)",
+"years": 4.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "B.Tech (Mechanical Engineering - Robotics & IoT)",
+"years": 4.0,
+"campuses": [
+"Ranchi"
+]
+},
+{
+"title": "B. Tech. (Mechatronics)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Dubai",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech + M.Tech (Artificial Intelligence & Machine Learning) Integrated",
+"years": 5.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech. + M.Tech (Biotechnology) Dual Degree",
+"years": 5.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "B.Tech + M.Tech (Computer Science & Engineering) Integrated",
+"years": 5.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "B.Tech + M.Tech (Data Sciences) Integrated",
+"years": 5.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech + M.Tech (Network & Cyber Security) Integrated",
+"years": 5.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "B.Tech (Nanotechnology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Dubai"
+]
+},
+{
+"title": "B.Tech (Nuclear Science & Technology)",
+"years": 4.0,
+"campuses": [
+"Dubai"
+]
+},
+{
+"title": "B. Tech. (Robotics)",
+"years": 4.0,
+"campuses": [
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech (Robotics & Artificial Intelligence)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech (Solar and Alternate Energy)",
+"years": 4.0,
+"campuses": [
+"Dubai",
+"Greater Noida"
+]
+},
+{
+"title": "B.Tech (Space Science)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "B.Tech (Urban & Regional Planning)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Certificate Course (English Language Proficiency and Spoken Hindi)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Certificate Course in Care Giving",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Certificate in Business Analytics",
+"years": 0.5,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "Certificate in Life Skills Training for Mental Health Professionals",
+"years": 0.5,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "Certificate in Photography",
+"years": 0.5,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Certificate in Podcast & Vodcast",
+"years": 0.5,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Certificate in Real Estate Management",
+"years": 0.5,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "Diploma Counselling in Reproductive Medicine",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Diploma in Clinical and Applied Genetics",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Diploma in Clinical ART",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Diploma in Elementary Education",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Doctor of Pharmacy",
+"years": 6.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "English Enhancement Programme",
+"years": 1.0,
+"campuses": [
+"Dubai",
+"Noida"
+]
+},
+{
+"title": "Executive MBA (Sustainability Management)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "Integrated B.A. B.Ed. Special and Inclusive Teacher Education Programme (ISITEP (LD))-Middle Stage",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.A. B.Ed. Special Education",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "Integrated Bachelor of Arts. Bachelor of Education Special Education (Intellectual Disability - Middle Stage)",
+"years": 4.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.Com. B.Ed. Special Education",
+"years": 4.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "Integrated B.Ed. M.Ed. - Special Education (Intellectual Disability)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.Ed. M.Ed. - Special Education (Specific Learning Disability)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.Sc. B.Ed. Special Education",
+"years": 4.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "Integrated B.Tech (Mechanical Engineering) - MBA",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.Tech - M.Tech (Aerospace Engineering)",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.Tech-M.Tech (Biotechnology)",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated B.Tech - M.Tech (Defence Technology)",
+"years": 5.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Integrated B.Tech - M.Tech (Space Science)",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Integrated Master of Science (Biotechnology) - Doctor of Philosophy (Biotechnology)",
+"years": 5.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLB",
+"years": 3.0,
+"campuses": [
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "LL.B (Hons)",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Gwalior",
+"Mumbai",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "LL.M.",
+"years": 1.0,
+"campuses": [
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru"
+]
+},
+{
+"title": "LLM (Business Law)",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Kolkata"
+]
+},
+{
+"title": "LLM (Constitutional Law)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLM (Corporate Banking & Insurance Law)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLM (Criminal Law)",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "LLM (Cyber Law & Cyber Security)",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "LLM (Family Law)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLM (for Executives)",
+"years": 1.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "LLM (Human Rights)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLM (Intellectual Property)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLM (International Trade & Economic Law)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "LLM (Tax Law)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MA (Advertising & Marketing Management)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "M.A. (Advertising & PR)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M.A. (Applied Linguistics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Applied Psychology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Gwalior",
+"Dubai",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "M.A. (Applied Psychology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Business Economics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Clinical Psychology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior"
+]
+},
+{
+"title": "M.A. (Clinical Psychology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "M.A. (Clinical Psychology) - RCI Regulated",
+"years": 2.0,
+"campuses": [
+"Greater Noida",
+"Kolkata"
+]
+},
+{
+"title": "M.A. (Counselling Psychology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.A. (Counselling Psychology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Defence & Strategic Studies)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Development Studies)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MA (Economics)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Gwalior"
+]
+},
+{
+"title": "M.A. (Education)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (English)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur",
+"Kolkata",
+"Bengaluru"
+]
+},
+{
+"title": "M.A. (English) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Fashion Communication & Journalism)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M. A. (Fashion Retail Management)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M.A. (Film, Television & Web Series)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Film & TV)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "MA (Film & TV Production)",
+"years": 2.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "M.A. (French)",
+"years": 2.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "M.A. (Game Design & Development)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Gender Studies)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Geography)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Geography) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (History)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior"
+]
+},
+{
+"title": "M.A. (Hons) - Economics",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.A.(Hons) (English)",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.A.(Hons) (Psychology)",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.A. (International Relations)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.A. (International Relations) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (International Relations) 3 Continent",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Journalism & Mass Communication)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "M.A. (Journalism & Mass Communication) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Organisational Psychology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Organisational Psychology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Political Science)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Gwalior",
+"Kolkata"
+]
+},
+{
+"title": "M.A. (Political Science) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "MA (PR & Event Management)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Kolkata"
+]
+},
+{
+"title": "M.A. (Psychology)",
+"years": 2.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "M.A. (Public Administration)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Public Policy & Governance)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "M.Arch (Energy and Environment)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Sanskrit)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.A. (Sociology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master in Clinical Psychology",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali"
+]
+},
+{
+"title": "Master of Education - Special Education (Autism Spectrum Disorder)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Fine Arts",
+"years": 2.0,
+"campuses": [
+"Jaipur",
+"Mumbai"
+]
+},
+{
+"title": "Master of Hospital Administration",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Master of Interior Design",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior",
+"Dubai"
+]
+},
+{
+"title": "Master of Medical Laboratory Science",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Master of Occupational Therapy (Neuroscience)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Occupational Therapy (Paediatrics & Neonatology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Optometry",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Master of Physiotherapy (Musculoskeletal Science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Physiotherapy (Neuroscience)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Physiotherapy (Sports science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Planning (Urban & Regional Planning)",
+"years": 2.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "Master of Public Health",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Master of Science (Biotechnology) - GATB",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Master of Science (Speech Language Pathology)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "Master of Social Work",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "Master of Statistics",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "Master of Statistics (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Master of Tourism & Travel Management",
+"years": 2.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "Master of Travel & Tourism Management",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Mumbai"
+]
+},
+{
+"title": "Masters in Nutrition and Dietetics",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.A. (Tourism Administration)",
+"years": 2.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "M.A. (Visual Effects, Animation & Comics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "MBA (3 Continent)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "MBA (Advertising & PR)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "MBA (Agribusiness)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (Banking, Financial Services & Insurance)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (Banking & Finance)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Mumbai"
+]
+},
+{
+"title": "MBA (Business Analytics)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "MBA (Business Analytics & Artificial Intelligence)",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "MBA (Business Intelligence and Data Analytics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (Construction Economics & Quantity Surveying)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Hyderabad"
+]
+},
+{
+"title": "MBA (Construction Project Management)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Mumbai",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "MBA (Digital Marketing)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "MBA (Entrepreneurship)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (Executive)",
+"years": 1.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "MBA - Executive (for working Professionals)",
+"years": 2.0,
+"campuses": [
+"Jaipur",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "MBA (Fashion Management)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (Finance)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Ranchi"
+]
+},
+{
+"title": "MBA (Financial Technology)",
+"years": 2.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "MBA (FinTech)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA ( Hospital & Healthcare Management)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Raipur"
+]
+},
+{
+"title": "MBA (Hospitality Management)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "MBA (HR)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Ranchi"
+]
+},
+{
+"title": "MBA(International)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Mumbai",
+"Raipur",
+"Mohali"
+]
+},
+{
+"title": "MBA (International Business)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (International Business with Artificial Intelligence)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA (Logistics & Supply Chain Management)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "MBA (Marketing & Sales)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Mumbai",
+"Ranchi"
+]
+},
+{
+"title": "MBA (Media Management)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MBA(Real Estate and Urban Infrastructure)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Mumbai",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "MBA (Sustainability Management)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "MCA",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Mohali",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "MCA (Artificial Intelligence & Machine Learning)",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "MCA (Cyber Security with Blockchain Technology)",
+"years": 2.0,
+"campuses": [
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "MCA (with specialization in Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "MCA (with specialization in Data Science)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "MCA (with specialization in Generative AI)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "M.Com.",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Gwalior",
+"Kolkata",
+"Ranchi"
+]
+},
+{
+"title": "M.Com. (Finance/Marketing/HR)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Com. (Forensic Accounting & Financial Investigation)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M. Des. (Design)",
+"years": 2.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "M. Des. (Fashion Design)",
+"years": 2.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "M. Des. (Fashion Design & Technology)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M. Des. (Fashion Technology)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M. Design (Fashion & Textiles)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "M.Ed.",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "M.Ed. - Special Education (Learning Disability)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "MFA",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "MFA (Applied Arts)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Kolkata"
+]
+},
+{
+"title": "MFA (Painting)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "MFA (Visual Communication)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.P. Ed. (Master of Physical Education)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Pharm (Industrial Pharmacy)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Pharm (Pharmaceutical Analysis)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M. Pharm (Pharmaceutical Biotechnology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Pharm (Pharmaceutical Chemistry)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M. Pharm (Pharmaceutical Quality Assurance)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M. Pharm (Pharmaceutical Regulatory Affairs)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M. Pharm (Pharmaceutical Technology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Pharm (Pharmaceutics)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Gwalior"
+]
+},
+{
+"title": "M.Pharm (Pharmacology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior"
+]
+},
+{
+"title": "M. Pharm (Pharmacy Practice)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M. Pharm (Phytopharmacy and Phytomedicine)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M. Phil (Clinical Psychology)",
+"years": 2.0,
+"campuses": [
+"Patna"
+]
+},
+{
+"title": "M.Sc (Actuarial Science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Agriculture) - Agricultural Extension & Communication",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Agriculture) Agronomy",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Anthropology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Applied Chemistry)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "M.Sc. (Applied Geology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Applied Mathematics)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai"
+]
+},
+{
+"title": "M.Sc. (Applied Physics)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "M.Sc. (Artificial Intelligence & Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "M.Sc. (Artificial Intelligence & Data Analytics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Astrobiology & Space Sciences)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M.Sc. (Biochemistry)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Bioinformatics)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "M.Sc. (Biotechnology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Biotechnology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Biotechnology - International)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. By Research (Nanomedicine)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Chemistry)",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Chemistry) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. Chemistry (Organic / Inorganic / Physical)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Clinical Embryology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Clinical Psychology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Clinical Psychology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Clinical Research)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Sc. (Cognitive Science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Cyber Forensic and Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Jaipur",
+"Gurugram (Manesar)",
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Data Science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Data Sciences)",
+"years": 2.0,
+"campuses": [
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Dietetics & Applied Nutrition)",
+"years": 2.0,
+"campuses": [
+"Kolkata",
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Economics)",
+"years": 2.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "M.Sc. (Environmental Health Safety & Management)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Environmental Sciences)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior",
+"Kolkata"
+]
+},
+{
+"title": "M.Sc. - Environmental Sciences and Management",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Sc. (Food Technology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "M.Sc. (Forensic Psychology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Forensic Sciences)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Jaipur",
+"Gurugram (Manesar)",
+"Dubai",
+"Mohali"
+]
+},
+{
+"title": "M.Sc. (Forensic Sciences) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Geographic Information System & Remote Sensing)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Geography)",
+"years": 2.0,
+"campuses": [
+"Kolkata"
+]
+},
+{
+"title": "M.Sc. (Healthcare Informatics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Hons) - Chemistry",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.Sc. (Hons) - Food Science Technology and Processing",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.Sc. (Hons) - Microbiology",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.Sc. - Horticulture (Post Harvest Technology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Immunology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Immunopharmacology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Industrial Microbiology)",
+"years": 2.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "M.Sc. (Information Technology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. IT (Graphics & Animation)",
+"years": 2.0,
+"campuses": [
+"Jaipur"
+]
+},
+{
+"title": "M.Sc. (Mathematics) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Medical Microbiology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Medical Physics)",
+"years": 3.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Microbial Technology)",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Microbiology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Raipur"
+]
+},
+{
+"title": "M.Sc. (Microbiology) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Molecular Cancer Biology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Molecular Chemistry)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Molecular Medicine)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Molecular Medicine & Stem Cell Technologies)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Sc. (Nanoscience by Research)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Neurosciences)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Neurosciences) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Nursing)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Sc. (Operations Research)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Physics)",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Physics) (1Yr)",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. Physics (Radiation Technology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. Physics (with specialization in Astrophysics / Quantum Materials / Photonics and Quantum Optics / Material Sciences / Nuclear Physics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Plant Molecular Biology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Psychology)",
+"years": 2.0,
+"campuses": [
+"Jaipur",
+"Mumbai"
+]
+},
+{
+"title": "M.Sc. Quantum Technology (Quantum Communication/Sensors/Material & Device)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Renewable Energy)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Sc. (Renewable Energy) Part Time",
+"years": 3.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Sc. (Space Science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc - Statistics",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "M.Sc. (Stem Cell and Regenerative Biology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Translational Medicine)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Virology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Wildlife Science)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Sc. (Yoga)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Aerospace Engineering)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Artificial Intelligence)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech (Automobile Engg.)",
+"years": 2.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "M.Tech (Avionics)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Biotechnology)",
+"years": 2.0,
+"campuses": [
+"Lucknow",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "M.Tech (Civil Engineering)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur"
+]
+},
+{
+"title": "M.Tech (Computer Network and Information Security)",
+"years": 2.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "M.Tech(Computer Science Engg. - International)",
+"years": 2.0,
+"campuses": [
+"Lucknow",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Tech (Computer Science & Engineering)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida",
+"Raipur",
+"Kolkata",
+"Bengaluru",
+"Hyderabad"
+]
+},
+{
+"title": "M.Tech Computer Science & Engineering (Artificial Intelligence & Machine Learning)",
+"years": 2.0,
+"campuses": [
+"Mohali"
+]
+},
+{
+"title": "M.Tech Computer Science & Engineering (Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "M.Tech Computer Science & Engineering (Data Analytics)",
+"years": 2.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "M.Tech (Computer Science & Engineering) Weekend",
+"years": 3.0,
+"campuses": [
+"Lucknow",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech. (Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech (Data Science)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gurugram (Manesar)",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech. (Defence Technology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Tech. (Electric Vehicle Technology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech. (Electric Vehicle Technology) for Working Professionals",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "M.Tech (Electronics & Communication Engg.)",
+"years": 2.0,
+"campuses": [
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "M.Tech (Embedded Systems Technology)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "M.Tech (Environmental Biotechnology)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M.Tech (Environmental Engineering)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech (Food Biotechnology)",
+"years": 2.0,
+"campuses": [
+"Mumbai"
+]
+},
+{
+"title": "M.Tech (Food Technology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Internet of Things and Blockchain)",
+"years": 2.0,
+"campuses": [
+"Hyderabad"
+]
+},
+{
+"title": "M.Tech (Mechanical Engineering)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Gwalior",
+"Raipur",
+"Kolkata"
+]
+},
+{
+"title": "M.Tech (Mechatronics)",
+"years": 2.0,
+"campuses": [
+"Lucknow"
+]
+},
+{
+"title": "M.Tech (Nanotechnology)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Network & Cyber Security)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Tech (Project Management)",
+"years": 2.0,
+"campuses": [
+"Bengaluru"
+]
+},
+{
+"title": "M.Tech (Quantum Technologies)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Gurugram (Manesar)",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech (Real Estate Development)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Semiconductor Technology and Instrumentation)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "M.Tech (Solar and Alternative Energy)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Tech (Structural Engineering)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Gwalior",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech. (Structural Engineering) - Weekend",
+"years": 3.0,
+"campuses": [
+"Noida",
+"Greater Noida"
+]
+},
+{
+"title": "M.Tech (Urban & Regional)",
+"years": 2.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "M.Tech (VLSI)",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Greater Noida",
+"Hyderabad"
+]
+},
+{
+"title": "M.Tech (VLSI Design)",
+"years": 2.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "M.Tech. (Water Technology and Management)",
+"years": 2.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "PG Diploma in Acting",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "PG Diploma in Counselling Psychology",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Lucknow"
+]
+},
+{
+"title": "PG Diploma in Data Science",
+"years": 1.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "PG Diploma in Facilities Management",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "PG Diploma In Global Teaching & Learning",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "PG Diploma in Journalism & Mass Communication",
+"years": 1.0,
+"campuses": [
+"Gurugram (Manesar)"
+]
+},
+{
+"title": "PG Diploma in Luxury Brand Management",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "PG Diploma In Protection of Child Rights",
+"years": 1.0,
+"campuses": [
+"Raipur"
+]
+},
+{
+"title": "PG Diploma in Psycho-Oncology",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "PG Diploma in Rehabilitation Psychology",
+"years": 1.0,
+"campuses": [
+"Gurugram (Manesar)",
+"Gwalior",
+"Greater Noida"
+]
+},
+{
+"title": "PG Diploma in Yoga Therapy",
+"years": 1.0,
+"campuses": [
+"Noida"
+]
+},
+{
+"title": "Post Graduate Diploma in Guidance & Counselling Psychology",
+"years": 1.0,
+"campuses": [
+"Gwalior"
+]
+},
+{
+"title": "Professional Diploma in Clinical Psychology",
+"years": 1.0,
+"campuses": [
+"Noida",
+"Lucknow",
+"Jaipur",
+"Gurugram (Manesar)",
+"Gwalior",
+"Mumbai",
+"Kolkata"
+]
+},
+{
+"title": "Psy. D. (Clinical Psychology)",
+"years": 4.0,
+"campuses": [
+"Noida",
+"Jaipur"
+]
+},
+{
+"title": "Psy. D. (Clinical Psychology) - L",
+"years": 2.0,
+"campuses": [
+"Noida",
+"Mohali",
+"Lucknow",
+"Jaipur",
+"Gwalior",
+"Greater Noida",
+"Mumbai",
+"Raipur",
+"Kolkata",
+"Ranchi",
+"Patna",
+"Bengaluru",
+"Hyderabad",
+"Gurugram (Manesar)"
+]
+}
+]
+}

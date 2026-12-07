@@ -273,7 +273,7 @@ field("biotech", "Biotechnology", "life_sci", "ug:B.Sc:3;ug:B.Tech:4;pg:M.Sc:2;p
 field("genomics", "Genetics, Genomics & Molecular Medicine", "life_sci", "ug:B.Sc:3;pg:M.Sc:2;diploma:PG Diploma:1", "m,a", "Molecular Medicine & Stem Cell Technologies;Genetic Counselling;Clinical Embryology;Reproductive Genetics;Translational Medicine;Molecular Cancer Biology",
       "molecular biology, genomics & ngs analysis, pcr, cell culture, bioinformatics, crispr, lab techniques", mahe=["msls", "mirm", "kmc"])
 field("bioinformatics", "Bioinformatics & Computational Biology", "life_sci", "ug:B.Sc:3;ug:B.Tech:4;pg:M.Sc:2", "m,a", "Systems Biology;Biomolecular Physics", "bioinformatics, python, r, genomics & ngs analysis, sql, statistics",
-      funcs=["data_ai", "healthcare"], cats=["healthcare/biotech", "data_ai/research"], mahe=["msls"])
+      funcs=["data_ai", "healthcare"], cats=["healthcare/biotech", "data_ai/research"], mahe=["msls"], aliases=["bio informatics", "bio-informatics"])
 field("microbio", "Microbiology, Virology & Immunology", "life_sci", "ug:B.Sc:3;pg:M.Sc:2", "m,a", "Medical Microbiology;Industrial Microbiology;Virology;Immunology", "microbiology, lab techniques, pcr, elisa, cell culture, good laboratory practice", mahe=["msls", "miv"])
 field("biochem", "Biochemistry & Zoology/Botany", "life_sci", "ug:B.Sc:3;pg:M.Sc:2", "a,c", "Biochemistry;Zoology;Botany", "lab techniques, hplc, pcr, molecular biology")
 field("neuro", "Neurosciences & Cognitive Science", "life_sci", "ug:B.Sc:4;pg:M.Sc:2", "m,a", "Cognitive Science;Neuroscience Technology;Translational Neuroscience", "python, statistics, research methodology, lab techniques, mental health assessment", cats=["data_ai/research", "healthcare/allied_health"], mahe=["mchp", "mirm"])
@@ -394,3 +394,83 @@ LEGACY_FAMILY = {
     "data_ai": "ai_ds", "mba": "mba", "bba_commerce": "bcom", "law": "law_prog", "nursing": "nursing_prog",
     "pharmacy": "pharm", "hospitality": "hotel_mgmt", "design": "visual_comm",
 }
+
+
+# ------------------------------------------------------------------ institutions
+# basis: "sourced" = read from the institution's own published pages on the fetch date;
+#        "known" = general knowledge of the institution's structure, NOT on the fetched lists,
+#                  shown with that label so nobody mistakes it for a source.
+INSTITUTIONS = {
+    "mahe": {
+        "name": "MAHE (Manipal Academy of Higher Education)", "short": "MAHE", "kind": "Deemed university (Institution of Eminence)",
+        "website": "https://www.manipal.edu",
+        "campuses": [
+            {"id": "manipal", "name": "Manipal", "country": "india", "city": "udupi", "basis": "sourced", "note": "Manipal sits in Udupi district"},
+            {"id": "bengaluru", "name": "Bengaluru", "country": "india", "city": "bengaluru", "basis": "sourced"},
+            {"id": "mangalore", "name": "Mangaluru", "country": "india", "city": "mangalore", "basis": "sourced"},
+            {"id": "jamshedpur", "name": "Jamshedpur", "country": "india", "city": "jamshedpur", "basis": "sourced"},
+            {"id": "dubai", "name": "Dubai", "country": "ae", "city": "dubai", "basis": "known"},
+        ],
+        "extra_units": {"tapmi": ["T. A. Pai Management Institute (management)", "known"],
+                        "mcns": ["Manipal College of Nursing (Sciences)", "known"]},
+        "catchments": {"manipal": ["udupi", "mangalore"], "bengaluru": ["bengaluru"], "mangalore": ["mangalore", "udupi"],
+                       "jamshedpur": ["jamshedpur"], "dubai": ["dubai"]},
+    },
+    "amity": {
+        "name": "Amity University", "short": "Amity", "kind": "Private university group (Amity Education Group)",
+        "website": "https://www.amity.edu",
+        "campuses": [
+            {"id": "noida", "name": "Noida", "country": "india", "city": "noida", "basis": "sourced"},
+            {"id": "greater-noida", "name": "Greater Noida", "country": "india", "city": "greater noida", "basis": "sourced"},
+            {"id": "lucknow", "name": "Lucknow", "country": "india", "city": "lucknow", "basis": "sourced"},
+            {"id": "jaipur", "name": "Jaipur", "country": "india", "city": "jaipur", "basis": "sourced"},
+            {"id": "gurugram", "name": "Gurugram (Manesar)", "country": "india", "city": "gurgaon", "basis": "sourced"},
+            {"id": "gwalior", "name": "Gwalior", "country": "india", "city": "gwalior", "basis": "sourced"},
+            {"id": "mumbai", "name": "Mumbai", "country": "india", "city": "mumbai", "basis": "sourced"},
+            {"id": "raipur", "name": "Raipur", "country": "india", "city": "raipur", "basis": "sourced"},
+            {"id": "kolkata", "name": "Kolkata", "country": "india", "city": "kolkata", "basis": "sourced"},
+            {"id": "ranchi", "name": "Ranchi", "country": "india", "city": "ranchi", "basis": "sourced"},
+            {"id": "patna", "name": "Patna", "country": "india", "city": "patna", "basis": "sourced"},
+            {"id": "mohali", "name": "Mohali", "country": "india", "city": "mohali", "basis": "sourced"},
+            {"id": "bengaluru", "name": "Bengaluru", "country": "india", "city": "bengaluru", "basis": "sourced"},
+            {"id": "hyderabad", "name": "Hyderabad", "country": "india", "city": "hyderabad", "basis": "sourced"},
+            {"id": "dubai", "name": "Dubai", "country": "ae", "city": "dubai", "basis": "sourced"},
+            {"id": "london", "name": "London", "country": "uk", "city": "london", "basis": "sourced", "note": "overseas campus listed on amity.edu; programmes there are not on the Indian course finder"},
+            {"id": "singapore", "name": "Singapore", "country": "sg", "city": "singapore", "basis": "sourced", "note": "overseas campus listed on amity.edu"},
+            {"id": "mauritius", "name": "Mauritius", "country": "mu", "city": "port louis", "basis": "sourced", "note": "overseas campus listed on amity.edu"},
+            {"id": "abu-dhabi", "name": "Abu Dhabi", "country": "ae", "city": "abu dhabi", "basis": "sourced", "note": "overseas campus listed on amity.edu"},
+            {"id": "amsterdam", "name": "Amsterdam", "country": "nl", "city": "amsterdam", "basis": "sourced", "note": "overseas campus listed on amity.edu"},
+            {"id": "tashkent", "name": "Tashkent", "country": "uz", "city": "tashkent", "basis": "sourced", "note": "overseas campus listed on amity.edu"},
+        ],
+        "schools": {
+            "aset": "Amity School of Engineering & Technology (ASET)", "aiit": "Amity Institute of Information Technology (AIIT)",
+            "abs": "Amity Business School (ABS)", "als": "Amity Law School", "aip": "Amity Institute of Pharmacy",
+            "aib": "Amity Institute of Biotechnology", "asft": "Amity School of Fashion Technology",
+            "asco": "Amity School of Communication", "aiht": "Amity Institute of Hospitality & Tourism",
+            "aips": "Amity Institute of Psychology & Allied Sciences", "asap": "Amity School of Architecture & Planning",
+            "asfa": "Amity School of Fine Arts", "aifs": "Amity Institute of Forensic Sciences",
+            "aihas": "Amity Institute of Health Allied Sciences", "acn": "Amity College of Nursing",
+            "aipt": "Amity Institute of Physiotherapy", "ashss": "Amity School of Humanities & Social Sciences",
+            "ase": "Amity School of Economics", "aie": "Amity Institute of Education",
+            "aias": "Amity Institute of Applied Sciences",
+        },
+        "schools_basis": "known: Amity's course finder lists no school per course, so a programme is assigned to a school by its field (inferred, shown as such)",
+        "catchments": {"noida": ["noida", "delhi", "gurgaon", "ghaziabad", "greater noida"], "greater-noida": ["greater noida", "noida", "delhi"],
+                       "gurugram": ["gurgaon", "delhi", "noida"], "bengaluru": ["bengaluru"], "mumbai": ["mumbai", "navi mumbai", "thane", "pune"],
+                       "hyderabad": ["hyderabad"], "kolkata": ["kolkata"], "lucknow": ["lucknow"], "jaipur": ["jaipur"], "gwalior": ["gwalior"],
+                       "raipur": ["raipur"], "ranchi": ["ranchi"], "patna": ["patna"], "mohali": ["mohali", "chandigarh"], "dubai": ["dubai"]},
+    },
+}
+# discipline -> Amity schools (inferred); field overrides win
+AMITY_SCHOOL_OF_DISCIPLINE = {
+    "eng_cs": ["aset", "aiit"], "eng_elec": ["aset"], "eng_mech": ["aset"], "eng_civil": ["aset"], "eng_chem": ["aset"],
+    "eng_frontier": ["aset"], "nursing": ["acn"], "allied": ["aihas"], "pharmacy": ["aip"], "pubhealth": ["aihas"],
+    "life_sci": ["aib", "aias"], "phys_sci": ["aias"], "geo_env": ["aias"], "law": ["als"], "mgmt": ["abs"],
+    "commerce": ["abs", "ase"], "design": ["asft"], "arch": ["asap"], "hospitality": ["aiht"], "media": ["asco"],
+    "arts": ["asfa"], "humanities": ["ashss"], "psych": ["aips"], "education": ["aie"], "agri": ["aias"],
+    "sports_wellness": ["aihas"], "medicine": ["aihas"], "dental": [], "library": [],
+}
+AMITY_SCHOOL_OF_FIELD = {"economics": ["ase"], "forensic": ["aifs"], "physio": ["aipt"], "bca_mca": ["aiit"], "cyber": ["aset", "aiit"],
+                         "it": ["aiit"], "biotech": ["aib"], "genomics": ["aib"], "bioinformatics": ["aib"], "microbio": ["aib"]}
+# Cities shown first in every city table for these institutions' catchments (priority order)
+PRIORITY_CITIES = ["bengaluru", "mangalore", "udupi", "delhi", "gurgaon", "noida", "greater noida", "ghaziabad", "faridabad"]

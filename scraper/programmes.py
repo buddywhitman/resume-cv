@@ -20,11 +20,16 @@ _LOCK = threading.Lock()
 _DATA: dict = {}
 
 
-def _load() -> dict:
+def load_data(d: dict) -> None:
+    """Use `d` instead of the file (the builder maps titles before the file exists)."""
     with _LOCK:
-        if not _DATA:
-            with open(PATH, encoding="utf-8") as fh:
-                d = json.load(fh)
+        _DATA.clear()
+    _index(d)
+
+
+def _index(d: dict) -> None:
+    with _LOCK:
+        if True:
             by_id = {p["id"]: p for p in d["programmes"]}
             alias = {}
             for p in d["programmes"]:
@@ -32,7 +37,13 @@ def _load() -> dict:
                     alias[p["preset_id"]] = p["id"]
             _DATA.update(d=d, by_id=by_id, alias=alias, disc={x["id"]: x for x in d["disciplines"]},
                          levels={x["id"]: x for x in d["levels"]})
-        return _DATA
+
+
+def _load() -> dict:
+    if not _DATA:
+        with open(PATH, encoding="utf-8") as fh:
+            _index(json.load(fh))
+    return _DATA
 
 
 def meta() -> dict:
@@ -114,7 +125,7 @@ def tree(level: str = "") -> dict:
 
 _WORD = re.compile(r"[a-z0-9+#&]+")
 _STOP = {"of", "and", "in", "the", "for", "with", "to", "a", "an", "bachelor", "master", "masters", "degree", "programme",
-         "program", "course", "science", "sciences", "hons", "honours", "honors", "research", "integrated", "dual"}
+         "program", "course", "science", "sciences", "technology", "technologies", "studies", "lateral", "entry", "transfer", "international", "hons", "honours", "honors", "research", "integrated", "dual", "diploma", "certificate", "fellowship", "pg"}
 
 
 def _tokens(s: str) -> set:
@@ -137,7 +148,7 @@ def search(q: str, level: str = "", limit: int = 20) -> list:
         elif qt:
             best = max((len(qt & _tokens(n)) / max(1, len(qt | _tokens(n))) for n in names), default=0)
             sp = max((len(qt & _tokens(x["name"])) / max(1, len(qt)) for x in p["specialisations"]), default=0)
-            s = 10 * max(best, 0.6 * sp)
+            s = 10 * max(best, 0.45 * sp)
             if ql and any(ql in n.lower() for n in names):
                 s += 4
         if s > 0:
@@ -151,3 +162,48 @@ def best_match(name: str, level: str = "", min_score: float = 2.0) -> list:
     token-overlap score, shown to the user; never a silent answer)."""
     return [m for m in search(name, level, 3) if m["score"] >= min_score] or \
            [m for m in search(name, "", 3) if m["score"] >= min_score]
+
+
+# ------------------------------------------------------------------ institutions
+def institutions() -> list:
+    return _load()["d"].get("institutions", [])
+
+
+def institution(iid: str) -> Optional[dict]:
+    iid = (iid or "").strip().lower()
+    return next((i for i in institutions() if i["id"] == iid), None)
+
+
+def titles(inst: str = "", unit: str = "", campus: str = "", level: str = "", field: str = "") -> list:
+    """Published programme titles, filtered. `unit` is a MAHE unit code or an Amity school code
+    (Amity's school is inferred from the field; see the institution's units_basis)."""
+    out = []
+    for t in _load()["d"].get("titles", []):
+        if inst and t["inst"] != inst:
+            continue
+        if unit and unit != t.get("unit") and unit not in t.get("schools", []):
+            continue
+        if campus and campus not in t["campuses"]:
+            continue
+        if level and t["level"] != level:
+            continue
+        if field and t["field"] != field:
+            continue
+        out.append(t)
+    return out
+
+
+def fields_of(inst: str, unit: str = "", campus: str = "", level: str = "") -> list:
+    """[{field, level, titles, specialisations}] the institution offers (by published titles that
+    map to a catalogue field), most titles first."""
+    agg: dict = {}
+    for t in titles(inst, unit, campus, level):
+        if not t["field"]:
+            continue
+        a = agg.setdefault((t["field"], t["level"]), {"field": t["field"], "level": t["level"], "titles": 0, "specialisations": set()})
+        a["titles"] += 1
+        if t.get("specialisation"):
+            a["specialisations"].add(t["specialisation"])
+    rows = [dict(a, specialisations=sorted(a["specialisations"])) for a in agg.values()]
+    rows.sort(key=lambda r: (-r["titles"], r["field"]))
+    return rows
