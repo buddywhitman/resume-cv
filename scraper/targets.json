@@ -8192,15 +8192,20 @@
   },
   {
     "id": "ebay",
-    "name": "Ebay",
+    "name": "eBay",
     "tier": 2,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://ebay.ai/careers",
-    "scrape_url": "https://ebay.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://ebay.wd5.myworkdayjobs.com/apply",
+    "scrape_url": "https://ebay.wd5.myworkdayjobs.com/wday/cxs/ebay/apply/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Bengaluru"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "ecfr",
@@ -15345,10 +15350,16 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://mastercard.com",
-    "scrape_url": "https://mastercard.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers",
+    "scrape_url": "https://mastercard.wd1.myworkdayjobs.com/wday/cxs/mastercard/CorporateCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Pune",
+      "Gurugram"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "mastercard-corporatecareers",
@@ -17598,10 +17609,15 @@
     "track": [
       "life_sciences"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.novartis.com/careers",
-    "scrape_url": "https://www.novartis.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://novartis.wd3.myworkdayjobs.com/Novartis_Careers",
+    "scrape_url": "https://novartis.wd3.myworkdayjobs.com/wday/cxs/novartis/Novartis_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Hyderabad"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "novo-nordisk",
@@ -19341,11 +19357,16 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.procter-gamble.com/careers",
-    "scrape_url": "https://www.procter-gamble.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "workday",
+    "careers_url": "https://pg.wd5.myworkdayjobs.com/1000",
+    "scrape_url": "https://pg.wd5.myworkdayjobs.com/wday/cxs/pg/1000/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Mumbai"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "prodrive",
@@ -26971,10 +26992,16 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://wellsfargo.com/careers",
-    "scrape_url": "https://wellsfargo.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://wf.wd1.myworkdayjobs.com/WellsFargoJobs",
+    "scrape_url": "https://wf.wd1.myworkdayjobs.com/wday/cxs/wf/WellsFargoJobs/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Bengaluru",
+      "Hyderabad"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "wepay",
@@ -27325,10 +27352,14 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://workday.com/careers",
-    "scrape_url": "https://workday.com/careers",
-    "scrape_method": "playwright_html",
-    "repaired_from": "verify_targets:mismethod"
+    "careers_url": "https://workday.wd5.myworkdayjobs.com/Workday",
+    "scrape_url": "https://workday.wd5.myworkdayjobs.com/wday/cxs/workday/Workday/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html",
+    "india_offices": [
+      "Pune"
+    ],
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "workday-workday",
@@ -177812,5 +177843,53 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "gartner",
+    "name": "Gartner",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://gartner.wd5.myworkdayjobs.com/wday/cxs/gartner/EXT/jobs",
+    "careers_url": "https://gartner.wd5.myworkdayjobs.com/EXT",
+    "india_offices": [
+      "Gurugram"
+    ],
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list"
+  },
+  {
+    "id": "lseg",
+    "name": "LSEG",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://lseg.wd3.myworkdayjobs.com/wday/cxs/lseg/Careers/jobs",
+    "careers_url": "https://lseg.wd3.myworkdayjobs.com/Careers",
+    "india_offices": [
+      "Bengaluru"
+    ],
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list"
+  },
+  {
+    "id": "fico",
+    "name": "FICO",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://fico.wd1.myworkdayjobs.com/wday/cxs/fico/External/jobs",
+    "careers_url": "https://fico.wd1.myworkdayjobs.com/External",
+    "india_offices": [
+      "Bengaluru"
+    ],
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list"
   }
 ]
