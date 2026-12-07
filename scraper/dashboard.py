@@ -8980,14 +8980,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out["repairs"] = [{"key": o or "pending", "n": n} for o, n in rows(
                         "SELECT outcome, COUNT(*) FROM target_repairs GROUP BY 1 ORDER BY 2 DESC")]
 
+                    # Bucketed by `last_seen_at` (last confirmed on the employer board), NOT
+                    # `scraped_at`: that is the first-insert time, so a role listed for months and
+                    # re-confirmed every scan read as "over 30 days" and the console showed ~410k
+                    # stale rows when ~53k were genuinely unconfirmed (staleness audit, 2026-12).
                     out["freshness"] = [{"key": b, "n": n} for b, n in rows(
                         "SELECT CASE"
-                        "   WHEN scraped_at > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '30 days' THEN '7-30 days'"
+                        "   WHEN seen > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
+                        "   WHEN seen > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
+                        "   WHEN seen > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
+                        "   WHEN seen > NOW() - INTERVAL '30 days' THEN '7-30 days'"
                         "   ELSE 'over 30 days' END, COUNT(*)"
-                        " FROM jobs WHERE is_active GROUP BY 1 ORDER BY 2 DESC")]
+                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs WHERE is_active) t"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+                    # Rows nothing is confirming, by why: the board diff only retires a row when its
+                    # own target scraped cleanly, so these sit active until something else acts.
+                    out["unconfirmed"] = [{"key": k, "n": n} for k, n in rows(
+                        "SELECT CASE WHEN h.target_id IS NULL THEN 'target not scanned (orphaned)'"
+                        "            WHEN h.status = 'ok' THEN 'target healthy (diff will retire)'"
+                        "            ELSE 'target failing (' || COALESCE(h.status, '?') || ')' END, COUNT(*)"
+                        " FROM jobs j LEFT JOIN target_health h ON h.target_id = j.target_id"
+                        " WHERE j.is_active AND COALESCE(j.last_seen_at, j.scraped_at) < NOW() - INTERVAL '7 days'"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
                     lr = rows("SELECT MAX(last_run_at) FROM target_health")
                     out["last_scrape"] = lr[0][0].isoformat() if lr and lr[0][0] else None
 
@@ -13435,7 +13449,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       { tone: broken ? "bad" : "ok", text: broken ? (broken+" failing") : "all reachable" },
       '<div class="grid2"><div>' +
         '<div class="sect">Target status</div>' + bars(st) +
-        '<div class="sect">Index freshness</div>' + bars(D.freshness) +
+        '<div class="sect">Index freshness (last confirmed on the employer board)</div>' + bars(D.freshness) +
+        ((D.unconfirmed||[]).length ? '<div class="sect">Unconfirmed 7d+ by cause</div>' + bars(D.unconfirmed) : '') +
       '</div><div>' +
         '<div class="sect">Repairs applied</div>' + bars(D.repairs) +
         (pendingRepairs
