@@ -1999,7 +1999,7 @@ body.detail-open{overflow:hidden}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
-        <p class="caption"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
+        <p class="caption live-only" style="display:none"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
       </div>
     </div>
   </section>
@@ -2302,7 +2302,7 @@ body.detail-open{overflow:hidden}
              read it. Reusing hero_caption_mid/suffix rather than writing "open roles ·
              career pages" keeps the footer translated in all 16 languages for nothing -
              new English here would be the only untranslated line on the page. -->
-        <span><span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span></span>
+        <span class="live-only" style="display:none"><span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span></span>
       </div>
     </div>
   </footer>
@@ -4162,6 +4162,7 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
+    career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
     load_failed: "Couldn't load jobs",
     loading: "Loading…",
@@ -4308,6 +4309,7 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
+    career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
     load_failed: "Impossible de charger les offres",
     loading: "Chargement…",
@@ -4454,6 +4456,7 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
+    career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     load_failed: "Stellen konnten nicht geladen werden",
     loading: "Wird geladen…",
@@ -4600,6 +4603,7 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
+    career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
     load_failed: "No se pudieron cargar los empleos",
     loading: "Cargando…",
@@ -4746,6 +4750,7 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
+    career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
     load_failed: "Não foi possível carregar as vagas",
     loading: "Carregando…",
@@ -4892,6 +4897,7 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
+    career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
     load_failed: "Impossibile caricare le offerte",
     loading: "Caricamento…",
@@ -5038,6 +5044,7 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
+    career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
     load_failed: "Vacatures konden niet worden geladen",
     loading: "Laden…",
@@ -5184,6 +5191,7 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
+    career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
     load_failed: "求人を読み込めませんでした",
     loading: "読み込み中…",
@@ -5330,6 +5338,7 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
+    career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
     load_failed: "无法加载职位",
     loading: "加载中…",
@@ -5476,6 +5485,7 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
+    career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
     load_failed: "채용공고를 불러오지 못했습니다",
     loading: "불러오는 중…",
@@ -5622,6 +5632,7 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
+    career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
     load_failed: "Не удалось загрузить вакансии",
     loading: "Загрузка…",
@@ -5768,6 +5779,7 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
+    career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
     load_failed: "تعذّر تحميل الوظائف",
     loading: "جارٍ التحميل…",
@@ -5914,6 +5926,7 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
+    career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
     load_failed: "Lowongan tidak dapat dimuat",
     loading: "Memuat…",
@@ -6060,6 +6073,7 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
+    career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
     load_failed: "Không tải được việc làm",
     loading: "Đang tải…",
@@ -6206,6 +6220,7 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
+    career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
     load_failed: "İlanlar yüklenemedi",
     loading: "Yükleniyor…",
@@ -6352,6 +6367,7 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
+    career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
     load_failed: "Nie udało się wczytać ofert",
     loading: "Ładowanie…",
@@ -12517,62 +12533,51 @@ function fetchFeedbackIdeas(){
 // highlighted "N,NNN+ jobs" text relabels into the new language without a second
 // network call - see applyLang() below and the comment at its call site.
 var LAST_DAILY_COUNT_TXT = null;
+// Public counts come from /api/stats/live, which reads public_numbers.build() - the one
+// definition the blog, the MCP server and the investor pages share. Formatted in the
+// visitor's own convention: these were hardcoded 'en-IN', so a French visitor read
+// "6,82,152". With the UI switched to a language, that language's grouping; otherwise the
+// browser's own locale.
+var LAST_PUBLIC_NUMBERS = null;
+function fmtCount(n){
+  var l = (typeof currentLang === "function") ? currentLang() : "";
+  try { return Number(n).toLocaleString(l && l !== "en" ? l : undefined); } catch (e) { return String(n); }
+}
 function applyDailyCountText(){
-  if (!LAST_DAILY_COUNT_TXT) return;
-  Array.prototype.forEach.call(document.querySelectorAll(".live-dailycount"), function(el){
-    // The hardcoded " jobs" here used to override whatever language the h2 around it
-    // was in - the exact "translates the header but not the generated content" bug
-    // this batch fixes elsewhere, just hiding inside a live-count updater instead of
-    // static markup.
-    el.textContent = el.classList.contains("hl") ? LAST_DAILY_COUNT_TXT + " " + t("jobs", "jobs") : LAST_DAILY_COUNT_TXT;
-  });
+  var s = LAST_PUBLIC_NUMBERS;
+  if (!s) return;
+  function each(nodes, fn){ Array.prototype.forEach.call(nodes, fn); }
+  var checked = Number(s.checked_24h) || 0, boards = Number(s.boards_live) || 0, jobs = Number(s.live_postings) || 0;
+  if (checked > 0) {
+    // An exact count: no "+". The hardcoded " jobs" here used to override whatever
+    // language the h2 around it was in, so the word comes from t().
+    var dtxt = fmtCount(checked);
+    each(document.querySelectorAll(".live-dailycount"), function(el){ el.textContent = el.classList.contains("hl") ? dtxt + " " + t("jobs", "jobs") : dtxt; });
+    var sc = $("stat-scraped");
+    if (sc) { sc.textContent = dtxt; sc.parentNode.style.display = ""; }
+    ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
+  }
+  if (boards > 0) {
+    var st = $("stat-targets");
+    if (st) { st.textContent = fmtCount(boards); st.parentNode.style.display = ""; }
+    each(document.querySelectorAll(".live-targetcount"), function(el){ el.textContent = fmtCount(boards); });
+  }
+  if (jobs > 0) each(document.querySelectorAll(".live-jobcount"), function(el){ el.textContent = fmtCount(jobs); });
+  // The sentences that hold both numbers stay hidden until both are real. They used to
+  // ship "42,000+" and "4,000+" in the markup and keep them whenever the read failed.
+  if (jobs > 0 && boards > 0) each(document.querySelectorAll(".live-only"), function(el){ el.style.display = ""; });
+  if (boards > 0) renderSourcesMarquee();
 }
 
 function fetchLiveLandingStats(){
   fetch("/api/stats/live")
     .then(function(r){ return r.json(); })
     .then(function(s){
-      // Every figure below is shown only once the endpoint reports it as a positive
-      // number. `if (s.scraped_24h)` used to skip a 0 and leave the hardcoded "40,217" /
-      // "40,000+" from the markup on screen as though it were live.
-      var scraped = Number(s.scraped_24h) || 0, targets = Number(s.total_targets) || 0;
-      var sc = $("stat-scraped");
-      if (sc && scraped > 0) {
-        sc.textContent = scraped.toLocaleString('en-IN');
-        sc.parentNode.style.display = "";
-      }
-      var st = $("stat-targets");
-      if (st && targets > 0) {
-        st.textContent = targets.toLocaleString('en-IN') + "+";
-        st.parentNode.style.display = "";
-      }
-      // The catalogue size was hardcoded as "92,000+" in three places while the index
-      // actually held ~42k. Overstating it is the same class of problem as the fabricated
-      // per-job metadata this codebase already removed - and it is checkable by the user
-      // the moment they scroll the feed. Drive it from the real count instead.
-      if (s.total_jobs) {
-        var txt = Number(s.total_jobs).toLocaleString('en-IN') + "+";
-        Array.prototype.forEach.call(document.querySelectorAll(".live-jobcount"), function(el){
-          el.textContent = txt;
-        });
-      }
-      // The daily crawl rate and the company count were hardcoded too, and both were
-      // wrong in the direction that matters: a visitor can check them. The rate claim in
-      // particular is the one a reader can least verify and we can least defend, so it
-      // comes from scraped_24h or it does not get made.
-      if (scraped > 0) {
-        // Cached so applyLang() can redraw the translated " jobs" word on a later
-        // language switch without another network round trip just to relabel one word.
-        // No "+": it is an exact count, and "over 2,889+" said the same thing twice.
-        LAST_DAILY_COUNT_TXT = scraped.toLocaleString('en-IN');
+      // Shown only once the endpoint reports a positive number: a failed read is absent,
+      // never a specific, confident, wrong figure.
+      if (s && s.numbers && Number(s.numbers.live_postings) > 0) {
+        LAST_PUBLIC_NUMBERS = s.numbers;
         applyDailyCountText();
-        ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
-      }
-      if (s.total_targets) {
-        var ttxt = Number(s.total_targets).toLocaleString('en-IN') + "+";
-        Array.prototype.forEach.call(document.querySelectorAll(".live-targetcount"), function(el){
-          el.textContent = ttxt;
-        });
       }
     }).catch(function(){});
 }
@@ -16749,15 +16754,21 @@ function ensureLandingLight(){
 }
 
 /* ── Live Marquee Ticker Setup ───────────────────────── */
+// The board count leads the band once /api/stats/live has it. It was a hardcoded
+// '4,962+ career pages' while the index read nearly three times that many.
 var SOURCES_LIST = [
-  '4,962+ career pages', 'Greenhouse', 'Lever', 'Workday', 'Ashby',
+  'Greenhouse', 'Lever', 'Workday', 'Ashby',
   'Eightfold', 'SmartRecruiters', 'iCIMS', 'Naukri', 'Indeed', 'Internshala', 'RemoteOK', 'Campus portals'
 ];
-var band = document.getElementById('band');
-if (band) {
-  var bHtml = SOURCES_LIST.map(function(s){ return '<span>' + s + '</span>'; }).join('');
+function renderSourcesMarquee(){
+  var band = document.getElementById('band');
+  if (!band) return;
+  var n = LAST_PUBLIC_NUMBERS && Number(LAST_PUBLIC_NUMBERS.boards_live);
+  var items = (n > 0 ? [fmtCount(n) + ' ' + t('career_pages_word', 'career pages')] : []).concat(SOURCES_LIST);
+  var bHtml = items.map(function(s){ return '<span>' + esc(s) + '</span>'; }).join('');
   band.innerHTML = bHtml + bHtml;
 }
+renderSourcesMarquee();
 
 /* ── Clerk Authentication State Sync ─────────────────── */
 // Retract the header on the way down, restore it on the way up. The 6px deadband stops

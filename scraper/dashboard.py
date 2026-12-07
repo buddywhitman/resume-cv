@@ -77,6 +77,7 @@ import webhook_handlers
 from security_engine import verify_resend_webhook
 import public_api
 import resume_parser
+import public_numbers
 import taxonomy
 import inference
 import dodo_payments
@@ -315,19 +316,23 @@ def _single_flight(key: str):
 
 
 def _build_stats_live():
-    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok."""
+    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok.
+
+    The numbers come from public_numbers.build(), the one definition every public page
+    shares. The original keys stay for existing readers; `numbers` carries the full set
+    with its as-of time."""
     total_jobs = total_targets = scraped_24h = 0
+    numbers = {}
     ok = False
     try:
         if db_pool:
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
-                    total_jobs = cur.fetchone()[0]
-                    cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
-                    total_targets = cur.fetchone()[0]
-                    # Active rows only: an inactive row re-touched by the purge is not a live listing.
+                    numbers = public_numbers.build(cur)
+                    total_jobs = numbers["live_postings"]
+                    total_targets = numbers["employers"]
+                    # Rows first seen in the last 24 hours ("fresh"), as before.
                     cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
                     scraped_24h = cur.fetchone()[0]
                 ok = True
@@ -335,8 +340,10 @@ def _build_stats_live():
                 db_pool.putconn(conn)
     except Exception as e:
         log.warning(f"Error fetching live stats: {e}")
+        numbers = {}
     return ({"total_jobs": total_jobs, "total_targets": total_targets,
-             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h}, ok)
+             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h,
+             "numbers": numbers}, ok)
 
 
 def _build_taxonomy_payload():
@@ -12747,7 +12754,7 @@ def render_blog_hub(active_tag=None) -> str:
 <main class="blog-hub">
   <section class="blog-hero">
     <h1>Engineering &amp; Labor Market Intelligence</h1>
-    <p>Empirical analyses of 460k+ live jobs, 17 ATS platforms, and global tech hiring dynamics.</p>
+    <p>Empirical analyses of live hiring, read from {public_numbers.boards_phrase()}. Each post states the date of the data it uses.</p>
   </section>
   <nav class="blog-tags-nav" aria-label="Topic filter">
     {tags_html}
