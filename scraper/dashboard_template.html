@@ -6626,6 +6626,12 @@ function detectLang(){
 
 function maybeSuggestLang(){
   try { if (localStorage.getItem(LANG_ASKED_KEY)) return; } catch (e) { return; }
+  // This runs twice by design (on a timer, and again when /api/pricing brings the edge's
+  // country), and for a reader both calls agree on, the second used to build a second bar
+  // over the first. Both carried id="langYes"/"langNo", so the second call's lookup by that id
+  // bound the FIRST bar's buttons and the bar on top had no handlers at all: a French
+  // reader clicked Oui or Non and nothing happened, on every visit. One bar, ever.
+  if (document.querySelector(".lang-bar")) return;
   var lang = detectLang();
   if (!lang || lang === currentLang()) return;
   var d = I18N[lang];
@@ -6635,17 +6641,28 @@ function maybeSuggestLang(){
   bar.setAttribute("aria-label", "Language suggestion");
   bar.innerHTML =
     '<span class="lang-bar-msg">' + esc(d.lang_prompt) + '</span>' +
-    '<button class="btn sm primary" id="langYes">' + esc(d.lang_yes) + '</button>' +
-    '<button class="btn sm" id="langNo">' + esc(d.lang_no) + '</button>';
+    '<button type="button" class="btn sm primary" id="langYes">' + esc(d.lang_yes) + '</button>' +
+    '<button type="button" class="btn sm" id="langNo">' + esc(d.lang_no) + '</button>';
   document.body.appendChild(bar);
+  // The analytics-consent banner is pinned to the bottom at the maximum z-index, and on a
+  // phone it covered this bar's buttons. Sit above it while it is showing.
+  function place(){
+    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    var lift = (cb && cb.getClientRects().length) ? (window.innerHeight - cb.getBoundingClientRect().top + 12) : 16;
+    bar.style.bottom = Math.max(16, lift) + "px";
+  }
+  place();
+  var timer = setInterval(function(){ if (!bar.isConnected) clearInterval(timer); else place(); }, 400);
+  function close(){ clearInterval(timer); bar.remove(); }
+  // Bound to this bar's own buttons, never looked up by id.
+  var yes = bar.querySelector("#langYes"), no = bar.querySelector("#langNo");
   // Focus the accept button: for a keyboard user a bar that appears out of tab order is
   // a bar that cannot be dismissed without hunting for it.
-  var yes = $("langYes");
   yes.focus();
-  yes.onclick = function(){ setLang(lang); bar.remove(); };
-  $("langNo").onclick = function(){
+  yes.onclick = function(){ close(); setLang(lang); };
+  no.onclick = function(){
     try { localStorage.setItem(LANG_ASKED_KEY, "1"); } catch (e) {}
-    bar.remove();
+    close();
   };
 }
 
