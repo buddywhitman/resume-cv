@@ -208,16 +208,29 @@ async def check(client, url: str) -> dict:
         return {"state": UNKNOWN, "reason": type(e).__name__[:40], "http_status": None}
 
 
-async def probe_many(rows: list, concurrency: int = 24, per_host: int = 2) -> list:
-    """Check rows ({id, url, ...}) with a global and a per-host concurrency limit."""
+async def probe_many(rows: list, concurrency: int = 24, per_host: int = 2,
+                     budget_s: "float | None" = None) -> list:
+    """Check rows ({id, url, ...}) with a global and a per-host concurrency limit.
+
+    `budget_s` is a wall-clock budget: once it has elapsed no new probe starts, and the rows
+    that never got a turn are simply absent from the result (they stay due and are retried by
+    the next sweep). Rows arrive priority-ordered (clicked first, never-checked next), and the
+    semaphores are FIFO, so a short budget still covers the rows that matter most. Without a
+    budget a runner timeout discards every result, so nothing is ever verified - the failure
+    this guards against. The per-host slot is taken before the global one: the other way round,
+    a run of rows from one host parks every global slot behind that host's limit.
+    """
     gate = asyncio.Semaphore(concurrency)
     hosts: dict[str, asyncio.Semaphore] = {}
     out = []
+    deadline = None if budget_s is None else time.monotonic() + budget_s
     async with _client(TIMEOUT_S) as client:
         async def one(row):
             host = urlsplit(row["url"]).netloc.lower()
             hs = hosts.setdefault(host, asyncio.Semaphore(per_host))
-            async with gate, hs:
+            async with hs, gate:
+                if deadline is not None and time.monotonic() >= deadline:
+                    return
                 res = await check(client, row["url"])
             out.append({**row, **res, "checked_ts": time.time()})
         await asyncio.gather(*(one(r) for r in rows))
@@ -389,6 +402,8 @@ def main(argv=None):
     p = sub.add_parser("probe"); p.add_argument("--in", dest="inp", required=True); p.add_argument("--out", required=True)
     p.add_argument("--shard", default="0/1"); p.add_argument("--concurrency", type=int, default=24)
     p.add_argument("--per-host", type=int, default=2)
+    p.add_argument("--budget-seconds", type=float, default=None,
+                   help="stop starting probes after this long and write what finished (exit 0)")
     a = sub.add_parser("apply"); a.add_argument("--in", dest="inp", nargs="+", required=True)
     a.add_argument("--apply", action="store_true")
     s = sub.add_parser("sweep"); s.add_argument("--limit", type=int, default=2000)
@@ -405,12 +420,12 @@ def main(argv=None):
         i, n = (int(x) for x in args.shard.split("/"))
         rows = [r for r in _read_jsonl([args.inp]) if r["id"] % n == i]
         t0 = time.time()
-        res = asyncio.run(probe_many(rows, args.concurrency, args.per_host))
+        res = asyncio.run(probe_many(rows, args.concurrency, args.per_host, args.budget_seconds))
         _write_jsonl(args.out, res)
         by = {}
         for r in res:
             by[r["state"]] = by.get(r["state"], 0) + 1
-        print(f"shard {i}/{n}: probed {len(res)} in {time.time() - t0:.0f}s {by} -> {args.out}")
+        print(f"shard {i}/{n}: probed {len(res)} of {len(rows)} in {time.time() - t0:.0f}s {by} -> {args.out}")
     elif args.cmd == "apply":
         conn = _connect()
         stats = apply_results(conn, _read_jsonl(args.inp), args.apply)
