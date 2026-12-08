@@ -45,6 +45,12 @@
   the posting said nothing. All three now return `unspecified`, and **`visa_supported` is tri-state**
   (True sponsors / False explicitly refuses / None never said) - reporting "not mentioned" as False told
   every international seeker that no job sponsors.
+- **An offer needs the employer saying it** (`detect_visa_support`, 2026-12-07). The old offer list counted
+  any mention (`h-1b`, `stem opt`, `employment pass`), so refusals that named a visa, application-form
+  questions and HR duties were published as "Sponsors visa (stated)". Refusals are now matched across the
+  words between the negation and "sponsor"; questions state nothing; a refusal anywhere beats an offer; when
+  in doubt the answer is None. Add new live wording to `tests/test_visa_detection.py`. Re-read stored rows
+  with `python retag_jobs.py --visa` (dry run), then `--apply` (writes `visa_undo_*.json`).
 - **Location classification** (`classify_market_location_scope`, ADR 016) reads a location most-specific-signal
   first - explicit country, then US state / Canadian province, then stated-remote, then an unambiguous city -
   and returns **`unspecified`** (never `remote`) when it can't tell. The old version matched a hardcoded city

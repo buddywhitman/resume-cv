@@ -47,3 +47,31 @@ class AnalyticsConsent(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConsentBannerDesign(unittest.TestCase):
+    """Design brief T7: equal-weight buttons, brand colours, page padded while open, and the
+    app template's copy identical to _GTM_HEAD's (they drifted once: the landing page kept the
+    old black box after _GTM_HEAD was restyled)."""
+
+    def test_template_banner_matches_gtm_head(self):
+        import dashboard as d
+        from pathlib import Path
+        tpl = (Path(d.__file__).parent / "dashboard_template.html").read_text()
+        g = d._GTM_HEAD.split("\n")
+        start = next(i for i, l in enumerate(g) if l.startswith("var dk="))
+        end = next(i for i, l in enumerate(g) if l.startswith("document.body.appendChild(b)"))
+        for line in g[start:end]:
+            self.assertIn(line, tpl)
+
+    def test_accept_is_ink_on_lime_and_decline_has_equal_weight(self):
+        import dashboard as d
+        self.assertIn("background:#CCFF33;color:#14120f", d._GTM_HEAD)
+        self.assertNotIn("background:#111;color:#fff", d._GTM_HEAD)
+        self.assertIn("data-c=\"denied\" style=\"'+bs+'", d._GTM_HEAD)
+        self.assertIn("data-c=\"granted\" style=\"'+bs+'", d._GTM_HEAD)
+
+    def test_page_is_padded_while_open_and_restored_after(self):
+        import dashboard as d
+        self.assertIn("document.body.style.paddingBottom=(b.offsetHeight+24)+'px'", d._GTM_HEAD)
+        self.assertIn("document.body.style.paddingBottom=pad", d._GTM_HEAD)

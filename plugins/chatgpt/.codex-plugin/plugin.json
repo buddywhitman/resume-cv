@@ -16,7 +16,7 @@
   "interface": {
     "displayName": "Employed Job Search",
     "shortDescription": "Live job search",
-    "longDescription": "Employed finds open jobs. Ask in plain language and it searches live postings read directly from about 5,000 employers' own career pages and applicant-tracking systems, filtered by role, seniority, location, work mode, skills and visa signals. Each result shows the employer, location, how recently it was posted and a link to apply on the employer's own site. You can also look up an employer's hiring profile (seniority mix, locations, technologies) and count how many roles match a search. It is read-only: it never applies for you or changes your account. Sign in with your Employed account; the connector uses the API allowance of a Pro or Ultimate plan. Visa sponsorship marked likely is an inference, not a guarantee.",
+    "longDescription": "Employed finds open jobs. Ask in plain language and it searches live postings read directly from employers' own career pages and applicant-tracking systems, filtered by role, seniority, location, work mode, skills and visa signals. Each result shows the employer, location, how recently it was posted and a link to apply on the employer's own site. You can also look up an employer's hiring profile (seniority mix, locations, technologies) and count how many roles match a search. It is read-only: it never applies for you or changes your account. Sign in with your Employed account; the connector uses the API allowance of a Pro or Ultimate plan. Visa sponsorship marked likely is an inference, not a guarantee.",
     "developerName": "Guaq AI",
     "category": "Business & Operations",
     "capabilities": ["Interactive", "Read"],

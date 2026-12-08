@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -244,19 +245,15 @@ class TestTemplateReadsBothClocks(unittest.TestCase):
         self.assertIn("live-targetcount", self.tpl)
         # Every "N open positions across M career pages" line stays hidden until both
         # live numbers arrive, so the page never shows a number nobody measured.
-        lines = re.findall(r'<[^>]*class="[^"]*live-stats[^"]*"[^>]*>', self.tpl)
+        lines = re.findall(r'<[^>]*class="[^"]*live-only[^"]*"[^>]*>', self.tpl)
         self.assertEqual(len(lines), 2, lines)
         for tag in lines:
             self.assertIn('display:none', tag)
-        # Each count means what its label says (dashboard.py, _build_stats_live): boards
-        # with a live posting, not distinct employer names; postings re-read in 24 h,
-        # not postings first inserted in 24 h.
-        src = dashboard_src()
-        b = src[src.index("def _build_stats_live"):]
-        b = b[:b.index("\ndef ")]
-        self.assertIn("COUNT(DISTINCT target_id)", b)
-        self.assertNotIn("COUNT(DISTINCT company)", b)
-        self.assertIn("last_seen_at >= NOW() - INTERVAL '24 hours'", b)
+        # Each count means what its label says (public_numbers.build, read by _build_stats_live):
+        # boards with a live posting, not distinct employer names; postings confirmed in 24 h.
+        src = (Path(__file__).parent.parent / "public_numbers.py").read_text(encoding="utf-8")
+        self.assertIn("COUNT(DISTINCT target_id) FILTER (WHERE is_aggregator IS NOT TRUE)", src)
+        self.assertIn("COALESCE(last_seen_at, scraped_at) >= NOW() - INTERVAL '24 hours'", src)
 
     def test_mcp_and_connector_copy_has_no_frozen_employer_count(self):
         """Directories cache the MCP instructions and tool descriptions, so they carry no

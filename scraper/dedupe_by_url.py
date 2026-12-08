@@ -18,14 +18,43 @@ mechanism used everywhere else here, with an undo file.
 import argparse
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import psycopg2
 from dotenv import load_dotenv
 
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+
+# Query parameters that say where a visitor came from, never which posting it is. Anything else
+# stays: many career sites identify the job by a parameter (?gh_jid=123, ?jobId=...), so
+# dropping the whole query string would merge different roles.
+_TRACKING = re.compile(r"^(utm_.*|gh_src|src|source|ref|referrer|lever-source|lever-origin|"
+                       r"fbclid|gclid|mc_.*|trk|trackingid)$", re.I)
+_LOCALE = re.compile(r"^[a-z]{2}[-_][A-Za-z]{2}$")
+
+
+def canonical_url(url: str) -> str:
+    """One key for one posting however its URL is spelled.
+
+    Folds what differs between copies of the same role: scheme, `www.`, host case, a trailing
+    slash, the fragment, tracking parameters, and a leading locale segment (Workday serves the
+    same posting at `/en-US/Site/job/X` and `/Site/job/X`, and two targets reading one tenant
+    produced both - the largest class of cross-target duplicates in the staleness audit).
+    Path case is kept: ATS job ids are case-sensitive.
+    """
+    p = urlsplit((url or "").strip())
+    host = p.netloc.lower()
+    host = host[4:] if host.startswith("www.") else host
+    parts = [s for s in p.path.split("/") if s]
+    if parts and _LOCALE.match(parts[0]):
+        parts = parts[1:]
+    query = urlencode(sorted((k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
+                             if not _TRACKING.match(k)))
+    return host + "/" + "/".join(parts) + ("?" + query if query else "")
 
 
 def main():
@@ -35,28 +64,34 @@ def main():
     args = ap.parse_args()
 
     conn = psycopg2.connect(args.dsn)
+    # Keep the newest-confirmed row per canonical URL; the rest are the same posting. Streamed
+    # through a server-side cursor: the key is computed in Python (the rules above are not
+    # expressible as one safe SQL expression) and 700k rows must not sit in memory as tuples.
+    best = {}                       # key -> (last_seen_ts, id, target_id)
+    losers, cross_target = [], 0
+    with conn.cursor(name="dedupe_scan") as cur:
+        cur.itersize = 20000
+        cur.execute("SELECT id, url, target_id, EXTRACT(EPOCH FROM last_seen_at) FROM jobs "
+                    "WHERE is_active AND url IS NOT NULL AND url <> ''")
+        for jid, url, tid, ts in cur:
+            k = canonical_url(url)
+            cur_best = best.get(k)
+            rank = (ts if ts is not None else -1.0, jid)
+            if cur_best is None:
+                best[k] = (rank, jid, tid)
+            elif rank > cur_best[0]:
+                losers.append(cur_best[1]); cross_target += cur_best[2] != tid
+                best[k] = (rank, jid, tid)
+            else:
+                losers.append(jid); cross_target += cur_best[2] != tid
     with conn.cursor() as cur:
-        # Keep the newest row per URL; everything older with that URL is the same posting.
-        cur.execute(
-            """
-            SELECT id FROM (
-                SELECT id,
-                       ROW_NUMBER() OVER (
-                           PARTITION BY rtrim(url, '/')
-                           ORDER BY last_seen_at DESC NULLS LAST, id DESC
-                       ) AS rn
-                FROM jobs
-                WHERE is_active AND url IS NOT NULL AND url <> ''
-            ) x WHERE rn > 1;
-            """
-        )
-        losers = [r[0] for r in cur.fetchall()]
-
         cur.execute("SELECT count(*) FROM jobs WHERE is_active;")
         active = cur.fetchone()[0]
+    conn.rollback()
 
     print(f"active rows:            {active}")
-    print(f"redundant duplicates:   {len(losers)}  ({len(losers)/max(active,1):.1%})")
+    print(f"redundant duplicates:   {len(losers)}  ({len(losers)/max(active,1):.1%})"
+          f"  of which across different targets: {cross_target}")
     print(f"rows after collapse:    {active - len(losers)}")
 
     if not args.apply:
