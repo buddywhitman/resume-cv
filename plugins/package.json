@@ -1,6 +1,6 @@
 {
   "name": "employed-plugins",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Search live jobs verified on real employer ATS boards, research employers' hiring, and brief hiring markets with Employed by Guaq AI.",
   "license": "MIT",

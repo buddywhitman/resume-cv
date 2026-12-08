@@ -8687,6 +8687,10 @@ function fmtPayNum(v, comp){
     return v >= 100000 ? (Math.round(v / 10000) / 10).toString().replace(/\.0$/, "") + "L"
                        : Math.round(v).toLocaleString();
   }
+  /* A monthly 3,500 shown as "4k" is a different salary, so these print in full. */
+  if (comp.period === "month" || comp.period === "week") {
+    return Math.round(v).toLocaleString("en-US");
+  }
   return Math.round(v / 1000).toLocaleString() + "k";
 }
 function fmtPay(comp){
@@ -17469,7 +17473,7 @@ function ensureLandingLight(){
 
 /* ── Live Marquee Ticker Setup ───────────────────────── */
 // The board count leads the band once /api/stats/live has it. It was a hardcoded
-// '4,962+ career pages' while the index read nearly three times that many.
+// a frozen 4,962 board count while the index read nearly three times that many.
 var SOURCES_LIST = [
   'Greenhouse', 'Lever', 'Workday', 'Ashby',
   'Eightfold', 'SmartRecruiters', 'iCIMS', 'Naukri', 'Indeed', 'Internshala', 'RemoteOK', 'Campus portals'
