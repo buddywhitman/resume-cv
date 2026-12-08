@@ -454,7 +454,7 @@ def cap_intel_query(sub: str, query: dict, ent: dict):
     cap = (ent or {}).get("intel_history_days")
     if not cap:
         return query
-    if sub == "earnings":
+    if sub in ("earnings", "signals"):      # signals needs >= 60 days of history; a capped tier cannot have it
         return None
     q = {k: list(v) for k, v in query.items() if k not in ("_hist", "api_key")}
     q["days"] = [str(max(1, int(orgs.clamp_days((q.get("days") or [""])[0], ent))))]
