@@ -81,6 +81,7 @@ Comma lists, OR within a param, AND across params: `country`, `city`, `function`
 | `lm_peers` | `company=`, optional `peers=` | benchmark table, auto peers from `signals.talent_competitors` + same sector/stage |
 | `lm_screener` | `listed=private` default, `min_roles`, `sort` | private/unlisted employers ranked by 30d same-store growth, with stage, sector, function focus |
 | `lm_market_map` | `kw=` skills/concept keywords | companies hiring for the theme: matching roles, focus (share of their roles), growth, listing/stage |
+| `lm_programmes` `lm_programme` `lm_programme_compare` `lm_unit` `lm_unit_compare` `lm_match` `lm_skill_groups` | see [b2b-personas-api.md](b2b-personas-api.md#universities-workspace-labour_market_edupy-programmespy-syllabus_parserpy) | the universities workspace: generic programme taxonomy, per-programme and per-unit demand, how custom skills are matched |
 | `lm_radar` | `kw=` + `companies=` (portfolio) | `entrants` (first matching role within 30d, none earlier), `contracting` (same-store down >= 30% over 30d on base >= 20), `overlap` (competitors hiring for the portfolio's top skills) |
 
 ## Frontend: persona workspaces inside `intelScreen`
@@ -196,3 +197,19 @@ A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HE
   (Bangalore ~6k: the previous card applied the active filters silently; the unfiltered city count is now shown.)
 
 Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).
+
+## Universities workspace (2026-12-07)
+
+Product rule: nothing in the UI, code defaults, seeds or fixtures names an institution. A university uploads its brochures, course plans and syllabi (PDF, DOCX, TXT) or picks
+programmes from a generic taxonomy (level, discipline, programme, specialisation); its own campuses, schools and cities are defined by the user.
+
+Tabs (`edu_*`): Entry-level snapshot, Skill demand (every skill grouped by field; add a custom skill and see how it is matched first), Compare concepts (same preview for custom
+concepts), **My programmes** (document upload, review and confirm, catalogue picker, per-programme level / specialisation / skills), Curriculum check (any saved programme or all of them),
+Programme demand (pivots), **Programme insights** (roles, employers and outreach list, cities with the user's recruiting cities first, skills gap and emerging skills, degree level,
+internships and apprenticeships, stated entry pay, named graduating years, trend, roles abroad stating visa sponsorship, new employers), **Compare** (programme vs programme; campus,
+school or peer defined as name + cities + programmes), Placement outreach, **Report and evidence** (printable report; CSV of every figure with basis and date under suggested NAAC / NIRF evidence slots,
+market side only: the institution's own placement, salary and higher-study outcomes are never guessed).
+
+Rules specific to this workspace: thin programmes widen in labelled steps with the count at each step; stated and inferred stay apart (pay and visa are stated only; batches are a floor);
+peers are compared on market demand only; every list is dense or says exactly why it is empty and what to do; secondary controls sit behind a Filters button below 700 px; cards are native
+`<details>` (`iaCollapseCard`, `iaCollapsible`), tables collapse into labelled rows on phones (`iaTableCards`); dropdowns act the moment a value is chosen (the one shared picker: `iaCombo` for a single choice, `iaChipField` for chips; local option lists or remote `lm_search` kinds, strict or free).
