@@ -170,6 +170,21 @@ class TestSitemapSingleFetch(Base):
         self.assertEqual([r["job_id"] for r in out], ["R-101"])
         self.assertFalse(any("169.254" in u for u in site.log))
 
+    def test_off_site_redirect_and_other_port_are_refused(self):
+        site_cfg = {"url": "https://careers.example.com/sitemap.xml"}
+        self.assertFalse(cs.same_site("https://careers.example.com:8443/x", site_cfg))
+        self.assertFalse(cs.same_site("https://evil.example.net/x", site_cfg))
+        self.assertTrue(cs.same_site("https://careers.example.com/x", site_cfg))
+
+        def handler(request):
+            return httpx.Response(302, headers={"location": "http://169.254.169.254/latest"})
+
+        async def go():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+                return await cs.polite_get(c, "https://careers.example.com/sitemap.xml", site=site_cfg)
+        with self.assertRaises(cs.SiteBlocked):
+            run(go())
+
     def test_dtd_anywhere_in_the_body_is_refused(self):
         late = SITEMAP + " " * 6000 + '<!DOCTYPE x [<!ENTITY a "b">]>'
         self.assertEqual(cs.parse_sitemap(late), ([], []))

@@ -49,16 +49,23 @@ _host_locks: dict[str, asyncio.Lock] = {}
 _host_last: dict[str, float] = {}
 
 
-def same_site(url: str, site: dict) -> bool:
-    """Only http(s) URLs on the configured site's own host (or `site.hosts`) are ever fetched:
-    sitemap children, detail URLs and listing links come from third-party content and must
-    not steer this reader at another host (SSRF, private addresses, a different employer)."""
+def _origin_key(url: str):
     p = urllib.parse.urlsplit(url)
-    if p.scheme not in ("http", "https") or not p.hostname:
+    return (p.scheme, (p.hostname or "").lower(), p.port or (443 if p.scheme == "https" else 80))
+
+
+def same_site(url: str, site: dict) -> bool:
+    """Only http(s) URLs on the configured site's own host and port (or `site.hosts`, any
+    port 80/443) are ever fetched: sitemap children, detail URLs, listing links and redirect
+    targets come from third-party content and must not steer this reader at another host
+    (SSRF, private addresses, a different employer)."""
+    scheme, host, port = _origin_key(url)
+    if scheme not in ("http", "https") or not host:
         return False
-    allowed = {urllib.parse.urlsplit(u).hostname for u in ([site.get("url")] + list(site.get("urls") or []))}
-    allowed |= {h.lower() for h in site.get("hosts", [])}
-    return p.hostname.lower() in {h.lower() for h in allowed if h}
+    own = {_origin_key(u)[1:] for u in ([site.get("url")] + list(site.get("urls") or [])) if u}
+    if (host, port) in own:
+        return True
+    return host in {h.lower() for h in site.get("hosts", [])} and port in (80, 443)
 
 
 class SiteBlocked(Exception):
@@ -110,25 +117,38 @@ def retry_after_seconds(value: Optional[str]) -> float:
         return 0.0
 
 
-async def _get_spaced(client, url, host, headers, timeout):
-    """One GET, host-spaced, body read in chunks and cut at BODY_LIMIT (never buffered whole).
-    Returns (response, text)."""
-    gap = MIN_HOST_GAP - (time.monotonic() - _host_last.get(host, 0.0))
-    if gap > 0:
-        await asyncio.sleep(gap)
-    async with client.stream("GET", url, headers=headers, timeout=timeout) as r:
-        body = bytearray()
-        if r.status_code == 200 and int(r.headers.get("content-length") or 0) <= BODY_LIMIT * 4:
-            async for chunk in r.aiter_bytes():
-                body += chunk
-                if len(body) >= BODY_LIMIT:
-                    break
-        _host_last[host] = time.monotonic()
-        return r, bytes(body[:BODY_LIMIT]).decode(r.encoding or "utf-8", "replace")
+MAX_REDIRECTS = 3
+
+
+async def _get_spaced(client, url, host, headers, timeout, site=None):
+    """One GET, host-spaced. Redirects are followed by hand (each hop must stay on the site),
+    the body is read raw (Accept-Encoding: identity, no decompression amplification) in chunks
+    and cut at BODY_LIMIT. Returns (response, text)."""
+    headers = {**headers, "Accept-Encoding": "identity"}
+    for _ in range(MAX_REDIRECTS + 1):
+        gap = MIN_HOST_GAP - (time.monotonic() - _host_last.get(host, 0.0))
+        if gap > 0:
+            await asyncio.sleep(gap)
+        async with client.stream("GET", url, headers=headers, timeout=timeout, follow_redirects=False) as r:
+            _host_last[host] = time.monotonic()
+            if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
+                url = urllib.parse.urljoin(url, r.headers["location"])
+                if site is not None and not same_site(url, site):
+                    raise SiteBlocked(f"000 off-site redirect to {url}")
+                host = urllib.parse.urlsplit(url).netloc.lower()
+                continue
+            body = bytearray()
+            if r.status_code == 200 and r.headers.get("content-encoding", "identity") == "identity"                     and int(r.headers.get("content-length") or 0) <= BODY_LIMIT * 4:
+                async for chunk in r.aiter_raw():
+                    body += chunk
+                    if len(body) >= BODY_LIMIT:
+                        break
+            return r, bytes(body[:BODY_LIMIT]).decode(r.encoding or "utf-8", "replace")
+    raise SiteBlocked("000 too many redirects")
 
 
 async def polite_get(client: httpx.AsyncClient, url: str, validators: Optional[dict] = None,
-                     accept: str = "*/*", timeout: float = 20.0):
+                     accept: str = "*/*", timeout: float = 20.0, site: Optional[dict] = None):
     """One conditional GET: serialised per host, MIN_HOST_GAP apart. Returns
     (status, text, validators). 304 -> (304, None, validators). 403/429 raise SiteBlocked
     (a 429 with a short Retry-After is waited out once). Other 4xx/5xx raise httpx.HTTPStatusError."""
@@ -141,11 +161,11 @@ async def polite_get(client: httpx.AsyncClient, url: str, validators: Optional[d
         if validators.get("last_modified"):
             headers["If-Modified-Since"] = validators["last_modified"]
     async with lock:
-        r, text = await _get_spaced(client, url, host, headers, timeout)
+        r, text = await _get_spaced(client, url, host, headers, timeout, site)
         wait = retry_after_seconds(r.headers.get("retry-after")) if r.status_code == 429 else 0.0
         if 0 < wait <= MAX_RETRY_AFTER:   # a short 429 is waited out once
             await asyncio.sleep(wait)
-            r, text = await _get_spaced(client, url, host, headers, timeout)
+            r, text = await _get_spaced(client, url, host, headers, timeout, site)
     if r.status_code in (403, 429):
         raise SiteBlocked(f"{r.status_code} from {host}")
     if r.status_code == 304:
@@ -344,7 +364,7 @@ class CustomSiteReader:
             else:
                 raise ValueError(f"unknown custom site kind {site['kind']!r}")
         except SiteBlocked as e:
-            mark_blocked(state, int(str(e)[:3]))
+            mark_blocked(state, int(str(e)[:3] or 0))
             save_state(tid, state)
             log.warning("[%s] %s; stopped, backing off", tid, e)
             return None
@@ -353,15 +373,15 @@ class CustomSiteReader:
         save_state(tid, state)
         return records
 
-    async def _page(self, url: str, slot: dict, accept: str = "*/*"):
-        status, text, val = await polite_get(self.client, url, slot.get("val"), accept)
+    async def _page(self, url: str, slot: dict, site: dict, accept: str = "*/*"):
+        status, text, val = await polite_get(self.client, url, slot.get("val"), accept, site=site)
         if status != 304:
             slot["val"] = val
         return status, text
 
     async def _feed(self, site: dict, state: dict) -> list[dict]:
         slot = state.setdefault("feed", {})
-        status, text = await self._page(site["url"], slot, "application/rss+xml, application/atom+xml, */*")
+        status, text = await self._page(site["url"], slot, site, "application/rss+xml, application/atom+xml, */*")
         if status != 304:
             slot["records"] = parse_feed(text or "")
         return slot.get("records", [])
@@ -371,7 +391,7 @@ class CustomSiteReader:
         link_re = re.compile(site["job_url"]) if site.get("job_url") else None
         for url in site["urls"]:
             slot = pages.setdefault(url, {})
-            status, text = await self._page(url, slot, "text/html")
+            status, text = await self._page(url, slot, site, "text/html")
             if status != 304:
                 recs = jsonld_records(extract_jsonld(text or ""), url)
                 if not recs and link_re:  # listing carries no markup: the links are leads, details come from each page
@@ -393,7 +413,7 @@ class CustomSiteReader:
                 continue
             seen_maps.add(sm)
             s = slot.setdefault(sm, {})
-            status, text = await self._page(sm, s, "application/xml, text/xml, */*")
+            status, text = await self._page(sm, s, site, "application/xml, text/xml, */*")
             if status != 304:
                 s["urls"], s["children"] = parse_sitemap(text or "")
             entries += [(u, lm) for u, lm in s.get("urls", []) if pattern.search(u) and same_site(u, site)]
@@ -407,6 +427,8 @@ class CustomSiteReader:
         now = time.time()
         out, live = [], set()
         for url, lastmod in entries:
+            if not same_site(url, site):   # cached/third-party URLs never skip the check
+                continue
             live.add(url)
             c = cache.get(url)
             fresh = c and (c["lastmod"] == lastmod if lastmod else now - c["fetched"] < RECHECK_DAYS * 86400)
@@ -418,7 +440,7 @@ class CustomSiteReader:
                 continue
             budget -= 1
             try:
-                status, text, val = await polite_get(self.client, url, c.get("val") if c else None, "text/html")
+                status, text, val = await polite_get(self.client, url, c.get("val") if c else None, "text/html", site=site)
             except httpx.HTTPStatusError as e:
                 if e.response.status_code in (404, 410):   # the employer took it down
                     cache.pop(url, None)
