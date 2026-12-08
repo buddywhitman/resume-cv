@@ -1,0 +1,43 @@
+# tailscale/tailscale wgengine
+From public commit history, 2026-12-08. A person's recent commit subjects are the line of work to open a message with.
+
+- **Brad Fitzpatrick · tailscale.com**: 53 commits here, last 2026-12-02 · bradfitz@tailscale.com
+  - wgengine, wgengine/magicsock, derp/derphttp: add memnet test hooks
+  - all: fix problems found by running vet and staticcheck everywhere
+  - wgengine/magicsock, control/controlclient: handle node keys moving between nodeIDs
+  - wgengine: stamp Status.AsOf when endpoints are read, strictly increasing
+- **Claus Lensbøl · tailscale.com**: 21 commits here, last 2026-11-18 · claus@tailscale.com
+  - wgengine/magicsock: remove logging from zero discokey to nonzero
+  - ipn/ipnlocal,wgengine{,/magicsock}: cleanup TSMP disco logs
+  - wgengine/magicsock: ensure discoKey nodeKey match
+  - wgengine/netstack: avoid returning from sender goroutines on error
+- **Jordan Whited · tailscale.com**: 16 commits here, last 2026-11-18 · jordan@tailscale.com
+  - wgengine/magicsock: update packetLooksLike docs
+  - go.mod,wgengine/wgcfg: bump wg-go & make crypto queue sizing cgroup-aware
+  - go.mod,wgengine/wgcfg: bump wg-go & configure staged global limit on iOS
+  - wgengine/wgcfg: add wireguard metrics for hybrid handshakes
+- **Alex Valiushko · tailscale.com**: 10 commits here, last 2026-11-20 · alexvaliushko@tailscale.com
+  - magicsock,tstun: add gauges for the number of open queues and sockets
+  - tstun,wgengine: open multiple TUN and UDP queues
+  - wgengine/magicsock: implement conn.MultiSocketBind
+  - wgengine/magicsock: apply peer MTU sockopts through net/sockopts
+- **James Tucker · tailscale.com**: 9 commits here, last 2026-10-30 · james@tailscale.com
+  - magicsock: handle UDP read feedback
+  - wgengine/netstack: disable RACK again
+  - net/tstun,wgengine/netstack: avoid deadlocks on full outbound queues
+  - feature/exitnodehealth: refine exit node warnings based on responsiveness
+- **Simon Law · tailscale.com**: 7 commits here, last 2026-11-24 · sfllaw@tailscale.com
+  - wgengine/magicsock: avoid copying lock in Test_endpoint_handlePongConnLocked
+  - tailcfg: replace int with DERPRegionID for additional type safety
+  - tailcfg,tailcfg/{nodecap,selfcap}: split capability constants to their own packages
+  - wgengine/magicsock: fix data race in TestNetworkSendErrors
+- **M. J. Fromberger · tailscale.com**: 5 commits here, last 2026-06-12 · fromberger@tailscale.com
+  - wgengine/magicsock: update netmap cache flag on receipt of a delta
+  - wgengine/magicsock: emit first-netmap latency for uncached resets too
+  - wgengine/magicsock,types/logger: add latency logs for initial peer contacts
+  - ipn/ipnlocal,wgengine/magicsock: add basic counters for cached peer connectivity
+- **Nick Khyl · tailscale.com**: 5 commits here, last 2026-12-06 · nickk@tailscale.com
+  - wgengine/winnet: call the network list manager directly, drop go-ole
+  - wgengine/magicsock: ignore netmap updates on a closed Conn
+  - various: mark hybrid-pq sessions in tailscale status
+  - net/dns,util/coalescedop: serialize and coalesce DNS flush calls on Windows

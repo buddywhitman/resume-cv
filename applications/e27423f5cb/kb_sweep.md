@@ -55,6 +55,9 @@ Posting title `Research Engineer / Scientist, Pre-training` maps to function `ml
 - L62 [research/machine/machine learning] job_titles: ["Machine Learning Engineer", "Applied Scientist", "Data Scientist", "Research Engineer", "ML Engineer Intern", "Computer Vision Engineer"]
 - L64 [machine/python/machine learning] must_keywords: [PyTorch, machine learning, deep learning, model evaluation, retrieval, ranking, experimentation, Python, SQL]
 - L97 [machine/python/machine learning] must_keywords: [statistics, time series, backtesting, Python, machine learning, probability]
+### companies/anthropic.md (2 matching lines)
+- L7 [research/scientist/pre-training] - [Research Engineer / Scientist, Pre-training](../../personal/ai/anthropic/research-engineer-scientist-pre-training/README.md) · tailored · deep
+- L8 [research] - [Research Engineer, Knowledge Team](../../personal/ai/anthropic/research-engineer-knowledge-team/README.md) · tailored · deep
 ### claims/ledger.yaml (31 matching lines)
 - L42 [machine/machine learning/scientist] title_variants: ["AI Engineer", "Software Engineer", "Founding Engineer", "Machine Learning Engineer", "Forward Deployed Engineer", "Software Development Engineer 1", "Da
 - L646 [research/anthropic] - "Allowed on research, ml-eng, ml-infra and ai-eng variants (Anthropic, Deepgram, Mistral serving-for-RL, FoSSE RL track)."
@@ -147,8 +150,6 @@ Posting title `Research Engineer / Scientist, Pre-training` maps to function `ml
 - L127 [research] note: "ORCID lists the two DOIs. School/early work: list under Publications only on research CVs, after the IEEE/Springer ones."
 - L124 [scientist] - "The Resurgence Question: A Critical Study from the Lens of Industry and Democracy (Junior Social Scientist Conference; doi 10.13140/RG.2.2.26602.59844, ORCID)"
 - L80 [research] note: "This is the 'Hologram' research prototype (entries.yaml proj-hologram / research under Dr. Kanthi M.). Keep it one system, not two."
-### companies/anthropic.md (1 matching lines)
-- L7 [research] - [Research Engineer, Knowledge Team](../../personal/ai/anthropic/research-engineer-knowledge-team/README.md) · tailored · deep
 ### dossiers/README.md (2 matching lines)
 - L21 [anthropic] | **Open source** | [open-source](open-source.md): vLLM FlowPrefill, SGLang P-EAGLE/DSpark, Vidur, QOKit, PyLegend, Anthropic SDK (every PR, honest status) | A (unmerged)
 - L19 [research] | **Research** | [or-dml-aistats](or-dml-aistats.md) · [biomedical-research](biomedical-research.md) (Sci. Reports) | S | yes |

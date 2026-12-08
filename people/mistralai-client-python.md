@@ -1,0 +1,33 @@
+# mistralai/client-python 
+From public commit history, 2026-12-08. A person's recent commit subjects are the line of work to open a message with.
+
+- **maiengineering · mistral.ai**: 25 commits here, last 2026-08-21 · engineering@mistral.ai
+  - chore: 🐝 Update SDK - Generate MISTRALAI MISTRALAI-SDK [speakeasy/mistralai-sdk-32468563619-1] 2.9.4
+  - chore: 🐝 Update SDK - Generate MISTRALAI MISTRALAI-SDK [speakeasy/mistralai-sdk-31716300632-1] 2.9.3
+  - chore: 🐝 Update SDK - Generate MISTRALAI MISTRALAI-SDK [speakeasy/mistralai-sdk-31439429658-1] 2.9.2
+  - chore: 🐝 Update SDK - Generate MISTRALAI MISTRALAI-SDK [speakeasy/mistralai-sdk-30920901473-1] 2.9.1
+- **Nelson PROIA · https://github.com/Nelson-PROIA**: 20 commits here, last 2026-11-03
+  - chore: remove lgtm.yaml
+  - fix(chat): parse structured output when reasoning returns chunked content
+  - chore: bump Speakeasy to 1.796.1
+  - ci: publish with a twine that accepts current wheel metadata
+- **Nicolas Faurie · mistral.ai**: 7 commits here, last 2026-07-23 · nicolas.faurie@mistral.ai
+  - Raise StreamDisconnectedError on SSE error frames
+  - Fix zlib decompression error in workflow encoding hook
+  - Workflows: Add JSONPatch events partial decryption
+  - Workflows: Event decryption
+- **Antoine · https://github.com/anth2o**: 5 commits here, last 2026-04-21
+  - clean: remove encoded_input for execute_workflow_and_wait_async
+  - clean: add same args in custom code execute_workflow_and_wait than in generated execute_workflow
+  - clean: add harcoded route for whoami to remove it from publicly exposed ones
+  - speakeasy: update version to 1.761.1
+- **Raquel Barbadillo**: 5 commits here, last 2026-06-19
+  - Add public telemetry tracer helper
+  - Fix SDK OpenTelemetry opt-in behavior
+  - Fix OTEL parenting for HTTPX spans
+  - Add opt-in telemetry auto-configuration
+- **Louis Sanna · https://github.com/louis-sanna-dev**: 4 commits here, last 2026-05-06
+  - ci: add required examples gate
+  - ci: align versions from generated branch output
+  - docs: add AGENTS.md guidance for generated files
+  - ci: pin Speakeasy CLI to 1.754.0

@@ -147,11 +147,11 @@
    "gpu"
   ],
   "in_kb_not_on_page": [
-   "scaling",
-   "human",
    "machine",
-   "transformer",
+   "human",
+   "scaling",
    "target",
+   "transformer",
    "hiring",
    "employers"
   ],
