@@ -19,6 +19,7 @@ $Files = @(
     "dashboard_template.html",
     "hierarchical_tagger.py",
     "taxonomy.py",
+    "public_numbers.py",
     "inference.py",
     "compensation.py",
     "suitability_scorer.py",

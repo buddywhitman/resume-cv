@@ -340,6 +340,33 @@
   is a slow OOM on a public launch. Both sorts interleave companies within a tie band (score for "match",
   hour-of-discovery for "fresh") so one tenant's batch scrape cannot fill page one.
 
+## Public numbers (2026-12-07)
+
+Every headline count a visitor or an AI host reads comes from `scraper/public_numbers.py`. Before
+this, the blog hub said "460k+ live jobs", the MCP server and every plugin listing "about 5,000
+employers", the marquee "4,962+ career pages" and the landing markup "42,000+" / "4,000+", all
+true once and none dated.
+
+- **Live set**: `public_numbers.build(cur)`, served as `numbers` in `/api/stats/live` (cached
+  15 minutes, never a fallback number on a failed read). The landing caption, footer, stat
+  tiles, eyebrow and marquee read it, and stay hidden until it reports a positive figure.
+  - `live_postings`: active rows.
+  - `employers`: distinct employer names among them.
+  - `boards_live`: targets whose last successful read is within 7 days.
+  - `ats_families`: distinct scrape methods among those.
+  - `countries`: distinct codes in `location_scopes`.
+  - `checked_24h`: active rows confirmed on their board (`COALESCE(last_seen_at, scraped_at)`) in 24 hours.
+  - `as_of`.
+- **Dated set**: `public_numbers.SNAPSHOT`, for copy that cannot query: the b2b `FACTS` headline
+  counts, the connector page, the blog hub, `guaq_mcp.py` (stdlib-only, so a literal pinned
+  by test) and `plugins/scripts/build.py`. Each sentence is built with `boards_phrase()`, which
+  rounds down and carries the month, so a reader can tell a dated figure from a live one.
+  Refresh SNAPSHOT from `build()` when the copy is re-cut, then `python plugins/scripts/build.py write`.
+- **Locale**: numbers format in the chosen UI language, or the browser's locale on English.
+  They were hard-coded `'en-IN'`, so a French visitor read "6,82,152".
+- **Guard**: `tests/test_public_numbers.py` greps the template's visible text and script strings,
+  the blog hub, the connector page, the MCP text and every plugin listing for an undated count.
+
 ## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
 
 Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,

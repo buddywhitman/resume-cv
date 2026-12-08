@@ -80,6 +80,7 @@ import webhook_handlers
 from security_engine import verify_resend_webhook
 import public_api
 import resume_parser
+import public_numbers
 import taxonomy
 import inference
 import dodo_payments
@@ -318,19 +319,23 @@ def _single_flight(key: str):
 
 
 def _build_stats_live():
-    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok."""
+    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok.
+
+    The numbers come from public_numbers.build(), the one definition every public page
+    shares. The original keys stay for existing readers; `numbers` carries the full set
+    with its as-of time."""
     total_jobs = total_targets = scraped_24h = 0
+    numbers = {}
     ok = False
     try:
         if db_pool:
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
-                    total_jobs = cur.fetchone()[0]
-                    cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
-                    total_targets = cur.fetchone()[0]
-                    # Active rows only: an inactive row re-touched by the purge is not a live listing.
+                    numbers = public_numbers.build(cur)
+                    total_jobs = numbers["live_postings"]
+                    total_targets = numbers["employers"]
+                    # Rows first seen in the last 24 hours ("fresh"), as before.
                     cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
                     scraped_24h = cur.fetchone()[0]
                 ok = True
@@ -338,8 +343,10 @@ def _build_stats_live():
                 db_pool.putconn(conn)
     except Exception as e:
         log.warning(f"Error fetching live stats: {e}")
+        numbers = {}
     return ({"total_jobs": total_jobs, "total_targets": total_targets,
-             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h}, ok)
+             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h,
+             "numbers": numbers}, ok)
 
 
 def _build_taxonomy_payload():
@@ -4580,7 +4587,8 @@ CARD_COLUMNS = ("id, target_id, company, title, url, location, job_id, posted_at
                 "clearance_req, employment_type, certifications, location_scope, work_arrangement, "
                 "visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, "
                 "is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, "
-                "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally").split(", ")
+                "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally, "
+                "is_aggregator").split(", ")
 
 
 def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -> dict:
@@ -4597,7 +4605,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
      # Appended to the SELECT rather than inserted mid-list, and unpacked in the
      # same place: this is positional, so a column added in the middle of one and
      # the end of the other silently shifts every field after it.
-     requires_local_residence, hires_globally) = row[:len(CARD_COLUMNS)]
+     requires_local_residence, hires_globally, is_aggregator) = row[:len(CARD_COLUMNS)]
 
     p_domain = industry_domain or "tech"
     r_level = rtype_raw or "internship"
@@ -4742,7 +4750,10 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         "role": title,
         "co": company,
         "brand": get_company_brand_color(company),
-        "logo_domain": guess_logo_domain(company, extract_domain_host(url)),
+        # A job board's logo is never shown as the employer's (design brief T3): for a row
+        # read from an aggregator the client draws the initial tile and says "via <board>".
+        "logo_domain": ("" if is_aggregator else guess_logo_domain(company, extract_domain_host(url))),
+        "via_board": bool(is_aggregator),
         # None when the source gave no location, not the fabricated string "Location
         # not specified" - that string was itself fabricated metadata of the exact
         # kind this codebase's own cards already refuse to show (see the "no
@@ -5910,7 +5921,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return role, None, False
         if clerk_id not in SYNTHETIC_IDENTITIES:
             seat = org_membership(conn, clerk_id)
-            if seat and seat.get("role") in ("org_admin", "analyst"):
+            # A viewer seat reads the workspace too ("may only look"); what it cannot do is
+            # administer the organisation, which no intel route does.
+            if seat and seat.get("role") in ("org_admin", "analyst", "viewer"):
                 if seat.get("trial_expired"):
                     return None, None, True
                 # A seat (never staff) carries its org's audience: the endpoint gate in
@@ -7160,6 +7173,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             user_info["organization"] = {
                                 "org_key": _m["org_key"], "name": _m["name"],
                                 "tier": _m["tier"], "role": _m["role"],
+                                "audience": orgs.clean_audience(_m.get("audience")),
                                 "entitlements": _m["entitlements"],
                             }
                             # An analyst seat reaches the intelligence workspace; a viewer
@@ -9064,14 +9078,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out["repairs"] = [{"key": o or "pending", "n": n} for o, n in rows(
                         "SELECT outcome, COUNT(*) FROM target_repairs GROUP BY 1 ORDER BY 2 DESC")]
 
+                    # Bucketed by `last_seen_at` (last confirmed on the employer board), NOT
+                    # `scraped_at`: that is the first-insert time, so a role listed for months and
+                    # re-confirmed every scan read as "over 30 days" and the console showed ~410k
+                    # stale rows when ~53k were genuinely unconfirmed (staleness audit, 2026-12).
                     out["freshness"] = [{"key": b, "n": n} for b, n in rows(
                         "SELECT CASE"
-                        "   WHEN scraped_at > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '30 days' THEN '7-30 days'"
+                        "   WHEN seen > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
+                        "   WHEN seen > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
+                        "   WHEN seen > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
+                        "   WHEN seen > NOW() - INTERVAL '30 days' THEN '7-30 days'"
                         "   ELSE 'over 30 days' END, COUNT(*)"
-                        " FROM jobs WHERE is_active GROUP BY 1 ORDER BY 2 DESC")]
+                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs WHERE is_active) t"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+                    # Rows nothing is confirming, by why: the board diff only retires a row when its
+                    # own target scraped cleanly, so these sit active until something else acts.
+                    out["unconfirmed"] = [{"key": k, "n": n} for k, n in rows(
+                        "SELECT CASE WHEN h.target_id IS NULL THEN 'target not scanned (orphaned)'"
+                        "            WHEN h.status = 'ok' THEN 'target healthy (diff will retire)'"
+                        "            ELSE 'target failing (' || COALESCE(h.status, '?') || ')' END, COUNT(*)"
+                        " FROM jobs j LEFT JOIN target_health h ON h.target_id = j.target_id"
+                        " WHERE j.is_active AND COALESCE(j.last_seen_at, j.scraped_at) < NOW() - INTERVAL '7 days'"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
                     out["read_freshness"] = freshness.get(cur)
                     lr = rows("SELECT MAX(last_run_at) FROM target_health")
                     out["last_scrape"] = lr[0][0].isoformat() if lr and lr[0][0] else None
@@ -12119,7 +12147,7 @@ _LEGAL_LANG_JS = """
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
-_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;background:#111;color:#fff;border:2px solid #fff;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:#bef264">Details</a></span><button type="button" data-c="denied" style="padding:6px 12px;font:inherit;cursor:pointer">Decline</button><button type="button" data-c="granted" style="padding:6px 12px;font:inherit;cursor:pointer;background:#bef264;border:0">Accept</button>\';\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();if(c===\'granted\')load()};\ndocument.body.appendChild(b)}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
+_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nvar dk=window.matchMedia&&matchMedia(\'(prefers-color-scheme: dark)\').matches,bg=dk?\'#1b1916\':\'#FFF9EC\',fg=dk?\'#FFF9EC\':\'#14120f\';\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:120px;overflow:auto;margin:0 auto;padding:10px 12px;background:\'+bg+\';color:\'+fg+\';border:2px solid \'+fg+\';border-radius:10px;box-shadow:4px 4px 0 \'+fg+\';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box\';\nvar bs=\'padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid \'+fg+\';min-height:36px;\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><button type="button" data-c="denied" style="\'+bs+\'background:\'+bg+\';color:\'+fg+\'">Decline</button><button type="button" data-c="granted" style="\'+bs+\'background:#CCFF33;color:#14120f">Accept</button>\';\nvar pad=document.body.style.paddingBottom;\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c===\'granted\')load()};\ndocument.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+\'px\'}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
 # /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
 # it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
 DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
@@ -12838,7 +12866,7 @@ def render_blog_hub(active_tag=None) -> str:
 <main class="blog-hub">
   <section class="blog-hero">
     <h1>Engineering &amp; Labor Market Intelligence</h1>
-    <p>Empirical analyses of 460k+ live jobs, 17 ATS platforms, and global tech hiring dynamics.</p>
+    <p>Empirical analyses of live hiring, read from {public_numbers.boards_phrase()}. Each post states the date of the data it uses.</p>
   </section>
   <nav class="blog-tags-nav" aria-label="Topic filter">
     {tags_html}
@@ -13560,7 +13588,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       { tone: broken ? "bad" : "ok", text: broken ? (broken+" failing") : "all reachable" },
       '<div class="grid2"><div>' +
         '<div class="sect">Target status</div>' + bars(st) +
-        '<div class="sect">Index freshness</div>' + bars(D.freshness) +
+        '<div class="sect">Index freshness (last confirmed on the employer board)</div>' + bars(D.freshness) +
+        ((D.unconfirmed||[]).length ? '<div class="sect">Unconfirmed 7d+ by cause</div>' + bars(D.unconfirmed) : '') +
         readFreshness() +
       '</div><div>' +
         '<div class="sect">Repairs applied</div>' + bars(D.repairs) +
@@ -13893,6 +13922,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           tier: document.getElementById("orgTier").value,
           audience: (document.getElementById("orgAudience") || {value: ""}).value,
           deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim(),
+          audience: (document.getElementById("orgAudience") || {value: ""}).value,
           slug: (document.getElementById("orgSlug") || {value: ""}).value.trim()
         }, function(){ loadOrgs(); });
       }
