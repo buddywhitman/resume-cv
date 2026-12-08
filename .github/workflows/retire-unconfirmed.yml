@@ -5,8 +5,8 @@ name: Retire unconfirmed rows
 # retire_unconfirmed_rows.py, docs/liveness.md). Manual, edge node only: the database is not
 # reachable from GitHub. Default is a dry run with a probe sample so the decision rests on how
 # many of those rows are actually still open; --apply writes an undo file in scraper/relay.
-# --apply retires only `orphan` rows (employer still read by a current target) unless the
-# categories input widens it; `orphan_uncovered` and `failing` are reported, not retired.
+# --apply retires only `orphan_duplicate` rows (a current target confirmed the same employer,
+# title and location lately) unless the categories input widens it; the rest are reported.
 
 on:
   workflow_dispatch:
@@ -25,8 +25,8 @@ on:
         description: "Failing-target rows: unconfirmed for at least this many days"
         default: "21"
       categories:
-        description: "What --apply retires (comma list of orphan, orphan_uncovered, failing)"
-        default: "orphan"
+        description: "What --apply retires (comma list: orphan_duplicate, orphan, orphan_uncovered, failing)"
+        default: "orphan_duplicate"
 
 concurrency:
   group: retire-unconfirmed

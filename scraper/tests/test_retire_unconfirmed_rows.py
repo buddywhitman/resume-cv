@@ -31,17 +31,30 @@ class TestClassify(unittest.TestCase):
         self.assertIsNone(R.classify(row(target_id="gone", company="Acme Corp", unconfirmed_days=5),
                                      KNOWN, 14, 21, covered=set()))
 
+    def test_orphan_with_a_confirmed_twin_is_a_duplicate(self):
+        r = row(target_id="acme-acmecareers", company="Acme Corp", title="Data Engineer",
+                location="Pune, India", unconfirmed_days=20)
+        twins = {R.twin_key("ACME corp", " data  engineer", "pune, india")}
+        self.assertEqual(R.classify(r, KNOWN, 14, 21, {"acme corp"}, twins), "orphan_duplicate")
+        # same title elsewhere is not a twin: the posting may be a different opening
+        other = {R.twin_key("Acme Corp", "Data Engineer", "Austin, TX")}
+        self.assertEqual(R.classify(r, KNOWN, 14, 21, {"acme corp"}, other), "orphan")
+        # a twin never rescues a non-orphan or a too-young orphan
+        self.assertIsNone(R.classify({**r, "unconfirmed_days": 5}, KNOWN, 14, 21, set(), twins))
+        live = row(company="Acme Corp", title="Data Engineer", location="Pune, India")
+        self.assertIsNone(R.classify(live, KNOWN, 14, 21, set(), twins))
+
     def test_company_key_folds_case_and_spacing(self):
         self.assertEqual(R.company_key("  ACME\tCorp "), "acme corp")
         self.assertEqual(R.company_key(None), "")
 
-    def test_default_apply_retires_covered_orphans_only(self):
+    def test_default_apply_retires_duplicate_orphans_only(self):
         import contextlib, io
         with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
             R.main(["--help"])
         src = Path(R.__file__).read_text()
-        self.assertIn('ap.add_argument("--categories", default="orphan",', src)
+        self.assertIn('ap.add_argument("--categories", default="orphan_duplicate",', src)
 
     def test_healthy_target_is_left_to_the_board_diff(self):
         self.assertIsNone(R.classify(row(health="ok", unconfirmed_days=90), KNOWN, 14, 21))
