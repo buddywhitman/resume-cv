@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-07T12:10:18Z'
+BLOG_AS_OF = '2026-12-08T00:49:38Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-analyst-jobs-for-freshers-india', '2026-12-07T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('do-us-job-postings-show-salary', '2026-12-08T12:00:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-same-store-index', '2026-12-08T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('do-us-job-postings-show-salary', '2026-12-08T12:00:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-same-store-index', '2026-12-08T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'))
 
-BLOG_SLUGS = ('work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -19659,6 +19659,426 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                              'Employed&#x27;s '
                                                              'rule-based '
                                                              'tag.</p>'},
+  'data-analyst-jobs-for-freshers-india': { 'slug': 'data-analyst-jobs-for-freshers-india',
+                                            'title': 'Data Analyst Jobs for '
+                                                     'Freshers in India: Where '
+                                                     'They Are and the Skills '
+                                                     'They Ask For',
+                                            'description': '154 entry-level '
+                                                           'analyst roles were '
+                                                           'live on employer '
+                                                           'career sites in '
+                                                           'the month to 5 '
+                                                           'December 2026. SQL '
+                                                           'appears in 52.6% '
+                                                           'of them. Cities, '
+                                                           'skills and how to '
+                                                           'read the postings.',
+                                            'seo_title': 'Data Analyst Jobs '
+                                                         'for Freshers in '
+                                                         'India (2026 Data)',
+                                            'seo_description': 'Entry-level '
+                                                               'data analyst '
+                                                               'roles in '
+                                                               'India: how '
+                                                               'many are live, '
+                                                               'which cities, '
+                                                               'and the skills '
+                                                               'postings ask '
+                                                               'for. SQL leads '
+                                                               'at 52.6%, then '
+                                                               'Python and '
+                                                               'Excel.',
+                                            'published_at': '2026-12-07T13:30:00Z',
+                                            'updated_at': '2026-12-07T13:30:00Z',
+                                            'author': { 'name': 'Guaq AI '
+                                                                'Research Team',
+                                                        'role': 'Career and '
+                                                                'Hiring '
+                                                                'Research',
+                                                        'url': 'https://jobs.guaqai.me',
+                                                        'avatar_url': '/assets/brand/wordmark-light.png'},
+                                            'category': 'Market Intelligence',
+                                            'tags': [ 'data-analyst',
+                                                      'freshers',
+                                                      'skills',
+                                                      'entry-level'],
+                                            'reading_time_minutes': 5,
+                                            'word_count': 587,
+                                            'featured': False,
+                                            'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                            'faqs': [ { 'question': 'Which '
+                                                                    'skills do '
+                                                                    'data '
+                                                                    'analyst '
+                                                                    'fresher '
+                                                                    'jobs ask '
+                                                                    'for most?',
+                                                        'answer': 'In '
+                                                                  'entry-level '
+                                                                  'analyst '
+                                                                  'postings in '
+                                                                  'the '
+                                                                  'Employed '
+                                                                  'index (5 '
+                                                                  'November to '
+                                                                  '5 December '
+                                                                  '2026), SQL '
+                                                                  'was named '
+                                                                  'in 52.6%, '
+                                                                  'Python in '
+                                                                  '39.6%, '
+                                                                  'advanced '
+                                                                  'Excel in '
+                                                                  '38.3%, '
+                                                                  'Power BI in '
+                                                                  '35.1% and '
+                                                                  'Tableau in '
+                                                                  '29.9%.'},
+                                                      { 'question': 'How many '
+                                                                    'data '
+                                                                    'analyst '
+                                                                    'jobs are '
+                                                                    'there for '
+                                                                    'freshers '
+                                                                    'in India?',
+                                                        'answer': 'The '
+                                                                  'Employed '
+                                                                  'index '
+                                                                  'recorded '
+                                                                  '891 live '
+                                                                  'India roles '
+                                                                  'with '
+                                                                  'analyst '
+                                                                  'titles '
+                                                                  '(data, '
+                                                                  'business, '
+                                                                  'MIS or '
+                                                                  'reporting '
+                                                                  'analyst) '
+                                                                  'between 5 '
+                                                                  'November '
+                                                                  'and 5 '
+                                                                  'December '
+                                                                  '2026, of '
+                                                                  'which 154 '
+                                                                  '(17.3%) '
+                                                                  'were '
+                                                                  'entry-level. '
+                                                                  'It reads '
+                                                                  'about 5,000 '
+                                                                  'employer '
+                                                                  'career '
+                                                                  'sites, so '
+                                                                  'this is a '
+                                                                  'floor, not '
+                                                                  'a national '
+                                                                  'total.'},
+                                                      { 'question': 'Which '
+                                                                    'city has '
+                                                                    'the most '
+                                                                    'data '
+                                                                    'analyst '
+                                                                    'fresher '
+                                                                    'jobs?',
+                                                        'answer': 'Bengaluru, '
+                                                                  'with 62 of '
+                                                                  'the 154 '
+                                                                  'entry-level '
+                                                                  'analyst '
+                                                                  'roles in '
+                                                                  'the '
+                                                                  'Employed '
+                                                                  'index '
+                                                                  'snapshot, '
+                                                                  'followed by '
+                                                                  'Pune and '
+                                                                  'Mumbai with '
+                                                                  '17 each and '
+                                                                  'Hyderabad '
+                                                                  'with 16.'}],
+                                            'cross_links': [ { 'label': 'Which '
+                                                                        'Indian '
+                                                                        'city '
+                                                                        'has '
+                                                                        'the '
+                                                                        'most '
+                                                                        'entry-level '
+                                                                        'jobs?',
+                                                               'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                             { 'label': 'Browse '
+                                                                        'live '
+                                                                        'analyst '
+                                                                        'roles',
+                                                               'url': '/feed'}],
+                                            'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                            'roles '
+                                                                                            'confirmed '
+                                                                                            'live '
+                                                                                            'on '
+                                                                                            'employer '
+                                                                                            'career '
+                                                                                            'sites, '
+                                                                                            '5 '
+                                                                                            'November '
+                                                                                            'to '
+                                                                                            '5 '
+                                                                                            'December '
+                                                                                            '2026; '
+                                                                                            'analyst '
+                                                                                            'roles '
+                                                                                            'identified '
+                                                                                            'by '
+                                                                                            'title '
+                                                                                            '(data '
+                                                                                            'analyst, '
+                                                                                            'business '
+                                                                                            'analyst, '
+                                                                                            'MIS '
+                                                                                            'analyst, '
+                                                                                            'reporting '
+                                                                                            'analyst)"'},
+                                                              { '"Google Trends, India, past 30 days to 5 December 2026': 'related '
+                                                                                                                          'queries '
+                                                                                                                          'for '
+                                                                                                                          "'data "
+                                                                                                                          'analyst '
+                                                                                                                          'jobs\'"'}],
+                                            'toc': [ { 'id': '1-the-pool-about-one-analyst-role-in-six-is-entry-level',
+                                                       'text': '1. The pool: '
+                                                               'about one '
+                                                               'analyst role '
+                                                               'in six is '
+                                                               'entry-level',
+                                                       'level': 2},
+                                                     { 'id': '2-sql-first-then-python-excel-and-a-bi-tool',
+                                                       'text': '2. SQL first, '
+                                                               'then Python, '
+                                                               'Excel and a BI '
+                                                               'tool',
+                                                       'level': 2},
+                                                     { 'id': '3-where-the-roles-are',
+                                                       'text': '3. Where the '
+                                                               'roles are',
+                                                       'level': 2},
+                                                     { 'id': '4-what-a-strong-fresher-application-looks-like',
+                                                       'text': '4. What a '
+                                                               'strong fresher '
+                                                               'application '
+                                                               'looks like',
+                                                       'level': 2},
+                                                     { 'id': '5-what-this-data-does-not-tell-you',
+                                                       'text': '5. What this '
+                                                               'data does not '
+                                                               'tell you',
+                                                       'level': 2}],
+                                            'html': '<p><strong>Entry-level '
+                                                    'data analyst roles exist '
+                                                    'in India, but they are a '
+                                                    'small, skills-heavy pool, '
+                                                    'and SQL is the one skill '
+                                                    'most of them '
+                                                    'share.</strong> Between 5 '
+                                                    'November and 5 December '
+                                                    '2026, the Employed index '
+                                                    'recorded 891 live India '
+                                                    'roles with analyst titles '
+                                                    'on employer career sites, '
+                                                    'and 154 of them (17.3%) '
+                                                    'were entry-level. More '
+                                                    'than half of those '
+                                                    'entry-level postings '
+                                                    '(52.6%) named SQL.</p>\n'
+                                                    '<p>&quot;Data analyst '
+                                                    'jobs for freshers&quot; '
+                                                    'was the top related '
+                                                    'search for &quot;data '
+                                                    'analyst jobs&quot; in '
+                                                    'India over the past 30 '
+                                                    'days on <a '
+                                                    'href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=data%20analyst%20jobs">Google '
+                                                    'Trends</a>, so this is a '
+                                                    'question many graduates '
+                                                    'are asking. Here is what '
+                                                    'the postings themselves '
+                                                    'say.</p>\n'
+                                                    '<p>Checked on 5 December '
+                                                    '2026.</p>\n'
+                                                    '<h2 '
+                                                    'id="1-the-pool-about-one-analyst-role-in-six-is-entry-level" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#1-the-pool-about-one-analyst-role-in-six-is-entry-level" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '1. The pool: about one '
+                                                    'analyst role in six is '
+                                                    'entry-level</h2>\n'
+                                                    '<p>Analyst roles here are '
+                                                    'identified by title: data '
+                                                    'analyst, business '
+                                                    'analyst, MIS analyst or '
+                                                    'reporting analyst. Of the '
+                                                    '891 such roles live in '
+                                                    'the Employed index, 154 '
+                                                    'were tagged internship, '
+                                                    'new grad or junior. That '
+                                                    'share (17.3%) is close to '
+                                                    'the overall entry-level '
+                                                    'share across all India '
+                                                    'roles in the Employed '
+                                                    'index (18.7%), so '
+                                                    'analytics is neither '
+                                                    'unusually open nor '
+                                                    'unusually closed to '
+                                                    'freshers.</p>\n'
+                                                    '<h2 '
+                                                    'id="2-sql-first-then-python-excel-and-a-bi-tool" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#2-sql-first-then-python-excel-and-a-bi-tool" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '2. SQL first, then '
+                                                    'Python, Excel and a BI '
+                                                    'tool</h2>\n'
+                                                    '<div '
+                                                    'class="table-wrap"><table '
+                                                    'class="reftable"><thead><tr><th>Skill '
+                                                    'named in the '
+                                                    'posting</th><th>Share of '
+                                                    'entry-level analyst '
+                                                    'roles</th></tr></thead><tbody><tr><td>SQL</td><td>52.6%</td></tr><tr><td>Python</td><td>39.6%</td></tr><tr><td>Advanced '
+                                                    'Excel</td><td>38.3%</td></tr><tr><td>Power '
+                                                    'BI</td><td>35.1%</td></tr><tr><td>Tableau</td><td>29.9%</td></tr><tr><td>CRM '
+                                                    'tools</td><td>24.7%</td></tr><tr><td>Salesforce</td><td>22.7%</td></tr><tr><td>Agile '
+                                                    'or '
+                                                    'Scrum</td><td>22.1%</td></tr><tr><td>Stakeholder '
+                                                    'management</td><td>14.9%</td></tr></tbody></table></div>\n'
+                                                    '<p>Source: Employed '
+                                                    'index, 154 entry-level '
+                                                    'analyst roles in India '
+                                                    'live 5 November to 5 '
+                                                    'December 2026. Skills are '
+                                                    'those named in the '
+                                                    'posting text, as '
+                                                    'extracted by '
+                                                    'Employed.</p>\n'
+                                                    '<p>Two things stand out. '
+                                                    'SQL is the common '
+                                                    'denominator; if you learn '
+                                                    'one technical skill for '
+                                                    'these roles, learn SQL '
+                                                    'well enough to write '
+                                                    'joins and aggregations '
+                                                    'without help. And a BI '
+                                                    'tool matters almost as '
+                                                    'much as Python: Power BI '
+                                                    '(35.1%) and Tableau '
+                                                    '(29.9%) each appear in '
+                                                    'roughly a third of the '
+                                                    'postings in the Employed '
+                                                    'index. You do not need '
+                                                    'both, but you need '
+                                                    'one.</p>\n'
+                                                    '<h2 '
+                                                    'id="3-where-the-roles-are" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#3-where-the-roles-are" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '3. Where the roles '
+                                                    'are</h2>\n'
+                                                    '<div '
+                                                    'class="table-wrap"><table '
+                                                    'class="reftable"><thead><tr><th>City</th><th>Entry-level '
+                                                    'analyst '
+                                                    'roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>62</td></tr><tr><td>Pune</td><td>17</td></tr><tr><td>Mumbai</td><td>17</td></tr><tr><td>Hyderabad</td><td>16</td></tr></tbody></table></div>\n'
+                                                    '<p>Source: Employed '
+                                                    'index, entry-level '
+                                                    'analyst roles live 5 '
+                                                    'November to 5 December '
+                                                    '2026.</p>\n'
+                                                    '<p>Bengaluru has 62 of '
+                                                    'the 154 entry-level '
+                                                    'analyst roles in the '
+                                                    'Employed index, about as '
+                                                    'many as the next three '
+                                                    'cities combined. Remote '
+                                                    'analyst roles at entry '
+                                                    'level are rare: 10 in the '
+                                                    'whole Employed index '
+                                                    'snapshot.</p>\n'
+                                                    '<h2 '
+                                                    'id="4-what-a-strong-fresher-application-looks-like" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#4-what-a-strong-fresher-application-looks-like" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '4. What a strong fresher '
+                                                    'application looks '
+                                                    'like</h2>\n'
+                                                    '<p>Based on the skill '
+                                                    'pattern above (our '
+                                                    'inference, not an '
+                                                    'employer rule):</p>\n'
+                                                    '<ol><li><strong>SQL you '
+                                                    'can show.</strong> A '
+                                                    'project on a public '
+                                                    'dataset with the queries '
+                                                    'in a repository, not just '
+                                                    'a '
+                                                    'certificate.</li><li><strong>One '
+                                                    'dashboard.</strong> A '
+                                                    'Power BI or Tableau '
+                                                    'dashboard built on that '
+                                                    'data, with a short '
+                                                    'write-up of what it '
+                                                    'shows.</li><li><strong>Excel '
+                                                    'beyond basics.</strong> '
+                                                    'Pivot tables, lookups and '
+                                                    'basic modelling, since '
+                                                    '38.3% of entry-level '
+                                                    'analyst postings in the '
+                                                    'Employed index name '
+                                                    'advanced '
+                                                    'Excel.</li><li><strong>Business '
+                                                    'framing.</strong> One '
+                                                    'sentence per project on '
+                                                    'the decision it would '
+                                                    'inform. Many '
+                                                    '&quot;analyst&quot; '
+                                                    'postings sit in business '
+                                                    'or operations '
+                                                    'teams.</li></ol>\n'
+                                                    '<h2 '
+                                                    'id="5-what-this-data-does-not-tell-you" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#5-what-this-data-does-not-tell-you" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '5. What this data does '
+                                                    'not tell you</h2>\n'
+                                                    '<p>Salary is not covered '
+                                                    'here, because the '
+                                                    'Employed index records '
+                                                    'what postings state and '
+                                                    'most do not state pay. '
+                                                    'Title matching is '
+                                                    'approximate: some '
+                                                    '&quot;business '
+                                                    'analyst&quot; roles are '
+                                                    'closer to consulting or '
+                                                    'product work. And the '
+                                                    'Employed index covers '
+                                                    'about 5,000 employer '
+                                                    'career sites, so the true '
+                                                    'number of analyst '
+                                                    'openings in India is '
+                                                    'higher.</p>\n'
+                                                    '<p>Find live entry-level '
+                                                    'analyst roles on employer '
+                                                    'career sites, filtered by '
+                                                    'city, on <a '
+                                                    'href="https://jobs.guaqai.me/feed">Employed</a>.</p>'},
   'entry-level-jobs-by-city-india': { 'slug': 'entry-level-jobs-by-city-india',
                                       'title': 'Which Indian City Has the Most '
                                                'Entry-Level Jobs? A '
@@ -20534,9 +20954,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'platforms are not '
                                                       'covered.</p>'}}
 
-BLOG_TAGS = { 'work-from-home': ['work-from-home-jobs-for-freshers-india'],
-  'remote-jobs': ['work-from-home-jobs-for-freshers-india'],
-  'freshers': [ 'work-from-home-jobs-for-freshers-india',
+BLOG_TAGS = { 'data-analyst': ['data-analyst-jobs-for-freshers-india'],
+  'freshers': [ 'data-analyst-jobs-for-freshers-india',
+                'work-from-home-jobs-for-freshers-india',
                 'entry-level-jobs-by-city-india',
                 'tcs-fresher-hiring-2027-batch-status',
                 'india-entry-level-hiring-snapshot-december-2026',
@@ -20572,14 +20992,18 @@ BLOG_TAGS = { 'work-from-home': ['work-from-home-jobs-for-freshers-india'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'skills': ['data-analyst-jobs-for-freshers-india'],
+  'entry-level': [ 'data-analyst-jobs-for-freshers-india',
+                   'entry-level-jobs-by-city-india',
+                   'india-entry-level-hiring-snapshot-december-2026',
+                   'why-entry-level-jobs-ask-for-experience-india',
+                   'early-career-tech-hiring-trends-2026'],
+  'work-from-home': ['work-from-home-jobs-for-freshers-india'],
+  'remote-jobs': ['work-from-home-jobs-for-freshers-india'],
   'job-scams': ['work-from-home-jobs-for-freshers-india'],
   'cities': ['entry-level-jobs-by-city-india'],
   'bengaluru': ['entry-level-jobs-by-city-india'],
   'delhi-ncr': ['entry-level-jobs-by-city-india'],
-  'entry-level': [ 'entry-level-jobs-by-city-india',
-                   'india-entry-level-hiring-snapshot-december-2026',
-                   'why-entry-level-jobs-ask-for-experience-india',
-                   'early-career-tech-hiring-trends-2026'],
   'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
            'tcs-eligibility-branch-batch-degree-criteria'],
   'tcs-nqt': ['tcs-fresher-hiring-2027-batch-status'],
@@ -20693,7 +21117,9 @@ BLOG_TAGS = { 'work-from-home': ['work-from-home-jobs-for-freshers-india'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'work-from-home-jobs-for-freshers-india',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'data-analyst-jobs-for-freshers-india',
+                           'entry-level-jobs-by-city-india'],
+  'Career & Hiring': [ 'work-from-home-jobs-for-freshers-india',
                        'tcs-fresher-hiring-2027-batch-status',
                        'why-entry-level-jobs-ask-for-experience-india',
                        'deloitte-usi-analyst-eligibility-freshers',
@@ -20728,7 +21154,6 @@ BLOG_CATEGORIES = { 'Career & Hiring': [ 'work-from-home-jobs-for-freshers-india
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
-  'Market Intelligence': ['entry-level-jobs-by-city-india'],
   'Data Reports': ['india-entry-level-hiring-snapshot-december-2026'],
   'Engineering & ATS': ['state-of-ats-ingestion-460k-jobs']}
 
@@ -30440,6 +30865,241 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                    'experience figure. '
                                                    "Seniority is Employed's "
                                                    'rule-based tag.\n',
+  'data-analyst-jobs-for-freshers-india': '---\n'
+                                          'title: "Data Analyst Jobs for '
+                                          'Freshers in India: Where They Are '
+                                          'and the Skills They Ask For"\n'
+                                          'slug: '
+                                          '"data-analyst-jobs-for-freshers-india"\n'
+                                          'description: "154 entry-level '
+                                          'analyst roles were live on employer '
+                                          'career sites in the month to 5 '
+                                          'December 2026. SQL appears in 52.6% '
+                                          'of them. Cities, skills and how to '
+                                          'read the postings."\n'
+                                          'seo_title: "Data Analyst Jobs for '
+                                          'Freshers in India (2026 Data)"\n'
+                                          'seo_description: "Entry-level data '
+                                          'analyst roles in India: how many '
+                                          'are live, which cities, and the '
+                                          'skills postings ask for. SQL leads '
+                                          'at 52.6%, then Python and Excel."\n'
+                                          'published_at: '
+                                          '"2026-12-07T13:30:00Z"\n'
+                                          'updated_at: "2026-12-07T13:30:00Z"\n'
+                                          'author:\n'
+                                          '  name: "Guaq AI Research Team"\n'
+                                          '  role: "Career and Hiring '
+                                          'Research"\n'
+                                          '  url: "https://jobs.guaqai.me"\n'
+                                          '  avatar_url: '
+                                          '"/assets/brand/wordmark-light.png"\n'
+                                          'category: "Market Intelligence"\n'
+                                          'tags:\n'
+                                          '  - "data-analyst"\n'
+                                          '  - "freshers"\n'
+                                          '  - "skills"\n'
+                                          '  - "entry-level"\n'
+                                          'reading_time_minutes: 5\n'
+                                          'featured: false\n'
+                                          'og_image: '
+                                          '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                          'faqs:\n'
+                                          '  - question: "Which skills do data '
+                                          'analyst fresher jobs ask for '
+                                          'most?"\n'
+                                          '    answer: "In entry-level analyst '
+                                          'postings in the Employed index (5 '
+                                          'November to 5 December 2026), SQL '
+                                          'was named in 52.6%, Python in '
+                                          '39.6%, advanced Excel in 38.3%, '
+                                          'Power BI in 35.1% and Tableau in '
+                                          '29.9%."\n'
+                                          '  - question: "How many data '
+                                          'analyst jobs are there for freshers '
+                                          'in India?"\n'
+                                          '    answer: "The Employed index '
+                                          'recorded 891 live India roles with '
+                                          'analyst titles (data, business, MIS '
+                                          'or reporting analyst) between 5 '
+                                          'November and 5 December 2026, of '
+                                          'which 154 (17.3%) were entry-level. '
+                                          'It reads about 5,000 employer '
+                                          'career sites, so this is a floor, '
+                                          'not a national total."\n'
+                                          '  - question: "Which city has the '
+                                          'most data analyst fresher jobs?"\n'
+                                          '    answer: "Bengaluru, with 62 of '
+                                          'the 154 entry-level analyst roles '
+                                          'in the Employed index snapshot, '
+                                          'followed by Pune and Mumbai with 17 '
+                                          'each and Hyderabad with 16."\n'
+                                          'cross_links:\n'
+                                          '  - label: "Which Indian city has '
+                                          'the most entry-level jobs?"\n'
+                                          '    url: '
+                                          '"/blogs/entry-level-jobs-by-city-india"\n'
+                                          '  - label: "Browse live analyst '
+                                          'roles"\n'
+                                          '    url: "/feed"\n'
+                                          'data_sources:\n'
+                                          '  - "Employed index snapshot: India '
+                                          'roles confirmed live on employer '
+                                          'career sites, 5 November to 5 '
+                                          'December 2026; analyst roles '
+                                          'identified by title (data analyst, '
+                                          'business analyst, MIS analyst, '
+                                          'reporting analyst)"\n'
+                                          '  - "Google Trends, India, past 30 '
+                                          'days to 5 December 2026: related '
+                                          'queries for \'data analyst jobs\'"\n'
+                                          '---\n'
+                                          '\n'
+                                          '**Entry-level data analyst roles '
+                                          'exist in India, but they are a '
+                                          'small, skills-heavy pool, and SQL '
+                                          'is the one skill most of them '
+                                          'share.** Between 5 November and 5 '
+                                          'December 2026, the Employed index '
+                                          'recorded 891 live India roles with '
+                                          'analyst titles on employer career '
+                                          'sites, and 154 of them (17.3%) were '
+                                          'entry-level. More than half of '
+                                          'those entry-level postings (52.6%) '
+                                          'named SQL.\n'
+                                          '\n'
+                                          '"Data analyst jobs for freshers" '
+                                          'was the top related search for '
+                                          '"data analyst jobs" in India over '
+                                          'the past 30 days on [Google '
+                                          'Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=data%20analyst%20jobs), '
+                                          'so this is a question many '
+                                          'graduates are asking. Here is what '
+                                          'the postings themselves say.\n'
+                                          '\n'
+                                          'Checked on 5 December 2026.\n'
+                                          '\n'
+                                          '## 1. The pool: about one analyst '
+                                          'role in six is entry-level\n'
+                                          '\n'
+                                          'Analyst roles here are identified '
+                                          'by title: data analyst, business '
+                                          'analyst, MIS analyst or reporting '
+                                          'analyst. Of the 891 such roles live '
+                                          'in the Employed index, 154 were '
+                                          'tagged internship, new grad or '
+                                          'junior. That share (17.3%) is close '
+                                          'to the overall entry-level share '
+                                          'across all India roles in the '
+                                          'Employed index (18.7%), so '
+                                          'analytics is neither unusually open '
+                                          'nor unusually closed to freshers.\n'
+                                          '\n'
+                                          '## 2. SQL first, then Python, Excel '
+                                          'and a BI tool\n'
+                                          '\n'
+                                          '| Skill named in the posting | '
+                                          'Share of entry-level analyst roles '
+                                          '|\n'
+                                          '|---|---|\n'
+                                          '| SQL | 52.6% |\n'
+                                          '| Python | 39.6% |\n'
+                                          '| Advanced Excel | 38.3% |\n'
+                                          '| Power BI | 35.1% |\n'
+                                          '| Tableau | 29.9% |\n'
+                                          '| CRM tools | 24.7% |\n'
+                                          '| Salesforce | 22.7% |\n'
+                                          '| Agile or Scrum | 22.1% |\n'
+                                          '| Stakeholder management | 14.9% |\n'
+                                          '\n'
+                                          'Source: Employed index, 154 '
+                                          'entry-level analyst roles in India '
+                                          'live 5 November to 5 December 2026. '
+                                          'Skills are those named in the '
+                                          'posting text, as extracted by '
+                                          'Employed.\n'
+                                          '\n'
+                                          'Two things stand out. SQL is the '
+                                          'common denominator; if you learn '
+                                          'one technical skill for these '
+                                          'roles, learn SQL well enough to '
+                                          'write joins and aggregations '
+                                          'without help. And a BI tool matters '
+                                          'almost as much as Python: Power BI '
+                                          '(35.1%) and Tableau (29.9%) each '
+                                          'appear in roughly a third of the '
+                                          'postings in the Employed index. You '
+                                          'do not need both, but you need '
+                                          'one.\n'
+                                          '\n'
+                                          '## 3. Where the roles are\n'
+                                          '\n'
+                                          '| City | Entry-level analyst roles '
+                                          '|\n'
+                                          '|---|---|\n'
+                                          '| Bengaluru | 62 |\n'
+                                          '| Pune | 17 |\n'
+                                          '| Mumbai | 17 |\n'
+                                          '| Hyderabad | 16 |\n'
+                                          '\n'
+                                          'Source: Employed index, entry-level '
+                                          'analyst roles live 5 November to 5 '
+                                          'December 2026.\n'
+                                          '\n'
+                                          'Bengaluru has 62 of the 154 '
+                                          'entry-level analyst roles in the '
+                                          'Employed index, about as many as '
+                                          'the next three cities combined. '
+                                          'Remote analyst roles at entry level '
+                                          'are rare: 10 in the whole Employed '
+                                          'index snapshot.\n'
+                                          '\n'
+                                          '## 4. What a strong fresher '
+                                          'application looks like\n'
+                                          '\n'
+                                          'Based on the skill pattern above '
+                                          '(our inference, not an employer '
+                                          'rule):\n'
+                                          '\n'
+                                          '1. **SQL you can show.** A project '
+                                          'on a public dataset with the '
+                                          'queries in a repository, not just a '
+                                          'certificate.\n'
+                                          '2. **One dashboard.** A Power BI or '
+                                          'Tableau dashboard built on that '
+                                          'data, with a short write-up of what '
+                                          'it shows.\n'
+                                          '3. **Excel beyond basics.** Pivot '
+                                          'tables, lookups and basic '
+                                          'modelling, since 38.3% of '
+                                          'entry-level analyst postings in the '
+                                          'Employed index name advanced '
+                                          'Excel.\n'
+                                          '4. **Business framing.** One '
+                                          'sentence per project on the '
+                                          'decision it would inform. Many '
+                                          '"analyst" postings sit in business '
+                                          'or operations teams.\n'
+                                          '\n'
+                                          '## 5. What this data does not tell '
+                                          'you\n'
+                                          '\n'
+                                          'Salary is not covered here, because '
+                                          'the Employed index records what '
+                                          'postings state and most do not '
+                                          'state pay. Title matching is '
+                                          'approximate: some "business '
+                                          'analyst" roles are closer to '
+                                          'consulting or product work. And the '
+                                          'Employed index covers about 5,000 '
+                                          'employer career sites, so the true '
+                                          'number of analyst openings in India '
+                                          'is higher.\n'
+                                          '\n'
+                                          'Find live entry-level analyst roles '
+                                          'on employer career sites, filtered '
+                                          'by city, on '
+                                          '[Employed](https://jobs.guaqai.me/feed).\n',
   'entry-level-jobs-by-city-india': '---\n'
                                     'title: "Which Indian City Has the Most '
                                     'Entry-Level Jobs? A City-by-City '
@@ -30938,9 +31598,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 38,
-  "generated_at": "2026-12-07T08:30:00Z",
+  "total_posts": 39,
+  "generated_at": "2026-12-07T13:30:00Z",
   "posts": [
+    {
+      "slug": "data-analyst-jobs-for-freshers-india",
+      "title": "Data Analyst Jobs for Freshers in India: Where They Are and the Skills They Ask For",
+      "description": "154 entry-level analyst roles were live on employer career sites in the month to 5 December 2026. SQL appears in 52.6% of them. Cities, skills and how to read the postings.",
+      "published_at": "2026-12-07T13:30:00Z",
+      "updated_at": "2026-12-07T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/data-analyst-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/data-analyst-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "data-analyst",
+        "freshers",
+        "skills",
+        "entry-level"
+      ],
+      "word_count": 587,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "work-from-home-jobs-for-freshers-india",
       "title": "Work From Home Jobs for Freshers in India: How Many Are Real, and How to Spot the Scams",
@@ -31869,8 +32553,35 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 08:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 13:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Data Analyst Jobs for Freshers in India: Where They Are and the Skills They Ask For</title>
+      <link>https://jobs.guaqai.me/blogs/data-analyst-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/data-analyst-jobs-for-freshers-india</guid>
+      <pubDate>Mon, 07 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>154 entry-level analyst roles were live on employer career sites in the month to 5 December 2026. SQL appears in 52.6% of them. Cities, skills and how to read the postings.</description>
+      <content:encoded><![CDATA[<p><strong>Entry-level data analyst roles exist in India, but they are a small, skills-heavy pool, and SQL is the one skill most of them share.</strong> Between 5 November and 5 December 2026, the Employed index recorded 891 live India roles with analyst titles on employer career sites, and 154 of them (17.3%) were entry-level. More than half of those entry-level postings (52.6%) named SQL.</p>
+<p>&quot;Data analyst jobs for freshers&quot; was the top related search for &quot;data analyst jobs&quot; in India over the past 30 days on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=data%20analyst%20jobs">Google Trends</a>, so this is a question many graduates are asking. Here is what the postings themselves say.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-pool-about-one-analyst-role-in-six-is-entry-level" class="blog-heading"><a href="#1-the-pool-about-one-analyst-role-in-six-is-entry-level" class="heading-anchor" aria-hidden="true">#</a> 1. The pool: about one analyst role in six is entry-level</h2>
+<p>Analyst roles here are identified by title: data analyst, business analyst, MIS analyst or reporting analyst. Of the 891 such roles live in the Employed index, 154 were tagged internship, new grad or junior. That share (17.3%) is close to the overall entry-level share across all India roles in the Employed index (18.7%), so analytics is neither unusually open nor unusually closed to freshers.</p>
+<h2 id="2-sql-first-then-python-excel-and-a-bi-tool" class="blog-heading"><a href="#2-sql-first-then-python-excel-and-a-bi-tool" class="heading-anchor" aria-hidden="true">#</a> 2. SQL first, then Python, Excel and a BI tool</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named in the posting</th><th>Share of entry-level analyst roles</th></tr></thead><tbody><tr><td>SQL</td><td>52.6%</td></tr><tr><td>Python</td><td>39.6%</td></tr><tr><td>Advanced Excel</td><td>38.3%</td></tr><tr><td>Power BI</td><td>35.1%</td></tr><tr><td>Tableau</td><td>29.9%</td></tr><tr><td>CRM tools</td><td>24.7%</td></tr><tr><td>Salesforce</td><td>22.7%</td></tr><tr><td>Agile or Scrum</td><td>22.1%</td></tr><tr><td>Stakeholder management</td><td>14.9%</td></tr></tbody></table></div>
+<p>Source: Employed index, 154 entry-level analyst roles in India live 5 November to 5 December 2026. Skills are those named in the posting text, as extracted by Employed.</p>
+<p>Two things stand out. SQL is the common denominator; if you learn one technical skill for these roles, learn SQL well enough to write joins and aggregations without help. And a BI tool matters almost as much as Python: Power BI (35.1%) and Tableau (29.9%) each appear in roughly a third of the postings in the Employed index. You do not need both, but you need one.</p>
+<h2 id="3-where-the-roles-are" class="blog-heading"><a href="#3-where-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 3. Where the roles are</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Entry-level analyst roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>62</td></tr><tr><td>Pune</td><td>17</td></tr><tr><td>Mumbai</td><td>17</td></tr><tr><td>Hyderabad</td><td>16</td></tr></tbody></table></div>
+<p>Source: Employed index, entry-level analyst roles live 5 November to 5 December 2026.</p>
+<p>Bengaluru has 62 of the 154 entry-level analyst roles in the Employed index, about as many as the next three cities combined. Remote analyst roles at entry level are rare: 10 in the whole Employed index snapshot.</p>
+<h2 id="4-what-a-strong-fresher-application-looks-like" class="blog-heading"><a href="#4-what-a-strong-fresher-application-looks-like" class="heading-anchor" aria-hidden="true">#</a> 4. What a strong fresher application looks like</h2>
+<p>Based on the skill pattern above (our inference, not an employer rule):</p>
+<ol><li><strong>SQL you can show.</strong> A project on a public dataset with the queries in a repository, not just a certificate.</li><li><strong>One dashboard.</strong> A Power BI or Tableau dashboard built on that data, with a short write-up of what it shows.</li><li><strong>Excel beyond basics.</strong> Pivot tables, lookups and basic modelling, since 38.3% of entry-level analyst postings in the Employed index name advanced Excel.</li><li><strong>Business framing.</strong> One sentence per project on the decision it would inform. Many &quot;analyst&quot; postings sit in business or operations teams.</li></ol>
+<h2 id="5-what-this-data-does-not-tell-you" class="blog-heading"><a href="#5-what-this-data-does-not-tell-you" class="heading-anchor" aria-hidden="true">#</a> 5. What this data does not tell you</h2>
+<p>Salary is not covered here, because the Employed index records what postings state and most do not state pay. Title matching is approximate: some &quot;business analyst&quot; roles are closer to consulting or product work. And the Employed index covers about 5,000 employer career sites, so the true number of analyst openings in India is higher.</p>
+<p>Find live entry-level analyst roles on employer career sites, filtered by city, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Work From Home Jobs for Freshers in India: How Many Are Real, and How to Spot the Scams</title>
       <link>https://jobs.guaqai.me/blogs/work-from-home-jobs-for-freshers-india</link>
