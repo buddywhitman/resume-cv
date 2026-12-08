@@ -1799,6 +1799,9 @@ body.detail-open{overflow:hidden}
 .ia-cc[data-cc="0"] > .ia-cardhead{margin-bottom:0}
 .ia-ccbar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px}
 .ia-ccbar .ia-btn{padding:4px 10px;font-size:12px}
+/* The printable report preview carries its own plain tables: keep a wide one inside its card on a phone. */
+.eduRep{overflow-x:auto;max-width:100%}
+.eduRep table{min-width:0}
 .ia-tablewrap{position:relative}
 .ia-table th:first-child,.ia-table td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--surface-2)}
 .ia-table th:first-child{z-index:2}
