@@ -44,6 +44,20 @@ class TestClassify(unittest.TestCase):
         live = row(company="Acme Corp", title="Data Engineer", location="Pune, India")
         self.assertIsNone(R.classify(live, KNOWN, 14, 21, set(), twins))
 
+    def test_twins_must_be_at_least_as_many_as_orphans(self):
+        from collections import Counter
+        mk = lambda i, title: row(target_id="old", company="Acme", title=title, location="Pune",
+                                  unconfirmed_days=20, id=i)
+        dups = [mk(1, "Analyst"), mk(2, "Analyst"), mk(3, "Analyst"), mk(4, "Engineer")]
+        twins = Counter({R.twin_key("Acme", "Analyst", "Pune"): 1,
+                         R.twin_key("Acme", "Engineer", "Pune"): 2})
+        kept, demoted = R.cap_duplicates(dups, twins)
+        self.assertEqual(sorted(r["id"] for r in kept), [4])
+        self.assertEqual(sorted(r["id"] for r in demoted), [1, 2, 3])
+        twins[R.twin_key("Acme", "Analyst", "Pune")] = 3
+        kept, demoted = R.cap_duplicates(dups, twins)
+        self.assertEqual((len(kept), len(demoted)), (4, 0))
+
     def test_company_key_folds_case_and_spacing(self):
         self.assertEqual(R.company_key("  ACME\tCorp "), "acme corp")
         self.assertEqual(R.company_key(None), "")

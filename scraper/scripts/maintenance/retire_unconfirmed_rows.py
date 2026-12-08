@@ -22,8 +22,10 @@ Orphans split three ways. Most are rows filed under an old id of a board we stil
 (Workday tenants renamed: `accenture-accenturecareers` is now `accenture`).
 
   orphan_duplicate  a current target confirmed a twin within COVERED_DAYS: same employer,
-                    title and location. The orphan is a cross-board copy, so hiding it loses
-                    nothing. The only category --apply retires by default.
+                    title and location, and at least as many fresh twins as orphans with that
+                    key (a large employer posts ten "Analyst, Bengaluru" requisitions; one
+                    fresh twin covers one of them, not ten). The orphan is a cross-board copy,
+                    so hiding it loses nothing. The only category --apply retires by default.
   orphan            the employer is still read by a current target but this posting has no
                     twin. Not evidence of closure: the sampled run of 2026-12-08 probed 89 of
                     200 such rows still open (the new target may read a narrower facet).
@@ -142,10 +144,22 @@ def fetch(conn, min_days: float) -> list:
                 for r in cur.fetchall()]
 
 
+def cap_duplicates(dups: list, twins: Counter):
+    """Split orphan_duplicate rows into (kept, demoted): a twin key keeps its orphans only
+    when current targets confirmed at least as many rows with that key. Pure."""
+    by_key = defaultdict(list)
+    for r in dups:
+        by_key[twin_key(r.get("company"), r.get("title"), r.get("location"))].append(r)
+    kept, demoted = [], []
+    for k, rs in by_key.items():
+        (kept if len(rs) <= twins.get(k, 0) else demoted).extend(rs)
+    return kept, demoted
+
+
 def confirmed_lately(conn, known_targets: set):
-    """(employers, posting twin keys) a current target has confirmed within COVERED_DAYS.
-    Streamed with a named cursor: hundreds of thousands of rows, kept only as hashes."""
-    covered, twins = set(), set()
+    """(employers, Counter of posting twin keys) a current target confirmed within
+    COVERED_DAYS. Streamed with a named cursor: hundreds of thousands of rows, kept as hashes."""
+    covered, twins = set(), Counter()
     with conn.cursor(name="retire_confirmed") as cur:
         cur.itersize = 20000
         cur.execute("SELECT target_id, company, title, location FROM jobs WHERE is_active "
@@ -153,7 +167,7 @@ def confirmed_lately(conn, known_targets: set):
         for t, c, ti, lo in cur:
             if t in known_targets and company_key(c):
                 covered.add(company_key(c))
-                twins.add(twin_key(c, ti, lo))
+                twins[twin_key(c, ti, lo)] += 1
     return covered, twins
 
 
@@ -200,6 +214,8 @@ def main(argv=None):
         c = classify(r, known, args.orphan_days, args.failing_days, covered, twins)
         if c:
             cats[c].append(r)
+    cats["orphan_duplicate"], demoted = cap_duplicates(cats.get("orphan_duplicate", []), twins)
+    cats["orphan"].extend(demoted)
     with conn.cursor() as cur:
         cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active")
         active = cur.fetchone()[0]
