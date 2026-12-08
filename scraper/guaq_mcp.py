@@ -250,7 +250,9 @@ TOOLS = [
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
                        "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
                        "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
-                       "lm_portfolio_skills (companies= or companies_nl=, up to 500). Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
+                       "lm_portfolio_skills (companies= or companies_nl=, up to 500). Universities: lm_programmes (tiered catalogue), lm_programme (demand for one programme's "
+                       "graduates), lm_programme_compare, lm_unit (market-side demand for a campus/school/department you define), "
+                       "lm_unit_compare, lm_match (how a custom skill is matched), lm_skill_groups. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
                        "when it cannot be stated; say why. visa_breaks rows carry coverage: a break that "
                        "coincides with our own board or re-tag events is not evidence of policy. "
                        "Counts are live roles; new_30d is first seen by us, not posted-on; "
@@ -281,6 +283,14 @@ TOOLS = [
                                       "lm_screener",
                                       "lm_market_map",
                                       "lm_radar",
+                                      "lm_programmes",
+                                      "lm_programme",
+                                      "lm_programme_compare",
+                                      "lm_unit",
+                                      "lm_unit_compare",
+                                      "lm_match",
+                                      "lm_skill_groups",
+
                                       "lm_search",
                                       "lm_resolve",
                                       "lm_portfolio_skills",
@@ -323,7 +333,12 @@ TOOLS = [
                 "focus": {"type": "string", "description": "lm_skills: skill for co-occurrence."},
                 "c": {"type": "string", "description": "lm_concepts: Name:kw1|kw2;preset_id."},
                 "taught": {"type": "string", "description": "lm_curriculum: comma-separated skills taught."},
-                "programme": {"type": "string", "description": "lm_curriculum: preset id from lm_meta."},
+                "programme": {"type": "string", "description": "lm_curriculum, lm_programme: preset id from lm_meta or catalogue id from lm_programmes."},
+                "programmes": {"type": "string", "description": "lm_programme_compare: comma-separated catalogue ids (2 to 6)."},
+                "unit": {"type": "string", "description": "lm_unit: Label~city1+city2~prog1+prog2."},
+                "units": {"type": "string", "description": "lm_unit_compare: unit specs separated by |."},
+                "terms": {"type": "string", "description": "lm_match: comma-separated skills or keywords."},
+                "plevel": {"type": "string", "enum": ["certificate", "diploma", "ug", "pg", "doctoral"], "description": "Programme level (not career_level)."},
                 "company": {"type": "string", "description": "lm_peers: employer or entity key."},
                 "companies": {"type": "string", "description": "lm_portfolio, lm_radar, lm_resolve, lm_portfolio_skills: comma-separated (up to 500)."},
                 "companies_nl": {"type": "string", "description": "Same, one name per line (names with commas)."},

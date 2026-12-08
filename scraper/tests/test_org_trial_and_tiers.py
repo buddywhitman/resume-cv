@@ -96,7 +96,10 @@ class TestCapIntelQuery(unittest.TestCase):
 class TestWorkspaceGateWiring(unittest.TestCase):
     def test_workspace_clamps_trial_seats_and_reports_ended_trials(self):
         handler = SRC.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
-        self.assertIn("cap_intel_query(sub, query, seat_ent)", handler)
+        # the trial cap lives in intel_seat_checks, shared with the POST portfolio route
+        self.assertIn("self.intel_seat_checks(seat_ent, sub, query)", handler)
+        checks = SRC.split("def intel_seat_checks(")[1].split("\n    def ")[0]
+        self.assertIn("cap_intel_query(sub, query, seat_ent)", checks)
         self.assertIn("trial_ended", handler)
         gate = SRC.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
         self.assertIn('seat.get("trial_expired")', gate)

@@ -196,7 +196,8 @@ PROGRAMMES = [
 PROGRAMME_BY_ID = {p[0]: p for p in PROGRAMMES}
 
 PERSONA_TABS = {
-    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach"],
+    "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
+            "edu_compare", "edu_outreach", "edu_report"],
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
 }
@@ -1872,9 +1873,14 @@ def lm_curriculum(ctx, conn, query):
     taught = [t.lower() for t in _list(query, "taught")]
     defaults = None
     if pid:
-        if pid not in PROGRAMME_BY_ID:
-            raise ValueError(f"Unknown programme {pid!r}. Presets: {', '.join(PROGRAMME_BY_ID)}.")
-        prog = PROGRAMME_BY_ID[pid]
+        prog = PROGRAMME_BY_ID.get(pid)
+        if prog is None:
+            import programmes as _cat          # the tiered catalogue (programmes.json) is accepted too
+            cp = _cat.get(pid)
+            if cp is None:
+                raise ValueError(f"Unknown programme {pid!r}. Presets: {', '.join(PROGRAMME_BY_ID)}; "
+                                 "catalogue ids come from lm_programmes.")
+            prog = (cp["id"], cp["name"], cp["functions"], _cat.skills_of(cp, _q1(query, "specialisation")))
         taught = list(dict.fromkeys(taught + prog[3]))
         if "*" not in _list(query, "function"):
             defaults = {"function": prog[2]}
@@ -2709,3 +2715,8 @@ def compute(conn, sub: str, query: dict, ix) -> dict:
         raise NotReady("index_not_ready")
     ctx = get_ctx(ix, conn)
     return ENDPOINTS[sub](ctx, conn, query)
+
+
+# Universities workspace endpoints live in labour_market_edu.py (it imports this module, so it
+# registers itself last).
+import labour_market_edu  # noqa: E402,F401  (registers its endpoints into ENDPOINTS)
