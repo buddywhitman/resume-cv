@@ -1,7 +1,8 @@
-"""Private, read-only Ashby pilot and application-level referral settlement."""
+"""Private ATS applicant review and application-level referral settlement."""
 
 import base64
 import binascii
+import hashlib
 import json
 import os
 import re
@@ -9,8 +10,9 @@ import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
-from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlsplit
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 
@@ -108,6 +110,136 @@ def _uuid(value):
         return str(UUID(str(value)))
     except (ValueError, TypeError, AttributeError) as exc:
         raise ValueError("Enter a valid Ashby ID.") from exc
+
+
+def _role_id(value):
+    if isinstance(value, str) and value.startswith("frappe:"):
+        key = value.removeprefix("frappe:")
+        if key.strip() == key and 0 < len(key) <= 140 and all(c.isprintable() for c in key):
+            return value
+        raise ValueError("Enter a valid Frappe Job Opening ID.")
+    return _uuid(value)
+
+
+def _application_id(value):
+    if isinstance(value, str) and value.startswith("frappe:"):
+        if re.fullmatch(r"frappe:HR-APP-[0-9]{4}-[0-9]{1,20}", value):
+            return value
+        raise ValueError("Use a standard Frappe Job Applicant ID (HR-APP-...).")
+    return _uuid(value)
+
+
+def _frappe_connection(org_key):
+    try:
+        config = json.loads(os.environ.get("EMPLOYER_FRAPPE_CONNECTIONS") or "{}")
+        entry = config.get(org_key)
+        origin = urlsplit(entry["origin"])
+        token = entry["token"]
+        zone = ZoneInfo(entry["timezone"])
+    except (AttributeError, KeyError, TypeError, ValueError, ZoneInfoNotFoundError) as exc:
+        raise ValueError("Ask Ops to configure this organisation's Frappe HR connection.") from exc
+    local = origin.hostname in {"localhost", "127.0.0.1"} and os.environ.get("APP_CHANNEL") not in {"beta", "production"}
+    if (not origin.hostname or origin.username or origin.password
+            or origin.scheme not in (("http", "https") if local else ("https",))
+            or origin.path not in ("", "/") or origin.query or origin.fragment
+            or not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9]+:[A-Za-z0-9]+", token)):
+        raise ValueError("The Frappe HR connection configuration is invalid.")
+    return origin._replace(path="").geturl(), token, zone
+
+
+def _frappe_read(connection, kind, name=None, **params):
+    origin, token, _ = connection
+    path = quote(kind, safe="")
+    if name is not None:
+        path += "/" + quote(name, safe="")
+    result = _provider_json(origin + "/api/resource/" + path, method="GET",
+                            headers={"Authorization": "token " + token},
+                            params={key: json.dumps(value) if isinstance(value, list) else value
+                                    for key, value in params.items()})
+    expected = dict if name is not None else list
+    if not isinstance(result, dict) or not isinstance(result.get("data"), expected):
+        raise ProviderError("Frappe HR returned an invalid document response.")
+    return result["data"]
+
+
+_FRAPPE_FIELDS = ["name", "job_title", "source", "status", "creation", "modified", "resume_link"]
+
+
+def _frappe_fields(policy):
+    custom = {key for key in [policy["evidence_field"], *(rule["id"] for rule in policy["rules"])]
+              if re.fullmatch(r"custom_[a-z0-9_]+", key)}
+    return [*_FRAPPE_FIELDS, *sorted(custom)]
+
+
+def _frappe_record(row, zone, policy):
+    role = "frappe:" + str(row.get("job_title") or "")
+    answers = {key: row[key] for key in _frappe_fields(policy) if key in row
+               and (key == "resume_link" or key.startswith("custom_"))}
+    try:
+        created = datetime.fromisoformat(row.get("creation") or "")
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=zone)
+        submitted = created.astimezone(timezone.utc).isoformat()
+    except (TypeError, ValueError):
+        submitted = None
+    return {"id": _application_id("frappe:" + str(row.get("name") or "")), "jobId": role,
+            "appliedViaJobPostingId": role, "source": {"id": row.get("source") or None},
+            "status": row.get("status"), "createdAt": submitted, "updatedAt": row.get("modified"),
+            "applicationFormSubmissions": [{"submittedValues": answers}]}
+
+
+def _frappe_batch(org_key, job_id, policy):
+    connection = _frappe_connection(org_key)
+    opening = job_id.removeprefix("frappe:")
+    records = {}
+    for offset in range(0, 501, 100):
+        limit = min(100, 501 - offset)
+        rows = _frappe_read(connection, "Job Applicant", filters=[["job_title", "=", opening]],
+                            fields=_frappe_fields(policy), order_by="creation desc, name desc",
+                            limit_start=offset, limit_page_length=limit)
+        for row in rows:
+            if not isinstance(row, dict) or row.get("job_title") != opening:
+                raise ProviderError("Frappe HR returned an application outside the requested opening.")
+            record = _frappe_record(row, connection[2], policy)
+            records[record["id"]] = record
+        if len(rows) < limit:
+            break
+    return list(records.values())[:500], len(records) > 500
+
+
+def _application_info(org_key, app, *, expand=False):
+    if not app.startswith("frappe:"):
+        return _ashby(org_key, "application.info", {
+            "applicationId": app, **({"expand": ["applicationFormSubmissions"]} if expand else {})
+        })["results"]
+    connection = _frappe_connection(org_key)
+    # The list endpoint supports a field allowlist; avoid returning contact or attachment data.
+    rows = _frappe_read(connection, "Job Applicant", filters=[["name", "=", app.removeprefix("frappe:")]],
+                        fields=_FRAPPE_FIELDS, limit_page_length=2)
+    if len(rows) != 1 or not isinstance(rows[0], dict):
+        raise ProviderError("The Frappe HR application is unavailable.")
+    record = _frappe_record(rows[0], connection[2], {"rules": [], "evidence_field": ""})
+    if record["id"] != app:
+        raise ProviderError("Frappe HR returned a different application.")
+    return record
+
+
+def _frappe_started_employee(org_key, app_id, role_id, start):
+    connection = _frappe_connection(org_key)
+    opening = _frappe_read(connection, "Job Opening", role_id.removeprefix("frappe:"))
+    company = opening.get("company")
+    if not company:
+        raise ProviderError("The Frappe Job Opening has no company.")
+    rows = _frappe_read(connection, "Employee",
+                        filters=[["job_applicant", "=", app_id.removeprefix("frappe:")],
+                                 ["company", "=", company], ["date_of_joining", "=", start.isoformat()]],
+                        fields=["name", "job_applicant", "company", "date_of_joining"], limit_page_length=2)
+    if (len(rows) != 1 or not isinstance(rows[0], dict)
+            or rows[0].get("job_applicant") != app_id.removeprefix("frappe:")
+            or rows[0].get("company") != company or rows[0].get("date_of_joining") != start.isoformat()
+            or not rows[0].get("name")):
+        raise ValueError("Frappe HR must show one linked employee with the attested joining date.")
+    return "frappe:" + hashlib.sha256(str(rows[0]["name"]).encode()).hexdigest()
 
 
 def _rows(cur):
@@ -308,7 +440,7 @@ def _model(claims, evidence):
 
 
 def save_role(conn, org_id, body):
-    job_id = _uuid(body.get("ashby_job_id"))
+    job_id = _role_id(body.get("ashby_job_id"))
     title = str(body.get("title") or "").strip()[:160]
     if not title:
         raise ValueError("Enter a role title.")
@@ -333,7 +465,9 @@ def save_role(conn, org_id, body):
     conn.commit()
 
 
-def _application_batch(org_key, job_id):
+def _application_batch(org_key, job_id, policy):
+    if job_id.startswith("frappe:"):
+        return _frappe_batch(org_key, job_id, policy)
     records = {}
     cursor = None
     for _ in range(8):
@@ -363,7 +497,7 @@ log = logging.getLogger(__name__)
 
 
 def queue_sync(conn, seat, job_id, pool):
-    job_id = _uuid(job_id)
+    job_id = _role_id(job_id)
     org_id = seat["org_id"]
     token = str(uuid4())
     if not _SYNC_SLOTS.acquire(blocking=False):
@@ -419,12 +553,11 @@ def _application_inputs(org_key, job_id, record, policy, prior, form_policy, nee
     answers = {}
     unavailable = False
     need_form = bool(policy["rules"] or policy["evidence_field"])
-    if need_form or need_posting:
+    if job_id.startswith("frappe:"):
+        answers = _answers(record)
+    elif need_form or need_posting:
         try:
-            detail = _ashby(org_key, "application.info", {
-                "applicationId": record["id"],
-                **({"expand": ["applicationFormSubmissions"]} if need_form else {}),
-            })["results"]
+            detail = _application_info(org_key, record["id"], expand=need_form)
             if detail.get("id") == record["id"] and _job(detail) == job_id:
                 answers = _answers(detail)
                 if need_posting:
@@ -445,7 +578,7 @@ def _evidence_priority(items):
 
 
 def sync_role(conn, seat, job_id):
-    job_id = _uuid(job_id)
+    job_id = _role_id(job_id)
     org_id, org_key = seat["org_id"], seat["org_key"]
     with conn.cursor() as cur:
         cur.execute("""SELECT policy FROM employer_roles
@@ -459,8 +592,8 @@ def sync_role(conn, seat, job_id):
         cur.execute("""SELECT application_id,findings FROM employer_applications
                        WHERE org_id=%s AND ashby_job_id=%s""", (org_id, job_id))
         previous = dict(cur.fetchall())
-        records, capped = _application_batch(org_key, job_id)
         policy = role[0]
+        records, capped = _application_batch(org_key, job_id, policy)
         form_policy = {"rules": policy["rules"], "evidence_field": policy["evidence_field"]}
 
         def analyze(record):
@@ -537,7 +670,7 @@ def list_role_context(conn, org_id):
 
 
 def save_review(conn, seat, fields):
-    app = _uuid(fields.get("application_id"))
+    app = _application_id(fields.get("application_id"))
     verdict = fields.get("verdict")
     minutes = fields.get("minutes")
     if verdict not in ("supported", "mixed", "unsupported", "insufficient"):
@@ -595,7 +728,7 @@ def list_applications(conn, org_id, job_id, member_id=None):
                          ON f.org_id=a.org_id AND f.application_id=a.application_id AND f.member_id=%s
                        WHERE a.org_id=%s AND a.ashby_job_id=%s
                        ORDER BY a.submitted_at DESC NULLS LAST,a.application_id LIMIT 500""",
-                    (member_id, org_id, _uuid(job_id)))
+                    (member_id, org_id, _role_id(job_id)))
         return _rows(cur)
 
 
@@ -667,11 +800,14 @@ def save_link(conn, org_key, actor, body):
                 or parsed.path.rstrip("/") != original.path.rstrip("/")):
             raise ValueError("Use an HTTPS tracking URL on the indexed job's own host and path.")
         value = body.get("ashby_job_id")
-        ashby_job_id = _uuid(value) if value else None
+        ashby_job_id = _role_id(value) if value else None
+        frappe = bool(ashby_job_id and ashby_job_id.startswith("frappe:"))
         source_value = body.get("source_id")
-        source_id = _uuid(source_value) if source_value else None
+        source_id = str(source_value).strip() if frappe and source_value else (_uuid(source_value) if source_value else None)
         if source_id and not ashby_job_id:
-            raise ValueError("An Ashby source needs an Ashby requisition.")
+            raise ValueError("An ATS source needs a requisition.")
+        if frappe and source_id and (len(source_id) > 140 or not source_id.isprintable()):
+            raise ValueError("Enter a valid Frappe Job Applicant Source.")
         if ashby_job_id:
             cur.execute("SELECT 1 FROM employer_roles WHERE org_id=%s AND ashby_job_id=%s AND active",
                         (row[0], ashby_job_id))
@@ -688,15 +824,25 @@ def save_link(conn, org_key, actor, body):
         posting_id = None
         positive, negative = body.get("positive_app"), body.get("negative_app")
         if positive or negative:
-            if not (positive and negative and source_id and ashby_job_id
-                    and parsed.hostname == "jobs.ashbyhq.com" and parse_qs(parsed.query).get("utm_source")):
-                raise ValueError("Provide an Ashby tracking URL, source ID and both control applications.")
-            posting_id = _uuid(parsed.path.rstrip("/").removesuffix("/application").rsplit("/", 1)[-1])
-            positive, negative = _uuid(positive), _uuid(negative)
+            if not (positive and negative and source_id and ashby_job_id):
+                raise ValueError("Provide the ATS tracking URL, source ID and both control applications.")
+            query = parse_qs(parsed.query, keep_blank_values=True)
+            if frappe:
+                origin, _, _ = _frappe_connection(org_key)
+                if (urlsplit(origin).netloc != parsed.netloc or parsed.path.rstrip("/") != "/job_application"
+                        or query.get("job_title") != [ashby_job_id.removeprefix("frappe:")]
+                        or query.get("source") != [source_id]):
+                    raise ValueError("Use this Frappe site's job application URL with the exact opening and source.")
+                posting_id = ashby_job_id
+                positive, negative = ("frappe:" + str(app).removeprefix("frappe:") for app in (positive, negative))
+            else:
+                if parsed.hostname != "jobs.ashbyhq.com" or not query.get("utm_source"):
+                    raise ValueError("Use a source-tagged Ashby tracking URL.")
+                posting_id = _uuid(parsed.path.rstrip("/").removesuffix("/application").rsplit("/", 1)[-1])
+            positive, negative = _application_id(positive), _application_id(negative)
             if positive == negative:
                 raise ValueError("Use separate control applications.")
-            samples = [_ashby(org_key, "application.info", {"applicationId": app})["results"]
-                       for app in (positive, negative)]
+            samples = [_application_info(org_key, app) for app in (positive, negative)]
             if (any(sample.get("id") != expected or _job(sample) != ashby_job_id or not _submitted(sample)
                     or sample.get("appliedViaJobPostingId") != posting_id
                     for sample, expected in zip(samples, (positive, negative)))
@@ -722,7 +868,7 @@ def save_link(conn, org_key, actor, body):
 
 
 def confirm_start(conn, seat, actor, body):
-    app_id = _uuid(body.get("application_id"))
+    app_id = _application_id(body.get("application_id"))
     start = date.fromisoformat(str(body.get("actual_start") or ""))
     if start > datetime.now(timezone.utc).date() or body.get("attested") is not True:
         raise ValueError("Attest that the applicant actually started on this date.")
@@ -734,12 +880,17 @@ def confirm_start(conn, seat, actor, body):
         if not cur.fetchone():
             raise ValueError("The application has no verified referral for this organisation.")
     conn.commit()
-    live = _ashby(seat["org_key"], "application.info", {"applicationId": app_id})["results"]
+    live = _application_info(seat["org_key"], app_id)
     if live.get("id") != app_id:
-        raise ProviderError("Ashby returned a different application.")
-    if str(live.get("status")).casefold() != "hired":
-        raise ValueError("Ashby does not show this application as hired.")
-    candidate_id = _uuid((live.get("candidate") or {}).get("id") or live.get("candidateId"))
+        raise ProviderError("The ATS returned a different application.")
+    if app_id.startswith("frappe:"):
+        if str(live.get("status")).casefold() != "accepted":
+            raise ValueError("Frappe HR does not show this application as accepted.")
+        candidate_id = _frappe_started_employee(seat["org_key"], app_id, _role_id(_job(live)), start)
+    else:
+        if str(live.get("status")).casefold() != "hired":
+            raise ValueError("Ashby does not show this application as hired.")
+        candidate_id = _uuid((live.get("candidate") or {}).get("id") or live.get("candidateId"))
     with conn.cursor() as cur:
         cur.execute("""SELECT a.submitted_at,l.fee_minor,l.currency,l.terms_ref
                        FROM employer_applications a
@@ -782,7 +933,7 @@ def settlement(conn, org_key, body=None):
                            SET state=%s,invoice_ref=%s,updated_at=NOW()
                            FROM organizations o WHERE c.org_id=o.id AND o.org_key=%s AND c.application_id=%s
                              AND (c.state<>'settled' OR (c.state=%s AND c.invoice_ref=%s))""",
-                        (state, invoice or None, org_key, _uuid(body.get("application_id")), state, invoice))
+                        (state, invoice or None, org_key, _application_id(body.get("application_id")), state, invoice))
             if not cur.rowcount:
                 raise ValueError("Commission not found or already settled.")
         cur.execute("""SELECT application_id,actual_start,confirmed_at,fee_minor,currency,state,invoice_ref
