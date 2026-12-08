@@ -134,7 +134,8 @@ class WiringInTheServer(unittest.TestCase):
 
     def test_gate_carries_the_audience_for_seats_not_staff(self):
         g = DASH.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
-        self.assertIn('audience=seat.get("audience")', g)
+        self.assertIn('audience=audience', g)
+        self.assertIn('workspace in allowed and workspace in by_workspace', g)
         self.assertIn("return role, None, False", g)
 
     def test_legacy_market_card_endpoint_is_public_markets_only(self):
@@ -176,10 +177,10 @@ class Tagging(unittest.TestCase):
 
     def test_set_audience_updates_one_row(self):
         class Cur:
-            rowcount = 1
             def __enter__(self): return self
             def __exit__(self, *a): return False
             def execute(self, sql, p=()): self.sql, self.p = " ".join(sql.split()), p; Conn.last = self
+            def fetchone(self): return ([],)
         class Conn:
             last = None
             def cursor(self): return Cur()

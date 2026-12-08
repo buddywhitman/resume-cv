@@ -424,3 +424,41 @@ detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; n
 - **Large employers repaired**: SAP (custom_site sitemap), Oracle (`oracle_api`), HCLTech (India
   facet via `facet_filters`, 30 min limit), Wipro (30 min limit), plus new boards for Tata Capital,
   Sobha, EXL, Aster DM, Kroger, Quest Global, Conduent, Lendingkart.
+
+`scripts/coverage/probe_custom_site.py candidates.json out.json` decides whether a career site can be
+read by `custom_site` (robots allows, sitemap lists posting URLs, two sampled detail pages carry
+JobPosting JSON-LD). Of the 56 large-employer candidates: 3 qualified (Parexel, IKEA, Times Internet;
+the first two added), 48 list no posting URLs in a sitemap (JS-rendered), 3 answered 403/429 and were
+left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); DXC is Workday
+`dxctechnology/DXCJobs`. A name-guessed board must be checked against the employer (a Greenhouse
+`virtu` board for Virtusa is Virtu Financial, not Virtusa).
+
+### Prod dry-run findings (2026-12-08, after PR #398 deployed)
+
+- `oracle` 3,066 roles, `exl` 2,399, `kroger` 2,799: read as expected.
+- **HCLTech reads 0 and cannot be fixed by timeouts or facets**: `careers.hcltech.com/robots.txt`
+  disallows `/services/recruiting/v1/jobs`, so the shared client skips it (and the Playwright fallback
+  on www.hcltech.com fails with ERR_HTTP2_PROTOCOL_ERROR). Stays skipped unless HCLTech gives written
+  permission (add the host to `ROBOTS_ALLOWLIST` with a dated record in docs/compliance/).
+- **SAP answered 403** to the sitemap detail pages from the edge node (curl and httpx get 403, a plain
+  urllib GET got 200 once: a fingerprint rule, not a rate we exceed). `custom_site` stopped and
+  backed the target off (24 h doubling to 7 d, one probe request per back-off). Not worked around.
+
+Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards verified, 104 written
+(4 dropped as id collisions or ambiguous). 2,471 had no ATS link on their own pages, 278 answered
+403/429 (left alone), 56 linked a board that was empty or dead. YC total: 379 startup boards.
+
+### Before / after (read-only prod SQL, `city_coverage.py`)
+
+| | 2026-12-07 (before) | 2026-12-08 (interim, mid-cycle) |
+|---|---|---|
+| targets | 14,687 | 14,970 (+283: 8 large employers, 379 YC boards not all deployed yet, Dell, DXC, Parexel) |
+| boards read in 24 h | 89% (13,070) | 89% (13,350); median age 20.7 h -> 6.5 h, p90 24.1 h -> 25.0 h |
+| Ashby / Greenhouse targets | 191 / 419 | 410 / 444 |
+| Bengaluru live roles | 20,741 (1,334 employers) | 22,510 (1,347 employers) |
+| Hyderabad / Pune / Chennai / Mumbai / Delhi NCR | 6,352 / 5,084 / 3,882 / 5,745 / 8,095 | 6,593 / 5,491 / 4,163 / 5,784 / 9,459 |
+| Kochi | 441 | 636 |
+
+Interim: the new boards had their first reads only partly done and playwright targets were mid-cycle
+(24 h read share 84% -> 60%, median age 20.9 h, to watch after the next full cycle). Re-run
+`city_coverage.py` after two full cycles and replace this table.

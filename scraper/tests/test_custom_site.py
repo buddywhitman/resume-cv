@@ -153,6 +153,12 @@ class TestSitemapSingleFetch(Base):
         self.assertEqual(len(out), 2)
         self.assertEqual(site.log.count("https://careers.example.com/jobs/101"), 0)
 
+    def test_time_budget_stops_detail_fetching_and_progress_is_saved(self):
+        site = Site(self.routes())
+        out = self.read(site, {**self.SITE, "time_budget": 0})
+        self.assertEqual(out, [])
+        self.assertEqual(site.log, ["https://careers.example.com/sitemap.xml"])
+
     def test_posting_dropped_from_sitemap_or_410_disappears(self):
         site = Site(self.routes(), etags=False)
         self.read(site, self.SITE)

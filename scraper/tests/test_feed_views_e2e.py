@@ -1,0 +1,177 @@
+"""The feed's four views in a real browser: table (the default), cards, map, and swipe on phones.
+
+Checks that the table is what a first visit sees, that each view switch renders its own
+layout from the same rows, that a table row still opens, saves and applies through the card
+hooks, that the map draws its background and opens a city's roles, that swipe is offered only
+on a phone and steps through roles by button and by drag, and that nothing scrolls sideways
+at phone width.
+
+    python tests/test_feed_views_e2e.py
+"""
+import asyncio
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRAPER_DIR = os.path.dirname(HERE)
+CHROMIUM_FALLBACK = "/opt/pw-browsers/chromium"
+
+
+async def launch(pw):
+    try:
+        return await pw.chromium.launch()
+    except Exception:
+        if os.path.exists(CHROMIUM_FALLBACK):
+            return await pw.chromium.launch(headless=True, executable_path=CHROMIUM_FALLBACK,
+                                            args=["--no-sandbox"])
+        raise
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+class Checks:
+    def __init__(self):
+        self.failed = []
+
+    def check(self, ok, what):
+        print(f"  {'PASS' if ok else 'FAIL'}  {what}")
+        if not ok:
+            self.failed.append(what)
+
+
+async def open_feed(browser, base, **ctx):
+    c = await browser.new_context(**ctx)
+    page = await c.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
+    await page.wait_for_selector("#list .card[data-job]", timeout=60000)
+    return c, page, errors
+
+
+async def desktop(browser, base, ck):
+    c, page, errors = await open_feed(browser, base, viewport={"width": 1400, "height": 900})
+    rows = await page.locator("#list .card.jrow").count()
+    ck.check(rows > 0 and await page.locator("#list .jrow-head").count() == 1,
+             f"desktop: a first visit sees the table ({rows} rows, one header)")
+    pressed = await page.locator("[data-view][aria-pressed='true']").get_attribute("data-view")
+    ck.check(pressed == "table", f"desktop: the Table switch is the pressed one ({pressed})")
+    ck.check(await page.locator("[data-view='swipe']").count() == 0, "desktop: swipe is not offered")
+
+    first = page.locator("#list .card.jrow").first
+    await first.click()
+    await page.wait_for_timeout(300)
+    ck.check(await first.get_attribute("aria-selected") == "true", "desktop: clicking a row opens it")
+    await first.locator("[data-save]").click()
+    await page.wait_for_timeout(300)
+    ck.check(await first.locator("[data-save]").get_attribute("aria-pressed") == "true",
+             "desktop: Save works from a row")
+
+    await page.click("[data-view='cards']")
+    cards = await page.locator("#list .card:not(.jrow)").count()
+    ck.check(cards > 0 and await page.locator("#list .jrow-head").count() == 0,
+             f"desktop: Cards shows cards ({cards})")
+
+    await page.click("[data-view='map']")
+    await page.wait_for_selector(".map-land", timeout=15000)
+    dots = await page.locator(".map-dot").count()
+    note = await page.locator(".map-note").inner_text()
+    ck.check("On the map:" in note, f"desktop: the map says how many roles it places ({note[:60]}...)")
+    if dots:
+        await page.locator(".map-dot").first.click(force=True)
+        ck.check(await page.locator(".map-city .card.jrow").count() > 0,
+                 f"desktop: a city on the map lists its roles ({dots} cities)")
+    else:
+        print("  SKIP  desktop: no seeded row names a single city, so no dots to click")
+    await page.click("[data-mapworld]")
+    ck.check(await page.locator(".map-svg").get_attribute("viewBox") == "0 6 360 142",
+             "desktop: World shows the whole map")
+
+    # Opening a role rewrites the URL without e2e_bypass, so come back the way a visitor would.
+    await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
+    await page.wait_for_selector(".feed-map, #list .card[data-job]", timeout=60000)
+    ck.check(await page.locator(".feed-map").count() == 1, "desktop: the chosen view is kept on the next visit")
+    ck.check(not errors, f"desktop: no page errors ({errors[:2]})")
+    await c.close()
+
+
+async def phone(browser, base, ck):
+    c, page, errors = await open_feed(browser, base, viewport={"width": 390, "height": 844},
+                                      is_mobile=True, has_touch=True, device_scale_factor=1)
+    ck.check(await page.locator("#list .card.jrow").count() > 0, "phone: a first visit sees the table")
+    ck.check(await page.locator("[data-view='swipe']").count() == 1, "phone: swipe is offered")
+    width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    ck.check(width[0] <= width[1], f"phone: the table does not scroll sideways {width}")
+
+    await page.click("[data-view='swipe']")
+    first = await page.locator("#swipeStage .card .role").inner_text()
+    await page.click("[data-swipe='skip']")
+    second = await page.locator("#swipeStage .card .role").inner_text()
+    pos = await page.locator(".swipe-meta span").first.inner_text()
+    ck.check(first != second and pos.startswith("2 /"), f"phone: Skip moves to the next role ({pos})")
+
+    jid = await page.locator("#swipeStage .card").get_attribute("data-job")
+    box = await page.locator("#swipeStage .card").bounding_box()
+    await page.mouse.move(box["x"] + 40, box["y"] + 60)
+    await page.mouse.down()
+    await page.mouse.move(box["x"] + 260, box["y"] + 60, steps=8)
+    await page.mouse.up()
+    await page.wait_for_timeout(400)
+    pos = await page.locator(".swipe-meta span").first.inner_text()
+    await page.click("[data-view='cards']")
+    saved = await page.locator(f'#list .card[data-job="{jid}"] [data-save]').first.get_attribute("aria-pressed")
+    ck.check(pos.startswith("3 /") and saved == "true",
+             f"phone: dragging right saves and moves on ({pos}, saved {saved})")
+    await page.click("[data-view='swipe']")
+    width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    ck.check(width[0] <= width[1], f"phone: the swipe deck does not scroll sideways {width}")
+    ck.check(not errors, f"phone: no page errors ({errors[:2]})")
+    await c.close()
+
+
+async def run():
+    port = free_port()
+    base = f"http://127.0.0.1:{port}"
+    proc = subprocess.Popen([sys.executable, "dashboard.py", "--port", str(port)], cwd=SCRAPER_DIR,
+                            env=dict(os.environ, ENABLE_DEV_BYPASS="true"),
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(120):
+        try:
+            urllib.request.urlopen(base + "/healthz", timeout=2).read()
+            break
+        except Exception:
+            time.sleep(0.5)
+    ck = Checks()
+    try:
+        async with async_playwright() as pw:
+            browser = await launch(pw)
+            await desktop(browser, base, ck)
+            await phone(browser, base, ck)
+            await browser.close()
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except Exception:
+            proc.kill()
+    if ck.failed:
+        print("FAILED:", ck.failed)
+        return 1
+    print("\n[OK] TABLE, CARDS, MAP AND SWIPE ALL WORK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(run()))

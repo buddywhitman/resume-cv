@@ -5,6 +5,8 @@ name: Retire unconfirmed rows
 # retire_unconfirmed_rows.py, docs/liveness.md). Manual, edge node only: the database is not
 # reachable from GitHub. Default is a dry run with a probe sample so the decision rests on how
 # many of those rows are actually still open; --apply writes an undo file in scraper/relay.
+# --apply retires only `orphan_duplicate` rows (a current target confirmed the same employer,
+# title and location lately) unless the categories input widens it; the rest are reported.
 
 on:
   workflow_dispatch:
@@ -22,6 +24,9 @@ on:
       failing_days:
         description: "Failing-target rows: unconfirmed for at least this many days"
         default: "21"
+      categories:
+        description: "What --apply retires (comma list: orphan_duplicate, orphan, orphan_uncovered, failing)"
+        default: "orphan_duplicate"
 
 concurrency:
   group: retire-unconfirmed
@@ -36,11 +41,14 @@ jobs:
     runs-on: [self-hosted, edge-node]
     timeout-minutes: 30
     steps:
+      # A plain checkout, as the edge deploy job does. A sparse checkout into a new directory
+      # failed here twice with ENOENT on .git/info/sparse-checkout (run 48014369389), and
+      # left a half-initialised directory behind, so it is removed first.
+      - name: Clear the checkout directory
+        run: rm -rf "${GITHUB_WORKSPACE:?}/ci-retire"
       - uses: actions/checkout@v5
         with:
           path: ci-retire
-          sparse-checkout: scraper/scripts/maintenance/retire_unconfirmed_rows.py
-          sparse-checkout-cone-mode: false
       - name: Run inside the worker
         working-directory: ci-retire
         env:
@@ -48,9 +56,11 @@ jobs:
           SAMPLE: ${{ inputs.sample }}
           ODAYS: ${{ inputs.orphan_days }}
           FDAYS: ${{ inputs.failing_days }}
+          CATS: ${{ inputs.categories }}
         run: |
           set -o pipefail
-          args="--orphan-days $ODAYS --failing-days $FDAYS --undo-dir /app/relay"
+          case "$CATS" in *[!a-z_,]*|"") echo "bad categories: $CATS"; exit 1;; esac
+          args="--orphan-days $ODAYS --failing-days $FDAYS --categories $CATS --undo-dir /app/relay"
           if [ "$APPLY" = "true" ]; then args="$args --apply"; else args="$args --sample $SAMPLE"; fi
           docker exec -i -w /app job-scraper-worker nice -n 15 python - $args \
             < scraper/scripts/maintenance/retire_unconfirmed_rows.py | tee report.txt

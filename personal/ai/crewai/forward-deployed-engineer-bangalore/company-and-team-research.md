@@ -21,3 +21,6 @@ Full-time, remote from Bengaluru, supporting India and nearby APAC with overlap 
 ## people_todo (browser routine)
 - LinkedIn: company "CrewAI", Bengaluru or India, keywords "Forward Deployed" OR "Customer Success" OR "Solutions"; name, title, profile URL only.
 - Any CrewAI engineer who merged to the open-source repo in the last 90 days (GitHub) as a second contact.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **João Moura**: co-founder and CEO of CrewAI (public). Source: crewai.com, 2026 coverage

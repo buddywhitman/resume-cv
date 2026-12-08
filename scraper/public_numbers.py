@@ -63,3 +63,18 @@ def build(cur) -> dict:
         "WHERE is_active = TRUE AND location_scopes IS NOT NULL) s WHERE c <> ''")
     out["countries"] = cur.fetchone()[0]
     return out
+
+
+def build_b2b(cur) -> dict:
+    """The live-countable figures of the B2B page (b2b_pages.LIVE_KEYS), same definitions as build()
+    and the landing page: boards are distinct non-aggregator target_ids with a live posting,
+    employers distinct names, location_scopes distinct country codes, panel_days distinct
+    company_daily snapshot dates. Raises on a failed read; the caller keeps the dated figures."""
+    b = build(cur)
+    cur.execute("SELECT COUNT(DISTINCT target_id) FROM jobs WHERE is_active = TRUE AND is_aggregator IS NOT TRUE")
+    boards = cur.fetchone()[0]
+    cur.execute("SELECT COUNT(DISTINCT snapshot_date) FROM company_daily")
+    days = cur.fetchone()[0]
+    return {"as_of": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+            "live_postings": b["live_postings"], "employers": b["employers"], "boards": boards,
+            "location_scopes": b["countries"], "panel_days": days}
