@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-08 14:18 UTC. 183 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-08 14:20 UTC. 185 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (30)
+## Reach out first, then apply (research and messages written) (32)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -16,7 +16,9 @@ Updated 2026-12-08 14:18 UTC. 183 ready · 6 applied · 8 held. Open the résum�
 | 85 | Ultraviolette | Power Electronics Engineer | Bangalore, India | [apply](https://ultraviolette.zohorecruit.in/jobs/Careers/89246000008222003/Power-Electronics-Engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/adbfdcb2c5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/adbfdcb2c5/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/adbfdcb2c5/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/adbfdcb2c5/research.md) | `adbfdcb2c5` |
 | 84 | SimForge | Full Stack Engineer | Panaji, Goa, India | [apply](https://freehire.me/jobs/full-stack-engineer-simforge-vvcbjv5b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1a5f8176cb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a5f8176cb/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a5f8176cb/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1a5f8176cb/research.md) | `1a5f8176cb` |
 | 83 | Deepgram | Research Engineer, Post-Training | USA - Remote (contractor) | [apply](https://jobs.ashbyhq.com/Deepgram/dcea53a5-5650-406d-a154-fad077c4b81b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ceccf6c186/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ceccf6c186/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ceccf6c186/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ceccf6c186/research.md) | `ceccf6c186` |
+| 83 | Anthropic | Research Engineer / Scientist, Pre-training | Remote-Friendly (Travel-Required) | San  (contractor) | [apply](https://job-boards.greenhouse.io/anthropic/jobs/5468947008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e27423f5cb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e27423f5cb/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e27423f5cb/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e27423f5cb/research.md) | `e27423f5cb` |
 | 83 | Anthropic | Research Engineer, Knowledge Team | Remote-Friendly (Travel-Required) | San  (contractor) | [apply](https://job-boards.greenhouse.io/anthropic/jobs/4017331008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/461efca61d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/461efca61d/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/461efca61d/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/461efca61d/research.md) | `461efca61d` |
+| 82 | Anthropic | Staff Software Engineer, Internal Products | Remote-Friendly (Travel-Required) | San  (contractor) | [apply](https://job-boards.greenhouse.io/anthropic/jobs/5481096008) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b2725e8f30/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b2725e8f30/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b2725e8f30/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b2725e8f30/research.md) | `b2725e8f30` |
 | 79 | Anyscale | Software Engineer, Ray Core | Bengaluru, Karnataka | [apply](https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/19bcb9f1fc/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/19bcb9f1fc/research.md) | `19bcb9f1fc` |
 | 79 | Mistral AI | Applied AI, Forward Deployed Engineer - CyberSecurity (Europe) | Paris | [apply](https://jobs.ashbyhq.com/mistral.ai/647be1ec-19d1-421c-9c49-6bbf12c0c93a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fe97895c61/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fe97895c61/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fe97895c61/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fe97895c61/research.md) | `fe97895c61` |
 | 79 | Smallest AI | Software Engineer - Systems and Reliablity | Bengaluru | [apply](https://jobs.ashbyhq.com/smallest/f0879803-4119-4278-bcfc-4f0b25df943b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/70fd055624/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/70fd055624/research.md) | `70fd055624` |
@@ -204,11 +206,11 @@ Updated 2026-12-08 14:18 UTC. 183 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1422,
+ "skipped": 1424,
  "closed": 100,
- "overflow": 136,
- "tailored": 183,
- "needs_check": 66,
+ "overflow": 134,
+ "tailored": 185,
+ "needs_check": 67,
  "applied": 6,
  "held": 8,
  "scored": 6,
