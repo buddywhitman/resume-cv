@@ -94,11 +94,11 @@ Before adding production adapters, validate those controls on both Ashby and a s
 
 ### Staging verification
 
-- On 8 December 2026, the pilot synced 40 synthetic applications from a real Frappe opening through the beta runtime. Three supplied a public GitHub repository and the model received two requests. A repeat sync made zero requests. Both findings quoted the repository README and neither included the unsupported Kubernetes criterion.
-- A date that did not match the Employee record was rejected. Repeating confirmation of the linked Employee's actual start returned one payable ledger entry for USD 900.00 with a blank invoice reference.
-- A local Frappe fixture can use a private SSH reverse tunnel. Point the staging-only connection at its `127.0.0.1` listener and set `EMPLOYER_FRAPPE_BETA_LOOPBACK=1`. Production connections require HTTPS. The public careers link is a separate dependency and must be tested in a browser before inviting candidates.
-
-- The live test used a temporary Qwen2.5-Coder 1.5B endpoint. The edge-node model was stopped after verification. For the next staging run, configure a model endpoint hosted outside edge-node in the beta secret store.
+- On 8 December 2026, the beta runtime synced 40 synthetic applications from Frappe opening `HR-OPN-2026-0001`. OpenRouter's free router made two model requests at zero reported cost, matching the 5% batch cap. A repeat sync made zero requests. Both findings quoted the linked ripgrep README and omitted the unsupported Kubernetes criterion. Inference ran on OpenRouter.
+- A registered synthetic user signed in through Clerk development SAML using the test identity provider. The browser opened the employer dashboard and switched to Universities, Government, Markets and Investors, returning to Employers after each check.
+- A fresh browser submission via `/go/7633245` became Frappe application `HR-APP-2026-00042` and displayed the verified Employed badge. The separate organic application `HR-APP-2026-00041` stayed unattributed.
+- Using the signed-in employer workspace, a date that did not match the Employee record was rejected. Confirming the actual start for `HR-APP-2026-00042` and replaying the request left one USD 900.00 payable ledger row with an empty invoice reference. Billing stayed disabled.
+- The staging employer workspace is at `https://jobs-beta.guaqai.me/employers` and the synthetic application form is at `https://careers-beta.guaqai.me/job_application/new?job_title=HR-OPN-2026-0001`. The careers ingress serves this fixture only and accepts synthetic `example.org` submissions. Frappe runs on the test workstation and requires its SSH reverse tunnel to stay up. Point the staging connection at the tunnel via `127.0.0.1` with `EMPLOYER_FRAPPE_BETA_LOOPBACK=1`. Keep the Frappe API private and set the public destination separately with `careers_origin`. Production API connections require HTTPS.
 
 ## Build order and exit criteria
 
