@@ -4503,7 +4503,8 @@ class SuccessFactorsScraper:
             try:
                 r = await self.client.post(
                     origin + self.JSON_PATH,
-                    json={"locale": "en_US", "pageNumber": page},
+                    json={"locale": "en_US", "pageNumber": page,
+                          **({"facetFilters": target["facet_filters"]} if target.get("facet_filters") else {})},
                     headers=headers, timeout=REQUEST_TIMEOUT, follow_redirects=True)
             except Exception as e:
                 if page == 0:

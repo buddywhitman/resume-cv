@@ -11119,6 +11119,12 @@
   },
   {
     "id": "hcltech",
+    "timeout_seconds": 1800,
+    "facet_filters": {
+      "custCountryRegion": [
+        "India"
+      ]
+    },
     "name": "HCLTech",
     "tier": 1,
     "track": [
@@ -27214,7 +27220,7 @@
   },
   {
     "id": "wipro",
-    "timeout_seconds": 900,
+    "timeout_seconds": 1800,
     "name": "Wipro",
     "tier": 1,
     "track": [
