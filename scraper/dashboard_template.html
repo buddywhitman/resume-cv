@@ -14428,7 +14428,7 @@ window.iaPop = function(){
   if (!h) { iaShow(IA_PERSONAS[IA.persona].home, { nopush: true, fresh: true }); return; }
   if (h.hasF) IA_FKEYS.forEach(function(k){ IA.f[k] = h.f[k] || []; });
   IA.tp = h.tp;
-  var p = iaPersonaOf(h.tab); if (p && p !== IA.persona) { IA.persona = p; iaBuildChrome(); }
+  var p = iaPersonaOf(h.tab); if (IA.locked && IA.persona && p && p !== IA.persona) return; if (p && p !== IA.persona) { IA.persona = p; iaBuildChrome(); }
   iaShow(h.tab, { nopush: true, fresh: true, keepTp: true });
 };
 
@@ -14694,6 +14694,7 @@ function iaListToggle(key, item){
 function iaBuildChrome(){
   var pb = $("iaPersonas");
   if (pb) {
+    pb.hidden = !!IA.locked;
     pb.innerHTML = Object.keys(IA_PERSONAS).map(function(k){
       return "<button type='button' class='ia-pbtn' data-p='" + k + "' aria-pressed='" + (k === IA.persona) + "'>" + esc(IA_PERSONAS[k].short) + "</button>";
     }).join("");
@@ -14716,6 +14717,7 @@ function iaBuildChrome(){
 }
 function iaSetPersona(p, opt){
   if (!IA_PERSONAS[p]) return;
+  if (IA.locked && IA.lockedPersona && p !== IA.lockedPersona) return;
   IA.persona = p; IA.f = iaLoadFilters(p);
   iaBuildChrome();
   if (!opt || !opt.nosave) iaSaveX({ persona: p }, true);
@@ -15679,6 +15681,34 @@ function iaEnsureSections(){
     var s = document.createElement("section"); s.setAttribute("data-itab", t[0]); s.hidden = true; sc.appendChild(s);
   });
 }
+// ---- Audience lock ------------------------------------------------------------------------
+// The server tells a seat which audience its organisation was tagged with (staff set it in the
+// ops console). The workspace shows that audience only; the endpoints enforce the same rule, so
+// this is presentation, never the control. Staff get no lock and keep every audience.
+function iaAudienceLoad(d){
+  IA.locked = !!(d && d.locked); IA.audience = (d && d.audience) || "";
+  IA.lockedPersona = (d && d.persona) || ""; IA.pending = !!(d && d.pending);
+  IA.pendingMsg = (d && d.pending_message) || "";
+}
+function iaAudienceApply(){
+  var sc = $("intelScreen"), card = $("iaPending");
+  if (!(IA.locked && IA.pending)) { if (card) card.hidden = true; return false; }
+  if (!card) {
+    card = document.createElement("section"); card.id = "iaPending"; card.className = "ia-empty"; card.setAttribute("role", "status");
+    card.innerHTML = "<h2>Your workspace is being set up</h2><p></p><p>You do not need to do anything. Reload this page in a few minutes, or email <a href='mailto:support@guaqai.me'>support@guaqai.me</a> and we will finish it for you.</p>";
+    sc.appendChild(card);
+  }
+  card.querySelector("p").textContent = IA.pendingMsg || "Your organisation has been added. Our team is choosing the right workspace for you.";
+  card.hidden = false;
+  Array.prototype.forEach.call(sc.children, function(c){ if (c !== card) c.hidden = true; });
+  ["iaPersonas", "iaTourBtn"].forEach(function(id){ if ($(id)) $(id).hidden = true; });
+  return true;
+}
+// In-product help (tab tips, "?" on cards, Help menu): one small script, loaded once.
+function iaHelpLoad(){
+  if (window._iaHelpLoaded) return; window._iaHelpLoaded = true;
+  var sc = document.createElement("script"); sc.src = "/help/center.js"; sc.defer = true; document.head.appendChild(sc);
+}
 function iaInit(){
   if (IA.inited) { iaShow(IA.tab || IA_PERSONAS[IA.persona].home); return; }
   IA.inited = true;
@@ -15686,7 +15716,7 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
     iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; }),
     iaGet("sectors", { days: 30 }).then(function(d){ IA.sectors = d.rows || []; }).catch(function(){ IA.sectors = []; })
   ]).then(function(){
@@ -15694,10 +15724,14 @@ function iaInit(){
     iaApplyDensity();
     var pers = iaX("persona") || window.ORG_AUDIENCE || "", h = iaHashRead();
     IA.persona = IA_PERSONAS[pers] ? pers : "quant";
+    // A seat is locked to its own audience: a link into another audience's tab is dropped.
+    if (IA.locked && IA.lockedPersona) { if (h && iaPersonaOf(h.tab) && iaPersonaOf(h.tab) !== IA.lockedPersona) h = null; IA.persona = IA.lockedPersona; }
     if (h && iaPersonaOf(h.tab)) IA.persona = iaPersonaOf(h.tab);
     IA.f = iaLoadFilters(IA.persona);
     if (h) { if (h.hasF) IA_FKEYS.forEach(function(k){ IA.f[k] = h.f[k] || []; }); IA.tp = h.tp; }
     iaBuildChrome();
+    iaHelpLoad();
+    if (iaAudienceApply()) return;
     function ok(t){ return t && IA_TABS.some(function(x){ return x[0] === t; }) && (IA_TOOLS.indexOf(t) >= 0 || iaPersonaOf(t) === IA.persona); }
     var start = h && h.tab ? h.tab : ok(remembered) ? remembered : ok(iaS("default_tab")) ? iaS("default_tab") : IA_PERSONAS[IA.persona].home;
     iaShow(start, { nopush: true, keepTp: true });
@@ -15706,6 +15740,11 @@ function iaInit(){
   });
 }
 
+// The server tags an organisation university | government | private_markets | public_markets; the
+// workspace keys the app uses are edu | gov | vc | quant. "" means not tagged yet.
+window.orgPersona = function(org){
+  return ({university:"edu", government:"gov", private_markets:"vc", public_markets:"quant"})[(org && org.audience) || ""] || "";
+};
 window.enterIntel = function(){
   $("view-app").style.display = "none";
   $("view-org").style.display = "block";
@@ -17284,7 +17323,7 @@ async function bootApp(){
             } else if (state.role === "analyst" || (prof.organization && prof.organization.org_key)) {
               // Any seat of an organisation (admin, analyst or viewer) opens its workspace, in the
               // audience the organisation was tagged with. Their registered address is the key.
-              window.ORG_AUDIENCE = (prof.organization && prof.organization.audience) || "";
+              window.ORG_AUDIENCE = orgPersona(prof.organization);
               // Analysts are the B2B customer, not staff - hiring intelligence is their
               // product.
               enterIntel();

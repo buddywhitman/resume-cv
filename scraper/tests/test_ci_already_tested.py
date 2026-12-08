@@ -33,6 +33,7 @@ class AlreadyTestedGate(unittest.TestCase):
         self.assertIn("id: prior", unit)
         self.assertIn("if: github.event_name == 'push'", unit)
         self.assertIn("tested: ${{ steps.prior.outputs.tested }}", unit)
+        self.assertIn("heavy: ${{ steps.prior.outputs.heavy }}", unit)
 
     def test_every_unit_step_after_the_check_is_gated(self):
         unit = _job(self.wf, "unit-tests")
@@ -46,7 +47,7 @@ class AlreadyTestedGate(unittest.TestCase):
         for name in ("integration-tests", "browser-e2e"):
             job = _job(self.wf, name)
             self.assertIn("needs: unit-tests", job)
-            self.assertIn("needs.unit-tests.outputs.tested != 'true'", job)
+            self.assertIn("needs.unit-tests.outputs.heavy != 'skip'", job)
 
     def test_deploy_still_requires_unit_tests_success(self):
         deploy = _job(self.wf, "deploy")
@@ -70,10 +71,18 @@ class AlreadyTestedGate(unittest.TestCase):
         self.assertIn('[ "$theirs" = "$mine" ]', trues[0])
         self.assertTrue(self.sh.rstrip().splitlines()[-1].startswith("out false"))
 
+    def test_heavy_skip_needs_drift_disjoint_from_the_pr(self):
+        # unit tests still run (tested=false); only the heavy suites skip, and only when main's
+        # drift since the PR run shares no file with the PR
+        self.assertIn('[ -z "$overlap" ] && out false', self.sh)
+        self.assertIn("pulls/$number/files", self.sh)
+        self.assertIn('[ -n "$drift" ] || continue', self.sh)
+
     def test_pull_requests_record_the_hash(self):
         unit = _job(self.wf, "unit-tests")
         self.assertIn("if: github.event_name == 'pull_request'", unit)
-        self.assertIn("watched-files=$(bash scripts/ci_already_tested.sh hash)", unit)
+        self.assertIn("::$(bash scripts/ci_already_tested.sh hash)", unit)
+        self.assertIn('echo "watched-files=$(watched_hash HEAD) base=', self.sh)
         self.assertIn('startswith("watched-files=")', self.sh)
 
     def test_hash_covers_the_workflow_paths(self):

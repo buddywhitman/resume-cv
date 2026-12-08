@@ -1,7 +1,7 @@
 """An organisation's audience tag decides which workspace its members land in.
 
 A member signs in with the address the organisation registered, and gets the hiring-intelligence
-workspace in the audience the operator tagged (edu, gov, vc, quant) - not the consumer job feed,
+workspace in the audience the operator tagged (university, government, private_markets, public_markets, mapped to the edu/gov/vc/quant workspaces) - not the consumer job feed,
 and not an audience picker. A viewer seat reads the workspace too.
 """
 import os
@@ -16,11 +16,15 @@ TPL = open(os.path.join(HERE, "..", "dashboard_template.html"), encoding="utf-8"
 
 class AudienceTag(unittest.TestCase):
     def test_only_the_four_workspaces_are_valid(self):
-        self.assertEqual(orgs.AUDIENCES, ("edu", "gov", "vc", "quant"))
-        for ok in ("edu", "GOV", " vc ", "quant"):
+        self.assertEqual(orgs.AUDIENCES, ("university", "government", "private_markets", "public_markets"))
+        self.assertEqual(sorted(orgs.AUDIENCE_PERSONA.values()), ["edu", "gov", "quant", "vc"])
+        for ok in ("university", "GOVERNMENT", " private_markets ", "public_markets"):
             self.assertIn(orgs.clean_audience(ok), orgs.AUDIENCES)
-        for bad in ("", None, "admin", "markets", "edu;drop", 5):
-            self.assertEqual(orgs.clean_audience(bad), "")
+        for blank in ("", None):
+            self.assertIsNone(orgs.clean_audience(blank))
+        for bad in ("admin", "markets", "edu", "edu;drop", 5):
+            with self.assertRaises(ValueError):
+                orgs.clean_audience(bad)
 
     def test_it_is_stored_returned_and_migrated(self):
         self.assertIn("ADD COLUMN IF NOT EXISTS audience TEXT", orgs.SCHEMA_SQL)
@@ -47,6 +51,9 @@ class MemberLandsInTheWorkspace(unittest.TestCase):
 
     def test_the_tag_is_the_default_audience_and_skips_the_picker(self):
         self.assertIn('iaX("persona") || window.ORG_AUDIENCE', TPL)
+        # the server's audience names are mapped to the workspace keys before they are used
+        self.assertIn('university:"edu", government:"gov", private_markets:"vc", public_markets:"quant"', TPL)
+        self.assertIn("window.ORG_AUDIENCE = orgPersona(prof.organization)", TPL)
 
     def test_a_viewer_seat_reads_the_workspace(self):
         gate = SRC.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
