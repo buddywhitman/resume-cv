@@ -9,7 +9,7 @@ app on the same edge node, where it can be used and checked with no risk to real
 flowchart LR
   F["feature branch"] -->|PR, unit tests| B["beta branch"]
   B -->|push: unit + integration + browser suites| BD["deploy-beta: container job-scraper-beta, :8051"]
-  BD --> BU["https://beta.jobs.guaqai.me"]
+  BD --> BU["https://jobs-beta.guaqai.me"]
   BU -->|"reviewed; weekly promote-beta.yml PR (beta -> main)"| M["main"]
   M -->|"same suites, then deploy"| P["production :8050"]
 ```
@@ -20,7 +20,7 @@ flowchart LR
 | container / port | `job-scraper-dashboard` / 8050 | `job-scraper-beta` / 8051 |
 | code on disk | `~/guaq-ai/employed/scraper` | `~/guaq-ai/beta/scraper` (own copy; `scraper.prev` kept) |
 | database | `job_alerts` | `job_alerts_beta` |
-| URL | jobs.guaqai.me | beta.jobs.guaqai.me |
+| URL | jobs.guaqai.me | jobs-beta.guaqai.me |
 | indexed | yes | never: `X-Robots-Tag: noindex`, `robots.txt` disallow-all, a BETA badge on every page |
 | keys | live | none passed in: no Dodo/Resend/Telegram/Clerk secret/R2. `DODO_ENVIRONMENT=test_mode` |
 | scraper | cron, 8-hourly | none; it reads the clone |
@@ -44,12 +44,12 @@ Beta does not use production's Clerk secret. Two ways in:
   beta holds no personal data and no live keys. Never copy `ENABLE_DEV_BYPASS=true` to production.
 - **Real sign-in**: create a Clerk *development* instance, put its `CLERK_PUBLISHABLE_KEY`,
   `CLERK_FRONTEND_API` and `CLERK_SECRET_KEY` in `~/guaq-ai/beta/env/overrides.env`, add
-  `beta.jobs.guaqai.me` as an allowed origin, then re-run `scripts/beta/make_env.sh --force`.
+  `jobs-beta.guaqai.me` as an allowed origin, then re-run `scripts/beta/make_env.sh --force`.
   Test-mode Dodo keys go in the same file.
 
 ## One-time setup (needs the owner)
 
-1. Cloudflare tunnel / DNS: route `beta.jobs.guaqai.me` to `http://localhost:8051` on the edge node.
+1. Cloudflare tunnel / DNS: route `jobs-beta.guaqai.me` to `http://localhost:8051` on the edge node.
    Put **Cloudflare Access** (email allow-list) in front of it: beta is a preview, not a product.
 2. Create the branch once: `git push origin main:refs/heads/beta`. Set `beta` as a protected branch
    that requires the unit tests.
