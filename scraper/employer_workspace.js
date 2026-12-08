@@ -230,7 +230,7 @@ async function start() {
     event.preventDefault();
     const form = new FormData(event.target);
     const requisition = String(form.get('ashby_job_id')).trim();
-    const role = form.get('provider') === 'frappe' ? 'frappe:' + requisition : requisition;
+    const role = form.get('provider') === 'frappe' ? 'frappe:' + requisition.replace(/^frappe:/, '') : requisition;
     try {
       await api('/api/employers',{
         action:'save-role',org_key:seat.org_key,title:form.get('title'),
