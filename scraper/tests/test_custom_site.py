@@ -284,3 +284,22 @@ class TestScraperIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNicheAtsWiring(unittest.TestCase):
+    def test_gem_board_becomes_postings_in_one_get(self):
+        body = '[{"id":"1","title":"Backend Engineer","absolute_url":"https://jobs.gem.com/acme/1","location":{"name":"Bengaluru, India"}}]'
+        seen = []
+
+        def handler(request):
+            seen.append(str(request.url))
+            return httpx.Response(200, text=body)
+
+        async def go():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+                cs.MIN_HOST_GAP = 0.0
+                return await scraper.NicheAtsScraper(c).scrape(
+                    {"id": "acme", "name": "Acme", "board": {"vendor": "gem", "slug": "acme"}})
+        jobs = run(go())
+        self.assertEqual(len(seen), 1)
+        self.assertEqual([j.title for j in jobs], ["Backend Engineer"])
