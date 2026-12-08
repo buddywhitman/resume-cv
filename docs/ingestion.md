@@ -447,3 +447,18 @@ left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); 
 Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards verified, 104 written
 (4 dropped as id collisions or ambiguous). 2,471 had no ATS link on their own pages, 278 answered
 403/429 (left alone), 56 linked a board that was empty or dead. YC total: 379 startup boards.
+
+### Before / after (read-only prod SQL, `city_coverage.py`)
+
+| | 2026-12-07 (before) | 2026-12-08 (interim, mid-cycle) |
+|---|---|---|
+| targets | 14,687 | 14,970 (+283: 8 large employers, 379 YC boards not all deployed yet, Dell, DXC, Parexel) |
+| boards read in 24 h | 89% (13,070) | 89% (13,350); median age 20.7 h -> 6.5 h, p90 24.1 h -> 25.0 h |
+| Ashby / Greenhouse targets | 191 / 419 | 410 / 444 |
+| Bengaluru live roles | 20,741 (1,334 employers) | 22,510 (1,347 employers) |
+| Hyderabad / Pune / Chennai / Mumbai / Delhi NCR | 6,352 / 5,084 / 3,882 / 5,745 / 8,095 | 6,593 / 5,491 / 4,163 / 5,784 / 9,459 |
+| Kochi | 441 | 636 |
+
+Interim: the new boards had their first reads only partly done and playwright targets were mid-cycle
+(24 h read share 84% -> 60%, median age 20.9 h, to watch after the next full cycle). Re-run
+`city_coverage.py` after two full cycles and replace this table.
