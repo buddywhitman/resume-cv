@@ -1712,6 +1712,10 @@ body.detail-open{overflow:hidden}
 .ia-tipnote{color:var(--muted);font-size:11px;margin-top:4px}
 .ia-spark{width:80px;height:22px;display:block}
 .ia-spark path{fill:none;stroke:var(--ia-s1);stroke-width:1.6}
+.ia-sortbar{display:none;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}
+.ia-sortbar select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.ia-sortbar .ia-btn{min-height:44px}
+@media (max-width:640px){.ia-sortbar{display:flex}}
 .ia-tablewrap{overflow-x:auto;max-width:100%}
 .ia-table{width:100%;min-width:0;border-collapse:collapse;font-size:13px;color:var(--text)}
 .ia-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-soft,rgba(20,17,15,.3));cursor:pointer;white-space:nowrap;user-select:none}
@@ -13449,6 +13453,13 @@ function iaCsv(name, cols, rows){
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
 }
 // cols: [{key, label, fmt(row)->html, num:true, csv(row)}]. Click a header to sort.
+// Phones stack table rows and hide the header, so column sorting moves to this control (hidden on wide screens).
+function iaSortBar(shown, sortKey, dir, n){
+  if (shown.length < 2 || n < 2) return "";
+  return "<div class='ia-sortbar'><label>Sort by <select class='ia-sortsel' aria-label='Sort rows by'>" + (sortKey ? "" : "<option value='' selected disabled>Choose a column</option>") +
+    shown.map(function(c){ return "<option value='" + esc(c.key) + "'" + (sortKey === c.key ? " selected" : "") + ">" + esc(c.label || iaNice(c.key)) + "</option>"; }).join("") +
+    "</select></label><button type='button' class='ia-btn ia-sortdir' aria-label='Reverse sort order'>" + (dir > 0 ? "Ascending" : "Descending") + "</button></div>";
+}
 function iaTable(el, cols, rows, opts){
   opts = opts || {};
   var sortKey = opts.sortKey || null, dir = -1;
@@ -13464,7 +13475,7 @@ function iaTable(el, cols, rows, opts){
         return (x > y ? 1 : -1) * dir;
       });
     }
-    var h = "<div class='ia-tablewrap' tabindex='0'><table class='ia-table'><thead><tr>" + shown.map(function(c){
+    var h = iaSortBar(shown, sortKey, dir, data.length) + "<div class='ia-tablewrap' tabindex='0'><table class='ia-table'><thead><tr>" + shown.map(function(c){
       return "<th data-k='" + esc(c.key) + "'" + (c.num ? " class='num'" : "") + " tabindex='0' aria-sort='" +
         (sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none") + "'>" +
         (c.label ? esc(c.label) : "<span class='sr-only'>" + esc(iaNice(c.key)) + "</span>") +
@@ -13483,6 +13494,9 @@ function iaTable(el, cols, rows, opts){
       th.onclick = go;
       th.onkeydown = function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
+    var ss = el.querySelector(".ia-sortsel"), sd = el.querySelector(".ia-sortdir");
+    if (ss) ss.onchange = function(){ sortKey = ss.value; dir = -1; draw(); var n = el.querySelector(".ia-sortsel"); if (n) n.focus(); };
+    if (sd) sd.onclick = function(){ if (!sortKey) sortKey = (el.querySelector(".ia-sortsel") || {}).value; dir = -dir; draw(); var n = el.querySelector(".ia-sortdir"); if (n) n.focus(); };
     var b = el.querySelector(".ia-csv");
     if (b) b.onclick = function(){ iaCsv(opts.csv, cols, data); };
     if (opts.onRow) el.querySelectorAll("tbody tr").forEach(function(tr, i){ tr.classList.add("ia-click"); tr.onclick = function(){ opts.onRow(data[i]); }; });
@@ -14554,6 +14568,15 @@ function iaRenderRoles(){
       "<button type='button' class='ia-btn' id='iaRlReset'>Clear filters</button></div><div id='iaRlViews'></div>" +
       "<div class='ia-facets' id='iaRlFacets'></div><div class='card ia-card'><div class='sec-h' id='iaRlCount'>Roles</div><div id='iaRlTable'></div>" +
       "<div class='ia-pager'><button type='button' class='ia-btn' id='iaRlPrev'>Previous</button><span id='iaRlPage'></span><button type='button' class='ia-btn' id='iaRlNext'>Next</button></div></div>";
+    // Employer, city and skill are searchable pickers (lm_search), not bare text boxes; the combobox input
+    // keeps the data-f attribute, so the saved views, the debounce and the request builder are unchanged.
+    [["company", "company", "Employer"], ["city", "city", "City"], ["tech", "skill", "Skill"]].forEach(function(m){
+      var inp = sec.querySelector("#iaRlForm input[data-f='" + m[0] + "']"); if (!inp) return;
+      var cb = iaCombo({ label: m[2], placeholder: "Search " + m[2].toLowerCase(), free: true, hint: "Type to search", search: iaSearchFn(m[1]),
+        onPick: function(it){ cb.input.value = it.free ? it.l : ((it.raw && it.raw.label) || it.l); cb.input.dispatchEvent(new Event("change", { bubbles: true })); } });
+      cb.input.setAttribute("data-f", m[0]);
+      inp.parentNode.replaceChild(cb, inp);
+    });
     var ent = iaEntityInput("Optional: T:NVDA"); $("iaRlEnt").appendChild(ent); IA.rlEnt = ent;
     var reload = iaDebounce(function(){ IA.roleOffset = 0; loadRoles(); }, 400);
     sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.oninput = reload; i.onchange = reload; });
@@ -15591,14 +15614,21 @@ iaTab("edu_concepts", function(sec){
   function custom(){ return iaX("concepts") || []; }
   function presets(){ return (meta.concepts || meta.concept_presets || []).map(function(c){ return { id: String(c.id || c.key || c.name), name: c.name || c.label || iaNice(c.id), kw: c.keywords || c.kw || [] }; }); }
   function all(){ return presets().concat(custom().map(function(c){ return { id: "u:" + c.name, name: c.name, kw: c.keywords || [], user: true }; })); }
+  function groupOf(c){ var g = (meta.concepts || meta.concept_presets || []).filter(function(x){ return String(x.id || x.key || x.name) === c.id; })[0]; return c.user ? "Your concepts" : ((g && g.group) || "Concepts"); }
   function drawSel(){
-    var a = all();
-    $("ecSel").innerHTML = "<div class='ia-chips' role='group' aria-label='Concepts'>" + (a.map(function(c){
+    var a = all(), groups = {}, order = [];
+    a.forEach(function(c){ var g = groupOf(c); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(c); });
+    order.sort(function(x, y){ return (x === "Your concepts" ? -1 : 0) - (y === "Your concepts" ? -1 : 0); });
+    function chip(c){
       var on = picked.indexOf(c.id) >= 0;
       return "<button type='button' class='ia-btn ia-tog ecp' data-id='" + esc(c.id) + "' aria-pressed='" + on + "' title='" + esc((c.kw || []).join(", ")) + "'>" + esc(c.name) + "</button>" +
-        (c.user ? "<button type='button' class='ia-btn ecdel' data-id='" + esc(c.name) + "' aria-label='Delete concept " + esc(c.name) + "'>×</button>" : ""); }).join("") || "<span class='sub ia-small'>No presets are available yet. Add your own below.</span>") + "</div>" +
-      "<div class='ia-controls' style='margin-top:12px'>" + iaField("Name", "<input type='text' id='ecName' maxlength='40' placeholder='LLM serving'>") + iaField("Keywords (comma separated)", "<input type='text' id='ecKw' maxlength='200' placeholder='vllm, tensorrt-llm, triton'>") +
-      "<button type='button' class='ia-btn' id='ecAdd'>Save concept</button><button type='button' class='ia-btn primary' id='ecGo'>Compare</button></div><p class='sub ia-small'>Pick two to six. Saved concepts follow your account.</p>";
+        (c.user ? "<button type='button' class='ia-btn ecdel' data-id='" + esc(c.name) + "' aria-label='Delete concept " + esc(c.name) + "'>×</button>" : "");
+    }
+    $("ecSel").innerHTML = "<p class='sub ia-small'>A concept is a set of keywords. A role counts for it when a keyword is a skill tag on the role, appears in its title, or appears in its job description. Pick two to six below, or build your own.</p>" +
+      (order.map(function(g){ return "<div class='sec-h' style='margin-top:10px'>" + esc(g) + "</div><div class='ia-chips' role='group' aria-label='" + esc(g) + "'>" + groups[g].map(chip).join("") + "</div>"; }).join("") ||
+        "<span class='sub ia-small'>No presets are available yet. Build your own below.</span>") +
+      "<div class='ia-controls' style='margin-top:12px'><button type='button' class='ia-btn primary' id='ecGo'>Compare " + picked.length + " selected</button><span class='sub ia-small'>Saved concepts follow your account.</span></div>" +
+      "<details class='ia-more' id='ecNew'" + (a.length ? "" : " open") + "><summary>Build your own concept</summary><div id='ecBuild'></div></details>";
     $("ecSel").querySelectorAll(".ecp").forEach(function(b){ b.onclick = function(){
       var id = b.getAttribute("data-id"), i = picked.indexOf(id);
       if (i >= 0) picked.splice(i, 1); else if (picked.length < 6) picked.push(id); else toast("Six concepts at most.");
@@ -15608,13 +15638,18 @@ iaTab("edu_concepts", function(sec){
       var n = b.getAttribute("data-id"); picked = picked.filter(function(x){ return x !== "u:" + n; });
       iaSaveX({ concepts: custom().filter(function(c){ return c.name !== n; }) }, true).then(function(){ drawSel(); run(); });
     }; });
-    $("ecAdd").onclick = function(){
-      var n = $("ecName").value.trim(), kw = $("ecKw").value.split(/[,\n]/).map(function(x){ return x.trim(); }).filter(Boolean);
-      if (!n || !kw.length) { toast("Give the concept a name and at least one keyword."); return; }
+    $("ecNew").addEventListener("toggle", function(){
+      if ($("ecNew").open && !$("ecBuild").firstChild) iaConceptBuilder($("ecBuild"), { onSave: function(n, kw){
+        var cs = custom().filter(function(c){ return c.name !== n; }); cs.push({ name: n, keywords: kw.slice(0, 20) });
+        if (picked.indexOf("u:" + n) < 0 && picked.length < 6) picked.push("u:" + n);
+        iaSaveX({ concepts: cs }, true).then(function(){ toast("Concept saved"); drawSel(); run(); });
+      } });
+    });
+    if ($("ecNew").open) iaConceptBuilder($("ecBuild"), { onSave: function(n, kw){
       var cs = custom().filter(function(c){ return c.name !== n; }); cs.push({ name: n, keywords: kw.slice(0, 20) });
       if (picked.indexOf("u:" + n) < 0 && picked.length < 6) picked.push("u:" + n);
       iaSaveX({ concepts: cs }, true).then(function(){ toast("Concept saved"); drawSel(); run(); });
-    };
+    } });
     $("ecGo").onclick = run;
   }
   function cParam(){
@@ -15643,7 +15678,12 @@ iaTab("edu_concepts", function(sec){
     });
   }
   return function(){
-    iaMeta().then(function(m){ meta = m || {}; drawSel(); run(); });
+    $("ecSel").innerHTML = "<span class='intel-wait'>Loading concepts…</span>";
+    iaMeta().then(function(m){
+      meta = m || {};
+      if (!picked.length) picked = presets().slice(0, 3).map(function(c){ return c.id; });   // never start on an empty comparison
+      drawSel(); run();
+    });
   };
 });
 
@@ -16011,6 +16051,22 @@ function iaConceptPreview(host, name, kws, o){
   }).catch(function(e){ iaErr(host, e); });
 }
 // Name + keywords + live preview + Save. o.onSave(name, keywords); o.initial {name, keywords}.
+// Ready-made concept presets as one-click starting points for an empty keyword view. onPick(keywords, name).
+function iaPresetStarters(host, onPick){
+  if (!host) return;
+  iaMeta().then(function(m){
+    var list = (m && (m.concepts || m.concept_presets)) || [];
+    if (!list.length) { host.innerHTML = ""; return; }
+    var groups = {}, order = [];
+    list.forEach(function(c){ var g = c.group || "Themes"; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(c); });
+    host.innerHTML = order.map(function(g){ return "<div class='sec-h' style='margin-top:10px'>" + esc(g) + "</div><div class='ia-chips' role='group' aria-label='" + esc(g) + "'>" +
+      groups[g].map(function(c){ return "<button type='button' class='ia-btn ia-start' data-id='" + esc(String(c.id)) + "' title='" + esc((c.keywords || []).join(", ")) + "'>" + esc(c.name) + "</button>"; }).join("") + "</div>"; }).join("");
+    host.querySelectorAll(".ia-start").forEach(function(b){ b.onclick = function(){
+      var c = list.filter(function(x){ return String(x.id) === b.getAttribute("data-id"); })[0];
+      if (c && onPick) onPick((c.keywords || []).slice(0, 12), c.name);
+    }; });
+  });
+}
 function iaConceptBuilder(host, o){
   o = o || {};
   host.innerHTML = "<div class='ia-controls'><label class='ia-f'><span>Concept name</span><input type='text' class='cbName' maxlength='60' placeholder='e.g. Vector search'></label></div>" +
@@ -16071,10 +16127,10 @@ iaTab("vc_home", function(sec){
     "<div class='card ia-card' data-tour='portfolio'><div class='sec-h'>Your portfolio <span class='ia-small sub' id='vhCount'></span></div>" +
     "<div id='vhPick'></div>" +
     "<details class='ia-more' id='vhPaste'><summary>Paste or upload a list</summary><div class='ia-paste'>" +
-    "<textarea class='ia-ta' id='vhTa' rows='5' placeholder='One company per line, or comma separated. A CSV works too: the column named company or name is used.' aria-label='Portfolio company list'></textarea>" +
+    "<textarea class='ia-ta' id='vhTa' rows='5' placeholder='One company per line, or comma separated: names or websites (acme.io). A CSV works too: the column named company, name or website is used. A website finds the careers page far more reliably than a name.' aria-label='Portfolio company list'></textarea>" +
     "<div class='ia-controls'><label class='ia-btn ia-file'>Upload CSV or text<input type='file' id='vhFile' accept='.csv,.txt,text/csv,text/plain' hidden></label>" +
     "<button type='button' class='ia-btn primary' id='vhRead'>Match these names</button><span class='sub ia-small'>Up to 500. Names we match are added at once.</span></div></div></details>" +
-    "<div id='vhRes'></div></div>" +
+    "<div id='vhRes'></div></div><div id='vhReqs'></div>" +
     "<div class='ia-controls'><button type='button' class='ia-btn ia-tog' id='vhView' aria-pressed='false'>Table view</button><button type='button' class='ia-btn' id='vhCsv'>Download all as CSV</button><button type='button' class='ia-btn' id='vhClear'>Clear portfolio</button></div><div id='vhOut'></div>" + iaHow(["same", "live", "flow"]);
   var field = null, table = false, offset = 0, PAGE = 24, last = null, token = 0;
   function names(){ return (iaPrefs().portfolio || []).slice(0, 500); }
@@ -16083,8 +16139,22 @@ iaTab("vc_home", function(sec){
     var p = authFetch("/api/intel/coverage-request", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", names: list, persona: "vc" }) });
     return p.then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || d.message || "Could not send the request."); return d; }); })
-      .then(function(d){ toast("Coverage requested for " + list.length + " compan" + (list.length === 1 ? "y" : "ies") + ". Our ingestion team sees it."); return d; })
+      .then(function(d){ toast("Coverage requested for " + list.length + " compan" + (list.length === 1 ? "y" : "ies") + ". We search for each careers board and show the status below."); covStatus(); return d; })
       .catch(function(e){ toast(e.message); });
+  }
+  // Where each coverage request stands: queued, searching, found a board, live with N roles, or no public board.
+  function covStatus(){
+    var host = $("vhReqs"); if (!host) return;
+    authFetch("/api/intel/coverage-status", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", names: [] }) })
+      .then(function(r){ return r.json(); }).then(function(d){
+        var rs = d.requests || [];
+        if (!rs.length) { host.innerHTML = ""; return; }
+        host.innerHTML = "<div class='card ia-card'><div class='sec-h'>Coverage requests</div><p class='sub ia-small'>Employers we do not read yet. We look for each one's public careers board on a schedule and add it when it is verified. A company website finds the board far more reliably than a name; a name alone is only ever a candidate.</p><div id='vhReqT'></div></div>";
+        iaTable($("vhReqT"), [iaCol("name", "Company", "t"), iaCol("domain", "Website", "t"),
+          { key: "stage", label: "Status", fmt: function(r){ return "<span class='ia-tag " + (r.stage === "live" ? "ok" : r.stage === "no_board" ? "bad" : "warn") + "'>" + esc(r.stage_label || r.stage) + (r.stage === "live" && r.roles ? " (" + esc(iaN(r.roles)) + " roles)" : "") + "</span>"; } },
+          iaCol("detail", "Detail", "t")], rs, { csv: "coverage_requests", empty: "" });
+      }).catch(function(){ host.innerHTML = ""; });
   }
   function drawRes(res){
     var el = $("vhRes");
@@ -16219,6 +16289,7 @@ iaTab("vc_home", function(sec){
     }).catch(function(e){ toast(e.message); });
   };
   return function(){
+    covStatus();
     if (!field) {
       field = iaChipField({ values: names(), kind: "company", entity: true, label: "Portfolio company", placeholder: "Search any company, large or small", empty: "No companies yet", max: 500,
         onChange: function(v){ savePf(v); offset = 0; refresh(); } });
@@ -16302,7 +16373,11 @@ iaTab("vc_map", function(sec){
   var field = null;
   function run(){
     var kw = field.get(), out = $("vmOut");
-    if (!kw.length) { out.innerHTML = iaEmpty("Add thesis keywords", "For example: vector database, llm inference, rtl verification. Press Add, then Map it."); return; }
+    if (!kw.length) {
+      out.innerHTML = iaEmpty("Start from a theme", "Pick a ready-made theme to map it now, or add your own keywords above. Each theme is a keyword set matched on skill tags, titles and job descriptions.") + "<div id='vmStart'></div>";
+      iaPresetStarters($("vmStart"), function(kws){ field.set(kws); iaConceptPreview($("vmPrev"), "Thesis", kws, { onKeywords: function(l){ field.set(l); run(); } }); run(); });
+      return;
+    }
     iaTPset({ kw: kw.join("|") });
     iaLoad(out, function(){ return lm("market_map", { kw: kw.join(","), limit: 200 }, "mm"); }, function(d){
       var rows = iaRows(d, ["companies"]), pf = (iaPrefs().portfolio || []).map(function(x){ return x.toLowerCase(); });
@@ -16333,7 +16408,11 @@ iaTab("vc_radar", function(sec){
   function run(){
     var kw = field.get(), pf = iaPrefs().portfolio || [], out = $("vrOut");
     $("vrPf").textContent = pf.length ? "Portfolio: " + pf.join(", ") : "No portfolio set. Add companies on the Portfolio board for the overlap list.";
-    if (!kw.length && !pf.length) { out.innerHTML = iaEmpty("Nothing to scan yet", "Add thesis keywords above, or portfolio companies on the Portfolio board."); return; }
+    if (!kw.length && !pf.length) {
+      out.innerHTML = iaEmpty("Nothing to scan yet", "Pick a theme to scan now, add thesis keywords above, or add portfolio companies on the Portfolio board.") + "<div id='vrStart'></div>";
+      iaPresetStarters($("vrStart"), function(kws){ field.set(kws); run(); });
+      return;
+    }
     iaTPset({ kw: kw.join("|") });
     iaLoad(out, function(){ return lm("radar", { kw: kw.join(",") || null, companies: pf.join(",") || null }, "rd"); }, function(d){
       var lists = [["entrants", "New entrants (threats)", "First matching role within 30 days, none earlier."], ["contracting", "Contracting", "Same-store hiring down 30% or more over 30 days on a base of 20 or more roles."], ["overlap", "Overlapping competitors", "Hiring for your portfolio's top skills."]];

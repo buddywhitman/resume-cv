@@ -88,22 +88,17 @@ def block_span(text: str, tid: str):
     return m.start(), end.end()
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("resolved")
-    ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--trust-verified-roles", action="store_true",
-                    help="when this machine is throttled (Workday 429), accept an entry carrying `verified_roles` > 0 "
-                         "that was proven from another host (edge node) today")
-    a = ap.parse_args()
-    items = json.loads(Path(a.resolved).read_text(encoding="utf-8"))
-    raw = TARGETS.read_bytes().decode("utf-8")
+def apply_items(items, apply: bool = False, targets_path=None, default_source="bangalore_employer_list", log=print) -> dict:
+    """Re-verify each resolved board and write it as a TEXT edit. Returns {id: roles} for the ones written
+    (or that would be, on a dry run). Shared by the CLI below and coverage_worker.py."""
+    path = Path(targets_path) if targets_path else TARGETS
+    raw = path.read_bytes().decode("utf-8")
     nl = "\r\n" if "\r\n" in raw else "\n"
-    done = 0
+    done = {}
     for e in items:
-        n = verify(e) or (int(e.get("verified_roles") or 0) if a.trust_verified_roles else 0)
+        n = verify(e)
         if n <= 0:
-            print(f"SKIP {e['id']}: board did not answer with roles")
+            log(f"SKIP {e['id']}: board did not answer with roles")
             continue
         existing = json.loads(raw)
         cur = next((t for t in existing if t["id"] == e["id"]), None)
@@ -113,25 +108,35 @@ def main() -> int:
         entry.update({k: v for k, v in e.items()})
         entry.setdefault("tier", 2)
         entry.setdefault("track", ["software"])
-        entry.setdefault("discovered_from", "bangalore_employer_list")
+        entry.setdefault("discovered_from", default_source)
         body = json.dumps(entry, indent=2, ensure_ascii=False)
         body = "\n".join("  " + ln for ln in body.split("\n")).replace("\n", nl)
         span = block_span(raw, e["id"]) if cur else None
-        print(f"{'REPLACE' if cur else 'ADD    '} {e['id']:<28} {e['scrape_method']:<16} {n} roles")
-        if not a.apply:
+        log(f"{'REPLACE' if cur else 'ADD    '} {e['id']:<28} {e['scrape_method']:<16} {n} roles")
+        done[e["id"]] = n
+        if not apply:
             continue
         if cur:
-            s, t = span
-            raw = raw[:s] + body + raw[t:]
+            s0, t0 = span
+            raw = raw[:s0] + body + raw[t0:]
         else:
             k = raw.rstrip().rfind("]")
             head = raw[:k].rstrip()
             raw = head + "," + nl + body + nl + "]" + nl
         json.loads(raw)
-        done += 1
-    if a.apply and done:
-        TARGETS.write_bytes(raw.encode("utf-8"))
-    print(f"{done} written" if a.apply else "dry run")
+    if apply and done:
+        path.write_bytes(raw.encode("utf-8"))
+    return done
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("resolved")
+    ap.add_argument("--apply", action="store_true")
+    a = ap.parse_args()
+    items = json.loads(Path(a.resolved).read_text(encoding="utf-8"))
+    done = apply_items(items, a.apply)
+    print(f"{len(done)} written" if a.apply else "dry run")
     return 0
 
 
