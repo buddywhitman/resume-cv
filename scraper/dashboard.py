@@ -118,7 +118,7 @@ telemetry.init_sentry("dashboard")
 analytics.init("dashboard")
 
 
-def _track_blog_view(handler, kind: str, slug: str = "") -> None:
+def _track_blog_view(handler, kind: str, slug: str = "", event: str = "blog_view") -> None:
     """One cookieless `blog_view` event per /blogs request (see analytics.py).
 
     No cookie, no IP, no person profile: the distinct id is a constant and person
@@ -129,7 +129,7 @@ def _track_blog_view(handler, kind: str, slug: str = "") -> None:
         ref_host, ref_source = analytics.classify_referrer(handler.headers.get("Referer", ""))
         from urllib.parse import parse_qs, urlparse
         qs = parse_qs(urlparse(handler.path).query)
-        analytics.capture("blog_view", "blog-anonymous", kind=kind, slug=slug,
+        analytics.capture(event, "blog-anonymous", kind=kind, slug=slug,
                           agent=agent, agent_type=agent_type,
                           referrer_host=ref_host, referrer_source=ref_source,
                           utm_source=(qs.get("utm_source") or [""])[0][:64],
@@ -7231,6 +7231,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path == "/jobs" or path.startswith("/jobs/"):
             page = render_job_hub(path.rstrip("/") or "/jobs")
+            # Cookieless, like blog_view: the hub pages are where search traffic lands, and
+            # they carry no PostHog script, so this is the only record of that channel.
+            _track_blog_view(self, "hub", path, event="hub_view")
             if page is None:
                 self.send_html(render_hub_404(), status=404)
                 return
@@ -13563,7 +13566,7 @@ def render_blog_post(slug: str) -> str:
           <h3>Explore Live Roles Matching This Analysis</h3>
           <p>Employed indexes 460,000+ live verified tech postings with zero candidate application fees.</p>
           <div class="blog-live-callout-btns">
-            <a href="/feed" class="btn-blog-action" style="background:var(--lime,#CCFF33);color:#14110F;">Browse Live Feed &rarr;</a>
+            <a href="/feed?utm_source=seo&utm_medium=blog&utm_campaign={_esc(slug)}" class="btn-blog-action" style="background:var(--lime,#CCFF33);color:#14110F;">Browse Live Feed &rarr;</a>
           </div>
         </div>
       </section>
@@ -15339,7 +15342,12 @@ def run_server(port=8050):
     _first.start()
     _first.join(timeout=12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
-    threading.Thread(target=_warm_intel_forever, daemon=True).start()
+    # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
+    # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
+    # each restart in both containers and sat at the top of the edge node CPU. Prod waits
+    # 5 minutes so a burst of deploys does not run it once per restart.
+    if not IS_BETA:
+        threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")
