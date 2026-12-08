@@ -78,7 +78,7 @@ class TestWorker(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "targets.json")
             open(p, "w", encoding="utf-8", newline="").write('[\r\n  {"id": "x", "name": "X"}\r\n]\r\n')
-            import apply_resolved as AR
+            import targets_edit as AR
             with mock.patch.object(W, "find_by_domain", return_value=(dict(entry), "ok")), \
                     mock.patch.object(AR, "verify", return_value=7):
                 r = W.process(FakeConn(), self.item(domain="acme.io"), apply=True, targets_path=p, log_fn=lambda *_: None)
@@ -94,7 +94,7 @@ class TestWorker(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "t.json")
             open(p, "w", encoding="utf-8").write('[{"id": "x"}]')
-            import apply_resolved as AR
+            import targets_edit as AR
             with mock.patch.object(W, "find_by_domain", return_value=(dict(entry), "ok")), mock.patch.object(AR, "verify", return_value=3):
                 W.process(FakeConn(), self.item(domain="acme.io"), apply=False, targets_path=p, log_fn=lambda *_: None)
             self.assertEqual(open(p, encoding="utf-8").read(), '[{"id": "x"}]')

@@ -16,7 +16,7 @@ How a board is found, in order of trust:
      requester, by adding the website) to confirm. A mis-resolved employer costs more trust than a gap.
   3. Already covered: the name matches an employer with live roles in the index -> live at once.
 
-Verified boards are added to targets.json as TEXT edits (scripts/coverage/apply_resolved.apply_items,
+Verified boards are added to targets.json as TEXT edits (targets_edit.apply_items,
 which re-verifies each one first). The next scrape reads them; once roles are in the index the
 request turns live with the role count.
 
@@ -36,7 +36,6 @@ import coverage_requests as CR
 
 log = logging.getLogger("job_scraper.coverage_worker")
 SCRAPER = Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRAPER / "scripts" / "coverage"))
 
 
 def target_id(name: str) -> str:
@@ -93,7 +92,7 @@ def process(conn, item: dict, apply: bool, targets_path=None, log_fn=print) -> d
     if domain:
         entry, why = find_by_domain(name, domain)
         if entry:
-            from apply_resolved import apply_items
+            from targets_edit import apply_items
             entry["discovered_from"] = "coverage_request"
             done = apply_items([entry], apply, targets_path, default_source="coverage_request", log=log_fn)
             if done:
