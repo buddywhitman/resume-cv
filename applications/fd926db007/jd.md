@@ -1,5 +1,5 @@
 # Software / Full Stack Engineer (Extension Platform)
-QAD, Inc. · Pune, , India
+QAD, Inc. · , 
 https://jobs.smartrecruiters.com/QADInc/744000160141899
 
 Company Description

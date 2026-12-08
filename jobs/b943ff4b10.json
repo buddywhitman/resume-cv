@@ -1,0 +1,36 @@
+{
+ "ats": "lever",
+ "company": "Musixmatch",
+ "dedupe_key": "musixmatchsoftwareengineerbackend",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'bologna or' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (2+ years of professional experience in backend development.)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full-time",
+ "first_seen": "2026-12-08T02:15:18Z",
+ "history": [],
+ "id": "b943ff4b10",
+ "location": "Bologna or Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for bologna or: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:lever",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Backend",
+ "track": "backend",
+ "updated_at": "2026-12-08T02:15:25Z",
+ "url": "https://jobs.lever.co/musixmatch/53ddd7af-a0f3-4499-9a97-31cddee0cfde",
+ "work_mode": "remote"
+}

@@ -24,26 +24,19 @@ Infrastructure & DevOps Experienced Fulltime Permanent
 
 Zurich
 
-1d
+2d
 
 Senior Network Engineer
 Infrastructure & DevOps Experienced Fulltime Permanent
 
 Luzern
 
-1d
+2d
 
 Junior IT Security Consultant (m/w/d)- 100%
 IT Security Praktikumsvertrag Internship
 
 Zug
-
-2d
-
-Senior Network & Firewall Engineer (Check Point)
-System and Network Administration Fixed-Term Contract (Befristeter Arbeitsvertrag) Professional / Experienced
-
-Zürich
 
 1w
 
@@ -60,35 +53,42 @@ System and Network Administration Unbefristeter Arbeitsvertrag
 
 Bern
 
-2d
+1w
 
 Senior Systems & Network Engineer (80–100%)
 Aargau Mid Fulltime Permanent
 
 Villigen
 
-4d
-
-Senior Software Engineer / Architect
-IT Security Indefinite Contract (Unbefristeter Arbeitsvertrag) Professional / Experienced
-
-Zürich
-
-2d
-
-Senior Product Security Engineer / Architect [Lausanne]
-IT Security Indefinite Contract (Unbefristeter Arbeitsvertrag) Professional / Experienced
-
-Lausanne
-
-1mo
+1w
 
 System Engineer - Cloud, Network & Security (m/w/d)
 Infrastructure & DevOps Experienced Fulltime Permanent
 
 Steinhausen
 
-1d
+2d
+
+Security Operations Engineer 80–100 % (m/w)
+IT Security Unbefristeter Arbeitsvertrag Berufserfahren
+
+Fehraltorf
+
+1mo
+
+IT-Security Engineer 80-100% (w/m/d)
+IT Security Unbefristeter Arbeitsvertrag
+
+Bern
+
+1w
+
+Lead IT Auditor Privatbank
+IT Security Unbefristeter Arbeitsvertrag Berufserfahren
+
+Zürich
+
+2d
 
 Footer
 
@@ -108,30 +108,30 @@ You can find opportunities with visa sponsorship and remote / home office roles.
 two.jobs Jobs
 Harmattan Ai Jobs
 Canonical_Managed_Posts Jobs
-Excellent Go4 Jobs
-Adaptyv Jobs
 PROSTAFF Schweiz GmbH Jobs
+Adaptyv Jobs
+Excellent Go4 Jobs
 Coopers Group AG Jobs
 Sonarsource Jobs
 Actcareers Jobs
-Wavestone Germany AG Jobs
+Oviva Jobs
 SwissPeak Partners GmbH Jobs
-cyberunity AG Jobs
+Wavestone Germany AG Jobs
 Anybotics Jobs
-IQ Plus AG Jobs
+Salonkee Jobs
 BucherInvest AG Jobs
 Destinusgroup Jobs
-Salonkee Jobs
 PureGym AG Jobs
-Eh Energy Jobs
-Lyceum Jobs
-Jobgether Jobs
+IQ Plus AG Jobs
 cross-ING AG Jobs
-bigawin ag Jobs
-p4b Jobs
-Enactintelligence Jobs
-databricks Jobs
 ionq Jobs
+bigawin ag Jobs
 p3b AG Jobs
+Nebius Jobs
+Enactintelligence Jobs
+Flink Jobs
+databricks Jobs
+Benchling Jobs
+BSI Software Jobs
 Boxtop AG Jobs
-BLP Digital AG Jobs
+p4b Jobs

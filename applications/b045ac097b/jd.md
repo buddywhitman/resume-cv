@@ -1,246 +1,139 @@
-# Embedded Engineer at HR Yaar — Mumbai, Maharashtra, India | LinkedIn Jobs
+# LinkedIn: Log In or Sign Up
 HR Yaar · Mumbai, Maharashtra, India
 https://in.linkedin.com/jobs/view/embedded-engineer-at-hr-yaar-4488660239
 
 Skip to main content
 LinkedIn
+Top Content
+People
+Learning
 Jobs
-Clear text
-Clear text
+Games
 Sign in
 Join now
-Embedded Engineer
-HR Yaar  Mumbai, Maharashtra, India
-3 weeks ago   Over 200 applicants
-  
+Welcome to your professional community
+Continue with Google
+Sign in with email
 
-See who HR Yaar has hired for this role
+By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy.
 
-Apply
-Save
+New to LinkedIn? Join now
 
-Direct message the job poster from HR Yaar
+Explore top LinkedIn content
 
-Saumya Mittal
-Saumya Mittal
+Discover relevant posts and expert insights — curated by topic and in one place.
 
-Title: Embedded Engineer - Hardware & IoT Integration
-
-Location: Wadala, Mumbai
-
-Experience: Fresher or 1 year of experience in embedded systems, IoT, electronics, or
-
-hardware-software integration.
-
-Industry: Fleet Management platforms
-
-
-
-
-OVERVIEW
-
-We are looking for an engineer who can work across both hardware and software integration.
-
-
-
-
-Key Responsibilities
-
-- Integrate kart hardware with the fleet management software
-
-- Develop telemetry and real-time monitoring systems
-
-- Work on RF, Wi-Fi, LAN, and wireless communication between karts and software
-
-- Develop remote-control features for kart operations
-
-- Build and maintain APIs and communication protocols
-
-- Configure and troubleshoot local networking systems
-
-- Test and deploy systems on-site when required
-
-
-
-
-Required Skills
-
-- Minimum 1 year of experience in IoT systems or hardware-software integration
-
-- Experience with microcontrollers and embedded and IoT systems
-
-- Knowledge of RF, Wi-Fi, Bluetooth, LAN, or similar communication systems
-
-- Experience with hardware-software integration
-
-- Understanding of IoT, telemetry, and networking
-
-- Familiarity with APIs, backend systems, and mobile apps
-
-- Strong troubleshooting and problem-solving skills
-
-
-
-
-Preferred Skills
-
-- Experience with Arduino, ESP32, Raspberry Pi, STM32, or similar platforms
-
-- Knowledge of CAN bus, MQTT, TCP/IP, UDP, or WebSockets
-
-- Experience with Node.js, Python, Flutter, or React Native
-
-- Prior experience in EVs or industrial IoT
-
+Career
+Productivity
+Finance
+Soft Skills & Emotional Intelligence
+Project Management
+Education
+Technology
+Leadership
+Ecommerce
+Show all
+Find the right job or internship for you
+Engineering
+Business Development
+Finance
+Administrative Assistant
+Retail Associate
+Customer Service
+Operations
+Information Technology
+Marketing
+Human Resources
 Show more 
-Seniority level
-Entry level
-Employment type
-Full-time
-Industries
-IT System Custom Software Development and Software Development
-  
+Post your job for millions of people to see
+Post a job
+Discover the best software tools
 
-Referrals increase your chances of interviewing at HR Yaar by 2x
+Connect with buyers who have first-hand experience to find the best products for you.
 
-See who you know
+E-Commerce Platforms
+CRM Software
+Human Resources Management Systems
+Recruiting Software
+Sales Intelligence Software
+Project Management Software
+Help Desk Software
+Social Networking Software
+Desktop Publishing Software
+Show all
+Keep your mind sharp with games
 
-Get notified about new Embedded Engineer jobs in Mumbai, Maharashtra, India.
+Take a break and reconnect with your network through quick daily games.
 
-Sign in to create job alert
+Patches
+Zip
+Mini Sudoku
+Queens
+Tango
+Pinpoint
+Crossclimb
+Let the right people know you’re open to work
+
+With the Open To Work feature, you can privately tell recruiters or publicly share with the LinkedIn community that you are looking for new job opportunities.
+
+Conversations today could lead to opportunity tomorrow
+
+Sending messages to people you know is a great way to strengthen relationships as you take the next step in your career.
+
+Stay up to date on your industry
+
+From live videos, to stories, to newsletters and more, LinkedIn is full of ways to stay up to date on the latest discussions in your industry.
+
+Connect with people who can help
+Find people you know
+Learn the skills you need to succeed
+Choose a topic to learn about
+Who is LinkedIn for?
+
+Anyone looking to navigate their professional life.
+
+Find a coworker or classmate
+Find a new job
+Find a course or training
+Join your colleagues, classmates, and friends on LinkedIn
+Get started
+General
+Sign Up
+Help Center
+About
+Press
+Blog
+Careers
+Developers
+Browse LinkedIn
+Learning
 Jobs
-Embedded Design Engineer jobs
-Embedded Engineer
-Similar jobs
-Embedded System Engineer
-Embedded System Engineer
-RYMO
-Navi Mumbai, Maharashtra, India
-1 month ago
-Embedded Software Engineer - India
-Embedded Software Engineer - India
-Flex-N-Gate
-Mumbai Metropolitan Region
-2 weeks ago
-Embedded C Firmware Developer
-Embedded C Firmware Developer
-Capgemini Engineering
-Navi Mumbai, Maharashtra, India
-3 weeks ago
-Embedded Systems Development Engineer
-Embedded Systems Development Engineer
-Akademika Lab Solutions
-Mumbai, Maharashtra, India
-4 months ago
-Engineer ( Electronics Embedded )
-Engineer ( Electronics Embedded )
-ideaForge
-Navi Mumbai, Maharashtra, India
-2 months ago
-Embedded Design Engineer
-Embedded Design Engineer
-Improvians Engineering Services
-Mumbai, Maharashtra, India
-3 weeks ago
-Show more jobs like this 
-People also viewed
-Lead I - Embedded Software
-Lead I - Embedded Software
-
-UST
-
-Mumbai, Maharashtra, India
-1 week ago
-AI/ML Engineer - Conversational AI Engineer
-AI/ML Engineer - Conversational AI Engineer
-
-Reliance Intelligence
-
-Navi Mumbai, Maharashtra, India
-6 hours ago
-Performance Engineer
-Performance Engineer
-
-Accenture in India
-
-Mumbai Metropolitan Region
-1 month ago
-System Engineer
-System Engineer
-
-Siemens
-
-Thane, Maharashtra, India
-4 weeks ago
-Forward Deployed Engineer, India
-Forward Deployed Engineer, India
-
-SpaceX
-
-Mumbai Metropolitan Region
-2 days ago
-Senior Electronics Engineer
-Senior Electronics Engineer
-
-Faclon Labs
-
-Mumbai Metropolitan Region
-10 months ago
-Asst. Manager-Embedded Design & Development
-Asst. Manager-Embedded Design & Development
-
-Larsen & Toubro
-
-Mumbai Metropolitan Region
-1 month ago
-Software engineer for command and control
-Software engineer for command and control
-
-Larsen & Toubro
-
-Mumbai Metropolitan Region
-1 month ago
-Assistant Manager System Engineer
-Assistant Manager System Engineer
-
-Larsen & Toubro
-
-Kurla, Maharashtra, India
-1 month ago
-software design engineer for command and control
-software design engineer for command and control
-
-Larsen & Toubro
-
-Mumbai Metropolitan Region
-1 month ago
-Similar Searches
-Embedded Design Engineer jobs
-831 open jobs
-Embedded Software Consultant jobs
-7,796 open jobs
-Firmware Design Engineer jobs
-637 open jobs
-Embedded Developer jobs
-1,342 open jobs
-Embedded System Engineer jobs
-19,250 open jobs
-Embedded Software Engineer jobs
-1,138 open jobs
-Senior Embedded Software Engineer jobs
-7,838 open jobs
-Firmware Engineer jobs
-19,781 open jobs
-Embedded System Software Engineer jobs
-591 open jobs
-Senior Embedded Engineer jobs
-8,110 open jobs
-Hardware Network Engineer jobs
-1,763 open jobs
-Electronic System Engineer jobs
-1,076 open jobs
-Show more 
-More searches 
+Games
+Mobile
+Services
+Products
+Top Companies
+Top Startups
+Top Colleges
+Business Solutions
+Talent
+Marketing
+Sales
+Learning
+Directories
+Members
+Jobs
+Companies
+Featured
+Learning
+Posts
+Articles
+Schools
+News
+News Letters
+Services
+Products
+People Search
 LinkedIn
 © 2026
 About

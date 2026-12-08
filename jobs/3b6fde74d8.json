@@ -1,0 +1,47 @@
+{
+ "ats": "lever",
+ "company": "Musixmatch",
+ "coverage": 1.0,
+ "dedupe_key": "musixmatchaiengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'bologna or' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (2+ years of hands-on experience in AI/ML engineering, building and shipping AI-powered fea)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full-time",
+ "first_seen": "2026-12-08T02:15:18Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-08T02:16:23Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "3b6fde74d8",
+ "jd_match": 0.793,
+ "location": "Bologna or Remote",
+ "location_scope": "remote",
+ "packet": "applications/3b6fde74d8",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for bologna or: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 60,
+ "source": "board:lever",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "AI Engineer",
+ "track": "ai-eng",
+ "updated_at": "2026-12-08T02:16:23Z",
+ "url": "https://jobs.lever.co/musixmatch/36fa6d33-47c8-4a2f-9d4f-129c0f02bef8",
+ "work_mode": "remote"
+}
