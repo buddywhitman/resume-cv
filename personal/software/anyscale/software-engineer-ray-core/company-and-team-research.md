@@ -19,3 +19,8 @@ Preferred: distributed training/inference (tensor/pipeline parallel), GPU progra
 ## People
 Recent committers in `src/ray/raylet` and `src/ray/gcs` since May 2026 (from `people.py`; employer not confirmed, check before writing): Elliot Barnwell, Kai-Hsun Chen, Martin Lee.
 people_todo: LinkedIn people search: company "Anyscale", location Bengaluru, keywords "Ray Core" OR "Ray" engineer.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Kai-Hsun Chen**: Anyscale; Ray Core commits (graceful-shutdown cleanup, Jun 2026). Source: github.com/ray-project/ray/commits
+- **Elliot Barnwell**: Anyscale; Ray build and CI commits (Bazel, protobuf, Nov 2026). Source: github.com/ray-project/ray/commits
+- **Martin Lee**: Anyscale; Ray Core observability and worker-eviction commits (Aug 2026). Source: github.com/ray-project/ray/commits

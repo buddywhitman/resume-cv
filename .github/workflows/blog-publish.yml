@@ -58,13 +58,20 @@ jobs:
               print('::warning title=Blog queue empty::No scheduled posts left (last build %s). Add dated posts to scraper/content/blogs/.' % b.BLOG_AS_OF)
           PY
           if git diff --quiet -- scraper/blog_data.py; then
-            echo "Nothing due"; exit 0
+            # No diff also happens when a commit already carried the due posts (the daily
+            # writer, a merge) and nothing deployed it: issue #406, 8 Dec 2026. So check the
+            # newest due post on the live site; deploy only when it is missing there.
+            newest=$(python3 -c "import sys; sys.path.insert(0, 'scraper'); import blog_data as b; print(b.BLOG_SLUGS[0])")
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://jobs.guaqai.me/blogs/$newest" || true)
+            if [ "$code" = "200" ]; then echo "Nothing due"; exit 0; fi
+            echo "Live site returns $code for newest post $newest: deploying committed blog_data.py"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add scraper/blog_data.py
+            git commit -m "content(blog): publish scheduled post(s)"
+            git push origin HEAD:main
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scraper/blog_data.py
-          git commit -m "content(blog): publish scheduled post(s)"
-          git push origin HEAD:main
           # Deploy from this runner directly: it is the edge node, so no hosted minutes are
           # spent on a unit-test job just to copy one regenerated file.
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh

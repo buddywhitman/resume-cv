@@ -69,7 +69,10 @@ class JobsynPartialReads(unittest.TestCase):
         self.assertEqual(max(offsets), S.MAX_JOBS_PER_TARGET + 10)
 
     def test_running_out_of_time_marks_the_read_incomplete(self):
-        self.assertTrue(run(lambda r: page(100), dict(SITE, timeout_seconds=0.000001)))
+        clock = mock.Mock(wraps=S.time)
+        clock.monotonic.side_effect = [0, 86]
+        with mock.patch.object(S, "time", clock):
+            self.assertTrue(run(lambda r: page(100), dict(SITE, timeout_seconds=100)))
 
 
 if __name__ == "__main__":

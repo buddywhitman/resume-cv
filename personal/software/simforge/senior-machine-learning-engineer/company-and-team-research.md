@@ -19,3 +19,7 @@ Role: lead hands-on work on vision-language models and vision-language-action mo
 
 ## Gaps (do not claim)
 VLM/VLA fine-tuning, robot learning or imitation learning, autonomous-driving datasets, LiDAR, trajectory prediction, CARLA, Isaac Sim, distributed training, a CS degree (EEE with a data-science minor).
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Anuj Gupta**: founding CEO of SimForge. Source: simforge.ai careers
+- **Michael Vu**: Head of Simulation at SimForge. Source: his May 2026 LinkedIn post

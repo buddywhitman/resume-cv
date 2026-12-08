@@ -19,3 +19,14 @@ Pulkit Kumar
 
 **Follow-up, day 5 (41 words)**
 Hi <first name>, one more data point: I wrote a C++20 matching engine measured with RDTSC and perf counters on a pinned core (27 ns match p99, 57M ops/s). Is there a Ray Core issue you would point me to first?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Kai-Hsun Chen** (245 characters)
+Hi Kai-Hsun, your Ray Core graceful-shutdown cleanup PR is the kind of reliability detail I like; I contribute to vLLM and SGLang inference. Applying to Ray Core (Bengaluru). Honest gap: no Ray internals yet. Remote now, in office from May 2027.
+
+**Elliot Barnwell** (222 characters)
+Hi Elliot, your Bazel and protobuf bump PRs show the build side of Ray Core. I built a parallel-DAG CI (1,957 tests in 25 s). Applying to Ray Core in Bengaluru. Honest gap: no Ray internals yet. Who should I send my CV to?
+
+**Martin Lee** (235 characters)
+Hi Martin, your worker lifecycle events and dead-worker eviction PRs in Ray Core caught my eye; I run production observability on my own stack. Applying to Ray Core (Bengaluru). No Ray internals yet. Is the role still open? Remote now.

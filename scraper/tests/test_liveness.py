@@ -96,7 +96,8 @@ class TestProbeBudget(unittest.TestCase):
 
         async def fake_check(client, url):
             calls.append(url)
-            await asyncio.sleep(delay)
+            d = delay.get(url.split("/")[2], 0) if isinstance(delay, dict) else delay
+            await asyncio.sleep(d)
             return {"state": "open", "reason": "ok", "http_status": 200}
 
         class _C:
@@ -115,9 +116,34 @@ class TestProbeBudget(unittest.TestCase):
         out, calls = self._run(rows, budget=0.15, delay=0.05)
         self.assertGreater(len(out), 0)
         self.assertLess(len(out), 40)
-        self.assertEqual(len(out), len(calls))
+        # a probe still running at the deadline is cut, so it may have been called without
+        # a result; every result comes from a call
+        self.assertLessEqual(len(out), len(calls))
         # priority order survives: the first rows were the ones probed
         self.assertEqual(sorted(r["id"] for r in out), list(range(len(out))))
+
+    def test_budget_cuts_a_probe_that_would_overrun_it(self):
+        # A crawl-delay sleep inside the request hook can outlast the budget by minutes; the
+        # sweep must still return at the deadline with what finished.
+        import time
+        rows = [{"id": 0, "url": "https://fast.example/j/0"},
+                {"id": 1, "url": "https://slow.example/j/1"}]
+        delays = {"fast.example": 0.01, "slow.example": 30}
+        t0 = time.monotonic()
+        out, calls = self._run(rows, budget=0.3, delay=delays)
+        self.assertLess(time.monotonic() - t0, 2)
+        self.assertEqual([r["id"] for r in out], [0])
+        self.assertEqual(len(calls), 2)
+
+    def test_cap_marks_a_hung_probe_unknown_without_a_budget(self):
+        orig = L.CHECK_CAP_S
+        L.CHECK_CAP_S = 0.1
+        try:
+            out, _ = self._run([{"id": 7, "url": "https://slow.example/j/7"}], budget=None,
+                               delay={"slow.example": 30})
+        finally:
+            L.CHECK_CAP_S = orig
+        self.assertEqual([(r["id"], r["state"], r["reason"]) for r in out], [(7, "unknown", "timeout")])
 
     def test_no_budget_probes_everything(self):
         rows = [{"id": i, "url": f"https://h{i}.example/j/{i}"} for i in range(6)]

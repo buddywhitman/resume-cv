@@ -88,7 +88,7 @@ class SuspensionGatesAccess(unittest.TestCase):
 
     def test_membership_lookup_excludes_suspended_seats_and_orgs(self):
         import inspect
-        src = inspect.getsource(organizations.membership_for)
+        src = inspect.getsource(organizations.memberships_for)
         self.assertIn("NOT m.suspended", src)
         self.assertIn("NOT o.suspended", src)
 
