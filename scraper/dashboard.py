@@ -15190,7 +15190,12 @@ def run_server(port=8050):
     _first.start()
     _first.join(timeout=12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
-    threading.Thread(target=_warm_intel_forever, daemon=True).start()
+    # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
+    # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
+    # each restart in both containers and sat at the top of the edge node CPU. Prod waits
+    # 5 minutes so a burst of deploys does not run it once per restart.
+    if not IS_BETA:
+        threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")
