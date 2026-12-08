@@ -184,7 +184,7 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
     """
     if org_key:
         with conn.cursor() as cur:
-            cur.execute("SELECT tier, created_at, trial_ends_at FROM organizations "
+            cur.execute("SELECT tier, created_at, trial_ends_at, audience FROM organizations "
                         "WHERE org_key = %s AND is_active;", (org_key,))
             row = cur.fetchone()
         if not row:
@@ -197,6 +197,7 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
         ent["trial_ends_at"] = st["trial_ends_at"]
         ent["trial_expired"] = st["trial_expired"]
         ent["scope"] = "organization"
+        ent["audience"] = row[3]          # None until staff tag the org (see organizations.AUDIENCES)
         return ent
 
     tier = "free"
