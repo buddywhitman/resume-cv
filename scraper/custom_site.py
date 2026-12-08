@@ -139,10 +139,13 @@ async def _get_spaced(client, url, host, headers, timeout, site=None):
                 continue
             body = bytearray()
             if r.status_code == 200 and r.headers.get("content-encoding", "identity") == "identity"                     and int(r.headers.get("content-length") or 0) <= BODY_LIMIT * 4:
-                async for chunk in r.aiter_raw():
-                    body += chunk
-                    if len(body) >= BODY_LIMIT:
-                        break
+                try:
+                    async for chunk in r.aiter_raw():
+                        body += chunk
+                        if len(body) >= BODY_LIMIT:
+                            break
+                except httpx.StreamConsumed:   # in-memory transport (tests): body already read
+                    body = bytearray(r.content)
             return r, bytes(body[:BODY_LIMIT]).decode(r.encoding or "utf-8", "replace")
     raise SiteBlocked("000 too many redirects")
 
