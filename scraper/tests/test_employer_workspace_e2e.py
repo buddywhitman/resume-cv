@@ -145,7 +145,8 @@ class TestEmployerBrowser(unittest.TestCase):
         if host == "model.fixture.invalid":
             payload = json.loads(options["json"]["messages"][1]["content"])
             self.model_inputs.append(payload)
-            findings = {"findings": [{"criterion": 0, "evidence": 0, "support": "supported"}]}
+            findings = {"findings": [{"criterion": 0, "evidence": 0, "support": "supported",
+                                      "quote": "a Rust compiler pass"}]}
             return {"choices": [{"message": {"content": json.dumps(findings)}}]}
         self.assertEqual(host, "api.github.com")
         responses = {
@@ -390,16 +391,18 @@ class TestEmployerBrowser(unittest.TestCase):
         expect(card).to_contain_text("Model-assisted claim review")
         expect(card.get_by_role("link", name="Rust compiler development · supported")).to_have_attribute(
             "href", "https://github.com/fixture/compiler")
+        expect(card.locator("q")).to_have_text("a Rust compiler pass")
         expect(recruiter.locator("article").filter(has_text=rejected)).to_contain_text("Approved location · review")
         self.assertEqual(len(self.model_inputs), 1)
         self.assertIn("Implemented a Rust compiler pass.", self.model_inputs[0]["evidence"][0]["excerpt"])
-        self.assertIn("impl OptimizationPass", self.model_inputs[0]["evidence"][2]["excerpt"])
+        self.assertIn("impl OptimizationPass", self.model_inputs[0]["evidence"][1]["excerpt"])
         self.assertFalse(any("must-not-fetch" in path for _, path in self.requests))
         with self.control.cursor() as cur:
             cur.execute("SELECT findings::text FROM employer_applications WHERE application_id=%s", (attributed,))
             stored = cur.fetchone()[0]
             self.assertNotIn("Never store this fixture name", stored)
             self.assertNotIn("Implemented a Rust compiler pass.", stored)
+            self.assertIn("a Rust compiler pass", stored)
         recruiter.locator("#source").select_option("referral")
         expect(recruiter.locator("article")).to_have_count(1)
         expect(card).to_be_visible()

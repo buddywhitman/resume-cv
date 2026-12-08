@@ -1,5 +1,6 @@
 """Referral and workspace regressions for the Ashby pilot."""
 
+import json
 import os
 import sys
 import unittest
@@ -52,6 +53,38 @@ class TestEmployerPilot(unittest.TestCase):
         assert pilot.model_budget(500, 500) == 25
         assert pilot.model_budget(500, 40) == 4
         assert pilot.model_budget(3000, 300) == 30
+
+    def test_model_findings_require_a_quote_from_the_cited_artifact(self):
+        claims = ["Compiler development", "Cross-platform builds", "Vectorization"]
+        repo = "https://github.com/fixture/compiler"
+        pr = repo + "/pull/53"
+        evidence = [
+            {"kind": "public GitHub account", "url": "https://github.com/fixture"},
+            {"kind": "public repository", "url": repo},
+            {"kind": "public pull request", "url": pr},
+        ]
+        findings = [
+            {"criterion": 0, "evidence": 0, "support": "supported", "quote": "A Rust compiler pass"},
+            {"criterion": 0, "evidence": 0, "support": "partial", "quote": "A Rust compiler pass"},
+            {"criterion": 1, "evidence": 0, "support": "supported", "quote": "Builds on Windows and Linux"},
+            {"criterion": 1, "evidence": 2, "support": "supported", "quote": "Builds on Windows and Linux"},
+            {"criterion": 2, "evidence": 1, "support": "supported", "quote": "Contains SIMD vectorization"},
+        ]
+        response = {"choices": [{"message": {"content": json.dumps({"findings": findings})}}]}
+        settings = {"EMPLOYER_MODEL_URL": "http://127.0.0.1:11516/v1/chat/completions",
+                    "EMPLOYER_MODEL_NAME": "test-model"}
+        with (patch.dict(os.environ, settings),
+              patch.object(pilot, "_model_excerpt", side_effect=["A Rust\ncompiler pass", "Builds on Windows and Linux"]),
+              patch.object(pilot, "_provider_json", return_value=response) as request):
+            assert pilot._model(claims, evidence) == [
+                {"criterion": claims[0], "url": repo, "support": "supported", "quote": "A Rust compiler pass"}
+            ]
+            sent = json.loads(request.call_args.kwargs["json"]["messages"][1]["content"])
+            assert [item["evidence"] for item in sent["evidence"]] == [0, 1]
+        with (patch.dict(os.environ, settings), patch.object(pilot, "_model_excerpt", return_value=""),
+              patch.object(pilot, "_provider_json") as request):
+            assert pilot._model(claims, evidence) == []
+            request.assert_not_called()
 
     def test_org_grants_and_confirmed_referral_lifecycle(self):
         import dashboard
