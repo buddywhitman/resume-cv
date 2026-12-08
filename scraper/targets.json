@@ -181928,5 +181928,70 @@
     ],
     "discovered_from": "yc_directory_careers_page",
     "discovered_roles": 4
+  },
+  {
+    "id": "parexel",
+    "name": "Parexel",
+    "ats": "custom",
+    "scrape_method": "custom_site",
+    "scrape_url": "https://jobs.parexel.com/sitemap.xml",
+    "careers_url": "https://jobs.parexel.com/en",
+    "site": {
+      "kind": "sitemap",
+      "url": "https://jobs.parexel.com/sitemap.xml",
+      "job_url": "^https://jobs\\.parexel\\.com/en/job/",
+      "max_details": 100
+    },
+    "tier": 2,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "custom_site_probe"
+  },
+  {
+    "id": "ikea",
+    "name": "IKEA",
+    "ats": "custom",
+    "scrape_method": "custom_site",
+    "scrape_url": "https://jobs.ikea.com/sitemap.xml",
+    "careers_url": "https://jobs.ikea.com/en",
+    "site": {
+      "kind": "sitemap",
+      "url": "https://jobs.ikea.com/sitemap.xml",
+      "job_url": "^https://jobs\\.ikea\\.com/en/job/",
+      "max_details": 100
+    },
+    "tier": 2,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "custom_site_probe"
+  },
+  {
+    "id": "dell",
+    "name": "Dell Technologies",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "careers_url": "https://jobs.dell.com/",
+    "scrape_url": "https://enterpriseplatform.dell.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations&finder=findReqs;siteNumber=CAREERS,limit=100,sortBy=POSTING_DATES_DESC",
+    "discovered_from": "edge_probe_2026-12-08"
+  },
+  {
+    "id": "dxc",
+    "name": "DXC Technology",
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "careers_url": "https://dxctechnology.wd1.myworkdayjobs.com/en-US/DXCJobs",
+    "scrape_url": "https://dxctechnology.wd1.myworkdayjobs.com/wday/cxs/dxctechnology/DXCJobs/jobs",
+    "verified_roles": 1381,
+    "discovered_from": "edge_probe_2026-12-08"
   }
 ]
