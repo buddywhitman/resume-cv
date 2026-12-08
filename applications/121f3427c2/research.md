@@ -24,3 +24,7 @@
 ## people_todo (do not guess names)
 - LinkedIn people search: company "Rox", location Bengaluru, keywords "engineer" or "platform"; school "Manipal" for an alumnus.
 - Founders are public: Ishan Mukherjee (CEO) and Shriram Sridharan (listed by one aggregator as infra lead; unconfirmed). Use LinkedIn or a published address only.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Ishan Mukherjee**: CEO and co-founder of Rox (Series B, Nov 2026). Source: Rox Series B coverage
+- **Shriram Sridharan**: listed by one aggregator as Rox infra lead; unconfirmed. Source: aggregator listing

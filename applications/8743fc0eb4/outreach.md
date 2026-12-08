@@ -24,3 +24,11 @@ Thank her, ask whether the Full Stack role or a future graduate opening is the b
 ## Not to say
 - No VLM/VLA, LiDAR, robot-learning, GRPO/VeRL or driving-dataset claims. No pay figure. No venue or reviewer status for the causal paper.
 - Do not describe this as an application for the senior role.
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Anuj Gupta** (263 characters)
+Hi Anuj, an inquiry, not an application: your Senior ML role wants 4+ years on VLMs/VLAs. I have less than that, but I fine-tune and serve models (vLLM/SGLang contributions, GRPO rollouts). Is there a junior or contract path before I send a CV? Goa from May 2027.
+
+**Michael Vu** (262 characters)
+Hi Michael, I follow SimForge's simulation and digital-twin work. I'm asking whether the ML team has room for someone below the 4-year bar: I contribute to vLLM and SGLang and ran GRPO rollouts. What would you want to see first? Goa from May 2027, remote before.

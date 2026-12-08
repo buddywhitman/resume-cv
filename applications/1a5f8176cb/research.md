@@ -34,3 +34,7 @@ Mapbox, deck.gl, Cesium, Three.js, Unreal/Unity, game engines, simulation and CA
 - LinkedIn: company "SimForge", location "Goa" or "Panaji", titles "Engineer" or "Engineering Manager". Pick one Goa full-stack engineer.
 - LinkedIn: school "Manipal Institute of Technology", company "SimForge". Alumni referral (Goa is close to Manipal).
 - Confirm the founder's profile before messaging; CEO name comes from a single listing.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Anuj Gupta**: founding CEO of SimForge (F4 listing, 2026). Source: simforge.ai careers and the F4 listing
+- **Michael Vu**: Head of Simulation at SimForge (his LinkedIn post, May 2026). Source: his May 2026 LinkedIn post

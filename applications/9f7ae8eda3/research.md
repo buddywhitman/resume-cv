@@ -28,3 +28,8 @@ Also relevant to the company, not the team: exp-fettle.20 (voice agent, ~4 s →
 people_todo: LinkedIn people search: company "ElevenLabs", keywords "Studio" OR "video editor" OR "ElevenCreative", title engineer. Record name, title, profile URL.
 people_todo: LinkedIn people search: company "ElevenLabs", school "Manipal Institute of Technology".
 people_todo: LinkedIn posts search: "ElevenLabs" "Studio" hiring frontend, last 30 days.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Mateusz Kopeć**: full-stack engineer on ElevenLabs' Ads Engine team, Warsaw; co-author of the Ads Engine launch post (team match to Studio unconfirmed). Source: elevenlabs.io/blog/introducing-ads-engine-in-elevencreative
+- **Aneri Amin**: leads product and growth for ElevenCreative; author of the Ads Engine posts (team match to Studio unconfirmed). Source: elevenlabs.io/blog (Ads Engine posts)
+- **Paul Asjes**: Developer Experience Engineer, Developer Growth, Valencia (a different team; referral route only). Source: elevenlabs.io/blog/authors/paul-asjes

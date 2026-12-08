@@ -31,3 +31,6 @@ Customer-facing delivery: scope a customer's workflow, integrate "accelerators" 
 2. Funding stage, team size and pay band for this role?
 3. Where is the team based, and how much of the year is on client sites?
 4. Is a July 2027 start workable?
+
+## Named contacts (2026-12-08)
+Wayam AI: no person is named anywhere public. Searched the company name, its site (home, about, careers) and founder queries on 2026-12-08. The only published contact is tech@wayam.ai (on their own site). Use that address; ask in the first line who leads forward deployment. Owner: if you know a name from the screenshot or recruiter, tell me.
