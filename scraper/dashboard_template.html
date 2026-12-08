@@ -3916,6 +3916,7 @@ function identify(id, props){
 // 5.37s on desktop) at a time when the app waited for `load` before asking for a single
 // job. Called after the first feed render (or once the landing page is shown), and then
 // only when the main thread is idle.
+var LANDING_QS = location.search;
 var _phScheduled = false;
 function schedulePostHog(){
   if (!PH_ON || _phScheduled) return;
@@ -3963,6 +3964,14 @@ function initPostHog(){
     session_recording: { maskAllInputs: true },
     loaded: function(ph){
       PH_READY = true;
+      // The router rewrites the URL before this idle-time init, and PostHog only reads
+      // utm_* from the URL it loads on, so landing attribution (blog and hub CTAs carry
+      // utm_source=seo) was lost and those visits showed as direct or internal.
+      try {
+        var q = new URLSearchParams(LANDING_QS), lp = {};
+        ["utm_source","utm_medium","utm_campaign"].forEach(function(k){ if (q.get(k)) lp["landing_" + k] = q.get(k).slice(0, 64); });
+        if (Object.keys(lp).length) { ph.register_once(lp); ph.setPersonProperties({}, lp); }
+      } catch (e) {}
       var q = PH_PENDING; PH_PENDING = [];
       q.forEach(function(ev){ try { ph[ev[0]](ev[1], ev[2]); } catch (e) {} });
     }
