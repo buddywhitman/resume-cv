@@ -319,15 +319,15 @@ class TestEmployerBrowser(unittest.TestCase):
             expect(outsider.locator("#status")).to_contain_text("no Employers seat")
             self.employer_post(outsider, org, "sync", 403, ashby_job_id=self.job)
 
-        recruiter.get_by_text("Configure an Ashby role").click()
+        recruiter.get_by_text("Configure an ATS role").click()
         form = recruiter.locator("#roleForm")
         form.get_by_label("Role title").fill("Compiler Engineer")
-        form.get_by_label("Ashby job ID").fill(self.job)
+        form.get_by_label("ATS requisition ID").fill(self.job)
         form.get_by_label("Eligibility rules (JSON)").fill(json.dumps([
             {"id": "work_location", "label": "Approved location", "allowed": ["yes"]},
             {"id": "work_auth", "label": "Work authorization", "allowed": ["yes"]},
         ]))
-        form.get_by_label("Ashby evidence URL field ID").fill("proof")
+        form.get_by_label("Evidence URL field ID").fill("proof")
         form.get_by_label("Evidence criteria, one per line").fill("Rust compiler development")
         form.get_by_label("Enable model verification").check()
         self.write(form.get_by_role("button", name="Save role"), "/api/employers")

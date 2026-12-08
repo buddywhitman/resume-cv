@@ -118,6 +118,8 @@ function addReviewForm(article, app) {
   });
 }
 
+const providerName = id => id?.startsWith("frappe:") ? "Frappe HR" : "Ashby";
+
 function renderApplications() {
   const host = ui('applications');
   host.replaceChildren();
@@ -127,17 +129,17 @@ function renderApplications() {
   if (!visible.length) add(host,'p','No applications in this view.');
   for (const app of visible) {
     const article = add(host,'article');
-    add(article,'h3','Ashby application ' + app.application_id);
+    add(article,'h3',providerName(app.application_id) + ' application ' + app.application_id.replace(/^frappe:/,''));
     add(article,'p',app.ats_status || 'Status unavailable');
     if (app.referral_verified) add(article,'span','Verified Employed referral').className = 'badge';
     const proof = app.findings || {};
     findings(article,'Eligibility',proof.eligibility);
     findings(article,'Work evidence',proof.evidence);
-    if (!proof.evidence?.length) add(article,'p','No linked public evidence available. Review private or alternative evidence in Ashby.');
+    if (!proof.evidence?.length) add(article,'p','No linked public evidence available. Review private or alternative evidence in ' + providerName(app.application_id) + '.');
     findings(article,'Model-assisted claim review',proof.model);
     if (seat.role === 'analyst' || seat.role === 'org_admin') addReviewForm(article, app);
     if (app.actual_start) add(article,'p','Confirmed start ' + app.actual_start + ' · ' + app.commission_state);
-    else if (seat.role === 'org_admin' && app.referral_verified && app.ats_status.toLowerCase() === 'hired') addStartForm(article,app);
+    else if (seat.role === 'org_admin' && app.referral_verified && app.ats_status.toLowerCase() === (app.application_id.startsWith('frappe:') ? 'accepted' : 'hired')) addStartForm(article,app);
   }
 }
 async function loadRole(job) {
@@ -148,6 +150,7 @@ async function loadRole(job) {
   select.replaceChildren();
   for (const role of result.roles.filter(role => role.active)) add(select,'option',role.title).value = role.ashby_job_id;
   select.value = result.active_job || '';
+  ui('sync').textContent = 'Sync from ' + providerName(result.active_job);
   ui('sync').hidden = seat.role !== 'org_admin' || !result.active_job;
   const metrics = result.review_metrics;
   ui('review-metrics').textContent = metrics ? [
@@ -163,8 +166,9 @@ async function loadRole(job) {
 async function sync() {
   const id = ui('role').value;
   const button = ui('sync');
+  const provider = providerName(id);
   button.disabled = true;
-  ui('status').textContent = 'Queuing Ashby sync…';
+  ui('status').textContent = 'Queuing ' + provider + ' sync…';
   ui('status').removeAttribute('data-error');
   try {
     await api('/api/employers',{action:'sync',org_key:seat.org_key,ashby_job_id:id},true);
@@ -173,8 +177,8 @@ async function sync() {
       const update = await api('/api/employers',{org_key:seat.org_key,ashby_job_id:id});
       const status = update.roles.find(role => role.ashby_job_id === id)?.sync_state;
       if (status === 'running') continue;
-      ui('status').textContent = status === 'failed' ? 'Sync failed. Check the Ashby connection and retry.' :
-        status === 'capped' ? 'Synced up to the 500-application pilot limit.' : 'Ashby sync complete.';
+      ui('status').textContent = status === 'failed' ? 'Sync failed. Check the ' + provider + ' connection and retry.' :
+        status === 'capped' ? 'Synced up to the 500-application pilot limit.' : provider + ' sync complete.';
       if (ui('role').value === id) await loadRole(id);
       return;
     }
@@ -225,15 +229,17 @@ async function start() {
   ui('roleForm').onsubmit = async event => {
     event.preventDefault();
     const form = new FormData(event.target);
+    const requisition = String(form.get('ashby_job_id')).trim();
+    const role = form.get('provider') === 'frappe' ? 'frappe:' + requisition : requisition;
     try {
       await api('/api/employers',{
         action:'save-role',org_key:seat.org_key,title:form.get('title'),
-        ashby_job_id:form.get('ashby_job_id'),evidence_field:form.get('evidence_field'),
+        ashby_job_id:role,evidence_field:form.get('evidence_field'),
         rules:JSON.parse(form.get('rules') || '[]'),
         criteria:String(form.get('criteria') || '').split('\n').map(text => text.trim()).filter(Boolean),
         model_enabled:form.has('model')
       },true);
-      await loadRole(form.get('ashby_job_id'));
+      await loadRole(role);
       event.target.reset();
     } catch (error) { showError(error); }
   };

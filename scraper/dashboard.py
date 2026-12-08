@@ -1213,10 +1213,12 @@ def _schema_fingerprint() -> str:
     successful run means there is nothing to apply."""
     import inspect
     import entities as _entities
+    from intel import SETTINGS_SCHEMA_SQL
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
+             company_alerts.NOTICES_SQL, apply_tracking.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
+             ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1292,6 +1294,9 @@ def init_db_schema():
                 conn.rollback()
                 log.warning("pg_trgm search indexes unavailable (%s) - text search will "
                             "fall back to sequential scans", e)
+            # Create settings before the browser can issue concurrent reads and writes.
+            from intel import SETTINGS_SCHEMA_SQL
+            cur.execute(SETTINGS_SCHEMA_SQL)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
@@ -14100,7 +14105,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<button class="abtn employerRemoveTarget">Remove target tracking</button><br>' +
         '<label>Indexed job ID <input class="employerJob" type="number" min="1"></label> ' +
         '<label>HTTPS apply URL <input class="employerLink" type="url"></label> ' +
-        '<label>Ashby job UUID <input class="employerAshby"></label> ' +
+        '<label>ATS job ID (prefix Frappe IDs with frappe:) <input class="employerAshby"></label> ' +
         '<label>ATS source UUID <input class="employerSource"></label> ' +
         '<label>Tracked application UUID <input class="employerPositive"></label> ' +
         '<label>Control application UUID <input class="employerNegative"></label> ' +

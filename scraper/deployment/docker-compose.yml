@@ -77,6 +77,7 @@ services:
       # confirms an address is verified before folding two identities together.
       - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
       - EMPLOYER_ASHBY_KEYS=${EMPLOYER_ASHBY_KEYS:-}
+      - EMPLOYER_FRAPPE_CONNECTIONS=${EMPLOYER_FRAPPE_CONNECTIONS:-}
       - EMPLOYER_GITHUB_TOKEN=${EMPLOYER_GITHUB_TOKEN:-}
       - EMPLOYER_MODEL_URL=${EMPLOYER_MODEL_URL:-}
       - EMPLOYER_MODEL_NAME=${EMPLOYER_MODEL_NAME:-}

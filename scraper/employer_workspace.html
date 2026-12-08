@@ -157,7 +157,7 @@ summary { cursor: pointer; font-weight: 800; }
       <div class="hero-copy">
         <p class="eyebrow">Evidence-backed applicant review</p>
         <h1 id="hero-title">See the work behind the résumé.</h1>
-        <p class="lede">Check role requirements, inspect the work candidates share, and bring better questions into interviews. Keep using Ashby for hiring.</p>
+        <p class="lede">Check role requirements, inspect the work candidates share, and bring better questions into interviews. Keep using your ATS for hiring.</p>
         <div class="actions">
           <button type="button" class="primary" id="signIn" hidden>Sign in with your registered work email or SSO</button>
           <a href="#workflow">Explore the workflow</a>
@@ -196,7 +196,7 @@ summary { cursor: pointer; font-weight: 800; }
     <section class="integration" id="integration" aria-labelledby="integration-title">
       <h2 id="integration-title">From your careers page to a confirmed start</h2>
       <div>
-        <p>The Ashby pilot reads application data for configured roles. Verified Employed referrals appear alongside other applicants, and commission eligibility begins when your team confirms the person started.</p>
+        <p>The pilot reads application data for configured roles. Verified Employed referrals appear alongside other applicants, and commission eligibility begins when your team confirms the person started.</p>
         <p>Switch between employer hiring and your existing Hiring Intel workspaces from one registered account.</p>
       </div>
     </section>
@@ -212,23 +212,24 @@ summary { cursor: pointer; font-weight: 800; }
         <div class="row">
           <label>Role <select id="role"></select></label>
           <label>Source <select id="source"><option value="all">All applicants</option><option value="referral">Verified Employed referrals</option></select></label>
-          <button class="primary" type="button" id="sync" hidden>Sync from Ashby</button>
+          <button class="primary" type="button" id="sync" hidden>Sync applications</button>
         </div>
         <p id="summary"></p>
         <p id="review-metrics"></p>
         <div id="applications"></div>
       </section>
       <details id="setup" class="panel" hidden>
-        <summary>Configure an Ashby role</summary>
+        <summary>Configure an ATS role</summary>
         <form id="roleForm">
-          <p>Ask Guaq Ops to configure the organisation’s read-only Ashby key. Use Ashby field IDs to map the role’s application form.</p>
+          <p>Ask Guaq Ops to configure the organisation’s read-only ATS connection. Use the application form’s field IDs to map eligibility answers and evidence.</p>
           <div class="row">
             <label>Role title <input name="title" required maxlength="120"></label>
-            <label>Ashby job ID <input name="ashby_job_id" required></label>
+            <label>ATS <select name="provider"><option value="ashby">Ashby</option><option value="frappe">Frappe HR</option></select></label>
+            <label>ATS requisition ID <input name="ashby_job_id" required></label>
           </div>
           <p><label>Eligibility rules (JSON)<textarea name="rules" rows="3" placeholder='[{"id":"field-id","label":"Approved location","allowed":["yes"]}]'></textarea></label></p>
           <div class="row">
-            <label>Ashby evidence URL field ID <input name="evidence_field"></label>
+            <label>Evidence URL field ID <input name="evidence_field"></label>
             <label>Evidence criteria, one per line <textarea name="criteria" rows="3"></textarea></label>
             <label class="check"><input type="checkbox" name="model"> Enable model verification</label>
           </div>
