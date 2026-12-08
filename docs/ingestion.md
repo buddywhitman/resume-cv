@@ -443,3 +443,7 @@ left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); 
 - **SAP answered 403** to the sitemap detail pages from the edge node (curl and httpx get 403, a plain
   urllib GET got 200 once: a fingerprint rule, not a rate we exceed). `custom_site` stopped and
   backed the target off (24 h doubling to 7 d, one probe request per back-off). Not worked around.
+
+Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards verified, 104 written
+(4 dropped as id collisions or ambiguous). 2,471 had no ATS link on their own pages, 278 answered
+403/429 (left alone), 56 linked a board that was empty or dead. YC total: 379 startup boards.
