@@ -217,7 +217,8 @@ async def main():
             await page.click("#eduSaveRev")
             await page.wait_for_selector("#ecMine .ia-prow", timeout=15000)
             assert await page.locator("#ecMine .ia-prow").count() == 2
-            await page.select_option("#ecPk select.ia-pks", value="mba")       # a dropdown pick adds at once
+            await page.fill("#ecPk input.ia-pki", "Management (MBA / PGDM)")      # a combobox pick adds at once, no Add button
+            await page.keyboard.press("Enter")
             await page.wait_for_function("() => document.querySelectorAll('#ecMine .ia-prow').length === 3", timeout=15000)
             saved = await ctx.request.get(f"{BASE}/api/intel/settings?clerk_id=dev_admin")
             assert len((await saved.json())["settings"]["edu_programmes"]) == 3

@@ -14842,7 +14842,7 @@ function iaProgrammePicker(values){
   var opts = [];
   eduCatalogue().then(function(c){
     opts = eduCatOptions(c, "", ""); c.programmes.forEach(function(p){ labels[p.id] = p.name; });
-    pk = iaPicker({ label: "Programme", placeholder: "Choose a programme to add", filter: true, options: opts, disabled: function(v){ return vals.indexOf(v) >= 0; },
+    pk = iaPicker({ label: "Programme", placeholder: "Choose a programme to add", options: opts, disabled: function(v){ return vals.indexOf(v) >= 0; },
       onPick: function(v){ if (vals.length < 30 && vals.indexOf(v) < 0) vals.push(v); draw(); pk.setOptions(opts); } });
     host.appendChild(pk); draw();
   }).catch(function(){ host.innerHTML = "<span class='ia-small sub'>The programme list could not load. You can add programmes later under My programmes.</span>"; });
@@ -14905,7 +14905,7 @@ function iaWizard(opt){
       var regions = iaRegionOptions(meta), sectors = iaMetaList(meta, "sector").map(function(o){ return { v: o.v, l: iaNice(o.l) }; });
       var progs = (meta.programmes || meta.programs || []).map(function(p){ return { v: String(p.id || p.key || p.name), l: p.name || p.label || iaNice(p.id) }; });
       if (pn === "edu") {
-        fields.regions = iaChipField({ values: pr.regions, suggest: regions, strict: true, label: "Region", placeholder: "Country or city", empty: "All regions" });
+        fields.regions = iaChipPicker({ values: pr.regions, suggest: regions, label: "Region", placeholder: "Type a country or city, choose to add", empty: "All regions" });
         fields.programmes = iaProgrammePicker(pr.programmes || []);
         fields.level = radio("iaWizL", [["entry", "Entry-level roles (graduates)"], ["all", "All levels"]], pr.level_focus || "entry");
         host.appendChild(q("Which regions do your graduates work in?", "Pick one or more countries or cities.", fields.regions));
@@ -15173,28 +15173,50 @@ function iaBindFilterButtons(root){
     b.onclick = function(){ var box = $(b.getAttribute("data-ffor")); if (!box) return; var on = box.classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); };
   });
 }
-// A dropdown that acts the moment a value is chosen (no separate Add button).
-// o: {label, options:[{v,l,g}], placeholder, filter:true, onPick(v, option), disabled(v)}
+// One combobox that acts the moment a value is chosen (no separate Add button): type to filter the
+// list, choose an entry (click, or Enter on a single match) and onPick(v, option) runs.
+// o: {label, options:[{v,l,g}], placeholder, onPick(v, option), disabled(v)}
 function iaPicker(o){
-  var w = document.createElement("div"); w.className = "ia-picker";
-  w.innerHTML = "<label class='ia-f'><span>" + esc(o.label) + "</span>" + (o.filter ? "<input type='search' class='ia-pkq' placeholder='Type to narrow the list' aria-label='Narrow " + esc(o.label) + "'>" : "") +
-    "<select class='ia-pks' aria-label='" + esc(o.label) + "'></select></label>";
-  var sel = w.querySelector("select"), qi = w.querySelector(".ia-pkq"), opts = o.options || [];
-  function fill(){
-    var q = qi ? qi.value.trim().toLowerCase() : "", html = "<option value=''>" + esc(o.placeholder || "Choose") + "</option>", g = "", n = 0;
-    opts.forEach(function(x){
-      if (q && (x.l + " " + (x.g || "")).toLowerCase().indexOf(q) < 0) return;
-      if ((x.g || "") !== g) { if (g) html += "</optgroup>"; g = x.g || ""; if (g) html += "<optgroup label='" + esc(g) + "'>"; }
-      html += "<option value='" + esc(x.v) + "'" + (o.disabled && o.disabled(x.v) ? " disabled" : "") + ">" + esc(x.l) + "</option>"; n++;
-    });
-    if (g) html += "</optgroup>";
-    sel.innerHTML = html;
-    if (q && !n) sel.innerHTML = "<option value=''>Nothing matches. Clear the search box.</option>";
+  var w = document.createElement("div"), id = "iaPk" + iaRand(), opts = o.options || [];
+  w.className = "ia-picker";
+  w.innerHTML = "<label class='ia-f'><span>" + esc(o.label) + "</span><input type='text' class='ia-pki' role='combobox' aria-autocomplete='list' list='" + id + "' autocomplete='off' maxlength='80' placeholder='" + esc(o.placeholder || "Type to find, choose to add") + "'></label><datalist id='" + id + "'></datalist>";
+  var inp = w.querySelector("input"), dl = w.querySelector("datalist");
+  function free(x){ return !(o.disabled && o.disabled(x.v)); }
+  function fill(){ dl.innerHTML = opts.slice(0, 900).filter(free).map(function(x){ return "<option value='" + esc(x.l) + "'" + (x.g ? " label='" + esc(x.g) + "'" : "") + "></option>"; }).join(""); }
+  function pick(enter){
+    var v = inp.value.trim().toLowerCase(); if (!v) return;
+    var m = opts.filter(function(x){ return free(x) && x.l.toLowerCase() === v; })[0];
+    if (!m && enter) { var c = opts.filter(function(x){ return free(x) && x.l.toLowerCase().indexOf(v) >= 0; }); if (c.length === 1) m = c[0]; }
+    if (m) { inp.value = ""; if (o.onPick) o.onPick(m.v, m); }
+    else if (enter) toast("Pick one of the suggestions in the list.");
   }
-  if (qi) qi.oninput = iaDebounce(fill, 120);
-  sel.onchange = function(){ var v = sel.value; if (!v) return; var op = opts.filter(function(x){ return x.v === v; })[0]; sel.value = ""; if (o.onPick) o.onPick(v, op); };
+  // Choosing from the list fires an input event that is not typing (insertReplacementText); typed characters never trigger it.
+  inp.addEventListener("input", function(e){ if (e.inputType === "insertReplacementText" || e.inputType === undefined) pick(false); });
+  inp.addEventListener("change", function(){ pick(false); });
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); pick(true); } });
   w.setOptions = function(a){ opts = a || []; fill(); };
   fill();
+  return w;
+}
+// Chosen values as removable chips with an iaPicker to add more (same get/set contract as iaChipField).
+// o: {values, suggest:[{v,l,g}], label, placeholder, empty, max, onChange(values)}
+function iaChipPicker(o){
+  var w = document.createElement("div"), vals = (o.values || []).slice(), sug = o.suggest || [];
+  w.className = "ia-chipfield"; w.innerHTML = "<div class='ia-chips'></div><div class='ia-pkhost'></div>";
+  var chips = w.querySelector(".ia-chips"), host = w.querySelector(".ia-pkhost");
+  function lab(v){ var s = sug.filter(function(x){ return x.v === v; })[0]; return s ? s.l : iaNice(v); }
+  var pk = iaPicker({ label: o.label, placeholder: o.placeholder, options: sug, disabled: function(v){ return vals.indexOf(v) >= 0; },
+    onPick: function(v){ if (vals.length >= (o.max || 50)) { toast("At most " + (o.max || 50) + " allowed."); return; } vals.push(v); draw(); if (o.onChange) o.onChange(vals.slice()); } });
+  host.appendChild(pk);
+  function draw(){
+    chips.innerHTML = vals.map(function(v, i){ return "<span class='ia-chip'>" + esc(lab(v)) + "<button type='button' data-i='" + i + "' aria-label='Remove " + esc(lab(v)) + "'>×</button></span>"; }).join("") || "<span class='ia-small sub'>" + esc(o.empty || "None yet") + "</span>";
+    chips.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ vals.splice(Number(b.getAttribute("data-i")), 1); draw(); pk.setOptions(sug); if (o.onChange) o.onChange(vals.slice()); }; });
+    pk.setOptions(sug);
+  }
+  w.get = function(){ return vals.slice(); };
+  w.set = function(a){ vals = (a || []).slice(); draw(); };
+  w.suggest = function(x){ sug = x || []; draw(); };
+  draw();
   return w;
 }
 // How a term is matched, in plain words: used by custom skills and custom concepts.
@@ -15369,7 +15391,7 @@ iaTab("edu_concepts", function(sec){
       return "<button type='button' class='ia-btn ia-tog ecp' data-id='" + esc(c.id) + "' aria-pressed='" + on + "' title='" + esc((c.kw || []).join(", ")) + "'>" + esc(c.name) + "</button>" +
         (c.user ? "<button type='button' class='ia-btn ecdel' data-id='" + esc(c.name) + "' aria-label='Delete concept " + esc(c.name) + "'>×</button>" : ""); }).join("") || "<span class='sub ia-small'>No presets are available yet. Add your own below.</span>") + "</div>" +
       "<div class='ia-controls' style='margin-top:12px'>" + iaField("Name", "<input type='text' id='ecName' maxlength='40' placeholder='LLM serving'>") + iaField("Keywords (comma separated)", "<input type='text' id='ecKw' maxlength='200' placeholder='vllm, tensorrt-llm, triton'>") +
-      "<button type='button' class='ia-btn' id='ecAdd'>Save concept</button><button type='button' class='ia-btn primary' id='ecGo'>Compare</button></div><div id='ecPrev' role='status' aria-live='polite'><p class='sub ia-small'>Type keywords to see how each one is matched, how many live roles it finds, and sample roles, before you save.</p></div><p class='sub ia-small'>Pick two to six. A concept matches a role when any of its keywords is a skill tag on the role (read from its description) or a whole word of its title. Saved concepts follow your account.</p>";
+      "<button type='button' class='ia-btn' id='ecSaveConcept'>Save concept</button><button type='button' class='ia-btn primary' id='ecGo'>Compare</button></div><div id='ecPrev' role='status' aria-live='polite'><p class='sub ia-small'>Type keywords to see how each one is matched, how many live roles it finds, and sample roles, before you save.</p></div><p class='sub ia-small'>Pick two to six. A concept matches a role when any of its keywords is a skill tag on the role (read from its description) or a whole word of its title. Saved concepts follow your account.</p>";
     $("ecSel").querySelectorAll(".ecp").forEach(function(b){ b.onclick = function(){
       var id = b.getAttribute("data-id"), i = picked.indexOf(id);
       if (i >= 0) picked.splice(i, 1); else if (picked.length < 6) picked.push(id); else toast("Six concepts at most.");
@@ -15379,7 +15401,7 @@ iaTab("edu_concepts", function(sec){
       var n = b.getAttribute("data-id"); picked = picked.filter(function(x){ return x !== "u:" + n; });
       iaSaveX({ concepts: custom().filter(function(c){ return c.name !== n; }) }, true).then(function(){ drawSel(); run(); });
     }; });
-    $("ecAdd").onclick = function(){
+    $("ecSaveConcept").onclick = function(){
       var n = $("ecName").value.trim(), kw = $("ecKw").value.split(/[,\n]/).map(function(x){ return x.trim(); }).filter(Boolean);
       if (!n || !kw.length) { toast("Give the concept a name and at least one keyword."); return; }
       var cs = custom().filter(function(c){ return c.name !== n; }); cs.push({ name: n, keywords: kw.slice(0, 20) });
@@ -15872,11 +15894,10 @@ iaTab("edu_insights", function(sec){
       meta = m || {};
       options();
       if (!cf) {
-        cf = iaChipField({ values: eduCities(), suggest: iaMetaList(meta, "city").map(function(o){ return { v: o.v, l: iaNice(o.l) }; }), strict: true, label: "Recruiting cities", placeholder: "Add a city", empty: "No recruiting cities set", max: 20,
+        cf = iaChipPicker({ values: eduCities(), suggest: iaMetaList(meta, "city").map(function(o){ return { v: o.v, l: iaNice(o.l) }; }), strict: true, label: "Your recruiting cities (listed first)", placeholder: "Type a city, choose to add", empty: "No recruiting cities set", max: 20,
           onChange: function(v){ iaSaveX({ edu_cities: v }, true).then(function(){ run(); }); } });
-        var lab = document.createElement("span"); lab.textContent = "Your recruiting cities (listed first)"; lab.style.fontWeight = 600;
-        $("eiCities").appendChild(lab); $("eiCities").appendChild(cf);
-        var pk = iaPicker({ label: "Or look at any catalogue programme", placeholder: "Choose to view it", filter: true, options: [], onPick: function(v){ scope = "c:" + v; chosenExample = true; options(); run(); } });
+        $("eiCities").appendChild(cf);
+        var pk = iaPicker({ label: "Or look at any catalogue programme", placeholder: "Type to find a programme, choose to open it", options: [], onPick: function(v){ scope = "c:" + v; chosenExample = true; options(); run(); } });
         $("eiAny").appendChild(pk);
         eduCatalogue().then(function(c){ c.programmes.forEach(function(p){ catNames[p.id] = p.name; }); pk.setOptions(eduCatOptions(c, "", "")); options(); }).catch(function(){});
         iaBindFilterButtons(sec);
@@ -15912,7 +15933,7 @@ iaTab("edu_compare", function(sec){
     (cat ? cat.programmes : []).forEach(function(p){ lbl[p.id] = p.name; });
     host.innerHTML = "<div class='ia-chips' id='ecmChips'>" + (picked.map(function(id, i){ return "<span class='ia-chip'>" + esc(lbl[id] || iaNice(id)) + "<button type='button' data-i='" + i + "' aria-label='Remove " + esc(lbl[id] || id) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>None chosen yet</span>") + "</div><div id='ecmPk'></div>";
     host.querySelectorAll("#ecmChips button").forEach(function(b){ b.onclick = function(){ picked.splice(Number(b.getAttribute("data-i")), 1); drawPick(); runP(); }; });
-    $("ecmPk").appendChild(iaPicker({ label: "Add a programme", placeholder: "Choose to add it", filter: true, options: progOptions(), disabled: function(v){ return picked.indexOf(v) >= 0; },
+    $("ecmPk").appendChild(iaPicker({ label: "Add a programme", placeholder: "Choose to add it", options: progOptions(), disabled: function(v){ return picked.indexOf(v) >= 0; },
       onPick: function(v){ if (picked.length >= 6) { toast("Six programmes at most."); return; } picked.push(v); drawPick(); runP(); } }));
   }
   function runP(){
@@ -15945,14 +15966,14 @@ iaTab("edu_compare", function(sec){
       var box = host.querySelector(".ia-prow[data-i='" + i + "']");
       box.querySelector(".cuName").onchange = function(){ u.label = this.value.trim() || u.label; };
       box.querySelector(".cuRm").onclick = function(){ unitDraft.splice(i, 1); drawUnits(); };
-      var cf = iaChipField({ values: u.cities, suggest: cityOpts, strict: true, label: "Cities for " + u.label, placeholder: "City it recruits from", empty: "All cities (uses the page filters)", max: 20, onChange: function(v){ u.cities = v; } });
+      var cf = iaChipPicker({ values: u.cities, suggest: cityOpts, strict: true, label: "Cities for " + u.label, placeholder: "Type a city, choose to add", empty: "All cities (uses the page filters)", max: 20, onChange: function(v){ u.cities = v; } });
       var l1 = document.createElement("div"); l1.className = "sec-h"; l1.textContent = "Cities"; box.querySelector(".cuC").appendChild(l1); box.querySelector(".cuC").appendChild(cf);
       var l2 = document.createElement("div"); l2.className = "sec-h"; l2.textContent = "Programmes (" + u.programmes.length + ")"; box.querySelector(".cuP").appendChild(l2);
       var chips = document.createElement("div"); chips.className = "ia-chips";
       chips.innerHTML = u.programmes.map(function(t, k){ var nm = (cat && (cat.programmes.filter(function(p){ return p.id === t; })[0] || {}).name) || iaNice(t.replace(/^(fn|cat):/, "")); return "<span class='ia-chip'>" + esc(nm) + "<button type='button' data-k='" + k + "' aria-label='Remove " + esc(nm) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>No programmes yet</span>";
       chips.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ u.programmes.splice(Number(b.getAttribute("data-k")), 1); drawUnits(); }; });
       box.querySelector(".cuP").appendChild(chips);
-      box.querySelector(".cuP").appendChild(iaPicker({ label: "Add a programme", placeholder: "Choose to add it", filter: true, options: progOptions(), disabled: function(v){ return u.programmes.indexOf(v) >= 0; },
+      box.querySelector(".cuP").appendChild(iaPicker({ label: "Add a programme", placeholder: "Choose to add it", options: progOptions(), disabled: function(v){ return u.programmes.indexOf(v) >= 0; },
         onPick: function(v){ if (u.programmes.length < 40) { u.programmes.push(v); drawUnits(); } } }));
     });
     $("cuAdd").onclick = function(){ unitDraft.push({ label: "Unit " + (unitDraft.length + 1), cities: [], programmes: [] }); drawUnits(); };

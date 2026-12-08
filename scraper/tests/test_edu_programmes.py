@@ -651,6 +651,15 @@ class TestUiWiring(unittest.TestCase):
             self.assertIn('["%s", "' % tab, TPL)
             self.assertIn('iaTab("%s"' % tab, TPL)
 
+    def test_no_input_plus_add_pairs_in_the_universities_tabs(self):
+        edu = TPL[TPL.index('iaTab("edu_home"'):TPL.index("// ============================== GOVERNMENT")]
+        self.assertNotIn("iaChipField(", edu)            # that field carries an Add button
+        self.assertNotIn("ia-pks", edu)                   # the old select + narrowing box
+        self.assertNotIn("id='ecAdd'", edu)
+        self.assertIn("iaChipPicker(", edu)
+        self.assertIn("role='combobox'", TPL)
+        self.assertNotIn("iaNavSel", edu)                 # tabs never depend on the mobile Section select
+
     def test_upload_ui_calls_the_endpoint_and_has_states(self):
         self.assertIn("/api/intel/syllabus/parse", TPL)
         for token in ("eduDrop", "accept=", "Nothing was stored", "eduReview"):
