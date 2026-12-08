@@ -22,6 +22,7 @@ $Files = @(
     "public_numbers.py",
     "inference.py",
     "compensation.py",
+    "compensation_eu.py",
     "suitability_scorer.py",
     "sector_adapters.py",
     "security_engine.py",
