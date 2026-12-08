@@ -12,7 +12,10 @@ import json
 import re
 
 import guaq_mcp
+import public_numbers
 import mcp_transport
+
+_BOARDS = public_numbers.boards_phrase()
 
 SUPPORT_EMAIL = "support@guaqai.me"
 PRIVACY_EMAIL = "privacy@guaqai.me"
@@ -81,8 +84,8 @@ def connectors_page(base: str) -> tuple[str, str, str]:
     body = f"""
 <h1>Employed connector for Claude, ChatGPT and other AI assistants</h1>
 <p>Employed by Guaq AI is a job search for people who can actually apply. The connector lets an
-AI assistant search the same live index: open roles read straight from about 5,000 employers' own
-applicant-tracking systems, filtered by role, seniority, location, work mode, skills and visa
+AI assistant search the same live index: open roles read straight from employers' own
+applicant-tracking systems, {_BOARDS}, filtered by role, seniority, location, work mode, skills and visa
 signals, each with a link to the employer's own application page. It also reaches your own
 account, so you can do in the chat what the web app's Profile, Feed and Saved tabs do: set up or
 edit your profile (paste a CV and let the assistant fill it in), read your ranked feed, save roles

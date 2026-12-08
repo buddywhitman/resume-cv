@@ -70,7 +70,7 @@ async def test_full_ui_e2e():
 
             # 3. Tab navigation - Feed / Saved / Referrals / Feedback / Profile all render
             # their own screen without leaving cached/blank content from the previous tab.
-            tabs = [("Tracker", "saved", "s-saved"), ("Referrals", "refer", "s-refer"),
+            tabs = [("Tracker", "saved", "s-saved"), ("Invite friends", "refer", "s-refer"),
                     ("Feedback", "feedback", "s-feedback"),
                     ("Notifications", "notifications", "s-notifications"),
                     ("Profile", "profile", "s-profile"),

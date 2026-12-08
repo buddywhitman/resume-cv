@@ -1,0 +1,77 @@
+"""One source for every public headline number.
+
+Two kinds of number reach a visitor, and they were drifting apart: the landing page read
+live counts, while the blog hub said "460k+ live jobs", the MCP server and every plugin
+listing said "about 5,000 employers", the marquee said "4,962+ career pages", and the
+investor pages said 13,853 boards. All four were true once. None of them said when.
+
+- build(cur) is the LIVE set, read from the database behind /api/stats/live. Anything
+  rendered at request time uses it.
+- SNAPSHOT is the DATED set, for copy that cannot query anything: package descriptions
+  shipped to marketplaces, the stdlib-only MCP client, server-rendered pages that must not
+  block on a COUNT. Every sentence built from it carries its as-of date, so a reader can
+  tell a dated figure from a live one. Refresh it from build() when the copy is re-cut.
+
+Definitions (docs/dashboard.md, "Public numbers", repeats them):
+  live_postings  active rows in jobs
+  employers      distinct employer names among those rows
+  boards_live    employer boards (targets) whose last successful read is within 7 days
+  ats_families   distinct scrape methods among those boards (Greenhouse, Workday, ...)
+  countries      distinct country codes in the active rows' location_scopes
+  checked_24h    active rows confirmed on their board in the last 24 hours
+"""
+from __future__ import annotations
+
+import datetime
+
+SNAPSHOT = {
+    "as_of": "2026-12-02",
+    "as_of_label": "December 2026",
+    "live_postings": 682_152,
+    "boards": 13_853,
+    "employers": 21_927,
+}
+
+
+def _round_down(n: int, step: int = 1000) -> int:
+    return (n // step) * step if n >= step else n
+
+
+def boards_phrase(snapshot: dict | None = None) -> str:
+    """'over 13,000 employer boards (December 2026)': rounded down, so it never overstates."""
+    s = snapshot or SNAPSHOT
+    return f"over {_round_down(s['boards']):,} employer boards ({s['as_of_label']})"
+
+
+def build(cur) -> dict:
+    """The live set. Raises on a failed read: the caller reports absent, never a number."""
+    out = {"as_of": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()}
+    cur.execute(
+        "SELECT COUNT(*), COUNT(DISTINCT company), "
+        "       COUNT(*) FILTER (WHERE COALESCE(last_seen_at, scraped_at) >= NOW() - INTERVAL '24 hours') "
+        "FROM jobs WHERE is_active = TRUE")
+    out["live_postings"], out["employers"], out["checked_24h"] = cur.fetchone()
+    cur.execute(
+        "SELECT COUNT(*), COUNT(DISTINCT scrape_method) FROM target_health "
+        "WHERE last_ok_at >= NOW() - INTERVAL '7 days'")
+    out["boards_live"], out["ats_families"] = cur.fetchone()
+    cur.execute(
+        "SELECT COUNT(DISTINCT c) FROM (SELECT unnest(location_scopes) AS c FROM jobs "
+        "WHERE is_active = TRUE AND location_scopes IS NOT NULL) s WHERE c <> ''")
+    out["countries"] = cur.fetchone()[0]
+    return out
+
+
+def build_b2b(cur) -> dict:
+    """The live-countable figures of the B2B page (b2b_pages.LIVE_KEYS), same definitions as build()
+    and the landing page: boards are distinct non-aggregator target_ids with a live posting,
+    employers distinct names, location_scopes distinct country codes, panel_days distinct
+    company_daily snapshot dates. Raises on a failed read; the caller keeps the dated figures."""
+    b = build(cur)
+    cur.execute("SELECT COUNT(DISTINCT target_id) FROM jobs WHERE is_active = TRUE AND is_aggregator IS NOT TRUE")
+    boards = cur.fetchone()[0]
+    cur.execute("SELECT COUNT(DISTINCT snapshot_date) FROM company_daily")
+    days = cur.fetchone()[0]
+    return {"as_of": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+            "live_postings": b["live_postings"], "employers": b["employers"], "boards": boards,
+            "location_scopes": b["countries"], "panel_days": days}
