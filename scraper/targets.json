@@ -18299,11 +18299,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.oracle.com/careers",
-    "scrape_url": "https://www.oracle.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "oracle",
+    "careers_url": "https://careers.oracle.com/jobs/",
+    "scrape_url": "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations&finder=findReqs;siteNumber=CX_45001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api"
   },
   {
     "id": "orange",
@@ -21582,9 +21581,15 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://sap.com",
-    "scrape_url": "https://sap.com",
-    "scrape_method": "playwright_html"
+    "careers_url": "https://jobs.sap.com/",
+    "scrape_url": "https://jobs.sap.com/en/jobs/sitemap.xml",
+    "scrape_method": "custom_site",
+    "site": {
+      "kind": "sitemap",
+      "url": "https://jobs.sap.com/en/jobs/sitemap.xml",
+      "job_url": "/en/jobs/\\d+/",
+      "max_details": 150
+    }
   },
   {
     "id": "sartorius",
