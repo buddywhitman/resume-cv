@@ -734,3 +734,20 @@ and `targets.json` names, rebuilt when the index generation changes (`lm_jd.py` 
 store). In the template, `iaCombo`/`iaSearchFn(kind)` render every picker; selection applies at once. Portfolio mode
 lives in the `vc_home` tab (`iaPostLm` posts long lists). Shared `iaSkillBrowser`, `iaConceptPreview` and
 `iaConceptBuilder` are generic so other tabs can adopt them.
+
+## Responsive intel workspace (2026-12)
+
+- The page is the only vertical scroller. `#intelScreen` used to be `max-width:1280px; height:100vh; overflow-y:auto`
+  (the scrollbar that appeared mid-screen on wide monitors); it is now full width and the sticky filter bar and
+  sidebar offset by `--ia-hh` (measured header height, `iaMeasure`). The sidebar is sticky only on tall viewports.
+- Generic components, no tab wiring: a MutationObserver (`iaCcInit`) upgrades every `.ia-card` to a collapsible card
+  (`.ia-cc`, toggle button first in the header, `aria-expanded`, header click also toggles, state per user in
+  `localStorage["guaq.ia.cc"]` keyed `tab.card-id`, "Collapse all / Expand all" on sections with 3+ cards) and labels
+  every `table.ia-table` cell with `data-label`. `iaTable` shows the first 15 rows with "Show all N" (`opts.all` for
+  server-paged tables, `opts.limit` to change N). First table column is sticky; wide tables scroll inside their card.
+- At 900px and below: off-canvas section drawer (`#iaDrawer`, opened from `#iaBurger`) replaces the old select,
+  with the current tab in the top bar (`#iaMbar`); `iaLayer()` is the single modal layer (drawer or bottom sheet) with
+  focus trap, Esc, backdrop and focus return. Global filters and the role explorer form become bottom sheets with
+  Done/Reset and an active-filter count; the role explorer shows active and quick filters as one scrolling chip row.
+  At 640px and below tables stack into labelled cards (`.ia-heat` and `.ia-keep` tables keep scrolling).
+- Test: `tests/test_intel_responsive_e2e.py` (widths 1280/1440/1920 and 375/430, light and dark, screenshots to `$SHOT_DIR`).
