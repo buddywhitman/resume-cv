@@ -829,7 +829,8 @@ def save_link(conn, org_key, actor, body):
             query = parse_qs(parsed.query, keep_blank_values=True)
             if frappe:
                 origin, _, _ = _frappe_connection(org_key)
-                if (urlsplit(origin).netloc != parsed.netloc or parsed.path.rstrip("/") != "/job_application"
+                if (urlsplit(origin).netloc != parsed.netloc
+                        or parsed.path.rstrip("/") not in {"/job_application", "/job_application/new"}
                         or query.get("job_title") != [ashby_job_id.removeprefix("frappe:")]
                         or query.get("source") != [source_id]):
                     raise ValueError("Use this Frappe site's job application URL with the exact opening and source.")
