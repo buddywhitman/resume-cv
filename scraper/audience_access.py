@@ -28,11 +28,12 @@ SHARED = frozenset({
     "settings", "data", "sectors", "roles", "facets", "geography", "visa", "visa_series", "visa_breaks",
     "news", "entity", "company", "overview", "flow", "technologies", "vendors", "skills",
     "skill_trends", "lm_meta", "lm_breakdown", "lm_skills", "lm_concepts", "lm_employers",
-    "lm_flow",
+    "lm_flow", "lm_match", "lm_skill_groups",
 })
 
 BY_AUDIENCE = {
-    "university": frozenset({"lm_curriculum"}),
+    "university": frozenset({"lm_curriculum", "lm_programmes", "lm_programme", "lm_programme_compare",
+                             "lm_unit", "lm_unit_compare"}),
     "government": frozenset({"lm_region", "lm_regions", "lm_fdi", "lm_clusters"}),
     "private_markets": frozenset({"lm_portfolio", "lm_peers", "lm_screener", "lm_market_map",
                                   "lm_radar"}),
