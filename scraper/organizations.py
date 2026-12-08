@@ -37,6 +37,8 @@ log = logging.getLogger("job_scraper.orgs")
 # permission check, and three cover the real cases (who pays and administers, who does
 # the research, who may only look).
 ROLES = ("org_admin", "analyst", "viewer")
+WORKSPACES = {"employers": "Employers", "edu": "Universities", "gov": "Government",
+              "quant": "Markets", "vc": "Investors"}
 
 # Which of the four workspaces an organisation sees. Staff tag it in the ops console; a seat sees
 # only its own audience's tabs and endpoints, whichever way it signed in (invited email, a Clerk
@@ -164,6 +166,8 @@ ALTER TABLE organizations ADD COLUMN IF NOT EXISTS audience TEXT;
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_membership_id TEXT;
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_invitation_id TEXT;
 ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS workspaces TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS workspaces TEXT[];
 """
 
 
@@ -194,10 +198,33 @@ def clean_slug(raw: str) -> str:
     return s
 
 
+def effective_workspaces(workspaces, audience):
+    legacy = AUDIENCE_PERSONA.get(audience)
+    return workspaces or ([legacy] if legacy else [])
+
+
+def validate_workspaces(values):
+    if not isinstance(values, list) or any(
+        not isinstance(value, str) or value not in WORKSPACES for value in values
+    ):
+        raise ValueError("Choose valid B2B workspaces.")
+    return list(dict.fromkeys(values))
+
+
+def default_audience(workspaces, current=None):
+    if AUDIENCE_PERSONA.get(current) in workspaces:
+        return current
+    return next((audience for workspace in workspaces
+                 for audience, key in AUDIENCE_PERSONA.items() if workspace == key), None)
+
+
 def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
                created_by: str = "", seats: Optional[int] = None, deal_ref: str = "",
-               slug: str = "", audience: str = "") -> dict:
+               slug: str = "", audience: str = "", workspaces=None) -> dict:
     audience = clean_audience(audience)
+    workspaces = validate_workspaces([] if workspaces is None else workspaces)
+    if workspaces:
+        audience = default_audience(workspaces, audience)
     tier = tier if tier in TIERS else "trial"
     seats = seats if seats is not None else TIERS[tier]["seats"]
     org_key = "org_" + secrets.token_urlsafe(9)
@@ -227,12 +254,12 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
-                                           clerk_org_id, deal_ref, audience)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                                           clerk_org_id, deal_ref, audience, workspaces)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
-                          clerk_org_id, suspended, deal_ref, audience;
+                          clerk_org_id, suspended, deal_ref, workspaces;
             """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
-                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience))
+                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience, workspaces))
             org = _row(cur)
         conn.commit()
     except Exception:
@@ -257,7 +284,7 @@ def list_orgs(conn) -> list[dict]:
         cur.execute("""
             SELECT o.id, o.org_key, o.name, o.tier, o.seats_limit, o.billing_email,
                    o.is_active, o.created_at, o.clerk_org_id, o.suspended, o.suspended_reason,
-                   o.deal_ref, o.trial_ends_at, o.audience,
+                   o.deal_ref, o.trial_ends_at, o.audience, o.workspaces,
                    COUNT(m.id) FILTER (WHERE m.is_active) AS seats_used
             FROM organizations o
             LEFT JOIN organization_members m ON m.org_id = o.id
@@ -268,6 +295,7 @@ def list_orgs(conn) -> list[dict]:
         st = trial_state(r["tier"], r["created_at"], r.get("trial_ends_at"))
         r["trial_ends_at"] = st["trial_ends_at"]
         r["trial_expired"] = st["trial_expired"]
+        r["workspaces"] = effective_workspaces(r["workspaces"], r["audience"])
     return rows
 
 
@@ -276,9 +304,13 @@ def set_audience(conn, org_key: str, audience) -> bool:
     request: every gate reads the column fresh. Returns False for an unknown org."""
     audience = clean_audience(audience)
     with conn.cursor() as cur:
-        cur.execute("UPDATE organizations SET audience = %s WHERE org_key = %s;",
-                    (audience, org_key))
-        ok = cur.rowcount == 1
+        cur.execute("SELECT workspaces FROM organizations WHERE org_key = %s FOR UPDATE", (org_key,))
+        row = cur.fetchone()
+        if row and row[0] and audience and AUDIENCE_PERSONA[audience] not in row[0]:
+            raise ValueError("The default Intel audience must be an enabled workspace.")
+        if row:
+            cur.execute("UPDATE organizations SET audience = %s WHERE org_key = %s", (audience, org_key))
+        ok = row is not None
     conn.commit()
     if ok:
         log.info("org %s audience -> %s", org_key, audience)
@@ -333,25 +365,44 @@ def set_tier(conn, org_key: str, tier: str, seats: Optional[int] = None) -> bool
     return True
 
 
+def set_workspaces(conn, org_key, values):
+    workspaces = validate_workspaces(values)
+    with conn.cursor() as cur:
+        cur.execute("SELECT audience FROM organizations WHERE org_key = %s AND is_active FOR UPDATE",
+                    (org_key,))
+        row = cur.fetchone()
+        if row is None:
+            raise ValueError("Organisation not found.")
+        audience = default_audience(workspaces, row[0])
+        cur.execute("UPDATE organizations SET workspaces = %s, audience = %s WHERE org_key = %s",
+                    (workspaces, audience, org_key))
+    conn.commit()
+
+
 def add_seat(conn, org_key: str, email: str, role: str = "analyst",
-             invited_by: str = "") -> dict:
+             invited_by: str = "", workspaces=None) -> dict:
     """Grant a seat. The limit is enforced HERE, where the seat is created."""
     role = role if role in ROLES else "analyst"
     email = (email or "").strip().lower()
     if not email or "@" not in email:
         raise ValueError("a valid email is required")
+    if workspaces is not None:
+        workspaces = validate_workspaces(workspaces)
 
     with conn.cursor() as cur:
         cur.execute("""
             SELECT o.id, o.seats_limit,
-                   COUNT(m.id) FILTER (WHERE m.is_active) AS used, o.clerk_org_id
+                   COUNT(m.id) FILTER (WHERE m.is_active) AS used, o.clerk_org_id, o.workspaces, o.audience
             FROM organizations o LEFT JOIN organization_members m ON m.org_id = o.id
             WHERE o.org_key = %s AND o.is_active AND NOT o.suspended GROUP BY o.id;
         """, (org_key,))
         row = cur.fetchone()
         if not row:
             raise ValueError("organisation not found, suspended or inactive")
-        org_id, limit, used, clerk_org_id = row
+        org_id, limit, used, clerk_org_id, workspaces_enabled, audience = row
+        allowed = effective_workspaces(workspaces_enabled, audience)
+        if workspaces is not None and not set(workspaces).issubset(allowed):
+            raise ValueError("Seat workspaces must be enabled on the organisation.")
 
         # Re-activating someone who was removed does not consume a new seat check if
         # there is room; it is the same person coming back.
@@ -365,13 +416,15 @@ def add_seat(conn, org_key: str, email: str, role: str = "analyst",
 
         token = secrets.token_urlsafe(16)   # shown to the inviter once; only its hash is stored
         cur.execute("""
-            INSERT INTO organization_members (org_id, email, role, invited_by, invite_token)
-            VALUES (%s,%s,%s,%s,%s)
+            INSERT INTO organization_members (org_id, email, role, invited_by, invite_token, workspaces)
+            VALUES (%s,%s,%s,%s,%s,%s)
             ON CONFLICT (org_id, email) DO UPDATE
               SET role = EXCLUDED.role, is_active = TRUE,
+                  invited_by = COALESCE(NULLIF(EXCLUDED.invited_by, ''), organization_members.invited_by),
+                  workspaces = COALESCE(EXCLUDED.workspaces, organization_members.workspaces),
                   invite_token = EXCLUDED.invite_token
-            RETURNING id, email, role, is_active, invite_token, accepted_at;
-        """, (org_id, email, role, invited_by, secret_box.hash_token(token)))
+            RETURNING id, email, role, is_active, invite_token, accepted_at, workspaces;
+        """, (org_id, email, role, invited_by, secret_box.hash_token(token), workspaces))
         member = _row(cur)
         member["invite_token"] = token
     conn.commit()
@@ -467,7 +520,7 @@ def list_seats(conn, org_key: str) -> list[dict]:
     with conn.cursor() as cur:
         cur.execute("""
             SELECT m.email, m.role, m.is_active, m.clerk_id, m.accepted_at, m.created_at,
-                   m.suspended, m.clerk_membership_id, m.clerk_invitation_id
+                   m.suspended, m.clerk_membership_id, m.clerk_invitation_id, m.workspaces
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
             WHERE o.org_key = %s ORDER BY m.is_active DESC, m.created_at;
@@ -475,7 +528,15 @@ def list_seats(conn, org_key: str) -> list[dict]:
         return _rows(cur)
 
 
-def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[dict]:
+def membership_for(conn, clerk_id: str, verified_email: str = "", org_key=None) -> Optional[dict]:
+    """Legacy single-seat entitlement. Employer routes select the requested seat explicitly."""
+    if org_key is None:
+        return _legacy_membership_for(conn, clerk_id, verified_email)
+    memberships = memberships_for(conn, clerk_id, verified_email, org_key)
+    return memberships[0] if memberships else None
+
+
+def _legacy_membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[dict]:
     """The org entitlement this person has, if any.
 
     Matched on clerk_id first, then email - a seat is usually granted before the person
@@ -495,7 +556,7 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
         cur.execute("""
             SELECT o.org_key, o.name, o.tier, o.seats_limit, m.role, m.email, m.id AS member_id,
                    o.created_at AS org_created_at, o.trial_ends_at, m.clerk_id AS bound_to,
-                   o.audience
+                   o.audience, o.workspaces, m.workspaces AS seat_workspaces
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
             WHERE m.is_active AND NOT m.suspended AND o.is_active AND NOT o.suspended
@@ -513,9 +574,66 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
             conn.commit()
     if m:
         m["entitlements"] = TIERS.get(m["tier"], TIERS["trial"])
+        m["workspaces"] = [key for key in effective_workspaces(m["workspaces"], m["audience"])
+                           if m["seat_workspaces"] is None or key in m["seat_workspaces"]]
         st = trial_state(m["tier"], m.pop("org_created_at", None), m.pop("trial_ends_at", None))
         m["trial_ends_at"], m["trial_expired"] = st["trial_ends_at"], st["trial_expired"]
     return m
+
+
+
+# --- Lifecycle: suspend and reinstate, without losing data -------------------------------
+
+def memberships_for(conn, clerk_id: str, verified_email: str = "", org_key=None) -> list[dict]:
+    """The org entitlement this person has, if any.
+
+    Matched on clerk_id first, then email - a seat is usually granted before the person
+    has ever signed in, so email is the only handle that exists at invite time. The
+    clerk_id is bound on first match so later lookups are exact.
+
+    `verified_email` MUST be the Clerk-verified address (dashboard.verified_email_for),
+    never a value from the request. And an email match only claims a seat nobody has
+    claimed yet: this used to accept a client-supplied `email` and rebind a seat already
+    bound to someone else, so naming an analyst's address took over their seat and
+    minted an org API key on it.
+    """
+    if not clerk_id:
+        return []
+    email = (verified_email or "").strip()
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT o.id AS org_id, o.org_key, o.clerk_org_id, o.name, o.tier, o.seats_limit,
+                   m.role, m.email, m.id AS member_id, m.clerk_id AS bound_to,
+                   o.audience, o.workspaces, o.trial_ends_at, o.created_at, m.workspaces AS seat_workspaces, m.invited_by
+            FROM organization_members m
+            JOIN organizations o ON o.id = m.org_id
+            WHERE m.is_active AND NOT m.suspended AND o.is_active AND NOT o.suspended
+              AND (%s::text IS NULL OR o.org_key = %s)
+              AND (m.clerk_id = %s
+                   OR (%s <> '' AND m.clerk_id IS NULL AND lower(m.email) = lower(%s)))
+            ORDER BY (m.clerk_id = %s) DESC NULLS LAST, m.id
+            FOR UPDATE OF m;
+        """, (org_key, org_key, clerk_id, email, email, clerk_id))
+        memberships = _rows(cur)
+        for member in memberships:
+            if member.pop("bound_to") is None:
+                cur.execute("""
+                    UPDATE organization_members
+                    SET clerk_id = %s, accepted_at = COALESCE(accepted_at, NOW())
+                    WHERE id = %s;
+                """, (clerk_id, member["member_id"]))
+            seat_workspaces = member.pop("seat_workspaces")
+            org_workspaces = member["workspaces"] or ["edu", "gov", "vc", "quant"]
+            member["workspaces"] = [
+                value for value in org_workspaces
+                if (seat_workspaces is None or value in seat_workspaces)
+                and (value != "employers" or (seat_workspaces is not None and member["invited_by"] not in ("", "clerk", None)))
+            ]
+            member["entitlements"] = TIERS.get(member["tier"], TIERS["trial"])
+            state = trial_state(member["tier"], member["created_at"], member["trial_ends_at"])
+            member.update(state)
+    conn.commit()
+    return memberships
 
 
 
@@ -607,7 +725,7 @@ def sync_clerk_event(conn, evt_type: str, data: dict) -> dict:
 
 
 def _org_for(cur, clerk_org_id: str):
-    cur.execute("SELECT id, seats_limit FROM organizations WHERE clerk_org_id = %s;", (clerk_org_id,))
+    cur.execute("SELECT id, seats_limit, workspaces FROM organizations WHERE clerk_org_id = %s;", (clerk_org_id,))
     return cur.fetchone()
 
 
@@ -635,17 +753,21 @@ def _membership_upserted(conn, data: dict) -> dict:
         if not org:
             conn.rollback()
             return {"membership": "organisation not ours"}
-        org_id, limit = org
+        org_id, limit, workspaces = org
         cur.execute("""SELECT id FROM organization_members
-                       WHERE org_id = %s AND (clerk_id = %s OR lower(email) = %s)
+                       WHERE org_id = %s AND (clerk_id = %s OR (clerk_id IS NULL AND lower(email) = %s))
                        ORDER BY (clerk_id = %s) DESC NULLS LAST LIMIT 1;""",
                     (org_id, clerk_user, email, clerk_user))
         seat = cur.fetchone()
         if seat:
             cur.execute("""UPDATE organization_members SET clerk_id = %s, clerk_membership_id = %s,
                            clerk_invitation_id = NULL, accepted_at = COALESCE(accepted_at, NOW()),
-                           role = %s WHERE id = %s;""", (clerk_user, membership_id, role, seat[0]))
+                           role = CASE WHEN %s THEN role ELSE %s END WHERE id = %s;""",
+                        (clerk_user, membership_id, "employers" in workspaces, role, seat[0]))
             outcome = "linked"
+        elif "employers" in workspaces:
+            conn.rollback()
+            return {"membership": "employer seat requires Ops registration"}
         else:
             # Joined in Clerk without a seat from us. Honour the limit: a membership we did not
             # grant is taken back out of Clerk rather than silently given a seat.

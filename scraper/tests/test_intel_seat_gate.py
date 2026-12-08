@@ -13,10 +13,11 @@ class TestIntelGateHonoursSeats(unittest.TestCase):
 
     def test_intel_gate_grants_org_admin_and_analyst_seats(self):
         gate = SRC.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
-        self.assertIn("org_membership(conn, clerk_id)", gate)
+        self.assertIn("org_membership(conn, clerk_id, org_key)", gate)
         self.assertRegex(gate, r'in \("org_admin", "analyst", "viewer"\)')
         handler = SRC.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
-        self.assertIn("self.intel_gate(conn, clerk_id)", handler)
+        self.assertRegex(handler, r"self\.intel_gate\(\s*conn, clerk_id,")
+        self.assertIn('query.get("org", [None])[0], query.get("workspace", [None])[0]', handler)
         self.assertIn('if sub == "flow":', SRC.split("def _intel_compute(")[1].split("\ndef ")[0])
 
     def test_every_intel_card_has_a_failure_state(self):

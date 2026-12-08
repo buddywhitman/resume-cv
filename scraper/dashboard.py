@@ -43,6 +43,7 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
 import risk_engine
 import device_manager
 import organizations as orgs
+import employer_pilot
 import audience_access
 from legal_pages import LEGAL_PAGES
 import connector_pages
@@ -1214,7 +1215,7 @@ def _schema_fingerprint() -> str:
     import entities as _entities
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
-             orgs.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
+             orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
@@ -1270,6 +1271,7 @@ def init_db_schema():
                 import entities as _entities
                 cur.execute(_entities.SCHEMA_SQL)
                 cur.execute(orgs.SCHEMA_SQL)
+                cur.execute(employer_pilot.SCHEMA_SQL)
                 cur.execute(api_keys.SCHEMA_SQL)
                 cur.execute(company_alerts.SCHEMA_SQL)
                 cur.execute(company_alerts.NOTICES_SQL)
@@ -2499,7 +2501,7 @@ def verified_email_for(cur, clerk_id: str) -> str:
     row = cur.fetchone()
     if row and row[0]:
         return row[0].strip().lower()
-    if not CLERK_SECRET_KEY or not row:
+    if not CLERK_SECRET_KEY:
         return ""
     # One Backend API attempt per identity per 10 minutes: a Clerk outage must not turn
     # every profile load into a slow outbound call.
@@ -2517,8 +2519,9 @@ def verified_email_for(cur, clerk_id: str) -> str:
         log.warning("Clerk verified-email lookup failed for %s: %s", clerk_id, e)
         return ""
     if email:
-        cur.execute("UPDATE users SET verified_email = %s WHERE clerk_id = %s;",
-                    (email, clerk_id))
+        cur.execute("""INSERT INTO users (clerk_id, verified_email) VALUES (%s, %s)
+                       ON CONFLICT (clerk_id) DO UPDATE SET verified_email=EXCLUDED.verified_email""",
+                    (clerk_id, email))
     else:
         _clerk_lookup_failed_at[clerk_id] = time.time()
     return email
@@ -2613,12 +2616,12 @@ def apply_dodo_event(ident: dict):
     return clerk_id, tier, direction
 
 
-def org_membership(conn, clerk_id: str):
+def org_membership(conn, clerk_id: str, org_key=None):
     """orgs.membership_for with the only email it may use: the Clerk-verified one."""
     with conn.cursor() as cur:
         email = verified_email_for(cur, clerk_id)
     conn.commit()
-    return orgs.membership_for(conn, clerk_id, email)
+    return orgs.membership_for(conn, clerk_id, email, org_key)
 
 
 def _merge_from_clerk_event(data: dict):
@@ -5803,6 +5806,93 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
+    def _send_employer_js(self):
+        data = DASHBOARD_HTML_FILE.with_name("employer_workspace.js").read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/javascript; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _employer_request(self, path, fields, write=False):
+        token = self.headers.get("Authorization", "").removeprefix("Bearer ")
+        actor = (verify_clerk_session_token(token) or {}).get("sub") if token else None
+        if not actor:
+            self.send_json({"error": "Sign in with your registered work email."}, 401, "no-store")
+            return
+        if not db_pool:
+            self.send_json({"error": "The workspace is temporarily unavailable."}, 503, "no-store")
+            return
+        if not isinstance(fields, dict):
+            self.send_json({"error": "Invalid request."}, 400, "no-store")
+            return
+        conn = None
+        try:
+            key = fields.get("org_key")
+            if path == "/api/employers" and (not isinstance(key, str) or not key):
+                raise ValueError("Select an organisation.")
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                cur.execute("""SELECT 1 FROM users WHERE clerk_id=%s AND is_suspended
+                               AND (suspended_until IS NULL OR suspended_until>NOW())""", (actor,))
+                suspended = bool(cur.fetchone())
+                email = "" if suspended else verified_email_for(cur, actor)
+            conn.commit()
+            if suspended:
+                self.send_json({"error": "This account is suspended."}, 403, "no-store")
+                return
+            memberships = [seat for seat in orgs.memberships_for(conn, actor, email, key)
+                           if not seat["trial_expired"]]
+            if path == "/api/workspaces":
+                result = {"workspaces": orgs.WORKSPACES, "organizations": [
+                    {field: seat[field] for field in ("org_key", "name", "role", "clerk_org_id", "workspaces")}
+                    for seat in memberships if seat["workspaces"]
+                ]}
+            elif not memberships or "employers" not in memberships[0]["workspaces"]:
+                self.send_json({"error": "No Employers seat for this organisation."}, 403, "no-store")
+                return
+            elif write:
+                seat = memberships[0]
+                action = fields.get("action")
+                roles = ("org_admin", "analyst") if action == "save-review" else ("org_admin",)
+                if seat["role"] not in roles:
+                    self.send_json({"error": "This seat cannot make this change."}, 403, "no-store")
+                    return
+                if action == "save-review":
+                    employer_pilot.save_review(conn, seat, fields)
+                elif action == "save-role":
+                    employer_pilot.save_role(conn, seat["org_id"], fields)
+                elif action == "sync":
+                    employer_pilot.queue_sync(conn, seat, fields.get("ashby_job_id"), db_pool)
+                elif action == "confirm-start":
+                    employer_pilot.confirm_start(conn, seat, actor, fields)
+                else:
+                    raise ValueError("Unknown employer action.")
+                result = {"ok": True}
+            else:
+                org_id = memberships[0]["org_id"]
+                roles = employer_pilot.list_role_context(conn, org_id)
+                active = [role["ashby_job_id"] for role in roles if role["active"]]
+                job = fields.get("ashby_job_id") or (active[0] if active else None)
+                if job and job not in active:
+                    raise ValueError("Choose an active role for this organisation.")
+                result = {"roles": roles, "active_job": job, "applications":
+                          employer_pilot.list_applications(conn, org_id, job, memberships[0]["member_id"]) if job else [],
+                          "review_metrics": employer_pilot.review_metrics(conn, org_id, job) if job else None}
+            self.send_json(result, cache_control="no-store")
+        except ValueError as exc:
+            self.send_json({"error": str(exc)}, 400, "no-store")
+        except employer_pilot.ProviderError as exc:
+            self.send_json({"error": str(exc)}, 502, "no-store")
+        except Exception:
+            log.warning("Employer workspace request failed", exc_info=False)
+            self.send_json({"error": "The workspace is temporarily unavailable."}, 500, "no-store")
+        finally:
+            if conn:
+                conn.rollback()
+                db_pool.putconn(conn)
+
     def _handle_go(self, job_part: str, query) -> None:
         """Public redirect for role links in emails and Telegram. The link's signature
         (person + job + surface) decides whether the click is recorded against that person;
@@ -5826,10 +5916,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if gate.get("state") == "closed":
                     gone = gate
                 with conn.cursor() as cur:
-                    cur.execute("SELECT url FROM jobs WHERE id = %s;", (job_id,))
-                    row = cur.fetchone()
-                    dest = row[0] if row and row[0] and not gone else None
+                    cur.execute("SELECT url,target_id FROM jobs WHERE id=%s", (job_id,))
+                    original = cur.fetchone()
+                    dest = original[0] if original and not gone else None
                     if dest:
+                        cur.execute("SAVEPOINT apply_destination")
+                        try:
+                            cur.execute("""SELECT l.url,NULL::jsonb FROM employer_apply_links l
+                                JOIN organizations o ON o.id=l.org_id
+                                WHERE l.job_id=%s AND l.redirect_active AND o.is_active
+                                  AND NOT o.suspended AND 'employers'=ANY(o.workspaces)
+                                UNION ALL SELECT NULL, t.parameters FROM employer_target_apply_links t
+                                JOIN organizations o ON o.id=t.org_id
+                                WHERE t.target_id=%s AND o.is_active AND NOT o.suspended AND 'employers'=ANY(o.workspaces)""",
+                                        (job_id, original[1]))
+                            overrides = cur.fetchall()
+                            exact = next((url for url, _ in overrides if url), None)
+                            params = next((p for _, p in overrides if p), None)
+                            if exact:
+                                dest = exact
+                            elif params:
+                                dest = employer_pilot.apply_tracking_parameters(dest, params)
+                        except (psycopg2.errors.UndefinedTable, psycopg2.errors.UndefinedColumn, ValueError):
+                            cur.execute("ROLLBACK TO SAVEPOINT apply_destination")
+                        cur.execute("RELEASE SAVEPOINT apply_destination")
+                    if dest and (signed or surface != "feed"):
                         ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
                                                        "rank": query.get("r", [None])[0]})
                         apply_tracking.record(cur, clerk if signed else None, ev)
@@ -5909,7 +6020,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         """
         return self.intel_gate(conn, clerk_id)[0]
 
-    def intel_gate(self, conn, clerk_id: str):
+    def intel_gate(self, conn, clerk_id: str, org_key=None, workspace=None):
         """(role, seat_entitlements, trial_ended). `seat_entitlements` is the organisation
         tier's entitlement dict when access comes from a seat (staff get None: unlimited),
         so the web workspace can hold a trial seat to the same 30-day history the /v1 API
@@ -5917,20 +6028,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
         with conn.cursor() as cur:
             role = self.platform_role(cur, clerk_id)
         conn.commit()
-        if role in ("admin", "analyst"):
+        if not (org_key or workspace) and role in ("admin", "analyst"):
             return role, None, False
         if clerk_id not in SYNTHETIC_IDENTITIES:
-            seat = org_membership(conn, clerk_id)
-            # A viewer seat reads the workspace too ("may only look"); what it cannot do is
-            # administer the organisation, which no intel route does.
-            if seat and seat.get("role") in ("org_admin", "analyst", "viewer"):
+            by_workspace = {key: audience for audience, key in orgs.AUDIENCE_PERSONA.items()}
+            scoped = bool(org_key or workspace)
+            seat = org_membership(conn, clerk_id, org_key) if not scoped or org_key else None
+            allowed = seat.get("workspaces", ()) if seat else ()
+            audience = seat.get("audience") if seat else None
+            if scoped:
+                in_scope = bool(org_key and workspace in allowed and workspace in by_workspace)
+                audience = by_workspace.get(workspace)
+            else:
+                in_scope = True
+                if allowed and orgs.AUDIENCE_PERSONA.get(audience) not in allowed:
+                    audience = next((by_workspace[key] for key in allowed if key in by_workspace), None)
+                elif seat and not allowed and seat.get("seat_workspaces") is not None:
+                    audience = None
+            if in_scope and seat and seat.get("role") in ("org_admin", "analyst", "viewer"):
                 if seat.get("trial_expired"):
                     return None, None, True
                 # A seat (never staff) carries its org's audience: the endpoint gate in
                 # audience_access reads it from here, and `seat_ent is None` means staff.
-                return ("analyst", dict(seat.get("entitlements") or {}, audience=seat.get("audience"),
+                return ("analyst", dict(seat.get("entitlements") or {}, audience=audience,
                                         seat=True), False)
-        return ("analyst" if ENABLE_DEV_BYPASS else None), None, False
+        return ("analyst" if ENABLE_DEV_BYPASS and not (org_key or workspace) else None), None, False
 
     def platform_role(self, cur, clerk_id: str) -> str:
         """This account's role: member | analyst | admin. Resolved SERVER-side.
@@ -6391,14 +6513,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if not raw.strip():
                     return {}
                 return _strip_nuls(json.loads(raw.decode("utf-8")))
-        except Exception as e:
-            # Warning, not error: a body we can't parse came from the caller, and every
-            # route that needs one 400s on the {} below. As an error it paged us for
-            # other people's bots. Named with the route and a snippet because the bare
-            # message carried neither, so the Sentry issue was untriageable - 11 events
-            # saying only "Expecting value: line 1 column 1 (char 0)".
-            log.warning("Unparseable JSON body on %s: %s (first 80 bytes: %r)",
-                        self.path, e, getattr(self, "_raw_body", b"")[:80])
+        except Exception as exc:
+            # Request bodies can contain credentials and applicant data.
+            route = self.path.partition('?')[0]
+            log.warning("Unparseable JSON body on %s (%s)", route, type(exc).__name__)
         return {}
 
     def do_HEAD(self):
@@ -6511,6 +6629,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # device fingerprint, UI events) which a cron job or an MCP server has none of,
         # so every legitimate machine caller looks maximally suspicious to it. The key's
         # own per-day quota is the limit that applies here.
+        if path in ("/api/workspaces", "/api/employers"):
+            self._employer_request(path, {key: values[0] for key, values in query.items()})
+            return
+
         if path == "/v1" or path.startswith("/v1/"):
             self.handle_v1(path, query)
             return
@@ -6536,6 +6658,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
 
+        if path == "/employers":
+            page = DASHBOARD_HTML_FILE.with_name("employer_workspace.html").read_text(encoding="utf-8")
+            self.send_html(page.replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
+                               .replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY))
+            return
+        if path == "/assets/employer-workspace.js":
+            self._send_employer_js()
+            return
         if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
             html = get_dashboard_html()
             # Start the app script's fetch with the HTML (and let Cloudflare send it as a
@@ -7878,7 +8008,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": "database unavailable"}, status=503)
                     return
                 conn = db_pool.getconn()
-                role, seat_ent, trial_ended = self.intel_gate(conn, clerk_id)
+                role, seat_ent, trial_ended = self.intel_gate(
+                    conn, clerk_id, query.get("org", [None])[0], query.get("workspace", [None])[0])
                 if role is None:
                     if trial_ended:
                         self.send_json({"error": "trial_ended", "message": orgs.TRIAL_ENDED_MESSAGE,
@@ -7948,7 +8079,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                "roles": list(orgs.ROLES), "tiers": orgs.TIERS,
                                "audiences": [{"key": a, "label": orgs.AUDIENCE_LABELS[a]}
                                              for a in orgs.AUDIENCES]}
-                self.send_json(payload)
+                self.send_json({**payload, "workspaces": orgs.WORKSPACES}, cache_control="no-store")
             except Exception as e:
                 log.warning("admin orgs list failed: %s", e)
                 self.send_json({"error": str(e)}, 500)
@@ -9552,7 +9683,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Request body too large."}, status=413)
             return
 
-        body = self.parse_body_json()
+        if path == "/admin/login":
+            self._raw_body = self.rfile.read(_declared)
+            body = {}
+        else:
+            body = self.parse_body_json()
         if self._me_body_patch:
             try:
                 body = self._me_body_patch(body)
@@ -9561,6 +9696,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
 
         if not is_signed_webhook and not self._key_identity and not self.risk_gate(path):
+            return
+
+        if path == "/api/employers":
+            self._employer_request(path, body, write=True)
             return
 
         # 0. Admin sign-in. A form POST, not JSON - it is submitted by a plain <form> so
@@ -9775,9 +9914,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if self.refuse_anonymous_write(clerk_id):
                 return
+            query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
             conn = db_pool.getconn()
             try:
-                if self.intel_role(conn, clerk_id) is None:
+                if self.intel_gate(conn, clerk_id, query.get("org", [None])[0],
+                                   query.get("workspace", [None])[0])[0] is None:
                     self.send_json(INTEL_FORBIDDEN, 403)
                     return
                 import intel as _intel
@@ -11125,8 +11266,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         created_by=ADMIN_EMAIL,
                         seats=body.get("seats"),
                         deal_ref=body.get("deal_ref", ""),
-                        slug=body.get("slug", ""),
-                        audience=body.get("audience", ""))
+                            slug=body.get("slug", ""),
+                            workspaces=body.get("workspaces"), audience=body.get("audience", ""))
                     self.send_json({"organization": org})
                 elif action == "audience":
                     if not orgs.set_audience(conn, body.get("org_key", ""), body.get("audience", "")):
@@ -11145,8 +11286,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         "seats": orgs.list_seats(conn, org_key)})
                     else:
                         orgs.add_seat(conn, org_key, body.get("email", ""),
-                                      body.get("role", "analyst"), invited_by=ADMIN_EMAIL)
+                                      body.get("role", "analyst"), invited_by=ADMIN_EMAIL or "ops",
+                                      workspaces=body.get("workspaces"))
                         self.send_json({"seats": orgs.list_seats(conn, org_key)})
+                elif action == "workspaces":
+                    orgs.set_workspaces(conn, body.get("org_key", ""), body.get("workspaces"))
+                    self.send_json({"organizations": orgs.list_orgs(conn)})
+                elif action == "apply-link":
+                    org_key = body.get("org_key", "")
+                    if body.get("target_id"):
+                        employer_pilot.save_target_link(conn, org_key, body)
+                    else:
+                        employer_pilot.save_link(conn, org_key, ADMIN_EMAIL or "ops", body)
+                    self.send_json({"saved": True})
+                elif action in ("commissions", "settle"):
+                    rows = employer_pilot.settlement(conn, body.get("org_key", ""),
+                                                     body if action == "settle" else None)
+                    self.send_json({"commissions": rows}, cache_control="no-store")
                 elif action == "tier":
                     orgs.set_tier(conn, body.get("org_key", ""), body.get("tier", "trial"),
                                   body.get("seats"))
@@ -11171,6 +11327,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # Seat limits and last-admin protection surface as a message the operator
                 # can act on, not a 500 they have to read the logs to understand.
                 self.send_json({"error": str(e)}, 400)
+            except employer_pilot.ProviderError as e:
+                self.send_json({"error": str(e)}, 502)
             except Exception as e:
                 log.warning("admin orgs action %s failed: %s", action, e)
                 self.send_json({"error": str(e)}, 500)
@@ -13733,7 +13891,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<input id="orgDeal" placeholder="Deal ref (receipt / agreement no.)">' +
         '<input id="orgSlug" placeholder="URL slug (optional, e.g. acme-corp)" maxlength="48">' +
         '<select id="orgTier"></select>' +
-        '<select id="orgAudience" title="Which workspace this organisation sees"></select>' +
+        '<fieldset id="orgWorkspaces"><legend>B2B workspaces</legend></fieldset>' +
+        '<select id="orgAudience" title="Default Intel audience"></select>' +
         '<button class="abtn" id="orgCreate">Create</button>' +
       '</div>' +
       '<div id="orgErr" class="note" role="alert" style="color:var(--bad)"></div>' +
@@ -13849,7 +14008,21 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       return o.seats_used + "/" + (o.seats_limit == null ? "\u221e" : o.seats_limit);
     }
 
+    function workspaceChecks(options, selected){
+      return Object.keys(options).map(function(key){
+        return '<label style="display:inline-block;margin-right:12px"><input type="checkbox" value="' +
+          esc(key) + '"' + (selected.indexOf(key) >= 0 ? ' checked' : '') + '> ' + esc(options[key]) + '</label>';
+      }).join("");
+    }
+
+    function workspaceValues(fieldset){
+      return Array.from(fieldset.querySelectorAll("input:checked"), function(input){ return input.value; });
+    }
+
     function renderOrgs(data){
+      var options = data.workspaces || {};
+      var create = document.getElementById("orgWorkspaces");
+      if (!create.querySelector("input")) create.insertAdjacentHTML("beforeend", workspaceChecks(options, []));
       var tiers = data.tiers || {};
       var sel = document.getElementById("orgTier");
       if (sel && !sel.options.length) {
@@ -13886,7 +14059,15 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
               '<select class="seatRole">' +
                 (data.roles||[]).map(function(r){ return '<option>'+esc(r)+'</option>'; }).join("") +
               '</select>' +
-              '<button class="abtn seatAdd">Add seat</button>' +
+              '<button class="abtn seatAdd">Save email seat</button>' +
+              '<fieldset class="seatWorkspaceEdit"><legend>Email seat workspaces</legend>' +
+                workspaceChecks(Object.fromEntries(Object.entries(options).filter(function(entry){
+                  return (o.workspaces || []).includes(entry[0]);
+                })), []) + '</fieldset>' +
+              '<fieldset class="orgWorkspaceEdit"><legend>Organisation workspaces</legend>' +
+                workspaceChecks(options, o.workspaces || []) +
+                '<button class="abtn orgSaveWorkspaces">Save workspaces</button></fieldset>' +
+              ((o.workspaces || []).includes("employers") ? employerOpsControls() : '') +
               '<select class="tierSel">' +
                 Object.keys(tiers).map(function(t){
                   return '<option value="'+esc(t)+'"'+(t===o.tier?" selected":"")+'>'+esc(t)+'</option>';
@@ -13911,6 +14092,41 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       });
     }
 
+    function employerOpsControls(){
+      return '<fieldset><legend>Careers links and confirmed starts</legend>' +
+        '<label>Indexed target ID <input class="employerTarget"></label> ' +
+        '<label>Target tracking query <input class="employerParameters" placeholder="utm_source=employed"></label> ' +
+        '<button class="abtn employerSaveTarget">Save target tracking</button> ' +
+        '<button class="abtn employerRemoveTarget">Remove target tracking</button><br>' +
+        '<label>Indexed job ID <input class="employerJob" type="number" min="1"></label> ' +
+        '<label>HTTPS apply URL <input class="employerLink" type="url"></label> ' +
+        '<label>Ashby job UUID <input class="employerAshby"></label> ' +
+        '<label>ATS source UUID <input class="employerSource"></label> ' +
+        '<label>Tracked application UUID <input class="employerPositive"></label> ' +
+        '<label>Control application UUID <input class="employerNegative"></label> ' +
+        '<label>Fee (minor units) <input class="employerFee" type="number" min="1"></label> ' +
+        '<label>Currency <input class="employerCurrency" maxlength="3"></label> ' +
+        '<label>Signed terms reference <input class="employerTerms"></label> ' +
+        '<button class="abtn employerSaveLink">Save apply link</button> ' +
+        '<button class="abtn employerRemoveLink">Remove apply link</button> ' +
+        '<button class="abtn employerCommissions">Load commission ledger</button> ' +
+        '<div class="employerLedger"></div>' +
+        '<label>Application UUID <input class="employerApplication"></label> ' +
+        '<label>Payment status <select class="employerState"><option>settled</option><option>disputed</option><option>payable</option></select></label> ' +
+        '<label>Invoice reference <input class="employerInvoice"></label> ' +
+        '<button class="abtn employerSettle">Record settlement status</button></fieldset>';
+    }
+
+    function employerLedger(body, res){
+      var rows = res.commissions || [];
+      body.querySelector(".employerLedger").innerHTML = rows.length ? table(
+        ["Application", "Actual start", "Fee (minor units)", "Currency", "Status", "Invoice"], rows,
+        function(row){
+          return [row.application_id,row.actual_start,row.fee_minor,row.currency,row.state,row.invoice_ref]
+            .map(function(value){return "<td>" + esc(value || "") + "</td>";});
+        }) : "No confirmed starts.";
+    }
+
     function loadSeats(body){
       if (!body) return;
       var key = body.dataset.org;
@@ -13919,13 +14135,15 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         .then(function(d){
           var seats = d.seats || [];
           body.querySelector(".seats").innerHTML = seats.length
-            ? table(["Email","Role","Status","Accepted",""], seats, function(r){
+            ? table(["Email","Role","Status","Accepted","Workspaces",""], seats, function(r){
                 return ['<td>'+esc(r.email)+'</td>',
                         '<td>'+esc(r.role)+'</td>',
                         '<td>'+(!r.is_active ? "removed" : (r.suspended ? "suspended" : "active"))+'</td>',
                         '<td>'+esc(r.accepted_at ? String(r.accepted_at).slice(0,10) : "invited")+'</td>',
+                        '<td>'+esc(r.workspaces == null ? "Inherits Intel workspaces" : r.workspaces.join(", "))+'</td>',
                         '<td>' + (r.is_active
-                          ? '<button class="abtn seatSuspend" data-email="'+esc(r.email)+'" data-suspend="'+(r.suspended ? '0' : '1')+'">' +
+                          ? '<button class="abtn seatEdit" data-email="'+esc(r.email)+'" data-role="'+esc(r.role)+'" data-workspaces="'+esc((r.workspaces || []).join(","))+'">Edit</button> ' +
+                            '<button class="abtn seatSuspend" data-email="'+esc(r.email)+'" data-suspend="'+(r.suspended ? '0' : '1')+'">' +
                               (r.suspended ? 'Reinstate' : 'Suspend') + '</button> ' +
                             '<button class="abtn seatDel" data-email="'+esc(r.email)+'">Remove</button>'
                           : '') + '</td>'];
@@ -13960,6 +14178,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           name: document.getElementById("orgName").value.trim(),
           billing_email: document.getElementById("orgEmail").value.trim(),
           tier: document.getElementById("orgTier").value,
+          workspaces: workspaceValues(document.getElementById("orgWorkspaces")),
           audience: (document.getElementById("orgAudience") || {value: ""}).value,
           deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim(),
           audience: (document.getElementById("orgAudience") || {value: ""}).value,
@@ -13971,8 +14190,47 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         postOrg("/api/admin/orgs/seats", {
           org_key: body.dataset.org,
           email: body.querySelector(".seatEmail").value.trim(),
-          role: body.querySelector(".seatRole").value
+          role: body.querySelector(".seatRole").value,
+          workspaces: body.querySelector(".seatWorkspaceEdit input") ? workspaceValues(body.querySelector(".seatWorkspaceEdit")) : null
         }, function(){ loadSeats(body); loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("seatEdit")) {
+        var edit = t.closest(".orgbody");
+        edit.querySelector(".seatEmail").value = t.dataset.email;
+        edit.querySelector(".seatRole").value = t.dataset.role;
+        edit.querySelectorAll(".seatWorkspaceEdit input").forEach(function(input){
+          input.checked = t.dataset.workspaces.split(",").includes(input.value);
+        });
+        edit.querySelector(".seatEmail").focus();
+      }
+      if (t.classList && t.classList.contains("orgSaveWorkspaces")) {
+        var grant = t.closest(".orgbody");
+        postOrg("/api/admin/orgs/workspaces", {org_key: grant.dataset.org,
+          workspaces: workspaceValues(grant.querySelector(".orgWorkspaceEdit"))}, loadOrgs);
+      }
+      var employerActions = ["employerSaveLink", "employerRemoveLink", "employerSaveTarget", "employerRemoveTarget",
+        "employerCommissions", "employerSettle"];
+      var employerAction = t.classList && employerActions.find(function(value){ return t.classList.contains(value); });
+      if (employerAction) {
+        var employerBody = t.closest(".orgbody");
+        var valueOf = function(name){ return employerBody.querySelector(".employer" + name).value.trim(); };
+        var payload = {org_key: employerBody.dataset.org};
+        if (employerAction === "employerSaveTarget" || employerAction === "employerRemoveTarget") {
+          if (!valueOf("Target")) { orgErr("Enter an indexed target ID."); return; }
+          Object.assign(payload, {target_id:valueOf("Target"), parameters:valueOf("Parameters"),
+            remove:employerAction === "employerRemoveTarget"});
+          postOrg("/api/admin/orgs/apply-link", payload, function(){ orgErr("Target tracking updated."); });
+        } else if (employerAction === "employerSaveLink" || employerAction === "employerRemoveLink") {
+          Object.assign(payload, {job_id:valueOf("Job"), url:valueOf("Link"), ashby_job_id:valueOf("Ashby"),
+            source_id:valueOf("Source"), positive_app:valueOf("Positive"), negative_app:valueOf("Negative"),
+            fee_minor:valueOf("Fee"), currency:valueOf("Currency"), terms_ref:valueOf("Terms"),
+            remove:employerAction === "employerRemoveLink"});
+          postOrg("/api/admin/orgs/apply-link", payload, function(){ orgErr("Apply link updated."); });
+        } else {
+          Object.assign(payload, {application_id:valueOf("Application"), state:valueOf("State"), invoice_ref:valueOf("Invoice")});
+          postOrg("/api/admin/orgs/" + (employerAction === "employerSettle" ? "settle" : "commissions"),
+            payload, function(res){ employerLedger(employerBody, res); });
+        }
       }
       if (t.classList && t.classList.contains("seatDel")) {
         var body2 = t.closest(".orgbody");

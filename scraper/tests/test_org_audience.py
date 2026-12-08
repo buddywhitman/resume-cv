@@ -44,8 +44,8 @@ class MemberLandsInTheWorkspace(unittest.TestCase):
         self.assertIn('"audience": orgs.clean_audience(', block)
 
     def test_any_seat_routes_to_the_workspace(self):
-        route = TPL.split('if (STAFF_INTEL && (state.role === "admin"')[1].split("} else if (!prof.onboarding_completed)")[0]
-        self.assertIn("prof.organization && prof.organization.org_key", route)
+        member_route = 'else if (state.role === "analyst" || (prof.organization && prof.organization.org_key))'
+        route = TPL.split(member_route, 1)[1].split("} else if (!prof.onboarding_completed)", 1)[0]
         self.assertIn("window.ORG_AUDIENCE", route)
         self.assertIn("enterIntel()", route)
 

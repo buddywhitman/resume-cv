@@ -24,7 +24,7 @@ class OrgListener(unittest.TestCase):
 
     def test_no_organisation_never_ejects_a_seat_holder(self):
         b = self.block()
-        m = re.search(r"\} else if \(state\.role !== \"analyst\" && !\(state\.role === \"admin\" && STAFF_INTEL\)\) \{\s*(.*?)\n\s*\}", b, re.S)
+        m = re.search(r"\} else if \(state\.role !== \"analyst\" && !\(STAFF_INTEL && \(intelWorkspaceScope\(\)\.org \|\| state\.role === \"admin\"\)\)\) \{\s*(.*?)\n\s*\}", b, re.S)
         self.assertIsNotNone(m, "the no-organisation branch must be guarded by the analyst role")
         self.assertIn('$("view-app").style.display = "block"', m.group(1))
 
@@ -48,7 +48,7 @@ class PlanGate(unittest.TestCase):
 class StaffView(unittest.TestCase):
     def test_view_intel_keeps_staff_in_the_workspace(self):
         self.assertIn('var STAFF_INTEL = typeof location !== "undefined" && new URLSearchParams(location.search).get("view") === "intel";', TPL)
-        self.assertIn('if (STAFF_INTEL && (state.role === "admin" || state.role === "analyst")) {', TPL)
+        self.assertIn('if (STAFF_INTEL && (intelWorkspaceScope().org || state.role === "admin" || state.role === "analyst")) {', TPL)
 
 
 if __name__ == "__main__":

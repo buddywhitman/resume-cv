@@ -42,10 +42,14 @@ class TestParseBodyJson(unittest.TestCase):
         or the resulting Sentry issue can't be triaged."""
         with patch.object(dashboard.log, "error") as mock_error, \
                 patch.object(dashboard.log, "warning") as mock_warning:
-            self.assertEqual(_FakeHandler(b"{not json").parse_body_json(), {})
+            handler = _FakeHandler(b"malformed-private-body")
+            handler.path = "/api/test?token=private-query"
+            self.assertEqual(handler.parse_body_json(), {})
             mock_error.assert_not_called()
             mock_warning.assert_called_once()
             self.assertIn("/api/test", mock_warning.call_args.args)
+            self.assertNotIn("private-query", str(mock_warning.call_args))
+            self.assertNotIn("malformed-private-body", str(mock_warning.call_args))
 
     def test_valid_json_parses_normally(self):
         self.assertEqual(_FakeHandler(b'{"a": 1}').parse_body_json(), {"a": 1})

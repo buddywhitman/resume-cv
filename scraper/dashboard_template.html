@@ -1907,6 +1907,7 @@ body.detail-open{overflow:hidden}
         <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
+        <a href="/employers" class="n">For Employers</a>
         <a href="/hiring-intelligence" class="n" data-i18n="for_enterprise">Hiring intel</a>
         <a href="#pricing" class="n" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
         <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
@@ -1916,6 +1917,7 @@ body.detail-open{overflow:hidden}
              header row cannot. -->
         <div class="menu-lang" id="menuLang"></div>
         <div class="menu-cta">
+          <a href="/employers" class="btn">For Employers</a>
           <a href="/hiring-intelligence" class="btn" data-i18n="for_enterprise">Hiring intel</a>
           <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Get started ↗</button>
         </div>
@@ -2320,6 +2322,7 @@ body.detail-open{overflow:hidden}
       <div class="ia-pbar" id="iaPersonas" role="group" aria-label="Audience"></div>
       <button type="button" class="ia-btn ia-tourbtn" id="iaTourBtn">Take the tour</button>
       <div style="flex:1"></div>
+      <label id="intel-workspace-picker" hidden>Workspace <select aria-label="Switch workspace"></select></label>
       <div id="clerk-org-switcher-b2b" style="margin-left:8px;"></div>
       <div id="clerk-user-button-b2b" style="margin-left:8px;"></div>
     </div>
@@ -10157,7 +10160,7 @@ function doApply(id){
   // Opened at once, exactly as before: the click never waits on a network call. Whether the role
   // is still up is verified in the background (docs/liveness.md); if the employer has taken it down,
   // the card goes and a message says why. noopener stays: the page we open is third-party content.
-  window.open(j.url, "_blank", "noopener");
+  window.open("/go/" + id + "?s=feed", "_blank", "noopener");
   fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
     .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
     .then(function(res){
@@ -13025,7 +13028,7 @@ function iaQS(params){
   return parts.length ? "?" + parts.join("&") : "";
 }
 function iaGet(sub, params, slot){
-  var url = "/api/intel/" + sub + iaQS(params);
+  var url = "/api/intel/" + sub + iaQS(Object.assign({}, params, intelWorkspaceScope()));
   var hit = IA.cache[url];
   if (hit && Date.now() - hit.t < 300000) return hit.p;
   var opts = {};
@@ -13280,7 +13283,7 @@ function iaDiv(v, max){
 // ---- Settings ------------------------------------------------------------------------------
 function iaS(k){ return (IA.settings || {})[k]; }
 function iaSaveSettings(next, quiet){
-  return authFetch("/api/intel/settings", {
+  return authFetch("/api/intel/settings" + iaQS(intelWorkspaceScope()), {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", settings: next })
   }).then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || d.message || "Could not save."); return d; }); })
@@ -15681,6 +15684,39 @@ function iaEnsureSections(){
     var s = document.createElement("section"); s.setAttribute("data-itab", t[0]); s.hidden = true; sc.appendChild(s);
   });
 }
+function intelWorkspaceScope(){
+  var params = new URLSearchParams(location.search);
+  var org = params.get("org"), workspace = params.get("workspace");
+  return org && workspace ? {org:org, workspace:workspace} : {};
+}
+
+function loadIntelWorkspacePicker(){
+  var picker = $("intel-workspace-picker");
+  if (!picker || picker.dataset.loading || !state.user) return;
+  picker.dataset.loading = "1";
+  authFetch("/api/workspaces").then(function(response){
+    if (!response.ok) throw new Error("Could not load workspaces");
+    return response.json();
+  }).then(function(data){
+    var select = picker.querySelector("select");
+    var scope = intelWorkspaceScope();
+    select.replaceChildren(new Option("Choose a workspace", ""));
+    data.organizations.forEach(function(org){
+      org.workspaces.forEach(function(workspace){
+        if (workspace !== "employers" && !IA_PERSONAS[workspace]) return;
+        var query = new URLSearchParams({org:org.org_key,workspace:workspace});
+        var target = workspace === "employers" ? "/employers?" + query :
+          "/?view=intel&" + query + "#intel/" + IA_PERSONAS[workspace].home;
+        var option = new Option(org.name + " · " + data.workspaces[workspace], target);
+        option.selected = scope.org === org.org_key && scope.workspace === workspace;
+        select.add(option);
+      });
+    });
+    picker.hidden = select.options.length < 2;
+    select.onchange = function(){ if (select.value) location.assign(select.value); };
+  }).catch(function(){}).finally(function(){ delete picker.dataset.loading; });
+}
+
 // ---- Audience lock ------------------------------------------------------------------------
 // The server tells a seat which audience its organisation was tagged with (staff set it in the
 // ops console). The workspace shows that audience only; the endpoints enforce the same rule, so
@@ -15710,6 +15746,7 @@ function iaHelpLoad(){
   var sc = document.createElement("script"); sc.src = "/help/center.js"; sc.defer = true; document.head.appendChild(sc);
 }
 function iaInit(){
+  loadIntelWorkspacePicker();
   if (IA.inited) { iaShow(IA.tab || IA_PERSONAS[IA.persona].home); return; }
   IA.inited = true;
   iaEnsureSections();
@@ -17220,7 +17257,7 @@ async function bootApp(){
                 var sub = $("intelSubtitle");
                 if (sub) sub.textContent = "Could not reach the server. Try again in a moment.";
               });
-          } else if (state.role !== "analyst" && !(state.role === "admin" && STAFF_INTEL)) {
+          } else if (state.role !== "analyst" && !(STAFF_INTEL && (intelWorkspaceScope().org || state.role === "admin"))) {
             // Leaving an organisation goes back to the personal app, unless this person's
             // workspace access comes from a seat (role analyst), which needs no Clerk org.
             $("view-app").style.display = "block"; enterApp();
@@ -17310,7 +17347,7 @@ async function bootApp(){
             if (prof.suspended) { showSuspended(prof.suspended, email); return; }
             handleUpgradeReturn();
 
-            if (STAFF_INTEL && (state.role === "admin" || state.role === "analyst")) {
+            if (STAFF_INTEL && (intelWorkspaceScope().org || state.role === "admin" || state.role === "analyst")) {
               enterIntel();   // staff asked for the workspace with /?view=intel
             } else if (state.role === "admin") {
               // The OPS CONSOLE - accounts, scraper status, target health, risk queue.
