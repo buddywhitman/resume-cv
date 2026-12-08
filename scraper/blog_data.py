@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-08T05:12:08Z'
+BLOG_AS_OF = '2026-12-08T20:19:31Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('do-us-job-postings-show-salary', '2026-12-08T12:00:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-same-store-index', '2026-12-08T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('washington-job-posting-pay-range-rule', '2026-12-10T12:00:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('washington-job-posting-pay-range-rule', '2026-12-10T12:00:00Z'))
 
-BLOG_SLUGS = ('software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -20953,6 +20953,926 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       '3.4%. Freelance and gig '
                                                       'platforms are not '
                                                       'covered.</p>'},
+  'do-us-job-postings-show-salary': { 'slug': 'do-us-job-postings-show-salary',
+                                      'title': 'Do US Job Postings Show '
+                                               'Salary? What 330,714 Live '
+                                               'Postings Show',
+                                      'description': 'About half of live US '
+                                                     'postings that Employed '
+                                                     'reads state pay: 166,577 '
+                                                     'of 330,714 on 7 December '
+                                                     '2026. What New York and '
+                                                     'Washington require, and '
+                                                     'what to do when pay is '
+                                                     'missing.',
+                                      'seo_title': 'Do US Job Postings Show '
+                                                   'Salary? December 2026 Data',
+                                      'seo_description': '166,577 of 330,714 '
+                                                         'live US postings in '
+                                                         'the Employed index '
+                                                         'stated pay on 7 '
+                                                         'December 2026. What '
+                                                         'state law requires '
+                                                         'and what to do when '
+                                                         'pay is missing.',
+                                      'published_at': '2026-12-08T12:00:00Z',
+                                      'updated_at': '2026-12-08T12:00:00Z',
+                                      'author': { 'name': 'Guaq AI Research '
+                                                          'Team',
+                                                  'role': 'Career and Hiring '
+                                                          'Research',
+                                                  'url': 'https://jobs.guaqai.me',
+                                                  'avatar_url': '/assets/brand/wordmark-light.png'},
+                                      'category': 'Data Reports',
+                                      'tags': [ 'global',
+                                                'us-jobs',
+                                                'salary',
+                                                'pay-transparency',
+                                                'job-search'],
+                                      'reading_time_minutes': 5,
+                                      'word_count': 441,
+                                      'featured': False,
+                                      'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                      'faqs': [ { 'question': 'What share of '
+                                                              'US job postings '
+                                                              'show salary?',
+                                                  'answer': 'In the Employed '
+                                                            'index on 7 '
+                                                            'December 2026, '
+                                                            '166,577 of '
+                                                            '330,714 live US '
+                                                            'postings stated '
+                                                            'pay, which is '
+                                                            '50.4%. This '
+                                                            'covers employer '
+                                                            'career sites that '
+                                                            'Employed reads, '
+                                                            'not every US '
+                                                            'job.'},
+                                                { 'question': 'Are employers '
+                                                              'in New York '
+                                                              'required to '
+                                                              'post a pay '
+                                                              'range?',
+                                                  'answer': 'The New York '
+                                                            'Department of '
+                                                            'Labor says the '
+                                                            'state law applies '
+                                                            'to private '
+                                                            'employers with '
+                                                            'four or more '
+                                                            'employees and '
+                                                            'requires a pay '
+                                                            'range on jobs, '
+                                                            'promotions and '
+                                                            'transfers '
+                                                            'performed at '
+                                                            'least partly in '
+                                                            'New York.'},
+                                                { 'question': 'Do entry-level '
+                                                              'postings show '
+                                                              'pay more often?',
+                                                  'answer': 'In the Employed '
+                                                            'index, 9,703 of '
+                                                            '16,893 live US '
+                                                            'entry-level and '
+                                                            'internship '
+                                                            'postings stated '
+                                                            'pay, which is '
+                                                            '57.4%.'}],
+                                      'cross_links': [ { 'label': 'All live US '
+                                                                  'roles',
+                                                         'url': '/jobs/united-states'},
+                                                       { 'label': 'US '
+                                                                  'entry-level '
+                                                                  'jobs and '
+                                                                  'internships',
+                                                         'url': '/jobs/entry-level/united-states'}],
+                                      'data_sources': [ { '"Employed index': 'live '
+                                                                             'US '
+                                                                             'roles '
+                                                                             'on '
+                                                                             "employers' "
+                                                                             'own '
+                                                                             'career '
+                                                                             'sites '
+                                                                             'and '
+                                                                             'applicant-tracking '
+                                                                             'systems, '
+                                                                             'read '
+                                                                             'from '
+                                                                             'jobs.guaqai.me/jobs/united-states '
+                                                                             'and '
+                                                                             '/jobs/entry-level/united-states '
+                                                                             'on '
+                                                                             '7 '
+                                                                             'December '
+                                                                             '2026."'},
+                                                        'New York State '
+                                                        'Department of Labor, '
+                                                        'Pay Transparency '
+                                                        'pages '
+                                                        '(dol.ny.gov/pay-transparency).',
+                                                        'Washington RCW '
+                                                        '49.58.110 '
+                                                        '(app.leg.wa.gov).'],
+                                      'toc': [ { 'id': '1-half-of-live-postings-state-pay',
+                                                 'text': '1. Half of live '
+                                                         'postings state pay',
+                                                 'level': 2},
+                                               { 'id': '2-new-york-requires-a-range-for-covered-jobs',
+                                                 'text': '2. New York requires '
+                                                         'a range for covered '
+                                                         'jobs',
+                                                 'level': 2},
+                                               { 'id': '3-washington-requires-pay-and-a-description-of-benefits',
+                                                 'text': '3. Washington '
+                                                         'requires pay and a '
+                                                         'description of '
+                                                         'benefits',
+                                                 'level': 2},
+                                               { 'id': '4-what-to-do-when-a-posting-shows-no-pay',
+                                                 'text': '4. What to do when a '
+                                                         'posting shows no pay',
+                                                 'level': 2},
+                                               { 'id': 'limits',
+                                                 'text': 'Limits',
+                                                 'level': 2}],
+                                      'html': '<p><strong>About half of them '
+                                              'do.</strong> On 7 December '
+                                              '2026, 166,577 of 330,714 live '
+                                              'US postings in the Employed '
+                                              'index stated pay, or 50.4%. For '
+                                              'internships and entry-level '
+                                              'roles it was 57.4%. If a '
+                                              'posting you want shows no '
+                                              'figure, your state may still '
+                                              'entitle you to one, depending '
+                                              'on where the work is done.</p>\n'
+                                              '<p>Checked on 7 December '
+                                              '2026.</p>\n'
+                                              '<h2 '
+                                              'id="1-half-of-live-postings-state-pay" '
+                                              'class="blog-heading"><a '
+                                              'href="#1-half-of-live-postings-state-pay" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 1. '
+                                              'Half of live postings state '
+                                              'pay</h2>\n'
+                                              '<p>The Employed index reads '
+                                              'roles from employers&#x27; own '
+                                              'career sites and '
+                                              'applicant-tracking systems. On '
+                                              'the day we checked, it held <a '
+                                              'href="https://jobs.guaqai.me/jobs/united-states">330,714 '
+                                              'live US roles</a> from 11,163 '
+                                              'employers, and 166,577 of them '
+                                              'stated pay.</p>\n'
+                                              '<div class="table-wrap"><table '
+                                              'class="reftable"><thead><tr><th>Group '
+                                              '(Employed index, '
+                                              'US)</th><th>Live '
+                                              'postings</th><th>State '
+                                              'pay</th><th>Share</th></tr></thead><tbody><tr><td>All '
+                                              'roles</td><td>330,714</td><td>166,577</td><td>50.4%</td></tr><tr><td>Internships '
+                                              'and '
+                                              'entry-level</td><td>16,893</td><td>9,703</td><td>57.4%</td></tr></tbody></table></div>\n'
+                                              '<p>Source: the Employed index, '
+                                              '7 December 2026.</p>\n'
+                                              '<h2 '
+                                              'id="2-new-york-requires-a-range-for-covered-jobs" '
+                                              'class="blog-heading"><a '
+                                              'href="#2-new-york-requires-a-range-for-covered-jobs" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 2. New '
+                                              'York requires a range for '
+                                              'covered jobs</h2>\n'
+                                              '<p>The <a '
+                                              'href="https://dol.ny.gov/pay-transparency">New '
+                                              'York Department of Labor</a> '
+                                              'says employers with four or '
+                                              'more employees must list '
+                                              'compensation ranges for covered '
+                                              'jobs, promotions and transfers. '
+                                              'Its <a '
+                                              'href="https://dol.ny.gov/pay-transparency-act-frequently-asked-questions">questions '
+                                              'and answers</a> say the law '
+                                              'took effect on 17 September '
+                                              '2023, covers work performed at '
+                                              'least in part in New York, and '
+                                              'does not accept an open-ended '
+                                              'range such as &quot;$17 an hour '
+                                              'and up&quot;.</p>\n'
+                                              '<h2 '
+                                              'id="3-washington-requires-pay-and-a-description-of-benefits" '
+                                              'class="blog-heading"><a '
+                                              'href="#3-washington-requires-pay-and-a-description-of-benefits" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 3. '
+                                              'Washington requires pay and a '
+                                              'description of benefits</h2>\n'
+                                              '<p>Under <a '
+                                              'href="https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110">RCW '
+                                              '49.58.110</a>, a covered '
+                                              'employer must disclose in each '
+                                              'posting the wage scale or '
+                                              'salary range, or the fixed '
+                                              'amount if there is only one, '
+                                              'plus a general description of '
+                                              'benefits and other '
+                                              'compensation. The section '
+                                              'applies to employers with <a '
+                                              'href="https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110">15 '
+                                              'or more employees</a>.</p>\n'
+                                              '<p>Other states and cities have '
+                                              'their own rules. We have only '
+                                              'summarised the two whose '
+                                              'official text we read for this '
+                                              'post.</p>\n'
+                                              '<h2 '
+                                              'id="4-what-to-do-when-a-posting-shows-no-pay" '
+                                              'class="blog-heading"><a '
+                                              'href="#4-what-to-do-when-a-posting-shows-no-pay" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 4. '
+                                              'What to do when a posting shows '
+                                              'no pay</h2>\n'
+                                              '<ul><li>Check where the role is '
+                                              'based, including whether a '
+                                              'remote role reports into a '
+                                              'state with a posting '
+                                              'rule.</li><li>Open the same job '
+                                              'on the employer&#x27;s own '
+                                              'careers page. A copy on another '
+                                              'site can drop '
+                                              'fields.</li><li>Ask the '
+                                              'recruiter for the range before '
+                                              'the first interview, and ask '
+                                              'which location it applies '
+                                              'to.</li><li>Compare roles that '
+                                              'do state pay for the same title '
+                                              'and city.</li></ul>\n'
+                                              '<p>You can <a '
+                                              'href="https://jobs.guaqai.me/jobs/united-states">search '
+                                              'live US roles on Employed</a> '
+                                              'and open each one on the '
+                                              'employer&#x27;s own application '
+                                              'page.</p>\n'
+                                              '<h2 id="limits" '
+                                              'class="blog-heading"><a '
+                                              'href="#limits" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> '
+                                              'Limits</h2>\n'
+                                              '<p>These are postings on the '
+                                              'career sites Employed reads, '
+                                              'not the whole US labour market, '
+                                              'and large employers weigh '
+                                              'heavily: CVS Health alone had '
+                                              '16,116 live US roles in the '
+                                              'Employed index that day. '
+                                              '&quot;States pay&quot; means '
+                                              'Employed could read a pay '
+                                              'figure in the posting, so a '
+                                              'figure written in an unusual '
+                                              'way, or placed in an image or '
+                                              'attachment, may be missed. This '
+                                              'is general information, not '
+                                              'legal advice.</p>'},
+  'internships-in-india-where-they-are': { 'slug': 'internships-in-india-where-they-are',
+                                           'title': 'Internships in India: '
+                                                    '1,315 Live on Employer '
+                                                    'Career Sites, and Where '
+                                                    'to Find Them',
+                                           'description': '1,315 India '
+                                                          'internships were '
+                                                          'live on employer '
+                                                          'career sites in the '
+                                                          'month to 5 December '
+                                                          '2026. Which cities, '
+                                                          'fields and '
+                                                          'employers have '
+                                                          'them, and why '
+                                                          'Bengaluru leads.',
+                                           'seo_title': 'Where Internships in '
+                                                        'India Are (December '
+                                                        '2026 Data)',
+                                           'seo_description': '1,315 India '
+                                                              'internships '
+                                                              'live on '
+                                                              'employer career '
+                                                              'sites, by city, '
+                                                              'field and '
+                                                              'employer. '
+                                                              'Bengaluru has '
+                                                              '319; only 3.0% '
+                                                              'are remote. How '
+                                                              'to apply '
+                                                              'directly.',
+                                           'published_at': '2026-12-08T13:30:00Z',
+                                           'updated_at': '2026-12-08T13:30:00Z',
+                                           'author': { 'name': 'Guaq AI '
+                                                               'Research Team',
+                                                       'role': 'Career and '
+                                                               'Hiring '
+                                                               'Research',
+                                                       'url': 'https://jobs.guaqai.me',
+                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                           'category': 'Market Intelligence',
+                                           'tags': [ 'internships',
+                                                     'students',
+                                                     'freshers',
+                                                     'cities'],
+                                           'reading_time_minutes': 5,
+                                           'word_count': 485,
+                                           'featured': False,
+                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                           'faqs': [ { 'question': 'How many '
+                                                                   'internships '
+                                                                   'are '
+                                                                   'available '
+                                                                   'in India '
+                                                                   'right now?',
+                                                       'answer': 'The Employed '
+                                                                 'index '
+                                                                 'recorded '
+                                                                 '1,315 India '
+                                                                 'internships '
+                                                                 'live on '
+                                                                 'employer '
+                                                                 'career sites '
+                                                                 'between 5 '
+                                                                 'November and '
+                                                                 '5 December '
+                                                                 '2026. It '
+                                                                 'reads about '
+                                                                 '5,000 '
+                                                                 'employer '
+                                                                 'career '
+                                                                 'sites, so '
+                                                                 'internships '
+                                                                 'posted only '
+                                                                 'on '
+                                                                 'internship '
+                                                                 'marketplaces '
+                                                                 'or college '
+                                                                 'portals are '
+                                                                 'not '
+                                                                 'included.'},
+                                                     { 'question': 'Which city '
+                                                                   'has the '
+                                                                   'most '
+                                                                   'internships '
+                                                                   'in India?',
+                                                       'answer': 'Bengaluru, '
+                                                                 'with 319 of '
+                                                                 'the 1,315 '
+                                                                 'internships '
+                                                                 'in the '
+                                                                 'Employed '
+                                                                 'index '
+                                                                 'snapshot '
+                                                                 '(24.3%), '
+                                                                 'followed by '
+                                                                 'Gurugram '
+                                                                 '(133), '
+                                                                 'Mumbai (129) '
+                                                                 'and '
+                                                                 'Hyderabad '
+                                                                 '(76).'},
+                                                     { 'question': 'Are remote '
+                                                                   'internships '
+                                                                   'common in '
+                                                                   'India?',
+                                                       'answer': 'No. Only 40 '
+                                                                 'of the 1,315 '
+                                                                 'internships '
+                                                                 'in the '
+                                                                 'Employed '
+                                                                 'index (3.0%) '
+                                                                 'were marked '
+                                                                 'remote. Most '
+                                                                 'internships '
+                                                                 'on employer '
+                                                                 'career sites '
+                                                                 'are '
+                                                                 'office-based.'}],
+                                           'cross_links': [ { 'label': 'Which '
+                                                                       'Indian '
+                                                                       'city '
+                                                                       'has '
+                                                                       'the '
+                                                                       'most '
+                                                                       'entry-level '
+                                                                       'jobs?',
+                                                              'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                            { 'label': 'Browse '
+                                                                       'live '
+                                                                       'internships',
+                                                              'url': '/feed'}],
+                                           'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                           'roles '
+                                                                                           'live '
+                                                                                           'on '
+                                                                                           'employer '
+                                                                                           'career '
+                                                                                           'sites '
+                                                                                           '5 '
+                                                                                           'November '
+                                                                                           'to '
+                                                                                           '5 '
+                                                                                           'December '
+                                                                                           '2026 '
+                                                                                           'tagged '
+                                                                                           'as '
+                                                                                           'internships '
+                                                                                           '(seniority '
+                                                                                           'internship, '
+                                                                                           'or '
+                                                                                           'employment '
+                                                                                           'type '
+                                                                                           'internship '
+                                                                                           'with '
+                                                                                           'entry-level '
+                                                                                           'seniority '
+                                                                                           'or '
+                                                                                           "'intern' "
+                                                                                           'in '
+                                                                                           'the '
+                                                                                           'title)"'}],
+                                           'toc': [ { 'id': '1-where-they-are',
+                                                      'text': '1. Where they '
+                                                              'are',
+                                                      'level': 2},
+                                                    { 'id': '2-which-fields',
+                                                      'text': '2. Which fields',
+                                                      'level': 2},
+                                                    { 'id': '3-which-employers-post-the-most',
+                                                      'text': '3. Which '
+                                                              'employers post '
+                                                              'the most',
+                                                      'level': 2},
+                                                    { 'id': '4-how-to-get-one-of-these',
+                                                      'text': '4. How to get '
+                                                              'one of these',
+                                                      'level': 2},
+                                                    { 'id': 'limits',
+                                                      'text': 'Limits',
+                                                      'level': 3}],
+                                           'html': '<p><strong>There are fewer '
+                                                   'internships on employer '
+                                                   'career sites than most '
+                                                   'students expect, and about '
+                                                   'a quarter of them are in '
+                                                   'Bengaluru.</strong> The '
+                                                   'Employed index recorded '
+                                                   '1,315 India internships '
+                                                   'live on employers&#x27; '
+                                                   'own career sites between 5 '
+                                                   'November and 5 December '
+                                                   '2026, and 319 of them '
+                                                   '(24.3%) were in Bengaluru. '
+                                                   'Only 40 (3.0%) were '
+                                                   'remote.</p>\n'
+                                                   '<p>Internship marketplaces '
+                                                   'list far more '
+                                                   '&quot;internships&quot;, '
+                                                   'but many of them are '
+                                                   'short, unpaid or not with '
+                                                   'the employer named. This '
+                                                   'count covers internships '
+                                                   'published by employers '
+                                                   'themselves, which are '
+                                                   'usually the ones that lead '
+                                                   'to pre-placement '
+                                                   'offers.</p>\n'
+                                                   '<p>Checked on 5 December '
+                                                   '2026.</p>\n'
+                                                   '<h2 id="1-where-they-are" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#1-where-they-are" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '1. Where they are</h2>\n'
+                                                   '<div '
+                                                   'class="table-wrap"><table '
+                                                   'class="reftable"><thead><tr><th>City</th><th>Internships '
+                                                   'live</th></tr></thead><tbody><tr><td>Bengaluru</td><td>319</td></tr><tr><td>Gurugram</td><td>133</td></tr><tr><td>Mumbai</td><td>129</td></tr><tr><td>Hyderabad</td><td>76</td></tr><tr><td>Chennai</td><td>67</td></tr><tr><td>Delhi</td><td>59</td></tr><tr><td>Noida</td><td>54</td></tr><tr><td>Pune</td><td>51</td></tr></tbody></table></div>\n'
+                                                   '<p>Source: Employed index, '
+                                                   'India internships live 5 '
+                                                   'November to 5 December '
+                                                   '2026.</p>\n'
+                                                   '<p>Bengaluru leads clearly '
+                                                   'in the Employed index. '
+                                                   'Gurugram, Delhi and Noida '
+                                                   'together make NCR the '
+                                                   'second region, and Mumbai '
+                                                   'is close behind Gurugram '
+                                                   'on its own.</p>\n'
+                                                   '<h2 id="2-which-fields" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#2-which-fields" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '2. Which fields</h2>\n'
+                                                   '<p>By Employed&#x27;s '
+                                                   'domain tags, tech leads '
+                                                   'with 241 internships, '
+                                                   'followed by business '
+                                                   '(185), marketing (141), HR '
+                                                   '(84), design and media '
+                                                   '(73), operations (69) and '
+                                                   'hardware engineering (50); '
+                                                   '201 are not assigned a '
+                                                   'domain. That spread is '
+                                                   'wider than most students '
+                                                   'assume: in the Employed '
+                                                   'index, marketing and HR '
+                                                   'each have more '
+                                                   'employer-posted '
+                                                   'internships than hardware '
+                                                   'engineering.</p>\n'
+                                                   '<h2 '
+                                                   'id="3-which-employers-post-the-most" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#3-which-employers-post-the-most" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '3. Which employers post '
+                                                   'the most</h2>\n'
+                                                   '<p>Stryker posted the most '
+                                                   'internships in the '
+                                                   'Employed index (63), '
+                                                   'followed by Cushman &amp; '
+                                                   'Wakefield (30), Paytm '
+                                                   '(12), Honeywell '
+                                                   'Technologies (11), Thales '
+                                                   '(11), and AtkinsRéalis, '
+                                                   'Hewlett Packard Enterprise '
+                                                   'and Futureacad with 10 '
+                                                   'each.</p>\n'
+                                                   '<p>No single employer '
+                                                   'dominates, so the useful '
+                                                   'habit is to check the '
+                                                   'careers pages of several '
+                                                   'employers in your field '
+                                                   'rather than waiting for '
+                                                   'one large intake.</p>\n'
+                                                   '<h2 '
+                                                   'id="4-how-to-get-one-of-these" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#4-how-to-get-one-of-these" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '4. How to get one of '
+                                                   'these</h2>\n'
+                                                   '<ol><li><strong>Apply on '
+                                                   'the employer&#x27;s site, '
+                                                   'early.</strong> '
+                                                   'Internships tied to '
+                                                   'pre-placement offers often '
+                                                   'close weeks before the '
+                                                   'start '
+                                                   'date.</li><li><strong>Use '
+                                                   'the same standard as a job '
+                                                   'application.</strong> A '
+                                                   'one-page resume, two '
+                                                   'projects with outcomes, '
+                                                   'and a short note on why '
+                                                   'this '
+                                                   'team.</li><li><strong>Do '
+                                                   'not pay for an '
+                                                   'internship.</strong> No '
+                                                   'genuine employer charges a '
+                                                   'fee to offer '
+                                                   'one.</li><li><strong>Look '
+                                                   'beyond tech '
+                                                   'titles.</strong> '
+                                                   'Marketing, HR and '
+                                                   'operations internships in '
+                                                   'the Employed index are a '
+                                                   'large share of the total '
+                                                   'and see less competition '
+                                                   'from engineering students '
+                                                   '(our '
+                                                   'inference).</li></ol>\n'
+                                                   '<p>Employed lists live '
+                                                   'internships from employer '
+                                                   'career sites, filterable '
+                                                   'by city and field, on <a '
+                                                   'href="https://jobs.guaqai.me/feed">the '
+                                                   'live feed</a>.</p>\n'
+                                                   '<h3 id="limits" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#limits" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   'Limits</h3>\n'
+                                                   '<p>Internships here are '
+                                                   'roles that the Employed '
+                                                   'index tags with internship '
+                                                   'seniority, or with an '
+                                                   'internship employment type '
+                                                   'where the seniority is '
+                                                   'entry-level or the title '
+                                                   'says intern. An earlier '
+                                                   'version of this count '
+                                                   'included 289 senior '
+                                                   'engineering roles, mostly '
+                                                   'at Qualcomm, that carried '
+                                                   'an internship employment '
+                                                   'type by mistake; they are '
+                                                   'excluded here. Internship '
+                                                   'marketplaces and college '
+                                                   'placement portals are not '
+                                                   'covered, and the Employed '
+                                                   'index reads about 5,000 '
+                                                   'employer career sites, so '
+                                                   'the true number of '
+                                                   'internships in India is '
+                                                   'much higher.</p>'},
+  'job-posting-data-same-store-index': { 'slug': 'job-posting-data-same-store-index',
+                                         'title': 'Job Posting Data for '
+                                                  'Investors: Why a Raw Count '
+                                                  'Can Mislead',
+                                         'description': "A rise in a company's "
+                                                        'job posting count can '
+                                                        'come from the data '
+                                                        'collector, not the '
+                                                        'company. How '
+                                                        'same-store series, '
+                                                        'first-seen dates and '
+                                                        'point-in-time rows '
+                                                        'guard against it.',
+                                         'seo_title': 'Job Posting Data for '
+                                                      'Investors: Same-Store '
+                                                      'Basics',
+                                         'seo_description': 'Why a raw job '
+                                                            'posting count can '
+                                                            'show hiring '
+                                                            'growth that never '
+                                                            'happened, and the '
+                                                            'checks to run on '
+                                                            'any hiring '
+                                                            'dataset before '
+                                                            'you use it.',
+                                         'published_at': '2026-12-08T15:00:00Z',
+                                         'updated_at': '2026-12-08T15:00:00Z',
+                                         'author': { 'name': 'Guaq AI Research '
+                                                             'Team',
+                                                     'role': 'Career and '
+                                                             'Hiring Research',
+                                                     'url': 'https://jobs.guaqai.me',
+                                                     'avatar_url': '/assets/brand/wordmark-light.png'},
+                                         'category': 'Market Intelligence',
+                                         'tags': [ 'global',
+                                                   'alternative-data',
+                                                   'investors',
+                                                   'hiring-signals',
+                                                   'job-posting-data'],
+                                         'reading_time_minutes': 5,
+                                         'word_count': 435,
+                                         'featured': False,
+                                         'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                         'faqs': [ { 'question': 'What is a '
+                                                                 'same-store '
+                                                                 'job posting '
+                                                                 'index?',
+                                                     'answer': 'It compares '
+                                                               'only the '
+                                                               'careers boards '
+                                                               'observed in '
+                                                               'both periods, '
+                                                               'so adding or '
+                                                               'repairing a '
+                                                               'board in the '
+                                                               'data '
+                                                               'collection '
+                                                               'does not show '
+                                                               'up as hiring '
+                                                               'growth.'},
+                                                   { 'question': 'Is the '
+                                                                 'posting date '
+                                                                 'the date the '
+                                                                 'job was '
+                                                                 'written?',
+                                                     'answer': 'Not '
+                                                               'necessarily. '
+                                                               "In Employed's "
+                                                               'panel the date '
+                                                               'is when the '
+                                                               'posting was '
+                                                               'first seen on '
+                                                               "the employer's "
+                                                               'board, so '
+                                                               'treat it as an '
+                                                               'observation '
+                                                               'date.'},
+                                                   { 'question': 'Can job '
+                                                                 'posting data '
+                                                                 'predict '
+                                                                 'share '
+                                                                 'prices?',
+                                                     'answer': 'Employed makes '
+                                                               'no such claim. '
+                                                               'The panel is '
+                                                               'descriptive, '
+                                                               'and any signal '
+                                                               'has to be '
+                                                               'tested by the '
+                                                               'person using '
+                                                               'it.'}],
+                                         'cross_links': [ { 'label': 'Hiring '
+                                                                     'data for '
+                                                                     'research '
+                                                                     'desks',
+                                                            'url': '/hiring-intelligence/markets'},
+                                                          { 'label': 'Hiring '
+                                                                     'intelligence '
+                                                                     'for '
+                                                                     'investors',
+                                                            'url': '/hiring-intelligence/investors'}],
+                                         'data_sources': [ 'Employed hiring '
+                                                           'intelligence pages '
+                                                           'describing the '
+                                                           'panel method '
+                                                           '(jobs.guaqai.me/hiring-intelligence/markets '
+                                                           'and /investors), '
+                                                           'read 7 December '
+                                                           '2026.'],
+                                         'toc': [ { 'id': '1-coverage-changes-look-exactly-like-hiring',
+                                                    'text': '1. Coverage '
+                                                            'changes look '
+                                                            'exactly like '
+                                                            'hiring',
+                                                    'level': 2},
+                                                  { 'id': '2-same-store-chaining-removes-that-step',
+                                                    'text': '2. Same-store '
+                                                            'chaining removes '
+                                                            'that step',
+                                                    'level': 2},
+                                                  { 'id': '3-first-seen-is-not-the-same-as-posted',
+                                                    'text': '3. First seen is '
+                                                            'not the same as '
+                                                            'posted',
+                                                    'level': 2},
+                                                  { 'id': '4-questions-to-ask-any-hiring-data-vendor',
+                                                    'text': '4. Questions to '
+                                                            'ask any hiring '
+                                                            'data vendor',
+                                                    'level': 2},
+                                                  { 'id': '5-how-employed-handles-it-and-where-it-is-young',
+                                                    'text': '5. How Employed '
+                                                            'handles it, and '
+                                                            'where it is young',
+                                                    'level': 2},
+                                                  { 'id': 'limits',
+                                                    'text': 'Limits',
+                                                    'level': 2}],
+                                         'html': '<p><strong>A raw count of '
+                                                 'job postings can rise when '
+                                                 'nothing at the company '
+                                                 'changed.</strong> If your '
+                                                 'data provider adds a careers '
+                                                 'board, fixes a broken one or '
+                                                 'starts reading a new region, '
+                                                 'the count jumps. Before you '
+                                                 'read hiring into a series, '
+                                                 'ask for a same-store version '
+                                                 'that compares only the '
+                                                 'boards observed in both '
+                                                 'periods, and for the date '
+                                                 'each value became '
+                                                 'known.</p>\n'
+                                                 '<p>Checked on 7 December '
+                                                 '2026.</p>\n'
+                                                 '<h2 '
+                                                 'id="1-coverage-changes-look-exactly-like-hiring" '
+                                                 'class="blog-heading"><a '
+                                                 'href="#1-coverage-changes-look-exactly-like-hiring" '
+                                                 'class="heading-anchor" '
+                                                 'aria-hidden="true">#</a> 1. '
+                                                 'Coverage changes look '
+                                                 'exactly like hiring</h2>\n'
+                                                 '<p>Suppose a company runs '
+                                                 'separate boards for two '
+                                                 'regions and a collector '
+                                                 'reads only one. The week the '
+                                                 'second is added, the company '
+                                                 'appears to have opened many '
+                                                 'roles. Nothing happened '
+                                                 'except that the collector '
+                                                 'looked in one more place. '
+                                                 'The reverse happens when a '
+                                                 'board breaks: postings '
+                                                 'vanish and the company seems '
+                                                 'to freeze hiring.</p>\n'
+                                                 '<h2 '
+                                                 'id="2-same-store-chaining-removes-that-step" '
+                                                 'class="blog-heading"><a '
+                                                 'href="#2-same-store-chaining-removes-that-step" '
+                                                 'class="heading-anchor" '
+                                                 'aria-hidden="true">#</a> 2. '
+                                                 'Same-store chaining removes '
+                                                 'that step</h2>\n'
+                                                 '<p>A same-store series links '
+                                                 'period to period using only '
+                                                 'boards present in both. A '
+                                                 'board that is new or '
+                                                 'repaired joins the series '
+                                                 'later. Raw counts can still '
+                                                 'be useful for sizing, as '
+                                                 'long as they are labelled '
+                                                 'raw.</p>\n'
+                                                 '<h2 '
+                                                 'id="3-first-seen-is-not-the-same-as-posted" '
+                                                 'class="blog-heading"><a '
+                                                 'href="#3-first-seen-is-not-the-same-as-posted" '
+                                                 'class="heading-anchor" '
+                                                 'aria-hidden="true">#</a> 3. '
+                                                 'First seen is not the same '
+                                                 'as posted</h2>\n'
+                                                 '<p>Careers pages do not '
+                                                 'always give a reliable '
+                                                 'posting date. Employed '
+                                                 'records when it <a '
+                                                 'href="https://jobs.guaqai.me/hiring-intelligence/markets">first '
+                                                 'saw a posting</a> on the '
+                                                 'employer&#x27;s board. That '
+                                                 'is honest about what was '
+                                                 'observed, and it matters for '
+                                                 'backtests: a value should be '
+                                                 'usable only from the moment '
+                                                 'it was known.</p>\n'
+                                                 '<h2 '
+                                                 'id="4-questions-to-ask-any-hiring-data-vendor" '
+                                                 'class="blog-heading"><a '
+                                                 'href="#4-questions-to-ask-any-hiring-data-vendor" '
+                                                 'class="heading-anchor" '
+                                                 'aria-hidden="true">#</a> 4. '
+                                                 'Questions to ask any hiring '
+                                                 'data vendor</h2>\n'
+                                                 '<ul><li>Which boards are '
+                                                 'read for each company, and '
+                                                 'since when?</li><li>Is there '
+                                                 'a same-store series, and how '
+                                                 'are new or repaired boards '
+                                                 'handled?</li><li>Does each '
+                                                 'row carry the time it became '
+                                                 'known, so a test does not '
+                                                 'look ahead?</li><li>Is the '
+                                                 'company-to-ticker mapping '
+                                                 'reviewed, and stored as of '
+                                                 'each day?</li><li>Which '
+                                                 'fields are stated in the '
+                                                 'posting and which are '
+                                                 'inferred?</li><li>How much '
+                                                 'history exists, and where '
+                                                 'are the gaps?</li></ul>\n'
+                                                 '<h2 '
+                                                 'id="5-how-employed-handles-it-and-where-it-is-young" '
+                                                 'class="blog-heading"><a '
+                                                 'href="#5-how-employed-handles-it-and-where-it-is-young" '
+                                                 'class="heading-anchor" '
+                                                 'aria-hidden="true">#</a> 5. '
+                                                 'How Employed handles it, and '
+                                                 'where it is young</h2>\n'
+                                                 '<p>Employed&#x27;s <a '
+                                                 'href="https://jobs.guaqai.me/hiring-intelligence/markets">hiring '
+                                                 'intelligence panel</a> reads '
+                                                 'employer boards directly, '
+                                                 'chains same-store indices '
+                                                 'and stores an as-of time and '
+                                                 'a knowledge time on its '
+                                                 'point-in-time rows. Its '
+                                                 'history starts on <a '
+                                                 'href="https://jobs.guaqai.me/hiring-intelligence/markets">6 '
+                                                 'September 2026</a>, so it '
+                                                 'suits current demand and '
+                                                 'recent movement, not '
+                                                 'multi-year studies. Coverage '
+                                                 'differs by employer and '
+                                                 'country, so check the names '
+                                                 'you care about first. You '
+                                                 'can <a '
+                                                 'href="https://jobs.guaqai.me/hiring-intelligence/investors">request '
+                                                 'a coverage report</a> for '
+                                                 'your own list.</p>\n'
+                                                 '<h2 id="limits" '
+                                                 'class="blog-heading"><a '
+                                                 'href="#limits" '
+                                                 'class="heading-anchor" '
+                                                 'aria-hidden="true">#</a> '
+                                                 'Limits</h2>\n'
+                                                 '<p>A posting is a request '
+                                                 'for applicants, not a hire. '
+                                                 'Employers repost, leave '
+                                                 'roles open and hire without '
+                                                 'posting. Treat posting data '
+                                                 'as one input alongside '
+                                                 'filings and your own '
+                                                 'research. This post is not '
+                                                 'investment advice.</p>'},
   'software-engineer-fresher-skills-india': { 'slug': 'software-engineer-fresher-skills-india',
                                               'title': 'What Entry-Level '
                                                        'Software Jobs in India '
@@ -21390,12 +22310,358 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'Coverage is the roughly '
                                                       '5,000 employer career '
                                                       'sites the Employed '
-                                                      'index reads.</p>'}}
+                                                      'index reads.</p>'},
+  'who-is-hiring-freshers-india-now': { 'slug': 'who-is-hiring-freshers-india-now',
+                                        'title': 'Who Is Hiring Freshers in '
+                                                 'India Right Now? The '
+                                                 'Employers With the Most '
+                                                 'Entry-Level Roles',
+                                        'description': 'The employers posting '
+                                                       'the most entry-level '
+                                                       'India roles on their '
+                                                       'own career sites are '
+                                                       'banks, insurers, '
+                                                       'hotels and the Big '
+                                                       'Four, not only IT '
+                                                       'firms. The list, and '
+                                                       'how to use it.',
+                                        'seo_title': 'Companies Hiring '
+                                                     'Freshers in India Right '
+                                                     'Now',
+                                        'seo_description': 'The employers with '
+                                                           'the most '
+                                                           'entry-level India '
+                                                           'roles live on '
+                                                           'their own career '
+                                                           'sites in the month '
+                                                           'to 5 Dec 2026: HDB '
+                                                           'Financial, HDFC '
+                                                           'ERGO, Accenture, '
+                                                           'Accor, EY.',
+                                        'published_at': '2026-12-08T08:30:00Z',
+                                        'updated_at': '2026-12-08T08:30:00Z',
+                                        'author': { 'name': 'Guaq AI Research '
+                                                            'Team',
+                                                    'role': 'Career and Hiring '
+                                                            'Research',
+                                                    'url': 'https://jobs.guaqai.me',
+                                                    'avatar_url': '/assets/brand/wordmark-light.png'},
+                                        'category': 'Market Intelligence',
+                                        'tags': [ 'companies',
+                                                  'freshers',
+                                                  'hiring',
+                                                  'entry-level'],
+                                        'reading_time_minutes': 5,
+                                        'word_count': 609,
+                                        'featured': False,
+                                        'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                        'faqs': [ { 'question': 'Which '
+                                                                'companies are '
+                                                                'hiring '
+                                                                'freshers in '
+                                                                'India right '
+                                                                'now?',
+                                                    'answer': 'In the Employed '
+                                                              'index (India '
+                                                              'roles live on '
+                                                              'employer career '
+                                                              'sites, 5 '
+                                                              'November to 5 '
+                                                              'December 2026), '
+                                                              'the employers '
+                                                              'with the most '
+                                                              'entry-level '
+                                                              'roles were HDB '
+                                                              'Financial '
+                                                              'Services (687), '
+                                                              'HDFC ERGO '
+                                                              '(391), '
+                                                              'Accenture '
+                                                              '(327), Accor '
+                                                              'hotels (315), '
+                                                              'EY (221), '
+                                                              'Hewlett Packard '
+                                                              'Enterprise '
+                                                              '(163) and PwC '
+                                                              '(143).'},
+                                                  { 'question': 'How many '
+                                                                'companies are '
+                                                                'hiring '
+                                                                'freshers in '
+                                                                'India?',
+                                                    'answer': '2,552 different '
+                                                              'employers had '
+                                                              'at least one '
+                                                              'entry-level '
+                                                              'India role live '
+                                                              'in the Employed '
+                                                              'index in the '
+                                                              'month to 5 '
+                                                              'December 2026, '
+                                                              '51.6% of the '
+                                                              '4,945 employers '
+                                                              'with any India '
+                                                              'role live. The '
+                                                              'index covers '
+                                                              'about 5,000 '
+                                                              'employer career '
+                                                              'sites.'},
+                                                  { 'question': 'Are IT '
+                                                                'companies the '
+                                                                'biggest '
+                                                                'fresher '
+                                                                'recruiters?',
+                                                    'answer': 'Among employers '
+                                                              'that publish '
+                                                              'roles on their '
+                                                              'own career '
+                                                              'sites, no: the '
+                                                              'top of the '
+                                                              'Employed index '
+                                                              'list is led by '
+                                                              'a lender, an '
+                                                              'insurer, a '
+                                                              'hotel group and '
+                                                              'the Big Four. '
+                                                              'Mass IT '
+                                                              'recruiters that '
+                                                              'hire through '
+                                                              'batch drives, '
+                                                              'such as TCS, '
+                                                              'publish few '
+                                                              'individual '
+                                                              'postings and do '
+                                                              'not appear in '
+                                                              'these counts.'}],
+                                        'cross_links': [ { 'label': 'India '
+                                                                    'entry-level '
+                                                                    'hiring, '
+                                                                    'December '
+                                                                    '2026',
+                                                           'url': '/blogs/india-entry-level-hiring-snapshot-december-2026'},
+                                                         { 'label': 'Browse '
+                                                                    'live '
+                                                                    'roles by '
+                                                                    'employer',
+                                                           'url': '/feed'}],
+                                        'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                        'roles '
+                                                                                        'confirmed '
+                                                                                        'live '
+                                                                                        'on '
+                                                                                        'employer '
+                                                                                        'career '
+                                                                                        'sites, '
+                                                                                        '5 '
+                                                                                        'November '
+                                                                                        'to '
+                                                                                        '5 '
+                                                                                        'December '
+                                                                                        '2026"'}],
+                                        'toc': [ { 'id': '1-the-top-20',
+                                                   'text': '1. The top 20',
+                                                   'level': 2},
+                                                 { 'id': '2-what-the-list-tells-you',
+                                                   'text': '2. What the list '
+                                                           'tells you',
+                                                   'level': 2},
+                                                 { 'id': '3-how-to-use-a-list-like-this',
+                                                   'text': '3. How to use a '
+                                                           'list like this',
+                                                   'level': 2},
+                                                 { 'id': '4-who-is-missing-and-why',
+                                                   'text': '4. Who is missing, '
+                                                           'and why',
+                                                   'level': 2},
+                                                 { 'id': 'limits',
+                                                   'text': 'Limits',
+                                                   'level': 3}],
+                                        'html': '<p><strong>The employers '
+                                                'posting the most fresher '
+                                                'roles in India right now are '
+                                                'a lender, an insurer, a hotel '
+                                                'group and the Big '
+                                                'Four.</strong> In the '
+                                                'Employed index, HDB Financial '
+                                                'Services had 687 entry-level '
+                                                'India roles live on its '
+                                                'careers site between 5 '
+                                                'November and 5 December 2026, '
+                                                'followed by HDFC ERGO (391), '
+                                                'Accenture (327), Accor hotels '
+                                                '(315) and EY (221). In total, '
+                                                '2,552 employers had at least '
+                                                'one entry-level India role '
+                                                'live.</p>\n'
+                                                '<p>This list counts roles '
+                                                'employers published on their '
+                                                'own career sites, as read by '
+                                                'the Employed index. It does '
+                                                'not include companies that '
+                                                'hire freshers mainly through '
+                                                'batch drives (see section '
+                                                '4).</p>\n'
+                                                '<p>Checked on 5 December '
+                                                '2026.</p>\n'
+                                                '<h2 id="1-the-top-20" '
+                                                'class="blog-heading"><a '
+                                                'href="#1-the-top-20" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 1. '
+                                                'The top 20</h2>\n'
+                                                '<div '
+                                                'class="table-wrap"><table '
+                                                'class="reftable"><thead><tr><th>Employer</th><th>Entry-level '
+                                                'India roles live</th><th>All '
+                                                'India roles '
+                                                'live</th></tr></thead><tbody><tr><td>HDB '
+                                                'Financial '
+                                                'Services</td><td>687</td><td>3,661</td></tr><tr><td>HDFC '
+                                                'ERGO</td><td>391</td><td>1,856</td></tr><tr><td>Accenture</td><td>327</td><td>1,957</td></tr><tr><td>Accor '
+                                                'hotels</td><td>315</td><td>660</td></tr><tr><td>EY</td><td>221</td><td>545</td></tr><tr><td>Hewlett '
+                                                'Packard '
+                                                'Enterprise</td><td>163</td><td>1,182</td></tr><tr><td>PwC</td><td>143</td><td>567</td></tr><tr><td>GE '
+                                                'Vernova</td><td>93</td><td>804</td></tr><tr><td>Ebizon</td><td>87</td><td>126</td></tr><tr><td>Eurofins</td><td>86</td><td>400</td></tr><tr><td>DBS</td><td>85</td><td>391</td></tr><tr><td>Goldman '
+                                                'Sachs</td><td>80</td><td>167</td></tr><tr><td>Stryker</td><td>75</td><td>169</td></tr><tr><td>JLL</td><td>74</td><td>581</td></tr><tr><td>Genpact</td><td>72</td><td>1,108</td></tr><tr><td>Asian '
+                                                'Paints</td><td>72</td><td>307</td></tr><tr><td>Infosys</td><td>70</td><td>814</td></tr><tr><td>Abbott</td><td>65</td><td>150</td></tr><tr><td>Citi</td><td>61</td><td>470</td></tr><tr><td>PhonePe</td><td>60</td><td>175</td></tr></tbody></table></div>\n'
+                                                '<p>Source: Employed index, '
+                                                'India roles live 5 November '
+                                                'to 5 December 2026. '
+                                                'Entry-level = internship, new '
+                                                'grad or junior, as tagged by '
+                                                'Employed.</p>\n'
+                                                '<h2 '
+                                                'id="2-what-the-list-tells-you" '
+                                                'class="blog-heading"><a '
+                                                'href="#2-what-the-list-tells-you" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 2. '
+                                                'What the list tells you</h2>\n'
+                                                '<p><strong>The largest '
+                                                'fresher pools are outside '
+                                                'software.</strong> HDB '
+                                                'Financial Services&#x27; '
+                                                'entry-level roles in the '
+                                                'Employed index are mostly '
+                                                'collection associate roles; '
+                                                'HDFC ERGO&#x27;s are mostly '
+                                                'assistant agency manager '
+                                                'roles, which recruit and '
+                                                'support insurance agents; '
+                                                'Accor&#x27;s are guest '
+                                                'service and front-office '
+                                                'roles. If you are open to '
+                                                'customer-facing or field '
+                                                'roles, these employers post '
+                                                'far more openings than any '
+                                                'single tech firm.</p>\n'
+                                                '<p><strong>The Big Four are '
+                                                'steady entry-level '
+                                                'hirers.</strong> EY (221) and '
+                                                'PwC (143) both rank in the '
+                                                'top 10 of the Employed index '
+                                                'for entry-level India roles, '
+                                                'mostly consulting, advisory '
+                                                'and audit support roles.</p>\n'
+                                                '<p><strong>Banks and global '
+                                                'firms hire freshers in their '
+                                                'Indian centres.</strong> '
+                                                'Goldman Sachs (80 of its 167 '
+                                                'India roles), DBS (85), Citi '
+                                                '(61) and JPMorgan Chase (58) '
+                                                'all had entry-level roles '
+                                                'live in the Employed index. '
+                                                'For Goldman Sachs, nearly '
+                                                'half of its India postings '
+                                                'were entry-level.</p>\n'
+                                                '<p><strong>The top 10 account '
+                                                'for about a quarter of all '
+                                                'entry-level roles.</strong> '
+                                                'In the Employed index, the 10 '
+                                                'largest entry-level posters '
+                                                'accounted for 26.1% of the '
+                                                'total, so a hiring push at '
+                                                'one of them noticeably moves '
+                                                'the national count.</p>\n'
+                                                '<h2 '
+                                                'id="3-how-to-use-a-list-like-this" '
+                                                'class="blog-heading"><a '
+                                                'href="#3-how-to-use-a-list-like-this" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 3. '
+                                                'How to use a list like '
+                                                'this</h2>\n'
+                                                '<ol><li>Shortlist five '
+                                                'employers whose entry-level '
+                                                'roles match what you can do, '
+                                                'not just famous '
+                                                'names.</li><li>Go to each '
+                                                'employer&#x27;s own careers '
+                                                'page and set an alert there, '
+                                                'or follow them on '
+                                                'Employed.</li><li>Read what '
+                                                'their recent entry-level '
+                                                'postings ask for, and shape '
+                                                'your resume to '
+                                                'that.</li></ol>\n'
+                                                '<h2 '
+                                                'id="4-who-is-missing-and-why" '
+                                                'class="blog-heading"><a '
+                                                'href="#4-who-is-missing-and-why" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> 4. '
+                                                'Who is missing, and why</h2>\n'
+                                                '<p>Mass IT recruiters such as '
+                                                'TCS, Cognizant, Capgemini and '
+                                                'Tech Mahindra fill most '
+                                                'fresher roles through batch '
+                                                'hiring drives with their own '
+                                                'registration portals, not '
+                                                'through individual postings. '
+                                                'In the Employed index, TCS '
+                                                'had only 6 live India roles '
+                                                'in the month to 5 December '
+                                                '2026. These employers are '
+                                                'major fresher recruiters; '
+                                                'they simply do not show up in '
+                                                'posting counts, so check '
+                                                'their drive pages '
+                                                'directly.</p>\n'
+                                                '<p>You can browse live '
+                                                'entry-level roles from these '
+                                                'employers&#x27; own career '
+                                                'sites, and follow the ones '
+                                                'you care about, on <a '
+                                                'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                '<h3 id="limits" '
+                                                'class="blog-heading"><a '
+                                                'href="#limits" '
+                                                'class="heading-anchor" '
+                                                'aria-hidden="true">#</a> '
+                                                'Limits</h3>\n'
+                                                '<p>Counts are live postings, '
+                                                'not hires, from the roughly '
+                                                '5,000 employer career sites '
+                                                'the Employed index reads. An '
+                                                'employer&#x27;s count is '
+                                                'never its total hiring. '
+                                                'Employer names are grouped as '
+                                                'they appear on their career '
+                                                'sites, with obvious '
+                                                'duplicates merged.</p>'}}
 
-BLOG_TAGS = { 'software-engineering': ['software-engineer-fresher-skills-india'],
-  'skills': [ 'software-engineer-fresher-skills-india',
-              'data-analyst-jobs-for-freshers-india'],
-  'freshers': [ 'software-engineer-fresher-skills-india',
+BLOG_TAGS = { 'global': [ 'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'alternative-data': ['job-posting-data-same-store-index'],
+  'investors': ['job-posting-data-same-store-index'],
+  'hiring-signals': ['job-posting-data-same-store-index'],
+  'job-posting-data': ['job-posting-data-same-store-index'],
+  'internships': [ 'internships-in-india-where-they-are',
+                   'early-career-tech-hiring-trends-2026'],
+  'students': ['internships-in-india-where-they-are'],
+  'freshers': [ 'internships-in-india-where-they-are',
+                'who-is-hiring-freshers-india-now',
+                'software-engineer-fresher-skills-india',
                 'data-analyst-jobs-for-freshers-india',
                 'work-from-home-jobs-for-freshers-india',
                 'entry-level-jobs-by-city-india',
@@ -21433,24 +22699,16 @@ BLOG_TAGS = { 'software-engineering': ['software-engineer-fresher-skills-india']
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'tech-stack': ['software-engineer-fresher-skills-india'],
-  'data-analyst': ['data-analyst-jobs-for-freshers-india'],
-  'entry-level': [ 'data-analyst-jobs-for-freshers-india',
-                   'entry-level-jobs-by-city-india',
-                   'india-entry-level-hiring-snapshot-december-2026',
-                   'why-entry-level-jobs-ask-for-experience-india',
-                   'early-career-tech-hiring-trends-2026'],
-  'work-from-home': ['work-from-home-jobs-for-freshers-india'],
-  'remote-jobs': ['work-from-home-jobs-for-freshers-india'],
-  'job-scams': ['work-from-home-jobs-for-freshers-india'],
-  'cities': ['entry-level-jobs-by-city-india'],
-  'bengaluru': ['entry-level-jobs-by-city-india'],
-  'delhi-ncr': ['entry-level-jobs-by-city-india'],
-  'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
-           'tcs-eligibility-branch-batch-degree-criteria'],
-  'tcs-nqt': ['tcs-fresher-hiring-2027-batch-status'],
-  '2027-batch': ['tcs-fresher-hiring-2027-batch-status'],
-  'companies': [ 'tcs-fresher-hiring-2027-batch-status',
+  'cities': [ 'internships-in-india-where-they-are',
+              'entry-level-jobs-by-city-india'],
+  'us-jobs': ['do-us-job-postings-show-salary'],
+  'salary': ['do-us-job-postings-show-salary'],
+  'pay-transparency': ['do-us-job-postings-show-salary'],
+  'job-search': [ 'do-us-job-postings-show-salary',
+                  'why-entry-level-jobs-ask-for-experience-india',
+                  'best-job-portals-for-freshers-india'],
+  'companies': [ 'who-is-hiring-freshers-india-now',
+                 'tcs-fresher-hiring-2027-batch-status',
                  'deloitte-usi-analyst-eligibility-freshers',
                  'amazon-india-sde-eligibility-freshers',
                  'ltimindtree-eligibility-branch-batch-degree-criteria',
@@ -21462,11 +22720,30 @@ BLOG_TAGS = { 'software-engineering': ['software-engineer-fresher-skills-india']
                  'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
+  'hiring': ['who-is-hiring-freshers-india-now'],
+  'entry-level': [ 'who-is-hiring-freshers-india-now',
+                   'data-analyst-jobs-for-freshers-india',
+                   'entry-level-jobs-by-city-india',
+                   'india-entry-level-hiring-snapshot-december-2026',
+                   'why-entry-level-jobs-ask-for-experience-india',
+                   'early-career-tech-hiring-trends-2026'],
+  'software-engineering': ['software-engineer-fresher-skills-india'],
+  'skills': [ 'software-engineer-fresher-skills-india',
+              'data-analyst-jobs-for-freshers-india'],
+  'tech-stack': ['software-engineer-fresher-skills-india'],
+  'data-analyst': ['data-analyst-jobs-for-freshers-india'],
+  'work-from-home': ['work-from-home-jobs-for-freshers-india'],
+  'remote-jobs': ['work-from-home-jobs-for-freshers-india'],
+  'job-scams': ['work-from-home-jobs-for-freshers-india'],
+  'bengaluru': ['entry-level-jobs-by-city-india'],
+  'delhi-ncr': ['entry-level-jobs-by-city-india'],
+  'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
+           'tcs-eligibility-branch-batch-degree-criteria'],
+  'tcs-nqt': ['tcs-fresher-hiring-2027-batch-status'],
+  '2027-batch': ['tcs-fresher-hiring-2027-batch-status'],
   'data-report': ['india-entry-level-hiring-snapshot-december-2026'],
   'india-hiring': ['india-entry-level-hiring-snapshot-december-2026'],
   'experience': ['why-entry-level-jobs-ask-for-experience-india'],
-  'job-search': [ 'why-entry-level-jobs-ask-for-experience-india',
-                  'best-job-portals-for-freshers-india'],
   'eligibility': [ 'deloitte-usi-analyst-eligibility-freshers',
                    'amazon-india-sde-eligibility-freshers',
                    'ltimindtree-eligibility-branch-batch-degree-criteria',
@@ -21548,7 +22825,6 @@ BLOG_TAGS = { 'software-engineering': ['software-engineer-fresher-skills-india']
                           'non-cs-engineering-branches-software-jobs-eligibility'],
   'career': ['early-career-tech-hiring-trends-2026'],
   'new-grad': ['early-career-tech-hiring-trends-2026'],
-  'internships': ['early-career-tech-hiring-trends-2026'],
   'market-trends': ['early-career-tech-hiring-trends-2026'],
   'naukri': ['best-job-portals-for-freshers-india'],
   'linkedin': ['best-job-portals-for-freshers-india'],
@@ -21559,9 +22835,14 @@ BLOG_TAGS = { 'software-engineering': ['software-engineer-fresher-skills-india']
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'software-engineer-fresher-skills-india',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'job-posting-data-same-store-index',
+                           'internships-in-india-where-they-are',
+                           'who-is-hiring-freshers-india-now',
+                           'software-engineer-fresher-skills-india',
                            'data-analyst-jobs-for-freshers-india',
                            'entry-level-jobs-by-city-india'],
+  'Data Reports': [ 'do-us-job-postings-show-salary',
+                    'india-entry-level-hiring-snapshot-december-2026'],
   'Career & Hiring': [ 'work-from-home-jobs-for-freshers-india',
                        'tcs-fresher-hiring-2027-batch-status',
                        'why-entry-level-jobs-ask-for-experience-india',
@@ -21597,7 +22878,6 @@ BLOG_CATEGORIES = { 'Market Intelligence': [ 'software-engineer-fresher-skills-i
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
-  'Data Reports': ['india-entry-level-hiring-snapshot-december-2026'],
   'Engineering & ATS': ['state-of-ats-ingestion-460k-jobs']}
 
 BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
@@ -32038,6 +33318,560 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                             'remote share could be somewhat '
                                             'higher than 3.4%. Freelance and '
                                             'gig platforms are not covered.\n',
+  'do-us-job-postings-show-salary': '---\n'
+                                    'title: "Do US Job Postings Show Salary? '
+                                    'What 330,714 Live Postings Show"\n'
+                                    'slug: "do-us-job-postings-show-salary"\n'
+                                    'description: "About half of live US '
+                                    'postings that Employed reads state pay: '
+                                    '166,577 of 330,714 on 7 December 2026. '
+                                    'What New York and Washington require, and '
+                                    'what to do when pay is missing."\n'
+                                    'seo_title: "Do US Job Postings Show '
+                                    'Salary? December 2026 Data"\n'
+                                    'seo_description: "166,577 of 330,714 live '
+                                    'US postings in the Employed index stated '
+                                    'pay on 7 December 2026. What state law '
+                                    'requires and what to do when pay is '
+                                    'missing."\n'
+                                    'published_at: "2026-12-08T12:00:00Z"\n'
+                                    'updated_at: "2026-12-08T12:00:00Z"\n'
+                                    'author:\n'
+                                    '  name: "Guaq AI Research Team"\n'
+                                    '  role: "Career and Hiring Research"\n'
+                                    '  url: "https://jobs.guaqai.me"\n'
+                                    '  avatar_url: '
+                                    '"/assets/brand/wordmark-light.png"\n'
+                                    'category: "Data Reports"\n'
+                                    'tags:\n'
+                                    '  - "global"\n'
+                                    '  - "us-jobs"\n'
+                                    '  - "salary"\n'
+                                    '  - "pay-transparency"\n'
+                                    '  - "job-search"\n'
+                                    'reading_time_minutes: 5\n'
+                                    'featured: false\n'
+                                    'og_image: '
+                                    '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                    'faqs:\n'
+                                    '  - question: "What share of US job '
+                                    'postings show salary?"\n'
+                                    '    answer: "In the Employed index on 7 '
+                                    'December 2026, 166,577 of 330,714 live US '
+                                    'postings stated pay, which is 50.4%. This '
+                                    'covers employer career sites that '
+                                    'Employed reads, not every US job."\n'
+                                    '  - question: "Are employers in New York '
+                                    'required to post a pay range?"\n'
+                                    '    answer: "The New York Department of '
+                                    'Labor says the state law applies to '
+                                    'private employers with four or more '
+                                    'employees and requires a pay range on '
+                                    'jobs, promotions and transfers performed '
+                                    'at least partly in New York."\n'
+                                    '  - question: "Do entry-level postings '
+                                    'show pay more often?"\n'
+                                    '    answer: "In the Employed index, 9,703 '
+                                    'of 16,893 live US entry-level and '
+                                    'internship postings stated pay, which is '
+                                    '57.4%."\n'
+                                    'cross_links:\n'
+                                    '  - label: "All live US roles"\n'
+                                    '    url: "/jobs/united-states"\n'
+                                    '  - label: "US entry-level jobs and '
+                                    'internships"\n'
+                                    '    url: '
+                                    '"/jobs/entry-level/united-states"\n'
+                                    'data_sources:\n'
+                                    '  - "Employed index: live US roles on '
+                                    "employers' own career sites and "
+                                    'applicant-tracking systems, read from '
+                                    'jobs.guaqai.me/jobs/united-states and '
+                                    '/jobs/entry-level/united-states on 7 '
+                                    'December 2026."\n'
+                                    '  - "New York State Department of Labor, '
+                                    'Pay Transparency pages '
+                                    '(dol.ny.gov/pay-transparency)."\n'
+                                    '  - "Washington RCW 49.58.110 '
+                                    '(app.leg.wa.gov)."\n'
+                                    '---\n'
+                                    '\n'
+                                    '**About half of them do.** On 7 December '
+                                    '2026, 166,577 of 330,714 live US postings '
+                                    'in the Employed index stated pay, or '
+                                    '50.4%. For internships and entry-level '
+                                    'roles it was 57.4%. If a posting you want '
+                                    'shows no figure, your state may still '
+                                    'entitle you to one, depending on where '
+                                    'the work is done.\n'
+                                    '\n'
+                                    'Checked on 7 December 2026.\n'
+                                    '\n'
+                                    '## 1. Half of live postings state pay\n'
+                                    '\n'
+                                    'The Employed index reads roles from '
+                                    "employers' own career sites and "
+                                    'applicant-tracking systems. On the day we '
+                                    'checked, it held [330,714 live US '
+                                    'roles](https://jobs.guaqai.me/jobs/united-states) '
+                                    'from 11,163 employers, and 166,577 of '
+                                    'them stated pay.\n'
+                                    '\n'
+                                    '| Group (Employed index, US) | Live '
+                                    'postings | State pay | Share |\n'
+                                    '|---|---|---|---|\n'
+                                    '| All roles | 330,714 | 166,577 | 50.4% '
+                                    '|\n'
+                                    '| Internships and entry-level | 16,893 | '
+                                    '9,703 | 57.4% |\n'
+                                    '\n'
+                                    'Source: the Employed index, 7 December '
+                                    '2026.\n'
+                                    '\n'
+                                    '## 2. New York requires a range for '
+                                    'covered jobs\n'
+                                    '\n'
+                                    'The [New York Department of '
+                                    'Labor](https://dol.ny.gov/pay-transparency) '
+                                    'says employers with four or more '
+                                    'employees must list compensation ranges '
+                                    'for covered jobs, promotions and '
+                                    'transfers. Its [questions and '
+                                    'answers](https://dol.ny.gov/pay-transparency-act-frequently-asked-questions) '
+                                    'say the law took effect on 17 September '
+                                    '2023, covers work performed at least in '
+                                    'part in New York, and does not accept an '
+                                    'open-ended range such as "$17 an hour and '
+                                    'up".\n'
+                                    '\n'
+                                    '## 3. Washington requires pay and a '
+                                    'description of benefits\n'
+                                    '\n'
+                                    'Under [RCW '
+                                    '49.58.110](https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110), '
+                                    'a covered employer must disclose in each '
+                                    'posting the wage scale or salary range, '
+                                    'or the fixed amount if there is only one, '
+                                    'plus a general description of benefits '
+                                    'and other compensation. The section '
+                                    'applies to employers with [15 or more '
+                                    'employees](https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110).\n'
+                                    '\n'
+                                    'Other states and cities have their own '
+                                    'rules. We have only summarised the two '
+                                    'whose official text we read for this '
+                                    'post.\n'
+                                    '\n'
+                                    '## 4. What to do when a posting shows no '
+                                    'pay\n'
+                                    '\n'
+                                    '- Check where the role is based, '
+                                    'including whether a remote role reports '
+                                    'into a state with a posting rule.\n'
+                                    "- Open the same job on the employer's own "
+                                    'careers page. A copy on another site can '
+                                    'drop fields.\n'
+                                    '- Ask the recruiter for the range before '
+                                    'the first interview, and ask which '
+                                    'location it applies to.\n'
+                                    '- Compare roles that do state pay for the '
+                                    'same title and city.\n'
+                                    '\n'
+                                    'You can [search live US roles on '
+                                    'Employed](https://jobs.guaqai.me/jobs/united-states) '
+                                    "and open each one on the employer's own "
+                                    'application page.\n'
+                                    '\n'
+                                    '## Limits\n'
+                                    '\n'
+                                    'These are postings on the career sites '
+                                    'Employed reads, not the whole US labour '
+                                    'market, and large employers weigh '
+                                    'heavily: CVS Health alone had 16,116 live '
+                                    'US roles in the Employed index that day. '
+                                    '"States pay" means Employed could read a '
+                                    'pay figure in the posting, so a figure '
+                                    'written in an unusual way, or placed in '
+                                    'an image or attachment, may be missed. '
+                                    'This is general information, not legal '
+                                    'advice.\n',
+  'internships-in-india-where-they-are': '---\n'
+                                         'title: "Internships in India: 1,315 '
+                                         'Live on Employer Career Sites, and '
+                                         'Where to Find Them"\n'
+                                         'slug: '
+                                         '"internships-in-india-where-they-are"\n'
+                                         'description: "1,315 India '
+                                         'internships were live on employer '
+                                         'career sites in the month to 5 '
+                                         'December 2026. Which cities, fields '
+                                         'and employers have them, and why '
+                                         'Bengaluru leads."\n'
+                                         'seo_title: "Where Internships in '
+                                         'India Are (December 2026 Data)"\n'
+                                         'seo_description: "1,315 India '
+                                         'internships live on employer career '
+                                         'sites, by city, field and employer. '
+                                         'Bengaluru has 319; only 3.0% are '
+                                         'remote. How to apply directly."\n'
+                                         'published_at: '
+                                         '"2026-12-08T13:30:00Z"\n'
+                                         'updated_at: "2026-12-08T13:30:00Z"\n'
+                                         'author:\n'
+                                         '  name: "Guaq AI Research Team"\n'
+                                         '  role: "Career and Hiring '
+                                         'Research"\n'
+                                         '  url: "https://jobs.guaqai.me"\n'
+                                         '  avatar_url: '
+                                         '"/assets/brand/wordmark-light.png"\n'
+                                         'category: "Market Intelligence"\n'
+                                         'tags:\n'
+                                         '  - "internships"\n'
+                                         '  - "students"\n'
+                                         '  - "freshers"\n'
+                                         '  - "cities"\n'
+                                         'reading_time_minutes: 5\n'
+                                         'featured: false\n'
+                                         'og_image: '
+                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                         'faqs:\n'
+                                         '  - question: "How many internships '
+                                         'are available in India right now?"\n'
+                                         '    answer: "The Employed index '
+                                         'recorded 1,315 India internships '
+                                         'live on employer career sites '
+                                         'between 5 November and 5 December '
+                                         '2026. It reads about 5,000 employer '
+                                         'career sites, so internships posted '
+                                         'only on internship marketplaces or '
+                                         'college portals are not included."\n'
+                                         '  - question: "Which city has the '
+                                         'most internships in India?"\n'
+                                         '    answer: "Bengaluru, with 319 of '
+                                         'the 1,315 internships in the '
+                                         'Employed index snapshot (24.3%), '
+                                         'followed by Gurugram (133), Mumbai '
+                                         '(129) and Hyderabad (76)."\n'
+                                         '  - question: "Are remote '
+                                         'internships common in India?"\n'
+                                         '    answer: "No. Only 40 of the '
+                                         '1,315 internships in the Employed '
+                                         'index (3.0%) were marked remote. '
+                                         'Most internships on employer career '
+                                         'sites are office-based."\n'
+                                         'cross_links:\n'
+                                         '  - label: "Which Indian city has '
+                                         'the most entry-level jobs?"\n'
+                                         '    url: '
+                                         '"/blogs/entry-level-jobs-by-city-india"\n'
+                                         '  - label: "Browse live '
+                                         'internships"\n'
+                                         '    url: "/feed"\n'
+                                         'data_sources:\n'
+                                         '  - "Employed index snapshot: India '
+                                         'roles live on employer career sites '
+                                         '5 November to 5 December 2026 tagged '
+                                         'as internships (seniority '
+                                         'internship, or employment type '
+                                         'internship with entry-level '
+                                         "seniority or 'intern' in the "
+                                         'title)"\n'
+                                         '---\n'
+                                         '\n'
+                                         '**There are fewer internships on '
+                                         'employer career sites than most '
+                                         'students expect, and about a quarter '
+                                         'of them are in Bengaluru.** The '
+                                         'Employed index recorded 1,315 India '
+                                         "internships live on employers' own "
+                                         'career sites between 5 November and '
+                                         '5 December 2026, and 319 of them '
+                                         '(24.3%) were in Bengaluru. Only 40 '
+                                         '(3.0%) were remote.\n'
+                                         '\n'
+                                         'Internship marketplaces list far '
+                                         'more "internships", but many of them '
+                                         'are short, unpaid or not with the '
+                                         'employer named. This count covers '
+                                         'internships published by employers '
+                                         'themselves, which are usually the '
+                                         'ones that lead to pre-placement '
+                                         'offers.\n'
+                                         '\n'
+                                         'Checked on 5 December 2026.\n'
+                                         '\n'
+                                         '## 1. Where they are\n'
+                                         '\n'
+                                         '| City | Internships live |\n'
+                                         '|---|---|\n'
+                                         '| Bengaluru | 319 |\n'
+                                         '| Gurugram | 133 |\n'
+                                         '| Mumbai | 129 |\n'
+                                         '| Hyderabad | 76 |\n'
+                                         '| Chennai | 67 |\n'
+                                         '| Delhi | 59 |\n'
+                                         '| Noida | 54 |\n'
+                                         '| Pune | 51 |\n'
+                                         '\n'
+                                         'Source: Employed index, India '
+                                         'internships live 5 November to 5 '
+                                         'December 2026.\n'
+                                         '\n'
+                                         'Bengaluru leads clearly in the '
+                                         'Employed index. Gurugram, Delhi and '
+                                         'Noida together make NCR the second '
+                                         'region, and Mumbai is close behind '
+                                         'Gurugram on its own.\n'
+                                         '\n'
+                                         '## 2. Which fields\n'
+                                         '\n'
+                                         "By Employed's domain tags, tech "
+                                         'leads with 241 internships, followed '
+                                         'by business (185), marketing (141), '
+                                         'HR (84), design and media (73), '
+                                         'operations (69) and hardware '
+                                         'engineering (50); 201 are not '
+                                         'assigned a domain. That spread is '
+                                         'wider than most students assume: in '
+                                         'the Employed index, marketing and HR '
+                                         'each have more employer-posted '
+                                         'internships than hardware '
+                                         'engineering.\n'
+                                         '\n'
+                                         '## 3. Which employers post the most\n'
+                                         '\n'
+                                         'Stryker posted the most internships '
+                                         'in the Employed index (63), followed '
+                                         'by Cushman & Wakefield (30), Paytm '
+                                         '(12), Honeywell Technologies (11), '
+                                         'Thales (11), and AtkinsRéalis, '
+                                         'Hewlett Packard Enterprise and '
+                                         'Futureacad with 10 each.\n'
+                                         '\n'
+                                         'No single employer dominates, so the '
+                                         'useful habit is to check the careers '
+                                         'pages of several employers in your '
+                                         'field rather than waiting for one '
+                                         'large intake.\n'
+                                         '\n'
+                                         '## 4. How to get one of these\n'
+                                         '\n'
+                                         "1. **Apply on the employer's site, "
+                                         'early.** Internships tied to '
+                                         'pre-placement offers often close '
+                                         'weeks before the start date.\n'
+                                         '2. **Use the same standard as a job '
+                                         'application.** A one-page resume, '
+                                         'two projects with outcomes, and a '
+                                         'short note on why this team.\n'
+                                         '3. **Do not pay for an internship.** '
+                                         'No genuine employer charges a fee to '
+                                         'offer one.\n'
+                                         '4. **Look beyond tech titles.** '
+                                         'Marketing, HR and operations '
+                                         'internships in the Employed index '
+                                         'are a large share of the total and '
+                                         'see less competition from '
+                                         'engineering students (our '
+                                         'inference).\n'
+                                         '\n'
+                                         'Employed lists live internships from '
+                                         'employer career sites, filterable by '
+                                         'city and field, on [the live '
+                                         'feed](https://jobs.guaqai.me/feed).\n'
+                                         '\n'
+                                         '### Limits\n'
+                                         '\n'
+                                         'Internships here are roles that the '
+                                         'Employed index tags with internship '
+                                         'seniority, or with an internship '
+                                         'employment type where the seniority '
+                                         'is entry-level or the title says '
+                                         'intern. An earlier version of this '
+                                         'count included 289 senior '
+                                         'engineering roles, mostly at '
+                                         'Qualcomm, that carried an internship '
+                                         'employment type by mistake; they are '
+                                         'excluded here. Internship '
+                                         'marketplaces and college placement '
+                                         'portals are not covered, and the '
+                                         'Employed index reads about 5,000 '
+                                         'employer career sites, so the true '
+                                         'number of internships in India is '
+                                         'much higher.\n',
+  'job-posting-data-same-store-index': '---\n'
+                                       'title: "Job Posting Data for '
+                                       'Investors: Why a Raw Count Can '
+                                       'Mislead"\n'
+                                       'slug: '
+                                       '"job-posting-data-same-store-index"\n'
+                                       'description: "A rise in a company\'s '
+                                       'job posting count can come from the '
+                                       'data collector, not the company. How '
+                                       'same-store series, first-seen dates '
+                                       'and point-in-time rows guard against '
+                                       'it."\n'
+                                       'seo_title: "Job Posting Data for '
+                                       'Investors: Same-Store Basics"\n'
+                                       'seo_description: "Why a raw job '
+                                       'posting count can show hiring growth '
+                                       'that never happened, and the checks to '
+                                       'run on any hiring dataset before you '
+                                       'use it."\n'
+                                       'published_at: "2026-12-08T15:00:00Z"\n'
+                                       'updated_at: "2026-12-08T15:00:00Z"\n'
+                                       'author:\n'
+                                       '  name: "Guaq AI Research Team"\n'
+                                       '  role: "Career and Hiring Research"\n'
+                                       '  url: "https://jobs.guaqai.me"\n'
+                                       '  avatar_url: '
+                                       '"/assets/brand/wordmark-light.png"\n'
+                                       'category: "Market Intelligence"\n'
+                                       'tags:\n'
+                                       '  - "global"\n'
+                                       '  - "alternative-data"\n'
+                                       '  - "investors"\n'
+                                       '  - "hiring-signals"\n'
+                                       '  - "job-posting-data"\n'
+                                       'reading_time_minutes: 5\n'
+                                       'featured: false\n'
+                                       'og_image: '
+                                       '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                       'faqs:\n'
+                                       '  - question: "What is a same-store '
+                                       'job posting index?"\n'
+                                       '    answer: "It compares only the '
+                                       'careers boards observed in both '
+                                       'periods, so adding or repairing a '
+                                       'board in the data collection does not '
+                                       'show up as hiring growth."\n'
+                                       '  - question: "Is the posting date the '
+                                       'date the job was written?"\n'
+                                       '    answer: "Not necessarily. In '
+                                       "Employed's panel the date is when the "
+                                       'posting was first seen on the '
+                                       "employer's board, so treat it as an "
+                                       'observation date."\n'
+                                       '  - question: "Can job posting data '
+                                       'predict share prices?"\n'
+                                       '    answer: "Employed makes no such '
+                                       'claim. The panel is descriptive, and '
+                                       'any signal has to be tested by the '
+                                       'person using it."\n'
+                                       'cross_links:\n'
+                                       '  - label: "Hiring data for research '
+                                       'desks"\n'
+                                       '    url: '
+                                       '"/hiring-intelligence/markets"\n'
+                                       '  - label: "Hiring intelligence for '
+                                       'investors"\n'
+                                       '    url: '
+                                       '"/hiring-intelligence/investors"\n'
+                                       'data_sources:\n'
+                                       '  - "Employed hiring intelligence '
+                                       'pages describing the panel method '
+                                       '(jobs.guaqai.me/hiring-intelligence/markets '
+                                       'and /investors), read 7 December '
+                                       '2026."\n'
+                                       '---\n'
+                                       '\n'
+                                       '**A raw count of job postings can rise '
+                                       'when nothing at the company changed.** '
+                                       'If your data provider adds a careers '
+                                       'board, fixes a broken one or starts '
+                                       'reading a new region, the count jumps. '
+                                       'Before you read hiring into a series, '
+                                       'ask for a same-store version that '
+                                       'compares only the boards observed in '
+                                       'both periods, and for the date each '
+                                       'value became known.\n'
+                                       '\n'
+                                       'Checked on 7 December 2026.\n'
+                                       '\n'
+                                       '## 1. Coverage changes look exactly '
+                                       'like hiring\n'
+                                       '\n'
+                                       'Suppose a company runs separate boards '
+                                       'for two regions and a collector reads '
+                                       'only one. The week the second is '
+                                       'added, the company appears to have '
+                                       'opened many roles. Nothing happened '
+                                       'except that the collector looked in '
+                                       'one more place. The reverse happens '
+                                       'when a board breaks: postings vanish '
+                                       'and the company seems to freeze '
+                                       'hiring.\n'
+                                       '\n'
+                                       '## 2. Same-store chaining removes that '
+                                       'step\n'
+                                       '\n'
+                                       'A same-store series links period to '
+                                       'period using only boards present in '
+                                       'both. A board that is new or repaired '
+                                       'joins the series later. Raw counts can '
+                                       'still be useful for sizing, as long as '
+                                       'they are labelled raw.\n'
+                                       '\n'
+                                       '## 3. First seen is not the same as '
+                                       'posted\n'
+                                       '\n'
+                                       'Careers pages do not always give a '
+                                       'reliable posting date. Employed '
+                                       'records when it [first saw a '
+                                       'posting](https://jobs.guaqai.me/hiring-intelligence/markets) '
+                                       "on the employer's board. That is "
+                                       'honest about what was observed, and it '
+                                       'matters for backtests: a value should '
+                                       'be usable only from the moment it was '
+                                       'known.\n'
+                                       '\n'
+                                       '## 4. Questions to ask any hiring data '
+                                       'vendor\n'
+                                       '\n'
+                                       '- Which boards are read for each '
+                                       'company, and since when?\n'
+                                       '- Is there a same-store series, and '
+                                       'how are new or repaired boards '
+                                       'handled?\n'
+                                       '- Does each row carry the time it '
+                                       'became known, so a test does not look '
+                                       'ahead?\n'
+                                       '- Is the company-to-ticker mapping '
+                                       'reviewed, and stored as of each day?\n'
+                                       '- Which fields are stated in the '
+                                       'posting and which are inferred?\n'
+                                       '- How much history exists, and where '
+                                       'are the gaps?\n'
+                                       '\n'
+                                       '## 5. How Employed handles it, and '
+                                       'where it is young\n'
+                                       '\n'
+                                       "Employed's [hiring intelligence "
+                                       'panel](https://jobs.guaqai.me/hiring-intelligence/markets) '
+                                       'reads employer boards directly, chains '
+                                       'same-store indices and stores an as-of '
+                                       'time and a knowledge time on its '
+                                       'point-in-time rows. Its history starts '
+                                       'on [6 September '
+                                       '2026](https://jobs.guaqai.me/hiring-intelligence/markets), '
+                                       'so it suits current demand and recent '
+                                       'movement, not multi-year studies. '
+                                       'Coverage differs by employer and '
+                                       'country, so check the names you care '
+                                       'about first. You can [request a '
+                                       'coverage '
+                                       'report](https://jobs.guaqai.me/hiring-intelligence/investors) '
+                                       'for your own list.\n'
+                                       '\n'
+                                       '## Limits\n'
+                                       '\n'
+                                       'A posting is a request for applicants, '
+                                       'not a hire. Employers repost, leave '
+                                       'roles open and hire without posting. '
+                                       'Treat posting data as one input '
+                                       'alongside filings and your own '
+                                       'research. This post is not investment '
+                                       'advice.\n',
   'software-engineer-fresher-skills-india': '---\n'
                                             'title: "What Entry-Level Software '
                                             'Jobs in India Ask For: Skills '
@@ -32274,13 +34108,328 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                             "category is Employed's tag. "
                                             'Coverage is the roughly 5,000 '
                                             'employer career sites the '
-                                            'Employed index reads.\n'}
+                                            'Employed index reads.\n',
+  'who-is-hiring-freshers-india-now': '---\n'
+                                      'title: "Who Is Hiring Freshers in India '
+                                      'Right Now? The Employers With the Most '
+                                      'Entry-Level Roles"\n'
+                                      'slug: '
+                                      '"who-is-hiring-freshers-india-now"\n'
+                                      'description: "The employers posting the '
+                                      'most entry-level India roles on their '
+                                      'own career sites are banks, insurers, '
+                                      'hotels and the Big Four, not only IT '
+                                      'firms. The list, and how to use it."\n'
+                                      'seo_title: "Companies Hiring Freshers '
+                                      'in India Right Now"\n'
+                                      'seo_description: "The employers with '
+                                      'the most entry-level India roles live '
+                                      'on their own career sites in the month '
+                                      'to 5 Dec 2026: HDB Financial, HDFC '
+                                      'ERGO, Accenture, Accor, EY."\n'
+                                      'published_at: "2026-12-08T08:30:00Z"\n'
+                                      'updated_at: "2026-12-08T08:30:00Z"\n'
+                                      'author:\n'
+                                      '  name: "Guaq AI Research Team"\n'
+                                      '  role: "Career and Hiring Research"\n'
+                                      '  url: "https://jobs.guaqai.me"\n'
+                                      '  avatar_url: '
+                                      '"/assets/brand/wordmark-light.png"\n'
+                                      'category: "Market Intelligence"\n'
+                                      'tags:\n'
+                                      '  - "companies"\n'
+                                      '  - "freshers"\n'
+                                      '  - "hiring"\n'
+                                      '  - "entry-level"\n'
+                                      'reading_time_minutes: 5\n'
+                                      'featured: false\n'
+                                      'og_image: '
+                                      '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                      'faqs:\n'
+                                      '  - question: "Which companies are '
+                                      'hiring freshers in India right now?"\n'
+                                      '    answer: "In the Employed index '
+                                      '(India roles live on employer career '
+                                      'sites, 5 November to 5 December 2026), '
+                                      'the employers with the most entry-level '
+                                      'roles were HDB Financial Services '
+                                      '(687), HDFC ERGO (391), Accenture '
+                                      '(327), Accor hotels (315), EY (221), '
+                                      'Hewlett Packard Enterprise (163) and '
+                                      'PwC (143)."\n'
+                                      '  - question: "How many companies are '
+                                      'hiring freshers in India?"\n'
+                                      '    answer: "2,552 different employers '
+                                      'had at least one entry-level India role '
+                                      'live in the Employed index in the month '
+                                      'to 5 December 2026, 51.6% of the 4,945 '
+                                      'employers with any India role live. The '
+                                      'index covers about 5,000 employer '
+                                      'career sites."\n'
+                                      '  - question: "Are IT companies the '
+                                      'biggest fresher recruiters?"\n'
+                                      '    answer: "Among employers that '
+                                      'publish roles on their own career '
+                                      'sites, no: the top of the Employed '
+                                      'index list is led by a lender, an '
+                                      'insurer, a hotel group and the Big '
+                                      'Four. Mass IT recruiters that hire '
+                                      'through batch drives, such as TCS, '
+                                      'publish few individual postings and do '
+                                      'not appear in these counts."\n'
+                                      'cross_links:\n'
+                                      '  - label: "India entry-level hiring, '
+                                      'December 2026"\n'
+                                      '    url: '
+                                      '"/blogs/india-entry-level-hiring-snapshot-december-2026"\n'
+                                      '  - label: "Browse live roles by '
+                                      'employer"\n'
+                                      '    url: "/feed"\n'
+                                      'data_sources:\n'
+                                      '  - "Employed index snapshot: India '
+                                      'roles confirmed live on employer career '
+                                      'sites, 5 November to 5 December 2026"\n'
+                                      '---\n'
+                                      '\n'
+                                      '**The employers posting the most '
+                                      'fresher roles in India right now are a '
+                                      'lender, an insurer, a hotel group and '
+                                      'the Big Four.** In the Employed index, '
+                                      'HDB Financial Services had 687 '
+                                      'entry-level India roles live on its '
+                                      'careers site between 5 November and 5 '
+                                      'December 2026, followed by HDFC ERGO '
+                                      '(391), Accenture (327), Accor hotels '
+                                      '(315) and EY (221). In total, 2,552 '
+                                      'employers had at least one entry-level '
+                                      'India role live.\n'
+                                      '\n'
+                                      'This list counts roles employers '
+                                      'published on their own career sites, as '
+                                      'read by the Employed index. It does not '
+                                      'include companies that hire freshers '
+                                      'mainly through batch drives (see '
+                                      'section 4).\n'
+                                      '\n'
+                                      'Checked on 5 December 2026.\n'
+                                      '\n'
+                                      '## 1. The top 20\n'
+                                      '\n'
+                                      '| Employer | Entry-level India roles '
+                                      'live | All India roles live |\n'
+                                      '|---|---|---|\n'
+                                      '| HDB Financial Services | 687 | 3,661 '
+                                      '|\n'
+                                      '| HDFC ERGO | 391 | 1,856 |\n'
+                                      '| Accenture | 327 | 1,957 |\n'
+                                      '| Accor hotels | 315 | 660 |\n'
+                                      '| EY | 221 | 545 |\n'
+                                      '| Hewlett Packard Enterprise | 163 | '
+                                      '1,182 |\n'
+                                      '| PwC | 143 | 567 |\n'
+                                      '| GE Vernova | 93 | 804 |\n'
+                                      '| Ebizon | 87 | 126 |\n'
+                                      '| Eurofins | 86 | 400 |\n'
+                                      '| DBS | 85 | 391 |\n'
+                                      '| Goldman Sachs | 80 | 167 |\n'
+                                      '| Stryker | 75 | 169 |\n'
+                                      '| JLL | 74 | 581 |\n'
+                                      '| Genpact | 72 | 1,108 |\n'
+                                      '| Asian Paints | 72 | 307 |\n'
+                                      '| Infosys | 70 | 814 |\n'
+                                      '| Abbott | 65 | 150 |\n'
+                                      '| Citi | 61 | 470 |\n'
+                                      '| PhonePe | 60 | 175 |\n'
+                                      '\n'
+                                      'Source: Employed index, India roles '
+                                      'live 5 November to 5 December 2026. '
+                                      'Entry-level = internship, new grad or '
+                                      'junior, as tagged by Employed.\n'
+                                      '\n'
+                                      '## 2. What the list tells you\n'
+                                      '\n'
+                                      '**The largest fresher pools are outside '
+                                      "software.** HDB Financial Services' "
+                                      'entry-level roles in the Employed index '
+                                      'are mostly collection associate roles; '
+                                      "HDFC ERGO's are mostly assistant agency "
+                                      'manager roles, which recruit and '
+                                      "support insurance agents; Accor's are "
+                                      'guest service and front-office roles. '
+                                      'If you are open to customer-facing or '
+                                      'field roles, these employers post far '
+                                      'more openings than any single tech '
+                                      'firm.\n'
+                                      '\n'
+                                      '**The Big Four are steady entry-level '
+                                      'hirers.** EY (221) and PwC (143) both '
+                                      'rank in the top 10 of the Employed '
+                                      'index for entry-level India roles, '
+                                      'mostly consulting, advisory and audit '
+                                      'support roles.\n'
+                                      '\n'
+                                      '**Banks and global firms hire freshers '
+                                      'in their Indian centres.** Goldman '
+                                      'Sachs (80 of its 167 India roles), DBS '
+                                      '(85), Citi (61) and JPMorgan Chase (58) '
+                                      'all had entry-level roles live in the '
+                                      'Employed index. For Goldman Sachs, '
+                                      'nearly half of its India postings were '
+                                      'entry-level.\n'
+                                      '\n'
+                                      '**The top 10 account for about a '
+                                      'quarter of all entry-level roles.** In '
+                                      'the Employed index, the 10 largest '
+                                      'entry-level posters accounted for 26.1% '
+                                      'of the total, so a hiring push at one '
+                                      'of them noticeably moves the national '
+                                      'count.\n'
+                                      '\n'
+                                      '## 3. How to use a list like this\n'
+                                      '\n'
+                                      '1. Shortlist five employers whose '
+                                      'entry-level roles match what you can '
+                                      'do, not just famous names.\n'
+                                      "2. Go to each employer's own careers "
+                                      'page and set an alert there, or follow '
+                                      'them on Employed.\n'
+                                      '3. Read what their recent entry-level '
+                                      'postings ask for, and shape your resume '
+                                      'to that.\n'
+                                      '\n'
+                                      '## 4. Who is missing, and why\n'
+                                      '\n'
+                                      'Mass IT recruiters such as TCS, '
+                                      'Cognizant, Capgemini and Tech Mahindra '
+                                      'fill most fresher roles through batch '
+                                      'hiring drives with their own '
+                                      'registration portals, not through '
+                                      'individual postings. In the Employed '
+                                      'index, TCS had only 6 live India roles '
+                                      'in the month to 5 December 2026. These '
+                                      'employers are major fresher recruiters; '
+                                      'they simply do not show up in posting '
+                                      'counts, so check their drive pages '
+                                      'directly.\n'
+                                      '\n'
+                                      'You can browse live entry-level roles '
+                                      "from these employers' own career sites, "
+                                      'and follow the ones you care about, on '
+                                      '[Employed](https://jobs.guaqai.me/feed).\n'
+                                      '\n'
+                                      '### Limits\n'
+                                      '\n'
+                                      'Counts are live postings, not hires, '
+                                      'from the roughly 5,000 employer career '
+                                      'sites the Employed index reads. An '
+                                      "employer's count is never its total "
+                                      'hiring. Employer names are grouped as '
+                                      'they appear on their career sites, with '
+                                      'obvious duplicates merged.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 40,
-  "generated_at": "2026-12-08T03:30:00Z",
+  "total_posts": 44,
+  "generated_at": "2026-12-08T15:00:00Z",
   "posts": [
+    {
+      "slug": "job-posting-data-same-store-index",
+      "title": "Job Posting Data for Investors: Why a Raw Count Can Mislead",
+      "description": "A rise in a company's job posting count can come from the data collector, not the company. How same-store series, first-seen dates and point-in-time rows guard against it.",
+      "published_at": "2026-12-08T15:00:00Z",
+      "updated_at": "2026-12-08T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/job-posting-data-same-store-index",
+      "markdown_url": "https://jobs.guaqai.me/blogs/job-posting-data-same-store-index.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "alternative-data",
+        "investors",
+        "hiring-signals",
+        "job-posting-data"
+      ],
+      "word_count": 435,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "internships-in-india-where-they-are",
+      "title": "Internships in India: 1,315 Live on Employer Career Sites, and Where to Find Them",
+      "description": "1,315 India internships were live on employer career sites in the month to 5 December 2026. Which cities, fields and employers have them, and why Bengaluru leads.",
+      "published_at": "2026-12-08T13:30:00Z",
+      "updated_at": "2026-12-08T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/internships-in-india-where-they-are",
+      "markdown_url": "https://jobs.guaqai.me/blogs/internships-in-india-where-they-are.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "internships",
+        "students",
+        "freshers",
+        "cities"
+      ],
+      "word_count": 485,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "do-us-job-postings-show-salary",
+      "title": "Do US Job Postings Show Salary? What 330,714 Live Postings Show",
+      "description": "About half of live US postings that Employed reads state pay: 166,577 of 330,714 on 7 December 2026. What New York and Washington require, and what to do when pay is missing.",
+      "published_at": "2026-12-08T12:00:00Z",
+      "updated_at": "2026-12-08T12:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/do-us-job-postings-show-salary",
+      "markdown_url": "https://jobs.guaqai.me/blogs/do-us-job-postings-show-salary.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Data Reports",
+      "tags": [
+        "global",
+        "us-jobs",
+        "salary",
+        "pay-transparency",
+        "job-search"
+      ],
+      "word_count": 441,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "who-is-hiring-freshers-india-now",
+      "title": "Who Is Hiring Freshers in India Right Now? The Employers With the Most Entry-Level Roles",
+      "description": "The employers posting the most entry-level India roles on their own career sites are banks, insurers, hotels and the Big Four, not only IT firms. The list, and how to use it.",
+      "published_at": "2026-12-08T08:30:00Z",
+      "updated_at": "2026-12-08T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/who-is-hiring-freshers-india-now",
+      "markdown_url": "https://jobs.guaqai.me/blogs/who-is-hiring-freshers-india-now.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "companies",
+        "freshers",
+        "hiring",
+        "entry-level"
+      ],
+      "word_count": 609,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "software-engineer-fresher-skills-india",
       "title": "What Entry-Level Software Jobs in India Ask For: Skills Ranked From 895 Live Postings",
@@ -33257,8 +35406,105 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 08 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 15:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Job Posting Data for Investors: Why a Raw Count Can Mislead</title>
+      <link>https://jobs.guaqai.me/blogs/job-posting-data-same-store-index</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/job-posting-data-same-store-index</guid>
+      <pubDate>Tue, 08 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>A rise in a company&#x27;s job posting count can come from the data collector, not the company. How same-store series, first-seen dates and point-in-time rows guard against it.</description>
+      <content:encoded><![CDATA[<p><strong>A raw count of job postings can rise when nothing at the company changed.</strong> If your data provider adds a careers board, fixes a broken one or starts reading a new region, the count jumps. Before you read hiring into a series, ask for a same-store version that compares only the boards observed in both periods, and for the date each value became known.</p>
+<p>Checked on 7 December 2026.</p>
+<h2 id="1-coverage-changes-look-exactly-like-hiring" class="blog-heading"><a href="#1-coverage-changes-look-exactly-like-hiring" class="heading-anchor" aria-hidden="true">#</a> 1. Coverage changes look exactly like hiring</h2>
+<p>Suppose a company runs separate boards for two regions and a collector reads only one. The week the second is added, the company appears to have opened many roles. Nothing happened except that the collector looked in one more place. The reverse happens when a board breaks: postings vanish and the company seems to freeze hiring.</p>
+<h2 id="2-same-store-chaining-removes-that-step" class="blog-heading"><a href="#2-same-store-chaining-removes-that-step" class="heading-anchor" aria-hidden="true">#</a> 2. Same-store chaining removes that step</h2>
+<p>A same-store series links period to period using only boards present in both. A board that is new or repaired joins the series later. Raw counts can still be useful for sizing, as long as they are labelled raw.</p>
+<h2 id="3-first-seen-is-not-the-same-as-posted" class="blog-heading"><a href="#3-first-seen-is-not-the-same-as-posted" class="heading-anchor" aria-hidden="true">#</a> 3. First seen is not the same as posted</h2>
+<p>Careers pages do not always give a reliable posting date. Employed records when it <a href="https://jobs.guaqai.me/hiring-intelligence/markets">first saw a posting</a> on the employer&#x27;s board. That is honest about what was observed, and it matters for backtests: a value should be usable only from the moment it was known.</p>
+<h2 id="4-questions-to-ask-any-hiring-data-vendor" class="blog-heading"><a href="#4-questions-to-ask-any-hiring-data-vendor" class="heading-anchor" aria-hidden="true">#</a> 4. Questions to ask any hiring data vendor</h2>
+<ul><li>Which boards are read for each company, and since when?</li><li>Is there a same-store series, and how are new or repaired boards handled?</li><li>Does each row carry the time it became known, so a test does not look ahead?</li><li>Is the company-to-ticker mapping reviewed, and stored as of each day?</li><li>Which fields are stated in the posting and which are inferred?</li><li>How much history exists, and where are the gaps?</li></ul>
+<h2 id="5-how-employed-handles-it-and-where-it-is-young" class="blog-heading"><a href="#5-how-employed-handles-it-and-where-it-is-young" class="heading-anchor" aria-hidden="true">#</a> 5. How Employed handles it, and where it is young</h2>
+<p>Employed&#x27;s <a href="https://jobs.guaqai.me/hiring-intelligence/markets">hiring intelligence panel</a> reads employer boards directly, chains same-store indices and stores an as-of time and a knowledge time on its point-in-time rows. Its history starts on <a href="https://jobs.guaqai.me/hiring-intelligence/markets">6 September 2026</a>, so it suits current demand and recent movement, not multi-year studies. Coverage differs by employer and country, so check the names you care about first. You can <a href="https://jobs.guaqai.me/hiring-intelligence/investors">request a coverage report</a> for your own list.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>A posting is a request for applicants, not a hire. Employers repost, leave roles open and hire without posting. Treat posting data as one input alongside filings and your own research. This post is not investment advice.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Internships in India: 1,315 Live on Employer Career Sites, and Where to Find Them</title>
+      <link>https://jobs.guaqai.me/blogs/internships-in-india-where-they-are</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/internships-in-india-where-they-are</guid>
+      <pubDate>Tue, 08 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>1,315 India internships were live on employer career sites in the month to 5 December 2026. Which cities, fields and employers have them, and why Bengaluru leads.</description>
+      <content:encoded><![CDATA[<p><strong>There are fewer internships on employer career sites than most students expect, and about a quarter of them are in Bengaluru.</strong> The Employed index recorded 1,315 India internships live on employers&#x27; own career sites between 5 November and 5 December 2026, and 319 of them (24.3%) were in Bengaluru. Only 40 (3.0%) were remote.</p>
+<p>Internship marketplaces list far more &quot;internships&quot;, but many of them are short, unpaid or not with the employer named. This count covers internships published by employers themselves, which are usually the ones that lead to pre-placement offers.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-where-they-are" class="blog-heading"><a href="#1-where-they-are" class="heading-anchor" aria-hidden="true">#</a> 1. Where they are</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Internships live</th></tr></thead><tbody><tr><td>Bengaluru</td><td>319</td></tr><tr><td>Gurugram</td><td>133</td></tr><tr><td>Mumbai</td><td>129</td></tr><tr><td>Hyderabad</td><td>76</td></tr><tr><td>Chennai</td><td>67</td></tr><tr><td>Delhi</td><td>59</td></tr><tr><td>Noida</td><td>54</td></tr><tr><td>Pune</td><td>51</td></tr></tbody></table></div>
+<p>Source: Employed index, India internships live 5 November to 5 December 2026.</p>
+<p>Bengaluru leads clearly in the Employed index. Gurugram, Delhi and Noida together make NCR the second region, and Mumbai is close behind Gurugram on its own.</p>
+<h2 id="2-which-fields" class="blog-heading"><a href="#2-which-fields" class="heading-anchor" aria-hidden="true">#</a> 2. Which fields</h2>
+<p>By Employed&#x27;s domain tags, tech leads with 241 internships, followed by business (185), marketing (141), HR (84), design and media (73), operations (69) and hardware engineering (50); 201 are not assigned a domain. That spread is wider than most students assume: in the Employed index, marketing and HR each have more employer-posted internships than hardware engineering.</p>
+<h2 id="3-which-employers-post-the-most" class="blog-heading"><a href="#3-which-employers-post-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Which employers post the most</h2>
+<p>Stryker posted the most internships in the Employed index (63), followed by Cushman &amp; Wakefield (30), Paytm (12), Honeywell Technologies (11), Thales (11), and AtkinsRéalis, Hewlett Packard Enterprise and Futureacad with 10 each.</p>
+<p>No single employer dominates, so the useful habit is to check the careers pages of several employers in your field rather than waiting for one large intake.</p>
+<h2 id="4-how-to-get-one-of-these" class="blog-heading"><a href="#4-how-to-get-one-of-these" class="heading-anchor" aria-hidden="true">#</a> 4. How to get one of these</h2>
+<ol><li><strong>Apply on the employer&#x27;s site, early.</strong> Internships tied to pre-placement offers often close weeks before the start date.</li><li><strong>Use the same standard as a job application.</strong> A one-page resume, two projects with outcomes, and a short note on why this team.</li><li><strong>Do not pay for an internship.</strong> No genuine employer charges a fee to offer one.</li><li><strong>Look beyond tech titles.</strong> Marketing, HR and operations internships in the Employed index are a large share of the total and see less competition from engineering students (our inference).</li></ol>
+<p>Employed lists live internships from employer career sites, filterable by city and field, on <a href="https://jobs.guaqai.me/feed">the live feed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Internships here are roles that the Employed index tags with internship seniority, or with an internship employment type where the seniority is entry-level or the title says intern. An earlier version of this count included 289 senior engineering roles, mostly at Qualcomm, that carried an internship employment type by mistake; they are excluded here. Internship marketplaces and college placement portals are not covered, and the Employed index reads about 5,000 employer career sites, so the true number of internships in India is much higher.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Do US Job Postings Show Salary? What 330,714 Live Postings Show</title>
+      <link>https://jobs.guaqai.me/blogs/do-us-job-postings-show-salary</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/do-us-job-postings-show-salary</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Data Reports</category>
+      <description>About half of live US postings that Employed reads state pay: 166,577 of 330,714 on 7 December 2026. What New York and Washington require, and what to do when pay is missing.</description>
+      <content:encoded><![CDATA[<p><strong>About half of them do.</strong> On 7 December 2026, 166,577 of 330,714 live US postings in the Employed index stated pay, or 50.4%. For internships and entry-level roles it was 57.4%. If a posting you want shows no figure, your state may still entitle you to one, depending on where the work is done.</p>
+<p>Checked on 7 December 2026.</p>
+<h2 id="1-half-of-live-postings-state-pay" class="blog-heading"><a href="#1-half-of-live-postings-state-pay" class="heading-anchor" aria-hidden="true">#</a> 1. Half of live postings state pay</h2>
+<p>The Employed index reads roles from employers&#x27; own career sites and applicant-tracking systems. On the day we checked, it held <a href="https://jobs.guaqai.me/jobs/united-states">330,714 live US roles</a> from 11,163 employers, and 166,577 of them stated pay.</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Group (Employed index, US)</th><th>Live postings</th><th>State pay</th><th>Share</th></tr></thead><tbody><tr><td>All roles</td><td>330,714</td><td>166,577</td><td>50.4%</td></tr><tr><td>Internships and entry-level</td><td>16,893</td><td>9,703</td><td>57.4%</td></tr></tbody></table></div>
+<p>Source: the Employed index, 7 December 2026.</p>
+<h2 id="2-new-york-requires-a-range-for-covered-jobs" class="blog-heading"><a href="#2-new-york-requires-a-range-for-covered-jobs" class="heading-anchor" aria-hidden="true">#</a> 2. New York requires a range for covered jobs</h2>
+<p>The <a href="https://dol.ny.gov/pay-transparency">New York Department of Labor</a> says employers with four or more employees must list compensation ranges for covered jobs, promotions and transfers. Its <a href="https://dol.ny.gov/pay-transparency-act-frequently-asked-questions">questions and answers</a> say the law took effect on 17 September 2023, covers work performed at least in part in New York, and does not accept an open-ended range such as &quot;$17 an hour and up&quot;.</p>
+<h2 id="3-washington-requires-pay-and-a-description-of-benefits" class="blog-heading"><a href="#3-washington-requires-pay-and-a-description-of-benefits" class="heading-anchor" aria-hidden="true">#</a> 3. Washington requires pay and a description of benefits</h2>
+<p>Under <a href="https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110">RCW 49.58.110</a>, a covered employer must disclose in each posting the wage scale or salary range, or the fixed amount if there is only one, plus a general description of benefits and other compensation. The section applies to employers with <a href="https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110">15 or more employees</a>.</p>
+<p>Other states and cities have their own rules. We have only summarised the two whose official text we read for this post.</p>
+<h2 id="4-what-to-do-when-a-posting-shows-no-pay" class="blog-heading"><a href="#4-what-to-do-when-a-posting-shows-no-pay" class="heading-anchor" aria-hidden="true">#</a> 4. What to do when a posting shows no pay</h2>
+<ul><li>Check where the role is based, including whether a remote role reports into a state with a posting rule.</li><li>Open the same job on the employer&#x27;s own careers page. A copy on another site can drop fields.</li><li>Ask the recruiter for the range before the first interview, and ask which location it applies to.</li><li>Compare roles that do state pay for the same title and city.</li></ul>
+<p>You can <a href="https://jobs.guaqai.me/jobs/united-states">search live US roles on Employed</a> and open each one on the employer&#x27;s own application page.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These are postings on the career sites Employed reads, not the whole US labour market, and large employers weigh heavily: CVS Health alone had 16,116 live US roles in the Employed index that day. &quot;States pay&quot; means Employed could read a pay figure in the posting, so a figure written in an unusual way, or placed in an image or attachment, may be missed. This is general information, not legal advice.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Who Is Hiring Freshers in India Right Now? The Employers With the Most Entry-Level Roles</title>
+      <link>https://jobs.guaqai.me/blogs/who-is-hiring-freshers-india-now</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/who-is-hiring-freshers-india-now</guid>
+      <pubDate>Tue, 08 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>The employers posting the most entry-level India roles on their own career sites are banks, insurers, hotels and the Big Four, not only IT firms. The list, and how to use it.</description>
+      <content:encoded><![CDATA[<p><strong>The employers posting the most fresher roles in India right now are a lender, an insurer, a hotel group and the Big Four.</strong> In the Employed index, HDB Financial Services had 687 entry-level India roles live on its careers site between 5 November and 5 December 2026, followed by HDFC ERGO (391), Accenture (327), Accor hotels (315) and EY (221). In total, 2,552 employers had at least one entry-level India role live.</p>
+<p>This list counts roles employers published on their own career sites, as read by the Employed index. It does not include companies that hire freshers mainly through batch drives (see section 4).</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-top-20" class="blog-heading"><a href="#1-the-top-20" class="heading-anchor" aria-hidden="true">#</a> 1. The top 20</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer</th><th>Entry-level India roles live</th><th>All India roles live</th></tr></thead><tbody><tr><td>HDB Financial Services</td><td>687</td><td>3,661</td></tr><tr><td>HDFC ERGO</td><td>391</td><td>1,856</td></tr><tr><td>Accenture</td><td>327</td><td>1,957</td></tr><tr><td>Accor hotels</td><td>315</td><td>660</td></tr><tr><td>EY</td><td>221</td><td>545</td></tr><tr><td>Hewlett Packard Enterprise</td><td>163</td><td>1,182</td></tr><tr><td>PwC</td><td>143</td><td>567</td></tr><tr><td>GE Vernova</td><td>93</td><td>804</td></tr><tr><td>Ebizon</td><td>87</td><td>126</td></tr><tr><td>Eurofins</td><td>86</td><td>400</td></tr><tr><td>DBS</td><td>85</td><td>391</td></tr><tr><td>Goldman Sachs</td><td>80</td><td>167</td></tr><tr><td>Stryker</td><td>75</td><td>169</td></tr><tr><td>JLL</td><td>74</td><td>581</td></tr><tr><td>Genpact</td><td>72</td><td>1,108</td></tr><tr><td>Asian Paints</td><td>72</td><td>307</td></tr><tr><td>Infosys</td><td>70</td><td>814</td></tr><tr><td>Abbott</td><td>65</td><td>150</td></tr><tr><td>Citi</td><td>61</td><td>470</td></tr><tr><td>PhonePe</td><td>60</td><td>175</td></tr></tbody></table></div>
+<p>Source: Employed index, India roles live 5 November to 5 December 2026. Entry-level = internship, new grad or junior, as tagged by Employed.</p>
+<h2 id="2-what-the-list-tells-you" class="blog-heading"><a href="#2-what-the-list-tells-you" class="heading-anchor" aria-hidden="true">#</a> 2. What the list tells you</h2>
+<p><strong>The largest fresher pools are outside software.</strong> HDB Financial Services&#x27; entry-level roles in the Employed index are mostly collection associate roles; HDFC ERGO&#x27;s are mostly assistant agency manager roles, which recruit and support insurance agents; Accor&#x27;s are guest service and front-office roles. If you are open to customer-facing or field roles, these employers post far more openings than any single tech firm.</p>
+<p><strong>The Big Four are steady entry-level hirers.</strong> EY (221) and PwC (143) both rank in the top 10 of the Employed index for entry-level India roles, mostly consulting, advisory and audit support roles.</p>
+<p><strong>Banks and global firms hire freshers in their Indian centres.</strong> Goldman Sachs (80 of its 167 India roles), DBS (85), Citi (61) and JPMorgan Chase (58) all had entry-level roles live in the Employed index. For Goldman Sachs, nearly half of its India postings were entry-level.</p>
+<p><strong>The top 10 account for about a quarter of all entry-level roles.</strong> In the Employed index, the 10 largest entry-level posters accounted for 26.1% of the total, so a hiring push at one of them noticeably moves the national count.</p>
+<h2 id="3-how-to-use-a-list-like-this" class="blog-heading"><a href="#3-how-to-use-a-list-like-this" class="heading-anchor" aria-hidden="true">#</a> 3. How to use a list like this</h2>
+<ol><li>Shortlist five employers whose entry-level roles match what you can do, not just famous names.</li><li>Go to each employer&#x27;s own careers page and set an alert there, or follow them on Employed.</li><li>Read what their recent entry-level postings ask for, and shape your resume to that.</li></ol>
+<h2 id="4-who-is-missing-and-why" class="blog-heading"><a href="#4-who-is-missing-and-why" class="heading-anchor" aria-hidden="true">#</a> 4. Who is missing, and why</h2>
+<p>Mass IT recruiters such as TCS, Cognizant, Capgemini and Tech Mahindra fill most fresher roles through batch hiring drives with their own registration portals, not through individual postings. In the Employed index, TCS had only 6 live India roles in the month to 5 December 2026. These employers are major fresher recruiters; they simply do not show up in posting counts, so check their drive pages directly.</p>
+<p>You can browse live entry-level roles from these employers&#x27; own career sites, and follow the ones you care about, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Counts are live postings, not hires, from the roughly 5,000 employer career sites the Employed index reads. An employer&#x27;s count is never its total hiring. Employer names are grouped as they appear on their career sites, with obvious duplicates merged.</p>]]></content:encoded>
+    </item>
     <item>
       <title>What Entry-Level Software Jobs in India Ask For: Skills Ranked From 895 Live Postings</title>
       <link>https://jobs.guaqai.me/blogs/software-engineer-fresher-skills-india</link>
