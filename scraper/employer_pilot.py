@@ -138,9 +138,12 @@ def _frappe_connection(org_key):
         zone = ZoneInfo(entry["timezone"])
     except (AttributeError, KeyError, TypeError, ValueError, ZoneInfoNotFoundError) as exc:
         raise ValueError("Ask Ops to configure this organisation's Frappe HR connection.") from exc
-    local = origin.hostname in {"localhost", "127.0.0.1"} and os.environ.get("APP_CHANNEL") not in {"beta", "production"}
+    channel = os.environ.get("APP_CHANNEL")
+    local = (origin.hostname in {"localhost", "127.0.0.1"} and channel not in {"beta", "production"})
+    beta_tunnel = (channel == "beta" and origin.hostname == "127.0.0.1"
+                   and os.environ.get("EMPLOYER_FRAPPE_BETA_LOOPBACK") == "1")
     if (not origin.hostname or origin.username or origin.password
-            or origin.scheme not in (("http", "https") if local else ("https",))
+            or origin.scheme not in (("http", "https") if local or beta_tunnel else ("https",))
             or origin.path not in ("", "/") or origin.query or origin.fragment
             or not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9]+:[A-Za-z0-9]+", token)):
         raise ValueError("The Frappe HR connection configuration is invalid.")
@@ -391,7 +394,8 @@ def _model_excerpt(item):
         if item["kind"] == "public repository":
             artifact = _github("repos/" + path + "/readme")
             if artifact.get("encoding") == "base64":
-                return base64.b64decode(artifact.get("content", "")[:4000]).decode("utf-8", "replace")[:1700]
+                encoded = "".join(artifact.get("content", "").split())[:4000]
+                return base64.b64decode(encoded).decode("utf-8", "replace")[:1700]
         if item["kind"] == "public pull request":
             base, number = path.rsplit("/pull/", 1)
             files = _github("repos/" + base + "/pulls/" + number + "/files?per_page=3")

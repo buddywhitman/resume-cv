@@ -39,6 +39,7 @@ services:
       - PYTHONDONTWRITEBYTECODE=1
     volumes:
       - ${BETA_CODE_DIR:?set BETA_CODE_DIR to ~/guaq-ai/beta/scraper}:/app
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
     logging:
       driver: json-file
       options:
