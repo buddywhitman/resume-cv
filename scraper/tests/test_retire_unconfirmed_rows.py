@@ -22,6 +22,27 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(R.classify(row(target_id="gone", unconfirmed_days=15), KNOWN, 14, 21), "orphan")
         self.assertIsNone(R.classify(row(target_id="gone", unconfirmed_days=10), KNOWN, 14, 21))
 
+    def test_orphan_split_by_whether_a_current_target_covers_the_employer(self):
+        # A renamed Workday tenant: the employer is still read under its new id.
+        r = row(target_id="acme-acmecareers", company="Acme  Corp", unconfirmed_days=20)
+        self.assertEqual(R.classify(r, KNOWN, 14, 21, covered={"acme corp"}), "orphan")
+        self.assertEqual(R.classify(r, KNOWN, 14, 21, covered={"other co"}), "orphan_uncovered")
+        self.assertEqual(R.classify(r, KNOWN, 14, 21), "orphan")  # covered not computed
+        self.assertIsNone(R.classify(row(target_id="gone", company="Acme Corp", unconfirmed_days=5),
+                                     KNOWN, 14, 21, covered=set()))
+
+    def test_company_key_folds_case_and_spacing(self):
+        self.assertEqual(R.company_key("  ACME\tCorp "), "acme corp")
+        self.assertEqual(R.company_key(None), "")
+
+    def test_default_apply_retires_covered_orphans_only(self):
+        import contextlib, io
+        with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            R.main(["--help"])
+        src = Path(R.__file__).read_text()
+        self.assertIn('ap.add_argument("--categories", default="orphan",', src)
+
     def test_healthy_target_is_left_to_the_board_diff(self):
         self.assertIsNone(R.classify(row(health="ok", unconfirmed_days=90), KNOWN, 14, 21))
 

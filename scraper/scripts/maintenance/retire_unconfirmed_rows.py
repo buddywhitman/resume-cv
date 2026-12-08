@@ -18,6 +18,17 @@ back to TRUE.
 
 Rows the liveness sweep has verified `open` within the last 14 days are never touched.
 
+Orphans split in two. Most orphans are rows filed under an old id of a board we still read
+(Workday tenants renamed: `accenture-accenturecareers` is now `accenture`). When the same
+employer has rows confirmed by a current target within the last COVERED_DAYS, an unconfirmed
+orphan row is either closed or a duplicate of a posting the current target re-ingested, so
+hiding it loses nothing: that is `orphan`. An orphan whose employer no current target
+reads is `orphan_uncovered`: hiding it removes the employer from the index, which is a
+coverage decision, not a staleness one, so it is reported but not retired by default.
+
+`failing` is reported but not retired by default either: the first sampled dry run
+(2026-12-08) found 117 of 200 probed `failing` rows still open on the employer's site.
+
     python retire_unconfirmed_rows.py                       # report
     python retire_unconfirmed_rows.py --sample 300          # + probe a random sample per category
     python retire_unconfirmed_rows.py --apply               # retire (writes the undo file)
@@ -49,9 +60,10 @@ def app_dir(file) -> Path:
 APP = app_dir(globals().get("__file__"))
 BAD_HEALTH = {"error", "timeout", "empty", "degraded"}
 VERIFIED_OPEN_DAYS = 14
+COVERED_DAYS = 3
 
 ROWS_SQL = """
-SELECT j.id, j.target_id, j.url,
+SELECT j.id, j.target_id, j.url, j.company,
        EXTRACT(EPOCH FROM (NOW() - j.last_seen_at)) / 86400.0,
        h.status, l.state,
        EXTRACT(EPOCH FROM (NOW() - l.checked_at)) / 86400.0
@@ -62,13 +74,24 @@ WHERE j.is_active AND j.last_seen_at < NOW() - make_interval(days => %s)
 """
 
 
-def classify(row: dict, known_targets: set, orphan_days: float, failing_days: float):
-    """'orphan' | 'failing' | None for one unconfirmed row. Pure: the whole policy."""
+def company_key(name) -> str:
+    return " ".join(str(name or "").lower().split())
+
+
+def classify(row: dict, known_targets: set, orphan_days: float, failing_days: float,
+             covered=None):
+    """'orphan' | 'orphan_uncovered' | 'failing' | None for one unconfirmed row. Pure: the
+    whole policy. `covered` is the set of company_key()s a current target confirmed lately;
+    None means "not computed" and treats every orphan as covered (the old behaviour)."""
     if row.get("live_state") == "open" and (row.get("live_age_days") or 1e9) <= VERIFIED_OPEN_DAYS:
         return None                                   # verified live recently: never touched
     age = row["unconfirmed_days"]
     if row["target_id"] not in known_targets:
-        return "orphan" if age >= orphan_days else None
+        if age < orphan_days:
+            return None
+        if covered is not None and company_key(row.get("company")) not in covered:
+            return "orphan_uncovered"
+        return "orphan"
     health = row.get("health")                        # None = target never produced a health row
     if (health is None or health in BAD_HEALTH) and age >= failing_days:
         return "failing"
@@ -100,9 +123,18 @@ def fetch(conn, min_days: float) -> list:
         if cur.fetchone()[0] is None:
             raise SystemExit("job_liveness missing: run the liveness sweep once first")
         cur.execute(ROWS_SQL, (int(min_days),))
-        return [{"id": r[0], "target_id": r[1], "url": r[2], "unconfirmed_days": float(r[3] or 0),
-                 "health": r[4], "live_state": r[5], "live_age_days": None if r[6] is None else float(r[6])}
+        return [{"id": r[0], "target_id": r[1], "url": r[2], "company": r[3],
+                 "unconfirmed_days": float(r[4] or 0), "health": r[5], "live_state": r[6],
+                 "live_age_days": None if r[7] is None else float(r[7])}
                 for r in cur.fetchall()]
+
+
+def covered_companies(conn, known_targets: set) -> set:
+    """Employers a current target has confirmed within COVERED_DAYS."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT target_id, company FROM jobs WHERE is_active "
+                    "AND last_seen_at > NOW() - make_interval(days => %s)", (COVERED_DAYS,))
+        return {company_key(c) for t, c in cur.fetchall() if t in known_targets and company_key(c)}
 
 
 def sample_probe(rows: list, n: int) -> Counter:
@@ -121,7 +153,8 @@ def main(argv=None):
     g.add_argument("--restore", metavar="FILE")
     ap.add_argument("--orphan-days", type=float, default=14)
     ap.add_argument("--failing-days", type=float, default=21)
-    ap.add_argument("--categories", default="orphan,failing")
+    ap.add_argument("--categories", default="orphan",
+                    help="what --apply retires: orphan, orphan_uncovered, failing (comma list)")
     ap.add_argument("--sample", type=int, default=0, help="probe N random rows per category (read-only)")
     ap.add_argument("--undo-dir", default=".")
     args = ap.parse_args(argv)
@@ -139,18 +172,21 @@ def main(argv=None):
 
     known = load_known_targets()
     rows = fetch(conn, min(args.orphan_days, args.failing_days))
+    covered = covered_companies(conn, known)
     wanted = set(args.categories.split(","))
     cats = defaultdict(list)
     for r in rows:
-        c = classify(r, known, args.orphan_days, args.failing_days)
-        if c in wanted:
+        c = classify(r, known, args.orphan_days, args.failing_days, covered)
+        if c:
             cats[c].append(r)
     with conn.cursor() as cur:
         cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active")
         active = cur.fetchone()[0]
 
-    print(f"active rows: {active:,}; targets.json ids: {len(known):,}")
-    for c in ("orphan", "failing"):
+    print(f"active rows: {active:,}; targets.json ids: {len(known):,}; "
+          f"employers confirmed in the last {COVERED_DAYS}d: {len(covered):,}")
+    print(f"--apply retires: {', '.join(sorted(wanted))}")
+    for c in ("orphan", "orphan_uncovered", "failing"):
         rs = cats.get(c, [])
         top = Counter(r["target_id"] for r in rs).most_common(12)
         print(f"\n## {c}: {len(rs):,} rows ({len(rs) / max(active, 1):.1%} of active) across "
@@ -165,6 +201,7 @@ def main(argv=None):
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo = Path(args.undo_dir) / f"unconfirmed_undo_{stamp}.json"
+    cats = {c: rs for c, rs in cats.items() if c in wanted}
     all_ids = [r["id"] for rs in cats.values() for r in rs]
     undo.write_text(json.dumps({"retired_ids": all_ids}))
     with conn.cursor() as cur:
