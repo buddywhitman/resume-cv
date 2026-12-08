@@ -207,8 +207,12 @@ async def main():
                     await page.wait_for_function("() => !document.getElementById('iaFilters').classList.contains('ia-on')")
                     # Tables stack: no horizontal scroll inside the card, rows are labelled.
                     await go(page, "vc_screener", mobile=True)
-                    lab = await page.evaluate("() => { const t = document.querySelector('#intelScreen section:not([hidden]) table.ia-table'); return t ? [...t.querySelectorAll('tbody td[data-label]')].length : -1; }")
-                    assert lab != 0, "table cells are not labelled for the stacked layout"
+                    # Data rows only: on a thin database the screener can hold just a colspan placeholder row.
+                    lab = await page.evaluate("""() => { const t = document.querySelector('#intelScreen section:not([hidden]) table.ia-table');
+                        if (!t) return [0, 0];
+                        const rows = [...t.querySelectorAll('tbody tr')].filter(r => ![...r.children].some(c => c.getAttribute('colspan')));
+                        return [rows.length, [...t.querySelectorAll('tbody td[data-label]')].length]; }""")
+                    assert lab[0] == 0 or lab[1] > 0, "table cells are not labelled for the stacked layout"
                     if width == 375:
                         await go(page, "vc_home", mobile=True)
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_vc_home.png"))

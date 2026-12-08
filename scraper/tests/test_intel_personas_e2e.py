@@ -183,7 +183,9 @@ async def main():
                 await settle(page, tab)
                 over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 assert over <= 2, f"mobile {tab}: overflows by {over}px"
-            await page.click("#iaTourBtn")
+            # The header tour button is hidden on phones; the drawer carries it.
+            await page.click("#iaBurger")
+            await page.click("#iaDrTour")
             await page.wait_for_selector("#iaTourPop")
             box = await page.locator("#iaTourPop").bounding_box()
             assert box["x"] >= 0 and box["x"] + box["width"] <= 376, box
