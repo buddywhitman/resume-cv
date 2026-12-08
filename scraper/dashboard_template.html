@@ -1744,6 +1744,45 @@ body.detail-open{overflow:hidden}
 .ia-navsel select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}
 @media (max-width:900px){.ia-navsel{display:flex}#iaNav{display:none !important}}
 .ia-compact .ia-table td{padding:4px 6px}
+.ia-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;min-height:32px}
+.ia-collapse>summary::-webkit-details-marker{display:none}
+.ia-collapse>summary::after{content:"\25be";color:var(--muted);transition:transform .15s}
+.ia-collapse:not([open])>summary::after{transform:rotate(-90deg)}
+.ia-collapse>summary:focus-visible,.ia-drop:focus-visible{outline:2px solid var(--ia-s1,#3987e5);outline-offset:2px}
+.ia-collapse[open]>summary{margin-bottom:10px}
+.ia-filtbtn{display:none}
+.ia-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:22px 16px;border:2px dashed var(--line);border-radius:12px;background:var(--surface);cursor:pointer;color:var(--text)}
+.ia-drop.over,.ia-drop:hover{border-color:var(--ia-s1,#3987e5);background:var(--surface-2)}
+.ia-drop b{font-size:15px}.ia-drop span{font-size:12px;color:var(--muted)}
+.ia-note{padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--ia-s4,#c98500);border-radius:8px;background:var(--surface);font-size:13px;line-height:1.5;margin:0 0 14px}
+.ia-rev{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;background:var(--surface)}
+.ia-rev.off{opacity:.55}
+.ia-rev h4,.ia-prow h4{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
+.ia-rrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 10px}
+.ia-prow{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;background:var(--surface)}
+.ia-seg{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}
+.ia-seg button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ia-seg button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ia-match{display:flex;flex-direction:column;gap:12px}
+.ia-mt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);min-width:0}
+.ia-mt.zero{border-style:dashed}
+.ia-mth{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ia-mth b{overflow-wrap:anywhere}
+.ia-how2,.ia-samples{margin:6px 0 8px;padding-left:18px;font-size:12.5px;line-height:1.5}
+.ia-how2 code{display:inline-block;max-width:100%;overflow-wrap:anywhere;white-space:normal;background:var(--surface-2);padding:1px 5px;border-radius:5px;font-size:11.5px}
+.ia-print{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.ia-skg{margin:0 0 6px}
+@media (max-width:700px){
+  .ia-filtbtn{display:inline-block}
+  .ia-filtbox:not(.open){display:none !important}
+  .ia-table.ia-cards thead{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .ia-table.ia-cards,.ia-table.ia-cards tbody,.ia-table.ia-cards tr,.ia-table.ia-cards td{display:block;width:100%}
+  .ia-table.ia-cards tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--surface)}
+  .ia-table.ia-cards td{display:flex;justify-content:space-between;gap:12px;text-align:right;border:0;padding:4px 0;overflow-wrap:anywhere}
+  .ia-table.ia-cards td::before{content:attr(data-label);font-weight:600;color:var(--muted);text-align:left;flex:none;max-width:45%}
+  .ia-table.ia-cards td.num{white-space:normal}
+  .ia-rrow>*{flex:1 1 100%}
+}
+@media print{.ia-btn,.ia-filtbtn,.ia-drop{display:none !important}}
 @media (max-width:700px){#intelScreen{padding:16px !important}.ia-head h3{font-size:20px}.ia-div{width:44px}}
 @media (forced-colors: active){.ia-line{stroke:CanvasText}.ia-div i{background:CanvasText}}
 
@@ -13693,7 +13732,7 @@ function iaViewBar(tab, getParams, apply){
 
 // Combobox: type to search, pick an option and it is applied at once (no Add button).
 // o.search(q) -> Promise of [{v, l, g, n, s}] (value, label, group, count, small text) or o.options (local array);
-// o.onPick(item); o.free: also accept typed text on Enter; o.placeholder; o.label.
+// o.onPick(item); o.free: also accept typed text on Enter; o.placeholder; o.label; o.disabled(v): hide chosen values; o.limit: rows shown for a local list.
 function iaCombo(o){
   var id = "iaCb" + iaRand(), w = document.createElement("div"), items = [], act = -1, seq = 0;
   w.className = "ia-combo";
@@ -13703,10 +13742,10 @@ function iaCombo(o){
   function local(q){
     q = q.toLowerCase();
     var a = (o.options || []).filter(function(x){ return !q || (x.l + " " + x.v + " " + (x.g || "")).toLowerCase().indexOf(q) >= 0; });
-    return Promise.resolve(a.slice(0, 40));
+    return Promise.resolve(a.slice(0, o.limit || 40));
   }
   function open(list){
-    items = list || []; act = -1;
+    items = (list || []).filter(function(x){ return !(o.disabled && o.disabled(x.v)); }); act = -1;
     lb.innerHTML = items.map(function(x, i){
       return "<li role='option' id='" + id + "o" + i + "' data-i='" + i + "' aria-selected='false'><span class='ia-lbl'>" + esc(x.l) + "</span>" +
         (x.s ? "<span class='ia-lbs'>" + esc(x.s) + "</span>" : "") + (x.n != null ? "<span class='ia-lbn'>" + esc(iaFmt(x.n)) + "</span>" : "") + "</li>";
@@ -14747,7 +14786,7 @@ function iaRenderSettings(){
 var IA_PERSONAS = {
   edu: { name: "Universities & training", short: "Universities", home: "edu_home",
          blurb: "What employers ask of graduates, by place, field and degree level; where your syllabus misses demand; which employers your placement team should call.",
-         groups: [["Entry-level market", ["edu_home", "edu_skills", "edu_concepts"]], ["Programmes", ["edu_curriculum", "edu_programmes"]], ["Employers", ["edu_outreach"]]] },
+         groups: [["Entry-level market", ["edu_home", "edu_skills", "edu_concepts"]], ["Programmes", ["edu_catalogue", "edu_curriculum", "edu_programmes"]], ["Insights", ["edu_insights", "edu_compare"]], ["Employers and reports", ["edu_outreach", "edu_report"]]] },
   gov:  { name: "Government & policy", short: "Government", home: "gov_home",
          blurb: "A scorecard for your region, peers side by side, foreign employers and who to approach, where a cluster or SEZ should go, and a labelled demand forecast.",
          groups: [["Region", ["gov_home", "gov_compare"]], ["Attraction", ["gov_fdi", "gov_clusters"]], ["Outlook", ["gov_forecast"]]] },
@@ -14760,8 +14799,8 @@ var IA_PERSONAS = {
 };
 var IA_TOOLS = ["roles", "geography", "visa", "news", "data", "settings"];
 var IA_EXT_TABS = [
-  ["edu_home", "Entry-level snapshot"], ["edu_skills", "Skill demand"], ["edu_concepts", "Compare concepts"], ["edu_curriculum", "Curriculum check"],
-  ["edu_programmes", "Programme demand"], ["edu_outreach", "Placement outreach"],
+  ["edu_home", "Entry-level snapshot"], ["edu_skills", "Skill demand"], ["edu_concepts", "Compare concepts"], ["edu_catalogue", "My programmes"], ["edu_curriculum", "Curriculum check"],
+  ["edu_programmes", "Programme demand"], ["edu_insights", "Programme insights"], ["edu_compare", "Compare"], ["edu_outreach", "Placement outreach"], ["edu_report", "Report and evidence"],
   ["gov_home", "Region scorecard"], ["gov_compare", "Compare regions"], ["gov_fdi", "Foreign employers"], ["gov_clusters", "Cluster planner"], ["gov_forecast", "Demand forecast"],
   ["vc_home", "Portfolio board"], ["vc_peers", "Peer benchmark"], ["vc_screener", "Deal screener"], ["vc_map", "Thesis map"], ["vc_radar", "Threat radar"]];
 IA_EXT_TABS.forEach(function(t){ IA_TABS.push(t); });
@@ -14781,6 +14820,8 @@ function iaTabFilters(tab){
   if (!IA_EXT[tab]) return [];
   if (tab.indexOf("gov_") === 0) return ["function", "level", "education", "sector"];
   if (tab.indexOf("vc_") === 0) return ["region", "function", "sector"];
+  if (["edu_catalogue", "edu_insights", "edu_compare", "edu_report"].indexOf(tab) >= 0) return ["region", "education", "sector"];   // a programme fixes the function and level itself
+  if (tab === "edu_skills") return ["region", "function", "level", "education", "sector"];
   return IA_FKEYS;
 }
 function iaNice(s){
@@ -14794,7 +14835,7 @@ function iaRand(){ return Math.random().toString(36).slice(2, 8); }
 // ---- Settings that belong to the persona layer ------------------------------------------
 // The server validates these keys (intel.clean_settings). If an older server drops them the
 // choice would silently vanish on reload, so they are mirrored in localStorage too.
-var IA_XKEYS = ["persona", "persona_prefs", "tours_done", "taught_skills", "concepts"];
+var IA_XKEYS = ["persona", "persona_prefs", "tours_done", "taught_skills", "concepts", "edu_programmes", "custom_skills", "edu_cities", "edu_units"];
 function iaLocal(){ try { return JSON.parse(localStorage.getItem("guaq.ia.x") || "{}") || {}; } catch (e) { return {}; } }
 function iaX(k){
   var v = iaS(k); if (v !== undefined && v !== null && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length)) return v;
@@ -15085,7 +15126,8 @@ function iaChipField(o){
     }
     draw(); if (o.onChange) o.onChange(vals.slice());
   }
-  var cfg = { label: o.label || "Add", placeholder: o.placeholder || "Type to search", free: !o.strict, hint: o.hint,
+  var cfg = { label: o.label || "Add", placeholder: o.placeholder || "Type to search", free: !o.strict, hint: o.hint, limit: o.limit || 200,
+    disabled: function(v){ return vals.indexOf(v) >= 0; },
     onPick: function(it){
       var v = it.v;
       if (it.free && o.entity && /^[A-Za-z.]{1,6}$/.test(v) && (IA.tickers || []).some(function(x){ return x.ticker === v.toUpperCase(); })) v = "T:" + v.toUpperCase();
@@ -15102,7 +15144,7 @@ function iaChipField(o){
   row.appendChild(cb);
   w.get = function(){ return vals.slice(); };
   w.set = function(a){ vals = (a || []).slice(); draw(); };
-  w.suggest = function(s){ sug = s || []; if (!o.kind) cb.setOptions(sug); };
+  w.suggest = function(s){ sug = s || []; if (!o.kind) cb.setOptions(sug); draw(); };
   draw();
   return w;
 }
@@ -15238,6 +15280,12 @@ document.addEventListener("click", function(e){
 });
 
 // ---- First-visit wizard ----------------------------------------------------------------------
+// Chosen programmes as chips, with the shared combobox that adds the moment a programme is chosen.
+function iaProgrammePicker(values){
+  var f = iaChipField({ values: values || [], suggest: [], strict: true, max: 30, label: "Programme", placeholder: "Choose a programme to add", empty: "None chosen" });
+  eduCatalogue().then(function(c){ f.suggest(eduCatOptions(c, "", "")); }).catch(function(){ f.appendChild(Object.assign(document.createElement("span"), { className: "ia-small sub", textContent: "The programme list could not load. You can add programmes later under My programmes." })); });
+  return f;
+}
 function iaWizard(opt){
   if ($("iaWiz")) return;
   opt = opt || {};
@@ -15293,10 +15341,10 @@ function iaWizard(opt){
       var progs = (meta.programmes || meta.programs || []).map(function(p){ return { v: String(p.id || p.key || p.name), l: p.name || p.label || iaNice(p.id) }; });
       if (pn === "edu") {
         fields.regions = iaChipField({ values: pr.regions, suggest: regions, kind: "location", strict: true, label: "Region", placeholder: "Country or city", empty: "All regions" });
-        fields.programmes = iaChipField({ values: pr.programmes, suggest: progs, label: "Programme", placeholder: progs.length ? "Choose a programme" : "e.g. Computer science", empty: "None chosen" });
+        fields.programmes = iaProgrammePicker(pr.programmes || []);
         fields.level = radio("iaWizL", [["entry", "Entry-level roles (graduates)"], ["all", "All levels"]], pr.level_focus || "entry");
         host.appendChild(q("Which regions do your graduates work in?", "Pick one or more countries or cities.", fields.regions));
-        host.appendChild(q("Which programmes do you offer?", "Used to pre-fill the curriculum check.", fields.programmes));
+        host.appendChild(q("Which programmes do you offer?", "Choosing one adds it at once. You can read your own brochures and syllabi later under My programmes.", fields.programmes));
         host.appendChild(q("Which level matters most?", "Sets the default Level filter.", fields.level));
       } else if (pn === "gov") {
         fields.regions = iaChipField({ values: pr.regions, suggest: regions, kind: "location", strict: true, label: "Home region", placeholder: "Country or city", empty: "None chosen", max: 6 });
@@ -15358,7 +15406,13 @@ var IA_TOURS = {
     { sel: "#iaNav|#iaNavSel", title: "Pages for your job", body: "Entry-level market, programmes and employers are grouped on the left. Tools (role explorer, geography, visa, data and API, settings) are shared by every audience." },
     { sel: "#iaFilters", title: "Filters shape every page", body: "Region, function, level, education and sector apply to every number on the page and are saved with a shareable link." },
     { tab: "edu_home", sel: "[data-itab='edu_home'] [data-tour='kpis']", title: "What the market asks of graduates", body: "Entry-level roles now, by function and degree level, with the skills that are rising and the employers hiring most." },
-    { tab: "edu_curriculum", sel: "[data-itab='edu_curriculum'] [data-tour='curr']", title: "Check your syllabus against demand", body: "Choose a programme or paste the skills you teach. You get coverage, the high-demand skills you miss, and taught skills nobody asks for." },
+    { tab: "edu_catalogue", sel: "[data-itab='edu_catalogue'] [data-tour='upload']", title: "Read your brochures and syllabi", body: "Drop a PDF, DOCX or TXT. We read the programmes, courses and the skills they teach, you review and fix them, and only what you confirm is saved. The file itself is never stored." },
+    { tab: "edu_catalogue", sel: "[data-itab='edu_catalogue'] [data-tour='catalogue']", title: "Or pick from the catalogue", body: "Level, field, then programme. Choosing one adds it immediately. Use this as a starting point when you have no document to hand." },
+    { tab: "edu_curriculum", sel: "[data-itab='edu_curriculum'] [data-tour='curr']", title: "Check your syllabus against demand", body: "Choose one of your programmes, or all of them. You get coverage, the high-demand skills you miss, and taught skills nobody asks for." },
+    { tab: "edu_insights", sel: "[data-itab='edu_insights'] [data-tour='kpis']", title: "What the market offers your graduates", body: "Roles, employers, cities, the skills gap, stated pay, trend and roles abroad for one programme or all of them. If a niche programme has few roles, the view is widened one step and says so." },
+    { tab: "edu_compare", sel: "[data-itab='edu_compare'] [data-tour='compare']", title: "Compare programmes, campuses and peers", body: "Set programmes side by side, or define units (a campus, school or a peer) with their cities and programmes. Comparisons use market demand only." },
+    { tab: "edu_skills", sel: "[data-itab='edu_skills'] [data-tour='custom-skill']", title: "Add your own skill, and see how it is matched", body: "Type a skill. Before you save it we show the exact pattern, where it is matched (skill tag or job title), a live role count and sample roles." },
+    { tab: "edu_report", sel: "[data-itab='edu_report'] [data-tour='report']", title: "A report and an evidence file", body: "Print a placement and curriculum report, or download a CSV that lists every figure with its basis and date for accreditation files." },
     { tab: "edu_outreach", sel: "[data-itab='edu_outreach'] [data-tour='table']", title: "Build a placement outreach list", body: "Sort employers by entry-level hiring, add the ones to approach to your list, and export it as CSV." },
     { sel: "[data-tour='how']", title: "How every number is measured", body: "Each page explains its method: first-seen is not posted-on, change is same-store, and inferred values are labelled." }
   ],
@@ -15516,6 +15570,67 @@ function iaMetaFlag(meta){ return meta && (meta.as_of || (meta.index || {}).as_o
 function iaField(label, inner){ return "<label class='ia-f'><span>" + esc(label) + "</span>" + inner + "</label>"; }
 function iaSavedLists(key){ return iaPrefs()[key] || []; }
 
+// ---- Shared layout patterns (generic; any audience may use them) --------------------------
+// iaCollapseCard(id, title, {sub, head, open, phoneClosed, tour}) -> a card whose body is a native
+// <details>: keyboard and screen-reader friendly, no inner scroll pane. iaCollapsible(root) makes
+// phoneClosed cards start closed on a phone (until the person opens one). iaTableCards(el) lets a
+// table collapse into labelled rows below 600px. iaFiltersButton(boxId) + iaBindFilterButtons(root)
+// put secondary controls behind a "Filters" button on phones.
+function iaCollapseCard(id, title, o){
+  o = o || {};
+  return "<details class='card ia-card ia-collapse' data-cid='" + id + "'" + (o.open === false ? "" : " open") + (o.phoneClosed ? " data-phone-closed='1'" : "") +
+    (o.tour ? " data-tour='" + o.tour + "'" : "") + "><summary><span class='sec-h'>" + esc(title) + "</span>" + (o.head || "") + "</summary>" +
+    (o.sub ? "<p class='sub ia-small'>" + esc(o.sub) + "</p>" : "") + "<div id='" + id + "'></div></details>";
+}
+function iaCollapsible(root){
+  var narrow = window.innerWidth <= 700;
+  (root || document).querySelectorAll("details.ia-collapse[data-phone-closed]").forEach(function(d){
+    if (d._cw) return; d._cw = true;
+    var s = d.querySelector("summary"); if (s) s.addEventListener("click", function(){ d._touched = true; });
+    if (narrow && !d._touched) d.open = false;
+  });
+}
+function iaTableCards(el){
+  if (!el) return;
+  function fix(){
+    el.querySelectorAll(".ia-table").forEach(function(t){
+      var h = [].map.call(t.querySelectorAll("thead th"), function(x){ return x.textContent.replace(/[\u25b2\u25bc]/g, "").trim(); });
+      t.classList.add("ia-cards");
+      t.querySelectorAll("tbody tr").forEach(function(tr){ [].forEach.call(tr.children, function(td, i){ if (h[i] && !td.hasAttribute("colspan")) td.setAttribute("data-label", h[i]); }); });
+    });
+  }
+  fix();
+  if (!el._tcObs && window.MutationObserver) { el._tcObs = new MutationObserver(iaDebounce(fix, 30)); el._tcObs.observe(el, { childList: true, subtree: true }); }
+}
+function iaFiltersButton(boxId){ return "<button type='button' class='ia-btn ia-filtbtn' aria-expanded='false' aria-controls='" + boxId + "' data-ffor='" + boxId + "'>Filters</button>"; }
+function iaBindFilterButtons(root){
+  (root || document).querySelectorAll("[data-ffor]").forEach(function(b){
+    b.onclick = function(){ var box = $(b.getAttribute("data-ffor")); if (!box) return; var on = box.classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); };
+  });
+}
+// How a term is matched, in plain words: used by custom skills and custom concepts.
+function iaMatchPanel(d){
+  var h = "<div class='ia-match'>";
+  (d.terms || []).forEach(function(t){
+    var m = t.matches || {}, none = !m.roles;
+    h += "<div class='ia-mt" + (none ? " zero" : "") + "'><div class='ia-mth'><b>" + esc(t.term) + "</b><span class='ia-tag" + (none ? " warn" : "") + "'>" + (none ? "no roles" : iaN(m.roles) + " roles") + "</span>" +
+      (t.in_vocabulary ? "<span class='ia-tag src'>in our skill list</span>" : "<span class='ia-tag inf'>not in our skill list</span>") + "</div>";
+    h += "<p class='ia-small sub'>" + (m.roles ? iaN(m.via_skill_tag) + " by skill tag, " + iaN(m.via_title) + " by title" + (m.via_description ? ", " + iaN(m.via_description) + " by description text" : "") + (m.via_both ? ", " + iaN(m.via_both) + " by both" : "") + "; " + iaN(m.entry_roles) + " at entry level." : "Nothing under the current filters matches it.") + "</p>";
+    h += "<ul class='ia-how2'>" + (t.how || []).map(function(x){
+      return "<li><b>" + esc(x.kind === "title" ? "In the job title" : "In the description (skill tag)") + ":</b> " + esc(x.note) +
+        (x.pattern ? " <code>" + esc(String(x.pattern).slice(0, 220)) + "</code>" : "") + ((x.synonyms || []).length ? " Also matches: " + esc(x.synonyms.join(", ")) + "." : "") + "</li>";
+    }).join("") + ((t.known_aliases || []).length ? "<li><b>Spelled other ways:</b> " + esc(t.known_aliases.join(", ")) + "</li>" : "") + "</ul>";
+    if ((t.samples || []).length) h += "<div class='ia-small sub'>Sample roles</div><ul class='ia-samples'>" + t.samples.map(function(s){
+      return "<li>" + esc(iaNice(s.title)) + " <span class='sub'>" + esc(iaNice(s.company)) + (s.city ? ", " + esc(iaNice(s.city)) : "") + " (" + esc(s.matched_by) + ")</span></li>"; }).join("") + "</ul>";
+    if ((t.suggestions || []).length) h += "<div class='ia-sugg'>" + t.suggestions.map(function(s){
+      return "<p class='ia-small'>" + esc(s.text) + "</p>" + (s.terms || []).map(function(x){ return "<button type='button' class='ia-btn ia-usesugg' data-term='" + esc(x) + "'>Use '" + esc(x) + "'</button>"; }).join(" ");
+    }).join("") + "</div>";
+    h += "</div>";
+  });
+  h += "<p class='ia-small sub'>" + esc((d.where_matched || []).join(" ")) + "</p></div>";
+  return h;
+}
+
 // ============================== UNIVERSITIES ========================================================
 iaTab("edu_home", function(sec){
   sec.innerHTML = iaHead("Entry-level market", "What employers are hiring graduates for right now in your regions: roles by function and degree level, the skills rising fastest at entry level, and the employers hiring most.") +
@@ -15557,40 +15672,98 @@ function empCols(extra){
   return c.concat(extra || []);
 }
 
+// ---- Skill demand: every tracked skill grouped by area, with a custom-skill checker ----------
 iaTab("edu_skills", function(sec){
-  sec.innerHTML = iaHead("Skill demand", "Which skills employers ask for, how fast each is growing and how much of the demand is entry-level. Click a skill to see what it travels with and its weekly trend.") +
-    "<div class='ia-controls'>" + iaField("Search skills", "<input type='search' id='esQ' placeholder='e.g. kubernetes'>") + iaField("Minimum roles", "<select id='esMin'><option>1</option><option>5</option><option selected>10</option><option>25</option><option>50</option></select>") +
-    iaField("Focus skill", "<input type='text' id='esFocus' placeholder='click a row or type'>") + "<button type='button' class='ia-btn' id='esGo'>Focus</button><button type='button' class='ia-btn' id='esClr'>Clear focus</button></div>" +
-    iaCard("esTbl", "Skills by demand", { tour: "skills-table" }) + "<div id='esFocusBox' hidden><div class='ia-two'>" + iaCard("esCo", "Often asked together") + iaCard("esTr", "Weekly trend") + "</div></div>" + iaHow(["live", "flow", "level"]);
-  var rows = [], focus = iaTP("focus", "");
-  function setFocus(s){ focus = s || ""; $("esFocus").value = focus; iaTPset({ focus: focus }); showFocus(); }
+  sec.innerHTML = iaHead("Skill demand", "Every skill we track, grouped by field, with live roles, growth and entry-level share. Click a skill to see what it travels with. Add your own skill and see exactly how it will be matched before you save it.") +
+    "<div class='ia-controls'>" + iaField("Search skills", "<input type='search' id='esQ' placeholder='e.g. patient care, kubernetes'>") + iaFiltersButton("esFilt") +
+    "<div class='ia-controls ia-filtbox' id='esFilt'>" + iaField("Sort by", "<select id='esSort'><option value='roles'>Most roles</option><option value='growth'>Fastest growing</option><option value='entry'>Most entry-level</option><option value='name'>Name</option></select>") +
+    iaField("Minimum roles", "<select id='esMin'><option>1</option><option>5</option><option selected>10</option><option>25</option><option>50</option><option>100</option></select>") +
+    iaField("Field", "<select id='esArea'><option value=''>All fields</option></select>") + "</div></div>" +
+    "<div id='esSummary' class='sub ia-small' role='status'></div><div id='esGroups'></div>" +
+    "<div id='esFocusBox' hidden><div class='ia-two'>" + iaCollapseCard("esCo", "Often asked together") + iaCollapseCard("esTr", "Weekly trend") + "</div></div>" +
+    iaCollapseCard("esCustom", "Track your own skill", { tour: "custom-skill", sub: "Type a skill or keyword. We show how it is matched, how many live roles it finds and a few examples before anything is saved." }) +
+    iaHow(["live", "flow", "level"]);
+  var groups = [], focus = iaTP("focus", ""), areasLoaded = false, sawPreview = null;
+  function setFocus(s){ focus = s || ""; iaTPset({ focus: focus }); showFocus(); }
   function showFocus(){
     $("esFocusBox").hidden = !focus; if (!focus) return;
     iaLoad($("esCo"), function(){ return lm("skills", { focus: focus, limit: 1 }, "fc"); }, function(d){
       var co = d.cooccur || d.cooccurrence || d.co_occur || [];
-      iaTable($("esCo"), [iaCol("skill", "Skill", "t"), iaCol("lift", "Lift", "n"), iaCol("roles", "Roles together", "n", ["co_roles", "together"])], co.map(function(x){ return typeof x === "string" ? { skill: x } : x; }), { csv: "cooccur_" + focus, empty: "Not enough postings mention " + focus + " to compute pairs." });
+      iaTable($("esCo"), [iaCol("skill", "Skill", "t"), iaCol("lift", "Lift", "n"), iaCol("roles", "Roles together", "n", ["co_roles", "together"])], co.map(function(x){ return typeof x === "string" ? { skill: x } : x; }), { csv: "cooccur_" + focus, empty: "Nothing travels with this skill often enough to show." });
+      iaTableCards($("esCo"));
     });
     iaLoad($("esTr"), function(){ return lm("concepts", { c: focus + ":" + focus }, "tr"); }, function(d){
-      var c = (iaRows(d, ["concepts"])[0]) || {}, pts = iaSeries(c.series);
-      iaLine($("esTr"), [{ name: focus, slot: 1, points: pts }], { title: "Weekly first-seen roles mentioning " + focus, empty: "No weekly series yet for this skill." });
+      var c = (iaRows(d, ["concepts"])[0]) || {};
+      iaLine($("esTr"), [{ name: focus, slot: 1, points: iaSeries(c.series) }], { title: "Weekly first-seen roles mentioning " + focus, empty: "No weekly series for this skill: it has too few mentions to chart." });
     });
   }
   function draw(){
-    var q = $("esQ").value.trim().toLowerCase(), min = Number($("esMin").value) || 1;
-    var data = rows.filter(function(r){ return (r.roles || 0) >= min && (!q || String(r.skill).toLowerCase().indexOf(q) >= 0); });
-    iaTable($("esTbl"), [{ key: "skill", label: "Skill", fmt: function(r){ return "<button type='button' class='ia-btn esfs' data-s='" + esc(r.skill) + "'>" + esc(r.skill) + "</button>"; }, csv: function(r){ return r.skill; } },
-      iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p"), iaCol("growth_4w", "4-wk growth", "c"), iaCol("new_30d", "New 30d", "n"), iaCol("entry_share", "Entry share", "p"), iaCol("employers", "Employers", "n"), iaCol("top_companies", "Top employers", "l")],
-      data, { sortKey: "roles", csv: "skill_demand", empty: "No skills match. Lower the minimum or widen the filters." });
-    $("esTbl").querySelectorAll(".esfs").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); setFocus(b.getAttribute("data-s")); }; });
+    var host = $("esGroups");
+    if (!groups.length) { host.innerHTML = iaEmpty("No skills match", "Lower the minimum roles, clear the search box or widen the filters. A skill we do not track can still be added under Track your own skill below."); return; }
+    host.innerHTML = groups.map(function(g, i){ return iaCollapseCard("esG" + i, g.label + " (" + g.count + ")", { open: i < 2, phoneClosed: i > 0, sub: iaN(g.roles) + " skill mentions in live roles" }); }).join("");
+    groups.forEach(function(g, i){
+      iaTable($("esG" + i), [{ key: "skill", label: "Skill", fmt: function(r){ return "<button type='button' class='ia-btn esfs' data-s='" + esc(r.skill) + "'>" + esc(r.label || r.skill) + "</button>"; }, csv: function(r){ return r.skill; } },
+        iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p"), iaCol("growth_4w", "4-wk growth", "c"), iaCol("new_30d", "New 30d", "n"), iaCol("entry_share", "Entry share", "p")],
+        g.skills, { sortKey: $("esSort").value === "growth" ? "growth_4w" : $("esSort").value === "entry" ? "entry_share" : "roles", csv: "skills_" + g.area, empty: "No skills in this field match." });
+      iaTableCards($("esG" + i));
+    });
+    host.querySelectorAll(".esfs").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); setFocus(b.getAttribute("data-s")); var f = $("esFocusBox"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "nearest" }); }; });
+    iaCollapsible(host);
   }
-  $("esQ").oninput = iaDebounce(draw, 200); $("esMin").onchange = draw;
-  $("esGo").onclick = function(){ setFocus($("esFocus").value.trim()); }; $("esClr").onclick = function(){ setFocus(""); };
-  $("esFocus").onkeydown = function(e){ if (e.key === "Enter") setFocus(this.value.trim()); };
-  return function(){
-    $("esFocus").value = focus;
-    iaLoad($("esTbl"), function(){ return lm("skills", { limit: 300 }, "sk"); }, function(d){ rows = iaRows(d); draw(); });
-    showFocus();
-  };
+  function loadGroups(){
+    var p = { q: $("esQ").value.trim().toLowerCase() || null, sort: $("esSort").value, min_roles: $("esMin").value, area: $("esArea").value || null, per_group: 60 };
+    iaLoad($("esGroups"), function(){ return lm("skill_groups", p, "sg"); }, function(d){
+      groups = d.groups || [];
+      if (!areasLoaded || !$("esArea").value) {
+        var cur = $("esArea").value;
+        $("esArea").innerHTML = "<option value=''>All fields</option>" + (d.areas || []).map(function(a){ return "<option value='" + esc(a.area) + "'>" + esc(a.label) + " (" + a.count + ")</option>"; }).join("");
+        $("esArea").value = cur; areasLoaded = true;
+      }
+      $("esSummary").textContent = iaN(d.skills_total) + " skills in " + groups.length + " fields under the current filters.";
+      draw();
+    });
+  }
+  // ---- custom skills
+  function mySkills(){ return iaX("custom_skills") || []; }
+  function drawCustom(){
+    var host = $("esCustom"), mine = mySkills();
+    host.innerHTML = "<div class='ia-controls'>" + iaField("Skill or keyword", "<input type='text' id='escIn' maxlength='60' placeholder='e.g. wound care' autocomplete='off'>") +
+      "<button type='button' class='ia-btn primary' id='escSave' disabled>Save to my skills</button></div><div id='escPrev' role='status'><p class='sub ia-small'>Start typing to see how it is matched.</p></div>" +
+      "<div class='sec-h' style='margin-top:14px'>My skills</div><div id='escMine'></div>";
+    var tm;
+    $("escIn").oninput = function(){ clearTimeout(tm); tm = setTimeout(preview, 350); $("escSave").disabled = true; };
+    $("escIn").onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); clearTimeout(tm); preview(); } };
+    $("escSave").onclick = function(){
+      var t = $("escIn").value.trim().toLowerCase(); if (!t) return;
+      var list = mySkills().filter(function(x){ return x !== t; }); list.push(t);
+      iaSaveX({ custom_skills: list.slice(-60) }, true).then(function(){ toast(sawPreview && sawPreview.zero ? "Saved, but no live role matches it yet" : "Saved to my skills"); $("escIn").value = ""; $("escPrev").innerHTML = "<p class='sub ia-small'>Saved. Type another to check it.</p>"; $("escSave").disabled = true; drawMine(); });
+    };
+    drawMine();
+  }
+  function preview(){
+    var t = $("escIn").value.trim().toLowerCase(), el = $("escPrev");
+    if (!t) { el.innerHTML = "<p class='sub ia-small'>Start typing to see how it is matched.</p>"; return; }
+    iaLoad(el, function(){ return lm("match", { terms: t }, "mp"); }, function(d){
+      sawPreview = { zero: !d.union_roles };
+      el.innerHTML = iaMatchPanel(d);
+      $("escSave").disabled = false;
+      el.querySelectorAll(".ia-usesugg").forEach(function(b){ b.onclick = function(){ $("escIn").value = b.getAttribute("data-term"); preview(); }; });
+    });
+  }
+  function drawMine(){
+    var el = $("escMine"), mine = mySkills();
+    if (!mine.length) { el.innerHTML = iaEmpty("No custom skills yet", "Skills you save here are checked against live roles on every refresh and can be added to a programme's skills."); return; }
+    iaLoad(el, function(){ return lm("match", { terms: mine.join(",") }, "mm"); }, function(d){
+      var rows = (d.terms || []).map(function(t){ return { term: t.term, roles: t.matches.roles, via: t.matches.via_skill_tag + " tag / " + t.matches.via_title + " title", entry: t.matches.entry_roles, listed: t.in_vocabulary ? "Yes" : "No" }; });
+      iaTable(el, [iaCol("term", "Skill", "t"), iaCol("roles", "Live roles", "n"), iaCol("via", "Matched by", "t"), iaCol("entry", "Entry roles", "n"), iaCol("listed", "In our list", "t"),
+        { key: "rm", label: "", fmt: function(r){ return "<button type='button' class='ia-btn escrm' data-t='" + esc(r.term) + "'>Remove</button>"; }, csv: function(){ return ""; } }], rows, { sortKey: "roles", csv: "my_skills", empty: "None." });
+      iaTableCards(el);
+      el.querySelectorAll(".escrm").forEach(function(b){ b.onclick = function(){ var t = b.getAttribute("data-t"); iaSaveX({ custom_skills: mySkills().filter(function(x){ return x !== t; }) }, true).then(drawMine); }; });
+    });
+  }
+  $("esQ").oninput = iaDebounce(loadGroups, 250); $("esSort").onchange = loadGroups; $("esMin").onchange = loadGroups; $("esArea").onchange = loadGroups;
+  iaBindFilterButtons(sec);
+  return function(){ loadGroups(); showFocus(); drawCustom(); };
 });
 
 iaTab("edu_concepts", function(sec){
@@ -15607,7 +15780,7 @@ iaTab("edu_concepts", function(sec){
       return "<button type='button' class='ia-btn ia-tog ecp' data-id='" + esc(c.id) + "' aria-pressed='" + on + "' title='" + esc((c.kw || []).join(", ")) + "'>" + esc(c.name) + "</button>" +
         (c.user ? "<button type='button' class='ia-btn ecdel' data-id='" + esc(c.name) + "' aria-label='Delete concept " + esc(c.name) + "'>×</button>" : ""); }).join("") || "<span class='sub ia-small'>No presets are available yet. Add your own below.</span>") + "</div>" +
       "<div class='ia-controls' style='margin-top:12px'>" + iaField("Name", "<input type='text' id='ecName' maxlength='40' placeholder='LLM serving'>") + iaField("Keywords (comma separated)", "<input type='text' id='ecKw' maxlength='200' placeholder='vllm, tensorrt-llm, triton'>") +
-      "<button type='button' class='ia-btn' id='ecAdd'>Save concept</button><button type='button' class='ia-btn primary' id='ecGo'>Compare</button></div><p class='sub ia-small'>Pick two to six. Saved concepts follow your account.</p>";
+      "<button type='button' class='ia-btn' id='ecSaveConcept'>Save concept</button><button type='button' class='ia-btn primary' id='ecGo'>Compare</button></div><div id='ecPrev' role='status' aria-live='polite'><p class='sub ia-small'>Type keywords to see how each one is matched, how many live roles it finds, and sample roles, before you save.</p></div><p class='sub ia-small'>Pick two to six. A concept matches a role when any of its keywords is a skill tag on the role (read from its description) or a whole word of its title. Saved concepts follow your account.</p>";
     $("ecSel").querySelectorAll(".ecp").forEach(function(b){ b.onclick = function(){
       var id = b.getAttribute("data-id"), i = picked.indexOf(id);
       if (i >= 0) picked.splice(i, 1); else if (picked.length < 6) picked.push(id); else toast("Six concepts at most.");
@@ -15617,7 +15790,7 @@ iaTab("edu_concepts", function(sec){
       var n = b.getAttribute("data-id"); picked = picked.filter(function(x){ return x !== "u:" + n; });
       iaSaveX({ concepts: custom().filter(function(c){ return c.name !== n; }) }, true).then(function(){ drawSel(); run(); });
     }; });
-    $("ecAdd").onclick = function(){
+    $("ecSaveConcept").onclick = function(){
       var n = $("ecName").value.trim(), kw = $("ecKw").value.split(/[,\n]/).map(function(x){ return x.trim(); }).filter(Boolean);
       if (!n || !kw.length) { toast("Give the concept a name and at least one keyword."); return; }
       var cs = custom().filter(function(c){ return c.name !== n; }); cs.push({ name: n, keywords: kw.slice(0, 20) });
@@ -15625,6 +15798,16 @@ iaTab("edu_concepts", function(sec){
       iaSaveX({ concepts: cs }, true).then(function(){ toast("Concept saved"); drawSel(); run(); });
     };
     $("ecGo").onclick = run;
+    var ptm;
+    function prev(){
+      var kws = $("ecKw").value.split(/[,\n]/).map(function(x){ return x.trim().toLowerCase(); }).filter(Boolean).slice(0, 20), el = $("ecPrev");
+      if (!kws.length) { el.innerHTML = "<p class='sub ia-small'>Type keywords to see how each one is matched, how many live roles it finds, and sample roles, before you save.</p>"; return; }
+      iaLoad(el, function(){ return lm("match", { terms: kws.join(",") }, "cm"); }, function(d){
+        el.innerHTML = "<div class='ia-note'><b>Together " + iaN(d.union_roles) + " live roles at " + iaN(d.employers) + " employers.</b> " + (d.union_roles ? "Saving adds this concept to the comparison." : "Nothing matches yet: you can still save it, and it will count roles as postings arrive.") + "</div>" + iaMatchPanel(d);
+        el.querySelectorAll(".ia-usesugg").forEach(function(b){ b.onclick = function(){ var cur = $("ecKw").value.trim(); $("ecKw").value = (cur ? cur + ", " : "") + b.getAttribute("data-term"); prev(); }; });
+      });
+    }
+    $("ecKw").oninput = function(){ clearTimeout(ptm); ptm = setTimeout(prev, 400); };
   }
   function cParam(){
     var a = all();
@@ -15656,9 +15839,261 @@ iaTab("edu_concepts", function(sec){
   };
 });
 
+// ============================== PROGRAMMES: documents, catalogue, my programmes ===================
+// The programmes a university confirms (from a document or the catalogue) live in settings as
+// edu_programmes; every insight, comparison and report on these pages is measured against them.
+var EDU_LEVELS = [["certificate", "Certificate"], ["diploma", "Diploma / PG diploma"], ["ug", "Undergraduate"], ["pg", "Postgraduate"], ["doctoral", "Doctoral"]];
+function eduLevelName(l){ var x = EDU_LEVELS.filter(function(a){ return a[0] === l; })[0]; return x ? x[1] : (l ? iaNice(l) : "Level not set"); }
+function eduProgs(){ return (iaX("edu_programmes") || []).slice(); }
+function eduSaveProgs(list){ return iaSaveX({ edu_programmes: list.slice(0, 30) }, true); }
+function eduCities(){ return iaX("edu_cities") || []; }
+function eduCatalogue(){
+  if (!IA.eduCat) IA.eduCat = iaGet("lm_programmes", {}).catch(function(e){ IA.eduCat = null; throw e; });
+  return IA.eduCat;
+}
+function eduDetail(id, spec){ return iaGet("lm_programmes", spec ? { id: id, specialisation: spec } : { id: id }); }
+function eduSlug(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "programme"; }
+function eduTokens(p){
+  if (p.catalogue_id) return [p.catalogue_id];
+  var t = []; (p.categories || []).slice(0, 4).forEach(function(c){ t.push("cat:" + c); });
+  if (!t.length) (p.functions || []).slice(0, 3).forEach(function(f){ t.push("fn:" + f); });
+  return t;
+}
+function eduProgParams(p){
+  var o = {};
+  if (p.catalogue_id) { o.programme = p.catalogue_id; if (p.specialisation) o.specialisation = p.specialisation; if (p.level) o.plevel = p.level; }
+  else { if ((p.functions || []).length) o.pfunction = p.functions.join(","); if ((p.categories || []).length) o.pcategory = p.categories.join(","); o.name = p.name; }
+  if ((p.skills || []).length) o.taught = p.skills.slice(0, 200).join(",");
+  return o;
+}
+function eduCatOptions(cat, level, disc){
+  return (cat.programmes || []).filter(function(p){ return (!level || p.levels[level]) && (!disc || p.discipline === disc); })
+    .map(function(p){ return { v: p.id, l: p.name, g: p.discipline_name, s: p.discipline_name }; });
+}
+// Build the saved record for a catalogue programme at a level (and optional specialisation).
+function eduFromCatalogue(id, level, spec){
+  return eduDetail(id, spec).then(function(d){
+    var p = d.programme, lv = level && p.levels[level] ? level : EDU_LEVELS.map(function(x){ return x[0]; }).filter(function(l){ return p.levels[l]; }).sort(function(a, b){ return (a === "ug" ? -1 : b === "ug" ? 1 : 0); })[0];
+    var deg = (p.levels[lv] || [])[0] || {};
+    return { id: eduSlug(p.id + "-" + lv + (spec ? "-" + spec : "")), name: (deg.degree ? deg.degree + " " : "") + p.name + (spec ? " (" + spec + ")" : ""), source: "catalogue", level: lv, degree: deg.degree || "",
+      specialisation: spec || "", years: deg.years != null ? deg.years : null, catalogue_id: p.id, document: null, skills: (p.taught || p.skills || []).slice(0, 200), topics: (p.topics || []).slice(0, 80),
+      functions: p.functions || [], categories: p.categories || [], courses: [] };
+  });
+}
+function eduAddRecord(rec){
+  var list = eduProgs().filter(function(x){ return x.id !== rec.id; }); list.push(rec);
+  return eduSaveProgs(list);
+}
+function eduUpload(file){
+  return new Promise(function(res, rej){
+    if (file.size > 15 * 1024 * 1024) { rej(new Error("That file is over 15 MB. Split it or export fewer pages.")); return; }
+    var fr = new FileReader();
+    fr.onerror = function(){ rej(new Error("Could not read the file.")); };
+    fr.onload = function(){
+      var b64 = String(fr.result).split(",")[1] || "";
+      authFetch("/api/intel/syllabus/parse", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", filename: file.name, data_base64: b64 }) })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok) { var e = new Error(d.message || d.error || ("Upload failed (" + r.status + ")")); e.status = r.status; throw e; } return d; }); })
+        .then(res, rej);
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+iaTab("edu_catalogue", function(sec){
+  sec.innerHTML = iaHead("My programmes", "Upload a brochure, course plan or syllabus and we read the programmes, courses and skills out of it, or pick programmes from the catalogue. Everything else in this workspace is measured against the programmes you confirm here.") +
+    iaCollapseCard("ecUp", "Read a document", { tour: "upload", sub: "PDF, DOCX or TXT up to 15 MB. A brochure with several programmes is fine. Reading is rule-based text matching: no AI model, no image reading." }) +
+    "<div id='eduReview' aria-live='polite'></div>" +
+    iaCollapseCard("ecPick", "Pick from the catalogue", { tour: "catalogue", sub: "Level, then field, then programme. Choosing a programme adds it at once; change its level or specialisation below." }) +
+    iaCollapseCard("ecMine", "My programmes", { tour: "mine" }) +
+    iaCollapseCard("ecProv", "Where the catalogue comes from", { open: false, phoneClosed: true }) +
+    "<datalist id='eduSkillList'></datalist>" + iaHow(["live"]);
+  var rev = [], cat = null, busy = false;
+  // ---- upload
+  $("ecUp").innerHTML = "<div class='ia-drop' id='eduDrop' tabindex='0' role='button' aria-label='Choose documents to read, or drop them here'><b>Drop a file here, or press to choose</b><span>PDF, DOCX or TXT, up to 15 MB each</span></div>" +
+    "<input type='file' id='eduFile' accept='.pdf,.docx,.txt' multiple hidden><div id='eduUpState' class='sub ia-small' role='status'></div>" +
+    "<p class='sub ia-small'>Nothing was stored: the file is read in memory and discarded. Only the programmes you confirm below are saved to your account. Re-uploading the same file is instant.</p>";
+  var drop = $("eduDrop"), fin = $("eduFile");
+  drop.onclick = function(){ fin.click(); };
+  drop.onkeydown = function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fin.click(); } };
+  ["dragenter", "dragover"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function(e){ handle([].slice.call(e.dataTransfer.files || [])); });
+  fin.onchange = function(){ handle([].slice.call(fin.files || [])); fin.value = ""; };
+  function handle(files){
+    if (!files.length || busy) return; busy = true;
+    var st = $("eduUpState"), i = 0;
+    (function next(){
+      if (i >= files.length) { busy = false; st.textContent = ""; return; }
+      var f = files[i++]; st.innerHTML = "Reading " + esc(f.name) + " (" + i + " of " + files.length + ")...";
+      eduUpload(f).then(function(d){
+        (d.programmes || []).forEach(function(p){ rev.push(eduReviewItem(p, f.name)); });
+        if (!(d.programmes || []).length) st.innerHTML = "<span class='ia-note'>" + esc(f.name) + ": no programme found. " + esc((d.warnings || []).join(" ")) + "</span>";
+        (d.warnings || []).forEach(function(w){ rev.push({ warning: w, file: f.name }); });
+        drawReview(); next();
+      }).catch(function(e){
+        st.innerHTML = "<span class='ia-note'>" + esc(f.name) + ": " + esc(e.message || "Could not read it.") + (e.status === 429 ? " Uploads are limited to a few every ten minutes." : "") + "</span>";
+        busy = false;
+      });
+    })();
+  }
+  function eduReviewItem(p, file){
+    var m = (p.match || [])[0];
+    return { inc: true, file: file, name: p.name, degree: p.degree || "", level: p.level || "", years: p.years, specialisation: p.specialisation || "", catalogue_id: m && m.score >= 3 ? m.id : "",
+      candidates: p.match || [], skills: (p.skills || []).map(function(s){ return { skill: s.skill, label: s.label, courses: s.courses || [] }; }), suggested: p.suggested_skills || [], topics: p.topics || [],
+      courses: p.courses || [], functions: p.functions || [], concepts: p.concepts || [], semesters: p.semesters || [], credits: p.credits_total };
+  }
+  function drawReview(){
+    var host = $("eduReview"); host.innerHTML = "";
+    var items = rev.filter(function(x){ return !x.warning; });
+    if (!rev.length) return;
+    var h = "<div class='card ia-card' id='eduRevCard'><div class='ia-cardhead'><div class='sec-h'>Review what we read</div></div><p class='sub ia-small'>Nothing is saved until you press Save. Untick a programme to leave it out, fix a name or level, remove a skill that does not belong, or add one we missed.</p>";
+    rev.forEach(function(x){ if (x.warning) h += "<p class='ia-note'>" + esc(x.file) + ": " + esc(x.warning) + "</p>"; });
+    h += items.map(function(x, i){ return reviewHtml(x, i); }).join("");
+    h += "<div class='ia-rrow'><button type='button' class='ia-btn primary' id='eduSaveRev'" + (items.some(function(x){ return x.inc; }) ? "" : " disabled") + ">Save " + items.filter(function(x){ return x.inc; }).length + " selected programme" + (items.filter(function(x){ return x.inc; }).length === 1 ? "" : "s") + "</button><button type='button' class='ia-btn' id='eduDiscard'>Discard all</button></div></div>";
+    host.innerHTML = h; bindReview(items);
+  }
+  function reviewHtml(x, i){
+    var lv = "<option value=''>Level not set</option>" + EDU_LEVELS.map(function(l){ return "<option value='" + l[0] + "'" + (x.level === l[0] ? " selected" : "") + ">" + esc(l[1]) + "</option>"; }).join("");
+    var mt = "<option value=''>No catalogue match: use my own skills</option>" + x.candidates.map(function(c){ return "<option value='" + esc(c.id) + "'" + (x.catalogue_id === c.id ? " selected" : "") + ">" + esc(c.name) + (c.score != null ? " (match " + c.score + ")" : "") + "</option>"; }).join("");
+    var sg = "<option value=''>Add a suggested skill...</option>" + x.suggested.filter(function(s){ return !x.skills.some(function(k){ return k.skill === s; }); }).slice(0, 40).map(function(s){ return "<option value='" + esc(s) + "'>" + esc(s) + "</option>"; }).join("");
+    return "<div class='ia-rev" + (x.inc ? "" : " off") + "' data-i='" + i + "'><div class='ia-rrow'><label class='ia-chk'><input type='checkbox' class='rvInc'" + (x.inc ? " checked" : "") + "> Include</label>" +
+      "<span class='ia-tag'>" + esc(x.file) + "</span><span class='ia-tag'>" + (x.courses.length) + " courses</span>" + (x.credits ? "<span class='ia-tag'>" + esc(String(x.credits)) + " credits</span>" : "") + "</div>" +
+      "<div class='ia-rrow'>" + iaField("Programme name", "<input type='text' class='rvName' maxlength='120' value='" + esc(x.name) + "'>") + iaField("Level", "<select class='rvLevel'>" + lv + "</select>") +
+      iaField("Closest catalogue programme", "<select class='rvMatch'>" + mt + "</select>") + "</div>" +
+      "<div class='sec-h'>Skills found (" + x.skills.length + ")</div><div class='ia-chips'>" + (x.skills.map(function(s, k){
+        return "<span class='ia-chip' title='" + esc((s.courses || []).join("; ")) + "'>" + esc(s.label || s.skill) + "<button type='button' class='rvRm' data-k='" + k + "' aria-label='Remove " + esc(s.skill) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>No skill from our list was found in this programme's text.</span>") + "</div>" +
+      "<div class='ia-rrow'><label class='ia-f'><span>Add a skill</span><input type='text' class='rvAdd' list='eduSkillList' maxlength='60' placeholder='type or pick, then press Enter'></label><label class='ia-f'><span>Suggested from the closest catalogue programme</span><select class='rvSugg'>" + sg + "</select></label></div>" +
+      (x.topics.length ? "<p class='ia-small sub'>Course topics with no tracked skill (kept, no demand figure): " + esc(x.topics.slice(0, 12).join("; ")) + (x.topics.length > 12 ? " and " + (x.topics.length - 12) + " more" : "") + "</p>" : "") +
+      (x.concepts.length ? "<p class='ia-small sub'>Concepts present: " + esc(x.concepts.map(function(c){ return c.name; }).join(", ")) + "</p>" : "") +
+      (x.courses.length ? "<details><summary class='ia-small'>Courses (" + x.courses.length + ")</summary><div class='ia-tablewrap'><table class='ia-table'><thead><tr><th>Code</th><th>Course</th><th class='num'>Credits</th><th class='num'>Sem</th></tr></thead><tbody>" +
+        x.courses.slice(0, 80).map(function(c){ return "<tr><td>" + esc(c.code || "") + "</td><td>" + esc(c.title) + "</td><td class='num'>" + esc(c.credits == null ? "" : String(c.credits)) + "</td><td class='num'>" + esc(c.semester == null ? "" : String(c.semester)) + "</td></tr>"; }).join("") + "</tbody></table></div></details>" : "") + "</div>";
+  }
+  function bindReview(items){
+    var host = $("eduReview");
+    host.querySelectorAll(".ia-rev").forEach(function(box){
+      var x = items[Number(box.getAttribute("data-i"))];
+      box.querySelector(".rvInc").onchange = function(){ x.inc = this.checked; drawReview(); };
+      box.querySelector(".rvName").onchange = function(){ x.name = this.value.trim() || x.name; };
+      box.querySelector(".rvLevel").onchange = function(){ x.level = this.value; };
+      box.querySelector(".rvMatch").onchange = function(){
+        x.catalogue_id = this.value;
+        if (this.value) eduDetail(this.value).then(function(d){ x.suggested = (d.programme.taught || d.programme.skills || []); x.functions = d.programme.functions || x.functions; drawReview(); });
+        else drawReview();
+      };
+      box.querySelectorAll(".rvRm").forEach(function(b){ b.onclick = function(){ x.skills.splice(Number(b.getAttribute("data-k")), 1); drawReview(); }; });
+      function addSkill(v){ v = String(v || "").trim().toLowerCase(); if (v && !x.skills.some(function(s){ return s.skill === v; })) { x.skills.push({ skill: v, label: v, courses: [] }); drawReview(); } }
+      var ai = box.querySelector(".rvAdd"); ai.onchange = function(){ addSkill(this.value); }; ai.onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); addSkill(this.value); } };
+      box.querySelector(".rvSugg").onchange = function(){ addSkill(this.value); };
+    });
+    $("eduDiscard").onclick = function(){ rev = []; drawReview(); };
+    $("eduSaveRev").onclick = function(){
+      var chosen = items.filter(function(x){ return x.inc; }); if (!chosen.length) return;
+      var btn = this; btn.disabled = true;
+      Promise.all(chosen.map(function(x){
+        return (x.catalogue_id ? eduDetail(x.catalogue_id).then(function(d){ return d.programme; }).catch(function(){ return null; }) : Promise.resolve(null)).then(function(cp){
+          return { id: eduSlug(x.name + "-" + x.level), name: x.name, source: "document", level: x.level || null, degree: x.degree, specialisation: x.specialisation, years: x.years == null ? null : x.years,
+            catalogue_id: x.catalogue_id || null, document: x.file, skills: x.skills.map(function(s){ return s.skill; }), topics: x.topics.slice(0, 80),
+            functions: (cp ? cp.functions : x.functions) || [], categories: cp ? cp.categories : [],
+            courses: x.courses.slice(0, 150).map(function(c){ return { code: c.code || "", title: c.title, credits: c.credits == null ? null : c.credits, semester: c.semester == null ? null : c.semester }; }) };
+        });
+      })).then(function(recs){
+        var list = eduProgs().filter(function(p){ return !recs.some(function(r){ return r.id === p.id; }); }).concat(recs);
+        return eduSaveProgs(list).then(function(){ rev = []; drawReview(); drawMine(); toast("Saved " + recs.length + " programme" + (recs.length === 1 ? "" : "s")); });
+      }).catch(function(){ btn.disabled = false; });
+    };
+  }
+  // ---- catalogue picker
+  function drawPick(){
+    var host = $("ecPick");
+    eduCatalogue().then(function(c){
+      cat = c;
+      var lv = "<option value=''>Any level</option>" + c.levels.map(function(l){ return "<option value='" + l.id + "'>" + esc(l.name) + " (" + l.programmes + ")</option>"; }).join("");
+      var dc = "<option value=''>All fields</option>" + c.disciplines.map(function(d){ return "<option value='" + d.id + "'>" + esc(d.name) + " (" + d.programmes + ")</option>"; }).join("");
+      host.innerHTML = "<div class='ia-controls'>" + iaFiltersButton("ecFilt") + "<div class='ia-controls ia-filtbox' id='ecFilt'>" + iaField("Level", "<select id='ecLv'>" + lv + "</select>") + iaField("Field", "<select id='ecDc'>" + dc + "</select>") + "</div></div>" +
+        "<div id='ecPk'></div><p class='sub ia-small' id='ecPkn'></p>";
+      iaBindFilterButtons(host);
+      var pk = null;
+      function opts(){ return eduCatOptions(cat, $("ecLv").value, $("ecDc").value); }
+      function mk(){
+        $("ecPk").innerHTML = ""; var o = opts();
+        pk = iaCombo({ label: "Programme", placeholder: "Choose a programme to add (" + o.length + ")", options: o, limit: 200,
+          disabled: function(v){ return eduProgs().some(function(p){ return p.catalogue_id === v; }); },
+          onPick: function(it){ var v = it.v; eduFromCatalogue(v, $("ecLv").value).then(function(rec){ return eduAddRecord(rec).then(function(){ toast("Added " + rec.name); drawMine(); mk(); }); }).catch(function(e){ toast(e.message || "Could not add it."); }); } });
+        $("ecPk").appendChild(pk);
+        $("ecPkn").textContent = "A programme offered at several levels is added at the level selected, or at undergraduate level when none is. A programme already in your list is greyed out.";
+      }
+      $("ecLv").onchange = mk; $("ecDc").onchange = mk; mk();
+    }).catch(function(e){ iaErr(host, e, drawPick); });
+  }
+  // ---- my programmes
+  function drawMine(){
+    var host = $("ecMine"), list = eduProgs();
+    if (!list.length) { host.innerHTML = iaEmpty("No programmes yet", "Read a document above or pick one from the catalogue. Your list is saved to your account and drives every insight, comparison and report."); return; }
+    host.innerHTML = list.map(function(p, i){ return mineHtml(p, i); }).join("") +
+      "<div class='ia-rrow'><button type='button' class='ia-btn' id='ecCsv'>Download programmes as CSV</button></div>";
+    list.forEach(function(p, i){
+      var box = host.querySelector(".ia-prow[data-i='" + i + "']");
+      function upd(patch){ var l = eduProgs(); l[i] = Object.assign({}, l[i], patch); return eduSaveProgs(l).then(drawMine); }
+      box.querySelector(".mpRm").onclick = function(){ var l = eduProgs(); l.splice(i, 1); eduSaveProgs(l).then(function(){ toast("Removed"); drawMine(); if (cat) drawPick(); }); };
+      box.querySelector(".mpGo").onclick = function(){ iaTPset({ prog: p.id }); iaShow("edu_insights"); };
+      box.querySelectorAll(".mpSkRm").forEach(function(b){ b.onclick = function(){ var k = b.getAttribute("data-s"); upd({ skills: p.skills.filter(function(s){ return s !== k; }) }); }; });
+      var more = box.querySelector(".mpMore"); if (more) more.onclick = function(){ box.querySelector(".mpSkills").classList.add("all"); drawMine._all = drawMine._all || {}; drawMine._all[p.id] = true; drawMine(); };
+      var ai = box.querySelector(".mpAdd");
+      function add(v){ v = String(v || "").trim().toLowerCase(); if (v && p.skills.indexOf(v) < 0) upd({ skills: p.skills.concat([v]).slice(0, 200) }); }
+      ai.onchange = function(){ add(this.value); }; ai.onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); add(this.value); } };
+      if (p.catalogue_id) eduDetail(p.catalogue_id).then(function(d){
+        var cp = d.programme, lvs = Object.keys(cp.levels), ls = box.querySelector(".mpLevel"), ss = box.querySelector(".mpSpec");
+        if (ls) { ls.innerHTML = lvs.map(function(l){ return "<option value='" + l + "'" + (p.level === l ? " selected" : "") + ">" + esc(eduLevelName(l)) + "</option>"; }).join(""); ls.onchange = function(){
+          var deg = (cp.levels[this.value] || [])[0] || {}; upd({ level: this.value, degree: deg.degree || p.degree, years: deg.years != null ? deg.years : p.years }); }; }
+        if (ss) { ss.innerHTML = "<option value=''>" + (cp.specialisations.length ? "No specialisation" : "None in the catalogue") + "</option>" + cp.specialisations.map(function(s){ return "<option value='" + esc(s.name) + "'" + (p.specialisation === s.name ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("");
+          ss.onchange = function(){ var sp = this.value; if (!sp) { upd({ specialisation: "" }); return; } eduDetail(p.catalogue_id, sp).then(function(dd){ var merged = p.skills.concat((dd.programme.taught || []).filter(function(s){ return p.skills.indexOf(s) < 0; })).slice(0, 200); upd({ specialisation: sp, skills: merged }); }); }; }
+      }).catch(function(){});
+    });
+    $("ecCsv").onclick = function(){ iaCsv("my_programmes", [{ label: "Programme", csv: function(r){ return r.name; } }, { label: "Level", csv: function(r){ return eduLevelName(r.level); } }, { label: "Specialisation", csv: function(r){ return r.specialisation; } },
+      { label: "Source", csv: function(r){ return r.source === "document" ? "Document: " + (r.document || "") : "Catalogue"; } }, { label: "Courses", csv: function(r){ return (r.courses || []).length; } }, { label: "Skills", csv: function(r){ return (r.skills || []).join("; "); } }], eduProgs()); };
+    iaTableCards(host);
+  }
+  function mineHtml(p, i){
+    var all = drawMine._all && drawMine._all[p.id], sk = (p.skills || []), shown = all ? sk : sk.slice(0, 14);
+    return "<div class='ia-prow' data-i='" + i + "'><h4>" + esc(p.name) + "</h4><div class='ia-chips'><span class='ia-tag'>" + esc(eduLevelName(p.level)) + "</span><span class='ia-tag " + (p.source === "document" ? "src" : "inf") + "'>" +
+      (p.source === "document" ? "Read from " + esc(p.document || "a document") : "Catalogue (generic skills)") + "</span>" + ((p.courses || []).length ? "<span class='ia-tag'>" + p.courses.length + " courses</span>" : "") + (p.years ? "<span class='ia-tag'>" + esc(String(p.years)) + " yr</span>" : "") + "</div>" +
+      (p.catalogue_id ? "<div class='ia-rrow'>" + iaField("Level", "<select class='mpLevel'><option>" + esc(eduLevelName(p.level)) + "</option></select>") + iaField("Specialisation (adds its skills)", "<select class='mpSpec'><option>Loading...</option></select>") + "</div>" : "") +
+      "<div class='sec-h'>Skills taught (" + sk.length + ")</div><div class='ia-chips mpSkills'>" + (shown.map(function(s){ return "<span class='ia-chip'>" + esc(s) + "<button type='button' class='mpSkRm' data-s='" + esc(s) + "' aria-label='Remove " + esc(s) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>No skills yet. Add one below.</span>") +
+      (!all && sk.length > 14 ? "<button type='button' class='ia-btn mpMore'>Show all " + sk.length + "</button>" : "") + "</div>" +
+      "<div class='ia-rrow'><label class='ia-f'><span>Add a skill (adds as you pick it)</span><input type='text' class='mpAdd' list='eduSkillList' maxlength='60' placeholder='type or pick'></label>" +
+      "<button type='button' class='ia-btn primary mpGo'>See demand</button><button type='button' class='ia-btn mpRm'>Remove</button></div></div>";
+  }
+  function drawProv(){
+    eduCatalogue().then(function(c){
+      var m = c.meta || {};
+      $("ecProv").innerHTML = "<p class='ia-small'>" + esc(((m.counts || {}).programmes || "") + " programmes, " + ((m.counts || {}).specialisations || "") + " specialisations in " + ((m.counts || {}).disciplines || "") + " fields.") + " " + esc((m.sources || [])[0] ? m.sources[0].note : "") + "</p>" +
+        "<ul class='ia-how2'>" + ((m.sources || []).map(function(s){ return (s.bodies || []).map(function(b){ return "<li><a href='" + esc(b.url) + "' target='_blank' rel='noopener noreferrer'>" + esc(b.name) + "</a></li>"; }).join(""); }).join("")) + "</ul>" +
+        "<ul class='ia-how2'>" + (m.caveats || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    }).catch(function(){ $("ecProv").innerHTML = iaEmpty("Catalogue unavailable", "Reload the page to try again."); });
+  }
+  function fillSkills(){
+    iaGet("lm_skill_groups", { per_group: 400, min_roles: 1 }).then(function(d){ var dl = $("eduSkillList"); if (dl) dl.innerHTML = [].concat.apply([], (d.groups || []).map(function(g){ return g.skills.map(function(s){ return "<option value='" + esc(s.skill) + "'>"; }); })).slice(0, 1500).join(""); }).catch(function(){});
+  }
+  iaBindFilterButtons(sec);
+  return function(){
+    iaCollapsible(sec);
+    drawPick(); drawProv(); fillSkills();
+    // programmes chosen in the setup wizard seed the list once
+    var seed = (iaPrefs().programmes || []).filter(Boolean);
+    if (!eduProgs().length && seed.length && !iaX("edu_seeded")) {
+      Promise.all(seed.slice(0, 12).map(function(id){ return eduFromCatalogue(id, "").catch(function(){ return null; }); })).then(function(recs){
+        recs = recs.filter(Boolean); if (!recs.length) { drawMine(); return; }
+        iaSaveX({ edu_programmes: recs, edu_seeded: true }, true).then(function(){ drawMine(); });
+      });
+    } else drawMine();
+  };
+});
+
 iaTab("edu_curriculum", function(sec){
   sec.innerHTML = iaHead("Curriculum check", "Choose a programme or paste the skills you teach. See how much of today's demand your syllabus covers, which high-demand skills it misses, and which taught skills employers rarely ask for.") +
-    "<div class='card ia-card' data-tour='curr'><div class='ia-controls'>" + iaField("Programme preset", "<select id='ccProg'><option value=''>Custom list</option></select>") + "</div>" +
+    "<div class='card ia-card' data-tour='curr'><div class='ia-controls'>" + iaField("My programme", "<select id='ccProg'><option value=''>Custom list</option></select>") + "</div>" +
     "<label class='ia-f'><span>Skills you teach (comma or line separated)</span><textarea class='ia-ta' id='ccTxt' maxlength='4000' placeholder='python, sql, statistics, machine learning'></textarea></label>" +
     "<div class='ia-controls' style='margin-top:10px'><button type='button' class='ia-btn primary' id='ccGo'>Check coverage</button><button type='button' class='ia-btn' id='ccSave'>Save my list</button><button type='button' class='ia-btn' id='ccClr'>Clear</button></div></div>" +
     "<div id='ccOut'></div>" + iaHow(["live", "level"]);
@@ -15666,7 +16101,7 @@ iaTab("edu_curriculum", function(sec){
   function taught(){ return $("ccTxt").value.split(/[,\n;]/).map(function(x){ return x.trim().toLowerCase(); }).filter(Boolean).filter(function(x, i, a){ return a.indexOf(x) === i; }).slice(0, 80); }
   function run(){
     var out = $("ccOut"), t = taught(), pg = $("ccProg").value;
-    if (!t.length && !pg) { out.innerHTML = iaEmpty("Nothing to check yet", "Pick a programme preset or enter the skills you teach, then press Check coverage."); return; }
+    if (!t.length) { out.innerHTML = iaEmpty("Nothing to check yet", "Pick one of your programmes (add them under My programmes), or enter the skills you teach, then press Check coverage."); return; }
     iaTPset({ prog: pg });
     iaLoad(out, function(){ return lm("curriculum", t.length ? { taught: t.join(",") } : { programme: pg }, "cur"); }, function(d){
       var cov = iaG(d, ["coverage"]), wcov = iaG(d, ["demand_weighted_coverage", "weighted_coverage", "demand_weighted"]);
@@ -15696,7 +16131,9 @@ iaTab("edu_curriculum", function(sec){
   return function(){
     iaMeta().then(function(m){
       meta = m || {};
-      progs = (meta.programmes || meta.programs || []).map(function(p){ return { id: String(p.id || p.key || p.name), name: p.name || p.label || iaNice(p.id), skills: p.skills || [] }; });
+      progs = eduProgs().map(function(p){ return { id: p.id, name: p.name, skills: p.skills || [] }; });
+      if (progs.length > 1) { var allSk = []; progs.forEach(function(p){ p.skills.forEach(function(k){ if (allSk.indexOf(k) < 0) allSk.push(k); }); }); progs.unshift({ id: "__all", name: "All my programmes together", skills: allSk.slice(0, 80) }); }
+      if (!progs.length) progs = (meta.programmes || meta.programs || []).map(function(p){ return { id: String(p.id || p.key || p.name), name: (p.name || p.label || iaNice(p.id)) + " (generic)", skills: p.skills || [] }; });
       $("ccProg").innerHTML = "<option value=''>Custom list</option>" + progs.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("");
       if (!$("ccTxt").value) {
         var saved = iaX("taught_skills") || [], pg = iaTP("prog", "") || (iaPrefs().programmes || [])[0] || "";
@@ -15730,6 +16167,333 @@ iaTab("edu_programmes", function(sec){
       var top = Object.keys(ct).sort(function(a, b){ return ct[b] - ct[a]; }).slice(0, 8);
       pivot($("epRg"), rows.filter(function(r){ return top.indexOf(keys2(r)[1]) >= 0; }), null, { csv: "function_by_country", cols: 8 }, "Function");
     });
+  };
+});
+
+// ============================== PROGRAMME INSIGHTS ================================================
+var EDU_STU = [["internship", "Internships"], ["apprenticeship", "Apprenticeships"], ["trainee", "Trainee programmes"], ["new_grad_program", "Graduate programmes"]];
+function eduDemandHtml(px){
+  return "<div id='" + px + "W'></div><div id='" + px + "K'></div>" +
+    "<div class='ia-two'>" + iaCollapseCard(px + "Ct", "Where the roles are (cities)", { tour: "cities" }) + iaCollapseCard(px + "Cn", "Countries") + "</div>" +
+    iaCollapseCard(px + "Em", "Top employers hiring these graduates", { tour: "employers", sub: "Ranked by live entry-level roles in this selection. Add the ones your placement team should call to your outreach list." }) +
+    iaCollapseCard(px + "Sk", "Skills: what you teach against what employers ask", { tour: "gap", sub: "Taught skills come from your programmes (a document you uploaded, or the catalogue's generic reading until you do)." }) +
+    "<div class='ia-two'>" + iaCollapseCard(px + "Ed", "Degree level employers ask for") + iaCollapseCard(px + "In", "Internships and apprenticeships") + "</div>" +
+    "<div class='ia-two'>" + iaCollapseCard(px + "Sa", "Stated entry-level pay") + iaCollapseCard(px + "Ba", "Named graduating years") + "</div>" +
+    iaCollapseCard(px + "Tr", "Trend: new entry-level roles per week") + iaCollapseCard(px + "Vi", "Roles abroad that state visa sponsorship") +
+    iaCollapseCard(px + "Ne", "New employers in the last 90 days", { phoneClosed: true }) + iaCollapseCard(px + "Pr", "Programme by programme", { phoneClosed: true });
+}
+function eduFillDemand(px, d, o){
+  o = o || {}; var nm = o.name || "programmes";
+  var w = d.widening || {};
+  $(px + "W").innerHTML = w.widened ? "<div class='ia-note' role='status'><b>View widened.</b> " + esc(w.note) + " " + (w.steps || []).map(function(s){ return esc(s.basis) + ": " + iaN(s.entry_roles); }).join(" &middot; ") + "</div>" : "";
+  var sp = d.student_programmes || {}, stud = EDU_STU.reduce(function(a, x){ return a + (sp[x[0]] || 0); }, 0);
+  $(px + "K").innerHTML = iaKpis([{ k: "Entry-level roles", v: iaN(d.entry_roles), s: "live now, aggregators excluded" }, { k: "Employers hiring", v: iaN(d.employers_count), s: "with at least one such role" },
+    { k: "New in 30 days", v: iaN(d.new_30d), s: "first seen; new boards excluded" }, { k: "Internship share", v: d.internship_share == null ? "\u2013" : iaPc(d.internship_share), s: iaN(stud) + " student-programme roles" },
+    { k: "Graduate-titled", v: d.graduate_role_share == null ? "\u2013" : iaPc(d.graduate_role_share), s: "new-graduate or junior titles" }, { k: "All levels", v: iaN(d.all_levels_roles), s: "same fields, every seniority" }]);
+  // cities and countries
+  var pri = (eduCities() || []);
+  $(px + "Ct").innerHTML = (d.cities || []).length ? iaBars(d.cities.slice(0, 12).map(function(c){ return { label: iaNice(c.label || c.key) + (pri.indexOf(c.key) >= 0 ? " \u2605" : ""), value: c.roles, text: iaN(c.roles) + " \u00b7 " + iaPc(c.share) }; })) +
+    "<p class='sub ia-small'>" + (pri.length ? "\u2605 marks your recruiting cities, listed first. " : "Set your recruiting cities above to list them first. ") + "Cities are where the role is based; remote roles are in no city.</p>" : iaEmpty("No city split", "Roles in this selection are remote or state no city. Try widening the region filter.");
+  $(px + "Cn").innerHTML = (d.countries || []).length ? iaBars(d.countries.slice(0, 10).map(function(c){ return { label: iaNice(c.label || c.key), value: c.roles, text: iaN(c.roles) + " \u00b7 " + iaPc(c.share) }; })) : iaEmpty("No country split", "Widen the region filter.");
+  // employers
+  var emp = (d.employers || []);
+  iaTable($(px + "Em"), [{ key: "add", label: "List", fmt: function(r){ var n = iaCompany(r), on = iaListHas("outreach", n); return "<button type='button' class='ia-btn eoadd' aria-pressed='" + on + "' data-n='" + esc(n) + "'>" + (on ? "In list" : "Add") + "</button>"; }, csv: function(){ return ""; } },
+    iaCol("company", "Employer", "t"), iaCol("programme_roles", "Entry roles here", "n"), iaCol("roles", "All roles", "n"), iaCol("new_30d", "New 30d", "n"), iaCol("cities", "Cities", "l"), iaCol("sector", "Sector", "nice"), iaHqCol()],
+    emp, { sortKey: "programme_roles", csv: (o.csv || "employers") + "_employers", empty: "No employer has a live entry-level role in this selection under the current filters." });
+  $(px + "Em").querySelectorAll(".eoadd").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); iaListToggle("outreach", b.getAttribute("data-n")).then(function(){ var on = iaListHas("outreach", b.getAttribute("data-n")); b.textContent = on ? "In list" : "Add"; b.setAttribute("aria-pressed", on); }); }; });
+  iaTableCards($(px + "Em"));
+  // skills
+  var s = d.skills || {};
+  var gauges = "<div class='ia-two'><div>" + iaGauge(s.coverage, "Roles asking at least one taught skill") + "<p class='sub ia-small'>Share of these roles naming at least one skill you teach. " + (s.roles_with_skills != null ? iaN(s.roles_with_skills) + " roles name any skill at all; the rest cannot be scored." : "") + "</p></div><div>" + iaGauge(s.demand_weighted_coverage, "Demand-weighted coverage") + "<p class='sub ia-small'>Each taught skill counts by how often roles ask for it. Taught skills: " + iaN((d.taught || []).length) + ". " + (d.taught_unknown && d.taught_unknown.length ? "Not tracked (no demand figure): " + esc(d.taught_unknown.slice(0, 8).join(", ")) + "." : "") + "</p></div></div>";
+  $(px + "Sk").innerHTML = gauges + "<div class='ia-two'><div class='card ia-card'><div class='sec-h'>High-demand skills not taught</div><div id='" + px + "Sm'></div></div><div class='card ia-card'><div class='sec-h'>Emerging skills (fast growing)</div><div id='" + px + "Se'></div></div></div>" +
+    "<div class='ia-two'><div class='card ia-card'><div class='sec-h'>Taught, but rarely asked for</div><div id='" + px + "Sl'></div></div><div class='card ia-card'><div class='sec-h'>Most asked skills</div><div id='" + px + "St'></div></div></div>";
+  iaTable($(px + "Sm"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p"), iaCol("growth_4w", "4-wk", "c")], s.missing || [], { csv: (o.csv || "gap") + "_missing", empty: "Nothing high-demand is missing: every top skill is taught." }); iaTableCards($(px + "Sm"));
+  iaTable($(px + "Se"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n"), iaCol("growth_4w", "4-wk growth", "c"), { key: "taught", label: "Taught", fmt: function(r){ return r.taught ? "Yes" : "No"; }, sortv: function(r){ return r.taught ? 1 : 0; }, csv: function(r){ return r.taught ? "Yes" : "No"; } }], s.emerging || [], { sortKey: "growth_4w", csv: (o.csv || "gap") + "_emerging", empty: "No skill with enough roles is growing fast right now." }); iaTableCards($(px + "Se"));
+  iaTable($(px + "Sl"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n")], s.low_demand || [], { csv: (o.csv || "gap") + "_low", empty: "Every skill you teach is asked for by at least a few roles." }); iaTableCards($(px + "Sl"));
+  $(px + "St").innerHTML = iaBars((s.top || []).slice(0, 12).map(function(r){ return { label: r.skill + (r.taught ? " \u2713" : ""), value: r.roles, text: iaN(r.roles) + " \u00b7 " + iaPc(r.share, 1) }; }), { empty: "No skill data for this selection" }) + "<p class='sub ia-small'>\u2713 means you teach it.</p>";
+  // education and level
+  var ef = d.education_fit;
+  $(px + "Ed").innerHTML = ((d.education || []).length ? iaBars(d.education.map(function(r){ return { label: iaNice(r.label || r.key), value: r.roles, text: iaN(r.roles) + " \u00b7 " + iaPc(r.share) }; })) : iaEmpty("No requirement stated", "These roles state no education requirement.")) +
+    (ef ? "<p class='ia-small'><b>" + iaPc(ef.stated_above_share) + "</b> ask for a degree above " + esc(iaNice(ef.level_education)) + " level; <b>" + iaPc(ef.unstated_share) + "</b> state nothing and are not counted as a match.</p>" : "<p class='sub ia-small'>Roles that state no requirement are shown as unstated; nothing is inferred.</p>") +
+    ((d.role_types || []).length ? "<div class='sec-h' style='margin-top:10px'>Role types</div>" + iaBars(d.role_types.map(function(r){ return { label: r.label, value: r.roles, text: iaN(r.roles) }; })) : "");
+  $(px + "In").innerHTML = iaBars(EDU_STU.map(function(x){ return { label: x[1], value: sp[x[0]] || 0, text: iaN(sp[x[0]] || 0) }; }), { empty: "None" }) +
+    ((d.employment_types || []).length ? "<div class='sec-h' style='margin-top:10px'>Employment type</div>" + iaBars(d.employment_types.map(function(r){ return { label: r.label, value: r.roles, text: iaN(r.roles) + " \u00b7 " + iaPc(r.share) }; })) : "") +
+    "<p class='sub ia-small'>Counted from the posting's stated employment type. " + (stud ? "" : "No role in this selection states an internship or apprenticeship; employers may still offer them without saying so.") + "</p>";
+  // salary
+  $(px + "Sa").innerHTML = (d.salary_entry || []).length ? "<div id='" + px + "SaT'></div>" : iaEmpty("No pay stated for this selection", "Fewer than five entry-level postings state pay for these functions in these countries. Nothing is estimated.");
+  if ((d.salary_entry || []).length) { iaTable($(px + "SaT"), [iaCol("country_label", "Country", "t"), iaCol("function", "Function", "nice"), iaCol("currency", "Currency", "t"), iaCol("period", "Per", "t"), iaCol("p25", "Lower quartile", "n"), iaCol("median", "Median", "n"), iaCol("p75", "Upper quartile", "n"), iaCol("n", "Postings (n)", "n")], d.salary_entry, { sortKey: "n", csv: (o.csv || "pay") + "_stated_entry_pay", empty: "None" }); iaTableCards($(px + "SaT")); }
+  $(px + "Sa").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + esc(d.salary_note || "") + "</p>");
+  $(px + "Ba").innerHTML = (d.batches || []).length ? iaBars(d.batches.map(function(b){ return { label: "Class of " + b.year, value: b.roles, text: iaN(b.roles) + " roles" }; })) + "<p class='sub ia-small'>" + esc(d.batches_note || "") + "</p>" :
+    iaEmpty("No graduating year named", "No live entry-level posting in these fields names a graduating year. Most do not, so absence says nothing about eligibility. " + (d.batches_note || ""));
+  // trend
+  var tr = d.trend;
+  if (tr && tr.values && tr.values.length) { iaLine($(px + "Tr"), [{ name: "Entry-level roles first seen", slot: 1, points: iaSeries(tr) }], { title: tr.unit, empty: "No weekly series." }); $(px + "Tr").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>4-week change: " + iaChg(tr.growth_4w) + ". " + esc(tr.basis) + "</p>"); }
+  else $(px + "Tr").innerHTML = iaEmpty("No weekly series for this selection", "The weekly table cannot be split by the filters in use (it supports country and level only). Clear the other filters to see the trend.");
+  // abroad
+  var v = d.visa || {};
+  $(px + "Vi").innerHTML = "<p class='ia-small'><b>" + iaN(v.roles_abroad) + "</b> entry-level roles are outside " + esc(iaNice(v.home_country || "your country")) + "; <b>" + iaN(v.roles_stating_sponsorship) + "</b> of them state visa sponsorship.</p>" +
+    ((v.countries || []).length ? "<div id='" + px + "ViT'></div>" : iaEmpty("No sponsorship stated", "No role abroad states sponsorship under the current filters. Absence means the posting says nothing, not that it refuses.")) + "<p class='sub ia-small'>" + esc(v.note || "") + "</p>";
+  if ((v.countries || []).length) { iaTable($(px + "ViT"), [iaCol("label", "Country", "t"), iaCol("roles", "Roles", "n"), iaCol("employers", "Employers", "n"), iaCol("top_employers", "Top employers", "l")], v.countries, { sortKey: "roles", csv: (o.csv || "abroad") + "_visa_stated_abroad", empty: "None" }); iaTableCards($(px + "ViT")); }
+  iaTable($(px + "Ne"), [iaCol("company", "Employer", "t"), iaCol("roles", "Roles", "n"), iaCol("city", "City", "nice"), iaCol("first_seen", "First seen", "t"), iaHqCol()], d.new_employers || [], { sortKey: "roles", csv: (o.csv || "new") + "_new_employers", empty: "No employer entered this selection in the last 90 days (new boards are excluded)." }); iaTableCards($(px + "Ne"));
+  var pr = d.programmes_rows || null;
+  if (pr) { iaTable($(px + "Pr"), [iaCol("name", "Programme", "t"), iaCol("entry_roles", "Entry roles", "n"), iaCol("employers", "Employers", "n"), iaCol("new_30d", "New 30d", "n"), iaCol("top_city", "Top city", "nice")], pr, { sortKey: "entry_roles", csv: "programme_by_programme", empty: "None" }); iaTableCards($(px + "Pr")); }
+  else $(px + "Pr").innerHTML = iaEmpty("One programme selected", "Choose All my programmes above to see each programme side by side.");
+  iaCollapsible($(px + "W").parentNode);
+}
+function eduScopeFetch(scope, extra){
+  var cities = eduCities(), only = $("eiOnly") && $("eiOnly").checked, base = Object.assign({ priority_cities: cities.join(",") || null }, extra || {});
+  var progs = eduProgs();
+  if (scope === "all") {
+    var tk = [], sk = [];
+    progs.forEach(function(p){ eduTokens(p).forEach(function(t){ if (tk.indexOf(t) < 0) tk.push(t); }); (p.skills || []).forEach(function(k){ if (sk.indexOf(k) < 0) sk.push(k); }); });
+    return lm("unit", Object.assign(base, { unit: "My programmes~" + (only ? cities.join("+") : "") + "~" + tk.slice(0, 60).join("+"), taught: sk.length ? sk.slice(0, 200).join(",") : null }), "ei");
+  }
+  if (scope.indexOf("c:") === 0) return lm("programme", Object.assign(base, { programme: scope.slice(2) }, only && cities.length ? { city: cities.join(",") } : {}), "ei");
+  var p = progs.filter(function(x){ return x.id === scope; })[0];
+  if (!p) return Promise.reject(new Error("That programme is no longer in your list."));
+  return lm("programme", Object.assign(base, eduProgParams(p), only && cities.length ? { city: cities.join(",") } : {}), "ei");
+}
+iaTab("edu_insights", function(sec){
+  sec.innerHTML = iaHead("Programme insights", "What the live market offers the graduates of a programme, or of all your programmes together: roles, employers, cities, the skills gap, pay, trend and roles abroad. Every figure is market-side and labelled; none is a placement result.") +
+    "<div class='card ia-card'><div class='ia-controls'>" + iaField("Programme", "<select id='eiScope'></select>") + iaFiltersButton("eiFilt") +
+    "<div class='ia-controls ia-filtbox' id='eiFilt'><div id='eiCities' class='ia-f'></div><label class='ia-chk'><input type='checkbox' id='eiOnly'> Only count roles in these cities</label><div id='eiAny'></div></div></div>" +
+    "<p class='sub ia-small' id='eiNote'></p></div><div id='eiBody'>" + eduDemandHtml("ei") + "</div>" + iaHow(["live", "level", "flow"]);
+  var cf = null, meta = {}, scope = iaTP("prog", ""), chosenExample = false, catNames = {};
+  function options(){
+    var ps = eduProgs(), h = "";
+    if (ps.length && scope === "c:cse" && !chosenExample) scope = "all";      // the example is only for an empty list
+    if (ps.length) h += "<option value='all'>All my programmes together (" + ps.length + ")</option>" + "<optgroup label='My programmes'>" + ps.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("") + "</optgroup>";
+    else h += "<option value='c:cse'>Example: " + esc(catNames.cse || "Computer Science & Engineering") + " (add your own programmes first)</option>";
+    if (scope.indexOf("c:") === 0 && !(!ps.length && scope === "c:cse")) h += "<optgroup label='Catalogue'><option value='" + esc(scope) + "'>" + esc(catNames[scope.slice(2)] || scope.slice(2)) + "</option></optgroup>";
+    $("eiScope").innerHTML = h;
+    if (!scope || !$("eiScope").querySelector("[value='" + scope.replace(/'/g, "") + "']")) scope = ps.length ? "all" : "c:cse";
+    $("eiScope").value = scope;
+    $("eiNote").textContent = ps.length ? "" : "You have no programmes yet, so this shows an example. Add yours under My programmes by reading a document or picking from the catalogue.";
+  }
+  function run(){
+    iaTPset({ prog: scope });
+    iaLoad($("eiBody"), function(){ return eduScopeFetch(scope); }, function(d){
+      $("eiBody").innerHTML = eduDemandHtml("ei"); eduFillDemand("ei", d, { csv: eduSlug(scope) });
+    });
+  }
+  $("eiScope").onchange = function(){ scope = this.value; run(); };
+  $("eiOnly").onchange = run;
+  return function(){
+    iaMeta().then(function(m){
+      meta = m || {};
+      options();
+      if (!cf) {
+        cf = iaChipField({ values: eduCities(), kind: "location", strict: true, label: "Your recruiting places (listed first)", placeholder: "Search any city or country", empty: "No recruiting places set", max: 20,
+          onChange: function(v){ iaSaveX({ edu_cities: v }, true).then(function(){ run(); }); } });
+        $("eiCities").appendChild(cf);
+        var pk = iaCombo({ label: "Or look at any catalogue programme", placeholder: "Type to find a programme, choose to open it", options: [], limit: 200, onPick: function(it){ scope = "c:" + it.v; chosenExample = true; options(); run(); } });
+        $("eiAny").appendChild(pk);
+        eduCatalogue().then(function(c){ c.programmes.forEach(function(p){ catNames[p.id] = p.name; }); pk.setOptions(eduCatOptions(c, "", "")); options(); }).catch(function(){});
+        iaBindFilterButtons(sec);
+      } else cf.set(eduCities());
+      run();
+    });
+  };
+});
+
+// ============================== COMPARE: programmes, units, peers =================================
+function eduUnits(){ return (iaX("edu_units") || []).slice(); }
+function eduCompareTable(el, rows, csv){
+  iaTable(el, [iaCol("name", "", "t"), iaCol("entry_roles", "Entry roles", "n"), iaCol("employers", "Employers", "n"), iaCol("new_30d", "New 30d", "n"), iaCol("internship_share", "Internship share", "p"),
+    iaCol("coverage", "Skill coverage", "p"), iaCol("trend", "4-wk trend", "c"), iaCol("cities", "Top cities", "l"), iaCol("employers_top", "Top employers", "l")], rows, { sortKey: "entry_roles", csv: csv, empty: "Nothing to compare yet." });
+  iaTableCards(el);
+}
+iaTab("edu_compare", function(sec){
+  sec.innerHTML = iaHead("Compare", "Set programmes against each other, your campuses or schools against each other, or yourself against a peer you define. Peers are compared on market-side demand only: we never infer another institution's placements, fees or outcomes.") +
+    "<div class='ia-seg' role='group' aria-label='What to compare'><button type='button' id='ecmP' aria-pressed='true'>Programme vs programme</button><button type='button' id='ecmU' aria-pressed='false'>Campus, school or peer</button></div>" +
+    "<div id='ecmBodyP'>" + iaCollapseCard("ecmPick", "Programmes to compare", { tour: "compare", sub: "Choose two to six. Each is measured with the same filters. Programmes you saved use their catalogue match." }) + "<div id='ecmOutP'></div></div>" +
+    "<div id='ecmBodyU' hidden>" + iaCollapseCard("ecmUnits", "Units to compare", { sub: "A unit is a campus, school, department or a peer: a name, the cities it recruits from and the programmes it runs. They are saved to your account." }) + "<div id='ecmOutU'></div></div>" + iaHow(["live", "level"]);
+  var mode = iaTP("cm", "p"), picked = (iaTP("cp", "") ? iaTP("cp").split("~") : []), unitDraft = null, cat = null;
+  function setMode(m){ mode = m; iaTPset({ cm: m }); $("ecmP").setAttribute("aria-pressed", m === "p"); $("ecmU").setAttribute("aria-pressed", m === "u"); $("ecmBodyP").hidden = m !== "p"; $("ecmBodyU").hidden = m !== "u"; if (m === "p") runP(); else drawUnits(); }
+  $("ecmP").onclick = function(){ setMode("p"); }; $("ecmU").onclick = function(){ setMode("u"); };
+  // ---- programmes
+  function progOptions(){
+    var o = eduProgs().filter(function(p){ return p.catalogue_id; }).map(function(p){ return { v: p.catalogue_id, l: p.name, g: "My programmes" }; });
+    if (cat) o = o.concat(eduCatOptions(cat, "", "").map(function(x){ return { v: x.v, l: x.l, g: x.g }; }));
+    return o;
+  }
+  function drawPick(){
+    var host = $("ecmPick"), lbl = {};
+    (cat ? cat.programmes : []).forEach(function(p){ lbl[p.id] = p.name; });
+    host.innerHTML = "<div class='ia-chips' id='ecmChips'>" + (picked.map(function(id, i){ return "<span class='ia-chip'>" + esc(lbl[id] || iaNice(id)) + "<button type='button' data-i='" + i + "' aria-label='Remove " + esc(lbl[id] || id) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>None chosen yet</span>") + "</div><div id='ecmPk'></div>";
+    host.querySelectorAll("#ecmChips button").forEach(function(b){ b.onclick = function(){ picked.splice(Number(b.getAttribute("data-i")), 1); drawPick(); runP(); }; });
+    $("ecmPk").appendChild(iaCombo({ label: "Add a programme", placeholder: "Choose to add it", options: progOptions(), limit: 200, disabled: function(v){ return picked.indexOf(v) >= 0; },
+      onPick: function(it){ if (picked.length >= 6) { toast("Six programmes at most."); return; } picked.push(it.v); drawPick(); runP(); } }));
+  }
+  function runP(){
+    iaTPset({ cp: picked.join("~") });
+    var out = $("ecmOutP");
+    if (picked.length < 2) { out.innerHTML = iaEmpty("Choose at least two programmes", "Pick them from the list above. Your own programmes are listed first. The comparison appears as soon as the second is chosen."); return; }
+    iaLoad(out, function(){ return lm("programme_compare", { programmes: picked.join(",") }, "cmp"); }, function(d){
+      var rows = d.programmes.map(function(r){ return { name: r.programme.name, entry_roles: r.entry_roles, employers: r.employers, new_30d: r.new_30d, internship_share: r.internship_share, coverage: r.coverage,
+        trend: r.trend_growth_4w, cities: r.cities.map(function(c){ return iaNice(c.label || c.key); }), employers_top: r.top_employers.map(function(e){ return e.company; }), widening: r.widening, raw: r }; });
+      out.innerHTML = iaCollapseCard("ecmT", "Side by side") + iaCollapseCard("ecmS", "Skills they share and where they differ") + iaCollapseCard("ecmD", "What each is missing", { phoneClosed: true });
+      eduCompareTable($("ecmT"), rows, "programme_comparison");
+      var wd = rows.filter(function(r){ return r.widening && r.widening.widened; });
+      if (wd.length) $("ecmT").insertAdjacentHTML("afterbegin", "<div class='ia-note'>Widened because too few roles matched: " + wd.map(function(r){ return esc(r.name) + " (" + esc(r.widening.used) + ")"; }).join("; ") + ".</div>");
+      iaTable($("ecmS"), [iaCol("a", "Programme A", "t"), iaCol("b", "Programme B", "t"), iaCol("shared_count", "Shared skills", "n"), iaCol("jaccard", "Overlap", "p"), iaCol("shared", "Examples", "l")],
+        d.skill_overlap.map(function(o){ return Object.assign({}, o, { a: iaNice(o.a), b: iaNice(o.b) }); }), { sortKey: "jaccard", csv: "skill_overlap", empty: "No overlap data." }); iaTableCards($("ecmS"));
+      $("ecmD").innerHTML = rows.map(function(r){ return "<div class='ia-prow'><h4>" + esc(r.name) + "</h4><p class='ia-small'><b>Top skills employers ask:</b> " + esc(r.raw.top_skills.map(function(s){ return s.skill + (s.taught ? " (taught)" : ""); }).join(", ")) +
+        "</p><p class='ia-small'><b>High-demand and not taught:</b> " + esc(r.raw.missing.join(", ") || "none") + "</p></div>"; }).join("");
+      iaCollapsible(out);
+    });
+  }
+  // ---- units
+  function drawUnits(){
+    var host = $("ecmUnits"), us = eduUnits();
+    if (!unitDraft) unitDraft = us.length ? JSON.parse(JSON.stringify(us)) : [{ label: "Campus A", cities: eduCities().slice(0, 5), programmes: eduProgs().map(function(p){ return eduTokens(p)[0]; }).filter(Boolean).slice(0, 8) }, { label: "Peer or campus B", cities: [], programmes: [] }];
+    host.innerHTML = unitDraft.map(function(u, i){ return "<div class='ia-prow' data-i='" + i + "'><div class='ia-rrow'>" + iaField("Name", "<input type='text' class='cuName' maxlength='60' value='" + esc(u.label) + "'>") +
+      "<button type='button' class='ia-btn cuRm'>Remove</button></div><div class='cuC'></div><div class='cuP'></div></div>"; }).join("") +
+      "<div class='ia-rrow'><button type='button' class='ia-btn' id='cuAdd'" + (unitDraft.length >= 6 ? " disabled" : "") + ">Add a unit</button><button type='button' class='ia-btn primary' id='cuRun'>Compare</button><button type='button' class='ia-btn' id='cuSave'>Save these units</button></div>";
+    unitDraft.forEach(function(u, i){
+      var box = host.querySelector(".ia-prow[data-i='" + i + "']");
+      box.querySelector(".cuName").onchange = function(){ u.label = this.value.trim() || u.label; };
+      box.querySelector(".cuRm").onclick = function(){ unitDraft.splice(i, 1); drawUnits(); };
+      var cf = iaChipField({ values: u.cities, kind: "location", strict: true, label: "Places for " + u.label, placeholder: "Search any city or country", empty: "All places (uses the page filters)", max: 20, onChange: function(v){ u.cities = v; } });
+      var l1 = document.createElement("div"); l1.className = "sec-h"; l1.textContent = "Cities and countries"; box.querySelector(".cuC").appendChild(l1); box.querySelector(".cuC").appendChild(cf);
+      var l2 = document.createElement("div"); l2.className = "sec-h"; l2.textContent = "Programmes (" + u.programmes.length + ")"; box.querySelector(".cuP").appendChild(l2);
+      var chips = document.createElement("div"); chips.className = "ia-chips";
+      chips.innerHTML = u.programmes.map(function(t, k){ var nm = (cat && (cat.programmes.filter(function(p){ return p.id === t; })[0] || {}).name) || iaNice(t.replace(/^(fn|cat):/, "")); return "<span class='ia-chip'>" + esc(nm) + "<button type='button' data-k='" + k + "' aria-label='Remove " + esc(nm) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>No programmes yet</span>";
+      chips.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ u.programmes.splice(Number(b.getAttribute("data-k")), 1); drawUnits(); }; });
+      box.querySelector(".cuP").appendChild(chips);
+      box.querySelector(".cuP").appendChild(iaCombo({ label: "Add a programme", placeholder: "Choose to add it", options: progOptions(), limit: 200, disabled: function(v){ return u.programmes.indexOf(v) >= 0; },
+        onPick: function(it){ if (u.programmes.length < 40) { u.programmes.push(it.v); drawUnits(); } } }));
+    });
+    $("cuAdd").onclick = function(){ unitDraft.push({ label: "Unit " + (unitDraft.length + 1), cities: [], programmes: [] }); drawUnits(); };
+    $("cuSave").onclick = function(){ iaSaveX({ edu_units: unitDraft }, true).then(function(){ toast("Units saved"); }); };
+    $("cuRun").onclick = runU;
+    if (!$("ecmOutU").innerHTML) runU();
+  }
+  function unitSpec(u){ return u.label.replace(/[~|]/g, " ") + "~" + u.cities.join("+") + "~" + u.programmes.join("+"); }
+  function runU(){
+    var out = $("ecmOutU"), us = (unitDraft || []).filter(function(u){ return u.programmes.length; });
+    if (us.length < 2) { out.innerHTML = iaEmpty("Give two units programmes to compare", "Each unit needs at least one programme. Add a second unit, for example a peer you want to benchmark against, and choose the programmes it runs."); return; }
+    iaLoad(out, function(){ return lm("unit_compare", { units: us.map(unitSpec).join("|") }, "cu"); }, function(d){
+      var rows = d.units.map(function(u){ return { name: u.label, entry_roles: u.entry_roles, employers: u.employers, new_30d: u.new_30d, internship_share: u.internship_share, cities: u.cities_by_roles.map(function(c){ return iaNice(c.key); }), employers_top: u.top_employers.map(function(e){ return e.company; }), widening: u.widening }; });
+      out.innerHTML = iaCollapseCard("cuT", "Units side by side") + iaCollapseCard("cuM", "Programme by programme") + iaCollapseCard("cuO", "Only in one unit", { phoneClosed: true });
+      eduCompareTable($("cuT"), rows, "unit_comparison");
+      var wd = rows.filter(function(r){ return r.widening && r.widening.widened; });
+      if (wd.length) $("cuT").insertAdjacentHTML("afterbegin", "<div class='ia-note'>Widened because too few roles matched: " + wd.map(function(r){ return esc(r.name) + " (" + esc(r.widening.used) + ")"; }).join("; ") + ".</div>");
+      var names = d.units.map(function(u){ return u.label; });
+      iaTable($("cuM"), [iaCol("name", "Programme", "t")].concat(names.map(function(n, i){ return { key: "u" + i, label: n, num: true, fmt: function(r){ return r["u" + i] == null ? "\u2013" : esc(iaN(r["u" + i])); }, sortv: function(r){ return r["u" + i]; }, csv: function(r){ return r["u" + i]; } }; })),
+        d.shared_programmes.map(function(m){ var r = { name: m.name }; names.forEach(function(n, i){ r["u" + i] = m.cells[n] ? m.cells[n].entry_roles : null; }); return r; }), { csv: "unit_programme_matrix", empty: "No programme runs in two or more units." }); iaTableCards($("cuM"));
+      iaTable($("cuO"), [iaCol("name", "Programme", "t"), iaCol("in", "Only in", "t")], d.only_in_one, { csv: "only_in_one_unit", empty: "Every programme runs in at least two units." }); iaTableCards($("cuO"));
+      out.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + esc(d.method) + "</p>"); iaCollapsible(out);
+    });
+  }
+  return function(){
+    iaCollapsible(sec);
+    Promise.all([eduCatalogue().catch(function(){ return null; }), iaMeta()]).then(function(r){
+      cat = r[0]; IA.metaCache = r[1];
+      if (mode === "u") { setMode("u"); } else { drawPick(); setMode("p"); }
+    });
+  };
+});
+
+// ============================== REPORT: printable placement and curriculum report, NAAC/NIRF evidence ==
+function eduFiltersLabel(){
+  var parts = [];
+  Object.keys(IA.f || {}).forEach(function(k){ if ((IA.f[k] || []).length && iaTabFilters("edu_report").indexOf(k) >= 0) parts.push((IA_FLABEL[k] || k) + ": " + IA.f[k].map(function(v){ return k === "region" ? iaRegionLabel(v) : iaNice(v); }).join(", ")); });
+  return parts.join("; ") || "none (all regions, all sectors)";
+}
+function eduReportData(){
+  var progs = eduProgs();
+  var overall = progs.length ? eduScopeFetch("all") : eduScopeFetch("c:cse");
+  var per = Promise.all(progs.slice(0, 12).map(function(p){
+    return lm("programme", Object.assign({ priority_cities: eduCities().join(",") || null, limit: 10 }, eduProgParams(p)), "rp" + p.id).then(function(d){ return { p: p, d: d }; }).catch(function(e){ return { p: p, err: e.message || "Could not measure this programme." }; });
+  }));
+  return Promise.all([overall, per]).then(function(r){
+    return { overall: r[0], per: r[1], example: !progs.length, asof: (r[0].as_of || "").slice(0, 10) || new Date().toISOString().slice(0, 10), filters: eduFiltersLabel() };
+  });
+}
+function eduPay(d){ var s = (d.salary_entry || [])[0]; return s ? iaN(s.median) + " " + s.currency + "/" + s.period + " (n=" + s.n + ", " + (s.country_label || "") + ")" : "none stated"; }
+function eduEvidenceRows(rep, org){
+  var rows = [], A = rep.asof, F = rep.filters;
+  function add(sec, slot, prog, item, val, unit, basis){ rows.push({ section: sec, slot: slot, programme: prog, item: item, value: val == null ? "" : val, unit: unit || "", basis: basis, asof: A, filters: F }); }
+  var live = "Live postings index, aggregators excluded", stated = "Stated in postings (n shown)", inferred = "Derived from stated postings";
+  var o = rep.overall;
+  add("Scope", "", "All programmes", "Institution", org || "", "", "Entered by you");
+  add("Market overview", "Industry linkages", "All programmes", "Entry-level roles", o.entry_roles, "roles", live);
+  add("Market overview", "Industry linkages", "All programmes", "Employers with a live entry-level role", o.employers_count, "employers", live);
+  add("Market overview", "Industry linkages", "All programmes", "New entry-level roles in 30 days", o.new_30d, "roles", live);
+  add("Market overview", "Internships and apprenticeships", "All programmes", "Internship share of entry-level roles", o.internship_share == null ? "" : Math.round(o.internship_share * 1000) / 10, "%", live);
+  (o.student_programmes ? Object.keys(o.student_programmes) : []).forEach(function(k){ add("Market overview", "Internships and apprenticeships", "All programmes", "Roles of type " + iaNice(k), o.student_programmes[k], "roles", "Posting's stated employment type"); });
+  (o.employers || []).slice(0, 25).forEach(function(e, i){ add("Employers", "Industry linkages", "All programmes", "Employer #" + (i + 1) + ": " + iaCompany(e), e.programme_roles, "entry roles", live); });
+  (o.cities || []).slice(0, 15).forEach(function(c){ add("Cities", "Placement geography (market side)", "All programmes", iaNice(c.label || c.key), c.roles, "entry roles", live); });
+  (o.skills.missing || []).slice(0, 15).forEach(function(s){ add("Skills gap", "Curriculum relevance", "All programmes", "In demand, not taught: " + s.skill, s.roles, "roles asking", live); });
+  (o.skills.emerging || []).slice(0, 15).forEach(function(s){ add("Skills gap", "Curriculum enrichment", "All programmes", "Emerging" + (s.taught ? " (taught)" : " (not taught)") + ": " + s.skill, Math.round((s.growth_4w || 0) * 1000) / 10, "% 4-week growth", live); });
+  rep.per.forEach(function(x){
+    if (!x.d) { add("Programme", "Curricular aspects", x.p.name, "Not measured", "", "", x.err || ""); return; }
+    var d = x.d, n = x.p.name, cl = eduLevelName(x.p.level);
+    add("Programme", "Curricular aspects", n, "Level", cl, "", "Programme record");
+    add("Programme", "Curricular aspects", n, "Courses read from document", (x.p.courses || []).length, "courses", x.p.source === "document" ? "Read from " + (x.p.document || "your document") : "Catalogue: no syllabus uploaded");
+    add("Programme", "Curricular aspects", n, "Skills taught", (d.taught || []).length, "skills", x.p.source === "document" ? "From your syllabus" : "Generic catalogue reading");
+    add("Programme", "Curriculum relevance", n, "Share of roles asking at least one taught skill", d.skills.coverage == null ? "" : Math.round(d.skills.coverage * 1000) / 10, "%", live);
+    add("Programme", "Curriculum relevance", n, "Demand-weighted skill coverage", d.skills.demand_weighted_coverage == null ? "" : Math.round(d.skills.demand_weighted_coverage * 1000) / 10, "%", live);
+    add("Programme", "Industry linkages", n, "Entry-level roles", d.entry_roles, "roles", live + (d.widening && d.widening.widened ? "; widened to " + d.widening.used : ""));
+    add("Programme", "Industry linkages", n, "Employers", d.employers_count, "employers", live);
+    add("Programme", "Placement geography (market side)", n, "Top city", ((d.cities || [])[0] || {}).label || "", "", live);
+    add("Programme", "Student progression (market side)", n, "Stated entry-level pay (median)", eduPay(d), "", stated);
+    add("Programme", "Student progression (market side)", n, "Roles abroad stating visa sponsorship", (d.visa || {}).roles_stating_sponsorship, "roles", stated);
+    add("Programme", "Internships and apprenticeships", n, "Internship share", d.internship_share == null ? "" : Math.round(d.internship_share * 1000) / 10, "%", live);
+    add("Programme", "Curriculum relevance", n, "High-demand skills not taught", (d.skills.missing || []).slice(0, 8).map(function(s){ return s.skill; }).join("; "), "", inferred);
+  });
+  add("Not included", "", "", "Your own placement counts, salary offers and higher-study outcomes", "", "", "NAAC and NIRF ask for these from your records. This file holds market-side evidence only and never infers them.");
+  return rows;
+}
+function eduReportHtml(rep, org){
+  var o = rep.overall, h = function(s){ return esc(String(s == null ? "" : s)); };
+  function tbl(cols, rows){ return "<table><thead><tr>" + cols.map(function(c){ return "<th" + (c[2] ? " class='n'" : "") + ">" + h(c[0]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    (rows.length ? rows.map(function(r){ return "<tr>" + cols.map(function(c){ return "<td" + (c[2] ? " class='n'" : "") + ">" + h(c[1](r)) + "</td>"; }).join("") + "</tr>"; }).join("") : "<tr><td colspan='" + cols.length + "'>None under the current filters.</td></tr>") + "</tbody></table>"; }
+  var ok = rep.per.filter(function(x){ return x.d; });
+  return "<h1>" + h(org || "Placement and curriculum report") + "</h1><p class='sub'>Market-side evidence from live job postings. As of " + h(rep.asof) + ". Filters: " + h(rep.filters) + "." + (rep.example ? " Example programme shown: no programmes saved yet." : "") + "</p>" +
+    "<div class='kp'>" + [["Entry-level roles", iaN(o.entry_roles)], ["Employers hiring", iaN(o.employers_count)], ["New in 30 days", iaN(o.new_30d)], ["Internship share", o.internship_share == null ? "\u2013" : iaPc(o.internship_share)], ["Skill coverage", o.skills.coverage == null ? "\u2013" : iaPc(o.skills.coverage)]].map(function(k){ return "<div><span>" + h(k[0]) + "</span><b>" + h(k[1]) + "</b></div>"; }).join("") + "</div>" +
+    "<h2>Programmes</h2>" + tbl([["Programme", function(x){ return x.p.name; }], ["Level", function(x){ return eduLevelName(x.p.level); }], ["Entry roles", function(x){ return x.d ? iaN(x.d.entry_roles) : "\u2013"; }, 1], ["Employers", function(x){ return x.d ? iaN(x.d.employers_count) : "\u2013"; }, 1],
+      ["Skill coverage", function(x){ return x.d && x.d.skills.coverage != null ? iaPc(x.d.skills.coverage) : "\u2013"; }, 1], ["Top city", function(x){ return x.d ? iaNice(((x.d.cities || [])[0] || {}).label || "") : ""; }], ["Stated entry pay", function(x){ return x.d ? eduPay(x.d) : ""; }]], rep.per) +
+    "<h2>Where the roles are</h2>" + tbl([["City", function(c){ return iaNice(c.label || c.key); }], ["Entry roles", function(c){ return iaN(c.roles); }, 1], ["Share", function(c){ return iaPc(c.share); }, 1]], (o.cities || []).slice(0, 10)) +
+    "<h2>Top employers</h2>" + tbl([["Employer", function(e){ return iaCompany(e); }], ["Entry roles", function(e){ return iaN(e.programme_roles); }, 1], ["New 30 days", function(e){ return iaN(e.new_30d); }, 1]], (o.employers || []).slice(0, 15)) +
+    "<h2>Skills employers ask for that are not taught</h2>" + tbl([["Skill", function(s){ return s.skill; }], ["Roles", function(s){ return iaN(s.roles); }, 1], ["4-week growth", function(s){ return iaChg(s.growth_4w); }, 1]], (o.skills.missing || []).slice(0, 10)) +
+    "<h2>Emerging skills</h2>" + tbl([["Skill", function(s){ return s.skill; }], ["Growth (4 weeks)", function(s){ return iaChg(s.growth_4w); }, 1], ["Taught", function(s){ return s.taught ? "Yes" : "No"; }]], (o.skills.emerging || []).slice(0, 10)) +
+    "<h2>Internships and apprenticeships</h2>" + tbl([["Type", function(x){ return x[1]; }], ["Roles", function(x){ return iaN((o.student_programmes || {})[x[0]] || 0); }, 1]], EDU_STU) +
+    "<h2>Stated entry-level pay</h2>" + tbl([["Country", function(s){ return s.country_label; }], ["Function", function(s){ return iaNice(s.function); }], ["Currency / period", function(s){ return s.currency + " / " + s.period; }], ["Median", function(s){ return iaN(s.median); }, 1], ["n", function(s){ return iaN(s.n); }, 1]], (o.salary_entry || []).slice(0, 12)) +
+    "<h2>Roles abroad that state visa sponsorship</h2>" + tbl([["Country", function(c){ return c.label; }], ["Roles", function(c){ return iaN(c.roles); }, 1], ["Top employers", function(c){ return (c.top_employers || []).map(function(e){ return e.company; }).join(", "); }]], (o.visa.countries || []).slice(0, 10)) +
+    "<h2>How to read this</h2><p class='sub'>" + h(o.method || "") + " " + h(o.salary_note || "") + " These are market figures. They are not your placement, salary or higher-study outcomes, which NAAC and NIRF expect from your own records.</p>" +
+    (ok.length < rep.per.length ? "<p class='sub'>" + (rep.per.length - ok.length) + " programme(s) could not be measured and are listed without figures.</p>" : "");
+}
+var EDU_PRINT_CSS = "body{font:13px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#14110f;margin:24px auto;max-width:900px;padding:0 16px}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}.sub{color:#555}.kp{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.kp div{border:1px solid #ccc;border-radius:8px;padding:8px 12px;min-width:120px}.kp span{display:block;font-size:11px;color:#555}.kp b{font-size:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;overflow-wrap:anywhere}th.n,td.n{text-align:right}@media print{body{margin:0}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}";
+iaTab("edu_report", function(sec){
+  sec.innerHTML = iaHead("Report and evidence export", "A printable placement and curriculum report for your leadership team or accreditation file, and a CSV that lists every figure with its basis and date. Everything is market-side and labelled; your own placement outcomes are not guessed.") +
+    "<div class='card ia-card' data-tour='report'><div class='ia-controls'>" + iaField("Institution name on the report", "<input type='text' id='erOrg' maxlength='80' placeholder='Your institution'>") +
+    "<button type='button' class='ia-btn primary' id='erPrint'>Print or save as PDF</button><button type='button' class='ia-btn' id='erCsv'>Download evidence CSV (NAAC / NIRF)</button><button type='button' class='ia-btn' id='erProg'>Download programme table CSV</button></div>" +
+    "<p class='sub ia-small'>The CSV groups figures under suggested evidence slots (curricular aspects, industry linkages, internships, student progression on the market side). The slot names are suggestions for your own file, not an official mapping.</p></div>" +
+    "<div id='erBody'></div>" + iaHow(["live", "level"]);
+  var rep = null;
+  $("erOrg").value = (function(){ try { return localStorage.getItem("guaq.ia.org") || ""; } catch (e) { return ""; } })();
+  $("erOrg").onchange = function(){ try { localStorage.setItem("guaq.ia.org", this.value.trim()); } catch (e) {} if (rep) draw(); };
+  function draw(){ $("erBody").innerHTML = "<div class='card ia-card eduRep'>" + eduReportHtml(rep, $("erOrg").value.trim()) + "</div>"; iaTableCards($("erBody")); }
+  $("erPrint").onclick = function(){
+    if (!rep) return;
+    var w = window.open("", "_blank");
+    if (!w) { toast("Allow pop-ups to print the report."); return; }
+    w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + esc($("erOrg").value.trim() || "Placement and curriculum report") + "</title><style>" + EDU_PRINT_CSS + "</style></head><body>" + eduReportHtml(rep, $("erOrg").value.trim()) + "</body></html>");
+    w.document.close(); w.focus(); setTimeout(function(){ try { w.print(); } catch (e) {} }, 300);
+  };
+  $("erCsv").onclick = function(){
+    if (!rep) return;
+    iaCsv("evidence_naac_nirf_" + rep.asof, [["Section", "section"], ["Suggested evidence slot", "slot"], ["Programme", "programme"], ["Item", "item"], ["Value", "value"], ["Unit", "unit"], ["Basis", "basis"], ["As of", "asof"], ["Filters", "filters"]].map(function(c){ return { label: c[0], csv: function(r){ return r[c[1]]; } }; }), eduEvidenceRows(rep, $("erOrg").value.trim()));
+  };
+  $("erProg").onclick = function(){
+    if (!rep) return;
+    iaCsv("programme_table_" + rep.asof, [["Programme", function(x){ return x.p.name; }], ["Level", function(x){ return eduLevelName(x.p.level); }], ["Entry roles", function(x){ return x.d ? x.d.entry_roles : ""; }], ["Employers", function(x){ return x.d ? x.d.employers_count : ""; }],
+      ["Skill coverage %", function(x){ return x.d && x.d.skills.coverage != null ? Math.round(x.d.skills.coverage * 1000) / 10 : ""; }], ["Top city", function(x){ return x.d ? ((x.d.cities || [])[0] || {}).label || "" : ""; }], ["Stated entry pay", function(x){ return x.d ? eduPay(x.d) : ""; }]].map(function(c){ return { label: c[0], csv: c[1] }; }), rep.per);
+  };
+  return function(){
+    iaLoad($("erBody"), function(){ return eduReportData(); }, function(r){ rep = r; draw(); });
   };
 });
 

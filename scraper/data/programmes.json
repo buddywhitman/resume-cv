@@ -1,0 +1,8957 @@
+{
+ "_meta": {
+  "version": 1,
+  "generated": "2026-12-06",
+  "built_by": "scraper/scripts/maintenance/build_programmes.py from programme_catalogue_spec.py",
+  "sources": [
+   {
+    "id": "r",
+    "name": "Degree nomenclature of the Indian regulators (reviewed; not an official list)",
+    "bodies": [
+     {
+      "name": "University Grants Commission (UGC)",
+      "url": "https://www.ugc.gov.in"
+     },
+     {
+      "name": "All India Council for Technical Education (AICTE)",
+      "url": "https://www.aicte-india.org"
+     },
+     {
+      "name": "National Medical Commission (NMC)",
+      "url": "https://www.nmc.org.in"
+     },
+     {
+      "name": "Dental Council of India (DCI)",
+      "url": "https://dciindia.gov.in"
+     },
+     {
+      "name": "Pharmacy Council of India (PCI)",
+      "url": "https://www.pci.nic.in"
+     },
+     {
+      "name": "Indian Nursing Council (INC)",
+      "url": "https://www.indiannursingcouncil.org"
+     },
+     {
+      "name": "Bar Council of India (BCI)",
+      "url": "https://www.barcouncilofindia.org"
+     },
+     {
+      "name": "Council of Architecture (COA)",
+      "url": "https://www.coa.gov.in"
+     },
+     {
+      "name": "National Council for Hotel Management (NCHM)",
+      "url": "https://nchm.nic.in"
+     }
+    ],
+    "note": "Names, levels and typical durations follow these bodies' published degree names. Check a body's own site for approvals."
+   }
+  ],
+  "counts": {
+   "programmes": 113,
+   "specialisations": 480,
+   "disciplines": 29
+  },
+  "caveats": [
+   "Taught skills are a reviewed generic reading of each field, not any institution's syllabus.",
+   "Skills with no entry in the live skill vocabulary are kept as topics and carry no demand figure.",
+   "No fees, seats, accreditation or per-campus availability."
+  ]
+ },
+ "levels": [
+  {
+   "id": "certificate",
+   "name": "Certificate",
+   "education_req": "diploma"
+  },
+  {
+   "id": "diploma",
+   "name": "Diploma / PG diploma / fellowship",
+   "education_req": "diploma"
+  },
+  {
+   "id": "ug",
+   "name": "Undergraduate",
+   "education_req": "bachelors"
+  },
+  {
+   "id": "pg",
+   "name": "Postgraduate",
+   "education_req": "masters"
+  },
+  {
+   "id": "doctoral",
+   "name": "Doctoral (PhD, Psy.D)",
+   "education_req": "phd"
+  }
+ ],
+ "disciplines": [
+  {
+   "id": "eng_cs",
+   "name": "Computer science & IT",
+   "group": "Engineering & technology",
+   "functions": [
+    "engineering",
+    "data_ai"
+   ],
+   "categories": [
+    "engineering/software",
+    "data_ai/ai_ml",
+    "engineering/security"
+   ],
+   "skills": [
+    "python",
+    "sql",
+    "data structures and algorithms",
+    "linux administration",
+    "rest api design",
+    "unit testing"
+   ],
+   "topics": [
+    "git"
+   ]
+  },
+  {
+   "id": "eng_elec",
+   "name": "Electronics, electrical & communication",
+   "group": "Engineering & technology",
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/hardware",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "circuit design",
+    "matlab",
+    "signal processing",
+    "embedded c"
+   ],
+   "topics": []
+  },
+  {
+   "id": "eng_mech",
+   "name": "Mechanical, aerospace & automotive",
+   "group": "Engineering & technology",
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "autocad",
+    "solidworks",
+    "thermodynamics",
+    "matlab",
+    "gd&t"
+   ],
+   "topics": []
+  },
+  {
+   "id": "eng_civil",
+   "name": "Civil, environmental & construction",
+   "group": "Engineering & technology",
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "trades/construction"
+   ],
+   "skills": [
+    "autocad",
+    "staad pro",
+    "revit",
+    "surveying",
+    "structural analysis"
+   ],
+   "topics": []
+  },
+  {
+   "id": "eng_chem",
+   "name": "Chemical, materials & process",
+   "group": "Engineering & technology",
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "thermodynamics",
+    "heat transfer",
+    "fluid mechanics",
+    "matlab"
+   ],
+   "topics": []
+  },
+  {
+   "id": "eng_frontier",
+   "name": "Space, energy & frontier technology",
+   "group": "Engineering & technology",
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "engineering/hardware"
+   ],
+   "skills": [
+    "matlab",
+    "python",
+    "signal processing"
+   ],
+   "topics": []
+  },
+  {
+   "id": "medicine",
+   "name": "Medicine & surgery",
+   "group": "Medicine & health sciences",
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/physician"
+   ],
+   "skills": [
+    "patient assessment",
+    "patient care",
+    "bls",
+    "acls"
+   ],
+   "topics": [
+    "electronic health records (ehr)"
+   ]
+  },
+  {
+   "id": "dental",
+   "name": "Dental sciences",
+   "group": "Medicine & health sciences",
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/physician"
+   ],
+   "skills": [
+    "patient care",
+    "infection control"
+   ],
+   "topics": []
+  },
+  {
+   "id": "nursing",
+   "name": "Nursing & midwifery",
+   "group": "Medicine & health sciences",
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/nursing"
+   ],
+   "skills": [
+    "nursing care",
+    "patient care",
+    "patient assessment",
+    "bls",
+    "infection control",
+    "wound care",
+    "iv cannulation"
+   ],
+   "topics": []
+  },
+  {
+   "id": "allied",
+   "name": "Allied health & rehabilitation",
+   "group": "Medicine & health sciences",
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "patient care",
+    "infection control",
+    "bls"
+   ],
+   "topics": [
+    "electronic health records (ehr)"
+   ]
+  },
+  {
+   "id": "pharmacy",
+   "name": "Pharmacy & pharmaceutical sciences",
+   "group": "Medicine & health sciences",
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/pharma"
+   ],
+   "skills": [
+    "pharmacovigilance",
+    "regulatory affairs",
+    "gmp",
+    "good clinical practice",
+    "clinical research"
+   ],
+   "topics": []
+  },
+  {
+   "id": "pubhealth",
+   "name": "Public health & health management",
+   "group": "Medicine & health sciences",
+   "functions": [
+    "healthcare",
+    "public"
+   ],
+   "categories": [
+    "healthcare/health_admin",
+    "healthcare/public_health"
+   ],
+   "skills": [
+    "epidemiology",
+    "biostatistics",
+    "health informatics",
+    "hospital administration"
+   ],
+   "topics": []
+  },
+  {
+   "id": "life_sci",
+   "name": "Life sciences, biotechnology & genomics",
+   "group": "Sciences",
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "molecular biology",
+    "cell culture",
+    "pcr",
+    "lab techniques",
+    "bioinformatics"
+   ],
+   "topics": []
+  },
+  {
+   "id": "phys_sci",
+   "name": "Physical sciences & mathematics",
+   "group": "Sciences",
+   "functions": [
+    "data_ai",
+    "engineering"
+   ],
+   "categories": [
+    "data_ai/data",
+    "data_ai/research"
+   ],
+   "skills": [
+    "python",
+    "matlab",
+    "statistics",
+    "sql"
+   ],
+   "topics": []
+  },
+  {
+   "id": "geo_env",
+   "name": "Earth, environment & geospatial",
+   "group": "Sciences",
+   "functions": [
+    "engineering",
+    "public"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "public/development"
+   ],
+   "skills": [
+    "qgis",
+    "arcgis",
+    "remote sensing",
+    "environmental impact assessment",
+    "python"
+   ],
+   "topics": []
+  },
+  {
+   "id": "law",
+   "name": "Law",
+   "group": "Law",
+   "functions": [
+    "legal"
+   ],
+   "categories": [
+    "legal/counsel",
+    "legal/compliance",
+    "legal/litigation"
+   ],
+   "skills": [
+    "legal research",
+    "legal writing",
+    "contract drafting & review",
+    "regulatory compliance"
+   ],
+   "topics": []
+  },
+  {
+   "id": "mgmt",
+   "name": "Management & business",
+   "group": "Management & commerce",
+   "functions": [
+    "business",
+    "finance",
+    "operations",
+    "product"
+   ],
+   "categories": [
+    "business/bd_strategy",
+    "business/marketing",
+    "business/sales",
+    "operations/bizops"
+   ],
+   "skills": [
+    "advanced excel",
+    "stakeholder management",
+    "market research",
+    "strategic planning"
+   ],
+   "topics": [
+    "project management"
+   ]
+  },
+  {
+   "id": "commerce",
+   "name": "Commerce, finance & accounting",
+   "group": "Management & commerce",
+   "functions": [
+    "finance"
+   ],
+   "categories": [
+    "finance/accounting",
+    "finance/corpfin",
+    "finance/tax",
+    "finance/fin_ops"
+   ],
+   "skills": [
+    "advanced excel",
+    "accounting",
+    "financial reporting",
+    "taxation",
+    "tally prime"
+   ],
+   "topics": []
+  },
+  {
+   "id": "design",
+   "name": "Design (fashion, interior, product, UX)",
+   "group": "Design & architecture",
+   "functions": [
+    "design",
+    "media"
+   ],
+   "categories": [
+    "design/product_design",
+    "design/graphic",
+    "design/industrial_design"
+   ],
+   "skills": [
+    "figma",
+    "adobe creative suite",
+    "photoshop",
+    "illustrator",
+    "typography",
+    "prototyping"
+   ],
+   "topics": []
+  },
+  {
+   "id": "arch",
+   "name": "Architecture & planning",
+   "group": "Design & architecture",
+   "functions": [
+    "design",
+    "engineering",
+    "public"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "public/urban"
+   ],
+   "skills": [
+    "autocad",
+    "revit",
+    "sketchup",
+    "rhino",
+    "bim"
+   ],
+   "topics": []
+  },
+  {
+   "id": "hospitality",
+   "name": "Hospitality, culinary & tourism",
+   "group": "Hospitality & tourism",
+   "functions": [
+    "hospitality"
+   ],
+   "categories": [
+    "hospitality/hotel_ops",
+    "hospitality/fnb",
+    "hospitality/travel",
+    "hospitality/events"
+   ],
+   "skills": [
+    "front desk & guest services",
+    "food & beverage service",
+    "guest relations",
+    "event planning & coordination"
+   ],
+   "topics": []
+  },
+  {
+   "id": "media",
+   "name": "Media, communication, film & animation",
+   "group": "Media & arts",
+   "functions": [
+    "media",
+    "design",
+    "business"
+   ],
+   "categories": [
+    "media/journalism",
+    "media/film_tv",
+    "business/comms",
+    "design/motion_video",
+    "media/gaming"
+   ],
+   "skills": [
+    "copywriting",
+    "content writing",
+    "social media strategy",
+    "adobe premiere pro",
+    "after effects"
+   ],
+   "topics": []
+  },
+  {
+   "id": "arts",
+   "name": "Fine, performing & visual arts",
+   "group": "Media & arts",
+   "functions": [
+    "design",
+    "media"
+   ],
+   "categories": [
+    "design/graphic",
+    "media/film_tv",
+    "design/photography"
+   ],
+   "skills": [
+    "adobe creative suite",
+    "illustrator",
+    "photoshop"
+   ],
+   "topics": []
+  },
+  {
+   "id": "humanities",
+   "name": "Humanities, social sciences & languages",
+   "group": "Liberal arts & social sciences",
+   "functions": [
+    "public",
+    "education",
+    "business",
+    "media"
+   ],
+   "categories": [
+    "public/policy",
+    "public/development",
+    "education/higher_ed",
+    "business/comms"
+   ],
+   "skills": [
+    "qualitative research",
+    "policy analysis",
+    "content writing"
+   ],
+   "topics": [
+    "research methodology"
+   ]
+  },
+  {
+   "id": "psych",
+   "name": "Psychology, counselling & social work",
+   "group": "Liberal arts & social sciences",
+   "functions": [
+    "healthcare",
+    "education",
+    "public",
+    "people"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "education/school_teaching",
+    "public/development",
+    "people/hrbp"
+   ],
+   "skills": [
+    "mental health assessment",
+    "qualitative research",
+    "survey design",
+    "care planning"
+   ],
+   "topics": []
+  },
+  {
+   "id": "education",
+   "name": "Education & teacher training",
+   "group": "Education",
+   "functions": [
+    "education"
+   ],
+   "categories": [
+    "education/school_teaching",
+    "education/higher_ed",
+    "education/edu_admin"
+   ],
+   "skills": [
+    "curriculum design",
+    "lesson planning",
+    "classroom management",
+    "assessment design"
+   ],
+   "topics": []
+  },
+  {
+   "id": "agri",
+   "name": "Agriculture, food & forestry",
+   "group": "Agriculture & food",
+   "functions": [
+    "operations",
+    "healthcare",
+    "public"
+   ],
+   "categories": [
+    "operations/manufacturing",
+    "healthcare/biotech",
+    "public/development"
+   ],
+   "skills": [
+    "food safety",
+    "haccp",
+    "quality assurance",
+    "lab techniques"
+   ],
+   "topics": []
+  },
+  {
+   "id": "sports_wellness",
+   "name": "Sports, yoga & wellness",
+   "group": "Wellness & sports",
+   "functions": [
+    "healthcare",
+    "hospitality",
+    "media"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "hospitality/beauty_wellness",
+    "media/sports"
+   ],
+   "skills": [
+    "patient care"
+   ],
+   "topics": [
+    "coaching"
+   ]
+  },
+  {
+   "id": "library",
+   "name": "Library & information science",
+   "group": "Liberal arts & social sciences",
+   "functions": [
+    "education",
+    "public"
+   ],
+   "categories": [
+    "education/higher_ed"
+   ],
+   "skills": [],
+   "topics": [
+    "data management",
+    "research methodology"
+   ]
+  }
+ ],
+ "programmes": [
+  {
+   "id": "cse",
+   "name": "Computer Science & Engineering",
+   "discipline": "eng_cs",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "CSE",
+    "computer engineering",
+    "computer science",
+    "BE Computer Science"
+   ],
+   "functions": [
+    "engineering",
+    "data_ai"
+   ],
+   "categories": [
+    "engineering/software",
+    "data_ai/ai_ml",
+    "engineering/security"
+   ],
+   "skills": [
+    "python",
+    "java",
+    "c++",
+    "javascript",
+    "sql",
+    "data structures and algorithms",
+    "design patterns",
+    "rest api design",
+    "linux administration",
+    "docker",
+    "aws",
+    "react",
+    "node.js",
+    "unit testing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Artificial Intelligence & Machine Learning",
+     "skills": [
+      "pytorch",
+      "tensorflow",
+      "nlp",
+      "computer vision"
+     ],
+     "topics": [
+      "machine learning"
+     ]
+    },
+    {
+     "name": "Data Science",
+     "skills": [
+      "pandas",
+      "numpy",
+      "scikit-learn",
+      "tableau"
+     ],
+     "topics": [
+      "spark"
+     ]
+    },
+    {
+     "name": "Cyber Security",
+     "skills": [
+      "penetration testing",
+      "siem",
+      "cryptography",
+      "network security"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Cloud Computing",
+     "skills": [
+      "azure",
+      "kubernetes",
+      "terraform"
+     ],
+     "topics": []
+    },
+    {
+     "name": "DevOps",
+     "skills": [
+      "ci/cd",
+      "jenkins",
+      "kubernetes",
+      "ansible"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Full Stack Development",
+     "skills": [
+      "typescript"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Internet of Things",
+     "skills": [
+      "embedded c",
+      "arduino",
+      "raspberry pi"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Blockchain",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fintech",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Quantum Computing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Robotics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Data Analytics",
+     "skills": [
+      "powerbi",
+      "tableau",
+      "advanced excel"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Business Systems",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Software Engineering",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "cse_it"
+  },
+  {
+   "id": "it",
+   "name": "Information Technology",
+   "discipline": "eng_cs",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "IT",
+    "B.Sc IT",
+    "information systems"
+   ],
+   "functions": [
+    "engineering",
+    "data_ai"
+   ],
+   "categories": [
+    "engineering/software",
+    "data_ai/ai_ml",
+    "engineering/security"
+   ],
+   "skills": [
+    "python",
+    "java",
+    "sql",
+    "javascript",
+    "linux administration",
+    "rest api design",
+    "docker",
+    "aws",
+    "tcp/ip"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Graphics & Animation",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Networks",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Information Security",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "ai_ds",
+   "name": "Artificial Intelligence & Data Science",
+   "discipline": "eng_cs",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "data science",
+    "AI",
+    "AIML",
+    "analytics",
+    "machine learning"
+   ],
+   "functions": [
+    "data_ai",
+    "engineering"
+   ],
+   "categories": [
+    "data_ai/ai_ml",
+    "data_ai/data",
+    "engineering/software"
+   ],
+   "skills": [
+    "python",
+    "sql",
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "pytorch",
+    "tensorflow",
+    "statistics",
+    "nlp",
+    "computer vision",
+    "mlops",
+    "llm",
+    "tableau",
+    "powerbi"
+   ],
+   "topics": [
+    "machine learning",
+    "spark"
+   ],
+   "specialisations": [
+    {
+     "name": "Machine Learning",
+     "skills": [],
+     "topics": [
+      "machine learning"
+     ]
+    },
+    {
+     "name": "Generative AI",
+     "skills": [
+      "prompt engineering",
+      "fine-tuning"
+     ],
+     "topics": [
+      "rag"
+     ]
+    },
+    {
+     "name": "Data Analytics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Healthcare Informatics",
+     "skills": [],
+     "topics": [
+      "electronic health records (ehr)"
+     ]
+    }
+   ],
+   "preset_id": "data_ai"
+  },
+  {
+   "id": "cyber",
+   "name": "Cyber Security",
+   "discipline": "eng_cs",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "information security",
+    "cyber forensics"
+   ],
+   "functions": [
+    "engineering",
+    "data_ai"
+   ],
+   "categories": [
+    "engineering/security",
+    "engineering/infra"
+   ],
+   "skills": [
+    "network security",
+    "penetration testing",
+    "vulnerability assessment",
+    "siem",
+    "incident response",
+    "cryptography",
+    "application security",
+    "linux administration",
+    "python",
+    "wireshark",
+    "owasp"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Network & Information Security",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Digital Forensics",
+     "skills": [
+      "digital forensics"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Cyber Law",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Blockchain Security",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "bca_mca",
+   "name": "Computer Applications",
+   "discipline": "eng_cs",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BCA",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MCA",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "BCA",
+    "MCA"
+   ],
+   "functions": [
+    "engineering",
+    "data_ai"
+   ],
+   "categories": [
+    "engineering/software",
+    "data_ai/ai_ml",
+    "engineering/security"
+   ],
+   "skills": [
+    "python",
+    "java",
+    "sql",
+    "javascript",
+    "data structures and algorithms",
+    "rest api design",
+    "linux administration"
+   ],
+   "topics": [
+    "html"
+   ],
+   "specialisations": [
+    {
+     "name": "Data Science & AI",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cyber Security",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Generative AI",
+     "skills": [
+      "llm",
+      "generative ai"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Cloud & DevOps",
+     "skills": [
+      "aws",
+      "docker"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Full Stack Development",
+     "skills": [
+      "react",
+      "node.js"
+     ],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "embedded_vlsi",
+   "name": "Embedded Systems & VLSI",
+   "discipline": "eng_elec",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "VLSI",
+    "semiconductor",
+    "microelectronics"
+   ],
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/hardware"
+   ],
+   "skills": [
+    "verilog",
+    "systemverilog",
+    "vhdl",
+    "vlsi",
+    "fpga",
+    "embedded c",
+    "rtos",
+    "circuit design",
+    "signal processing",
+    "python",
+    "matlab"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "VLSI Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Embedded Systems",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Microelectronics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Semiconductor Technology and Instrumentation",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "ece",
+   "name": "Electronics & Communication Engineering",
+   "discipline": "eng_elec",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "ECE",
+    "electronics engineering",
+    "telecommunication"
+   ],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/hardware"
+   ],
+   "skills": [
+    "embedded c",
+    "verilog",
+    "vhdl",
+    "vlsi",
+    "fpga",
+    "signal processing",
+    "circuit design",
+    "pcb design",
+    "matlab",
+    "rtos",
+    "rf design",
+    "arduino",
+    "python"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Electronics & Telecommunication",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "VLSI Design and Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Communication Systems",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Digital Electronics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Microelectronics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "ece"
+  },
+  {
+   "id": "eee",
+   "name": "Electrical & Electronics Engineering",
+   "discipline": "eng_elec",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "EEE",
+    "electrical engineering"
+   ],
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/hardware",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "power systems",
+    "plc / scada",
+    "motor control",
+    "power electronics",
+    "autocad electrical",
+    "circuit design",
+    "protection relays",
+    "etap",
+    "solar pv design",
+    "matlab"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Electric Vehicle Technology",
+     "skills": [
+      "battery management systems"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Power Electronics & Drives",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Power Systems",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Instrumentation & Control",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "eee"
+  },
+  {
+   "id": "ee_cs",
+   "name": "Electrical & Computer Engineering",
+   "discipline": "eng_elec",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/hardware",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "python",
+    "c++",
+    "embedded c",
+    "circuit design",
+    "signal processing",
+    "matlab"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "instrumentation",
+   "name": "Instrumentation & Industrial Automation",
+   "discipline": "eng_elec",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/hardware",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "plc / scada",
+    "instrumentation calibration",
+    "motor control",
+    "matlab",
+    "circuit design"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Industrial Automation & Robotics",
+     "skills": [],
+     "topics": [
+      "robotics"
+     ]
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "biomedical_eng",
+   "name": "Biomedical Engineering",
+   "discipline": "eng_elec",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "healthcare"
+   ],
+   "categories": [
+    "engineering/hardware",
+    "healthcare/biotech"
+   ],
+   "skills": [
+    "circuit design",
+    "signal processing",
+    "matlab",
+    "medical device development",
+    "python"
+   ],
+   "topics": [
+    "anatomy"
+   ],
+   "specialisations": [
+    {
+     "name": "Medical Informatics",
+     "skills": [],
+     "topics": [
+      "electronic health records (ehr)"
+     ]
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "mech",
+   "name": "Mechanical Engineering",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "mechanical",
+    "ME"
+   ],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "solidworks",
+    "autocad",
+    "catia",
+    "ansys",
+    "gd&t",
+    "cfd",
+    "fea",
+    "thermodynamics",
+    "cnc machining",
+    "six sigma",
+    "lean manufacturing",
+    "matlab",
+    "3d printing",
+    "hvac design"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Automation & Robotics",
+     "skills": [
+      "robotics & mechatronics"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Thermal Sciences & Energy Systems",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Manufacturing Technology & Automation",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Applied CFD",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Computer Aided Analysis & Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Mechanical & Automation",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "mechanical"
+  },
+  {
+   "id": "mechatronics",
+   "name": "Mechatronics & Robotics",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "robotics",
+    "automation"
+   ],
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "robotics & mechatronics",
+    "matlab",
+    "plc / scada",
+    "solidworks",
+    "embedded c",
+    "python",
+    "circuit design"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Robotics & AI",
+     "skills": [],
+     "topics": [
+      "machine learning"
+     ]
+    },
+    {
+     "name": "Robotics & IoT",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "aero",
+   "name": "Aerospace & Aeronautical Engineering",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "aeronautical",
+    "avionics"
+   ],
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/maritime_aviation"
+   ],
+   "skills": [
+    "catia",
+    "ansys",
+    "cfd",
+    "matlab",
+    "aircraft structures",
+    "thermodynamics",
+    "solidworks"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Avionics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "auto",
+   "name": "Automobile Engineering",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "catia",
+    "solidworks",
+    "autocad",
+    "powertrain design",
+    "ansys",
+    "matlab",
+    "thermodynamics",
+    "gd&t"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Electric Vehicles",
+     "skills": [
+      "battery management systems"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Part-time for Working Professionals",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "industrial_eng",
+   "name": "Industrial & Production Engineering / Engineering Management",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "production",
+    "engineering management"
+   ],
+   "functions": [
+    "operations",
+    "engineering"
+   ],
+   "categories": [
+    "operations/manufacturing",
+    "operations/supply_chain"
+   ],
+   "skills": [
+    "lean manufacturing",
+    "six sigma",
+    "supply chain planning",
+    "advanced excel",
+    "root cause analysis"
+   ],
+   "topics": [
+    "project management"
+   ],
+   "specialisations": [
+    {
+     "name": "Engineering Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Project Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "marine_eng",
+   "name": "Marine & Naval Engineering",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "operations",
+    "engineering"
+   ],
+   "categories": [
+    "operations/maritime_aviation"
+   ],
+   "skills": [
+    "autocad",
+    "thermodynamics",
+    "fluid mechanics",
+    "matlab"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "civil_eng",
+   "name": "Civil Engineering",
+   "discipline": "eng_civil",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "civil"
+   ],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "trades/construction"
+   ],
+   "skills": [
+    "autocad civil 3d",
+    "staad pro",
+    "etabs",
+    "revit",
+    "bim",
+    "primavera",
+    "surveying",
+    "structural analysis",
+    "quantity estimation",
+    "concrete design",
+    "construction scheduling"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Structural Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Construction Engineering & Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Environmental Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Geotechnical Engineering",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "civil"
+  },
+  {
+   "id": "construction_mgmt",
+   "name": "Construction & Real Estate Management",
+   "discipline": "eng_civil",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 0.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 0.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "real estate",
+    "quantity surveying",
+    "facilities management"
+   ],
+   "functions": [
+    "operations",
+    "trades",
+    "business"
+   ],
+   "categories": [
+    "trades/construction",
+    "operations/facilities"
+   ],
+   "skills": [
+    "primavera",
+    "quantity estimation",
+    "advanced excel",
+    "bim",
+    "construction scheduling"
+   ],
+   "topics": [
+    "project management"
+   ],
+   "specialisations": [
+    {
+     "name": "Construction Project Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Construction Economics & Quantity Surveying",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Real Estate & Urban Infrastructure",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Facilities Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "urban_planning",
+   "name": "Urban & Regional Planning",
+   "discipline": "arch",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Plan",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Plan",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "public",
+    "engineering"
+   ],
+   "categories": [
+    "public/urban"
+   ],
+   "skills": [
+    "qgis",
+    "arcgis",
+    "autocad",
+    "remote sensing",
+    "urban planning",
+    "policy analysis"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Urban Design & Development",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Transport Planning",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "environmental_eng",
+   "name": "Environmental Science & Engineering",
+   "discipline": "geo_env",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "environment",
+    "sustainability"
+   ],
+   "functions": [
+    "engineering",
+    "public"
+   ],
+   "categories": [
+    "public/development",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "environmental impact assessment",
+    "esg reporting",
+    "life cycle assessment",
+    "qgis",
+    "python",
+    "hse management"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Environmental Health Safety & Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Water Technology & Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Environmental Biotechnology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "chem_eng",
+   "name": "Chemical Engineering",
+   "discipline": "eng_chem",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "thermodynamics",
+    "heat transfer",
+    "fluid mechanics",
+    "pumps and compressors",
+    "gmp",
+    "hplc",
+    "six sigma",
+    "root cause analysis",
+    "matlab",
+    "pressure vessel design",
+    "lean manufacturing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Process Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Petroleum",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "chemical"
+  },
+  {
+   "id": "materials",
+   "name": "Materials Science & Nanotechnology",
+   "discipline": "eng_chem",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "nanotechnology",
+    "nanoscience"
+   ],
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "data_ai/research"
+   ],
+   "skills": [
+    "matlab",
+    "python",
+    "lab techniques",
+    "hplc"
+   ],
+   "topics": [
+    "spectroscopy"
+   ],
+   "specialisations": [
+    {
+     "name": "Nanomedicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Materials & Devices",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Photonics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "food_tech",
+   "name": "Food Science & Technology",
+   "discipline": "agri",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "food technology"
+   ],
+   "functions": [
+    "operations",
+    "healthcare",
+    "public"
+   ],
+   "categories": [
+    "operations/manufacturing",
+    "healthcare/biotech",
+    "public/development"
+   ],
+   "skills": [
+    "food safety",
+    "haccp",
+    "quality assurance",
+    "lab techniques",
+    "six sigma",
+    "hplc"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Food Processing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Food Biotechnology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "space_sci",
+   "name": "Space Science & Technology",
+   "discipline": "eng_frontier",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "engineering/hardware"
+   ],
+   "skills": [
+    "matlab",
+    "python",
+    "signal processing",
+    "aircraft structures",
+    "remote sensing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Astrobiology & Space Sciences",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "nuclear",
+   "name": "Nuclear Science & Technology",
+   "discipline": "eng_frontier",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "engineering/hardware"
+   ],
+   "skills": [
+    "matlab",
+    "python",
+    "thermodynamics"
+   ],
+   "topics": [
+    "radiation safety"
+   ],
+   "specialisations": [
+    {
+     "name": "Medical Physics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Radiation Technology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "energy",
+   "name": "Renewable & Solar Energy",
+   "discipline": "eng_frontier",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "trades/electrical_trade"
+   ],
+   "skills": [
+    "solar pv design",
+    "power systems",
+    "pvsyst",
+    "matlab",
+    "thermodynamics"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Solar & Alternate Energy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Electric Vehicle Technology",
+     "skills": [
+      "battery management systems"
+     ],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "quantum",
+   "name": "Quantum Technologies",
+   "discipline": "eng_frontier",
+   "levels": {
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "engineering/hardware"
+   ],
+   "skills": [
+    "python",
+    "matlab",
+    "signal processing"
+   ],
+   "topics": [
+    "linear algebra"
+   ],
+   "specialisations": [
+    {
+     "name": "Quantum Communication",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Quantum Sensors",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Quantum Materials",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "defence_tech",
+   "name": "Defence Technology",
+   "discipline": "eng_frontier",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "public"
+   ],
+   "categories": [
+    "public/defence",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "matlab",
+    "python",
+    "signal processing",
+    "rf design"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "mbbs",
+   "name": "Medicine (MBBS)",
+   "discipline": "medicine",
+   "levels": {
+    "ug": [
+     {
+      "degree": "MBBS",
+      "years": 5.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "MBBS",
+    "medicine"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/physician",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "patient assessment",
+    "patient care",
+    "bls",
+    "acls",
+    "ecg interpretation",
+    "emergency medicine"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "md_ms",
+   "name": "Postgraduate Medicine & Surgery (MD / MS / DM / MCh)",
+   "discipline": "medicine",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MD",
+      "years": 3.0
+     },
+     {
+      "degree": "MS",
+      "years": 3.0
+     },
+     {
+      "degree": "DM",
+      "years": 3.0
+     },
+     {
+      "degree": "MCh",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "MD",
+    "MS",
+    "DM",
+    "MCh",
+    "residency",
+    "specialist"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/physician"
+   ],
+   "skills": [
+    "patient assessment",
+    "patient care",
+    "clinical research",
+    "ecg interpretation",
+    "critical/icu care"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "General Medicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "General Surgery",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Paediatrics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Obstetrics & Gynaecology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Orthopaedics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Anaesthesiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Radiodiagnosis",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Dermatology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Psychiatry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Ophthalmology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Otorhinolaryngology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pathology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Microbiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmacology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Community Medicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Emergency Medicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cardiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Neurology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Nephrology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Neonatology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical Oncology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Radiation Oncology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Surgical Oncology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Urology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Plastic & Reconstructive Surgery",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Neurosurgery",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cardiothoracic Surgery",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Critical Care Medicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Endocrinology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Gastroenterology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "fellowship",
+   "name": "Clinical Fellowships",
+   "discipline": "medicine",
+   "levels": {
+    "diploma": [
+     {
+      "degree": "Fellowship",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/physician"
+   ],
+   "skills": [
+    "patient care",
+    "clinical research"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Interventional Radiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Spine Surgery",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fetal Medicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Glaucoma",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Gynaecologic Oncology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Regional Anaesthesia",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Advanced GI Endoscopy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Paediatric Haematology-Oncology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Head & Neck Oncology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "ayush",
+   "name": "Ayush, Yoga & Integrative Medicine",
+   "discipline": "sports_wellness",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "yoga",
+    "ayurveda",
+    "naturopathy",
+    "homeopathy",
+    "unani",
+    "siddha",
+    "BAMS",
+    "BHMS",
+    "BUMS"
+   ],
+   "functions": [
+    "healthcare",
+    "hospitality",
+    "media"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "hospitality/beauty_wellness"
+   ],
+   "skills": [
+    "patient care",
+    "physiotherapy"
+   ],
+   "topics": [
+    "counselling",
+    "nutrition & dietetics"
+   ],
+   "specialisations": [
+    {
+     "name": "Yoga Therapy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Panchakarma",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Siddha Varmam Therapy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Yoga Science",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "dental",
+   "name": "Dental Surgery",
+   "discipline": "dental",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BDS",
+      "years": 5.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MDS",
+      "years": 3.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Certificate",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "BDS",
+    "MDS",
+    "dentistry"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/physician"
+   ],
+   "skills": [
+    "patient care",
+    "infection control",
+    "dental hygiene",
+    "sterile technique"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Orthodontics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Periodontology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Prosthodontics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Oral & Maxillofacial Surgery",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Endodontics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Paediatric Dentistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Oral Pathology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Public Health Dentistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Oral Implantology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Aesthetic Dentistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Laser Dentistry",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "nursing_prog",
+   "name": "Nursing",
+   "discipline": "nursing",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "GNM",
+      "years": 3.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Post-Basic",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "B.Sc Nursing",
+    "GNM",
+    "midwifery"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/nursing"
+   ],
+   "skills": [
+    "nursing care",
+    "patient care",
+    "patient assessment",
+    "bls",
+    "acls",
+    "infection control",
+    "wound care",
+    "iv cannulation",
+    "medication reconciliation",
+    "care planning"
+   ],
+   "topics": [
+    "electronic health records (ehr)"
+   ],
+   "specialisations": [
+    {
+     "name": "Critical Care Nursing",
+     "skills": [
+      "critical/icu care"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Emergency & Trauma Care",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical-Surgical Nursing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Paediatric Nursing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Community Health Nursing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Mental Health Nursing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Nurse Practitioner in Critical Care",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "nursing"
+  },
+  {
+   "id": "physio",
+   "name": "Physiotherapy",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BPT",
+      "years": 5.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MPT",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "BPT",
+    "MPT",
+    "physical therapy"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "physiotherapy",
+    "patient assessment",
+    "patient care"
+   ],
+   "topics": [
+    "rehabilitation",
+    "exercise prescription"
+   ],
+   "specialisations": [
+    {
+     "name": "Musculoskeletal Sciences",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Neurosciences",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cardiopulmonary Sciences",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Paediatrics & Neonatal",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sports Sciences",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Geriatrics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Obstetrics & Gynaecology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Oncological Sciences",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Community Rehabilitation",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "ot",
+   "name": "Occupational Therapy",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BOT",
+      "years": 5.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MOT",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "occupational therapy",
+    "patient assessment",
+    "care planning"
+   ],
+   "topics": [
+    "rehabilitation"
+   ],
+   "specialisations": [
+    {
+     "name": "Neuroscience",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Paediatrics & Neonatology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Mental Health",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Hand Therapy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Geriatrics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "mlt",
+   "name": "Medical Laboratory Science",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "MMLS",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "MLT",
+    "pathology technology"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "clinical chemistry",
+    "haematology",
+    "microbiology",
+    "phlebotomy",
+    "lab techniques",
+    "quality assurance"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Medical Biochemistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical Microbiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Haematology & Immunohaematology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "radiology_tech",
+   "name": "Medical Radiology & Imaging Technology",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     },
+     {
+      "degree": "BRTT",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "radiography",
+    "imaging"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "diagnostic imaging",
+    "ct scanning",
+    "mri scanning",
+    "ultrasound",
+    "patient care",
+    "infection control"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Nuclear Medicine Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Radiation Therapy Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "MRI & CT Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Ultrasound",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "optometry",
+   "name": "Optometry & Vision Sciences",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Optom",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Optom",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "patient assessment",
+    "patient care"
+   ],
+   "topics": [
+    "optometry"
+   ],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "audio_slp",
+   "name": "Audiology & Speech-Language Pathology",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "speech therapy",
+    "patient assessment",
+    "care planning",
+    "patient care"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Audiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Speech Language Pathology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "emergency_tech",
+   "name": "Emergency, Critical Care & Perfusion Technology",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "paramedic",
+    "OT technology"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/emergency",
+    "healthcare/allied_health"
+   ],
+   "skills": [
+    "bls",
+    "acls",
+    "patient care",
+    "critical/icu care",
+    "infection control",
+    "ecg interpretation"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Emergency Medical Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Anaesthesia & Operation Theatre Technology",
+     "skills": [
+      "anesthesiology",
+      "surgical assistance"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Cardiac Catheterisation & Interventional Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Perfusion Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Dialysis Therapy",
+     "skills": [
+      "dialysis"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Respiratory Therapy",
+     "skills": [
+      "ventilator management"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Advanced Care Paramedics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Echocardiography",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "physician_assoc",
+   "name": "Physician Associate & Clinical Practice",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "patient assessment",
+    "patient care",
+    "bls"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "health_info",
+   "name": "Health Information & Informatics",
+   "discipline": "pubhealth",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "medical records",
+    "health IT"
+   ],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/health_admin"
+   ],
+   "skills": [
+    "medical coding",
+    "health informatics",
+    "sql",
+    "python"
+   ],
+   "topics": [
+    "electronic health records (ehr)"
+   ],
+   "specialisations": [
+    {
+     "name": "Health Information Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Healthcare IT Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Healthcare Informatics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "nutrition",
+   "name": "Nutrition & Dietetics",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health"
+   ],
+   "skills": [
+    "patient assessment",
+    "care planning",
+    "patient care"
+   ],
+   "topics": [
+    "nutrition & dietetics"
+   ],
+   "specialisations": [
+    {
+     "name": "Clinical Nutrition",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Dietetics & Applied Nutrition",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sports Nutrition",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "exercise_sci",
+   "name": "Exercise & Sports Science",
+   "discipline": "sports_wellness",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.P.Ed",
+      "years": 2.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.P.Ed",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "hospitality",
+    "media"
+   ],
+   "categories": [
+    "media/sports",
+    "healthcare/allied_health"
+   ],
+   "skills": [
+    "patient assessment"
+   ],
+   "topics": [
+    "exercise prescription"
+   ],
+   "specialisations": [
+    {
+     "name": "Sports Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sports Communication",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "prosthetics",
+   "name": "Prosthetics & Orthotics",
+   "discipline": "allied",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "healthcare/emergency"
+   ],
+   "skills": [
+    "patient assessment",
+    "patient care"
+   ],
+   "topics": [
+    "rehabilitation"
+   ],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "pharm",
+   "name": "Pharmacy",
+   "discipline": "pharmacy",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Pharm",
+      "years": 4.0
+     },
+     {
+      "degree": "Pharm.D",
+      "years": 6.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Pharm",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "D.Pharm",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "B.Pharm",
+    "M.Pharm",
+    "Pharm.D",
+    "pharmacology"
+   ],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/pharma"
+   ],
+   "skills": [
+    "pharmacovigilance",
+    "regulatory affairs",
+    "gmp",
+    "good clinical practice",
+    "clinical research",
+    "pharmacy dispensing",
+    "quality assurance",
+    "medical writing",
+    "drug discovery",
+    "hplc"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Pharmaceutics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Industrial Pharmacy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmaceutical Analysis",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmaceutical Chemistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmacology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmacognosy / Phytopharmacy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmacy Practice",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmaceutical Quality Assurance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmaceutical Regulatory Affairs",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmaceutical Biotechnology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Pharmaceutical Technology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "pharmacy"
+  },
+  {
+   "id": "clin_research",
+   "name": "Clinical Research & Regulatory Affairs",
+   "discipline": "pharmacy",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/pharma"
+   ],
+   "skills": [
+    "clinical research",
+    "good clinical practice",
+    "pharmacovigilance",
+    "regulatory affairs",
+    "clinical trials management",
+    "medical writing",
+    "sas programming"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Pharmacovigilance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Clinical Data Management",
+     "skills": [
+      "clinical data management"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Regulatory Affairs",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "public_health",
+   "name": "Public Health",
+   "discipline": "pubhealth",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MPH",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "MPH"
+   ],
+   "functions": [
+    "healthcare",
+    "public"
+   ],
+   "categories": [
+    "healthcare/public_health",
+    "public/development"
+   ],
+   "skills": [
+    "epidemiology",
+    "biostatistics",
+    "public health surveillance",
+    "program evaluation",
+    "survey design",
+    "stata"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Biostatistics",
+     "skills": [
+      "sas programming"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Health Technology Assessment",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Epidemiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Health Economics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "hosp_admin",
+   "name": "Hospital & Healthcare Administration",
+   "discipline": "pubhealth",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MHA",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     },
+     {
+      "degree": "MD",
+      "years": 3.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "healthcare management"
+   ],
+   "functions": [
+    "healthcare",
+    "public"
+   ],
+   "categories": [
+    "healthcare/health_admin"
+   ],
+   "skills": [
+    "hospital administration",
+    "health informatics",
+    "revenue cycle management",
+    "advanced excel"
+   ],
+   "topics": [
+    "project management"
+   ],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "biotech",
+   "name": "Biotechnology",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "molecular biology",
+    "cell culture",
+    "pcr",
+    "elisa",
+    "western blot",
+    "hplc",
+    "bioinformatics",
+    "lab techniques",
+    "gmp"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Industrial Biotechnology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical Biotechnology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Environmental Biotechnology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Food Biotechnology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Plant Molecular Biology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Genome Engineering",
+     "skills": [
+      "crispr"
+     ],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "genomics",
+   "name": "Genetics, Genomics & Molecular Medicine",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "molecular biology",
+    "genomics & ngs analysis",
+    "pcr",
+    "cell culture",
+    "bioinformatics",
+    "crispr",
+    "lab techniques"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Molecular Medicine & Stem Cell Technologies",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Genetic Counselling",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Clinical Embryology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Reproductive Genetics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Translational Medicine",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Molecular Cancer Biology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "bioinformatics",
+   "name": "Bioinformatics & Computational Biology",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "bio informatics",
+    "bio-informatics"
+   ],
+   "functions": [
+    "data_ai",
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "data_ai/research"
+   ],
+   "skills": [
+    "bioinformatics",
+    "python",
+    "genomics & ngs analysis",
+    "sql",
+    "statistics"
+   ],
+   "topics": [
+    "r"
+   ],
+   "specialisations": [
+    {
+     "name": "Systems Biology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Biomolecular Physics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "microbio",
+   "name": "Microbiology, Virology & Immunology",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "microbiology",
+    "lab techniques",
+    "pcr",
+    "elisa",
+    "cell culture"
+   ],
+   "topics": [
+    "good laboratory practice"
+   ],
+   "specialisations": [
+    {
+     "name": "Medical Microbiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Industrial Microbiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Virology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Immunology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "biochem",
+   "name": "Biochemistry & Zoology/Botany",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "lab techniques",
+    "hplc",
+    "pcr",
+    "molecular biology"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Biochemistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Zoology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Botany",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "neuro",
+   "name": "Neurosciences & Cognitive Science",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "data_ai/research",
+    "healthcare/allied_health"
+   ],
+   "skills": [
+    "python",
+    "statistics",
+    "lab techniques",
+    "mental health assessment"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Cognitive Science",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Neuroscience Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Translational Neuroscience",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "basic_med_sci",
+   "name": "Basic Medical Sciences (Anatomy, Physiology, Biochemistry)",
+   "discipline": "life_sci",
+   "levels": {
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare",
+    "data_ai"
+   ],
+   "categories": [
+    "healthcare/biotech",
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "lab techniques",
+    "histology"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Anatomy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Physiology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical Biochemistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical Pharmacology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "physics",
+   "name": "Physics",
+   "discipline": "phys_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "data_ai",
+    "engineering"
+   ],
+   "categories": [
+    "data_ai/data",
+    "data_ai/research"
+   ],
+   "skills": [
+    "python",
+    "matlab",
+    "statistics",
+    "lab techniques",
+    "signal processing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Applied Physics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Astrophysics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Photonics & Quantum Optics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Material Sciences",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Nuclear Physics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Medical Physics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Radiation Technology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "chemistry",
+   "name": "Chemistry",
+   "discipline": "phys_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "data_ai",
+    "engineering"
+   ],
+   "categories": [
+    "healthcare/pharma",
+    "data_ai/research"
+   ],
+   "skills": [
+    "hplc",
+    "lab techniques",
+    "gmp"
+   ],
+   "topics": [
+    "spectroscopy",
+    "good laboratory practice"
+   ],
+   "specialisations": [
+    {
+     "name": "Organic",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Inorganic",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Physical",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Applied Chemistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Molecular Chemistry",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "maths_stats",
+   "name": "Mathematics & Statistics",
+   "discipline": "phys_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "statistics",
+    "maths",
+    "actuarial"
+   ],
+   "functions": [
+    "data_ai",
+    "engineering"
+   ],
+   "categories": [
+    "data_ai/data",
+    "data_ai/research"
+   ],
+   "skills": [
+    "python",
+    "statistics",
+    "sql",
+    "matlab",
+    "time series forecasting"
+   ],
+   "topics": [
+    "r"
+   ],
+   "specialisations": [
+    {
+     "name": "Applied Mathematics & Computing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Statistics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Actuarial Science",
+     "skills": [
+      "actuarial modelling"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Operations Research",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "actuarial",
+   "name": "Actuarial Science",
+   "discipline": "phys_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "finance",
+    "data_ai"
+   ],
+   "categories": [
+    "finance/insurance",
+    "data_ai/data"
+   ],
+   "skills": [
+    "actuarial modelling",
+    "statistics",
+    "python",
+    "sql",
+    "advanced excel",
+    "risk management"
+   ],
+   "topics": [
+    "r"
+   ],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "geology_geo",
+   "name": "Geology, Geography & Geoinformatics",
+   "discipline": "geo_env",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "GIS",
+    "geoinformatics"
+   ],
+   "functions": [
+    "engineering",
+    "public"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "public/development"
+   ],
+   "skills": [
+    "qgis",
+    "arcgis",
+    "remote sensing",
+    "gnss / gps surveying",
+    "python",
+    "spatial analysis"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Applied Geology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "GIS & Remote Sensing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Geo-Informatics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "forensic",
+   "name": "Forensic Science",
+   "discipline": "life_sci",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Com",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "legal",
+    "healthcare"
+   ],
+   "categories": [
+    "legal/compliance",
+    "healthcare/biotech"
+   ],
+   "skills": [
+    "digital forensics",
+    "lab techniques",
+    "legal research"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Cyber Forensics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Forensic Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Forensic Accounting",
+     "skills": [
+      "fraud detection"
+     ],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "law_prog",
+   "name": "Law",
+   "discipline": "law",
+   "levels": {
+    "ug": [
+     {
+      "degree": "LL.B",
+      "years": 3.0
+     },
+     {
+      "degree": "BA LL.B",
+      "years": 5.0
+     },
+     {
+      "degree": "BBA LL.B",
+      "years": 5.0
+     },
+     {
+      "degree": "B.Com LL.B",
+      "years": 5.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "LL.M",
+      "years": 1.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "LLB",
+    "LLM",
+    "legal",
+    "BA LLB",
+    "BBA LLB"
+   ],
+   "functions": [
+    "legal"
+   ],
+   "categories": [
+    "legal/counsel",
+    "legal/compliance",
+    "legal/litigation"
+   ],
+   "skills": [
+    "legal research",
+    "legal writing",
+    "contract drafting & review",
+    "due diligence",
+    "corporate law",
+    "intellectual property",
+    "litigation support",
+    "regulatory compliance",
+    "westlaw",
+    "lexisnexis",
+    "privacy law"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Business & Corporate Law",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Constitutional Law",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Criminal Law",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Intellectual Property",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cyber Law & Cyber Security",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Human Rights",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Tax Law",
+     "skills": [
+      "tax law"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Banking & Insurance Law",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Construction Law & Arbitration",
+     "skills": [
+      "arbitration"
+     ],
+     "topics": []
+    },
+    {
+     "name": "International Investment & Commercial Arbitration",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Data Privacy & Information Technology Law",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "law"
+  },
+  {
+   "id": "mba",
+   "name": "Management (MBA / PGDM)",
+   "discipline": "mgmt",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     },
+     {
+      "degree": "PGDM",
+      "years": 2.0
+     },
+     {
+      "degree": "Executive MBA",
+      "years": 1.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "MBA",
+    "PGDM",
+    "management",
+    "business administration"
+   ],
+   "functions": [
+    "business",
+    "finance",
+    "product",
+    "operations"
+   ],
+   "categories": [
+    "business/bd_strategy",
+    "business/marketing",
+    "business/sales",
+    "operations/bizops"
+   ],
+   "skills": [
+    "financial modelling",
+    "market research",
+    "strategic planning",
+    "stakeholder management",
+    "product roadmapping",
+    "go-to-market strategy",
+    "crm",
+    "advanced excel",
+    "business case development",
+    "change management"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Finance",
+     "skills": [
+      "valuation"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Marketing & Sales",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Human Resources",
+     "skills": [
+      "talent acquisition",
+      "hris platforms"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Business Analytics",
+     "skills": [
+      "sql",
+      "powerbi",
+      "tableau",
+      "python"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Operations & Supply Chain",
+     "skills": [
+      "supply chain planning"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Banking Financial Services & Insurance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "FinTech",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Digital Marketing",
+     "skills": [
+      "seo",
+      "google ads",
+      "google analytics"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Entrepreneurship",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Healthcare & Hospital Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Hospitality Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Media Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Agribusiness",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Real Estate & Urban Infrastructure",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sustainability Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Advertising & PR",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Logistics & Supply Chain Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "mba"
+  },
+  {
+   "id": "bba",
+   "name": "Business Administration (BBA)",
+   "discipline": "mgmt",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     },
+     {
+      "degree": "BBA",
+      "years": 4.0
+     },
+     {
+      "degree": "BBA-MBA Dual",
+      "years": 5.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "BBA",
+    "business",
+    "management undergraduate"
+   ],
+   "functions": [
+    "business",
+    "finance",
+    "operations",
+    "product"
+   ],
+   "categories": [
+    "business/bd_strategy",
+    "business/marketing",
+    "business/sales",
+    "operations/bizops"
+   ],
+   "skills": [
+    "advanced excel",
+    "accounting",
+    "market research",
+    "business development",
+    "financial reporting",
+    "stakeholder management",
+    "crm"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Artificial Intelligence",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Business Analytics",
+     "skills": [
+      "sql",
+      "powerbi"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Business Intelligence & Data Analytics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Banking Financial Services & Insurance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Banking & Finance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Digital Marketing",
+     "skills": [
+      "seo",
+      "google analytics"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Marketing & Sales",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Business Development",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Family Business & Entrepreneurship",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "FinTech",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Healthcare Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Hospital & Healthcare Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Hospitality Services & Events Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Tourism Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sports Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Real Estate & Urban Infrastructure",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Business Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Business Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "International Business",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "supply_chain",
+   "name": "Supply Chain & Logistics",
+   "discipline": "mgmt",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "logistics"
+   ],
+   "functions": [
+    "operations"
+   ],
+   "categories": [
+    "operations/supply_chain"
+   ],
+   "skills": [
+    "supply chain planning",
+    "demand planning",
+    "warehouse management systems",
+    "freight forwarding",
+    "strategic sourcing",
+    "advanced excel",
+    "sap mm"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "biz_analytics",
+   "name": "Business Analytics & Data-driven Management",
+   "discipline": "mgmt",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Com",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "data_ai",
+    "business",
+    "finance"
+   ],
+   "categories": [
+    "data_ai/data",
+    "product/biz_analysis",
+    "business/bd_strategy"
+   ],
+   "skills": [
+    "sql",
+    "powerbi",
+    "tableau",
+    "python",
+    "advanced excel",
+    "statistics"
+   ],
+   "topics": [
+    "r"
+   ],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "marketing_comm",
+   "name": "Marketing, Advertising & Digital Marketing",
+   "discipline": "mgmt",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MA",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "business",
+    "media"
+   ],
+   "categories": [
+    "business/marketing",
+    "business/comms"
+   ],
+   "skills": [
+    "seo",
+    "google ads",
+    "social media strategy",
+    "content marketing",
+    "copywriting",
+    "google analytics",
+    "email marketing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Digital & Creative Marketing",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Advertising & PR",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Public Relations & Event Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "hr",
+   "name": "Human Resources & Organisational Behaviour",
+   "discipline": "mgmt",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     },
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "people"
+   ],
+   "categories": [
+    "people/hrbp",
+    "people/recruiting"
+   ],
+   "skills": [
+    "talent acquisition",
+    "employee relations",
+    "hris platforms",
+    "performance management",
+    "labour law"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Organisational Psychology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "entrepreneurship",
+   "name": "Entrepreneurship & Innovation",
+   "discipline": "mgmt",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "business",
+    "product"
+   ],
+   "categories": [
+    "business/bd_strategy"
+   ],
+   "skills": [
+    "business case development",
+    "market research",
+    "financial modelling",
+    "go-to-market strategy"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Family Business",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "bcom",
+   "name": "Commerce (B.Com / M.Com)",
+   "discipline": "commerce",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Com",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Com",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Com",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "B.Com",
+    "M.Com",
+    "commerce",
+    "accounting"
+   ],
+   "functions": [
+    "finance",
+    "business"
+   ],
+   "categories": [
+    "finance/accounting",
+    "finance/corpfin",
+    "finance/tax",
+    "finance/fin_ops"
+   ],
+   "skills": [
+    "advanced excel",
+    "accounting",
+    "tally prime",
+    "gst",
+    "taxation",
+    "financial reporting",
+    "budgeting and forecasting",
+    "audit",
+    "sap fico",
+    "quickbooks",
+    "business development"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Banking & Finance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Capital Markets",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Corporate Accounting",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Corporate Secretaryship",
+     "skills": [
+      "company secretarial practice"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Business Analytics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "FinTech & Data Analytics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Financial Analytics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Finance & Accounting",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Forensic Accounting",
+     "skills": [
+      "fraud detection"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Banking & Capital Markets",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Professional (CA/CMA integrated)",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "bba_commerce"
+  },
+  {
+   "id": "accounting_acca",
+   "name": "Accounting, Audit & Professional Qualifications (ACCA / CA / CMA / CFA)",
+   "discipline": "commerce",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Com",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Com",
+      "years": 2.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Professional",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "ACCA",
+    "CA",
+    "CMA",
+    "CFA"
+   ],
+   "functions": [
+    "finance"
+   ],
+   "categories": [
+    "finance/accounting",
+    "finance/tax"
+   ],
+   "skills": [
+    "ifrs",
+    "audit",
+    "taxation",
+    "financial reporting",
+    "advanced excel",
+    "internal audit",
+    "gst"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "ACCA Integrated",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Chartered Accountancy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cost & Management Accounting",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "economics",
+   "name": "Economics",
+   "discipline": "commerce",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "finance",
+    "data_ai",
+    "public"
+   ],
+   "categories": [
+    "finance/research_fin",
+    "data_ai/data",
+    "public/policy"
+   ],
+   "skills": [
+    "stata",
+    "python",
+    "statistics",
+    "advanced excel",
+    "policy analysis"
+   ],
+   "topics": [
+    "r",
+    "econometrics",
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Business Economics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Financial Economics",
+     "skills": [
+      "financial modelling"
+     ],
+     "topics": []
+    },
+    {
+     "name": "Health Economics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Development Studies",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Economics, Mathematics & Statistics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "banking_fin",
+   "name": "Banking, Financial Markets & FinTech",
+   "discipline": "commerce",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Com",
+      "years": 3.0
+     },
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "finance"
+   ],
+   "categories": [
+    "finance/markets",
+    "finance/ib",
+    "finance/fintech",
+    "finance/credit_risk"
+   ],
+   "skills": [
+    "financial modelling",
+    "valuation",
+    "advanced excel",
+    "bloomberg terminal",
+    "risk management",
+    "kyc"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Capital Markets",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Financial Services & Markets",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "FinTech",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Financial Technology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "insurance_risk",
+   "name": "Insurance & Risk Management",
+   "discipline": "commerce",
+   "levels": {
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ],
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "finance"
+   ],
+   "categories": [
+    "finance/insurance"
+   ],
+   "skills": [
+    "underwriting",
+    "risk management",
+    "claims adjudication",
+    "advanced excel"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion Design, Technology & Management",
+   "discipline": "design",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Des",
+      "years": 4.0
+     },
+     {
+      "degree": "B.FTech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Des",
+      "years": 2.0
+     },
+     {
+      "degree": "MA",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "fashion",
+    "textile",
+    "apparel"
+   ],
+   "functions": [
+    "design",
+    "business",
+    "hospitality"
+   ],
+   "categories": [
+    "design/product_design",
+    "design/industrial_design",
+    "hospitality/retail_ops"
+   ],
+   "skills": [
+    "adobe creative suite",
+    "illustrator",
+    "photoshop",
+    "typography",
+    "retail merchandising"
+   ],
+   "topics": [
+    "garment construction",
+    "trend forecasting"
+   ],
+   "specialisations": [
+    {
+     "name": "Fashion Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Communication",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Styling & Image Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Textile Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Textile Product Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Retail Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion Business Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Luxury Brand Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "interior",
+   "name": "Interior Design",
+   "discipline": "design",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Des",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Des",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Interior Design",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "design",
+    "media"
+   ],
+   "categories": [
+    "design/product_design",
+    "design/industrial_design"
+   ],
+   "skills": [
+    "autocad",
+    "sketchup",
+    "revit",
+    "v-ray",
+    "space planning",
+    "interior design",
+    "adobe creative suite"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "product_ux",
+   "name": "Product, Industrial & UX Design",
+   "discipline": "design",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Des",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Des",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "UX",
+    "UI",
+    "industrial design"
+   ],
+   "functions": [
+    "design",
+    "media"
+   ],
+   "categories": [
+    "design/product_design",
+    "design/industrial_design"
+   ],
+   "skills": [
+    "figma",
+    "user research",
+    "wireframing",
+    "prototyping",
+    "design systems",
+    "solidworks",
+    "adobe creative suite",
+    "usability testing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Product Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "User Experience Design",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Design Computation",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sustainable Design",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "visual_comm",
+   "name": "Visual Communication & Graphic Design",
+   "discipline": "design",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BFA",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Des",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MFA",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Des",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "graphic design"
+   ],
+   "functions": [
+    "design",
+    "media"
+   ],
+   "categories": [
+    "design/graphic",
+    "design/motion_video"
+   ],
+   "skills": [
+    "adobe creative suite",
+    "photoshop",
+    "illustrator",
+    "typography",
+    "indesign",
+    "figma",
+    "motion graphics",
+    "ui design",
+    "user research",
+    "design systems",
+    "wireframing",
+    "prototyping",
+    "after effects"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Animation",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Applied Arts",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Visual Communication",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Graphic Design & Digital Media Marketing",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "design"
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "discipline": "arch",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Arch",
+      "years": 5.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Arch",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "B.Arch",
+    "M.Arch"
+   ],
+   "functions": [
+    "design",
+    "engineering",
+    "public"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "design/industrial_design"
+   ],
+   "skills": [
+    "autocad",
+    "revit",
+    "sketchup",
+    "rhino",
+    "bim",
+    "lumion",
+    "adobe creative suite"
+   ],
+   "topics": [
+    "architectural design"
+   ],
+   "specialisations": [
+    {
+     "name": "Urban Design & Development",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Energy & Environment",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sustainable Design",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "hotel_mgmt",
+   "name": "Hotel & Hospitality Management",
+   "discipline": "hospitality",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BHM",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MHM",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "BHM",
+    "hotel management",
+    "hospitality"
+   ],
+   "functions": [
+    "hospitality"
+   ],
+   "categories": [
+    "hospitality/hotel_ops",
+    "hospitality/fnb",
+    "hospitality/travel",
+    "hospitality/events"
+   ],
+   "skills": [
+    "front desk & guest services",
+    "food & beverage service",
+    "housekeeping operations",
+    "culinary skills",
+    "event planning & coordination",
+    "property management systems",
+    "revenue management",
+    "haccp",
+    "guest relations"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Hospitality Service Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Culinary Science",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Events Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Hotel Operations",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Revenue Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": "hospitality"
+  },
+  {
+   "id": "culinary",
+   "name": "Culinary Arts & Food Studies",
+   "discipline": "hospitality",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MA",
+      "years": 2.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "hospitality"
+   ],
+   "categories": [
+    "hospitality/fnb"
+   ],
+   "skills": [
+    "culinary skills",
+    "haccp",
+    "food safety",
+    "food & beverage service",
+    "menu planning"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Indian Cuisine & Food Culture",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Bakery & Patisserie",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "tourism",
+   "name": "Tourism & Travel Management",
+   "discipline": "hospitality",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MA",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     },
+     {
+      "degree": "Master of Tourism",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "hospitality",
+    "operations"
+   ],
+   "categories": [
+    "hospitality/travel",
+    "operations/maritime_aviation"
+   ],
+   "skills": [
+    "customer service",
+    "event planning & coordination",
+    "advanced excel",
+    "guest relations"
+   ],
+   "topics": [
+    "travel operations"
+   ],
+   "specialisations": [
+    {
+     "name": "Tourism Administration",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Travel & Tourism Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Aviation & Airport Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "journalism",
+   "name": "Journalism & Mass Communication",
+   "discipline": "media",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "mass communication",
+    "media"
+   ],
+   "functions": [
+    "media",
+    "design",
+    "business"
+   ],
+   "categories": [
+    "media/journalism",
+    "business/comms",
+    "media/creator"
+   ],
+   "skills": [
+    "content writing",
+    "copywriting",
+    "video editing",
+    "social media strategy",
+    "adobe premiere pro",
+    "news writing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Media & Communication",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Advertising & PR",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Digital Media",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Broadcast Journalism",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sports Communication",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "film",
+   "name": "Film, Television & Web Series",
+   "discipline": "media",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "acting",
+    "cinema"
+   ],
+   "functions": [
+    "media",
+    "design",
+    "business"
+   ],
+   "categories": [
+    "media/film_tv"
+   ],
+   "skills": [
+    "adobe premiere pro",
+    "video editing",
+    "storyboarding",
+    "after effects",
+    "scriptwriting",
+    "cinematography"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Film Making",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Film & TV Production",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Film, TV & OTT Production",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Acting",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Multimedia & Gaming",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "animation_vfx",
+   "name": "Animation, VFX & Game Design",
+   "discipline": "media",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Des",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "gaming",
+    "VFX"
+   ],
+   "functions": [
+    "media",
+    "design"
+   ],
+   "categories": [
+    "media/gaming",
+    "design/motion_video"
+   ],
+   "skills": [
+    "blender",
+    "maya",
+    "after effects",
+    "unreal engine",
+    "storyboarding",
+    "3d modelling",
+    "adobe creative suite"
+   ],
+   "topics": [
+    "unity"
+   ],
+   "specialisations": [
+    {
+     "name": "Animation & Visual Graphics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Visual Effects, Animation & Comics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Game Design & Development",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Animation & VFX",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "fine_arts",
+   "name": "Fine Arts",
+   "discipline": "arts",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BFA",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MFA",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "design",
+    "media"
+   ],
+   "categories": [
+    "design/graphic",
+    "design/photography"
+   ],
+   "skills": [
+    "adobe creative suite",
+    "photoshop",
+    "illustrator"
+   ],
+   "topics": [
+    "drawing",
+    "art direction"
+   ],
+   "specialisations": [
+    {
+     "name": "Painting",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Applied Arts",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sculpture",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Photography",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "performing_arts",
+   "name": "Performing Arts (Music, Dance, Theatre)",
+   "discipline": "arts",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.P.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MPA",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "media"
+   ],
+   "categories": [
+    "media/creator"
+   ],
+   "skills": [],
+   "topics": [
+    "performance",
+    "music production"
+   ],
+   "specialisations": [
+    {
+     "name": "Hindustani Music (Vocal)",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Instrumental Music",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Tabla",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Dance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Theatre",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "english_lang",
+   "name": "English & Foreign Languages",
+   "discipline": "humanities",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "english",
+    "languages",
+    "linguistics"
+   ],
+   "functions": [
+    "public",
+    "education",
+    "business",
+    "media"
+   ],
+   "categories": [
+    "media/journalism",
+    "business/comms",
+    "education/higher_ed"
+   ],
+   "skills": [
+    "content writing",
+    "copywriting"
+   ],
+   "topics": [
+    "translation",
+    "editing"
+   ],
+   "specialisations": [
+    {
+     "name": "English Literature",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "French",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "German",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Spanish",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sanskrit",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Applied Linguistics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Chinese",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Japanese",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "social_sci",
+   "name": "Political Science, Sociology, History & International Relations",
+   "discipline": "humanities",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "public",
+    "education"
+   ],
+   "categories": [
+    "public/policy",
+    "public/diplomacy",
+    "public/development",
+    "public/defence"
+   ],
+   "skills": [
+    "policy analysis",
+    "qualitative research",
+    "survey design",
+    "stata",
+    "programme evaluation",
+    "grant writing",
+    "public administration"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Political Science",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sociology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "History",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Philosophy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Geography",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Anthropology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "International Relations",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Public Policy & Governance",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Gender Studies",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Development Studies",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Geopolitics & International Relations",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Defence & Strategic Studies",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Philosophy, Politics & Economics",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "liberal_arts",
+   "name": "Liberal Arts",
+   "discipline": "humanities",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "public",
+    "education",
+    "business",
+    "media"
+   ],
+   "categories": [
+    "public/policy",
+    "public/development",
+    "education/higher_ed",
+    "business/comms"
+   ],
+   "skills": [
+    "content writing",
+    "policy analysis",
+    "qualitative research"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "public_admin",
+   "name": "Public Administration",
+   "discipline": "humanities",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "public"
+   ],
+   "categories": [
+    "public/policy"
+   ],
+   "skills": [
+    "policy analysis",
+    "public administration",
+    "public finance",
+    "e-governance"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "library_sci",
+   "name": "Library & Information Science",
+   "discipline": "library",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Lib.I.Sc",
+      "years": 1.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Lib.I.Sc",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "education",
+    "public"
+   ],
+   "categories": [
+    "education/higher_ed"
+   ],
+   "skills": [],
+   "topics": [
+    "cataloguing"
+   ],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "psychology",
+   "name": "Psychology",
+   "discipline": "psych",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.A.",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.A.",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Psy.D",
+      "years": 4.0
+     },
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "clinical psychology",
+    "counselling"
+   ],
+   "functions": [
+    "healthcare",
+    "education",
+    "public",
+    "people"
+   ],
+   "categories": [
+    "healthcare/allied_health",
+    "people/hrbp",
+    "education/school_teaching"
+   ],
+   "skills": [
+    "mental health assessment",
+    "qualitative research",
+    "survey design",
+    "care planning"
+   ],
+   "topics": [
+    "counselling",
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Clinical Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Counselling Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Applied Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Organisational Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Forensic Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Rehabilitation Psychology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Psycho-Oncology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Business Psychology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "social_work",
+   "name": "Social Work",
+   "discipline": "psych",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BSW",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MSW",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "public",
+    "healthcare"
+   ],
+   "categories": [
+    "public/development"
+   ],
+   "skills": [
+    "case management",
+    "programme evaluation",
+    "grant writing",
+    "community outreach",
+    "qualitative research"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Medical & Psychiatric Social Work",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Community Development",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "education_prog",
+   "name": "Education (B.Ed / M.Ed / Special Education)",
+   "discipline": "education",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Ed",
+      "years": 2.0
+     },
+     {
+      "degree": "B.El.Ed",
+      "years": 4.0
+     },
+     {
+      "degree": "Integrated B.A. B.Ed",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Ed",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "Diploma",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "B.Ed",
+    "teacher training",
+    "special education"
+   ],
+   "functions": [
+    "education"
+   ],
+   "categories": [
+    "education/school_teaching",
+    "education/higher_ed",
+    "education/edu_admin"
+   ],
+   "skills": [
+    "curriculum design",
+    "lesson planning",
+    "classroom management",
+    "assessment design",
+    "special education",
+    "instructional design"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Special Education (Autism, Learning Disability, Intellectual Disability)",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Elementary Education",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Early Childhood Education",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Physical Education",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Global Teaching & Learning",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "agri_sci",
+   "name": "Agriculture & Horticulture",
+   "discipline": "agri",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "operations",
+    "healthcare",
+    "public"
+   ],
+   "categories": [
+    "operations/manufacturing",
+    "healthcare/biotech",
+    "public/development"
+   ],
+   "skills": [
+    "lab techniques",
+    "food safety",
+    "advanced excel"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Agronomy",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Horticulture (Post Harvest Technology)",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Agricultural Extension & Communication",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Organic Agriculture",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Agribusiness",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "forestry",
+   "name": "Forestry & Wildlife Science",
+   "discipline": "agri",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "public",
+    "operations"
+   ],
+   "categories": [
+    "public/development"
+   ],
+   "skills": [
+    "qgis",
+    "remote sensing",
+    "environmental impact assessment"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Wildlife Science",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "veterinary",
+   "name": "Veterinary Science",
+   "discipline": "agri",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BVSc",
+      "years": 5.5
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MVSc",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "healthcare"
+   ],
+   "categories": [
+    "healthcare/veterinary"
+   ],
+   "skills": [
+    "veterinary medicine",
+    "patient assessment"
+   ],
+   "topics": [],
+   "specialisations": [],
+   "preset_id": null
+  },
+  {
+   "id": "aviation",
+   "name": "Aviation, Pilot Training & Airport Operations",
+   "discipline": "hospitality",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     },
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "Diploma",
+      "years": 1.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "pilot",
+    "cabin crew",
+    "aircraft maintenance",
+    "airport management"
+   ],
+   "functions": [
+    "operations",
+    "hospitality"
+   ],
+   "categories": [
+    "operations/maritime_aviation",
+    "operations/maritime_aviation/aviation_crew",
+    "operations/maritime_aviation/ground_ops",
+    "operations/maritime_aviation/aircraft_maint"
+   ],
+   "skills": [
+    "customer service",
+    "guest relations",
+    "advanced excel"
+   ],
+   "topics": [
+    "safety management"
+   ],
+   "specialisations": [
+    {
+     "name": "Commercial Pilot Licence",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Aircraft Maintenance Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Airport & Ground Operations",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cabin Crew & Inflight Service",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Air Traffic & Aviation Safety",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "mining_metallurgy",
+   "name": "Mining, Petroleum & Metallurgical Engineering",
+   "discipline": "eng_chem",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "mining",
+    "petroleum",
+    "metallurgy",
+    "ceramic"
+   ],
+   "functions": [
+    "engineering",
+    "operations"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "engineering/core_eng/energy",
+    "operations/manufacturing"
+   ],
+   "skills": [
+    "autocad",
+    "matlab",
+    "root cause analysis",
+    "thermodynamics"
+   ],
+   "topics": [
+    "project management"
+   ],
+   "specialisations": [
+    {
+     "name": "Mining Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Petroleum Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Metallurgical & Materials Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Ceramic Engineering",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "textile_polymer",
+   "name": "Textile, Leather, Polymer & Packaging Technology",
+   "discipline": "eng_chem",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "Diploma",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "textile",
+    "leather",
+    "polymer",
+    "packaging",
+    "printing"
+   ],
+   "functions": [
+    "operations",
+    "engineering"
+   ],
+   "categories": [
+    "operations/manufacturing",
+    "operations/manufacturing/quality",
+    "engineering/core_eng/industrial"
+   ],
+   "skills": [
+    "lean manufacturing",
+    "six sigma",
+    "root cause analysis"
+   ],
+   "topics": [
+    "project management"
+   ],
+   "specialisations": [
+    {
+     "name": "Textile Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Leather Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Polymer Science & Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Packaging Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Printing Technology",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "vocational",
+   "name": "Vocational & Skill Programmes (B.Voc / ITI / Skill Diplomas)",
+   "discipline": "eng_mech",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Voc",
+      "years": 3.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "Diploma",
+      "years": 2.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "ITI Trade Certificate",
+      "years": 2.0
+     },
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "B.Voc",
+    "ITI",
+    "skill diploma",
+    "trade certificate"
+   ],
+   "functions": [
+    "trades",
+    "engineering"
+   ],
+   "categories": [
+    "trades/electrical_trade",
+    "trades/mech_trade",
+    "trades/auto_trade",
+    "trades/construction",
+    "engineering/it_support"
+   ],
+   "skills": [
+    "plc / scada",
+    "motor control",
+    "customer service"
+   ],
+   "topics": [
+    "safety management"
+   ],
+   "specialisations": [
+    {
+     "name": "Automobile & Mechanical Trades",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Electrical & Electronics Trades",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Healthcare & Wellness Skills",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Retail & Customer Operations",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "IT & Networking Support",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Construction & Building Trades",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "professional_courses",
+   "name": "Company Secretary, Cost & Management Accounting and Other Professional Courses",
+   "discipline": "commerce",
+   "levels": {
+    "ug": [
+     {
+      "degree": "Professional",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "Professional",
+      "years": 2.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "company secretary",
+    "CS",
+    "CMA",
+    "ICSI",
+    "ICMAI"
+   ],
+   "functions": [
+    "finance",
+    "legal"
+   ],
+   "categories": [
+    "finance",
+    "legal/compliance"
+   ],
+   "skills": [
+    "financial reporting",
+    "taxation",
+    "advanced excel",
+    "regulatory compliance"
+   ],
+   "topics": [
+    "auditing"
+   ],
+   "specialisations": [
+    {
+     "name": "Company Secretary (CS)",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Cost & Management Accountancy (CMA)",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Chartered Accountancy Foundation",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Certified Financial Planner",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Insolvency & Corporate Governance",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "animal_husbandry",
+   "name": "Dairy, Fisheries & Animal Husbandry",
+   "discipline": "agri",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Tech",
+      "years": 4.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 4.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "dairy",
+    "fisheries",
+    "poultry",
+    "animal husbandry"
+   ],
+   "functions": [
+    "operations",
+    "public"
+   ],
+   "categories": [
+    "operations/manufacturing",
+    "public/development"
+   ],
+   "skills": [
+    "quality assurance",
+    "lab techniques"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Dairy Technology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fisheries Science",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Animal Husbandry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Poultry Science",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "event_sports_mgmt",
+   "name": "Event, Sports & Entertainment Management",
+   "discipline": "hospitality",
+   "levels": {
+    "ug": [
+     {
+      "degree": "BBA",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MBA",
+      "years": 2.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "PG Diploma",
+      "years": 1.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "event management",
+    "sports management",
+    "entertainment"
+   ],
+   "functions": [
+    "hospitality",
+    "media"
+   ],
+   "categories": [
+    "hospitality/events",
+    "media/sports"
+   ],
+   "skills": [
+    "event planning & coordination",
+    "customer service",
+    "social media strategy",
+    "advanced excel"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Event Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sports Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Entertainment & Live Production",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Wedding & Hospitality Events",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "beauty_cosmetology",
+   "name": "Cosmetology, Beauty & Wellness",
+   "discipline": "sports_wellness",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.Voc",
+      "years": 3.0
+     },
+     {
+      "degree": "B.Sc",
+      "years": 3.0
+     }
+    ],
+    "diploma": [
+     {
+      "degree": "Diploma",
+      "years": 1.0
+     }
+    ],
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "cosmetology",
+    "beauty",
+    "spa",
+    "salon"
+   ],
+   "functions": [
+    "hospitality"
+   ],
+   "categories": [
+    "hospitality/beauty_wellness"
+   ],
+   "skills": [
+    "customer service",
+    "guest relations"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Cosmetology & Skin Care",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Hair & Makeup Artistry",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Spa & Wellness Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "ocean_atmos",
+   "name": "Oceanography, Atmospheric & Polar Sciences",
+   "discipline": "geo_env",
+   "levels": {
+    "pg": [
+     {
+      "degree": "M.Sc",
+      "years": 2.0
+     },
+     {
+      "degree": "M.Tech",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "oceanography",
+    "meteorology",
+    "climate science",
+    "marine biology"
+   ],
+   "functions": [
+    "public",
+    "engineering"
+   ],
+   "categories": [
+    "public/development",
+    "engineering/core_eng"
+   ],
+   "skills": [
+    "remote sensing",
+    "qgis",
+    "python",
+    "matlab"
+   ],
+   "topics": [
+    "research methodology"
+   ],
+   "specialisations": [
+    {
+     "name": "Physical Oceanography",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Marine Biology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Atmospheric & Climate Science",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Remote Sensing & Polar Studies",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "indian_languages",
+   "name": "Indian, Classical & Regional Languages and Religious Studies",
+   "discipline": "humanities",
+   "levels": {
+    "ug": [
+     {
+      "degree": "B.A.",
+      "years": 3.0
+     }
+    ],
+    "pg": [
+     {
+      "degree": "MA",
+      "years": 2.0
+     }
+    ],
+    "doctoral": [
+     {
+      "degree": "Ph.D",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [
+    "hindi",
+    "sanskrit",
+    "tamil",
+    "urdu",
+    "theology",
+    "regional language"
+   ],
+   "functions": [
+    "education",
+    "media"
+   ],
+   "categories": [
+    "education",
+    "media/journalism"
+   ],
+   "skills": [],
+   "topics": [
+    "translation",
+    "technical writing"
+   ],
+   "specialisations": [
+    {
+     "name": "Hindi",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Sanskrit & Indology",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Tamil, Telugu, Kannada, Malayalam & other regional languages",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Urdu & Persian",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Religious & Cultural Studies",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "ccna_diploma",
+   "name": "Polytechnic & Diploma Engineering",
+   "discipline": "eng_mech",
+   "levels": {
+    "diploma": [
+     {
+      "degree": "Diploma",
+      "years": 3.0
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "engineering",
+    "trades"
+   ],
+   "categories": [
+    "engineering/core_eng",
+    "trades/mech_trade",
+    "trades/electrical_trade"
+   ],
+   "skills": [
+    "autocad",
+    "solidworks",
+    "python",
+    "electrical installation",
+    "circuit design"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Computer Science & IT",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Engineering",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Fashion",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Management",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  },
+  {
+   "id": "cert_skills",
+   "name": "Short Certificates & Skilling",
+   "discipline": "eng_cs",
+   "levels": {
+    "certificate": [
+     {
+      "degree": "Certificate",
+      "years": 0.5
+     }
+    ]
+   },
+   "sources": [
+    "r"
+   ],
+   "aliases": [],
+   "functions": [
+    "data_ai",
+    "business"
+   ],
+   "categories": [
+    "data_ai/data",
+    "business/marketing"
+   ],
+   "skills": [
+    "advanced excel",
+    "sql",
+    "python",
+    "powerbi",
+    "content writing"
+   ],
+   "topics": [],
+   "specialisations": [
+    {
+     "name": "Business Analytics",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Photography",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Podcast & Vodcast",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Real Estate Management",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Life Skills Training",
+     "skills": [],
+     "topics": []
+    },
+    {
+     "name": "Data Science",
+     "skills": [],
+     "topics": []
+    }
+   ],
+   "preset_id": null
+  }
+ ]
+}
