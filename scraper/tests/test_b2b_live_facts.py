@@ -30,11 +30,13 @@ class LiveFacts(unittest.TestCase):
     def setUp(self):
         self.saved, self.js = copy.deepcopy(b2b_pages.FACTS), b2b_pages.DAYS_JS
         dashboard._b2b_live_day = None
+        dashboard._b2b_retry_at = 0.0
         dashboard._render_b2b_page.cache_clear()
 
     def tearDown(self):
         b2b_pages.FACTS.clear(); b2b_pages.FACTS.update(self.saved); b2b_pages.DAYS_JS = self.js
         dashboard._b2b_live_day = None
+        dashboard._b2b_retry_at = 0.0
         dashboard._render_b2b_page.cache_clear()
 
     def test_build_b2b_reads_the_five_figures(self):
@@ -73,6 +75,9 @@ class LiveFacts(unittest.TestCase):
                 mock.patch.object(public_numbers, "build_b2b", side_effect=RuntimeError("down")):
             dashboard.refresh_b2b_facts()
         self.assertIsNone(dashboard._b2b_live_day)
+        with mock.patch.object(dashboard, "db_pool", mock.MagicMock()) as pool:
+            dashboard.refresh_b2b_facts()  # inside the 60 s back-off: no new read
+            pool.getconn.assert_not_called()
         self.assertEqual(b2b_pages.FACTS, self.saved)
 
 

@@ -12308,28 +12308,39 @@ _B2B_HEADER = b2b_pages.header_html(re.search(r'<a [^>]*class="logo".*?</a>', _S
 
 
 _b2b_live_day = None
+_b2b_retry_at = 0.0
+_b2b_lock = threading.Lock()
 
 
 def refresh_b2b_facts(today=None):
     """Read the B2B page's live-countable figures from the database once a day (b2b_pages.apply_live).
-    A failed or absent read keeps the dated FACTS and is retried on the next call, not cached."""
-    global _b2b_live_day
+    One reader at a time (others keep serving the current FACTS); a failed read is not retried for
+    60 s and is capped at 20 s by statement_timeout."""
+    global _b2b_live_day, _b2b_retry_at
     today = today or datetime.date.today()
-    if _b2b_live_day == today or not db_pool:
+    if _b2b_live_day == today or not db_pool or time.time() < _b2b_retry_at:
+        return
+    if not _b2b_lock.acquire(blocking=False):
         return
     try:
+        if _b2b_live_day == today:
+            return
         conn = db_pool.getconn()
         try:
             with conn.cursor() as cur:
+                cur.execute("SET LOCAL statement_timeout = '20s'")
                 live = public_numbers.build_b2b(cur)
+            conn.rollback()
         finally:
             db_pool.putconn(conn)
+        if b2b_pages.apply_live(live):
+            _b2b_live_day = today
+            _render_b2b_page.cache_clear()
     except Exception as e:
+        _b2b_retry_at = time.time() + 60
         log.warning(f"B2B live figures not read, keeping the dated ones: {e}")
-        return
-    if b2b_pages.apply_live(live):
-        _b2b_live_day = today
-        _render_b2b_page.cache_clear()
+    finally:
+        _b2b_lock.release()
 
 
 def render_b2b_page(audience=None):
