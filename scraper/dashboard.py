@@ -12307,8 +12307,34 @@ def render_watch_page(slug: str) -> str:
 _B2B_HEADER = b2b_pages.header_html(re.search(r'<a [^>]*class="logo".*?</a>', _SITE_HEADER, re.S).group(0))
 
 
+_b2b_live_day = None
+
+
+def refresh_b2b_facts(today=None):
+    """Read the B2B page's live-countable figures from the database once a day (b2b_pages.apply_live).
+    A failed or absent read keeps the dated FACTS and is retried on the next call, not cached."""
+    global _b2b_live_day
+    today = today or datetime.date.today()
+    if _b2b_live_day == today or not db_pool:
+        return
+    try:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                live = public_numbers.build_b2b(cur)
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"B2B live figures not read, keeping the dated ones: {e}")
+        return
+    if b2b_pages.apply_live(live):
+        _b2b_live_day = today
+        _render_b2b_page.cache_clear()
+
+
 def render_b2b_page(audience=None):
     """The B2B page, rendered once per audience per day (its day counts move daily)."""
+    refresh_b2b_facts()
     return _render_b2b_page(audience, datetime.date.today())
 
 
@@ -12488,6 +12514,7 @@ def llms_txt() -> str:
         last = datetime.date.fromisoformat(api_keys.FREE_TRIAL_ENDS) - datetime.timedelta(days=1)
         trial = (f"- Free API trial until {last.day} {last:%B %Y}: free accounts get "
                  f"{api_keys.FREE_TRIAL_CALLS} API / connector calls in total\n")
+    refresh_b2b_facts()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
                      + help_pages.llms_lines(PUBLIC_BASE_URL)))
@@ -12495,6 +12522,7 @@ def llms_txt() -> str:
 
 def llms_full_markdown() -> str:
     """Concatenate API docs and all published blog posts for agent ingestion."""
+    refresh_b2b_facts()
     parts = [docs_markdown()]
     parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
                  + help_pages.llms_lines(PUBLIC_BASE_URL))
@@ -12515,6 +12543,7 @@ def _newest_post_day() -> str:
 
 def generate_sitemap_xml() -> str:
     """Dynamic XML sitemap including landing page, docs, legal pages, blog hub, and articles."""
+    refresh_b2b_facts()
     urls = [
         f"  <url><loc>{PUBLIC_BASE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/docs</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
