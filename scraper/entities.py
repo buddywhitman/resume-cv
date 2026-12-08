@@ -40,6 +40,7 @@ a number nobody can audit.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Optional
@@ -327,7 +328,7 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "phonepe":                 (None, "PRIVATE", "IN", None),
     "flipkart":                (None, "PRIVATE", "IN", "walmart"),
     "walmart":                 ("WMT", "NYSE", "US", None),
-    "meesho":                  (None, "PRIVATE", "IN", None),
+    "meesho":                  ("MEESHO", "NSE", "IN", None),   # listed on NSE/BSE in Dec 2025
     "dream11":                 (None, "PRIVATE", "IN", None),
     "hindustan aeronautics ltd": ("HAL", "NSE", "IN", "hindustan aeronautics"),
 
@@ -409,7 +410,6 @@ ALIASES: dict[str, str] = {
     "qube research and technologies": "qube research & technologies",
     "irage": "irage capital",
     "larsen and toubro": "l&t",
-    "l&t technology services": "l&t",
     "mahindra and mahindra": "mahindra & mahindra",
     "dr reddys": "dr reddys laboratories",
     "the cigna": "cigna",
@@ -457,7 +457,18 @@ ALIASES: dict[str, str] = {
 # Susquehanna rather than SIG Group, and "Brunswick Group" is a PR firm. Entries written
 # above win over the file.
 # ---------------------------------------------------------------------------
-_LISTED_FILE = Path(__file__).parent / "data" / "listed_issuers.json"
+_LISTED_FILE = Path(os.environ.get("LISTED_ISSUERS_FILE") or Path(__file__).parent / "data" / "listed_issuers.json")
+
+
+def exact_key(name: str) -> str:
+    """Lowercase, punctuation-free form of a full legal name, with no region or suffix
+    stripping. Exact-only registry rows (a separately listed subsidiary whose normalised name
+    is the parent's, 'Siemens Limited' vs 'Siemens') resolve only through this."""
+    return re.sub(r"[^a-z0-9&]+", " ", (name or "").lower().replace("&amp;", "&")).strip()
+
+
+# exact_key(legal-name form) -> canonical, from the "exact" lists in listed_issuers.json.
+EXACT: dict[str, str] = {}
 
 
 def _load_listed() -> int:
@@ -473,6 +484,8 @@ def _load_listed() -> int:
         ENTITIES[canon] = (r.get("ticker"), r.get("exchange") or "", r.get("country") or "",
                            r.get("parent"))
         added += 1
+        for x in r.get("exact", []):
+            EXACT.setdefault(x, canon)
         for a in r.get("aliases", []):
             ALIASES.setdefault(normalize(a), canon)
     for a, canon in (doc.get("aliases") or {}).items():
@@ -556,6 +569,12 @@ def resolve(name: str) -> dict:
 
     unit = business_unit(raw)
     norm = normalize(raw)
+    exact = EXACT.get(exact_key(raw))
+    if exact in ENTITIES:           # a full legal name beats a rejected or shared normalised key
+        ticker, exchange, country, parent = ENTITIES[exact]
+        return {"raw": raw, "canonical": exact, "ticker": symbol(ticker, exchange),
+                "local_ticker": ticker, "exchange": exchange, "country": country,
+                "parent": parent, "business_unit": unit, "method": "exact"}
     canonical = ALIASES.get(norm, norm)
 
     if canonical in ENTITIES and norm not in REJECTED:

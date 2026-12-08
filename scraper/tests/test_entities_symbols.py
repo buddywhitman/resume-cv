@@ -68,6 +68,9 @@ class TestRegistryFile(unittest.TestCase):
         for r in self.DOC["issuers"]:
             self.assertTrue(r["canonical"] and r["ticker"] and r["source"], r)
             self.assertIn(r["exchange"], KNOWN_EXCHANGES, r)
+            if " [nse:" in r["canonical"]:   # exact-only row: reachable through r["exact"] only
+                self.assertTrue(r["exact"], r)
+                continue
             self.assertEqual(r["canonical"], E.normalize(r["canonical"]) or r["canonical"], r)
 
     def test_parents_and_aliases_point_at_known_issuers(self):
