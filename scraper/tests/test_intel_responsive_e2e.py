@@ -20,7 +20,7 @@ DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
 URL = f"{BASE}/?e2e_bypass=1&view=intel"
 SHOTS = Path(os.environ.get("SHOT_DIR") or Path(__file__).parent / "_shots")
 NOISE = ("clerk", "posthog", "sentry", "favicon", "googleapis", "gstatic", "fonts.", "ERR_BLOCKED", "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET", "Content Security Policy", "status of 503")
-DESKTOP_TABS = {"quant": ["overview", "roles", "compare"], "vc": ["vc_home", "vc_peers"], "gov": ["gov_home"], "edu": ["edu_home"]}
+DESKTOP_TABS = {"quant": ["overview", "roles", "compare"], "vc": ["vc_home", "vc_peers"], "gov": ["gov_home"], "edu": ["edu_home", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights", "edu_compare", "edu_report"]}
 
 SCAN = """() => {
   const bad = [];
@@ -223,6 +223,24 @@ async def main():
                     assert not errors, errors[:4]
                     await ctx.close()
                 print(f"  [OK] mobile {scheme}: drawer (trap, Esc, backdrop, 44px), tabs, role chips + sheet, no overflow")
+            # Universities on a phone: same drawer, sheets and stacked tables, no overflow, light and dark.
+            for scheme in ("light", "dark"):
+                ctx, page, errors = await new_page(browser, 375, scheme, "edu")
+                for tab in ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights", "edu_compare", "edu_report"):
+                    await go(page, tab, mobile=True)
+                    r = await page.evaluate(SCAN)
+                    assert r["over"] <= 1, f"edu {tab} {scheme}: page overflows by {r['over']}px"
+                    assert (await page.inner_text("#iaCurTab")).strip()
+                    # A local filter box, when the tab has one, opens as the shared bottom sheet.
+                    btn = page.locator(f"#intelScreen > section[data-itab='{tab}'] .ia-filtbtn")
+                    if await btn.count() and await btn.first.is_visible():
+                        await btn.first.click()
+                        await page.wait_for_selector(".ia-filtbox.ia-on", timeout=5000)
+                        await page.keyboard.press("Escape")
+                        await page.wait_for_function("() => !document.querySelector('.ia-filtbox.ia-on')")
+                assert not errors, errors[:4]
+                await ctx.close()
+            print("  [OK] universities tabs on a phone: drawer, sheets, no overflow")
             await browser.close()
         print("INTEL RESPONSIVE E2E PASSED")
     finally:

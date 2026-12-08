@@ -555,7 +555,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
 <h1>{_e(what)} {_e(where)}</h1>
 <p class="hub-lede">{_e(desc)}</p>
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="/">See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
+<p class="hub-cta"><a href="/?utm_source=seo&amp;utm_medium=hub&amp;utm_campaign=jobs">See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
 <ol class="hub-list">{''.join(items)}</ol>
 {faq_html}
