@@ -304,6 +304,10 @@ class TestEmployerBrowser(unittest.TestCase):
             self.assertEqual(settings.status, 200, settings.text())
             picker = recruiter.get_by_role("combobox", name="Switch workspace")
             expect(picker).to_be_visible()
+            self.assertEqual(parse_qs(urlsplit(recruiter.url).query),
+                             {"view": ["intel"], "org": [scope_org], "workspace": [workspace]})
+            self.assertEqual(parse_qs(urlsplit(picker.input_value()).query),
+                             {"view": ["intel"], "org": [scope_org], "workspace": [workspace]})
             target = f"/employers?org={org}&workspace=employers"
             picker.select_option(target)
             expect(recruiter.locator("#title")).to_have_text("Fixture Labs")
