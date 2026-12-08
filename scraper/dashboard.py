@@ -1217,8 +1217,8 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, apply_tracking.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
+             company_alerts.NOTICES_SQL, SETTINGS_SCHEMA_SQL, apply_tracking.SCHEMA_SQL, ADMIN_EMAIL,
+             ADMIN_PASSWORD_HASH]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
