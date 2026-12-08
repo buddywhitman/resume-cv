@@ -1,0 +1,22 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicappliedaiarchitectglobalcustomers",
+ "first_seen": "2026-12-08T14:19:15Z",
+ "history": [],
+ "id": "3438ae408d",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Applied AI Architect ( Global Customers)",
+ "track": null,
+ "updated_at": "2026-12-08T14:19:15Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5461252008",
+ "work_mode": null
+}

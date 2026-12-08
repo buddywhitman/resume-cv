@@ -350,6 +350,13 @@
   "source": "posting text: \"unicorn\"",
   "stage": "Late stage"
  },
+ "DataBahn": {
+  "checked": "2026-12-08",
+  "kind": "startup",
+  "raised_musd": 40.0,
+  "source": "https://dallasinnovates.com/planos-databahn-raises-40m-series-b-led-by-insight-partners/",
+  "stage": "Series B"
+ },
  "Deccan AI": {
   "checked": "2026-12-02",
   "india": true,

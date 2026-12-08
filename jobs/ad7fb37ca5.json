@@ -1,0 +1,22 @@
+{
+ "ats": "greenhouse",
+ "company": "Anthropic",
+ "dedupe_key": "anthropicappliedaiarchitect",
+ "first_seen": "2026-12-08T14:19:16Z",
+ "history": [],
+ "id": "ad7fb37ca5",
+ "location": "Mumbai, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Applied AI Architect",
+ "track": null,
+ "updated_at": "2026-12-08T14:19:16Z",
+ "url": "https://job-boards.greenhouse.io/anthropic/jobs/5424310008",
+ "work_mode": null
+}

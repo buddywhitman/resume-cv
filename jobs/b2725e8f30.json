@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Anthropic",
+ "coverage": 1.0,
  "dedupe_key": "anthropicstaffsoftwareengineerinternalproducts",
  "elig": {
   "checked_with_jd": true,
@@ -13,10 +14,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:07:30Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-08T14:19:49Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "b2725e8f30",
+ "jd_match": 0.909,
  "location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
  "location_scope": "remote",
+ "packet": "applications/b2725e8f30",
  "posted_at": "2026-11-13",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -26,11 +37,11 @@
  ],
  "score": 82,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Staff Software Engineer, Internal Products",
  "track": "backend",
- "updated_at": "2026-12-04T02:33:50Z",
+ "updated_at": "2026-12-08T14:20:25Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5481096008",
  "work_mode": "remote"
 }

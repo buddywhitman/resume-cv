@@ -70,3 +70,4 @@ Each line is a candidate for scraper/targets.json.
 - Ajaia · `workable:ajaia` · not in the catalogue
 - Huzzle · `workable:huzzle` · not in the catalogue
 - Digitals · `workable:digitals` · not in the catalogue
+- Gramian · `workable:gramian` · not in the catalogue
