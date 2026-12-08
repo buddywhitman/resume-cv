@@ -243,6 +243,29 @@ class TestEmployerBrowser(unittest.TestCase):
         expect(page.locator("#status")).to_have_text("Ashby sync complete.", timeout=16000)
         expect(page.locator("#sync")).to_be_enabled()
 
+    def test_employer_landing_brand_and_preview(self):
+        page = self.new_page()
+        page.goto(self.base + "/employers")
+        brand = page.get_by_role("link", name="Employed by Guaq AI home")
+        expect(brand.locator("img")).to_have_attribute("src", "/favicon.svg")
+        expect(brand).to_have_css("color", "rgb(20, 17, 15)")
+        expect(page.locator("body")).to_have_css("background-color", "rgb(255, 249, 236)")
+        expect(page.locator("body")).to_have_css("font-family", '"Hanken Grotesk", system-ui, sans-serif')
+        expect(page.locator("#hero-title")).to_have_css("font-family", '"Bricolage Grotesque", sans-serif')
+        expect(page.get_by_role("heading", name="Location requirement met")).to_be_visible()
+        for width in (1366, 768, 360):
+            page.set_viewport_size({"width": width, "height": 844})
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth === innerWidth"))
+        radio = page.get_by_role("radio", name="Public work evidence")
+        radio.focus()
+        radio.press("Space")
+        expect(page.get_by_role("heading", name="Merged pull request found")).to_be_visible()
+        radio.press("ArrowDown")
+        expect(page.get_by_role("heading", name="Ask about production ownership")).to_be_visible()
+        expect(page.locator("#signIn")).to_have_css("background-color", "rgb(204, 255, 51)")
+        page.locator("#headerSignIn").click()
+        expect(page.get_by_label("Fixture work email")).to_be_visible()
+
     def test_employer_workspace_and_confirmed_start(self):
         ops = self.new_page()
         ops.goto(self.base + "/admin")
@@ -266,6 +289,7 @@ class TestEmployerBrowser(unittest.TestCase):
         self.sign_in(recruiter, "recruiter")
         recruiter.set_viewport_size({"width": 390, "height": 844})
         expect(recruiter.locator("#title")).to_have_text("Fixture Labs")
+        expect(recruiter.locator("#landing")).to_be_hidden()
         expect(recruiter.locator("#workspaces a")).to_have_count(5)
         token = recruiter.evaluate("Clerk.session.getToken()")
         headers = {"Authorization": "Bearer " + token}

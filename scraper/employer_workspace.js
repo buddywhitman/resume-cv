@@ -24,7 +24,11 @@ async function api(path, fields, write) {
   if (!res.ok) throw new Error(data.error || 'Request failed.');
   return data;
 }
-function showError(error) { ui('status').textContent = error.message; }
+function showError(error) {
+  const status = ui('workspace').hidden ? ui('signInStatus') : ui('status');
+  status.textContent = error.message;
+  status.setAttribute('data-error', '');
+}
 function workspaceUrl(org,key) {
   const query = new URLSearchParams({org:org.org_key,workspace:key});
   return key === 'employers' ? '/employers?' + query : '/?view=intel&' + query + '#intel/' + tabs[key];
@@ -161,6 +165,7 @@ async function sync() {
   const button = ui('sync');
   button.disabled = true;
   ui('status').textContent = 'Queuing Ashby sync…';
+  ui('status').removeAttribute('data-error');
   try {
     await api('/api/employers',{action:'sync',org_key:seat.org_key,ashby_job_id:id},true);
     for (let tries = 0; tries < 30; tries++) {
@@ -181,12 +186,16 @@ async function start() {
   if (!window.Clerk) throw new Error('Sign-in is unavailable.');
   await Clerk.load({signInForceRedirectUrl:location.pathname + location.search});
   if (!Clerk.session) {
-    ui('status').textContent = 'Use the work email registered by Guaq Ops.';
-    const button = ui('signIn');
-    button.hidden = false;
-    button.onclick = () => Clerk.openSignIn({forceRedirectUrl:location.pathname + location.search});
+    for (const id of ['signIn', 'headerSignIn']) {
+      const button = ui(id);
+      button.hidden = false;
+      button.onclick = () => Clerk.openSignIn({forceRedirectUrl:location.pathname + location.search});
+    }
     return;
   }
+  for (const id of ['landing', 'publicNav', 'publicFooter']) ui(id).hidden = true;
+  ui('workspace').hidden = false;
+  ui('status').textContent = 'Loading your workspace…';
   ui('signOut').hidden = false;
   ui('signOut').onclick = () => Clerk.signOut({redirectUrl:'/employers'});
   const data = await api('/api/workspaces');
@@ -230,4 +239,9 @@ async function start() {
   };
   await loadRole();
 }
+document.querySelector('.preview-stages').addEventListener('change', event => {
+  for (const panel of document.querySelectorAll('[data-preview-stage]')) {
+    panel.hidden = panel.dataset.previewStage !== event.target.value;
+  }
+});
 start().catch(showError);
