@@ -40,3 +40,21 @@ class TestClassify(unittest.TestCase):
     def test_closed_or_suspect_state_does_not_protect(self):
         r = row(target_id="gone", unconfirmed_days=60, live_state="suspect", live_age_days=1)
         self.assertEqual(R.classify(r, KNOWN, 14, 21), "orphan")
+
+
+class TestPipedIntoTheWorker(unittest.TestCase):
+    def test_stdin_file_name_falls_back_to_the_worker_app_dir(self):
+        """The workflow pipes the file into `python -` inside the worker, where Python 3.10
+        sets __file__ to "<stdin>". Path("<stdin>").resolve().parents[2] raised IndexError and
+        the dry run never started (run 48014849226)."""
+        self.assertEqual(R.app_dir("<stdin>"), Path("/app"))
+        self.assertEqual(R.app_dir(None), Path("/app"))
+        self.assertEqual(R.app_dir(R.__file__), Path(R.__file__).resolve().parents[2])
+
+    def test_runs_when_piped_to_python_stdin(self):
+        import subprocess
+        src = Path(R.__file__).read_text(encoding="utf-8")
+        out = subprocess.run([sys.executable, "-", "--help"], input=src, capture_output=True,
+                             text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("--apply", out.stdout)

@@ -26,6 +26,7 @@ BROWSER_SUITES = [
     "test_mobile_layout_e2e.py",
     "test_intel_workspace_e2e.py",
     "test_intel_personas_e2e.py",
+    "test_employer_workspace_e2e.py",
     "test_hero_video_fullscreen.py",
     "test_dark_mode_contrast.py",
     "test_tier_cta_responsive.py",
