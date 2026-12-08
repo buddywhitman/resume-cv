@@ -160,6 +160,20 @@ def resolve_entity(conn, key: str) -> dict:
                 raise LookupError(f"No company in the index has the parent {p!r}.")
             return {"key": "P:" + p, "label": p, "ticker": None, "canonical": p,
                     "companies": sorted({r[0] for r in rows})}
+        if key[:2].upper() == "N:":
+            # An employer group from the picker (lm_search): every spelling that resolves to
+            # the same canonical issuer (company_entities.canonical).
+            canon = key[2:].strip().lower()
+            cur.execute("SELECT DISTINCT d.company FROM company_daily d JOIN company_entities e "
+                        "ON e.raw_company = d.company WHERE lower(e.canonical) = %s "
+                        "AND d.snapshot_date >= CURRENT_DATE - 14;", (canon,))
+            cos = [r[0] for r in cur.fetchall()]
+            if not cos:
+                cur.execute("SELECT raw_company FROM company_entities WHERE lower(canonical) = %s;", (canon,))
+                cos = [r[0] for r in cur.fetchall()]
+            if not cos:
+                raise LookupError(f"No employer group {canon!r} in the index.")
+            return {"key": "N:" + canon, "label": cos[0], "ticker": None, "canonical": canon, "companies": cos}
         name = key[2:].strip() if key[:2].upper() == "C:" else key
         cur.execute("SELECT DISTINCT company FROM company_daily "
                     "WHERE lower(company) = lower(%s) "
@@ -1707,7 +1721,7 @@ def clean_settings(doc: Any) -> dict:
             pd = {}
             for k in PREF_KEYS:
                 if isinstance(d.get(k), list):
-                    cap = 50 if k == "portfolio" else 30
+                    cap = 500 if k == "portfolio" else 30
                     pd[k] = list(dict.fromkeys(x for x in (_s(v) for v in d[k][:cap * 2]) if x))[:cap]
             for k, allowed in PREF_CHOICES.items():
                 if isinstance(d.get(k), list):      # [] is a choice too: "all levels"

@@ -530,6 +530,19 @@ class TestUnits(unittest.TestCase):
         d = self.call("lm_unit", unit="All~~nursing_prog", priority_cities="pune,mumbai")
         self.assertEqual([c["key"] for c in d["cities"]][:2], ["pune", "mumbai"])
 
+    def test_places_from_the_location_picker(self):
+        import labour_market_edu as edu
+        self.assertEqual(edu.split_places(["City:Pune", "country:Germany", "mumbai", "country:germany", ""]),
+                         (["pune", "mumbai"], ["de"]))
+        by_city = self.call("lm_unit", unit="N~city:bengaluru+city:pune~nursing_prog")
+        self.assertEqual(by_city["entry_roles"], 4)                      # same as bare city keys
+        self.assertEqual(by_city["unit"]["cities"], ["city:bengaluru", "city:pune"])
+        one = self.call("lm_unit", unit="N~city:bengaluru~nursing_prog")["entry_roles"]
+        both = self.call("lm_unit", unit="N~city:bengaluru+country:india~nursing_prog")["entry_roles"]
+        self.assertGreaterEqual(both, one)                               # cities and countries are a union
+        d = self.call("lm_unit", unit="All~~nursing_prog", priority_cities="city:pune,country:india")
+        self.assertEqual(d["cities"][0]["key"], "pune")
+
     def test_bad_input_is_a_sentence(self):
         for kw in ({"unit": "x~~nope"}, {"unit": "x~~"}, {}, {"unit": "x~~fn:zzz"}):
             with self.assertRaises(ValueError):
@@ -653,12 +666,22 @@ class TestUiWiring(unittest.TestCase):
 
     def test_no_input_plus_add_pairs_in_the_universities_tabs(self):
         edu = TPL[TPL.index('iaTab("edu_home"'):TPL.index("// ============================== GOVERNMENT")]
-        self.assertNotIn("iaChipField(", edu)            # that field carries an Add button
         self.assertNotIn("ia-pks", edu)                   # the old select + narrowing box
         self.assertNotIn("id='ecAdd'", edu)
-        self.assertIn("iaChipPicker(", edu)
+        self.assertIn("iaChipField(", edu)                # chips + the shared combobox, adds on choose
+        self.assertIn("iaCombo(", edu)
         self.assertIn("role='combobox'", TPL)
         self.assertNotIn("iaNavSel", edu)                 # tabs never depend on the mobile Section select
+
+    def test_one_shared_picker_component(self):
+        # #397's iaCombo/iaChipField is the only picker: no second definition, no stale callers.
+        for name in ("iaCombo", "iaChipField", "iaSearchFn"):
+            self.assertEqual(len(re.findall(r"function %s\(" % name, TPL)), 1, name)
+        for gone in ("iaPicker", "iaChipPicker", "ia-pki", "ia-picker"):
+            self.assertNotIn(gone, TPL)
+        edu = TPL[TPL.index('iaTab("edu_home"'):TPL.index("// ============================== GOVERNMENT")]
+        self.assertEqual(edu.count('kind: "location"'), 2)         # insights cities, unit compare places
+        self.assertNotIn('iaMetaList(meta, "city")', edu)
 
     def test_upload_ui_calls_the_endpoint_and_has_states(self):
         self.assertIn("/api/intel/syllabus/parse", TPL)

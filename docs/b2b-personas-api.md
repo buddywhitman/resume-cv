@@ -618,6 +618,24 @@ Params: filters, `kw=` (skills/phrases/concept ids; defaults to the portfolio's 
 * `overlap`: employers outside the portfolio with the most roles naming the portfolio's top ten
   skills.
 
+## Search, resolve, portfolio paging, concepts (2026-12)
+
+All go through `intel_cached` and the warm loop. Mirrors exist under `/v1/intel/<name>` and the MCP `intel` tool.
+
+* `lm_search?kind=company|location|city|country|skill|sector&q=...&limit=` returns `{results:[{value,label,roles,status,aliases...}]}`.
+  Company results are grouped by canonical employer, ranked by match then live roles; aggregator-only names are
+  excluded; tracked employers with no live roles are returned with status `tracked`. Locations resolve aliases
+  (Bangalore=Bengaluru, Gurgaon=Gurugram, Bombay=Mumbai).
+* `lm_resolve?companies=a,b,c` (or POST body `companies`) returns one row per name with `status`
+  (`matched|suggested|ambiguous|no_open_roles|not_covered`), the entity `value`, and suggestions. `accept=<input>=<value>` confirms one.
+* `lm_portfolio?companies=...&offset=&page_size=&sort=&export=1` pages up to 500 names; `aggregate` carries roles,
+  new_30d, levels, same-store growth, functions, countries, cities, sectors, funding stages, top skills, weekly new roles
+  and competitors; `resolution` and `counts` report match statuses.
+* `lm_portfolio_skills` skills with lift vs market, new in 30d vs previous 30d, vendors, description mentions.
+* `lm_concept_check?terms=...` how a custom concept matches, live count, samples, did-you-mean and broader parents.
+* `lm_skill_tree` skills grouped by taxonomy area with counts.
+* `POST /api/intel/coverage-request {name}` records a coverage request; `GET|POST /api/admin/coverage-requests` lists / sets status.
+
 ## Universities workspace (`labour_market_edu.py`, programmes.py, syllabus_parser.py)
 
 No institution is built in. A university's own structure (programmes, campuses, schools, cities) comes only from what it uploads or picks.
@@ -635,7 +653,7 @@ programme views are in the warm loop.
 | `lm_programmes` | `plevel`, `discipline`, `q`, `limit`; `id=<programme>[&specialisation=]` | levels, disciplines, programmes (search by name, alias, specialisation or the degree itself such as `B.Des`), `meta` with sources and caveats; with `id` the detail incl. taught skills |
 | `lm_programme` | `programme=<id>` or `taught=`/`pfunction=`/`pcategory=`/`name=`; `plevel`, `specialisation`, `widen=off`, `priority_cities=`, filters | every demand section for one programme (below) |
 | `lm_programme_compare` | `programmes=a,b` (2-6) | rows side by side, skill overlap (Jaccard) |
-| `lm_unit` | `unit=Label~city1+city2~prog1+prog2` or `programmes=a,b`+`city=`; programme tokens are catalogue ids, `fn:<function>`, `cat:<category>`; `taught=`, `priority_cities=` | the same sections for a campus, school or department the caller defines (union of its programmes, optionally only in its cities) |
+| `lm_unit` | `unit=Label~city1+city2~prog1+prog2` or `programmes=a,b`+`city=`; places are `city:<key>`, `country:<key>` (from `lm_search kind=location`) or a bare city key, and several places mean any of them (`priority_cities=` takes the same values); programme tokens are catalogue ids, `fn:<function>`, `cat:<category>`; `taught=`, `priority_cities=` | the same sections for a campus, school or department the caller defines (union of its programmes, optionally only in its cities) |
 | `lm_unit_compare` | `units=` 2-6 unit specs separated by `\|` | units side by side, programme-by-unit matrix, programmes only in one unit |
 | `lm_match` | `terms=a,b` (<=12), filters | per term: `in_vocabulary`, `how` (skill-tag pattern and synonyms; title rule), role counts by skill tag / title / both, entry roles, sample roles (title, company, city, matched_by), `suggestions` when the count is 0 |
 | `lm_skill_groups` | `q`, `sort=roles\|growth\|name\|entry`, `min_roles`, `per_group`, `area`, filters | every tracked skill grouped by taxonomy area with roles, share, entry share, new 30 d, growth |

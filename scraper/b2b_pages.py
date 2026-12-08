@@ -692,14 +692,17 @@ AUDIENCES = {
         ],
     },
     "investors": {
-        "slug": "investors", "nav": "Investors and accelerators", "tier": "team",
-        "short": "Portfolio against competitors, a private-company deal screener, thesis market maps and a threat radar.",
-        "title": "Hiring intelligence for venture capital, private equity and family offices",
+        "slug": "investors", "nav": "Private markets: VC, PE, angels", "tier": "team",
+        "short": "Private-company portfolios of any size against competitors, a deal screener, thesis market maps and a threat radar.",
+        "title": "Hiring intelligence for venture capital, private equity, angels and accelerators",
         "h1": "Watch hiring across your portfolio, your competitors and your thesis",
-        "lede": ("For VC, PE, family offices, angel networks, accelerators and corporate development: how each company hires "
-                 "against its peers, who is breaking out, and who is quietly moving into your portfolio's territory."),
+        "lede": ("For private-market investors (VC, PE, angels, accelerators, family offices, corporate development): paste your whole "
+                 "portfolio, large or small, and see how each company hires against its peers and competitors, which skills and tools "
+                 "its postings ask for, who is breaking out, and who is quietly moving into its territory. Listed companies and "
+                 "funds are on the Public markets page."),
         "who": "Venture capital, private equity, family offices, angel networks, accelerators, corporate development.",
         "cases": [
+            ("Any portfolio, any size", "Paste or upload a list of up to 500 companies, private or listed, of any size. Every name is matched to the employers we read and shown with its status; names we do not cover yet can be requested, and the whole portfolio gets aggregate hiring, locations, skills, vendor mentions and competitors with a CSV export.", "Portfolio board"),
             ("Portfolio against competitors", "Same-store 30 and 90 day change, function mix, executive share and new cities per portfolio company, ranked against auto-picked peers.", "Portfolio and peers"),
             ("Private-company deal screener", "Unlisted employers ranked by recent same-store growth with sector and function focus, to find who is scaling before a round is announced.", "Deal screener"),
             ("Thesis market maps", "Enter skills or keywords for a theme and see which companies hire for it, how focused they are and how fast they grow.", "Market map"),
@@ -713,11 +716,11 @@ AUDIENCES = {
         ],
     },
     "markets": {
-        "slug": "markets", "nav": "Markets: quant, HFT, banks", "tier": "team",
+        "slug": "markets", "nav": "Public markets: funds, quant, research", "tier": "team",
         "short": "Point-in-time hiring features per ticker, same-store series, datasets and an API.",
-        "title": "Hiring data for quant, systematic and research desks",
+        "title": "Hiring data for public-markets funds, quant and research desks",
         "h1": "A clean, point-in-time hiring feature per ticker",
-        "lede": ("For hedge funds, HFT and systematic desks, investment banks and equity and macro research: a daily panel "
+        "lede": ("For public-markets investors (hedge funds, HFT and systematic desks, investment banks, equity and macro research): a daily panel "
                  "resolved to tickers, with the same-store chain, restatement flags and Parquet delivery."),
         "who": "Hedge funds, HFT, systematic managers, investment banks, equity research, macro.",
         "cases": [

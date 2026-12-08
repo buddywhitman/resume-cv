@@ -249,7 +249,8 @@ TOOLS = [
                        "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
                        "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
-                       "lm_radar. Universities: lm_programmes (tiered catalogue), lm_programme (demand for one programme's "
+                       "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
+                       "lm_portfolio_skills (companies= or companies_nl=, up to 500). Universities: lm_programmes (tiered catalogue), lm_programme (demand for one programme's "
                        "graduates), lm_programme_compare, lm_unit (market-side demand for a campus/school/department you define), "
                        "lm_unit_compare, lm_match (how a custom skill is matched), lm_skill_groups. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
                        "when it cannot be stated; say why. visa_breaks rows carry coverage: a break that "
@@ -288,13 +289,19 @@ TOOLS = [
                                       "lm_unit",
                                       "lm_unit_compare",
                                       "lm_match",
-                                      "lm_skill_groups"]},
+                                      "lm_skill_groups",
+
+                                      "lm_search",
+                                      "lm_resolve",
+                                      "lm_portfolio_skills",
+                                      "lm_concept_check",
+                                      "lm_skill_tree"]},
                 "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
                            "employer name; comma-separated for compare."},
                 "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},
                 "dim": {"type": "string", "enum": ["total", "country", "city", "function", "seniority", "skill"]},
                 "key": {"type": "string", "description": "Value of dim, e.g. india or engineering."},
-                "kind": {"type": "string", "description": "movers: what moved (same values as dim)."},
+                "kind": {"type": "string", "description": "movers: what moved (same values as dim); lm_search: company, location, city, country, skill or sector."},
                 "group": {"type": "string", "enum": ["company", "ticker", "sector", "industry",
                                                      "cap_band", "employee_band", "funding_stage", "market"]},
                 "level": {"type": "string", "description": "geography: country or city. sectors: "
@@ -333,7 +340,11 @@ TOOLS = [
                 "terms": {"type": "string", "description": "lm_match: comma-separated skills or keywords."},
                 "plevel": {"type": "string", "enum": ["certificate", "diploma", "ug", "pg", "doctoral"], "description": "Programme level (not career_level)."},
                 "company": {"type": "string", "description": "lm_peers: employer or entity key."},
-                "companies": {"type": "string", "description": "lm_portfolio, lm_radar: comma-separated."},
+                "companies": {"type": "string", "description": "lm_portfolio, lm_radar, lm_resolve, lm_portfolio_skills: comma-separated (up to 500)."},
+                "companies_nl": {"type": "string", "description": "Same, one name per line (names with commas)."},
+                "q": {"type": "string", "description": "lm_search: text to find."},
+                "offset": {"type": "integer", "description": "lm_portfolio: first company of the page."},
+                "page_size": {"type": "integer", "description": "lm_portfolio: companies per page (<=100)."},
                 "peers": {"type": "string", "description": "lm_peers: employers; lm_fdi: regions "
                           "country:us,country:uk."},
                 "regions": {"type": "string", "description": "lm_regions: country:india,city:bengaluru."},

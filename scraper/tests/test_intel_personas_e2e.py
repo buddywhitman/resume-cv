@@ -203,6 +203,71 @@ async def main():
             print("  [OK] mobile 375 dark: section select, tabs fit, tour card inside viewport")
             await ctx.close()
 
+            # ---- Pickers apply on selection, portfolio mode, filter statement -------------------
+            ctx, page, errors = await new_page(browser, persona="vc")
+            meta = await (await ctx.request.get(f"{BASE}/api/intel/lm_meta?clerk_id=dev_admin")).json()
+            have_index = (meta.get("roles") or 0) > 0
+            await page.goto(URL, wait_until="networkidle")
+            await page.wait_for_selector("#vhPick input", timeout=15000)
+            # no separate Add button next to a picker on the investor tabs
+            for tab in ("vc_home", "vc_peers", "vc_map"):
+                await page.click(f"#iaNav [data-itab='{tab}']")
+                await settle(page, tab)
+                adds = await page.evaluate(
+                    "(t) => [...document.querySelectorAll(`#intelScreen > section[data-itab='${t}'] button`)]"
+                    ".filter(b => b.textContent.trim() === 'Add' && b.offsetParent).length", tab)
+                assert adds == 0, f"{tab}: an Add button is still next to a picker"
+            await page.click("#iaNav [data-itab='vc_home']")
+            await settle(page, "vc_home")
+            inp = page.locator("#vhPick input")
+            await inp.click()
+            await inp.fill("zz-no-such-employer")
+            await page.wait_for_selector("#vhPick .ia-lb", timeout=10000)
+            assert await page.locator("#vhPick .ia-chip").count() == 0, "typing alone must not add anything"
+            await inp.press("Escape")
+            # a pasted list: unknown names are listed with a coverage request, never silently dropped
+            await page.click("#vhPaste summary")
+            await page.fill("#vhTa", "Zz No Such Labs\nZz Other Startup Inc")
+            await page.click("#vhRead")
+            await page.wait_for_selector("#vhRes .ia-tag", timeout=20000)
+            assert "Not covered" in await page.inner_text("#vhRes")
+            assert await page.locator("#vhRes .vhReq").count() == 2
+            await page.click("#vhRes .vhReq >> nth=0")
+            await page.wait_for_timeout(600)
+            import base64
+            cred = f"{os.environ.get('ADMIN_EMAIL', 'e2e-owner@test.local')}:{os.environ.get('ADMIN_PASSWORD', 'e2e-test-password')}"
+            rq = await ctx.request.get(f"{BASE}/api/admin/coverage-requests?status=open",
+                                       headers={"Authorization": "Basic " + base64.b64encode(cred.encode()).decode()})
+            if rq.ok:
+                names = [r["name"] for r in (await rq.json())["requests"]]
+                assert "Zz No Such Labs" in names, names
+            if have_index:
+                co = await (await ctx.request.get(f"{BASE}/api/intel/lm_employers?limit=1&clerk_id=dev_admin")).json()
+                first = co["employers"][0]["company"] if co.get("employers") else None
+                if first:
+                    await inp.click()
+                    await inp.fill(first[:4])
+                    await page.wait_for_selector("#vhPick .ia-lb li[role=option]", timeout=10000)
+                    await inp.press("ArrowDown")
+                    await inp.press("Enter")
+                    await page.wait_for_function("() => document.querySelectorAll('#vhPick .ia-chip').length >= 3")
+            print("  [OK] pickers add on selection (no Add buttons); a pasted list shows unknown names with coverage requests")
+            assert not errors, errors[:5]
+            await ctx.close()
+
+            if have_index:
+                ctx, page, errors = await new_page(browser, persona="gov")
+                await ctx.request.post(f"{BASE}/api/intel/settings", data={"clerk_id": "dev_admin", "settings": {
+                    "persona": "gov", "tours_done": ["gov"], "persona_prefs": {"gov": {"level": ["experienced"]}}}})
+                await page.goto(f"{URL}#intel/gov_home", wait_until="networkidle")
+                await settle(page, "gov_home")
+                await page.wait_for_selector("#ghFn0", timeout=20000)
+                note = await page.inner_text("#ghFn0")
+                assert "live roles" in note, note
+                assert not errors, errors[:5]
+                print("  [OK] gov scorecard states its filters and the unfiltered count")
+                await ctx.close()
+
             # ---- Universities: read a document, confirm, pick from the catalogue, explain a custom skill ----
             ctx, page, errors = await new_page(browser, persona="edu")
             await page.goto(URL, wait_until="domcontentloaded")

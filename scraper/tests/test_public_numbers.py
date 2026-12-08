@@ -63,13 +63,14 @@ class FakeCursor:
 
 class TestTheOneSource(unittest.TestCase):
     def test_build_returns_every_published_number_with_its_time(self):
-        cur = FakeCursor([(682152, 21927, 40210), (13853, 36), (61,)])
+        cur = FakeCursor([(682152, 21927, 40210, 13853), (36,), (61,)])
         n = public_numbers.build(cur)
         for k in ("as_of", "live_postings", "employers", "checked_24h", "boards_live", "ats_families", "countries"):
             self.assertIn(k, n)
         self.assertEqual(n["boards_live"], 13853)
         # "Checked" means confirmed on the board, not first inserted.
         self.assertIn("COALESCE(last_seen_at, scraped_at)", cur.sql[0])
+        self.assertIn("COUNT(DISTINCT target_id)", cur.sql[0])
 
     def test_the_dated_phrase_never_overstates(self):
         phrase = public_numbers.boards_phrase()

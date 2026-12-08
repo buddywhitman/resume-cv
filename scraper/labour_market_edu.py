@@ -205,8 +205,43 @@ def _mix(codes, keys, rows, total, limit=12, label=None):
             for k, n in lm.top_counts(codes[rows], keys, limit)]
 
 
+def split_places(values) -> tuple:
+    """Places as the location picker (lm_search kind=location) sends them: 'city:pune',
+    'country:germany' or a bare city key -> (city keys, country keys), lower-cased, order kept."""
+    cities, countries = [], []
+    for v in values or []:
+        v = str(v).strip().lower()
+        kind, sep, key = v.partition(":")
+        if not sep:
+            kind, key = "city", v
+        key = key.strip()
+        if not key:
+            continue
+        if kind == "country":
+            key = lm.COUNTRY_ALIASES.get(key, key)
+            if key not in countries:
+                countries.append(key)
+        elif kind in ("city", "region") and key not in cities:
+            cities.append(key)
+    return cities, countries
+
+
+def _filter_places(ctx, conn, base, cities, countries, **kw):
+    """parse_filters limited to the chosen places. Cities and countries together mean either
+    (a union), not a city that is also inside a listed country."""
+    if cities and countries:
+        a = lm.parse_filters(ctx, conn, dict(base, city=cities), **kw)
+        b = lm.parse_filters(ctx, conn, dict(base, country=countries), **kw)
+        return lm.Sel(ctx, a.mask | b.mask, a.applied, a.ignored)
+    if cities:
+        return lm.parse_filters(ctx, conn, dict(base, city=cities), **kw)
+    if countries:
+        return lm.parse_filters(ctx, conn, dict(base, country=countries), **kw)
+    return lm.parse_filters(ctx, conn, base, **kw)
+
+
 def _city_order(rows_out: list, priority: list) -> list:
-    """Priority cities first (in the given order), then the rest by roles."""
+    """Priority places first (in the given order), then the rest by roles."""
     pr = {c: i for i, c in enumerate(priority)}
     return sorted(rows_out, key=lambda r: (pr.get(r["key"], 999), -r["roles"]))
 
@@ -254,9 +289,10 @@ def _core(ctx, conn, query, sel, sel_all, taught, plevel, funcs, limit, home, pr
     countries, cities = [], []
     if total:
         cmet = lm.agg(ctx, rows, cc[rows].astype(np.int64), len(ck) + 1)
-        for i in np.argsort(-cmet["roles"], kind="stable")[:12]:
+        for i in np.argsort(-cmet["roles"], kind="stable")[:40]:
             if cmet["roles"][i] > 0 and ck[i] not in lm.NON_COUNTRY:
                 countries.append(dict(key=ck[i], label=lm.label_of("country", ck[i]), **lm.metric_row(cmet, int(i), total)))
+        countries = _city_order(countries, split_places(priority)[1])[:12]
         cg = cic[rows].astype(np.int64)
         met = lm.agg(ctx, rows, cg, len(cik) + 1)
         for i in np.argsort(-met["roles"], kind="stable")[:40]:
@@ -266,7 +302,7 @@ def _core(ctx, conn, query, sel, sel_all, taught, plevel, funcs, limit, home, pr
             ctry = lm.top_counts(cc[mrows], ck, 1)
             cities.append(dict(key=cik[i], label=lm.label_of("city", cik[i]), country=ctry[0][0] if ctry else None,
                                **lm.metric_row(met, int(i), total)))
-        cities = _city_order(cities, priority)[:20]
+        cities = _city_order(cities, split_places(priority)[0])[:20]
 
     # ---- who hires them ----------------------------------------------------------------------
     g30 = lm.growth_window(conn, query, 30)
@@ -385,7 +421,7 @@ def _home_of(query):
 
 def _priority(query):
     """Cities the user wants listed first (their recruiting cities), in the order given."""
-    return [c.lower() for c in lm._list(query, "priority_cities")]
+    return [c.lower() for c in lm._list(query, "priority_cities")]    # 'city:x', 'country:y' or a bare city key
 
 
 def lm_programme(ctx, conn, query):
@@ -472,7 +508,7 @@ def _parse_unit(raw):
     """'Label~city1+city2~prog1+prog2' -> {label, cities, programmes}."""
     parts = (str(raw).split("~") + ["", "", ""])[:3]
     label = parts[0].strip()[:60] or "Unit"
-    cities = [c.strip().lower() for c in parts[1].split("+") if c.strip()][:20]
+    cities = [c.strip().lower() for c in parts[1].split("+") if c.strip()][:20]     # places: city:x, country:y or a bare city
     progs = [x.strip() for x in parts[2].split("+") if x.strip()][:MAX_FIELDS]
     if not progs:
         raise ValueError(f"Unit {label!r} needs at least one programme: Label~city1+city2~prog1+prog2.")
@@ -487,21 +523,20 @@ def _union_selection(ctx, conn, query, progs, cities, widen=True):
     funcs = list(dict.fromkeys(f for t in toks for f in t[3]))
     taught = list(dict.fromkeys(s for t in toks for s in t[2]))[:MAX_TAUGHT]
     base = {k: v for k, v in query.items() if k not in ("function", "category", "city", "programmes", "units", "taught")}
-    if cities:
-        base["city"] = cities
+    pc, pk = split_places(cities)
     ladder = [("programme categories", {"category": cats} if cats else {"function": funcs})]
     if cats and funcs:
         ladder.append(("parent functions", {"function": funcs}))
     steps, chosen = [], None
     for label, d in ladder:
-        sel = lm.parse_filters(ctx, conn, base, defaults=dict(d, level=["entry"]))
+        sel = _filter_places(ctx, conn, base, pc, pk, defaults=dict(d, level=["entry"]))
         n = int(len(sel.rows[ctx.noagg[sel.rows]]))
         steps.append({"basis": label, "entry_roles": n})
         chosen = (label, d, sel)
         if n >= MIN_ROLES or not widen:
             break
     label, d, sel = chosen
-    sel_all = lm.parse_filters(ctx, conn, base, defaults=d, skip=("level",))
+    sel_all = _filter_places(ctx, conn, base, pc, pk, defaults=d, skip=("level",))
     info = {"used": label, "steps": steps, "min_roles": MIN_ROLES, "widened": label != ladder[0][0],
             "note": (f"Only {steps[0]['entry_roles']} entry-level roles matched the programmes' own categories, so the view was widened to "
                      f"{label} ({steps[-1]['entry_roles']} roles)." if label != ladder[0][0] else None)}
@@ -615,15 +650,17 @@ def lm_match(ctx, conn, query):
     for alias, canon in taxonomy.SKILL_ALIASES.items():
         aliases.setdefault(canon.lower(), []).append(alias)
     for t in terms:
-        rs, rt = ctx.kw_rows(t)
+        rs, rt, rj = ctx.kw_rows(t)
         a = rs[sel.mask[rs]]
         b = rt[sel.mask[rt]]
         ma = np.zeros(ctx.n, dtype=bool)
         ma[a] = True
         mb = np.zeros(ctx.n, dtype=bool)
         mb[b] = True
+        mj = np.zeros(ctx.n, dtype=bool)
+        mj[rj[sel.mask[rj]]] = True           # stored description text: only for keywords lm_jd has scanned
         both = ma & mb
-        either = ma | mb
+        either = ma | mb | mj
         union |= either
         idx = np.flatnonzero(either & ctx.noagg)
         pat = ht.SKILL_PATTERNS.get(t)
@@ -638,6 +675,9 @@ def lm_match(ctx, conn, query):
         else:
             how = [{"kind": "skill tag", "pattern": None, "synonyms": [],
                     "note": "Not in our skill vocabulary, so no description pattern exists for it: only the title can match."}]
+        if mj.any():
+            how.append({"kind": "description text", "pattern": t, "synonyms": [],
+                        "note": "The keyword is also searched as a whole word or phrase in the stored description text of postings whose description we kept (a minority of roles), so this adds to the skill and title routes."})
         how.append({"kind": "title", "pattern": " ".join(words), "synonyms": [],
                     "note": "A role also matches when every word of the term is a whole word of its title (case ignored). Words are not stemmed, so 'nurse' does not match 'nursing'."})
         samples = []
@@ -651,7 +691,7 @@ def lm_match(ctx, conn, query):
                 seen.add(key)
                 samples.append({"title": ix.v_title.values[ix.title[i]], "company": ix.v_company.values[ix.company[i]],
                                 "city": cik[cic[i]] if 0 <= cic[i] < len(cik) else None,
-                                "matched_by": "skill and title" if both[i] else "skill tag" if ma[i] else "title"})
+                                "matched_by": "skill and title" if both[i] else "skill tag" if ma[i] else "title" if mb[i] else "description text"})
                 if len(samples) >= 5:
                     break
         n = int(len(idx))
@@ -670,14 +710,16 @@ def lm_match(ctx, conn, query):
         rows_out.append({"term": t, "in_vocabulary": in_vocab, "skill_label": taxonomy.skill_label(t) if in_vocab else None,
                          "known_aliases": sorted(aliases.get(t, []))[:6], "how": how,
                          "matches": {"roles": n, "via_skill_tag": int((ma & ctx.noagg).sum()), "via_title": int((mb & ctx.noagg).sum()),
-                                     "via_both": int((both & ctx.noagg).sum()),
+                                     "via_both": int((both & ctx.noagg).sum()), "via_description": int((mj & ctx.noagg).sum()),
                                      "entry_roles": int(((ctx.lvl == 0) & either & ctx.noagg).sum()), "share": lm._r(n / max(1, int((sel.mask & ctx.noagg).sum())))},
                          "samples": samples, "suggestions": sug})
     tot = np.flatnonzero(union & ctx.noagg)
     return sel.env(
         terms=rows_out, union_roles=int(len(tot)), employers=int(len(np.unique(ix.company[tot]))) if len(tot) else 0,
         where_matched=["Skill tags: the skills our reader extracts from the posting description (list of patterns shown per term).",
-                       "Title: whole words of the job title.", "Not searched: the free text of the description beyond those skill patterns, tags, or company names."],
+                       "Title: whole words of the job title.",
+                       "Description text: whole words or phrases in the stored description, only where we kept it and the keyword has been scanned.",
+                       "Not searched: company names, or descriptions we did not store."],
         method="Counts are live roles under the current filters, aggregators excluded; a role matching by skill and title counts once.")
 
 

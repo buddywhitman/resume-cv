@@ -29,6 +29,8 @@ SHARED = frozenset({
     "news", "entity", "company", "overview", "flow", "technologies", "vendors", "skills",
     "skill_trends", "lm_meta", "lm_breakdown", "lm_skills", "lm_concepts", "lm_employers",
     "lm_flow", "lm_match", "lm_skill_groups",
+    # pickers and concept/skill tools every workspace uses (feat/investor-markets-pickers)
+    "lm_search", "lm_resolve", "lm_skill_tree", "lm_concept_check",
 })
 
 BY_AUDIENCE = {
@@ -36,7 +38,7 @@ BY_AUDIENCE = {
                              "lm_unit", "lm_unit_compare"}),
     "government": frozenset({"lm_region", "lm_regions", "lm_fdi", "lm_clusters"}),
     "private_markets": frozenset({"lm_portfolio", "lm_peers", "lm_screener", "lm_market_map",
-                                  "lm_radar"}),
+                                  "lm_radar", "lm_portfolio_skills"}),
     "public_markets": frozenset({"tickers", "series", "compare", "movers", "earnings", "lifecycle"}),
 }
 

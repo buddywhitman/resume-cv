@@ -28,6 +28,7 @@ from typing import Optional
 import numpy as np
 
 import city_resolver
+import lm_jd
 import feed_index
 
 NEW_DAYS = 30
@@ -200,7 +201,7 @@ PERSONA_TABS = {
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
 }
-LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 50, "regions": 8,
+LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 500, "regions": 8,
           "concepts": 30, "keywords_per_concept": 20}
 
 FILTER_DIMS = ("country", "city", "function", "category", "seniority", "education", "yoe", "level",
@@ -562,15 +563,19 @@ class Ctx:
         return np.flatnonzero(tt[self.ix.title] > 0).astype(np.int32)
 
     def kw_rows(self, kw: str):
-        """(rows via skill, rows via title) over every row, cached."""
+        """(rows via skill tag, rows via title, rows via stored description) over every row.
+        The description route only knows keywords lm_jd.ensure has scanned; it is cached with
+        the scan's timestamp so a late scan is picked up."""
         kw = kw.lower().strip()
         with self._lock:
             hit = self._kw.get(kw)
-            if hit is None:
+            jd_known = lm_jd.known(kw)
+            if hit is None or (jd_known and not hit[3]):
                 if len(self._kw) > 600:
                     self._kw.clear()
-                hit = self._kw[kw] = (self.skill_rows(kw), self.title_rows(kw))
-            return hit
+                hit = self._kw[kw] = (self.skill_rows(kw), self.title_rows(kw),
+                                      lm_jd.rows_for(self, kw), jd_known)
+            return hit[:3]
 
     def company_codes(self, name: str) -> list:
         """Raw company codes whose name equals `name`, case-insensitively."""
@@ -642,6 +647,9 @@ def entity_codes(ctx, conn, key: str) -> list:
     """Company codes for an entity key (T:/P:/S:/I:/M:/E:/F:/C: via company_entities) or a bare
     employer name (case-insensitive exact match on the index's names)."""
     key = key.strip()
+    if key[:2].upper() == "N:":          # an employer group from lm_search (several spellings)
+        import lm_search
+        return lm_search.codes_for_group(ctx, key[2:])
     if len(key) > 2 and key[1] == ":" and key[0].upper() in "TPSIMEFC":
         import intel
         names = intel.resolve_entity(conn, key)["companies"]
@@ -1331,17 +1339,20 @@ def theme_keywords(items: list) -> list:
 
 
 def theme_mask(ctx, kws: list):
-    """(bool mask over rows, [{keyword, via, rows}])."""
+    """(bool mask over rows, [{keyword, via, rows}]). A keyword matches a role through its skill
+    tags, a whole word/phrase in its title, or (for the postings whose description we stored,
+    see lm_jd) a whole word/phrase in the description."""
     live = ctx.live()
     m = np.zeros(ctx.n, dtype=bool)
     info = []
     for kw in kws:
-        rs, rt = ctx.kw_rows(kw)
-        ns, nt = int(live[rs].sum()), int(live[rt].sum())
-        via = "skill+title" if ns and nt else "skill" if ns else "title" if nt else "none"
+        rs, rt, rj = ctx.kw_rows(kw)
+        routes = [n for n, r in (("skill", rs), ("title", rt), ("description", rj)) if int(live[r].sum())]
+        via = "+".join(routes) if routes else "none"
         m[rs] = True
         m[rt] = True
-        info.append({"keyword": kw, "via": via, "_rs": rs, "_rt": rt})
+        m[rj] = True
+        info.append({"keyword": kw, "via": via, "_rs": rs, "_rt": rt, "_rj": rj})
     return m, info
 
 
@@ -1351,9 +1362,15 @@ def kw_info(info: list, mask: np.ndarray) -> list:
     for i in info:
         a = i["_rs"][mask[i["_rs"]]]
         b = i["_rt"][mask[i["_rt"]]]
+        c = i["_rj"][mask[i["_rj"]]]
         scratch[a] = True
-        out.append({"keyword": i["keyword"], "roles": int(len(a) + (~scratch[b]).sum()), "via": i["via"]})
+        nb = int((~scratch[b]).sum())
+        scratch[b] = True
+        nc = int((~scratch[c]).sum())
         scratch[a] = False
+        scratch[b] = False
+        out.append({"keyword": i["keyword"], "roles": int(len(a) + nb + nc), "via": i["via"],
+                    "by_route": {"skill": int(len(a)), "title": int(len(b)), "description": int(len(c))}})
     return out
 
 
@@ -1402,9 +1419,9 @@ def has_skill(ctx) -> np.ndarray:
 def lm_meta(ctx, conn, query):
     rows = np.flatnonzero(ctx.live())
     dims = {}
-    for dim, cap in (("country", None), ("city", 300), ("function", None), ("category", None),
+    for dim, cap in (("country", None), ("city", 2500), ("function", None), ("category", None),
                      ("seniority", None), ("education", None), ("yoe", None), ("level", None),
-                     ("arrangement", None), ("sector", None), ("industry", 100), ("funding_stage", None),
+                     ("arrangement", None), ("sector", None), ("industry", 400), ("funding_stage", None),
                      ("listed", None), ("hq", None), ("cap_band", None), ("employee_band", None)):
         codes, keys = ctx.dim(dim)
         c = codes[rows]
@@ -1556,7 +1573,14 @@ def parse_concepts(items: list) -> list:
     if not parts:
         return [(i, n, list(k), True) for i, n, _g, k in CONCEPTS]
     for p in parts[:LIMITS["concepts"]]:
-        if ":" in p:
+        if p.lower().startswith("area:"):          # a taxonomy skill area as a (broader) concept
+            import taxonomy
+            aid = p[5:].strip().lower()
+            hit = next((a for a in taxonomy.SKILL_AREAS if a[0] == aid), None)
+            if not hit:
+                raise ValueError(f"Unknown skill area {aid!r}.")
+            out.append((p.lower(), hit[1], [x.lower() for x in hit[2]][:LIMITS["keywords_per_concept"] * 3], True))
+        elif ":" in p:
             name, _, kws = p.partition(":")
             kw = [k.strip().lower() for k in kws.split("|") if k.strip()][:LIMITS["keywords_per_concept"]]
             if not name.strip() or not kw:
@@ -1571,50 +1595,276 @@ def parse_concepts(items: list) -> list:
     return out
 
 
+def live_weekly(ctx, rows: np.ndarray, weeks: int = FLOW_WEEKS, grace: bool = True):
+    """([week start dates], counts) of `rows` by the week we first saw them, newest complete week
+    last. Roles first seen inside the first 7 days of their employer's board are left out (a board
+    new to us is coverage, not hiring). Built from live roles only: a role that has closed is not
+    here, so older weeks are understated; it is the shape of what is open today, not a hiring
+    history. Used where the weekly skill table cannot answer (a keyword with no skill tag)."""
+    ix = ctx.ix
+    wk_days = 7
+    today = _dt.datetime.fromtimestamp(ctx.now, tz=_dt.timezone.utc).date()
+    monday = today - _dt.timedelta(days=today.weekday())
+    starts = [monday - _dt.timedelta(days=7 * (weeks - i)) for i in range(weeks)]      # complete weeks only
+    t0 = _dt.datetime.combine(starts[0], _dt.time(), tzinfo=_dt.timezone.utc).timestamp()
+    if len(rows):
+        scr = ix.scraped[rows].astype(np.int64)
+        ok = (scr >= t0) & (scr < _dt.datetime.combine(monday, _dt.time(), tzinfo=_dt.timezone.utc).timestamp())             & ((scr >= ctx.cofirst[ix.company[rows]] + GRACE_DAYS * 86400) if grace else True)
+        idx = ((scr[ok] - int(t0)) // (wk_days * 86400)).astype(np.int64)
+        vals = np.bincount(idx, minlength=weeks)[:weeks]
+    else:
+        vals = np.zeros(weeks, dtype=np.int64)
+    return [d.isoformat() for d in starts], [int(v) for v in vals]
+
+
+def growth_from_series(vals: list):
+    """Last 4 complete weeks against the 4 before, as a fraction; None on a thin base."""
+    if len(vals) < 8:
+        return None
+    prev, last = float(sum(vals[-8:-4])), float(sum(vals[-4:]))
+    if prev < 10 or last > MAX_GROWTH_RATIO * prev:
+        return None
+    return (last - prev) / prev
+
+
+THIN_CONCEPT = 10
+
+
+def _near_terms(ctx, kw: str, k: int = 4) -> list:
+    """Vocabulary terms spelled close to `kw` (skill tags the index holds): 'did you mean'."""
+    import difflib
+    vals = ctx.ix.v_skill.values
+    return difflib.get_close_matches(kw.lower().strip(), vals, n=k, cutoff=0.78)
+
+
+def concept_health(ctx, conn, sel: Sel, kws: list, kwi: list, roles: int, cid=None) -> dict:
+    """How a concept is matched, whether it has enough data, and what to try when it does not:
+    never a silent zero. `broader` lists a parent concept (a preset or a taxonomy skill area that
+    shares one of the keywords) with its live count."""
+    cov = lm_jd.coverage()
+    how = {"rule": "A role matches when a keyword is one of its skill tags, a whole word or phrase in its title, or a "
+                   "whole word or phrase in its stored description. Case-insensitive; spaces and hyphens are the same.",
+           "fields": ["skill tags (every role)", "job title (every role)",
+                      "stored description (" + (_pct(cov["share"]) if cov.get("share") else "part of the roles") + ")"],
+           "patterns": [{"keyword": k["keyword"], "roles": k["roles"], "via": k["via"]} for k in kwi]}
+    out = {"how_matched": how, "status": "ok", "message": None, "broader": [], "did_you_mean": []}
+    if roles >= THIN_CONCEPT:
+        return out
+    out["status"] = "none" if roles == 0 else "thin"
+    zero = [k["keyword"] for k in kwi if k["roles"] == 0]
+    dym = []
+    for k in zero:
+        near = _near_terms(ctx, k)
+        if near:
+            dym.append({"keyword": k, "try": near})
+    out["did_you_mean"] = dym
+    out["message"] = (f"No live role matches any of these {len(kwi)} keywords under the current filters."
+                      if roles == 0 else
+                      f"Only {roles} live role{'s' if roles != 1 else ''} match, too few to read a split or a trend.")
+    low = {k.lower() for k in kws}
+    cands = []
+    try:
+        import taxonomy
+        for aid, label, skills in taxonomy.SKILL_AREAS:
+            sk = [x.lower() for x in skills]
+            if low & set(sk):
+                cands.append(("area", "area:" + aid, label + " (skill area)", sk[:40]))
+    except Exception:
+        pass
+    for pid, name, _g, pk in CONCEPTS:
+        if pid != cid and low & {x.lower() for x in pk}:
+            cands.append(("preset", pid, name, list(pk)))
+    for kind, bid, bname, bk in cands[:6]:
+        m, _info = theme_mask(ctx, bk)
+        n = int((m & sel.mask).sum())
+        if n > roles:
+            out["broader"].append({"kind": kind, "id": bid, "name": bname, "roles": n, "keywords": bk[:12]})
+    out["broader"].sort(key=lambda b: -b["roles"])
+    out["broader"] = out["broader"][:3]
+    return out
+
+
+def _pct(v):
+    return f"{round(v * 100)}%" if v is not None else ""
+
+
+def sample_postings(ctx, rows: np.ndarray, n: int = 8) -> list:
+    """Newest matching postings, at most two per employer: what a concept actually matched."""
+    if not len(rows):
+        return []
+    ix = ctx.ix
+    order = rows[np.argsort(-ix.scraped[rows].astype(np.int64), kind="stable")]
+    cc, ck = ctx.dim("city")
+    per: dict = {}
+    out = []
+    for r in order[:2000]:
+        c = int(ix.company[r])
+        if per.get(c, 0) >= 2:
+            continue
+        per[c] = per.get(c, 0) + 1
+        out.append({"id": int(ix.id[r]), "title": ix.v_title.values[ix.title[r]], "company": ix.v_company.values[c],
+                    "city": ck[cc[r]] if cc[r] >= 0 else None, "first_seen": _day(int(ix.scraped[r]))})
+        if len(out) >= n:
+            break
+    return out
+
+
+def concept_row(ctx, conn, sel: Sel, cid, name, kws, preset, flow=None, mat=None, idx=None, cc=None, ck=None) -> dict:
+    sv = ctx.ix.v_skill
+    m, info = theme_mask(ctx, kws)
+    rows = np.flatnonzero(m & sel.mask)
+    lv = np.bincount(ctx.lvl[rows], minlength=3) if len(rows) else np.zeros(3, dtype=np.int64)
+    ccode, _ = csr_take(ctx, rows)
+    own = {sv.codes[k] for k in kws if k in sv.codes}
+    co_sk = []
+    if len(ccode):
+        cnt = np.bincount(ccode, minlength=len(sv.values))
+        for c in own:
+            cnt[c] = 0
+        co_sk = [{"skill": sv.values[i], "roles": int(cnt[i])} for i in np.argsort(-cnt, kind="stable")[:8] if cnt[i] > 0]
+    if cc is None:
+        cc, ck = ctx.dim("country")
+    # The weekly series is always built from the matched live roles (skill tag, title or stored
+    # description), not from the weekly skill table: that table only holds skills the tagger
+    # has a name for, with >= 30 mentions, so a concept made of untagged vendor terms read zero.
+    weeks, vals = live_weekly(ctx, rows)
+    series_note = ""
+    if len(rows) and not sum(vals):
+        # Every matched role belongs to a board new to us (or is older than the chart): show them
+        # anyway, said so, rather than an empty chart over a non-zero count.
+        weeks, vals = live_weekly(ctx, rows, grace=False)
+        series_note = (" No matched role passed the new-board rule, so the first week of new boards is included here."
+                       if sum(vals) else "")
+    in_window = int(sum(vals))
+    series = {"unit": "live roles matching the concept, by the week we first saw them", "weeks": weeks,
+              "values": vals,
+              "basis": "Matched live roles (skill tag, title or stored description) by first-seen week; the first "
+                       "7 days of a board new to us are left out. Roles that have since closed are not counted, so "
+                       "older weeks are understated: read the shape and the recent weeks, not a hiring history." + series_note,
+              "roles_in_window": in_window, "roles_outside_window": int(len(rows)) - in_window}
+    gr, gbasis = None, None
+    if mat is not None:
+        ids = [idx[k] for k in kws if k in idx]
+        if ids:
+            gr = _r(flow.growth_4w(mat[ids].sum(axis=0)))
+            gbasis = "weekly skill-tag mentions (all roles seen, closed ones included)"
+    if gr is None:
+        g = growth_from_series(vals)
+        if g is not None:
+            gr, gbasis = _r(g), "live roles by first-seen week (closed roles absent: indicative)"
+    kwi = kw_info(info, sel.mask)
+    health = concept_health(ctx, conn, sel, kws, kwi, int(len(rows)), cid)
+    return {"id": cid, "name": name, "preset": preset, "roles": int(len(rows)), **health,
+            "share": _r(len(rows) / sel.total) if sel.total else 0.0,
+            "new_30d": int(ctx.newrow[rows].sum()), "growth_4w": gr, "growth_basis": gbasis,
+            "levels": {"entry": int(lv[0]), "mid": int(lv[1]), "experienced": int(lv[2])},
+            "keywords": kwi,
+            "by_route": {r: sum(k["by_route"][r] for k in kwi) for r in ("skill", "title", "description")},
+            "top_countries": [{"key": k, "roles": n} for k, n in top_counts(cc[rows], ck, 5)],
+            "top_employers": [{"company": k, "roles": n} for k, n in
+                              top_counts(ctx.ix.company[rows[ctx.noagg[rows]]], ctx.ix.v_company.values, 5, ctx.C + 1)],
+            "top_co_skills": co_sk, "series": series}
+
+
+def lm_portfolio(ctx, conn, query):
+    import lm_pf
+    return lm_pf.lm_portfolio(ctx, conn, query)
+
+
+def lm_resolve(ctx, conn, query):
+    import lm_pf
+    return lm_pf.lm_resolve(ctx, conn, query)
+
+
+def lm_portfolio_skills(ctx, conn, query):
+    import lm_pf
+    return lm_pf.lm_portfolio_skills(ctx, conn, query)
+
+
+def lm_search(ctx, conn, query):
+    import lm_search as _s
+    return _s.search(ctx, _q1(query, "kind", "company"), _q1(query, "q"), _int(_q1(query, "limit"), 12, 1, 50))
+
+
+def lm_concept_check(ctx, conn, query):
+    """Live preview for one custom concept (c=Name:kw1|kw2 or a preset id): the count, how it is
+    matched, a count per keyword, sample postings and, when the count is thin, what to try."""
+    sel = parse_filters(ctx, conn, query)
+    concepts = parse_concepts(query.get("c") or [])
+    if len(concepts) != 1:
+        raise ValueError("c= takes exactly one concept: Name:kw1|kw2 or a preset id.")
+    cid, name, kws, preset = concepts[0]
+    cov = lm_jd.ensure(conn, kws)
+    row = concept_row(ctx, conn, sel, cid, name, kws, preset)
+    m, _i = theme_mask(ctx, kws)
+    row["samples"] = sample_postings(ctx, np.flatnonzero(m & sel.mask & ctx.noagg))
+    return sel.env(concept=row, description_coverage=cov, method=METHOD_ROLES + " " + row["how_matched"]["rule"])
+
+
+def lm_skill_tree(ctx, conn, query):
+    """Skills organised by taxonomy skill area, with live counts: the picker and browser for skills
+    and concepts. q filters by name; sort = roles | name | new_30d. Tagged skills outside every
+    area are grouped as Other (most asked first, capped)."""
+    import taxonomy
+    sel = parse_filters(ctx, conn, query)
+    q = _q1(query, "q").lower()
+    sort = _q1(query, "sort", "roles")
+    if sort not in ("roles", "name", "new_30d"):
+        raise ValueError("sort must be roles, name or new_30d.")
+    st = skill_stats(ctx, sel.mask)
+    sv = ctx.ix.v_skill
+    seen = set()
+    areas = []
+
+    def row(code):
+        return {"skill": sv.values[code], "roles": int(st["roles"][code]), "new_30d": int(st["new"][code]),
+                "share": _r(st["roles"][code] / sel.total) if sel.total else 0.0}
+    for aid, label, skills in taxonomy.SKILL_AREAS:
+        rows = []
+        for sk in skills:
+            c = sv.codes.get(sk.lower())
+            if c is None or c in seen:
+                continue
+            seen.add(c)
+            if st["roles"][c] > 0 and (not q or q in sk.lower() or q in label.lower()):
+                rows.append(row(c))
+        if rows:
+            areas.append({"id": aid, "label": label, "roles": sum(r["roles"] for r in rows), "skills": rows})
+    other = []
+    for c in np.argsort(-st["roles"], kind="stable")[:600]:
+        if st["roles"][c] <= 0:
+            break
+        if c in seen or (q and q not in sv.values[c]):
+            continue
+        other.append(row(int(c)))
+    if other:
+        areas.append({"id": "other", "label": "Other tagged skills", "roles": sum(r["roles"] for r in other),
+                      "skills": other[:150]})
+    for a in areas:
+        a["skills"].sort(key=(lambda r: r["skill"]) if sort == "name" else (lambda r: -r[sort]))
+    areas.sort(key=(lambda a: a["label"]) if sort == "name" else (lambda a: -a["roles"]))
+    return sel.env(areas=areas, skills_total=sum(len(a["skills"]) for a in areas),
+                   method=METHOD_ROLES + " Areas come from taxonomy.SKILL_AREAS; a skill is listed once, under the "
+                   "first area that names it.")
+
+
 def lm_concepts(ctx, conn, query):
     sel = parse_filters(ctx, conn, query)
     concepts = parse_concepts(query.get("c") or [])
+    cov = lm_jd.ensure(conn, [k for _i, _n, kws, _p in concepts for k in kws])
     flow = flow_or_none(conn) if not (set(sel.applied) - {"exclude_aggregators", "country", "level"}) else None
     countries, levels = _flow_filters({}, sel.applied)
     mat = idx = None
     if flow is not None:
         mat, idx = flow.skill_matrix(countries, levels)
     cc, ck = ctx.dim("country")
-    sv = ctx.ix.v_skill
-    out = []
-    for cid, name, kws, preset in concepts:
-        m, info = theme_mask(ctx, kws)
-        rows = np.flatnonzero(m & sel.mask)
-        lv = np.bincount(ctx.lvl[rows], minlength=3) if len(rows) else np.zeros(3, dtype=np.int64)
-        ccode, _ = csr_take(ctx, rows)
-        own = {sv.codes[k] for k in kws if k in sv.codes}
-        co_sk = []
-        if len(ccode):
-            cnt = np.bincount(ccode, minlength=len(sv.values))
-            for c in own:
-                cnt[c] = 0
-            co_sk = [{"skill": sv.values[i], "roles": int(cnt[i])} for i in np.argsort(-cnt, kind="stable")[:8] if cnt[i] > 0]
-        series = None
-        if mat is not None:
-            ids = [idx[k] for k in kws if k in idx]
-            if ids:
-                vec = mat[ids].sum(axis=0)
-                c = flow.complete
-                series = {"unit": "keyword mentions per week of first sight",
-                          "weeks": [w.isoformat() for w in flow.weeks[:c]], "values": [int(x) for x in vec[:c]],
-                          "basis": "skill-tagged keywords with >= 30 mentions; title-only matches are not in the series"}
-        gr = _r(flow.growth_4w(mat[[idx[k] for k in kws if k in idx]].sum(axis=0))) if (mat is not None and any(k in idx for k in kws)) else None
-        out.append({"id": cid, "name": name, "preset": preset, "roles": int(len(rows)),
-                    "share": _r(len(rows) / sel.total) if sel.total else 0.0,
-                    "new_30d": int(ctx.newrow[rows].sum()), "growth_4w": gr,
-                    "levels": {"entry": int(lv[0]), "mid": int(lv[1]), "experienced": int(lv[2])},
-                    "keywords": kw_info(info, sel.mask),
-                    "top_countries": [{"key": k, "roles": n} for k, n in top_counts(cc[rows], ck, 5)],
-                    "top_employers": [{"company": k, "roles": n} for k, n in
-                                      top_counts(ctx.ix.company[rows[ctx.noagg[rows]]], ctx.ix.v_company.values, 5, ctx.C + 1)],
-                    "top_co_skills": co_sk, "series": series})
-    return sel.env(concepts=out, method=METHOD_ROLES + " A keyword matches a role that names it as a skill or "
-                   "as a whole word/phrase in the title; `via` shows which.")
+    out = [concept_row(ctx, conn, sel, cid, name, kws, preset, flow, mat, idx, cc, ck)
+           for cid, name, kws, preset in concepts]
+    return sel.env(concepts=out, description_coverage=cov,
+                   method=METHOD_ROLES + " A keyword matches a role that names it as a skill tag, as a whole word or "
+                   "phrase in the title, or in its stored description; `via` and `by_route` show which. Descriptions "
+                   "are stored for only part of the live roles (`description_coverage.share`), so the description "
+                   "route finds a sample, not every mention; the skill and title routes cover every role.")
 
 
 def lm_curriculum(ctx, conn, query):
@@ -1820,7 +2070,17 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
         for _, k in regions:
             sal += [dict(x) for x in tab.get(k, [])]
         sal.sort(key=lambda x: -x["n"])
-    return {"region": region_obj(regions), "total": total, "filters": sel.applied,
+    # The same region with none of the other filters: a scorecard that quietly carries a saved
+    # level/sector/function filter reads as "the region has N roles" (a gov seat saw ~6k for
+    # Bengaluru with level=experienced and sector filters on, against ~17.6k live roles).
+    other = {k: v for k, v in sel.applied.items() if k not in ("country", "city", "exclude_aggregators")}
+    region_total = total
+    if other:
+        rq = {k: v for k, v in region_query(query, regions).items() if k in ("country", "city", "exclude_aggregators")}
+        rs_ = parse_filters(ctx, conn, rq)
+        region_total = int(len(rs_.rows[ctx.noagg[rs_.rows]]))
+    return {"region": region_obj(regions), "total": total, "region_total": region_total,
+            "filters_excluded_roles": region_total - total, "other_filters": other, "filters": sel.applied,
             "share_of_market": _r(total / market_total) if market_total else None,
             "new_30d": int(ctx.newrow[rows].sum()),
             "levels": {k: _r(lv[i] / len(lrows)) if len(lrows) else None for i, k in enumerate(LEVELS)},
@@ -2076,6 +2336,10 @@ def match_company(ctx, conn, q: str):
     codes = entity_codes(ctx, conn, q)
     names = [ctx.ix.v_company.values[c] for c in codes]
     label = names[0] if len(names) == 1 else (q.split(":", 1)[1] if ":" in q[:3] else q)
+    if q[:2].upper() == "N:" and codes:
+        import lm_search
+        r = lm_search.companies(ctx)["by_canon"].get(q[2:].strip().lower())
+        label = r["label"] if r else label
     return label, codes
 
 
@@ -2138,7 +2402,7 @@ def _windows(conn, query):
     return {30: growth_window(conn, query, 30), 90: growth_window(conn, query, 90)}
 
 
-def lm_portfolio(ctx, conn, query):
+def lm_portfolio_legacy(ctx, conn, query):
     names = _list(query, "companies")[:LIMITS["portfolio"]]
     if not names:
         raise ValueError("companies= is required (names or entity keys, comma-separated).")
@@ -2306,6 +2570,7 @@ def lm_market_map(ctx, conn, query):
     kws = theme_keywords(_list(query, "kw"))
     if not kws:
         raise ValueError("kw= is required (skills, phrases or concept ids).")
+    lm_jd.ensure(conn, kws)
     sel = parse_filters(ctx, conn, query)
     min_roles = _int(_q1(query, "min_roles"), 3, 1, 100000)
     sort = _q1(query, "sort", "roles")
@@ -2347,7 +2612,8 @@ def lm_market_map(ctx, conn, query):
 
 
 def lm_radar(ctx, conn, query):
-    names_q = _list(query, "companies")[:LIMITS["portfolio"]]
+    import lm_pf
+    names_q = lm_pf.parse_names(query)
     kws = theme_keywords(_list(query, "kw"))
     limit = _int(_q1(query, "limit"), 25, 1, 100)
     min_base = _int(_q1(query, "min_base"), 20, 1, 100000)
@@ -2370,6 +2636,7 @@ def lm_radar(ctx, conn, query):
         if not pskills:
             raise ValueError("lm_radar needs kw= or companies= (the portfolio's top skills become the theme).")
         kws, source = pskills, "portfolio_top_skills"
+    lm_jd.ensure(conn, kws)
     m, info = theme_mask(ctx, kws)
     mrows = np.flatnonzero(m & sel.mask & ctx.noagg)
     g30 = growth_window(conn, query, 30)
@@ -2435,6 +2702,7 @@ ENDPOINTS = {
     "lm_curriculum": lm_curriculum, "lm_employers": lm_employers, "lm_flow": lm_flow, "lm_region": lm_region,
     "lm_regions": lm_regions, "lm_fdi": lm_fdi, "lm_clusters": lm_clusters, "lm_portfolio": lm_portfolio,
     "lm_peers": lm_peers, "lm_screener": lm_screener, "lm_market_map": lm_market_map, "lm_radar": lm_radar,
+    "lm_search": lm_search, "lm_concept_check": lm_concept_check, "lm_skill_tree": lm_skill_tree, "lm_resolve": lm_resolve, "lm_portfolio_skills": lm_portfolio_skills,
 }
 TTL = {"lm_meta": 1800, "lm_flow": 1800}
 
