@@ -754,6 +754,31 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
                     "not counted as demand and do not dilute older skills."}
 
 
+def signals(conn, companies: list, days: int = 180) -> dict:
+    """Momentum, baseline z-score and dated events for one entity (hiring_signals.py).
+
+    Reads the same chained same-store series as `series`, plus the entity's own mix rows
+    (country, city, seniority summed over its observed companies) for geography and
+    leadership events. One entity per call; the answer is cached by the dashboard."""
+    import hiring_signals
+    days = max(_days(days), 60)
+    ser = series(conn, companies, days)["series"]
+    mix: dict = {}
+    with conn.cursor() as cur:
+        cur.execute("""SELECT snapshot_date, by_country, by_city, by_seniority FROM company_daily
+                       WHERE company = ANY(%s) AND observed AND snapshot_date >= CURRENT_DATE - %s""",
+                    (companies, days))
+        for d, *cols in cur.fetchall():
+            row = mix.setdefault(d.isoformat(), {"d": d.isoformat(), "observed": True,
+                                                 "by_country": {}, "by_city": {}, "by_seniority": {}})
+            for name, val in zip(("by_country", "by_city", "by_seniority"), cols):
+                for k, n in (val or {}).items():
+                    row[name][k] = row[name].get(k, 0) + int(n or 0)
+    out = hiring_signals.signals(ser, sorted(mix.values(), key=lambda r: r["d"]))
+    out.update({"days": days, "companies": len(companies)})
+    return out
+
+
 def lifecycle(conn, companies: list, days: int = 90) -> dict:
     """How long postings stay open and how often they come back, for one entity.
 

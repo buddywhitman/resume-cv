@@ -401,7 +401,7 @@ INTEL_FORBIDDEN = {"error": "forbidden",
 # for half an hour; the role explorer reads live rows and keeps for two minutes.
 INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 900,
              "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
-             "geography": 1800, "visa": 1800, "visa_series": 1800, "visa_breaks": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
+             "geography": 1800, "visa": 1800, "visa_series": 1800, "visa_breaks": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800, "signals": 1800,
              "roles": 120, "facets": 180, "news": 900, "earnings": 3600,
              "sectors": 1800, "skill_trends": 1800, "data": 600,
              # persona analytics (labour_market.py): answered from the in-memory FeedIndex
@@ -543,6 +543,11 @@ def _intel_compute(conn, sub: str, query: dict):
     if sub == "series":
         return _intel.series(conn, companies_of(ents), days=_q1(query, "days", "30"),
                              dim=_q1(query, "dim", "total"), key=_q1(query, "key"))
+    if sub == "signals":
+        cos = companies_of(ents)
+        if not cos:
+            raise ValueError("signals needs an entity, for example entity=T:NVDA.")
+        return _intel.signals(conn, cos, days=_q1(query, "days", "180"))
     if sub == "lifecycle":
         cos = companies_of(ents)
         if not cos:
@@ -778,6 +783,10 @@ INTEL_API_DOCS = {
                     "category=<vendor category>, vendor share within that category. days, limit, "
                     "min_mentions, entity, category",
     "lifecycle": "Days open, same-day closes, repost rate. entity (required), days",
+    "signals": "Hiring momentum (7/28/90-day change, z-score against the entity's own weekly history, "
+               "net openings) and dated events (surge, freeze, mass_removal, new_geography, "
+               "leadership_hiring) with magnitude, confidence and basis. Changes spanning a "
+               "source change on our side are blank. entity (required), days",
     "earnings": "Hiring before each earnings report, next to the price reaction",
     "roles": "Live postings behind any view (filters as /v1/jobs), entity",
     "facets": "Counts of live postings by facet for the same filters",
