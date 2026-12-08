@@ -424,3 +424,22 @@ detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; n
 - **Large employers repaired**: SAP (custom_site sitemap), Oracle (`oracle_api`), HCLTech (India
   facet via `facet_filters`, 30 min limit), Wipro (30 min limit), plus new boards for Tata Capital,
   Sobha, EXL, Aster DM, Kroger, Quest Global, Conduent, Lendingkart.
+
+`scripts/coverage/probe_custom_site.py candidates.json out.json` decides whether a career site can be
+read by `custom_site` (robots allows, sitemap lists posting URLs, two sampled detail pages carry
+JobPosting JSON-LD). Of the 56 large-employer candidates: 3 qualified (Parexel, IKEA, Times Internet;
+the first two added), 48 list no posting URLs in a sitemap (JS-rendered), 3 answered 403/429 and were
+left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); DXC is Workday
+`dxctechnology/DXCJobs`. A name-guessed board must be checked against the employer (a Greenhouse
+`virtu` board for Virtusa is Virtu Financial, not Virtusa).
+
+### Prod dry-run findings (2026-12-08, after PR #398 deployed)
+
+- `oracle` 3,066 roles, `exl` 2,399, `kroger` 2,799: read as expected.
+- **HCLTech reads 0 and cannot be fixed by timeouts or facets**: `careers.hcltech.com/robots.txt`
+  disallows `/services/recruiting/v1/jobs`, so the shared client skips it (and the Playwright fallback
+  on www.hcltech.com fails with ERR_HTTP2_PROTOCOL_ERROR). Stays skipped unless HCLTech gives written
+  permission (add the host to `ROBOTS_ALLOWLIST` with a dated record in docs/compliance/).
+- **SAP answered 403** to the sitemap detail pages from the edge node (curl and httpx get 403, a plain
+  urllib GET got 200 once: a fingerprint rule, not a rate we exceed). `custom_site` stopped and
+  backed the target off (24 h doubling to 7 d, one probe request per back-off). Not worked around.
