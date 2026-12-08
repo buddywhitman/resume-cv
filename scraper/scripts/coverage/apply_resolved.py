@@ -50,7 +50,8 @@ def verify(e: dict) -> int:
         slug = re.search(r"(?:boards/|postings/|job-board/|companies/|accounts/)([^/?]+)", url).group(1)
         return P.board_roles(kind, slug)
     cls = {"peoplestrong_api": "PeopleStrongScraper", "oracle_api": "OracleCloudHCMScraper",
-           "phenom_api": "PhenomPeopleScraper", "recruitee_api": "RecruiteeScraper"}.get(m)
+           "phenom_api": "PhenomPeopleScraper", "recruitee_api": "RecruiteeScraper",
+           "keka_api": "KekaScraper", "darwinbox_api": "DarwinboxScraper"}.get(m)
     if cls:   # read the board with the production scraper itself, through the polite client
         import asyncio, httpx, scraper, crawl_policy
 

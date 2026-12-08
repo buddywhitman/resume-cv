@@ -26,9 +26,28 @@ Goal: every NSE-listed issuer maps to its own ticker, and every index issuer has
 
 Mapping alone raises the live share a little; the remaining ~86% of Nifty 500 need a hiring source (below).
 
-## Phase 1b: hiring sources (next)
+## Phase 1b: hiring sources
 
-Of Nifty 50 issuers with no live roles: TCS (iBegin, blocked), HDFC Bank, ICICI, SBI, Axis, Bajaj Finance, Reliance, L&T, ITC, Tata Steel, Sun Pharma, Titan (all `playwright_html` returning empty), HCLTech (successfactors error), Wipro (degraded), BEL (DNS NXDOMAIN). Plan: official-site URL per issuer from Wikidata by ISIN (P946 -> P856), `discover_site_boards.py` for ATS links, `custom_site.py` for portals, Indian HRMS readers (Darwinbox, Keka, Zoho, PeopleStrong, SuccessFactors, Oracle HCM already exist). Coordinate with the coverage-expansion session before adding ids.
+### Landed (batch 1, 2026-12-08)
+
+20 NSE issuers gained a verified board (each re-read through the production scraper class before the text edit). Sources: Darwinbox tenant probe (`scripts/coverage/darwinbox_tenants.py`), Keka and PeopleStrong tenant probe (`scripts/coverage/india_ats_tenants.py`), both over the 642 NSE issuers with no board. Each is a tenant slug derived from the issuer's own name, resolved in DNS, then one polite POST/GET; a name check by a reviewer followed.
+
+Darwinbox: Akums, Arvind, Ather Energy (replaces two empty `playwright_html` rows), Data Patterns, Datamatics Global Services, Dixon, Emcure, Honasa, Latent View, SBI Life, Sai Life Sciences, Tega Industries, V-Guard, Wakefit. Keka: Clean Max, Onesource Specialty Pharma, Shakti Pumps. PeopleStrong: ABFRL, Premier Energies, V-Mart.
+
+Rejected after review, with reason:
+- `apollo.darwinbox.in` (one "3D Visualizer" role): slug matches Apollo Micro Systems by name only, and the id `apollo` is already taken by Apollo Global Management. Not attributed.
+- `tatamotorscareers.peoplestrong.com` (2 roles): Tata Motors demerged into passenger and commercial vehicle issuers; the board cannot be tied to one. Not attributed.
+- `lodhacareers.peoplestrong.com`: already in `targets.json` as `lodha`.
+
+Live-role counts for these 20 appear after the next scrape; re-run `scripts/audits/nse_coverage.py` then and replace the table above.
+
+### Gaps and why
+
+Nifty 50 issuers with no live roles: TCS (iBegin, blocked), HDFC Bank, ICICI, SBI, Axis, Bajaj Finance, Reliance, L&T, ITC, Tata Steel, Sun Pharma, Titan (all `playwright_html` returning empty; each needs its own `custom_site.py` portal reader), HCLTech (successfactors board errors), Wipro (degraded), BEL (DNS NXDOMAIN).
+Static discovery from issuer homepages found 0 verified boards of 642 (563 no ATS link in plain HTML, 74 blocked): Indian corporate careers pages are JavaScript-rendered. Tenant-slug probing is the productive route.
+Not yet probed: Zoho Recruit, Freshteam, SuccessFactors, Oracle HCM, Workday tenants by slug; BSE-only listings; SME-platform issuers beyond name mapping.
+
+Coordinate with the coverage-expansion session before adding ids.
 
 ## Phase 2 (not started)
 
