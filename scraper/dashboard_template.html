@@ -8229,7 +8229,7 @@ function renderList(){
   $("sort").innerHTML = [["fresh", t("sort_fresh")], ["match", t("sort_match")]].map(function(o){
     return '<button class="opt sm" data-sort="' + o[0] + '" aria-pressed="' + (state.f.sort === o[0] ? "true" : "false") + '">' + o[1] + '</button>';
   }).join("");
-  if ($("views")) $("views").innerHTML = viewSwitchHTML();
+  if ($("views")) { $("views").innerHTML = viewSwitchHTML(); applyRovingTabindex(); }
 
   if (!list.length) {
     box.innerHTML = '<div class="empty"><div class="big">' + esc(t("nothing_matches")) + '</div><p><span class="s">' + esc(t("loosen_filter")) + '</span></p></div>';
