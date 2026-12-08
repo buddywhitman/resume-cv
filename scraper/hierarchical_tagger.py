@@ -447,26 +447,14 @@ def extract_skills(text_lower: str) -> list:
 # Ashby). Coverage is therefore partial by construction, which is exactly why
 # visa_supported is tri-state: True sponsors, False explicitly refuses, None never said.
 #
-# The negative list is matched FIRST (see the caller), because a description that says
-# "we are unable to offer visa sponsorship" contains the phrase "visa sponsorship" and
-# would otherwise read as a positive.
-VISA_KEYWORDS = re.compile(
-    r"\b(visa\s+sponsorship|sponsorship\s+(?:is\s+)?(?:available|provided|offered)|"
-    r"will(?:ing\s+to)?\s+sponsor|able\s+to\s+sponsor|we\s+sponsor|do\s+sponsor|"
-    r"h1b|h-1b|h1-b|visa\s+transfer|stem\s+opt|"
-    r"tier\s*2\s+(?:visa|sponsorship)|skilled\s+worker\s+visa|"
-    r"certificate\s+of\s+sponsorship|blue\s+card|"
-    r"relocation\s+and\s+visa|work\s+permit\s+(?:support|sponsorship|provided)|"
-    # The same offer phrased as support, or named by the destination's own visa.
-    r"visa\s+(?:support|assistance)|immigration\s+(?:support|assistance)|"
-    r"(?:open\s+to|happy\s+to|can)\s+sponsor\w*|sponsorship\s+(?:is\s+)?possible|"
-    r"sponsorship\s+(?:can|will)\s+be\s+(?:provided|offered|considered)|"
-    r"(?:welcome|consider)\s+(?:candidates|applicants)\s+(?:who\s+)?(?:require|need)\w*\s+(?:visa\s+)?sponsorship|"
-    r"employment\s+pass|critical\s+skills\s+(?:employment\s+)?permit|lmia|"
-    r"global\s+talent\s+(?:stream|visa)|(?:tss|482)\s+visa|"
-    r"highly\s+skilled\s+migrant|kennismigrant|eu\s+blue\s+card)\b", re.I)
-# Deliberately broad: refusing sponsorship is stated in many ways, and a false "sponsors"
-# is far more costly to an international applicant than a false "doesn't".
+#
+# A false "sponsors" is far more costly to an international applicant than a missed one, so
+# the two sides are deliberately unequal (see detect_visa_support): a refusal is matched
+# broadly, while an offer needs the EMPLOYER saying it will. Naming a visa is not an offer.
+# The old offer list counted bare "h-1b", "stem opt" or "employment pass", which published
+# refusals ("we do not sponsor ... (e.g. H-1B, STEM OPT)"), application-form questions and
+# HR duties as "Sponsors visa (stated)".
+# Fixed phrasings of refusal. _NEGATED_SPONSOR_RE below catches the free-form ones.
 NO_VISA_KEYWORDS = re.compile(
     # "No OPT or Sponsorship Available" is a refusal whose words sit apart - a live row
     # matched the positive "sponsorship available" and was published as sponsoring.
@@ -504,6 +492,164 @@ NO_VISA_KEYWORDS = re.compile(
     r"(?:require|need)\s+(?:visa\s+)?sponsorship\s+(?:will\s+not|won't|cannot|can\s?not)\s+be\s+considered|"
     r"no\s+(?:h-?1b|visa)\s+(?:transfers?|sponsorship)|"
     r"must\s+be\s+(?:a\s+)?u\.?s\.?\s+persons?|u\.?s\.?\s+persons?\s+only)\b", re.I)
+# "sponsorship" and its stand-ins, as the thing being refused or offered.
+_SPONSOR_TERM = r"(?:sponsor\w*|(?:visa|immigration)\s+(?:support|assistance))"
+# Words that make a sentence about immigration rather than events, degrees or clearances.
+_IMMIGRATION_RE = re.compile(
+    r"visa(?!\s+inc)|immigration|work\s+(?:permit|authori[sz]ation)|\bh-?1-?b\b|skilled\s+worker|"
+    r"\btier\s*2\b|certificate\s+of\s+sponsorship|employment\s+pass|blue\s+card|"
+    r"critical\s+skills|\blmia\b|global\s+talent|kennismigrant|skilled\s+migrant|\b482\b")
+# Something else being sponsored. Only counts when no immigration word is near.
+_OTHER_SPONSORSHIP_RE = re.compile(
+    r"certification|certificate|qualification|\bstud(?:y|ies)\b|\bdegree|education|tuition|"
+    r"training|course|apprentice|\bexam|licen[cs]|membership|\bevents?\b|\bteams?\b|"
+    r"communit|\bsports?\b|conference|\bbrand|partnership|executive\s+sponsor|clinical|"
+    r"\btrials?\b|\bcontent\b|advertis|marketing|charit")
+_NOT_VISA_SPONSOR_RE = re.compile(
+    r"sponsor\w*\s+(?:\w+[\s/]+){0,3}?clearances?\b|clearances?\s+sponsorship|"
+    r"(?:company|employer|government|state|federally|employee)[\s-]+sponsored(?!\s+(?:work\s+)?visa)")
+_NEGATOR = (r"(?:\bnot\b|n't\b|\bno\b|\bunable\b|\bunwilling\b|\bcannot\b|\bineligible\b|"
+            r"\bunavailable\b|\bneither\b|\bnever\b|\bwithout\b)")
+# A negation reaching the sponsorship word, however many words sit between ("does not provide
+# immigration-related sponsorship"). It stops at words that start a different thought, so
+# "no experience required, visa sponsorship available" is not a refusal.
+_NEGATED_SPONSOR_RE = re.compile(
+    _NEGATOR +
+    r"(?:(?!\b(?:required|necessary|needed|experience|but|however|although|we\s+(?:do|can|will|"
+    r"offer|sponsor|provide)\b)\b)[^:]){0,110}?\b" + _SPONSOR_TERM +
+    # ... or following it: "sponsorship for this position is not currently available".
+    r"|\b" + _SPONSOR_TERM + r"[^:]{0,80}?(?:\bnot\b|n't\b)\s+(?:\w+\s+){0,2}?"
+    r"(?:available|offered|provided|possible|supported|considered|an\s+option|something|eligible)"
+    r"|\b" + _SPONSOR_TERM + r"[^:]{0,60}?\bunavailable\b"
+    r"|\b(?:sponsorship|(?:visa|immigration)\s+(?:support|assistance))\s*[:\-–]\s*(?:no\b|none\b|not\b|n/a)"
+    r"|\bsponsorship\b[^:]{0,40}?\bwill\s+(?:cease|end)\b"
+    r"|(?:\bunable|\bnot\s+able|\bcannot)\s+(?:to\s+)?support\s+(?:\w+\s+){0,2}?(?:candidates|applicants)\s+"
+    r"(?:requiring|needing|who\s+(?:require|need))[^:]{0,40}?visa")
+# "We cannot sponsor every role" limits an offer; it does not withdraw it.
+_HEDGE_RE = re.compile(
+    r"\b(?:for|sponsor)\s+(?:every|all|each)\s+(?:\w+\s+)?(?:role|position|candidate|job|case|situation)s?\b|"
+    r"\bnot\s+all\b|\bguarantee|\bmay\s+(?:not|no\s+longer)\b")
+# A clause describing who the applicant is, whose "not" refuses nothing.
+_APPLICANT_NOT_RE = re.compile(
+    r"\bbut\s+not\s+limited\s+to\b|\bnot\s+only\b|\bwhether\s+or\s+not\b|"
+    r"\bif\s+(?:you|an?\s+applicant|applicants?|candidates?)\s+(?:do(?:es)?\s+not|don't|are\s+not|"
+    r"aren't|have\s+not|haven't)\b[^,]{0,100},|"
+    r"\b(?:who|that)\s+(?:do(?:es)?\s+not|don't)\s+(?:\w+\s+){0,2}(?:have|hold|possess)\b"
+    r"[^,]{0,80}?(?=\b(?:will|may|would|can|require|need)\b)")
+# An application-form question asks about the applicant and states nothing.
+_QUESTION_RE = re.compile(r"\?\W*$|^\W*(?:will|do|does|are|is|can|would|have)\s+you\b|your\s+answer\s+to\s+this\s+question")
+# A field the employer filled in ("Available for Work Visa Sponsorship? No") is a statement.
+# "Yes No" is the applicant's unfilled dropdown.
+_ANSWERED_FIELD_RE = re.compile(
+    r"\b((?:is\s+)?(?:available\s+for\s+(?:work\s+)?(?:visa\s+)?sponsorship|(?:visa\s+)?sponsorship\s+available))"
+    r"\s*[?:]\s*(yes|no)\b(?!\s+(?:yes|no)\b)", re.I)
+_FORM_WIDGET_RE = re.compile(r"--\s*no\s+answer\s*--|\bno\s+answer\b|\byes\s*,?\s+no\b|select\.\.\.|\s\*(?=\s|$)", re.I)
+# A duty or a requirement of the role ("manage visa sponsorship for new hires"), or a maybe.
+_NOT_AN_OFFER_RE = re.compile(
+    r"\b(?:experience[d]?(?!\s+(?:level|required))|knowledge|familiar\w*|expertise|understanding|"
+    r"responsib\w+|manag(?:e|es|ing)|coordinat\w+|administ\w+|oversee\w*|advis\w+|handl\w+|"
+    r"liais\w+|may|might|whether|only|exclusively|treaty|permanent\s+residen\w+|green\s?card|"
+    r"current\s+(?:\w+[\s-]+){0,2}visa\s+holders)\b")
+_OFFER_RE = re.compile(
+    # "visa sponsorship is available", "Employment Pass will be provided"
+    r"(?:sponsorship|visa\s+(?:support|assistance)|immigration\s+(?:support|assistance)|"
+    r"work\s+permit(?:\s+support)?|employment\s+pass|blue\s+card)(?:\s+opportunities)?"
+    r"(?:\s+for\s+this\s+(?:role|position))?"
+    r"\s+(?:(?:is|are|can\s+be|will\s+be)\s+)?(?:also\s+)?"
+    r"(?:available|offered|provided|possible|supported|considered|on\s+offer)\b|"
+    # "we offer/provide/support ... visa sponsorship"
+    r"\b(?:we(?:'re|'ll)?|our\s+\w+|the\s+company)\b[^:]{0,50}?\b(?:offer|offers|offering|provide|"
+    r"provides|support|supports|assist\w*\s+with|help\w*\s+with|arrange\w*)\b[^:]{0,60}?"
+    r"\b(?:sponsorship|(?:visa|immigration)\s+(?:support|assistance|transfers?)|employment\s+pass|"
+    r"work\s+permits?|blue\s+card)|"
+    r"\b(?:benefits?|package|perks?)\b[^:]{0,40}?\binclud\w+[^:]{0,60}?visa\s+(?:sponsorship|support|assistance)|"
+    r"visas?\s+(?:can|will)\s+be\s+sponsored|"
+    r"\bdoes\s+(?:offer|provide)\s+(?:[\w-]+\s+){0,3}?sponsorship|"
+    r"\brelocation\s+(?:package|support|assistance)\s*(?:with|and|including|,|\()\s*(?:\w+\s+)?"
+    r"visa\s+(?:sponsorship|support|assistance)|"
+    # "Visa sponsorship: Yes", and the two-item perk "Relocation and visa sponsorship"
+    r"sponsorship\s*[:\-–]\s*(?:yes\b|available\b)|available\s+for\s+(?:work\s+)?(?:visa\s+)?sponsorship\s*:\s*yes\b|"
+    r"^\W*(?:relocation\s+(?:and|&|\+)\s+visa(?:\s+(?:sponsorship|support|assistance))?|"
+    r"visa(?:\s+(?:sponsorship|support))?\s+(?:and|&|\+)\s+relocation(?:\s+(?:support|assistance|package))?)\W*$|"
+    # "this post is eligible for Skilled Worker sponsorship"
+    r"\b(?:role|post|position|job|vacancy)\s+is\s+(?:\w+\s+)?eligible\s+for\s+(?:[\w&]+[\s/-]+){0,4}?sponsorship|"
+    # NHS: "applications from job seekers who require ... sponsorship ... are welcome"
+    r"\b(?:require|need)\w*\s+(?:[\w-]+\s+){0,6}?sponsorship\b[^:]{0,100}?\b(?:welcomed?|will\s+be\s+considered)\b|"
+    r"\b(?:welcome|consider)s?\s+(?:applications?|candidates|applicants)\b[^:]{0,60}?"
+    r"\b(?:require|need)\w*\s+(?:[\w-]+\s+){0,4}?sponsorship")
+# "we sponsor", "happy to sponsor": counts only with a visa or a person as the object.
+_WILL_SPONSOR_RE = re.compile(
+    r"\b(?:we\s+(?:do\s+|can\s+|will\s+)?sponsor|do\s+sponsor|(?:will(?:ing\s+to)?|able\s+to|can|"
+    r"happy\s+to|open\s+to|glad\s+to|prepared\s+to)\s+sponsor)\w*"
+    r"(?P<object>\s+(?:the\s+right\s+|qualified\s+|eligible\s+)?(?:candidates?|applicants?|person|hire|you\b)|"
+    r"\s+for\s+this\s+(?:role|position)|\W*$)?")
+
+
+def _visa_segments(text: str):
+    """Sentences and bullets, lower-cased. A line that only continues the one before
+    ("Visa Sponsorship:" then "No") is joined back on first."""
+    text = text.replace("\u2019", "'").replace("\xa0", " ").replace("\u200b", "")
+    text = re.sub(r"\bun-(?=able|willing)", "un", text, flags=re.I)
+    text = _ANSWERED_FIELD_RE.sub(r"\1: \2.", text)
+    text = re.sub(r"\b(u\.s\.a|u\.s|u\.k|e\.g|i\.e)\.", lambda m: m.group(1).replace(".", ""), text,
+                  flags=re.I)
+    text = re.sub(r"([:,/])[ \t]*\n\s*|[ \t]*\n[ \t]*(?=[a-z(])", lambda m: (m.group(1) or "") + " ", text)
+    text = _FORM_WIDGET_RE.sub("\n", text)
+    for seg in re.split(r"(?<=[.!?])\s+|[\n;•●▪◦|]+", text):
+        seg = " ".join(seg.split()).lower()
+        if seg:
+            yield seg
+
+
+# Every pattern above needs one of these, so other sentences are skipped without running them.
+_VISA_HINTS = ("sponsor", "visa", "citizen", "authoriz", "right to work", "green", "residen",
+               "remain", "c2c", "person", "immigration", "permit", "pass", "blue card")
+
+
+def detect_visa_support(text: str):
+    """True the employer says it sponsors, False it says it will not, None it never said.
+
+    A refusal anywhere wins over an offer anywhere. Questions are skipped for both: they
+    state nothing.
+    """
+    offered = False
+    for seg in _visa_segments(text or ""):
+        if not _has_any(seg, _VISA_HINTS) or _QUESTION_RE.search(seg):
+            continue
+        hedged = _HEDGE_RE.search(seg)
+        fixed = NO_VISA_KEYWORDS.search(seg)
+        if fixed and not (hedged and "sponsor" in fixed.group(0)):
+            return False
+        seg = _NOT_VISA_SPONSOR_RE.sub(" ", seg)
+        claim = _APPLICANT_NOT_RE.sub(" ", seg)
+        refusal = _NEGATED_SPONSOR_RE.search(claim)
+        if refusal and not hedged and not _about_something_else(claim, refusal):
+            return False
+        offered = offered or _states_offer(claim)
+    return True if offered else None
+
+
+def _about_something_else(claim: str, m) -> bool:
+    """Is the sponsorship matched here for an event, a degree, a team - not a visa?"""
+    near = claim[max(0, m.start() - 60):m.end() + 60]
+    return not _IMMIGRATION_RE.search(near) and bool(_OTHER_SPONSORSHIP_RE.search(near))
+
+
+def _states_offer(claim: str) -> bool:
+    will = _WILL_SPONSOR_RE.search(claim)
+    if will and will.group("object") is None and not _IMMIGRATION_RE.search(claim):
+        will = None
+    for m in (_OFFER_RE.search(claim), will):
+        if m:
+            # Only the words around the offer: pages with no punctuation put a whole list
+            # of unrelated bullets in one segment.
+            # A "label:" before it starts a new thought.
+            near = claim[max(0, m.start() - 60):m.start()].rsplit(":", 1)[-1] + claim[m.start():m.end() + 60]
+            if not (re.search(_NEGATOR, near) or _NOT_AN_OFFER_RE.search(near)
+                    or _about_something_else(claim, m)):
+                return True
+    return False
+
 RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+package|relocation\s+provided|relocation\s+supported)\b", re.I)
 
 # The employer says it engages people wherever they already live. This is a DIFFERENT
@@ -1203,10 +1349,8 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                            "blue card", "kennismigrant", "skilled migrant", "critical skills",
                            "global talent", "482", "tss", "immigration", "u.s. person",
                            "us person")):
-        if NO_VISA_KEYWORDS.search(text_all):
-            visa_supported = False
-        elif VISA_KEYWORDS.search(text_all):
-            visa_supported = True
+        # Original case and line breaks: the detector reads sentence by sentence.
+        visa_supported = detect_visa_support(f"{title}\n{location}\n{description}")
 
     relocation_supported = bool(
         _has_any(text_all, ("reloc", "moving expense", "move to"))
