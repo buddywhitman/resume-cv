@@ -327,3 +327,35 @@ All ingestion requests go through `scraper/crawl_policy.py`: the `EmployedBot/1.
 ## Finance and law employer boards (2026-11-18)
 
 For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_feed` also reads POST/GraphQL feeds (`feed.body` with a `{page}` placeholder, `headers`, `page_size`, `max_pages`; a list-valued `location` key is flattened): Goldman Sachs `goldman-sachs-higher` (higher.gs.com, ~734 roles; the old Oracle `goldman-sachs` board only saw ~10). `icims_api` targets with `"icims_classic": true` parse the server-rendered `/jobs/search?ss=1&in_iframe=1` pages (Latham, Cravath, Milbank, Ropes & Gray). Workday: Morgan Stanley `ms/wd5/External`, PJT `pjtpartners`, Apollo `athene/Apollo_Careers`. Phenom: BCG `BCG1US`. Lazard Oracle site is `LazardProfessionalCareers` on `icbpjb`. Not machine-readable or unfound: McKinsey, Bain (careers.bain.com BrassRing-style), KPMG, EY (timeout), Kirkland, Skadden, Freshfields, White & Case, Jones Day, Sidley, Weil, Cooley, WSGR (403 to non-browsers).
+
+## City coverage and read cadence (2026-12-07)
+
+- **Cadence**: every reachable board is read at least daily; root cause, numbers and the knobs
+  (`MAX_READ_INTERVAL_HOURS`, `RUN_DEADLINE_HOURS`) are in
+  [deployment/read-cadence.md](deployment/read-cadence.md).
+- **Measure a city**: `scripts/audits/city_coverage.py` (read-only; `--psql-cmd` runs the SQL
+  through `docker exec ... psql` so no DB class is constructed on production). It prints per-city
+  live roles, employers, new-in-7-days and seen-in-24-hours, how many of the 416 employers in
+  `data/bangalore_employers.json` (GCCs, unicorns, startups, IT services, banks, pharma, hospitals,
+  hospitality, auto, telecom, media) have a target and live Bengaluru roles, and the targets whose
+  live count is far below their own peak. Bengaluru on 2026-12-07: 19,584 live roles from 1,330
+  employers; 186 of the 416 listed employers had Bengaluru roles, 114 had no target at all, 138
+  had a target yielding none.
+- **The recurring gap is a placeholder target, not a missing ATS.** Large employers
+  (Wells Fargo, Mastercard, Novartis, P&G, eBay, Workday, SAP, IBM, Oracle, Walmart, Flipkart,
+  Myntra, Dream11 ...) were configured as `playwright_html` against a marketing URL and yielded
+  0-10 roles each. Repair by finding the real board (`probe_employer_boards.py`, Workday
+  tenant/site probe) and writing it with `scripts/coverage/apply_resolved.py`, which re-verifies
+  each board and edits `targets.json` as text. An employer that publishes no vacancies is not a
+  gap: Ola (ANI Technologies) is on TurboHire and its public page says "no vacancies"; Razorpay
+  (16), CRED (11) and Swiggy (141 on SmartRecruiters) match what their boards publish.
+- **Check for an existing target before repairing a placeholder.** On 2026-12-07 three
+  placeholders already had a live board under another id: `mastercard` (read by
+  `mastercard-corporatecareers`), `procter-gamble` (`pg-1000`) and `workday` (`workday-workday`).
+  These placeholders are now marked `unresolvable`, and the old id keeps its history. LSEG is read by
+  `london-stock-exchange-group`. Pointing a second target at the same board fails
+  `test_no_two_active_targets_scrape_the_same_board`. Repaired in place that day: Wells
+  Fargo, Novartis, eBay. Added: Gartner, FICO, `amazon-india`.
+- **Global search caps hide a country.** The `amazon` target reads the newest 1,200 roles
+  worldwide and held 3 Bengaluru rows; `amazon-india` passes `search_params`
+  (`normalized_country_code[]=IND`, server-side, ~2,000 roles) and `max_pages`.

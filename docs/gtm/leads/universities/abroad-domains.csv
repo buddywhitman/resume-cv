@@ -1,0 +1,342 @@
+segment,country,city,domain
+edu,AE,Gulf,bitspilani-dubai.ac.ae
+edu,AE,Gulf,heriotwatt.ac.uk
+edu,AE,Gulf,aus.edu
+edu,AE,Gulf,ud.ac.ae
+edu,AE,Gulf,uaeu.ac.ae
+edu,AE,Gulf,zu.ac.ae
+edu,AE,Gulf,ku.ac.ae
+edu,AE,Gulf,aud.edu
+edu,AE,Gulf,rit.edu
+edu,AE,Gulf,middlesex.ac.ae
+edu,AE,Gulf,curtindubai.ac.ae
+edu,AE,Gulf,ae.strathclyde.ac.uk
+edu,AE,Gulf,shu.ac.ae
+edu,AE,Gulf,ajman.ac.ae
+edu,AE,Gulf,uowdubai.ac.ae
+edu,AE,Gulf,sharjah.ac.ae
+edu,AE,Gulf,skylineuniversity.ac.ae
+edu,AE,Gulf,auis.edu.krd
+edu,AE,Gulf,canadian.ac.ae
+edu,AE,Gulf,mbzuai.ac.ae
+edu,AE,Gulf,nyu.edu
+edu,AE,Gulf,hbmsu.ac.ae
+edu,AE,Gulf,rku.ac.ae
+edu,AE,Gulf,bits-dubai.ac.ae
+edu,AE,Gulf,dubaicollege.org
+edu,AE,Gulf,mu.ac.ae
+edu,QA,Gulf,qu.edu.qa
+edu,QA,Gulf,hbku.edu.qa
+edu,QA,Gulf,qatar.northwestern.edu
+edu,QA,Gulf,qatar-weill.cornell.edu
+edu,QA,Gulf,qatar.tamu.edu
+edu,QA,Gulf,qatar.cmu.edu
+edu,QA,Gulf,qatar.georgetown.edu
+edu,QA,Gulf,udst.edu.qa
+edu,QA,Gulf,cnaq.edu.qa
+edu,SA,Gulf,kfupm.edu.sa
+edu,SA,Gulf,kaust.edu.sa
+edu,SA,Gulf,ksu.edu.sa
+edu,SA,Gulf,kau.edu.sa
+edu,SA,Gulf,pmu.edu.sa
+edu,SA,Gulf,alfaisal.edu
+edu,SA,Gulf,effatuniversity.edu.sa
+edu,SA,Gulf,uj.edu.sa
+edu,SA,Gulf,iau.edu.sa
+edu,OM,Gulf,squ.edu.om
+edu,OM,Gulf,gutech.edu.om
+edu,OM,Gulf,utas.edu.om
+edu,OM,Gulf,mu.edu.om
+edu,GB,UK,ox.ac.uk
+edu,GB,UK,cam.ac.uk
+edu,GB,UK,imperial.ac.uk
+edu,GB,UK,ucl.ac.uk
+edu,GB,UK,kcl.ac.uk
+edu,GB,UK,lse.ac.uk
+edu,GB,UK,ed.ac.uk
+edu,GB,UK,manchester.ac.uk
+edu,GB,UK,bristol.ac.uk
+edu,GB,UK,warwick.ac.uk
+edu,GB,UK,leeds.ac.uk
+edu,GB,UK,sheffield.ac.uk
+edu,GB,UK,birmingham.ac.uk
+edu,GB,UK,nottingham.ac.uk
+edu,GB,UK,southampton.ac.uk
+edu,GB,UK,glasgow.ac.uk
+edu,GB,UK,liverpool.ac.uk
+edu,GB,UK,newcastle.ac.uk
+edu,GB,UK,durham.ac.uk
+edu,GB,UK,exeter.ac.uk
+edu,GB,UK,bath.ac.uk
+edu,GB,UK,york.ac.uk
+edu,GB,UK,lancaster.ac.uk
+edu,GB,UK,surrey.ac.uk
+edu,GB,UK,sussex.ac.uk
+edu,GB,UK,reading.ac.uk
+edu,GB,UK,leicester.ac.uk
+edu,GB,UK,cardiff.ac.uk
+edu,GB,UK,qub.ac.uk
+edu,GB,UK,strath.ac.uk
+edu,GB,UK,hw.ac.uk
+edu,GB,UK,abdn.ac.uk
+edu,GB,UK,dundee.ac.uk
+edu,GB,UK,stir.ac.uk
+edu,GB,UK,city.ac.uk
+edu,GB,UK,brunel.ac.uk
+edu,GB,UK,westminster.ac.uk
+edu,GB,UK,gre.ac.uk
+edu,GB,UK,uel.ac.uk
+edu,GB,UK,mdx.ac.uk
+edu,GB,UK,kingston.ac.uk
+edu,GB,UK,roehampton.ac.uk
+edu,GB,UK,coventry.ac.uk
+edu,GB,UK,dmu.ac.uk
+edu,GB,UK,ntu.ac.uk
+edu,GB,UK,shu.ac.uk
+edu,GB,UK,mmu.ac.uk
+edu,GB,UK,salford.ac.uk
+edu,GB,UK,hud.ac.uk
+edu,GB,UK,bradford.ac.uk
+edu,GB,UK,leedsbeckett.ac.uk
+edu,GB,UK,northumbria.ac.uk
+edu,GB,UK,sunderland.ac.uk
+edu,GB,UK,tees.ac.uk
+edu,GB,UK,teesside.ac.uk
+edu,GB,UK,lboro.ac.uk
+edu,GB,UK,aston.ac.uk
+edu,GB,UK,bcu.ac.uk
+edu,GB,UK,uwe.ac.uk
+edu,GB,UK,plymouth.ac.uk
+edu,GB,UK,port.ac.uk
+edu,GB,UK,bournemouth.ac.uk
+edu,GB,UK,herts.ac.uk
+edu,GB,UK,beds.ac.uk
+edu,GB,UK,anglia.ac.uk
+edu,GB,UK,essex.ac.uk
+edu,GB,UK,uea.ac.uk
+edu,GB,UK,lincoln.ac.uk
+edu,GB,UK,hull.ac.uk
+edu,GB,UK,keele.ac.uk
+edu,GB,UK,swansea.ac.uk
+edu,GB,UK,southwales.ac.uk
+edu,GB,UK,napier.ac.uk
+edu,GB,UK,gcu.ac.uk
+edu,GB,UK,rgu.ac.uk
+edu,GB,UK,ulster.ac.uk
+edu,IE,Ireland,tcd.ie
+edu,IE,Ireland,ucd.ie
+edu,IE,Ireland,universityofgalway.ie
+edu,IE,Ireland,ucc.ie
+edu,IE,Ireland,ul.ie
+edu,IE,Ireland,dcu.ie
+edu,IE,Ireland,mu.ie
+edu,IE,Ireland,tudublin.ie
+edu,IE,Ireland,setu.ie
+edu,IE,Ireland,atu.ie
+edu,IE,Ireland,mtu.ie
+edu,IE,Ireland,rcsi.com
+edu,IE,Ireland,ncirl.ie
+edu,IE,Ireland,dkit.ie
+edu,IE,Ireland,tus.ie
+edu,AU,Australia,unimelb.edu.au
+edu,AU,Australia,sydney.edu.au
+edu,AU,Australia,unsw.edu.au
+edu,AU,Australia,anu.edu.au
+edu,AU,Australia,monash.edu
+edu,AU,Australia,uq.edu.au
+edu,AU,Australia,adelaide.edu.au
+edu,AU,Australia,uwa.edu.au
+edu,AU,Australia,uts.edu.au
+edu,AU,Australia,rmit.edu.au
+edu,AU,Australia,qut.edu.au
+edu,AU,Australia,mq.edu.au
+edu,AU,Australia,deakin.edu.au
+edu,AU,Australia,curtin.edu.au
+edu,AU,Australia,latrobe.edu.au
+edu,AU,Australia,griffith.edu.au
+edu,AU,Australia,swinburne.edu.au
+edu,AU,Australia,uow.edu.au
+edu,AU,Australia,newcastle.edu.au
+edu,AU,Australia,utas.edu.au
+edu,AU,Australia,flinders.edu.au
+edu,AU,Australia,unisa.edu.au
+edu,AU,Australia,jcu.edu.au
+edu,AU,Australia,westernsydney.edu.au
+edu,AU,Australia,ecu.edu.au
+edu,AU,Australia,murdoch.edu.au
+edu,AU,Australia,vu.edu.au
+edu,AU,Australia,acu.edu.au
+edu,AU,Australia,cqu.edu.au
+edu,AU,Australia,usc.edu.au
+edu,AU,Australia,scu.edu.au
+edu,AU,Australia,une.edu.au
+edu,AU,Australia,federation.edu.au
+edu,AU,Australia,cdu.edu.au
+edu,NZ,Australia,auckland.ac.nz
+edu,NZ,Australia,otago.ac.nz
+edu,NZ,Australia,canterbury.ac.nz
+edu,NZ,Australia,vuw.ac.nz
+edu,NZ,Australia,waikato.ac.nz
+edu,NZ,Australia,massey.ac.nz
+edu,NZ,Australia,aut.ac.nz
+edu,NZ,Australia,lincoln.ac.nz
+edu,SG,Singapore and Malaysia,nus.edu.sg
+edu,SG,Singapore and Malaysia,ntu.edu.sg
+edu,SG,Singapore and Malaysia,smu.edu.sg
+edu,SG,Singapore and Malaysia,sutd.edu.sg
+edu,SG,Singapore and Malaysia,sit.singaporetech.edu.sg
+edu,SG,Singapore and Malaysia,suss.edu.sg
+edu,SG,Singapore and Malaysia,np.edu.sg
+edu,SG,Singapore and Malaysia,tp.edu.sg
+edu,SG,Singapore and Malaysia,sp.edu.sg
+edu,SG,Singapore and Malaysia,nyp.edu.sg
+edu,SG,Singapore and Malaysia,rp.edu.sg
+edu,SG,Singapore and Malaysia,jcu.edu.sg
+edu,SG,Singapore and Malaysia,kaplan.com.sg
+edu,MY,Singapore and Malaysia,um.edu.my
+edu,MY,Singapore and Malaysia,ukm.my
+edu,MY,Singapore and Malaysia,upm.edu.my
+edu,MY,Singapore and Malaysia,usm.my
+edu,MY,Singapore and Malaysia,utm.my
+edu,MY,Singapore and Malaysia,taylors.edu.my
+edu,MY,Singapore and Malaysia,sunway.edu.my
+edu,MY,Singapore and Malaysia,monash.edu.my
+edu,MY,Singapore and Malaysia,nottingham.edu.my
+edu,MY,Singapore and Malaysia,curtin.edu.my
+edu,MY,Singapore and Malaysia,swinburne.edu.my
+edu,MY,Singapore and Malaysia,utar.edu.my
+edu,MY,Singapore and Malaysia,mmu.edu.my
+edu,MY,Singapore and Malaysia,apu.edu.my
+edu,MY,Singapore and Malaysia,uniten.edu.my
+edu,MY,Singapore and Malaysia,utp.edu.my
+edu,MY,Singapore and Malaysia,limkokwing.net
+edu,MY,Singapore and Malaysia,help.edu.my
+edu,CA,Canada,utoronto.ca
+edu,CA,Canada,ubc.ca
+edu,CA,Canada,mcgill.ca
+edu,CA,Canada,ualberta.ca
+edu,CA,Canada,ucalgary.ca
+edu,CA,Canada,uwaterloo.ca
+edu,CA,Canada,queensu.ca
+edu,CA,Canada,yorku.ca
+edu,CA,Canada,uottawa.ca
+edu,CA,Canada,mcmaster.ca
+edu,CA,Canada,dal.ca
+edu,CA,Canada,sfu.ca
+edu,CA,Canada,uvic.ca
+edu,CA,Canada,usask.ca
+edu,CA,Canada,umanitoba.ca
+edu,CA,Canada,concordia.ca
+edu,CA,Canada,torontomu.ca
+edu,CA,Canada,uwindsor.ca
+edu,CA,Canada,uoguelph.ca
+edu,CA,Canada,carleton.ca
+edu,CA,Canada,unb.ca
+edu,CA,Canada,mun.ca
+edu,CA,Canada,uregina.ca
+edu,CA,Canada,lakeheadu.ca
+edu,CA,Canada,brocku.ca
+edu,CA,Canada,tru.ca
+edu,CA,Canada,humber.ca
+edu,CA,Canada,senecapolytechnic.ca
+edu,CA,Canada,georgebrown.ca
+edu,CA,Canada,centennialcollege.ca
+edu,CA,Canada,sheridancollege.ca
+edu,CA,Canada,conestogac.on.ca
+edu,CA,Canada,fanshawec.ca
+edu,CA,Canada,langara.ca
+edu,CA,Canada,douglascollege.ca
+edu,CA,Canada,bcit.ca
+edu,CA,Canada,sait.ca
+edu,CA,Canada,nait.ca
+edu,CA,Canada,algonquincollege.com
+edu,CA,Canada,mohawkcollege.ca
+edu,CA,Canada,durhamcollege.ca
+edu,CA,Canada,fleming.ca
+edu,US,United States,mit.edu
+edu,US,United States,stanford.edu
+edu,US,United States,cmu.edu
+edu,US,United States,gatech.edu
+edu,US,United States,illinois.edu
+edu,US,United States,umich.edu
+edu,US,United States,berkeley.edu
+edu,US,United States,ucla.edu
+edu,US,United States,ucsd.edu
+edu,US,United States,utexas.edu
+edu,US,United States,purdue.edu
+edu,US,United States,tamu.edu
+edu,US,United States,asu.edu
+edu,US,United States,usc.edu
+edu,US,United States,columbia.edu
+edu,US,United States,cornell.edu
+edu,US,United States,northeastern.edu
+edu,US,United States,bu.edu
+edu,US,United States,umd.edu
+edu,US,United States,wisc.edu
+edu,US,United States,osu.edu
+edu,US,United States,psu.edu
+edu,US,United States,rutgers.edu
+edu,US,United States,uci.edu
+edu,US,United States,ucdavis.edu
+edu,US,United States,ucsb.edu
+edu,US,United States,ufl.edu
+edu,US,United States,vt.edu
+edu,US,United States,ncsu.edu
+edu,US,United States,unc.edu
+edu,US,United States,duke.edu
+edu,US,United States,uw.edu
+edu,US,United States,umn.edu
+edu,US,United States,uiowa.edu
+edu,US,United States,iastate.edu
+edu,US,United States,ku.edu
+edu,US,United States,utdallas.edu
+edu,US,United States,uta.edu
+edu,US,United States,uh.edu
+edu,US,United States,unt.edu
+edu,US,United States,gmu.edu
+edu,US,United States,stevens.edu
+edu,US,United States,njit.edu
+edu,US,United States,pace.edu
+edu,US,United States,depaul.edu
+edu,US,United States,iit.edu
+edu,US,United States,clemson.edu
+edu,US,United States,uc.edu
+edu,US,United States,cwru.edu
+edu,US,United States,wpi.edu
+edu,US,United States,syr.edu
+edu,US,United States,buffalo.edu
+edu,US,United States,stonybrook.edu
+edu,US,United States,binghamton.edu
+edu,US,United States,tamucc.edu
+edu,US,United States,fiu.edu
+edu,US,United States,usf.edu
+edu,US,United States,ucf.edu
+edu,US,United States,gwu.edu
+edu,US,United States,american.edu
+edu,US,United States,sdsu.edu
+edu,US,United States,sjsu.edu
+edu,US,United States,csuf.edu
+edu,US,United States,calstatela.edu
+edu,US,United States,csulb.edu
+edu,US,United States,fullerton.edu
+edu,US,United States,cpp.edu
+edu,US,United States,lamar.edu
+edu,US,United States,uncc.edu
+edu,US,United States,odu.edu
+edu,US,United States,vcu.edu
+edu,US,United States,wsu.edu
+edu,US,United States,oregonstate.edu
+edu,US,United States,colostate.edu
+edu,US,United States,utah.edu
+edu,US,United States,unm.edu
+edu,US,United States,uark.edu
+edu,US,United States,okstate.edu
+edu,US,United States,ou.edu
+edu,US,United States,ttu.edu
+edu,US,United States,uic.edu
+edu,US,United States,niu.edu
+edu,US,United States,siu.edu
+edu,US,United States,wright.edu
+edu,US,United States,kent.edu
+edu,US,United States,akron.edu
+edu,US,United States,toledo.edu

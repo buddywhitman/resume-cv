@@ -1,0 +1,35 @@
+name: Beta data
+
+# Refresh beta's database from production's public tables (scripts/beta/refresh_clone.sh).
+# Runs on the edge node (it is the only host that can reach Postgres), niced, read-only against
+# production. Weekly, and by hand when a change needs fresher rows. Personal data is never copied.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 3 * * 0"   # Sundays 03:41 UTC
+
+concurrency:
+  group: beta-data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: ci-beta-data
+          sparse-checkout: scraper/scripts/beta
+      - name: Rebuild job_alerts_beta
+        working-directory: ci-beta-data
+        run: |
+          set -euo pipefail
+          bash scraper/scripts/beta/make_env.sh
+          bash scraper/scripts/beta/refresh_clone.sh
+          docker restart job-scraper-beta 2>/dev/null || true

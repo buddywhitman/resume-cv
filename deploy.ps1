@@ -15,9 +15,11 @@ $ErrorActionPreference = "Stop"
 # so the container kept running a stale copy that re-fabricated targets every scrape.
 $Files = @(
     "dashboard.py",
+    "freshness.py",
     "dashboard_template.html",
     "hierarchical_tagger.py",
     "taxonomy.py",
+    "public_numbers.py",
     "inference.py",
     "compensation.py",
     "suitability_scorer.py",
@@ -129,7 +131,7 @@ $Files = @(
     "oauth_flow.py",
     "mcp_widget.py",
     "connector_pages.py",
-    "b2b_pages.py", "openapi.json",
+    "b2b_pages.py", "audience_access.py", "help_content.py", "help_pages.py", "openapi.json",
     "vendors.py",
     "resume_parser.py",
     # Real product media the landing page embeds (see dashboard.py's /assets/ route) -

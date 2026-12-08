@@ -1,0 +1,43 @@
+name: Staleness audit
+
+# Read-only measurement of how stale the active index really is and how many roles are stored
+# twice across boards (scripts/audits/staleness_audit.py). Manual. Runs on the edge node because
+# only it can read production; nothing is written and no DB credential is held by GitHub.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: staleness-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 20
+    steps:
+      # Own folder: the edge runner's shared workspace is also used by sparse checkouts, after
+      # which a plain full checkout into it was missing files (see scraper-ci.yml's deploy job).
+      - uses: actions/checkout@v5
+        with:
+          path: ci-staleness
+          sparse-checkout: scraper/scripts/audits
+      - name: Run the audit inside the worker (read-only session)
+        working-directory: ci-staleness
+        run: |
+          set -o pipefail
+          docker exec -i job-scraper-worker nice -n 15 python - < scraper/scripts/audits/staleness_audit.py > audit.txt
+          sed '/^<<JSON$/,$d' audit.txt > audit.md
+          sed -n '/^<<JSON$/,/^JSON>>$/p' audit.txt | sed '1d;$d' > audit.json
+          cat audit.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staleness-audit-${{ github.run_number }}
+          path: |
+            ci-staleness/audit.md
+            ci-staleness/audit.json
+          retention-days: 30

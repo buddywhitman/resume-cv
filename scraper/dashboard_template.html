@@ -10,10 +10,13 @@ if(v==='granted'){load();return}
 if(v==='denied')return;
 if(location.search.indexOf('e2e_bypass=1')>-1)return;  /* the fixed banner covers bottom controls at 360px and blocked every phone-width E2E click */
 function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');b.setAttribute('aria-label','Analytics consent');
-b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;background:#111;color:#fff;border:2px solid #fff;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center';
-b.innerHTML='<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:#bef264">Details</a></span><button type="button" data-c="denied" style="padding:6px 12px;font:inherit;cursor:pointer">Decline</button><button type="button" data-c="granted" style="padding:6px 12px;font:inherit;cursor:pointer;background:#bef264;border:0">Accept</button>';
-b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();if(c==='granted')load()};
-document.body.appendChild(b)}
+var dk=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,bg=dk?'#1b1916':'#FFF9EC',fg=dk?'#FFF9EC':'#14120f';
+b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:120px;overflow:auto;margin:0 auto;padding:10px 12px;background:'+bg+';color:'+fg+';border:2px solid '+fg+';border-radius:10px;box-shadow:4px 4px 0 '+fg+';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box';
+var bs='padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid '+fg+';min-height:36px;';
+b.innerHTML='<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><button type="button" data-c="denied" style="'+bs+'background:'+bg+';color:'+fg+'">Decline</button><button type="button" data-c="granted" style="'+bs+'background:#CCFF33;color:#14120f">Accept</button>';
+var pad=document.body.style.paddingBottom;
+b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted')load()};
+document.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+'px'}
 if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})();</script>
 <!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
      @media (prefers-color-scheme: dark) fallback decides - before any paint, so there is
@@ -1461,7 +1464,7 @@ body.detail-open{overflow:hidden}
    numbers can actually be compared down the page. */
 .kvlist { font-size: 13px; line-height: 1.9; }
 .kvrow { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted rgba(0,0,0,.12); }
-.kvk { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kvk { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kvv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Hiring-intel workspace: responsive card grid, bar rows, flow chart, error notes. */
 .intel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-bottom:24px}
@@ -1900,6 +1903,7 @@ body.detail-open{overflow:hidden}
 
 /* Visible only to assistive tech. Needed wherever a control's label would be visual
    noise but its absence leaves a screen reader announcing an unnamed field. */
+.plan-badge{display:inline-block;margin-left:6px;padding:1px 7px;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
@@ -2073,7 +2077,7 @@ body.detail-open{overflow:hidden}
       <p class="hero-name" data-i18n="hero_sentence">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
-        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, checked around the clock.</span> <span class="s" data-i18n="hero_sub3">Plus listings from the major job boards.</span>
+        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, re-read several times a day.</span> <span class="s" data-i18n="hero_sub3">Job-board listings only where they add roles, and always labelled as such.</span>
       </p>
       <div class="acts">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
@@ -2105,7 +2109,7 @@ body.detail-open{overflow:hidden}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
-        <p class="caption"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
+        <p class="caption live-only" style="display:none"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
       </div>
     </div>
   </section>
@@ -2119,25 +2123,25 @@ body.detail-open{overflow:hidden}
         <div class="ask" data-i18n="what_ask">What do we actually do?</div>
         <h2 class="dsp lh" id="whatCount" style="display:none"><span class="s"><span data-i18n="what_h2_prefix">We checked</span> <span class="hl live-dailycount"></span> <span data-i18n="what_h2_suffix">in the last 24 hours.</span></span></h2>
         <div class="copy">
-          <p class="lead"><span class="s" data-i18n="what_copy1">You get them the second they are posted.</span> <span class="s"><strong data-i18n="what_copy2">So the only page you need to track is this one.</strong></span></p>
+          <p class="lead"><span class="s" data-i18n="what_copy1">New roles reach your feed on the next read of that employer's page, several times a day.</span> <span class="s"><strong data-i18n="what_copy2">So the only page you need to track is this one.</strong></span></p>
         </div>
       </div>
 
       <div class="trio">
         <div class="card">
           <div class="k" style="font-size:13px">01</div>
-          <h3 style="margin:10px 0 12px" data-i18n="card1_title">Every career page</h3>
-          <p><span class="s" data-i18n="card1_desc">Thousands of them, crawled on a loop. The ones job boards never see.</span></p>
+          <h3 style="margin:10px 0 12px" data-i18n="card1_title">Employer career pages</h3>
+          <p><span class="s" data-i18n="card1_desc">Read from each employer's own applicant-tracking system. Many of these roles never reach a job board.</span></p>
         </div>
         <div class="card">
           <div class="k" style="font-size:13px">02</div>
-          <h3 style="margin:10px 0 12px" data-i18n="card2_title">Every job board</h3>
-          <p><span class="s" data-i18n="card2_desc">Naukri. Indeed. Internshala. And more. Deduplicated into one clean place.</span></p>
+          <h3 style="margin:10px 0 12px" data-i18n="card2_title">Checked, then checked again</h3>
+          <p><span class="s" data-i18n="card2_desc">When an employer takes a role down, it leaves your feed. The same role on several sites shows once.</span></p>
         </div>
         <div class="card">
           <div class="k" style="font-size:13px">03</div>
           <h3 style="margin:10px 0 12px" data-i18n="card3_title">Straight to you</h3>
-          <p><span class="s" data-i18n="card3_desc">Matched to your requirements. In front of you within minutes.</span></p>
+          <p><span class="s" data-i18n="card3_desc">Matched to what you can actually apply for: level, place, visa and field.</span></p>
         </div>
       </div>
 
@@ -2151,7 +2155,7 @@ body.detail-open{overflow:hidden}
         </div>
         <div style="display:none">
           <div class="n" id="stat-targets"></div>
-          <div class="k" data-i18n="count2_label">Company career pages on the crawl list</div>
+          <div class="k" data-i18n="count2_label">Employer career pages we read</div>
         </div>
       </div>
 
@@ -2166,9 +2170,9 @@ body.detail-open{overflow:hidden}
       <div class="intro">
         <div class="q-tag" data-i18n="boards_tag">Fair question</div>
         <div class="ask" data-i18n="boards_ask">Why isn't Indeed, Naukri or Internshala the same as us?</div>
-        <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">aren't posting there bro.</span></span></h2>
+        <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">don't post there first.</span></span></h2>
         <div class="copy">
-          <p class="lead"><span class="s" data-i18n="boards_copy1">They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.</span></p>
+          <p class="lead"><span class="s" data-i18n="boards_copy1">They post on their own career pages first. We read those pages and link every role to the employer's own application page.</span></p>
           <p class="lead"><span class="s" data-i18n="boards_copy2">A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.</span></p>
         </div>
       </div>
@@ -2408,7 +2412,7 @@ body.detail-open{overflow:hidden}
              read it. Reusing hero_caption_mid/suffix rather than writing "open roles ·
              career pages" keeps the footer translated in all 16 languages for nothing -
              new English here would be the only untranslated line on the page. -->
-        <span><span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span></span>
+        <span class="live-only" style="display:none"><span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span></span>
       </div>
     </div>
   </footer>
@@ -2604,7 +2608,7 @@ body.detail-open{overflow:hidden}
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
         <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
+        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Invite friends</button>
         <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
@@ -4279,11 +4283,13 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
+    career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
     load_failed: "Couldn't load jobs",
     loading: "Loading…",
     last_checked: "Last checked {ago} on {src}",
     verified_live: "Verified live on {src} · checked {ago}",
+    via_board: "Via {src} (a job board, not the employer's own site) · checked {ago}",
     saved_btn: "Saved",
     save_btn: "Save",
     kind_full_time: "Full Time",
@@ -4296,7 +4302,7 @@ var I18N = {
     b_new: "New",
     b_seen: "Seen {ago}",
     b_posted: "Posted {ago}",
-    feed: "Feed", saved: "Tracker", referrals: "Referrals",
+    feed: "Feed", saved: "Tracker", referrals: "Invite friends",
     feedback: "Feedback", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
@@ -4338,33 +4344,33 @@ var I18N = {
     hero_h1_highlight: "actually eligible",
     hero_h1_suffix: "for.",
     hero_sub1: "Straight from the employer's own careers page.",
-    hero_sub2: "Thousands of company career pages, checked around the clock.",
-    hero_sub3: "Plus listings from the major job boards.",
+    hero_sub2: "Thousands of company career pages, re-read several times a day.",
+    hero_sub3: "Job-board listings only where they add roles, and always labelled as such.",
     cta_primary: "Get started ↗",
     cta_secondary: "What we actually do",
     hero_caption_prefix: "Indexing",
     hero_caption_mid: "open positions across",
-    hero_caption_suffix: "global company career pages in real time",
+    hero_caption_suffix: "employer career pages, re-read several times a day",
     what_tag: "The obvious question",
     what_ask: "What do we actually do?",
     what_h2_prefix: "We checked",
     what_h2_suffix: "in the last 24 hours.",
-    what_copy1: "You get them the second they are posted.",
+    what_copy1: "New roles reach your feed on the next read of that employer's page, several times a day.",
     what_copy2: "So the only page you need to track is this one.",
-    card1_title: "Every career page",
-    card1_desc: "Thousands of them, crawled on a loop. The ones job boards never see.",
-    card2_title: "Every job board",
-    card2_desc: "Naukri. Indeed. Internshala. And more. Deduplicated into one clean place.",
+    card1_title: "Employer career pages",
+    card1_desc: "Read from each employer's own applicant-tracking system. Many of these roles never reach a job board.",
+    card2_title: "Checked, then checked again",
+    card2_desc: "When an employer takes a role down, it leaves your feed. The same role on several sites shows once.",
     card3_title: "Straight to you",
-    card3_desc: "Matched to your requirements. In front of you within minutes.",
+    card3_desc: "Matched to what you can actually apply for: level, place, visa and field.",
     count1_label: "Listings checked in the last 24 hours",
-    count2_label: "Company career pages on the crawl list",
+    count2_label: "Employer career pages we read",
     count3_label: "Reposts, ghost jobs and AI slop",
     boards_tag: "Fair question",
     boards_ask: "Why isn't Indeed, Naukri or Internshala the same as us?",
     boards_h2_hl: "Apple and Google",
-    boards_h2_suffix: "aren't posting there bro.",
-    boards_copy1: "They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.",
+    boards_h2_suffix: "don't post there first.",
+    boards_copy1: "They post on their own career pages first. We read those pages and link every role to the employer's own application page.",
     boards_copy2: "A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.",
     filters_tag: "Your move",
     filters_ask: "What do you have to do?",
@@ -4424,11 +4430,13 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
+    career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
     load_failed: "Impossible de charger les offres",
     loading: "Chargement…",
     last_checked: "Dernier contrôle {ago} sur {src}",
     verified_live: "Vérifiée en ligne sur {src} · contrôlée {ago}",
+    via_board: "Via {src} (un site d'emploi, pas celui de l'employeur) · contrôlée {ago}",
     saved_btn: "Enregistré",
     save_btn: "Enregistrer",
     kind_full_time: "Temps plein",
@@ -4441,7 +4449,7 @@ var I18N = {
     b_new: "Nouveau",
     b_seen: "Vu {ago}",
     b_posted: "Publié {ago}",
-    feed: "Flux", saved: "Suivi", referrals: "Parrainage",
+    feed: "Flux", saved: "Suivi", referrals: "Inviter des amis",
     feedback: "Retours", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
     filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
@@ -4483,33 +4491,33 @@ var I18N = {
     hero_h1_highlight: "vraiment éligible",
     hero_h1_suffix: "",
     hero_sub1: "Directement depuis la page carrière de l'employeur.",
-    hero_sub2: "Des milliers de pages carrière d'entreprises, vérifiées en continu.",
-    hero_sub3: "Plus les offres des principaux sites d'emploi.",
+    hero_sub2: "Des milliers de pages carrières, relues plusieurs fois par jour.",
+    hero_sub3: "Des annonces de sites d'emploi seulement quand elles ajoutent des offres, et toujours signalées comme telles.",
     cta_primary: "Commencer ↗",
     cta_secondary: "Ce que nous faisons vraiment",
     hero_caption_prefix: "Indexation de",
     hero_caption_mid: "postes ouverts sur",
-    hero_caption_suffix: "pages carrière d'entreprises dans le monde, en temps réel",
+    hero_caption_suffix: "pages carrières d'employeurs, relues plusieurs fois par jour",
     what_tag: "La question évidente",
     what_ask: "Que faisons-nous exactement ?",
     what_h2_prefix: "Nous avons vérifié",
     what_h2_suffix: "au cours des dernières 24 heures.",
-    what_copy1: "Vous les recevez à la seconde où elles sont publiées.",
+    what_copy1: "Les nouvelles offres arrivent dans votre flux à la prochaine lecture de la page de l'employeur, plusieurs fois par jour.",
     what_copy2: "Ainsi, la seule page que vous devez suivre est celle-ci.",
-    card1_title: "Chaque page carrière",
-    card1_desc: "Des milliers, explorées en boucle. Celles que les sites d'emploi ne voient jamais.",
-    card2_title: "Chaque site d'emploi",
-    card2_desc: "Naukri, Indeed, Internshala, et plus encore. Dédupliqué en un seul endroit propre.",
+    card1_title: "Pages carrières des employeurs",
+    card1_desc: "Lues dans le logiciel de recrutement de chaque employeur. Beaucoup de ces offres n'arrivent jamais sur un site d'emploi.",
+    card2_title: "Vérifiées, puis revérifiées",
+    card2_desc: "Quand un employeur retire une offre, elle quitte votre flux. Une même offre publiée sur plusieurs sites n'apparaît qu'une fois.",
     card3_title: "Directement à vous",
-    card3_desc: "Adapté à vos critères. Sous vos yeux en quelques minutes.",
+    card3_desc: "Adaptées à ce à quoi vous pouvez vraiment postuler : niveau, lieu, visa et domaine.",
     count1_label: "Offres vérifiées au cours des dernières 24 heures",
-    count2_label: "Pages carrière d'entreprises sur la liste d'exploration",
+    count2_label: "Pages carrières d'employeurs que nous lisons",
     count3_label: "Republications, fausses offres et contenu généré par IA",
     boards_tag: "Bonne question",
     boards_ask: "Pourquoi Indeed, Naukri ou Internshala ne valent-ils pas la même chose que nous ?",
     boards_h2_hl: "Apple et Google",
-    boards_h2_suffix: "ne publient pas là-bas, mec.",
-    boards_copy1: "Elles ne publient que sur leurs propres pages carrière. Nous explorons ces pages et vous montrons tout.",
+    boards_h2_suffix: "n'y publient pas en premier.",
+    boards_copy1: "Ils publient d'abord sur leurs propres pages carrières. Nous lisons ces pages et relions chaque offre à la page de candidature de l'employeur.",
     boards_copy2: "Un site d'emploi ne montre que ce que quelqu'un a payé pour publier. Les meilleures entreprises publient sur leur propre ATS, et le poste est pourvu dès le premier jour.",
     filters_tag: "À vous de jouer",
     filters_ask: "Que devez-vous faire ?",
@@ -4569,11 +4577,13 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
+    career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     load_failed: "Stellen konnten nicht geladen werden",
     loading: "Wird geladen…",
     last_checked: "Zuletzt geprüft {ago} auf {src}",
     verified_live: "Live bestätigt auf {src} · geprüft {ago}",
+    via_board: "Über {src} (eine Jobbörse, nicht die Seite des Arbeitgebers) · geprüft {ago}",
     saved_btn: "Gemerkt",
     save_btn: "Merken",
     kind_full_time: "Vollzeit",
@@ -4586,7 +4596,7 @@ var I18N = {
     b_new: "Neu",
     b_seen: "Gesehen {ago}",
     b_posted: "Veröffentlicht {ago}",
-    feed: "Feed", saved: "Tracker", referrals: "Empfehlungen",
+    feed: "Feed", saved: "Tracker", referrals: "Freunde einladen",
     feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
     filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
@@ -4628,33 +4638,33 @@ var I18N = {
     hero_h1_highlight: "wirklich infrage kommen",
     hero_h1_suffix: "",
     hero_sub1: "Direkt von der Karriereseite des Arbeitgebers.",
-    hero_sub2: "Tausende Karriereseiten von Unternehmen, rund um die Uhr geprüft.",
-    hero_sub3: "Dazu Anzeigen der großen Jobbörsen.",
+    hero_sub2: "Tausende Karriereseiten, mehrmals täglich neu gelesen.",
+    hero_sub3: "Einträge von Jobbörsen nur, wenn sie Stellen ergänzen, und immer als solche gekennzeichnet.",
     cta_primary: "Loslegen ↗",
     cta_secondary: "Was wir wirklich tun",
     hero_caption_prefix: "Wir indizieren",
     hero_caption_mid: "offene Stellen bei",
-    hero_caption_suffix: "globalen Unternehmens-Karriereseiten in Echtzeit",
+    hero_caption_suffix: "Karriereseiten von Arbeitgebern, mehrmals täglich neu gelesen",
     what_tag: "Die naheliegende Frage",
     what_ask: "Was tun wir eigentlich?",
     what_h2_prefix: "Wir haben",
     what_h2_suffix: "in den letzten 24 Stunden geprüft.",
-    what_copy1: "Sie erhalten sie in der Sekunde, in der sie veröffentlicht werden.",
+    what_copy1: "Neue Stellen erscheinen in deinem Feed beim nächsten Lesen der Arbeitgeberseite, mehrmals am Tag.",
     what_copy2: "Die einzige Seite, die Sie im Blick behalten müssen, ist diese.",
-    card1_title: "Jede Karriereseite",
-    card1_desc: "Tausende davon, im Dauerlauf durchsucht. Die, die Jobbörsen nie sehen.",
-    card2_title: "Jede Jobbörse",
-    card2_desc: "Naukri, Indeed, Internshala, und mehr. Dedupliziert an einem sauberen Ort.",
+    card1_title: "Karriereseiten der Arbeitgeber",
+    card1_desc: "Gelesen aus dem Bewerbermanagementsystem jedes Arbeitgebers. Viele dieser Stellen landen nie auf einer Jobbörse.",
+    card2_title: "Geprüft und wieder geprüft",
+    card2_desc: "Nimmt ein Arbeitgeber eine Stelle offline, verschwindet sie aus deinem Feed. Dieselbe Stelle auf mehreren Seiten erscheint einmal.",
     card3_title: "Direkt zu Ihnen",
-    card3_desc: "Passend zu Ihren Anforderungen. Innerhalb von Minuten vor Ihnen.",
+    card3_desc: "Passend zu dem, worauf du dich wirklich bewerben kannst: Level, Ort, Visum und Fachgebiet.",
     count1_label: "In den letzten 24 Stunden geprüfte Anzeigen",
-    count2_label: "Unternehmens-Karriereseiten auf der Crawling-Liste",
+    count2_label: "Karriereseiten, die wir lesen",
     count3_label: "Wiederveröffentlichungen, Geisterjobs und KI-Müll",
     boards_tag: "Berechtigte Frage",
     boards_ask: "Warum sind Indeed, Naukri oder Internshala nicht dasselbe wie wir?",
     boards_h2_hl: "Apple und Google",
-    boards_h2_suffix: "posten dort nicht, Alter.",
-    boards_copy1: "Sie veröffentlichen nur auf ihren eigenen Karriereseiten. Wir durchsuchen diese Seiten und zeigen Ihnen alles.",
+    boards_h2_suffix: "posten dort nicht zuerst.",
+    boards_copy1: "Sie veröffentlichen zuerst auf ihren eigenen Karriereseiten. Wir lesen diese Seiten und verlinken jede Stelle auf die Bewerbungsseite des Arbeitgebers.",
     boards_copy2: "Eine Jobbörse zeigt nur, wofür jemand bezahlt hat. Top-Unternehmen veröffentlichen auf ihrem eigenen ATS, und die Stelle ist am ersten Tag besetzt.",
     filters_tag: "Ihr Zug",
     filters_ask: "Was müssen Sie tun?",
@@ -4714,11 +4724,13 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
+    career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
     load_failed: "No se pudieron cargar los empleos",
     loading: "Cargando…",
     last_checked: "Última comprobación {ago} en {src}",
     verified_live: "Verificado en {src} · comprobado {ago}",
+    via_board: "Vía {src} (un portal de empleo, no la web del empleador) · comprobado {ago}",
     saved_btn: "Guardado",
     save_btn: "Guardar",
     kind_full_time: "Tiempo completo",
@@ -4731,7 +4743,7 @@ var I18N = {
     b_new: "Nuevo",
     b_seen: "Visto {ago}",
     b_posted: "Publicado {ago}",
-    feed: "Ofertas", saved: "Seguimiento", referrals: "Referidos",
+    feed: "Ofertas", saved: "Seguimiento", referrals: "Invitar amigos",
     feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
     filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
@@ -4773,33 +4785,33 @@ var I18N = {
     hero_h1_highlight: "realmente cumples los requisitos",
     hero_h1_suffix: "",
     hero_sub1: "Directamente de la página de empleo de la propia empresa.",
-    hero_sub2: "Miles de páginas de empleo de empresas, revisadas a todas horas.",
-    hero_sub3: "Además de ofertas de los principales portales de empleo.",
+    hero_sub2: "Miles de páginas de empleo de empresas, releídas varias veces al día.",
+    hero_sub3: "Anuncios de portales de empleo solo cuando suman ofertas, y siempre señalados como tales.",
     cta_primary: "Empezar ↗",
     cta_secondary: "Lo que realmente hacemos",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "puestos abiertos en",
-    hero_caption_suffix: "páginas de carreras de empresas globales, en tiempo real",
+    hero_caption_suffix: "páginas de empleo de empresas, releídas varias veces al día",
     what_tag: "La pregunta obvia",
     what_ask: "¿Qué hacemos exactamente?",
     what_h2_prefix: "Revisamos",
     what_h2_suffix: "en las últimas 24 horas.",
-    what_copy1: "Las recibes en el segundo en que se publican.",
+    what_copy1: "Las nuevas ofertas llegan a tu feed en la siguiente lectura de la página de la empresa, varias veces al día.",
     what_copy2: "Así que la única página que necesitas seguir es esta.",
-    card1_title: "Cada página de carreras",
-    card1_desc: "Miles de ellas, rastreadas en bucle. Las que los portales de empleo nunca ven.",
-    card2_title: "Cada portal de empleo",
-    card2_desc: "Naukri, Indeed, Internshala, y más. Deduplicado en un solo lugar limpio.",
+    card1_title: "Páginas de empleo de las empresas",
+    card1_desc: "Leídas del sistema de selección de cada empresa. Muchas de estas ofertas nunca llegan a un portal de empleo.",
+    card2_title: "Revisadas, y revisadas otra vez",
+    card2_desc: "Cuando una empresa retira una oferta, sale de tu feed. La misma oferta en varios sitios aparece una sola vez.",
     card3_title: "Directo a ti",
-    card3_desc: "Según tus requisitos. Ante ti en minutos.",
+    card3_desc: "Ajustadas a lo que de verdad puedes solicitar: nivel, lugar, visado y área.",
     count1_label: "Ofertas revisadas en las últimas 24 horas",
-    count2_label: "Páginas de carreras de empresas en la lista de rastreo",
+    count2_label: "Páginas de empleo que leemos",
     count3_label: "Reposts, ofertas fantasma y basura generada por IA",
     boards_tag: "Buena pregunta",
     boards_ask: "¿Por qué Indeed, Naukri o Internshala no son lo mismo que nosotros?",
     boards_h2_hl: "Apple y Google",
-    boards_h2_suffix: "no publican allá, bro.",
-    boards_copy1: "Solo publican en sus propias páginas de carreras. Nosotros rastreamos esas páginas y te lo mostramos todo.",
+    boards_h2_suffix: "no publican ahí primero.",
+    boards_copy1: "Publican primero en sus propias páginas de empleo. Leemos esas páginas y enlazamos cada oferta a la página de candidatura de la empresa.",
     boards_copy2: "Un portal de empleo solo muestra lo que alguien pagó por publicar. Las mejores empresas publican en su propio ATS, y el puesto se cubre el primer día.",
     filters_tag: "Tu turno",
     filters_ask: "¿Qué tienes que hacer?",
@@ -4859,11 +4871,13 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
+    career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
     load_failed: "Não foi possível carregar as vagas",
     loading: "Carregando…",
     last_checked: "Última verificação {ago} em {src}",
     verified_live: "Verificada em {src} · checada {ago}",
+    via_board: "Via {src} (um site de vagas, não o do empregador) · checada {ago}",
     saved_btn: "Salva",
     save_btn: "Salvar",
     kind_full_time: "Tempo integral",
@@ -4876,7 +4890,7 @@ var I18N = {
     b_new: "Nova",
     b_seen: "Vista {ago}",
     b_posted: "Publicada {ago}",
-    feed: "Vagas", saved: "Acompanhamento", referrals: "Indicações",
+    feed: "Vagas", saved: "Acompanhamento", referrals: "Convidar amigos",
     feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
     filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
@@ -4918,33 +4932,33 @@ var I18N = {
     hero_h1_highlight: "realmente se qualifica",
     hero_h1_suffix: "",
     hero_sub1: "Direto da página de carreiras do próprio empregador.",
-    hero_sub2: "Milhares de páginas de carreiras de empresas, verificadas o tempo todo.",
-    hero_sub3: "Além de vagas dos principais sites de emprego.",
+    hero_sub2: "Milhares de páginas de carreiras, relidas várias vezes por dia.",
+    hero_sub3: "Anúncios de sites de vagas só quando acrescentam vagas, e sempre identificados como tal.",
     cta_primary: "Começar ↗",
     cta_secondary: "O que realmente fazemos",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "vagas abertas em",
-    hero_caption_suffix: "páginas de carreiras de empresas globais, em tempo real",
+    hero_caption_suffix: "páginas de carreiras de empresas, relidas várias vezes por dia",
     what_tag: "A pergunta óbvia",
     what_ask: "O que fazemos exatamente?",
     what_h2_prefix: "Verificamos",
     what_h2_suffix: "nas últimas 24 horas.",
-    what_copy1: "Você as recebe no segundo em que são publicadas.",
+    what_copy1: "Vagas novas chegam ao seu feed na próxima leitura da página da empresa, várias vezes por dia.",
     what_copy2: "Então a única página que você precisa acompanhar é esta.",
-    card1_title: "Cada página de carreiras",
-    card1_desc: "Milhares delas, vasculhadas em loop. As que os sites de vagas nunca veem.",
-    card2_title: "Cada site de vagas",
-    card2_desc: "Naukri, Indeed, Internshala, e mais. Deduplicado em um único lugar organizado.",
+    card1_title: "Páginas de carreiras das empresas",
+    card1_desc: "Lidas do sistema de recrutamento de cada empresa. Muitas dessas vagas nunca chegam a um site de vagas.",
+    card2_title: "Checadas, e checadas de novo",
+    card2_desc: "Quando a empresa tira uma vaga do ar, ela sai do seu feed. A mesma vaga em vários sites aparece uma vez.",
     card3_title: "Direto para você",
-    card3_desc: "De acordo com seus requisitos. Diante de você em minutos.",
+    card3_desc: "Combinadas com o que você pode mesmo se candidatar: nível, local, visto e área.",
     count1_label: "Vagas verificadas nas últimas 24 horas",
-    count2_label: "Páginas de carreiras de empresas na lista de rastreamento",
+    count2_label: "Páginas de carreiras que lemos",
     count3_label: "Republicações, vagas fantasma e lixo gerado por IA",
     boards_tag: "Boa pergunta",
     boards_ask: "Por que Indeed, Naukri ou Internshala não são a mesma coisa que nós?",
     boards_h2_hl: "Apple e Google",
-    boards_h2_suffix: "não publicam lá, mano.",
-    boards_copy1: "Elas só publicam em suas próprias páginas de carreiras. Nós vasculhamos essas páginas e mostramos tudo para você.",
+    boards_h2_suffix: "não publicam lá primeiro.",
+    boards_copy1: "Elas publicam primeiro nas próprias páginas de carreiras. Lemos essas páginas e ligamos cada vaga à página de candidatura da empresa.",
     boards_copy2: "Um site de vagas só mostra o que alguém pagou para publicar. As melhores empresas publicam em seu próprio ATS, e a vaga é preenchida no primeiro dia.",
     filters_tag: "Sua vez",
     filters_ask: "O que você precisa fazer?",
@@ -5004,11 +5018,13 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
+    career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
     load_failed: "Impossibile caricare le offerte",
     loading: "Caricamento…",
     last_checked: "Ultimo controllo {ago} su {src}",
     verified_live: "Verificata su {src} · controllata {ago}",
+    via_board: "Tramite {src} (un portale di lavoro, non il sito del datore) · controllata {ago}",
     saved_btn: "Salvata",
     save_btn: "Salva",
     kind_full_time: "Tempo pieno",
@@ -5021,7 +5037,7 @@ var I18N = {
     b_new: "Nuova",
     b_seen: "Vista {ago}",
     b_posted: "Pubblicata {ago}",
-    feed: "Offerte", saved: "Tracciamento", referrals: "Referral",
+    feed: "Offerte", saved: "Tracciamento", referrals: "Invita amici",
     feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
     filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
@@ -5063,33 +5079,33 @@ var I18N = {
     hero_h1_highlight: "hai davvero i requisiti",
     hero_h1_suffix: "",
     hero_sub1: "Direttamente dalla pagina carriere del datore di lavoro.",
-    hero_sub2: "Migliaia di pagine carriere aziendali, controllate a ogni ora.",
-    hero_sub3: "Più gli annunci delle principali bacheche di lavoro.",
+    hero_sub2: "Migliaia di pagine carriere, rilette più volte al giorno.",
+    hero_sub3: "Annunci dei portali di lavoro solo quando aggiungono offerte, e sempre indicati come tali.",
     cta_primary: "Inizia ↗",
     cta_secondary: "Cosa facciamo davvero",
     hero_caption_prefix: "Indicizzazione di",
     hero_caption_mid: "posizioni aperte su",
-    hero_caption_suffix: "pagine carriere aziendali globali, in tempo reale",
+    hero_caption_suffix: "pagine carriere di aziende, rilette più volte al giorno",
     what_tag: "La domanda ovvia",
     what_ask: "Cosa facciamo esattamente?",
     what_h2_prefix: "Abbiamo verificato",
     what_h2_suffix: "nelle ultime 24 ore.",
-    what_copy1: "Le ricevi nel secondo in cui vengono pubblicate.",
+    what_copy1: "Le nuove offerte arrivano nel tuo feed alla successiva lettura della pagina dell'azienda, più volte al giorno.",
     what_copy2: "Quindi l'unica pagina che devi seguire è questa.",
-    card1_title: "Ogni pagina carriere",
-    card1_desc: "Migliaia, scansionate in loop continuo. Quelle che le bacheche annunci non vedono mai.",
-    card2_title: "Ogni bacheca annunci",
-    card2_desc: "Naukri, Indeed, Internshala, e altro ancora. Deduplicato in un unico posto pulito.",
+    card1_title: "Pagine carriere delle aziende",
+    card1_desc: "Lette dal sistema di selezione di ogni azienda. Molte di queste offerte non arrivano mai su un portale di lavoro.",
+    card2_title: "Controllate, e ricontrollate",
+    card2_desc: "Quando un'azienda ritira un'offerta, esce dal tuo feed. La stessa offerta su più siti compare una volta sola.",
     card3_title: "Direttamente a te",
-    card3_desc: "Corrispondente ai tuoi requisiti. Davanti a te in pochi minuti.",
+    card3_desc: "Adatte a ciò a cui puoi davvero candidarti: livello, luogo, visto e settore.",
     count1_label: "Annunci verificati nelle ultime 24 ore",
-    count2_label: "Pagine carriere aziendali nella lista di scansione",
+    count2_label: "Pagine carriere che leggiamo",
     count3_label: "Riproposizioni, annunci fantasma e spazzatura generata dall'IA",
     boards_tag: "Domanda giusta",
     boards_ask: "Perché Indeed, Naukri o Internshala non sono la stessa cosa di noi?",
     boards_h2_hl: "Apple e Google",
-    boards_h2_suffix: "non pubblicano lì, bro.",
-    boards_copy1: "Pubblicano solo sulle proprie pagine carriere. Noi scansioniamo quelle pagine e ti mostriamo tutto.",
+    boards_h2_suffix: "non pubblicano lì per prime.",
+    boards_copy1: "Pubblicano prima sulle proprie pagine carriere. Leggiamo quelle pagine e colleghiamo ogni offerta alla pagina di candidatura dell'azienda.",
     boards_copy2: "Una bacheca annunci mostra solo ciò per cui qualcuno ha pagato. Le migliori aziende pubblicano sul proprio ATS, e il ruolo viene coperto il primo giorno.",
     filters_tag: "Tocca a te",
     filters_ask: "Cosa devi fare?",
@@ -5149,11 +5165,13 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
+    career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
     load_failed: "Vacatures konden niet worden geladen",
     loading: "Laden…",
     last_checked: "Laatst gecontroleerd {ago} op {src}",
     verified_live: "Live bevestigd op {src} · gecontroleerd {ago}",
+    via_board: "Via {src} (een vacaturesite, niet de site van de werkgever) · gecontroleerd {ago}",
     saved_btn: "Bewaard",
     save_btn: "Bewaren",
     kind_full_time: "Voltijd",
@@ -5166,7 +5184,7 @@ var I18N = {
     b_new: "Nieuw",
     b_seen: "Gezien {ago}",
     b_posted: "Geplaatst {ago}",
-    feed: "Vacatures", saved: "Tracker", referrals: "Referrals",
+    feed: "Vacatures", saved: "Tracker", referrals: "Vrienden uitnodigen",
     feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
     filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
@@ -5208,33 +5226,33 @@ var I18N = {
     hero_h1_highlight: "echt in aanmerking komt",
     hero_h1_suffix: "",
     hero_sub1: "Rechtstreeks van de carrièrepagina van de werkgever zelf.",
-    hero_sub2: "Duizenden carrièrepagina's van bedrijven, dag en nacht gecontroleerd.",
-    hero_sub3: "Plus vacatures van de grote vacaturesites.",
+    hero_sub2: "Duizenden carrièrepagina's, meerdere keren per dag opnieuw gelezen.",
+    hero_sub3: "Vacatures van vacaturesites alleen als ze iets toevoegen, en altijd als zodanig gemarkeerd.",
     cta_primary: "Aan de slag ↗",
     cta_secondary: "Wat we echt doen",
     hero_caption_prefix: "We indexeren",
     hero_caption_mid: "openstaande vacatures bij",
-    hero_caption_suffix: "wereldwijde bedrijfscarrièrepagina's, in real time",
+    hero_caption_suffix: "carrièrepagina's van werkgevers, meerdere keren per dag opnieuw gelezen",
     what_tag: "De voor de hand liggende vraag",
     what_ask: "Wat doen we eigenlijk?",
     what_h2_prefix: "We hebben",
     what_h2_suffix: "gecontroleerd in de afgelopen 24 uur.",
-    what_copy1: "Je krijgt ze op het moment dat ze geplaatst worden.",
+    what_copy1: "Nieuwe vacatures komen in je feed bij de volgende keer dat we de pagina van de werkgever lezen, meerdere keren per dag.",
     what_copy2: "Dus dit is de enige pagina die je in de gaten hoeft te houden.",
-    card1_title: "Elke carrièrepagina",
-    card1_desc: "Duizenden ervan, continu doorzocht. Degene die vacaturesites nooit zien.",
-    card2_title: "Elke vacaturesite",
-    card2_desc: "Naukri, Indeed, Internshala, en meer. Gededupliceerd op één overzichtelijke plek.",
+    card1_title: "Carrièrepagina's van werkgevers",
+    card1_desc: "Gelezen uit het wervingssysteem van elke werkgever. Veel van deze vacatures komen nooit op een vacaturesite.",
+    card2_title: "Gecontroleerd, en nog eens gecontroleerd",
+    card2_desc: "Haalt een werkgever een vacature offline, dan verdwijnt hij uit je feed. Dezelfde vacature op meerdere sites zie je één keer.",
     card3_title: "Rechtstreeks naar jou",
-    card3_desc: "Afgestemd op jouw eisen. Binnen enkele minuten voor je neus.",
+    card3_desc: "Afgestemd op waar je echt op kunt solliciteren: niveau, plaats, visum en vakgebied.",
     count1_label: "Vacatures gecontroleerd in de afgelopen 24 uur",
-    count2_label: "Bedrijfscarrièrepagina's op de crawllijst",
+    count2_label: "Carrièrepagina's die we lezen",
     count3_label: "Herplaatsingen, spookvacatures en AI-rommel",
     boards_tag: "Terechte vraag",
     boards_ask: "Waarom zijn Indeed, Naukri of Internshala niet hetzelfde als wij?",
     boards_h2_hl: "Apple en Google",
-    boards_h2_suffix: "plaatsen daar niet, bro.",
-    boards_copy1: "Ze plaatsen alleen op hun eigen carrièrepagina's. Wij doorzoeken die pagina's en laten je alles zien.",
+    boards_h2_suffix: "posten daar niet als eerste.",
+    boards_copy1: "Ze plaatsen eerst op hun eigen carrièrepagina's. Wij lezen die pagina's en linken elke vacature naar de sollicitatiepagina van de werkgever.",
     boards_copy2: "Een vacaturesite toont alleen wat iemand betaald heeft om te plaatsen. Topbedrijven plaatsen op hun eigen ATS, en de functie is op dag één vervuld.",
     filters_tag: "Aan jou de beurt",
     filters_ask: "Wat moet je doen?",
@@ -5294,11 +5312,13 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
+    career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
     load_failed: "求人を読み込めませんでした",
     loading: "読み込み中…",
     last_checked: "最終確認 {ago}（{src}）",
     verified_live: "{src} で掲載中を確認 · {ago}にチェック",
+    via_board: "{src}(求人サイト。企業の公式サイトではありません)経由 · {ago}にチェック",
     saved_btn: "保存済み",
     save_btn: "保存",
     kind_full_time: "正社員",
@@ -5311,7 +5331,7 @@ var I18N = {
     b_new: "新着",
     b_seen: "{ago}に確認",
     b_posted: "{ago}に掲載",
-    feed: "求人", saved: "トラッカー", referrals: "リファラル",
+    feed: "求人", saved: "トラッカー", referrals: "友達を招待",
     feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
     filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
@@ -5353,33 +5373,33 @@ var I18N = {
     hero_h1_highlight: "あなたが本当に応募できる",
     hero_h1_suffix: "求人だけ。",
     hero_sub1: "採用企業の公式採用ページから直接。",
-    hero_sub2: "数千社の企業採用ページを24時間体制で確認。",
-    hero_sub3: "主要な求人サイトの求人も。",
+    hero_sub2: "数千の企業採用ページを、1日に何度も読み直します。",
+    hero_sub3: "求人サイトの掲載は、求人が増える場合のみ。必ずその旨を表示します。",
     cta_primary: "はじめる ↗",
     cta_secondary: "私たちが実際に行うこと",
     hero_caption_prefix: "インデックス済み：",
     hero_caption_mid: "件の求人（対象：",
-    hero_caption_suffix: "）の企業採用ページをリアルタイムで巡回中",
+    hero_caption_suffix: "）の企業採用ページを1日に何度も読み直し中",
     what_tag: "当然の疑問",
     what_ask: "私たちは実際に何をしているのか？",
     what_h2_prefix: "過去24時間で",
     what_h2_suffix: "を確認しました。",
-    what_copy1: "投稿された瞬間にあなたに届きます。",
+    what_copy1: "新しい求人は、その企業ページを次に読んだときにフィードに届きます(1日に数回)。",
     what_copy2: "つまり、追跡する必要があるのはこのページだけです。",
-    card1_title: "すべての採用ページ",
-    card1_desc: "何千ものページをループで巡回。求人サイトが決して見ないページも。",
-    card2_title: "すべての求人サイト",
-    card2_desc: "Naukri、Indeed、Internshala、そしてその他も。重複を排除して一つの場所に。",
+    card1_title: "企業の採用ページ",
+    card1_desc: "各企業の採用管理システムから直接読み取ります。その多くは求人サイトに載りません。",
+    card2_title: "確認して、また確認",
+    card2_desc: "企業が求人を取り下げると、フィードからも消えます。複数サイトの同じ求人は1件として表示します。",
     card3_title: "あなたのもとへ直接",
-    card3_desc: "あなたの条件に一致。数分以内にお届けします。",
+    card3_desc: "本当に応募できる求人に絞ります:レベル、勤務地、ビザ、分野。",
     count1_label: "過去24時間で確認した求人",
-    count2_label: "巡回リストに登録された企業採用ページ",
+    count2_label: "読み取っている企業採用ページ",
     count3_label: "再投稿、幽霊求人、AI生成の粗悪なコンテンツ",
     boards_tag: "もっともな疑問",
     boards_ask: "なぜIndeed、Naukri、Internshalaは私たちと同じではないのか？",
     boards_h2_hl: "AppleやGoogle",
-    boards_h2_suffix: "はそこには掲載していません。",
-    boards_copy1: "彼らは自社の採用ページにのみ掲載します。私たちはそのページを巡回し、すべてをお見せします。",
+    boards_h2_suffix: "そこには最初に載せません。",
+    boards_copy1: "まず自社の採用ページに掲載します。私たちはそのページを読み、すべての求人を企業自身の応募ページにリンクします。",
     boards_copy2: "求人サイトは誰かがお金を払って掲載したものしか表示しません。トップ企業は自社のATSに掲載し、初日にポジションが埋まります。",
     filters_tag: "あなたの番",
     filters_ask: "あなたがすべきことは？",
@@ -5439,11 +5459,13 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
+    career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
     load_failed: "无法加载职位",
     loading: "加载中…",
     last_checked: "最后核查于{ago}（{src}）",
     verified_live: "已在 {src} 确认在招 · {ago}核查",
+    via_board: "来自 {src}(招聘网站,非雇主官网)· {ago}核查",
     saved_btn: "已收藏",
     save_btn: "收藏",
     kind_full_time: "全职",
@@ -5456,7 +5478,7 @@ var I18N = {
     b_new: "新",
     b_seen: "{ago}发现",
     b_posted: "{ago}发布",
-    feed: "职位", saved: "追踪", referrals: "内推",
+    feed: "职位", saved: "追踪", referrals: "邀请好友",
     feedback: "反馈", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
     filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
@@ -5498,33 +5520,33 @@ var I18N = {
     hero_h1_highlight: "你真正符合条件的",
     hero_h1_suffix: "职位。",
     hero_sub1: "直接来自雇主自己的招聘页面。",
-    hero_sub2: "数千个公司招聘页面，全天候核查。",
-    hero_sub3: "另外还有主要招聘网站上的职位。",
+    hero_sub2: "数千个公司招聘页面,每天重新读取多次。",
+    hero_sub3: "只在能补充职位时收录招聘网站的信息,并始终明确标注。",
     cta_primary: "开始使用 ↗",
     cta_secondary: "我们真正做的事情",
     hero_caption_prefix: "已索引",
     hero_caption_mid: "个空缺职位，覆盖",
-    hero_caption_suffix: "家全球企业招聘页面，实时更新",
+    hero_caption_suffix: "家雇主的招聘页面，每天重新读取多次",
     what_tag: "显而易见的问题",
     what_ask: "我们到底做什么？",
     what_h2_prefix: "过去24小时内，我们核查了",
     what_h2_suffix: "。",
-    what_copy1: "职位一发布，您就能立刻收到。",
+    what_copy1: "新职位会在下一次读取雇主页面时进入你的信息流,每天多次。",
     what_copy2: "所以您只需要关注这一个页面。",
-    card1_title: "每一个招聘页面",
-    card1_desc: "数以千计，循环抓取。那些招聘网站永远看不到的页面。",
-    card2_title: "所有招聘网站",
-    card2_desc: "Naukri、Indeed、Internshala，还有更多。去重后整理到一个干净的地方。",
+    card1_title: "雇主招聘页面",
+    card1_desc: "直接读取每家雇主自己的招聘系统。其中很多职位从不出现在招聘网站上。",
+    card2_title: "查了,再查一遍",
+    card2_desc: "雇主撤下的职位会离开你的信息流。同一职位出现在多个网站上只显示一次。",
     card3_title: "直接送达",
-    card3_desc: "匹配您的要求。几分钟内呈现在您面前。",
+    card3_desc: "只匹配你真正能申请的:级别、地点、签证和领域。",
     count1_label: "过去24小时内核查的职位",
-    count2_label: "抓取列表中的公司招聘页面",
+    count2_label: "我们读取的雇主招聘页面",
     count3_label: "重复发布、幽灵职位和AI生成的垃圾信息",
     boards_tag: "公平的问题",
     boards_ask: "为什么Indeed、Naukri或Internshala和我们不一样？",
     boards_h2_hl: "苹果和谷歌",
-    boards_h2_suffix: "没有在那里发布职位。",
-    boards_copy1: "它们只在自己的招聘页面上发布。我们抓取这些页面，向您展示一切。",
+    boards_h2_suffix: "不会先在那里发布。",
+    boards_copy1: "他们先在自己的招聘页面发布。我们读取这些页面,并把每个职位链接到雇主自己的申请页面。",
     boards_copy2: "招聘网站只显示别人付费上传的内容。顶尖公司在自己的ATS上发布，职位在第一天就会被填满。",
     filters_tag: "轮到你了",
     filters_ask: "你需要做什么？",
@@ -5584,11 +5606,13 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
+    career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
     load_failed: "채용공고를 불러오지 못했습니다",
     loading: "불러오는 중…",
     last_checked: "마지막 확인 {ago} ({src})",
     verified_live: "{src}에서 게시 중 확인 · {ago} 확인",
+    via_board: "{src}(채용 사이트, 회사 공식 사이트 아님) 경유 · {ago} 확인",
     saved_btn: "저장됨",
     save_btn: "저장",
     kind_full_time: "정규직",
@@ -5601,7 +5625,7 @@ var I18N = {
     b_new: "신규",
     b_seen: "{ago} 확인",
     b_posted: "{ago} 게시",
-    feed: "채용", saved: "트래커", referrals: "리퍼럴",
+    feed: "채용", saved: "트래커", referrals: "친구 초대",
     feedback: "피드백", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
     filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
@@ -5643,33 +5667,33 @@ var I18N = {
     hero_h1_highlight: "실제로 지원 자격이 되는",
     hero_h1_suffix: "채용공고만.",
     hero_sub1: "고용주의 채용 페이지에서 직접.",
-    hero_sub2: "수천 개 기업 채용 페이지를 24시간 확인합니다.",
-    hero_sub3: "주요 구인 사이트의 공고도 함께.",
+    hero_sub2: "수천 개의 기업 채용 페이지를 하루에도 여러 번 다시 읽습니다.",
+    hero_sub3: "채용 사이트 공고는 공고를 더해 줄 때만 싣고, 항상 그렇다고 표시합니다.",
     cta_primary: "시작하기 ↗",
     cta_secondary: "우리가 실제로 하는 일",
     hero_caption_prefix: "색인 중",
     hero_caption_mid: "개의 채용 공고 -",
-    hero_caption_suffix: "개의 글로벌 기업 채용 페이지에서 - 실시간으로",
+    hero_caption_suffix: "개 기업 채용 페이지, 하루 여러 번 다시 읽음",
     what_tag: "당연한 질문",
     what_ask: "우리가 실제로 하는 일은?",
     what_h2_prefix: "지난 24시간 동안",
     what_h2_suffix: "을 확인했습니다.",
-    what_copy1: "게시되는 즉시 받아보실 수 있습니다.",
+    what_copy1: "새 공고는 해당 기업 페이지를 다음에 읽을 때 피드에 들어옵니다(하루 여러 번).",
     what_copy2: "그래서 확인해야 할 유일한 페이지는 바로 이곳입니다.",
-    card1_title: "모든 채용 페이지",
-    card1_desc: "수천 개를 계속해서 순회합니다. 구인 사이트가 절대 보지 못하는 페이지들까지.",
-    card2_title: "모든 구인 사이트",
-    card2_desc: "Naukri, Indeed, Internshala, 그리고 더 많은 곳까지. 중복 제거하여 하나의 깔끔한 곳에.",
+    card1_title: "기업 채용 페이지",
+    card1_desc: "각 기업의 채용 관리 시스템에서 직접 읽습니다. 이 중 많은 공고는 채용 사이트에 올라오지 않습니다.",
+    card2_title: "확인하고, 또 확인",
+    card2_desc: "기업이 공고를 내리면 피드에서도 사라집니다. 여러 사이트에 올라온 같은 공고는 한 번만 보입니다.",
     card3_title: "바로 당신에게",
-    card3_desc: "당신의 조건에 맞춰서. 몇 분 안에 눈앞에.",
+    card3_desc: "실제로 지원할 수 있는 공고만: 직급, 지역, 비자, 분야.",
     count1_label: "지난 24시간 동안 확인한 채용공고",
-    count2_label: "크롤링 목록에 있는 기업 채용 페이지",
+    count2_label: "우리가 읽는 기업 채용 페이지",
     count3_label: "재게시물, 유령 채용공고, AI 생성 쓰레기",
     boards_tag: "타당한 질문",
     boards_ask: "Indeed, Naukri, Internshala는 왜 우리와 다를까요?",
     boards_h2_hl: "애플과 구글",
-    boards_h2_suffix: "거기에 올리지 않아요.",
-    boards_copy1: "그들은 자사 채용 페이지에만 올립니다. 우리는 그 페이지를 크롤링해서 모두 보여드립니다.",
+    boards_h2_suffix: "거기에 먼저 올리지 않습니다.",
+    boards_copy1: "자사 채용 페이지에 먼저 올립니다. 우리는 그 페이지를 읽고 모든 공고를 기업의 지원 페이지로 연결합니다.",
     boards_copy2: "구인 사이트는 누군가 돈을 내고 올린 것만 보여줍니다. 최고의 기업들은 자체 ATS에 올리고, 첫날에 자리가 채워집니다.",
     filters_tag: "당신의 차례",
     filters_ask: "무엇을 해야 할까요?",
@@ -5729,11 +5753,13 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
+    career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
     load_failed: "Не удалось загрузить вакансии",
     loading: "Загрузка…",
     last_checked: "Последняя проверка {ago} на {src}",
     verified_live: "Подтверждено на {src} · проверено {ago}",
+    via_board: "Через {src} (сайт вакансий, не сайт работодателя) · проверено {ago}",
     saved_btn: "Сохранено",
     save_btn: "Сохранить",
     kind_full_time: "Полная занятость",
@@ -5746,7 +5772,7 @@ var I18N = {
     b_new: "Новое",
     b_seen: "Замечено {ago}",
     b_posted: "Опубликовано {ago}",
-    feed: "Вакансии", saved: "Трекер", referrals: "Рефералы",
+    feed: "Вакансии", saved: "Трекер", referrals: "Пригласить друзей",
     feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
     filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
@@ -5788,33 +5814,33 @@ var I18N = {
     hero_h1_highlight: "действительно подходите",
     hero_h1_suffix: "",
     hero_sub1: "Напрямую со страницы вакансий самого работодателя.",
-    hero_sub2: "Тысячи карьерных страниц компаний, которые мы проверяем круглосуточно.",
-    hero_sub3: "А также вакансии с крупнейших job-сайтов.",
+    hero_sub2: "Тысячи карьерных страниц компаний, перечитываем несколько раз в день.",
+    hero_sub3: "Объявления с сайтов вакансий только когда они добавляют вакансии, и всегда с пометкой.",
     cta_primary: "Начать ↗",
     cta_secondary: "Что мы на самом деле делаем",
     hero_caption_prefix: "Индексируем",
     hero_caption_mid: "открытых вакансий на",
-    hero_caption_suffix: "страницах вакансий компаний по всему миру, в реальном времени",
+    hero_caption_suffix: "карьерных страницах работодателей, перечитываем их несколько раз в день",
     what_tag: "Очевидный вопрос",
     what_ask: "Что мы на самом деле делаем?",
     what_h2_prefix: "Мы проверили",
     what_h2_suffix: "за последние 24 часа.",
-    what_copy1: "Вы получаете их в ту же секунду, как они опубликованы.",
+    what_copy1: "Новые вакансии попадают в ленту при следующем чтении страницы работодателя, несколько раз в день.",
     what_copy2: "Так что единственная страница, за которой стоит следить - эта.",
-    card1_title: "Каждая карьерная страница",
-    card1_desc: "Тысячи их, обход по кругу. Те, что job-сайты никогда не видят.",
-    card2_title: "Все job-сайты",
-    card2_desc: "Naukri, Indeed, Internshala и многое другое. Дедуплицировано в одном чистом месте.",
+    card1_title: "Карьерные страницы работодателей",
+    card1_desc: "Читаем из системы найма каждого работодателя. Многие из этих вакансий никогда не попадают на сайты вакансий.",
+    card2_title: "Проверено и перепроверено",
+    card2_desc: "Когда работодатель снимает вакансию, она уходит из ленты. Одна и та же вакансия на нескольких сайтах показывается один раз.",
     card3_title: "Прямо к вам",
-    card3_desc: "По вашим требованиям. Перед вами в течение нескольких минут.",
+    card3_desc: "Подобраны под то, куда вы действительно можете откликнуться: уровень, место, виза и сфера.",
     count1_label: "Вакансий проверено за последние 24 часа",
-    count2_label: "Карьерных страниц компаний в списке обхода",
+    count2_label: "Карьерных страниц, которые мы читаем",
     count3_label: "Повторные публикации, фейковые вакансии и ИИ-мусор",
     boards_tag: "Справедливый вопрос",
     boards_ask: "Почему Indeed, Naukri или Internshala - это не то же самое, что мы?",
     boards_h2_hl: "Apple и Google",
-    boards_h2_suffix: "не публикуют вакансии там, бро.",
-    boards_copy1: "Они публикуют только на своих карьерных страницах. Мы обходим эти страницы и показываем вам всё.",
+    boards_h2_suffix: "не публикуют там первыми.",
+    boards_copy1: "Они сначала публикуют на своих карьерных страницах. Мы читаем эти страницы и ведём каждую вакансию на страницу отклика работодателя.",
     boards_copy2: "Job-сайт показывает только то, за что кто-то заплатил. Топовые компании публикуют на своей ATS, и позиция закрывается в первый же день.",
     filters_tag: "Ваш ход",
     filters_ask: "Что вам нужно сделать?",
@@ -5874,11 +5900,13 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
+    career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
     load_failed: "تعذّر تحميل الوظائف",
     loading: "جارٍ التحميل…",
     last_checked: "آخر فحص {ago} على {src}",
     verified_live: "تم التحقق من نشرها على {src} · فُحصت {ago}",
+    via_board: "عبر {src} (موقع وظائف، وليس موقع صاحب العمل) · تم التحقق {ago}",
     saved_btn: "محفوظة",
     save_btn: "حفظ",
     kind_full_time: "دوام كامل",
@@ -5891,7 +5919,7 @@ var I18N = {
     b_new: "جديد",
     b_seen: "رُصدت {ago}",
     b_posted: "نُشرت {ago}",
-    feed: "الوظائف", saved: "المتابعة", referrals: "الإحالات",
+    feed: "الوظائف", saved: "المتابعة", referrals: "ادعُ أصدقاءك",
     feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
     filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
@@ -5933,33 +5961,33 @@ var I18N = {
     hero_h1_highlight: "أنت مؤهل لها فعلًا",
     hero_h1_suffix: "",
     hero_sub1: "مباشرة من صفحة الوظائف الخاصة بصاحب العمل.",
-    hero_sub2: "آلاف صفحات الوظائف للشركات، نتحقق منها على مدار الساعة.",
-    hero_sub3: "بالإضافة إلى إعلانات من أبرز مواقع التوظيف.",
+    hero_sub2: "آلاف صفحات التوظيف للشركات، نعيد قراءتها عدة مرات يوميًا.",
+    hero_sub3: "إعلانات مواقع الوظائف فقط حين تضيف وظائف، ومع إشارة واضحة إلى ذلك دائمًا.",
     cta_primary: "ابدأ ↗",
     cta_secondary: "ما الذي نقوم به فعليًا",
     hero_caption_prefix: "نقوم بفهرسة",
     hero_caption_mid: "وظيفة شاغرة عبر",
-    hero_caption_suffix: "صفحة وظائف لشركات عالمية، في الوقت الفعلي",
+    hero_caption_suffix: "صفحة توظيف لأصحاب العمل، نعيد قراءتها عدة مرات يوميًا",
     what_tag: "السؤال البديهي",
     what_ask: "ماذا نفعل بالضبط؟",
     what_h2_prefix: "تحققنا من",
     what_h2_suffix: "خلال الـ24 ساعة الماضية.",
-    what_copy1: "تصلك في اللحظة التي يتم نشرها فيها.",
+    what_copy1: "تصل الوظائف الجديدة إلى خلاصتك عند القراءة التالية لصفحة صاحب العمل، عدة مرات يوميًا.",
     what_copy2: "لذا فإن الصفحة الوحيدة التي تحتاج لمتابعتها هي هذه.",
-    card1_title: "كل صفحة وظائف",
-    card1_desc: "آلاف منها، يتم زحفها باستمرار. تلك التي لا تراها مواقع الوظائف أبدًا.",
-    card2_title: "كل مواقع الوظائف",
-    card2_desc: "Naukri و Indeed و Internshala والمزيد. تمت إزالة التكرار في مكان واحد نظيف.",
+    card1_title: "صفحات التوظيف لأصحاب العمل",
+    card1_desc: "نقرؤها من نظام التوظيف الخاص بكل صاحب عمل. كثير من هذه الوظائف لا يصل أبدًا إلى مواقع الوظائف.",
+    card2_title: "نتحقق، ثم نتحقق مجددًا",
+    card2_desc: "حين يحذف صاحب العمل وظيفة تخرج من خلاصتك. والوظيفة نفسها على عدة مواقع تظهر مرة واحدة.",
     card3_title: "مباشرة إليك",
-    card3_desc: "مطابقة لمتطلباتك. أمامك خلال دقائق.",
+    card3_desc: "مطابقة لما يمكنك التقدم إليه فعلًا: المستوى والمكان والتأشيرة والمجال.",
     count1_label: "إعلان تم التحقق منه خلال الـ24 ساعة الماضية",
-    count2_label: "صفحة وظائف شركات في قائمة الزحف",
+    count2_label: "صفحات التوظيف التي نقرؤها",
     count3_label: "إعادة نشر، وظائف وهمية، ومحتوى مولّد بالذكاء الاصطناعي رديء",
     boards_tag: "سؤال عادل",
     boards_ask: "لماذا لا يعادل Indeed أو Naukri أو Internshala ما نقدمه؟",
     boards_h2_hl: "آبل وجوجل",
-    boards_h2_suffix: "لا ينشران وظائفهما هناك يا صديقي.",
-    boards_copy1: "إنهما ينشران فقط على صفحات وظائفهما الخاصة. نحن نزحف تلك الصفحات ونعرض لك كل شيء.",
+    boards_h2_suffix: "لا تنشر هناك أولًا.",
+    boards_copy1: "تنشر أولًا على صفحات التوظيف الخاصة بها. نقرأ تلك الصفحات ونربط كل وظيفة بصفحة التقديم لدى صاحب العمل.",
     boards_copy2: "يعرض موقع الوظائف فقط ما دفع أحدهم لرفعه. تنشر الشركات الكبرى على نظام ATS الخاص بها، ويتم شغل الوظيفة في اليوم الأول.",
     filters_tag: "دورك الآن",
     filters_ask: "ماذا عليك أن تفعل؟",
@@ -6019,11 +6047,13 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
+    career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
     load_failed: "Lowongan tidak dapat dimuat",
     loading: "Memuat…",
     last_checked: "Terakhir dicek {ago} di {src}",
     verified_live: "Terverifikasi aktif di {src} · dicek {ago}",
+    via_board: "Melalui {src} (situs lowongan, bukan situs perusahaan) · dicek {ago}",
     saved_btn: "Tersimpan",
     save_btn: "Simpan",
     kind_full_time: "Penuh waktu",
@@ -6036,7 +6066,7 @@ var I18N = {
     b_new: "Baru",
     b_seen: "Terlihat {ago}",
     b_posted: "Diposting {ago}",
-    feed: "Lowongan", saved: "Pelacak", referrals: "Referal",
+    feed: "Lowongan", saved: "Pelacak", referrals: "Undang teman",
     feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
     filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
@@ -6078,33 +6108,33 @@ var I18N = {
     hero_h1_highlight: "benar-benar sesuai syarat Anda",
     hero_h1_suffix: "",
     hero_sub1: "Langsung dari halaman karier milik pemberi kerja.",
-    hero_sub2: "Ribuan halaman karier perusahaan, dicek sepanjang waktu.",
-    hero_sub3: "Plus lowongan dari situs lowongan kerja utama.",
+    hero_sub2: "Ribuan halaman karier perusahaan, dibaca ulang beberapa kali sehari.",
+    hero_sub3: "Lowongan dari situs lowongan hanya jika menambah peran, dan selalu ditandai.",
     cta_primary: "Mulai ↗",
     cta_secondary: "Apa yang sebenarnya kami lakukan",
     hero_caption_prefix: "Mengindeks",
     hero_caption_mid: "posisi terbuka di",
-    hero_caption_suffix: "halaman karier perusahaan global secara real-time",
+    hero_caption_suffix: "halaman karier perusahaan, dibaca ulang beberapa kali sehari",
     what_tag: "Pertanyaan yang jelas",
     what_ask: "Apa sebenarnya yang kami lakukan?",
     what_h2_prefix: "Kami mengecek",
     what_h2_suffix: "dalam 24 jam terakhir.",
-    what_copy1: "Anda menerimanya pada detik saat lowongan itu diposting.",
+    what_copy1: "Lowongan baru masuk ke feed Anda saat halaman perusahaan itu dibaca berikutnya, beberapa kali sehari.",
     what_copy2: "Jadi satu-satunya halaman yang perlu Anda pantau adalah ini.",
-    card1_title: "Setiap halaman karier",
-    card1_desc: "Ribuan di antaranya, dirayapi terus-menerus. Yang tidak pernah dilihat situs lowongan.",
-    card2_title: "Semua situs lowongan",
-    card2_desc: "Naukri, Indeed, Internshala, dan masih banyak lagi. Dideduplikasi ke satu tempat yang rapi.",
+    card1_title: "Halaman karier perusahaan",
+    card1_desc: "Dibaca dari sistem rekrutmen milik setiap perusahaan. Banyak lowongan ini tidak pernah muncul di situs lowongan.",
+    card2_title: "Dicek, lalu dicek lagi",
+    card2_desc: "Saat perusahaan menurunkan lowongan, lowongan itu keluar dari feed Anda. Lowongan yang sama di beberapa situs tampil sekali.",
     card3_title: "Langsung ke Anda",
-    card3_desc: "Sesuai dengan kebutuhan Anda. Di depan Anda dalam hitungan menit.",
+    card3_desc: "Dicocokkan dengan yang benar-benar bisa Anda lamar: level, lokasi, visa, dan bidang.",
     count1_label: "Lowongan dicek dalam 24 jam terakhir",
-    count2_label: "Halaman karier perusahaan dalam daftar perayapan",
+    count2_label: "Halaman karier yang kami baca",
     count3_label: "Repost, lowongan palsu, dan sampah buatan AI",
     boards_tag: "Pertanyaan yang wajar",
     boards_ask: "Mengapa Indeed, Naukri, atau Internshala tidak sama dengan kami?",
     boards_h2_hl: "Apple dan Google",
-    boards_h2_suffix: "tidak memposting di sana, bro.",
-    boards_copy1: "Mereka hanya memposting di halaman karier mereka sendiri. Kami merayapi halaman itu dan menunjukkan semuanya kepada Anda.",
+    boards_h2_suffix: "tidak memposting di sana lebih dulu.",
+    boards_copy1: "Mereka memposting di halaman karier sendiri lebih dulu. Kami membaca halaman itu dan menautkan setiap lowongan ke halaman lamaran perusahaan.",
     boards_copy2: "Situs lowongan hanya menampilkan apa yang dibayar seseorang untuk diunggah. Perusahaan top memposting di ATS mereka sendiri, dan posisi terisi pada hari pertama.",
     filters_tag: "Giliran Anda",
     filters_ask: "Apa yang perlu Anda lakukan?",
@@ -6164,11 +6194,13 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
+    career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
     load_failed: "Không tải được việc làm",
     loading: "Đang tải…",
     last_checked: "Kiểm tra lần cuối {ago} trên {src}",
     verified_live: "Đã xác minh còn tuyển trên {src} · kiểm tra {ago}",
+    via_board: "Qua {src} (trang tuyển dụng, không phải trang của nhà tuyển dụng) · kiểm tra {ago}",
     saved_btn: "Đã lưu",
     save_btn: "Lưu",
     kind_full_time: "Toàn thời gian",
@@ -6181,7 +6213,7 @@ var I18N = {
     b_new: "Mới",
     b_seen: "Thấy {ago}",
     b_posted: "Đăng {ago}",
-    feed: "Việc làm", saved: "Theo dõi", referrals: "Giới thiệu",
+    feed: "Việc làm", saved: "Theo dõi", referrals: "Mời bạn bè",
     feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
     filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
@@ -6223,33 +6255,33 @@ var I18N = {
     hero_h1_highlight: "thực sự đủ điều kiện",
     hero_h1_suffix: "",
     hero_sub1: "Trực tiếp từ trang tuyển dụng của chính nhà tuyển dụng.",
-    hero_sub2: "Hàng nghìn trang tuyển dụng của doanh nghiệp, được kiểm tra liên tục.",
-    hero_sub3: "Cùng với tin từ các trang tuyển dụng lớn.",
+    hero_sub2: "Hàng nghìn trang tuyển dụng của công ty, đọc lại nhiều lần mỗi ngày.",
+    hero_sub3: "Tin từ trang tuyển dụng chỉ khi bổ sung việc làm, và luôn được ghi rõ.",
     cta_primary: "Bắt đầu ↗",
     cta_secondary: "Chúng tôi thực sự làm gì",
     hero_caption_prefix: "Đang lập chỉ mục",
     hero_caption_mid: "vị trí đang tuyển tại",
-    hero_caption_suffix: "trang tuyển dụng của các công ty toàn cầu, theo thời gian thực",
+    hero_caption_suffix: "trang tuyển dụng của nhà tuyển dụng, đọc lại nhiều lần mỗi ngày",
     what_tag: "Câu hỏi hiển nhiên",
     what_ask: "Chúng tôi thực sự làm gì?",
     what_h2_prefix: "Chúng tôi đã kiểm tra",
     what_h2_suffix: "trong 24 giờ qua.",
-    what_copy1: "Bạn nhận được ngay khi tin được đăng.",
+    what_copy1: "Việc mới vào nguồn tin của bạn ở lần đọc kế tiếp trang của nhà tuyển dụng, nhiều lần mỗi ngày.",
     what_copy2: "Vì vậy trang duy nhất bạn cần theo dõi chính là trang này.",
-    card1_title: "Mọi trang tuyển dụng",
-    card1_desc: "Hàng nghìn trang, được thu thập liên tục. Những trang mà các trang tuyển dụng khác không bao giờ thấy.",
-    card2_title: "Mọi trang tuyển dụng",
-    card2_desc: "Naukri, Indeed, Internshala, và nhiều hơn nữa. Được loại trùng lặp vào một nơi gọn gàng.",
+    card1_title: "Trang tuyển dụng của nhà tuyển dụng",
+    card1_desc: "Đọc từ hệ thống tuyển dụng riêng của từng công ty. Nhiều việc trong số này không bao giờ lên trang tuyển dụng.",
+    card2_title: "Kiểm tra, rồi kiểm tra lại",
+    card2_desc: "Khi công ty gỡ một việc, nó rời khỏi nguồn tin của bạn. Cùng một việc trên nhiều trang chỉ hiện một lần.",
     card3_title: "Trực tiếp đến bạn",
-    card3_desc: "Khớp với yêu cầu của bạn. Xuất hiện trước mắt bạn trong vài phút.",
+    card3_desc: "Khớp với những việc bạn thật sự ứng tuyển được: cấp bậc, nơi làm, thị thực và lĩnh vực.",
     count1_label: "Tin tuyển dụng được kiểm tra trong 24 giờ qua",
-    count2_label: "Trang tuyển dụng công ty trong danh sách thu thập",
+    count2_label: "Trang tuyển dụng chúng tôi đọc",
     count3_label: "Bài đăng lại, tin tuyển dụng ảo và nội dung AI kém chất lượng",
     boards_tag: "Câu hỏi hợp lý",
     boards_ask: "Tại sao Indeed, Naukri hay Internshala lại không giống chúng tôi?",
     boards_h2_hl: "Apple và Google",
-    boards_h2_suffix: "không đăng ở đó đâu bro.",
-    boards_copy1: "Họ chỉ đăng trên trang tuyển dụng riêng của mình. Chúng tôi thu thập những trang đó và cho bạn thấy tất cả.",
+    boards_h2_suffix: "không đăng ở đó trước.",
+    boards_copy1: "Họ đăng trước trên trang tuyển dụng của chính mình. Chúng tôi đọc các trang đó và liên kết mỗi việc tới trang ứng tuyển của công ty.",
     boards_copy2: "Trang tuyển dụng chỉ hiển thị những gì ai đó trả tiền để đăng. Các công ty hàng đầu đăng trên ATS riêng của họ, và vị trí được lấp đầy ngay trong ngày đầu tiên.",
     filters_tag: "Đến lượt bạn",
     filters_ask: "Bạn cần làm gì?",
@@ -6309,11 +6341,13 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
+    career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
     load_failed: "İlanlar yüklenemedi",
     loading: "Yükleniyor…",
     last_checked: "Son kontrol {ago}, {src}",
     verified_live: "{src} üzerinde yayında olduğu doğrulandı · {ago} kontrol edildi",
+    via_board: "{src} üzerinden (iş ilanı sitesi, işverenin sitesi değil) · {ago} kontrol edildi",
     saved_btn: "Kaydedildi",
     save_btn: "Kaydet",
     kind_full_time: "Tam zamanlı",
@@ -6326,7 +6360,7 @@ var I18N = {
     b_new: "Yeni",
     b_seen: "{ago} görüldü",
     b_posted: "{ago} yayınlandı",
-    feed: "İlanlar", saved: "Takip", referrals: "Referanslar",
+    feed: "İlanlar", saved: "Takip", referrals: "Arkadaşlarını davet et",
     feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
     filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
@@ -6368,33 +6402,33 @@ var I18N = {
     hero_h1_highlight: "Gerçekten başvurabileceğiniz",
     hero_h1_suffix: "işler.",
     hero_sub1: "Doğrudan işverenin kendi kariyer sayfasından.",
-    hero_sub2: "Binlerce şirket kariyer sayfası, 7/24 kontrol ediliyor.",
-    hero_sub3: "Ayrıca büyük iş ilanı sitelerindeki ilanlar.",
+    hero_sub2: "Binlerce şirket kariyer sayfası, günde birkaç kez yeniden okunuyor.",
+    hero_sub3: "İş ilanı sitelerinden ilanlar yalnızca yeni ilan eklediklerinde ve her zaman öyle etiketlenerek.",
     cta_primary: "Başla ↗",
     cta_secondary: "Gerçekte ne yapıyoruz",
     hero_caption_prefix: "Dizinleniyor:",
     hero_caption_mid: "açık pozisyon,",
-    hero_caption_suffix: "küresel şirket kariyer sayfasında, gerçek zamanlı",
+    hero_caption_suffix: "işveren kariyer sayfasında, günde birkaç kez yeniden okunarak",
     what_tag: "Bariz soru",
     what_ask: "Aslında ne yapıyoruz?",
     what_h2_prefix: "Son 24 saatte",
     what_h2_suffix: "kontrol ettik.",
-    what_copy1: "Yayınlandığı saniye elinize ulaşır.",
+    what_copy1: "Yeni ilanlar, işverenin sayfası bir sonraki okunduğunda akışına düşer; günde birkaç kez.",
     what_copy2: "Yani takip etmeniz gereken tek sayfa bu.",
-    card1_title: "Her kariyer sayfası",
-    card1_desc: "Binlercesi, sürekli döngüyle taranıyor. İş ilanı sitelerinin asla göremediği sayfalar.",
-    card2_title: "Her iş ilanı sitesi",
-    card2_desc: "Naukri, Indeed, Internshala ve daha fazlası. Tekileştirilip tek, temiz bir yerde.",
+    card1_title: "İşveren kariyer sayfaları",
+    card1_desc: "Her işverenin kendi işe alım sisteminden okunur. Bu ilanların çoğu hiçbir iş ilanı sitesine düşmez.",
+    card2_title: "Kontrol edildi, yeniden kontrol edildi",
+    card2_desc: "İşveren bir ilanı kaldırınca akışından da çıkar. Aynı ilan birkaç sitede olsa da bir kez görünür.",
     card3_title: "Doğrudan size",
-    card3_desc: "Gereksinimlerinize göre eşleşmiş. Dakikalar içinde karşınızda.",
+    card3_desc: "Gerçekten başvurabileceklerine göre eşleşir: seviye, yer, vize ve alan.",
     count1_label: "Son 24 saatte kontrol edilen ilan",
-    count2_label: "Tarama listesindeki şirket kariyer sayfası",
+    count2_label: "Okuduğumuz işveren kariyer sayfaları",
     count3_label: "Yeniden paylaşım, hayalet ilan ve yapay zeka çöpü",
     boards_tag: "Haklı bir soru",
     boards_ask: "Indeed, Naukri veya Internshala neden bizimle aynı değil?",
     boards_h2_hl: "Apple ve Google",
-    boards_h2_suffix: "orada ilan vermiyor dostum.",
-    boards_copy1: "Sadece kendi kariyer sayfalarında ilan veriyorlar. Biz o sayfaları tarayıp size her şeyi gösteriyoruz.",
+    boards_h2_suffix: "oraya önce ilan vermiyor.",
+    boards_copy1: "Önce kendi kariyer sayfalarında yayınlarlar. Biz o sayfaları okur, her ilanı işverenin kendi başvuru sayfasına bağlarız.",
     boards_copy2: "Bir iş ilanı sitesi yalnızca birinin ücret ödeyip yüklediğini gösterir. En iyi şirketler kendi ATS'lerinde ilan verir ve pozisyon ilk günde doldurulur.",
     filters_tag: "Sıra sizde",
     filters_ask: "Ne yapmanız gerekiyor?",
@@ -6454,11 +6488,13 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
+    career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
     load_failed: "Nie udało się wczytać ofert",
     loading: "Ładowanie…",
     last_checked: "Ostatnio sprawdzono {ago} na {src}",
     verified_live: "Potwierdzono na {src} · sprawdzono {ago}",
+    via_board: "Przez {src} (portal z ofertami, nie strona pracodawcy) · sprawdzono {ago}",
     saved_btn: "Zapisano",
     save_btn: "Zapisz",
     kind_full_time: "Pełny etat",
@@ -6471,7 +6507,7 @@ var I18N = {
     b_new: "Nowe",
     b_seen: "Zauważono {ago}",
     b_posted: "Opublikowano {ago}",
-    feed: "Oferty", saved: "Śledzenie", referrals: "Polecenia",
+    feed: "Oferty", saved: "Śledzenie", referrals: "Zaproś znajomych",
     feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
     filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
@@ -6513,33 +6549,33 @@ var I18N = {
     hero_h1_highlight: "naprawdę się kwalifikujesz",
     hero_h1_suffix: "",
     hero_sub1: "Prosto ze strony kariery samego pracodawcy.",
-    hero_sub2: "Tysiące stron kariery firm, sprawdzanych przez całą dobę.",
-    hero_sub3: "Plus oferty z największych portali pracy.",
+    hero_sub2: "Tysiące stron kariery firm, czytane od nowa kilka razy dziennie.",
+    hero_sub3: "Ogłoszenia z portali tylko wtedy, gdy dodają oferty, i zawsze oznaczone jako takie.",
     cta_primary: "Zacznij ↗",
     cta_secondary: "Co naprawdę robimy",
     hero_caption_prefix: "Indeksujemy",
     hero_caption_mid: "otwartych stanowisk na",
-    hero_caption_suffix: "globalnych stron karier firmowych w czasie rzeczywistym",
+    hero_caption_suffix: "stron kariery pracodawców, czytanych kilka razy dziennie",
     what_tag: "Oczywiste pytanie",
     what_ask: "Co tak naprawdę robimy?",
     what_h2_prefix: "Sprawdziliśmy",
     what_h2_suffix: "w ciągu ostatnich 24 godzin.",
-    what_copy1: "Otrzymujesz je w sekundę po publikacji.",
+    what_copy1: "Nowe oferty trafiają do Twojego feedu przy następnym odczycie strony pracodawcy, kilka razy dziennie.",
     what_copy2: "Więc jedyna strona, którą musisz śledzić, to właśnie ta.",
-    card1_title: "Każda strona kariery",
-    card1_desc: "Tysiące z nich, przeszukiwane w pętli. Te, których portale z ofertami nigdy nie widzą.",
-    card2_title: "Każdy portal z ofertami",
-    card2_desc: "Naukri, Indeed, Internshala i więcej. Zdeduplikowane w jednym czystym miejscu.",
+    card1_title: "Strony kariery pracodawców",
+    card1_desc: "Czytane z systemu rekrutacyjnego każdego pracodawcy. Wiele z tych ofert nigdy nie trafia na portale.",
+    card2_title: "Sprawdzone i sprawdzone ponownie",
+    card2_desc: "Gdy pracodawca zdejmie ofertę, znika ona z Twojego feedu. Ta sama oferta na kilku stronach pojawia się raz.",
     card3_title: "Prosto do ciebie",
-    card3_desc: "Dopasowane do twoich wymagań. Przed tobą w ciągu kilku minut.",
+    card3_desc: "Dopasowane do tego, o co naprawdę możesz się ubiegać: poziom, miejsce, wiza i dziedzina.",
     count1_label: "Ofert sprawdzonych w ciągu ostatnich 24 godzin",
-    count2_label: "Stron karier firmowych na liście przeszukiwania",
+    count2_label: "Strony kariery, które czytamy",
     count3_label: "Powtórki, fałszywe oferty i śmieci generowane przez AI",
     boards_tag: "Uzasadnione pytanie",
     boards_ask: "Dlaczego Indeed, Naukri czy Internshala to nie to samo co my?",
     boards_h2_hl: "Apple i Google",
-    boards_h2_suffix: "nie publikują tam, ziomek.",
-    boards_copy1: "Publikują tylko na własnych stronach kariery. My przeszukujemy te strony i pokazujemy ci wszystko.",
+    boards_h2_suffix: "nie publikują tam najpierw.",
+    boards_copy1: "Najpierw publikują na własnych stronach kariery. Czytamy te strony i łączymy każdą ofertę ze stroną aplikacji pracodawcy.",
     boards_copy2: "Portal z ofertami pokazuje tylko to, za co ktoś zapłacił. Najlepsze firmy publikują na własnym ATS, a stanowisko jest obsadzane pierwszego dnia.",
     filters_tag: "Twój ruch",
     filters_ask: "Co musisz zrobić?",
@@ -6727,6 +6763,12 @@ function detectLang(){
 
 function maybeSuggestLang(){
   try { if (localStorage.getItem(LANG_ASKED_KEY)) return; } catch (e) { return; }
+  // This runs twice by design (on a timer, and again when /api/pricing brings the edge's
+  // country), and for a reader both calls agree on, the second used to build a second bar
+  // over the first. Both carried id="langYes"/"langNo", so the second call's lookup by that id
+  // bound the FIRST bar's buttons and the bar on top had no handlers at all: a French
+  // reader clicked Oui or Non and nothing happened, on every visit. One bar, ever.
+  if (document.querySelector(".lang-bar")) return;
   var lang = detectLang();
   if (!lang || lang === currentLang()) return;
   var d = I18N[lang];
@@ -6736,17 +6778,28 @@ function maybeSuggestLang(){
   bar.setAttribute("aria-label", "Language suggestion");
   bar.innerHTML =
     '<span class="lang-bar-msg">' + esc(d.lang_prompt) + '</span>' +
-    '<button class="btn sm primary" id="langYes">' + esc(d.lang_yes) + '</button>' +
-    '<button class="btn sm" id="langNo">' + esc(d.lang_no) + '</button>';
+    '<button type="button" class="btn sm primary" id="langYes">' + esc(d.lang_yes) + '</button>' +
+    '<button type="button" class="btn sm" id="langNo">' + esc(d.lang_no) + '</button>';
   document.body.appendChild(bar);
+  // The analytics-consent banner is pinned to the bottom at the maximum z-index, and on a
+  // phone it covered this bar's buttons. Sit above it while it is showing.
+  function place(){
+    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    var lift = (cb && cb.getClientRects().length) ? (window.innerHeight - cb.getBoundingClientRect().top + 12) : 16;
+    bar.style.bottom = Math.max(16, lift) + "px";
+  }
+  place();
+  var timer = setInterval(function(){ if (!bar.isConnected) clearInterval(timer); else place(); }, 400);
+  function close(){ clearInterval(timer); bar.remove(); }
+  // Bound to this bar's own buttons, never looked up by id.
+  var yes = bar.querySelector("#langYes"), no = bar.querySelector("#langNo");
   // Focus the accept button: for a keyboard user a bar that appears out of tab order is
   // a bar that cannot be dismissed without hunting for it.
-  var yes = $("langYes");
   yes.focus();
-  yes.onclick = function(){ setLang(lang); bar.remove(); };
-  $("langNo").onclick = function(){
+  yes.onclick = function(){ close(); setLang(lang); };
+  no.onclick = function(){
     try { localStorage.setItem(LANG_ASKED_KEY, "1"); } catch (e) {}
-    bar.remove();
+    close();
   };
 }
 
@@ -7025,6 +7078,10 @@ function agoLabel(j){
 var LIVE_CHECK_MINS = 48 * 60;
 function verifiedLine(j){
   var checked = j.checked_mins != null ? j.checked_mins : j.mins;
+  // A job board is never presented as the source of truth for an employer's role
+  // (design brief T3): no tick, and the line says what the source is.
+  if (j.via_board)
+    return '<div class="verified stale">' + esc(fmt(t("via_board"), { src: j.src, ago: ago(checked) })) + '</div>';
   if (checked <= LIVE_CHECK_MINS) {
     return '<div class="verified"><span class="tick" aria-hidden="true">✓</span>' +
       esc(fmt(t("verified_live"), { src: j.src, ago: ago(checked) })) + '</div>';
@@ -7933,7 +7990,7 @@ function card(j){
       '<span class="b plain">' + esc(kindLabel(j.kind)) + '</span>' +
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
-      '<span class="fact">' + esc(j.field) + '</span>' +
+      '<span class="fact">' + esc(primaryCategory(j)) + '</span>' +
       (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
                           esc(fmtPay(j.salary)) + '</span>' : '') +
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
@@ -8647,6 +8704,14 @@ function factRow(k, v, inferred){
          esc(v) + (inferred ? ' <span class="b soft" title="Deduced from the posting, not stated in it">estimated</span>' : '') +
          '</span></div>';
 }
+// The category a job is shown under, everywhere it is shown: the specific taxonomy node
+// when the tagger found one, else the broad field. The card and the detail pane both call
+// this, so they cannot disagree about the same job.
+function primaryCategory(j){ return (j && (j.category_name || j.field)) || ""; }
+function sameCategory(a, b){
+  a = String(a || "").toLowerCase(); b = String(b || "").toLowerCase();
+  return a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
+}
 function detailFacts(j){
   var inf = j.inferred || [];
   function was(name){ return inf.indexOf(name) >= 0; }
@@ -8661,7 +8726,12 @@ function detailFacts(j){
     rows.push(factRow("Pay (stated in posting)",
                       [payKind, pay].filter(Boolean).join(" · "), false));
 
-  if (j.category_name) rows.push(factRow("Category", j.category_name, false));
+  // One source for the card chip and this row (design brief T5): the card shows the
+  // primary category, and this row shows the same value, with the broad field beside
+  // it, labelled, only when the two classifiers name different things.
+  if (primaryCategory(j)) rows.push(factRow("Category", primaryCategory(j), false));
+  if (j.category_name && j.field && !sameCategory(j.field, j.category_name))
+    rows.push(factRow("Broad field", j.field, false));
   if (j.seniority)     rows.push(factRow("Level stated", vocabLabel(TAX.seniority, j.seniority), false));
   if (j.leadership === "ic")           rows.push(factRow("Track", "Individual contributor", false));
   else if (j.leadership === "manager") rows.push(factRow("Track", "People management", false));
@@ -8744,7 +8814,7 @@ function renderDetail(){
       (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
                      : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
       '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
-      '<span class="fact">' + esc(j.field) + '</span>' +
+      '<span class="fact">' + esc(primaryCategory(j)) + '</span>' +
       '<span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
     // Same rule as the card: "verified live" only for a check in the last 48h, read off
     // checked_mins (our clock), never mins (the employer's).
@@ -8765,7 +8835,11 @@ function renderDetail(){
     // every card in the list.
     '<div class="sec-h" style="font-size:18px;margin-top:22px">Get referred</div>' +
     '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a first message you can send them.</span></p>' +
-    '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts</button></div>' +
+    // Paid (Ultimate; the endpoint answers 402 otherwise): say so on the button, before the
+    // click, not in an upgrade sheet after it (design brief T8).
+    '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts' +
+      (state.planTier === "ultimate" ? '' : ' <span class="plan-badge" aria-label="Ultimate plan">Ultimate</span>') + '</button>' +
+      (state.planTier === "ultimate" ? '' : '<p class="sub" style="margin-top:6px"><span class="s">Included in Ultimate: named employees, why each one fits, and a first message.</span></p>') + '</div>' +
     '</div>';
 }
 
@@ -12597,62 +12671,51 @@ function fetchFeedbackIdeas(){
 // highlighted "N,NNN+ jobs" text relabels into the new language without a second
 // network call - see applyLang() below and the comment at its call site.
 var LAST_DAILY_COUNT_TXT = null;
+// Public counts come from /api/stats/live, which reads public_numbers.build() - the one
+// definition the blog, the MCP server and the investor pages share. Formatted in the
+// visitor's own convention: these were hardcoded 'en-IN', so a French visitor read
+// "6,82,152". With the UI switched to a language, that language's grouping; otherwise the
+// browser's own locale.
+var LAST_PUBLIC_NUMBERS = null;
+function fmtCount(n){
+  var l = (typeof currentLang === "function") ? currentLang() : "";
+  try { return Number(n).toLocaleString(l && l !== "en" ? l : undefined); } catch (e) { return String(n); }
+}
 function applyDailyCountText(){
-  if (!LAST_DAILY_COUNT_TXT) return;
-  Array.prototype.forEach.call(document.querySelectorAll(".live-dailycount"), function(el){
-    // The hardcoded " jobs" here used to override whatever language the h2 around it
-    // was in - the exact "translates the header but not the generated content" bug
-    // this batch fixes elsewhere, just hiding inside a live-count updater instead of
-    // static markup.
-    el.textContent = el.classList.contains("hl") ? LAST_DAILY_COUNT_TXT + " " + t("jobs", "jobs") : LAST_DAILY_COUNT_TXT;
-  });
+  var s = LAST_PUBLIC_NUMBERS;
+  if (!s) return;
+  function each(nodes, fn){ Array.prototype.forEach.call(nodes, fn); }
+  var checked = Number(s.checked_24h) || 0, boards = Number(s.boards_live) || 0, jobs = Number(s.live_postings) || 0;
+  if (checked > 0) {
+    // An exact count: no "+". The hardcoded " jobs" here used to override whatever
+    // language the h2 around it was in, so the word comes from t().
+    var dtxt = fmtCount(checked);
+    each(document.querySelectorAll(".live-dailycount"), function(el){ el.textContent = el.classList.contains("hl") ? dtxt + " " + t("jobs", "jobs") : dtxt; });
+    var sc = $("stat-scraped");
+    if (sc) { sc.textContent = dtxt; sc.parentNode.style.display = ""; }
+    ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
+  }
+  if (boards > 0) {
+    var st = $("stat-targets");
+    if (st) { st.textContent = fmtCount(boards); st.parentNode.style.display = ""; }
+    each(document.querySelectorAll(".live-targetcount"), function(el){ el.textContent = fmtCount(boards); });
+  }
+  if (jobs > 0) each(document.querySelectorAll(".live-jobcount"), function(el){ el.textContent = fmtCount(jobs); });
+  // The sentences that hold both numbers stay hidden until both are real. They used to
+  // ship "42,000+" and "4,000+" in the markup and keep them whenever the read failed.
+  if (jobs > 0 && boards > 0) each(document.querySelectorAll(".live-only"), function(el){ el.style.display = ""; });
+  if (boards > 0) renderSourcesMarquee();
 }
 
 function fetchLiveLandingStats(){
   fetch("/api/stats/live")
     .then(function(r){ return r.json(); })
     .then(function(s){
-      // Every figure below is shown only once the endpoint reports it as a positive
-      // number. `if (s.scraped_24h)` used to skip a 0 and leave the hardcoded "40,217" /
-      // "40,000+" from the markup on screen as though it were live.
-      var scraped = Number(s.scraped_24h) || 0, targets = Number(s.total_targets) || 0;
-      var sc = $("stat-scraped");
-      if (sc && scraped > 0) {
-        sc.textContent = scraped.toLocaleString('en-IN');
-        sc.parentNode.style.display = "";
-      }
-      var st = $("stat-targets");
-      if (st && targets > 0) {
-        st.textContent = targets.toLocaleString('en-IN') + "+";
-        st.parentNode.style.display = "";
-      }
-      // The catalogue size was hardcoded as "92,000+" in three places while the index
-      // actually held ~42k. Overstating it is the same class of problem as the fabricated
-      // per-job metadata this codebase already removed - and it is checkable by the user
-      // the moment they scroll the feed. Drive it from the real count instead.
-      if (s.total_jobs) {
-        var txt = Number(s.total_jobs).toLocaleString('en-IN') + "+";
-        Array.prototype.forEach.call(document.querySelectorAll(".live-jobcount"), function(el){
-          el.textContent = txt;
-        });
-      }
-      // The daily crawl rate and the company count were hardcoded too, and both were
-      // wrong in the direction that matters: a visitor can check them. The rate claim in
-      // particular is the one a reader can least verify and we can least defend, so it
-      // comes from scraped_24h or it does not get made.
-      if (scraped > 0) {
-        // Cached so applyLang() can redraw the translated " jobs" word on a later
-        // language switch without another network round trip just to relabel one word.
-        // No "+": it is an exact count, and "over 2,889+" said the same thing twice.
-        LAST_DAILY_COUNT_TXT = scraped.toLocaleString('en-IN');
+      // Shown only once the endpoint reports a positive number: a failed read is absent,
+      // never a specific, confident, wrong figure.
+      if (s && s.numbers && Number(s.numbers.live_postings) > 0) {
+        LAST_PUBLIC_NUMBERS = s.numbers;
         applyDailyCountText();
-        ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
-      }
-      if (s.total_targets) {
-        var ttxt = Number(s.total_targets).toLocaleString('en-IN') + "+";
-        Array.prototype.forEach.call(document.querySelectorAll(".live-targetcount"), function(el){
-          el.textContent = ttxt;
-        });
       }
     }).catch(function(){});
 }
@@ -13183,9 +13246,10 @@ function iaTable(el, cols, rows, opts){
         return (x > y ? 1 : -1) * dir;
       });
     }
-    var h = "<div class='ia-tablewrap'><table class='ia-table'><thead><tr>" + shown.map(function(c){
+    var h = "<div class='ia-tablewrap' tabindex='0'><table class='ia-table'><thead><tr>" + shown.map(function(c){
       return "<th data-k='" + esc(c.key) + "'" + (c.num ? " class='num'" : "") + " tabindex='0' aria-sort='" +
-        (sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none") + "'>" + esc(c.label) +
+        (sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none") + "'>" +
+        (c.label ? esc(c.label) : "<span class='sr-only'>" + esc(iaNice(c.key)) + "</span>") +
         (sortKey === c.key ? (dir > 0 ? " ▲" : " ▼") : "") + "</th>";
     }).join("") + "</tr></thead><tbody>" + (data.length ? data.map(function(r, ri){
       return "<tr" + (!expanded && ri >= lim ? " class='ia-more-row'" : "") + ">" + shown.map(function(c){
@@ -13698,7 +13762,7 @@ function iaRenderCompare(){
       var fns = {};
       (d.entities || []).forEach(function(e){ Object.keys((e.mix || {}).function_pct || {}).forEach(function(f){ fns[f] = 1; }); });
       var fnList = Object.keys(fns);
-      var h = "<div class='ia-tablewrap'><table class='ia-table ia-heat'><thead><tr><th>Function</th>" + (d.entities || []).map(function(e, i){
+      var h = "<div class='ia-tablewrap' tabindex='0'><table class='ia-table ia-heat'><thead><tr><th>Function</th>" + (d.entities || []).map(function(e, i){
         return "<th class='num'><i class='ia-sw' style='background:var(--ia-s" + (i + 1) + ")'></i>" + esc(e.ticker || e.label) + "</th>";
       }).join("") + "</tr></thead><tbody>" + fnList.map(function(f){
         return "<tr><td>" + esc(f.replace(/_/g, " ")) + "</td>" + (d.entities || []).map(function(e){
@@ -13963,7 +14027,7 @@ function iaRenderData(){
   var langs = [["curl", "curl"], ["python", "Python client"], ["cli", "CLI"], ["polars", "polars"], ["duckdb", "DuckDB"], ["pandas", "pandas"]];
   function showLang(l){
     $("iaDaLang").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-l") === l ? "true" : "false"); });
-    $("iaDaCode").innerHTML = "<div class='ia-codewrap'><pre class='ia-code'><code>" + esc(SNIP[l]) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div>";
+    $("iaDaCode").innerHTML = "<div class='ia-codewrap'><pre class='ia-code' tabindex='0'><code>" + esc(SNIP[l]) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div>";
     $("iaDaCode").querySelector(".ia-copy").onclick = function(){
       var t = SNIP[l];
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast("Copied."); }, function(){ toast("Select the text and copy it."); });
@@ -13982,7 +14046,7 @@ function iaRenderData(){
         $("iaDaName").value = "";
         var key = (d.created || {}).key || "";
         $("iaDaSecret").innerHTML = "<div class='intel-note'><b>Copy this key now.</b> " + esc(d.warning || "It is shown once.") +
-          "<div class='ia-codewrap'><pre class='ia-code'><code>" + esc(key) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div></div>";
+          "<div class='ia-codewrap'><pre class='ia-code' tabindex='0'><code>" + esc(key) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div></div>";
         $("iaDaSecret").querySelector(".ia-copy").onclick = function(){ if (navigator.clipboard) navigator.clipboard.writeText(key).then(function(){ toast("Copied."); }); };
         iaDataKeys();
       }).catch(function(){ st.textContent = "Request failed."; });
@@ -14583,7 +14647,7 @@ window.iaPop = function(){
   if (!h) { iaShow(IA_PERSONAS[IA.persona].home, { nopush: true, fresh: true }); return; }
   if (h.hasF) IA_FKEYS.forEach(function(k){ IA.f[k] = h.f[k] || []; });
   IA.tp = h.tp;
-  var p = iaPersonaOf(h.tab); if (p && p !== IA.persona) { IA.persona = p; iaBuildChrome(); }
+  var p = iaPersonaOf(h.tab); if (IA.locked && IA.persona && p && p !== IA.persona) return; if (p && p !== IA.persona) { IA.persona = p; iaBuildChrome(); }
   iaShow(h.tab, { nopush: true, fresh: true, keepTp: true });
 };
 
@@ -14719,7 +14783,7 @@ function iaGauge(frac, label){
 function iaHeat(el, rowKeys, colKeys, get, o){
   o = o || {};
   var max = 0; rowKeys.forEach(function(r){ colKeys.forEach(function(c){ var v = get(r, c); if (v > max) max = v; }); });
-  var h = "<div class='ia-tablewrap'><table class='ia-table ia-heat'><thead><tr><th>" + esc(o.corner || "") + "</th>" + colKeys.map(function(c){ return "<th class='num'>" + esc(o.cl ? o.cl(c) : iaNice(c)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  var h = "<div class='ia-tablewrap' tabindex='0'><table class='ia-table ia-heat'><thead><tr><th>" + esc(o.corner || "") + "</th>" + colKeys.map(function(c){ return "<th class='num'>" + esc(o.cl ? o.cl(c) : iaNice(c)) + "</th>"; }).join("") + "</tr></thead><tbody>";
   rowKeys.forEach(function(r){
     h += "<tr><td><b>" + esc(o.rl ? o.rl(r) : iaNice(r)) + "</b></td>" + colKeys.map(function(c){
       var v = get(r, c), a = max ? Math.round(v / max * 55) : 0;
@@ -14868,6 +14932,7 @@ function iaListToggle(key, item){
 function iaBuildChrome(){
   var pb = $("iaPersonas");
   if (pb) {
+    pb.hidden = !!IA.locked;
     pb.innerHTML = Object.keys(IA_PERSONAS).map(function(k){
       return "<button type='button' class='ia-pbtn' data-p='" + k + "' aria-pressed='" + (k === IA.persona) + "'>" + esc(IA_PERSONAS[k].short) + "</button>";
     }).join("");
@@ -15063,6 +15128,7 @@ function iaRlChips(){
 
 function iaSetPersona(p, opt){
   if (!IA_PERSONAS[p]) return;
+  if (IA.locked && IA.lockedPersona && p !== IA.lockedPersona) return;
   IA.persona = p; IA.f = iaLoadFilters(p);
   iaBuildChrome();
   if (!opt || !opt.nosave) iaSaveX({ persona: p }, true);
@@ -16273,6 +16339,34 @@ function iaEnsureSections(){
     var s = document.createElement("section"); s.setAttribute("data-itab", t[0]); s.hidden = true; sc.appendChild(s);
   });
 }
+// ---- Audience lock ------------------------------------------------------------------------
+// The server tells a seat which audience its organisation was tagged with (staff set it in the
+// ops console). The workspace shows that audience only; the endpoints enforce the same rule, so
+// this is presentation, never the control. Staff get no lock and keep every audience.
+function iaAudienceLoad(d){
+  IA.locked = !!(d && d.locked); IA.audience = (d && d.audience) || "";
+  IA.lockedPersona = (d && d.persona) || ""; IA.pending = !!(d && d.pending);
+  IA.pendingMsg = (d && d.pending_message) || "";
+}
+function iaAudienceApply(){
+  var sc = $("intelScreen"), card = $("iaPending");
+  if (!(IA.locked && IA.pending)) { if (card) card.hidden = true; return false; }
+  if (!card) {
+    card = document.createElement("section"); card.id = "iaPending"; card.className = "ia-empty"; card.setAttribute("role", "status");
+    card.innerHTML = "<h2>Your workspace is being set up</h2><p></p><p>You do not need to do anything. Reload this page in a few minutes, or email <a href='mailto:support@guaqai.me'>support@guaqai.me</a> and we will finish it for you.</p>";
+    sc.appendChild(card);
+  }
+  card.querySelector("p").textContent = IA.pendingMsg || "Your organisation has been added. Our team is choosing the right workspace for you.";
+  card.hidden = false;
+  Array.prototype.forEach.call(sc.children, function(c){ if (c !== card) c.hidden = true; });
+  ["iaPersonas", "iaTourBtn"].forEach(function(id){ if ($(id)) $(id).hidden = true; });
+  return true;
+}
+// In-product help (tab tips, "?" on cards, Help menu): one small script, loaded once.
+function iaHelpLoad(){
+  if (window._iaHelpLoaded) return; window._iaHelpLoaded = true;
+  var sc = document.createElement("script"); sc.src = "/help/center.js"; sc.defer = true; document.head.appendChild(sc);
+}
 function iaInit(){
   if (IA.inited) { iaShow(IA.tab || IA_PERSONAS[IA.persona].home); return; }
   IA.inited = true;
@@ -16280,18 +16374,22 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
     iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; }),
     iaGet("sectors", { days: 30 }).then(function(d){ IA.sectors = d.rows || []; }).catch(function(){ IA.sectors = []; })
   ]).then(function(){
     delete IA.cache["/api/intel/settings"];
     iaApplyDensity();
-    var pers = iaX("persona"), h = iaHashRead();
+    var pers = iaX("persona") || window.ORG_AUDIENCE || "", h = iaHashRead();
     IA.persona = IA_PERSONAS[pers] ? pers : "quant";
+    // A seat is locked to its own audience: a link into another audience's tab is dropped.
+    if (IA.locked && IA.lockedPersona) { if (h && iaPersonaOf(h.tab) && iaPersonaOf(h.tab) !== IA.lockedPersona) h = null; IA.persona = IA.lockedPersona; }
     if (h && iaPersonaOf(h.tab)) IA.persona = iaPersonaOf(h.tab);
     IA.f = iaLoadFilters(IA.persona);
     if (h) { if (h.hasF) IA_FKEYS.forEach(function(k){ IA.f[k] = h.f[k] || []; }); IA.tp = h.tp; }
     iaBuildChrome();
+    iaHelpLoad();
+    if (iaAudienceApply()) return;
     function ok(t){ return t && IA_TABS.some(function(x){ return x[0] === t; }) && (IA_TOOLS.indexOf(t) >= 0 || iaPersonaOf(t) === IA.persona); }
     var start = h && h.tab ? h.tab : ok(remembered) ? remembered : ok(iaS("default_tab")) ? iaS("default_tab") : IA_PERSONAS[IA.persona].home;
     iaShow(start, { nopush: true, keepTp: true });
@@ -16300,6 +16398,11 @@ function iaInit(){
   });
 }
 
+// The server tags an organisation university | government | private_markets | public_markets; the
+// workspace keys the app uses are edu | gov | vc | quant. "" means not tagged yet.
+window.orgPersona = function(org){
+  return ({university:"edu", government:"gov", private_markets:"vc", public_markets:"quant"})[(org && org.audience) || ""] || "";
+};
 window.enterIntel = function(){
   $("view-app").style.display = "none";
   $("view-org").style.display = "block";
@@ -17365,15 +17468,21 @@ function ensureLandingLight(){
 }
 
 /* ── Live Marquee Ticker Setup ───────────────────────── */
+// The board count leads the band once /api/stats/live has it. It was a hardcoded
+// '4,962+ career pages' while the index read nearly three times that many.
 var SOURCES_LIST = [
-  '4,962+ career pages', 'Greenhouse', 'Lever', 'Workday', 'Ashby',
+  'Greenhouse', 'Lever', 'Workday', 'Ashby',
   'Eightfold', 'SmartRecruiters', 'iCIMS', 'Naukri', 'Indeed', 'Internshala', 'RemoteOK', 'Campus portals'
 ];
-var band = document.getElementById('band');
-if (band) {
-  var bHtml = SOURCES_LIST.map(function(s){ return '<span>' + s + '</span>'; }).join('');
+function renderSourcesMarquee(){
+  var band = document.getElementById('band');
+  if (!band) return;
+  var n = LAST_PUBLIC_NUMBERS && Number(LAST_PUBLIC_NUMBERS.boards_live);
+  var items = (n > 0 ? [fmtCount(n) + ' ' + t('career_pages_word', 'career pages')] : []).concat(SOURCES_LIST);
+  var bHtml = items.map(function(s){ return '<span>' + esc(s) + '</span>'; }).join('');
   band.innerHTML = bHtml + bHtml;
 }
+renderSourcesMarquee();
 
 /* ── Clerk Authentication State Sync ─────────────────── */
 // Retract the header on the way down, restore it on the way up. The 6px deadband stops
@@ -17869,7 +17978,10 @@ async function bootApp(){
               // system from. /admin now accepts this same Clerk session, so there is no
               // second password prompt.
               window.location.href = "/admin";
-            } else if (state.role === "analyst") {
+            } else if (state.role === "analyst" || (prof.organization && prof.organization.org_key)) {
+              // Any seat of an organisation (admin, analyst or viewer) opens its workspace, in the
+              // audience the organisation was tagged with. Their registered address is the key.
+              window.ORG_AUDIENCE = orgPersona(prof.organization);
               // Analysts are the B2B customer, not staff - hiring intelligence is their
               // product.
               enterIntel();
