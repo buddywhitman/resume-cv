@@ -4,7 +4,7 @@
 |---|---|---|---|
 | [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
-| [Anthropic](anthropic.md) |  | 1 | 0 |
+| [Anthropic](anthropic.md) |  | 3 | 0 |
 | [Anybotics](anybotics.md) | Series B | 1 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
 | [Appier](appier.md) | Established | 1 | 0 |

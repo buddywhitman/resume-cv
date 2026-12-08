@@ -21,3 +21,8 @@ Redesign how Claude interacts with external data sources: new information-archit
 
 ## Named contacts searched 2026-12-06
 No name found for Anthropic Knowledge team (no engineer or manager named in any public source; the postings and team pages carry no names). Use the LinkedIn search strings above; do not guess names.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Daniel Ford**: researched and wrote Anthropic's Contextual Retrieval post (Sep 2024); co-credited on the multi-agent research system post. Source: anthropic.com/engineering/contextual-retrieval
+- **Jeremy Hadfield**: credited on Anthropic's multi-agent research system engineering post (2025); team match unconfirmed. Source: anthropic.com/engineering/multi-agent-research-system
+- **Barry Zhang**: credited on the multi-agent research system post and Anthropic's agent-building writing; team match unconfirmed. Source: anthropic.com/engineering/multi-agent-research-system

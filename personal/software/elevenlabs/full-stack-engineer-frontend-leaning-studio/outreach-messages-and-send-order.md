@@ -24,3 +24,14 @@ Hi <first name>, one more data point: I took Employed from a waitlisted beta to 
 
 **Contact 2: MIT Manipal alumnus at ElevenLabs (name from people_todo) · LinkedIn note (236 characters)**
 Hi <first name>, fellow MIT Manipal (EEE, 2027). I build product UIs: a WebGL dashboard rendering a 250 Hz ECG stream, and a 616K-posting feed at 120 ms INP. I'm applying to the Studio team at ElevenLabs. Could I ask how the team hires?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Mateusz Kopeć** (259 characters)
+Hi Mateusz, I'm applying to Full-Stack Engineer (Frontend Leaning) on Studio. I read the Ads Engine post; I built a full-stack platform solo with tests and ADRs. Could you point me to someone on Studio? Honest gap: no video-editor engine. India-based, remote.
+
+**Aneri Amin** (253 characters)
+Hi Aneri, I'm applying to Studio (Frontend Leaning Full-Stack). I read your Ads Engine posts and ship product-minded full-stack work solo. Who is closest to Studio's engineering? Honest gap: no video editor engine yet. India-based, remote from Dec 2026.
+
+**Paul Asjes** (209 characters)
+Hi Paul, I'm applying to Studio (Frontend Leaning Full-Stack) and shipped an MCP server plus npm CLI for developers. Could you point me to someone on the Studio team? India-based, remote, graduating July 2027.

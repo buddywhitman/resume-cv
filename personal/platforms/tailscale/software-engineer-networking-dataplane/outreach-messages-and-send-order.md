@@ -14,3 +14,14 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about Networking (Dataplane). Happy to send a short write-up of my relevant work. Is hiring from India, or a contractor arrangement, possible?
+
+## Notes to the named contacts (DRAFT, nothing sent; each <=280 characters)
+
+**Jordan Whited** (243 characters)
+Hi Jordan, I wrote an AF_XDP/eBPF UDP ingress path in C++, so your wireguard-go queue sizing work in wgcfg caught my eye. Applying to Dataplane. Honest gaps: no Go, no NAT traversal yet. Who is hiring on your team? India-based, grad July 2027.
+
+**James Tucker** (252 characters)
+Hi James, your magicsock UDP read-feedback and netstack queue-deadlock fixes are close to what I benchmarked with AF_XDP ingress against recvfrom. Applying to Dataplane. No Go yet, I would learn it on the job. Is a contractor route from India possible?
+
+**Alex Valiushko** (234 characters)
+Hi Alex, your multi-queue TUN and UDP socket work in magicsock relates to my kernel-bypass UDP path (AF_XDP, 8.3M msg/s parser). Applying to Dataplane; no Go or NAT traversal yet. Could I ask what the team values most in a first hire?

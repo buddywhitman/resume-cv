@@ -127,8 +127,7 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch",
-  "risky"
+  "stretch"
  ],
  "section_order": [
   "experience",

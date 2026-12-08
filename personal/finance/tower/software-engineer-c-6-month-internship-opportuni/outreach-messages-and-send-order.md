@@ -19,3 +19,8 @@ Hi <first name>, following up on my note about the C++ internship. I can send th
 
 ## Not to say
 - No claim on blockchain, cryptography or DeFi. No venue or reviewer status for the causal paper.
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Erica Ross** (248 characters)
+Hi Erica, I'm applying to Tower's 6-month C++ internship in Singapore. I built a C++20 lock-free matching engine (15 ns SPSC p99) and an AF_XDP/eBPF ingress path. No crypto or trading-firm experience yet. Who should I contact? Graduating July 2027.
