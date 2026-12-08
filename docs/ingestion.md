@@ -393,3 +393,34 @@ detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; n
 - XML from third parties refuses any DTD/entity declaration.
 - Tests: `tests/test_custom_site.py` (recorded fixture shapes, request counting, 304 reuse,
   429/403 back-off, host spacing).
+
+## Niche startups and more ATS vendors (2026-12-08)
+
+- **New readers** (`scraper/niche_ats.py`, `scrape_method: niche_ats`, target `board: {vendor, slug}`):
+  Personio, Breezy, BambooHR, Rippling, Gem, Pinpoint. One GET per board per run through the
+  polite same-site fetch in `custom_site.py`. Dropped after checking: Teamtailor (tenant robots.txt
+  is `Disallow: /`), Freshteam (robots disallows the JSON path), Join, Homerun, Jobvite (no public
+  no-auth feed found). Breezy and BambooHR lists carry no description; BambooHR and Rippling carry
+  no posted date; those fields stay empty, never invented.
+- **Seed to board** (`scraper/discover_site_boards.py seeds.json out.json`, then
+  `scripts/coverage/apply_resolved.py out.json --apply`, a text edit that re-verifies each board):
+  for each seed `{name, url}` it reads the employer's own homepage and up to four careers-like
+  pages (robots.txt checked, 2 s per host, EmployedBot UA, stop on 403/429) and keeps the ATS link
+  the page itself carries (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, plus the niche
+  vendors). The board must answer with live roles. The target name is the seed's own. A board
+  claimed by two seeds is ambiguous and dropped (two seeds both linked Gem's own board).
+- **Seeds**: the public YC company list (name and website only, taken from the `yc-oss` mirror of
+  YC's public directory), active and hiring: 1,478 seeds gave 281 verified boards and 3,844 live
+  roles on 2026-12-08 (222 Ashby, 25 Greenhouse, 10 Lever, 24 niche); 275 written after dropping id
+  collisions and the ambiguous board. Other seed lists (accelerator portfolios, Indian startup
+  lists) run the same way: check the list's terms first, use only name and website.
+- `discover_ats_tenants.py` / `discover_targets.py` `--apply` still rewrite targets.json with
+  `json.dump`; do not use their `--apply`. Use their report, then `apply_resolved.py`.
+- **Not done**: Workday (429 from the dev machine; run the probes from the edge node), the 56
+  custom-site candidates and 51 no-board reasons in the notes folder, TCS (host hangs), Dell,
+  Nutanix, CBRE, Virtusa, DXC, Concentrix, S&P Global. IBM (AWS WAF challenge), Walmart (Workday
+  429, robots disallow), Flipkart (robots), Myntra (JS only), Google (no markup) cannot be read
+  respectfully today.
+- **Large employers repaired**: SAP (custom_site sitemap), Oracle (`oracle_api`), HCLTech (India
+  facet via `facet_filters`, 30 min limit), Wipro (30 min limit), plus new boards for Tata Capital,
+  Sobha, EXL, Aster DM, Kroger, Quest Global, Conduent, Lendingkart.
