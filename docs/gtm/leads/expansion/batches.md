@@ -190,3 +190,6 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 | strategy | IN  | info@scaler.com | generic |
 | strategy | IN  | info@zinnov.com | generic |
 | strategy | IN  | info@ciel.co.in | generic |
+
+## Abroad careers services (2026-12-07 and 12-08)
+41 first touches to verified careers-service role mailboxes in AU, NZ, GB, IE, AE, SG, MY, CA, US (list: leads/universities/abroad-routes.csv). 40 delivered, 1 bounced (placements@dubai.bits-pilani.ac.in, do not contact). Touch 2 due 2026-12-12. MAHE and Amity are on hold (founder in talks).

@@ -85,3 +85,49 @@ class TestScheduling(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProbeBudget(unittest.TestCase):
+    """A budget keeps what finished instead of losing everything to a runner timeout."""
+
+    def _run(self, rows, budget, delay):
+        import asyncio
+        calls = []
+
+        async def fake_check(client, url):
+            calls.append(url)
+            await asyncio.sleep(delay)
+            return {"state": "open", "reason": "ok", "http_status": 200}
+
+        class _C:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *a): return False
+
+        orig_check, orig_client = L.check, L._client
+        L.check, L._client = fake_check, lambda t: _C()
+        try:
+            return asyncio.run(L.probe_many(rows, concurrency=2, per_host=2, budget_s=budget)), calls
+        finally:
+            L.check, L._client = orig_check, orig_client
+
+    def test_budget_stops_new_probes_and_keeps_finished_ones(self):
+        rows = [{"id": i, "url": f"https://h{i}.example/j/{i}"} for i in range(40)]
+        out, calls = self._run(rows, budget=0.15, delay=0.05)
+        self.assertGreater(len(out), 0)
+        self.assertLess(len(out), 40)
+        self.assertEqual(len(out), len(calls))
+        # priority order survives: the first rows were the ones probed
+        self.assertEqual(sorted(r["id"] for r in out), list(range(len(out))))
+
+    def test_no_budget_probes_everything(self):
+        rows = [{"id": i, "url": f"https://h{i}.example/j/{i}"} for i in range(6)]
+        out, _ = self._run(rows, budget=None, delay=0.001)
+        self.assertEqual(len(out), 6)
+
+    def test_one_host_does_not_park_the_global_slots(self):
+        # 20 rows from one host (per_host=2) followed by 4 from other hosts: with the host slot
+        # taken before the global one, the others are not stuck behind the first host's queue.
+        rows = [{"id": i, "url": f"https://same.example/j/{i}"} for i in range(20)]
+        rows += [{"id": 100 + i, "url": f"https://o{i}.example/j/{i}"} for i in range(4)]
+        out, calls = self._run(rows, budget=0.12, delay=0.05)
+        self.assertTrue(any(r["id"] >= 100 for r in out))

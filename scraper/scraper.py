@@ -1076,7 +1076,8 @@ _AGGREGATOR_HOST_RE = re.compile(
     r"xing\.com|upwork\.com|freelancer\.(?:com|in)|reddit\.com|"
     r"ycombinator\.com|hirist\.(?:com|tech)|cutshort\.io|instahyre\.com|"
     r"apna\.co|jobsforher\.com|iimjobs\.com|shine\.com|jobrapido\.com|"
-    r"adzuna\.(?:com|co\.\w+)|snagajob\.com|flexjobs\.com|remote\.co|himalayas\.app"
+    r"adzuna\.(?:com|co\.\w+)|snagajob\.com|flexjobs\.com|remote\.co|himalayas\.app|"
+    r"arbeitnow\.com|remotive\.com"
     r")$", re.I)
 
 

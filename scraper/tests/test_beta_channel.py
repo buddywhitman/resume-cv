@@ -114,3 +114,55 @@ class ComposeIsolation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCloneNeedsNoHostClient(unittest.TestCase):
+    """The edge host has no PostgreSQL client: the first beta deploy failed on `pg_dump`."""
+
+    def test_clone_runs_every_pg_tool_through_the_wrapper(self):
+        import re
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        for line in text.splitlines():
+            code = line.split("#", 1)[0]
+            code = re.sub(r"command -v \S+", "", code)   # a PATH lookup runs nothing
+            if re.search(r"(^|[\s;|&(])(pg_dump|pg_restore|psql)\s", code):
+                self.assertIn("pgtool", code, line)
+
+    def test_fresh_database_drops_public_before_restore(self):
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        self.assertLess(text.index("DROP SCHEMA public CASCADE"), text.index("pgtool pg_restore"))
+
+    def test_client_major_follows_the_server(self):
+        # pg_dump 17 against a 16 server wrote SET transaction_timeout, which the restore rejected.
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        self.assertIn("server_version_num", text)
+        self.assertIn('postgres:${SRV_MAJOR}-alpine', text)
+        self.assertLess(text.index("server_version_num"), text.index("pgtool pg_dump"))
+
+    def test_extensions_are_recreated_before_the_schema_restore(self):
+        # DROP SCHEMA public CASCADE removed pg_trgm, and a -n public dump never recreates it.
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        restore = text.index("pgtool pg_restore --exit-on-error")
+        self.assertLess(text.index("FROM pg_extension"), restore)
+        self.assertLess(text.index("CREATE EXTENSION IF NOT EXISTS"), restore)
+        self.assertIn('-L "$WORK/schema.list"', text)
+
+    def test_if_missing_means_no_complete_clone(self):
+        # The first deploy created job_alerts_beta, died in pg_restore, and every later
+        # --if-missing run skipped the half-built database because it existed.
+        text = (HERE / "scripts/beta/refresh_clone.sh").read_text()
+        self.assertIn("shobj_description", text)
+        self.assertNotIn("SELECT 1 FROM pg_database WHERE datname", text)
+        # The stamp is the last database write, after both restores.
+        self.assertLess(text.rindex("pgtool pg_restore"), text.index("COMMENT ON DATABASE"))
+
+    def test_beta_container_writes_no_root_owned_bytecode(self):
+        compose = (HERE / "deployment/docker-compose.beta.yml").read_text()
+        self.assertIn("PYTHONDONTWRITEBYTECODE=1", compose)
+        wf = (HERE.parent / ".github/workflows/scraper-ci.yml").read_text()
+        self.assertIn("--entrypoint rm", wf)
+
+    def test_deploy_does_not_call_host_psql(self):
+        wf = (HERE.parent / ".github/workflows/scraper-ci.yml").read_text()
+        self.assertIn("refresh_clone.sh --if-missing", wf)
+        self.assertNotIn("if ! psql", wf)

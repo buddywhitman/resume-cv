@@ -32,8 +32,8 @@ class TestAdminRouting(unittest.TestCase):
         self.assertNotIn("enterIntel()", branch)
 
     def test_analyst_still_gets_hiring_intelligence(self):
-        i = TPL.index('} else if (state.role === "analyst")')
-        self.assertIn("enterIntel()", TPL[i:i + 400])
+        i = TPL.index('} else if (state.role === "analyst"')
+        self.assertIn("enterIntel()", TPL[i:i + 900])
 
     def test_admin_reaches_the_console_without_a_second_password(self):
         """An owner who just signed in with Clerk should not then be asked for a separate
