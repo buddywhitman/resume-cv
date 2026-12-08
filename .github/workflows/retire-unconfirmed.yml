@@ -5,6 +5,8 @@ name: Retire unconfirmed rows
 # retire_unconfirmed_rows.py, docs/liveness.md). Manual, edge node only: the database is not
 # reachable from GitHub. Default is a dry run with a probe sample so the decision rests on how
 # many of those rows are actually still open; --apply writes an undo file in scraper/relay.
+# --apply retires only `orphan` rows (employer still read by a current target) unless the
+# categories input widens it; `orphan_uncovered` and `failing` are reported, not retired.
 
 on:
   workflow_dispatch:
@@ -22,6 +24,9 @@ on:
       failing_days:
         description: "Failing-target rows: unconfirmed for at least this many days"
         default: "21"
+      categories:
+        description: "What --apply retires (comma list of orphan, orphan_uncovered, failing)"
+        default: "orphan"
 
 concurrency:
   group: retire-unconfirmed
@@ -51,9 +56,11 @@ jobs:
           SAMPLE: ${{ inputs.sample }}
           ODAYS: ${{ inputs.orphan_days }}
           FDAYS: ${{ inputs.failing_days }}
+          CATS: ${{ inputs.categories }}
         run: |
           set -o pipefail
-          args="--orphan-days $ODAYS --failing-days $FDAYS --undo-dir /app/relay"
+          case "$CATS" in *[!a-z_,]*|"") echo "bad categories: $CATS"; exit 1;; esac
+          args="--orphan-days $ODAYS --failing-days $FDAYS --categories $CATS --undo-dir /app/relay"
           if [ "$APPLY" = "true" ]; then args="$args --apply"; else args="$args --sample $SAMPLE"; fi
           docker exec -i -w /app job-scraper-worker nice -n 15 python - $args \
             < scraper/scripts/maintenance/retire_unconfirmed_rows.py | tee report.txt
