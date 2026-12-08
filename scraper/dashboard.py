@@ -7126,6 +7126,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
             return
 
+        elif path.startswith("/og/map") and path.endswith(".png"):
+            index = map_hubs.get_index(db_pool) if db_pool else None
+            png = map_hubs.render_png(path, index) if index else None
+            if png is None:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(png)))
+            self.send_header("Connection", "close")
+            self.close_connection = True
+            self.end_headers()
+            self.wfile.write(png)
+            return
+
+        elif path == "/map" or path.startswith("/map/"):
+            page = render_map_hub(path.rstrip("/") or "/map")
+            if page is None:
+                self.send_html(render_hub_404(), status=404)
+                return
+            if isinstance(page, dict):
+                self.send_response(301)
+                self.send_header("Location", page["redirect"])
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._cache_public = 600
+            self.send_html(page)
+            return
+
         elif path == "/jobs" or path.startswith("/jobs/"):
             page = render_job_hub(path.rstrip("/") or "/jobs")
             if page is None:
@@ -12885,7 +12918,9 @@ SITEMAP_XML = generate_sitemap_xml()
 
 # --- public job-market hubs (job_hubs.py) -------------------------------------------------
 import job_hubs  # noqa: E402
+import map_hubs  # noqa: E402
 job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
+map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
 def sitemap_xml() -> str:
@@ -12894,11 +12929,15 @@ def sitemap_xml() -> str:
     index = job_hubs.get_index(db_pool) if db_pool else None
     if not index:
         return SITEMAP_XML
+    urls = list(job_hubs.all_urls(index))
+    maps = map_hubs.get_index(db_pool)
+    if maps:
+        urls += map_hubs.all_urls(maps)
     extra = "".join(
         f"  <url><loc>{PUBLIC_BASE_URL}{u}</loc>"
         + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
         + "<changefreq>daily</changefreq></url>\n"
-        for u, m in job_hubs.all_urls(index))
+        for u, m in urls)
     return SITEMAP_XML.replace("</urlset>", extra + "</urlset>")
 
 
@@ -12916,7 +12955,9 @@ def _hub_shell(page: dict) -> str:
 <meta property="og:title" content="{_esc(page["title"])}">
 <meta property="og:description" content="{_esc(page["description"])}">
 <meta property="og:url" content="{page["canonical"]}">
-<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{page.get("og_image") or PUBLIC_BASE_URL + "/assets/hero-product.jpg"}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12924,6 +12965,7 @@ def _hub_shell(page: dict) -> str:
 {fonts}
 <style>{_SITE_CSS}</style>
 <style>{job_hubs.HUB_CSS}</style>
+{f"<style>{map_hubs.MAP_CSS}</style>" if page.get("map") else ""}
 {job_hubs.jsonld_tags(page["jsonld"])}
 </head>
 <body>
@@ -12966,6 +13008,28 @@ def render_job_hub(path: str):
         if not data["n"]:
             return None
         page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
+    out = _hub_shell(page)
+    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    return out
+
+
+def render_map_hub(path: str):
+    """Full HTML for a /map page, {"redirect": url} for another spelling of a city, or None
+    when it doesn't exist (or is too thin today)."""
+    if not db_pool:
+        return None
+    index = map_hubs.get_index(db_pool)
+    if not index:
+        return None
+    spec = map_hubs.resolve(path, index)
+    if spec is None or spec["kind"] == "redirect":
+        return spec and {"redirect": spec["to"]}
+    key = "maphub:" + map_hubs.url_for(spec)
+    cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
+    if cached is not None:
+        return cached
+    page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs.get_index(db_pool))
+    page["map"] = True
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out

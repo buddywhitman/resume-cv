@@ -67,9 +67,11 @@ def _city_scope(seg: str):
 
 
 @lru_cache(maxsize=65536)
-def job_geo(location, scope):
-    """[lat, lng] for a posting's location, or None. Cached: a few thousand distinct strings
-    cover almost every live row."""
+def job_place(location, scope):
+    """(country scope, folded city name, US state or None, [lat, lng]) for a posting's
+    location, or None. job_geo's rules exactly; the public map pages (map_hubs.py) need the
+    city's name as well as its point. Cached: a few thousand distinct strings cover almost
+    every live row."""
     if not location:
         return None
     places = _data().get("places", {})
@@ -89,11 +91,18 @@ def job_geo(location, scope):
             st = _us_state(segs, i)
             if st:
                 # A named state decides it: that state's city, or nothing.
-                return places.get(f"us|{seg}|{st}")
+                pt = places.get(f"us|{seg}|{st}")
+                return (city_scope, seg, st, pt) if pt else None
         pt = places.get(f"{city_scope}|{seg}")
         if pt:
-            return pt
+            return (city_scope, seg, None, pt)
     return None
+
+
+def job_geo(location, scope):
+    """[lat, lng] for a posting's location, or None (see job_place)."""
+    hit = job_place(location, scope)
+    return hit[3] if hit else None
 
 
 def land() -> dict:
