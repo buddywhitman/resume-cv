@@ -6502,14 +6502,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if not raw.strip():
                     return {}
                 return _strip_nuls(json.loads(raw.decode("utf-8")))
-        except Exception as e:
-            # Warning, not error: a body we can't parse came from the caller, and every
-            # route that needs one 400s on the {} below. As an error it paged us for
-            # other people's bots. Named with the route and a snippet because the bare
-            # message carried neither, so the Sentry issue was untriageable - 11 events
-            # saying only "Expecting value: line 1 column 1 (char 0)".
-            log.warning("Unparseable JSON body on %s: %s (first 80 bytes: %r)",
-                        self.path, e, getattr(self, "_raw_body", b"")[:80])
+        except Exception as exc:
+            # Request bodies can contain credentials and applicant data.
+            route = urlparse(self.path).path
+            log.warning("Unparseable JSON body on %s (%s)", route, type(exc).__name__)
         return {}
 
     def do_HEAD(self):
@@ -9661,7 +9657,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Request body too large."}, status=413)
             return
 
-        body = self.parse_body_json()
+        if path == "/admin/login":
+            self._raw_body = self.rfile.read(_declared)
+            body = {}
+        else:
+            body = self.parse_body_json()
         if self._me_body_patch:
             try:
                 body = self._me_body_patch(body)

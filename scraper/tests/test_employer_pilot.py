@@ -2,12 +2,12 @@
 
 import os
 import sys
+import unittest
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -15,21 +15,11 @@ import employer_pilot as pilot
 import organizations as orgs
 
 
-def test_evidence_budget_and_missing_answers():
-    rule = {"id": "eligible", "label": "Work authorisation", "allowed": ["yes"]}
-    assert pilot.eligibility({}, [rule])[0]["status"] == "unknown"
-    assert pilot.eligibility({"eligible": "no"}, [rule])[0]["status"] == "review"
-    assert pilot.eligibility({"eligible": " YES "}, [rule])[0]["status"] == "meets"
-    assert pilot.model_budget(500, 500) == 25
-    assert pilot.model_budget(500, 40) == 4
-    assert pilot.model_budget(3000, 300) == 30
-
-
-@pytest.fixture
+@contextmanager
 def pilot_db():
     dsn = os.environ.get("EMPLOYER_PILOT_TEST_DSN")
     if not dsn:
-        pytest.skip("Set EMPLOYER_PILOT_TEST_DSN to run the PostgreSQL pilot regression")
+        raise unittest.SkipTest("Set EMPLOYER_PILOT_TEST_DSN to run the PostgreSQL pilot regression")
     import psycopg2
     from psycopg2 import sql
 
@@ -53,112 +43,122 @@ def pilot_db():
         conn.close()
 
 
-def test_org_grants_and_confirmed_referral_lifecycle(pilot_db, monkeypatch):
-    import dashboard
+class TestEmployerPilot(unittest.TestCase):
+    def test_evidence_budget_and_missing_answers(self):
+        rule = {"id": "eligible", "label": "Work authorisation", "allowed": ["yes"]}
+        assert pilot.eligibility({}, [rule])[0]["status"] == "unknown"
+        assert pilot.eligibility({"eligible": "no"}, [rule])[0]["status"] == "review"
+        assert pilot.eligibility({"eligible": " YES "}, [rule])[0]["status"] == "meets"
+        assert pilot.model_budget(500, 500) == 25
+        assert pilot.model_budget(500, 40) == 4
+        assert pilot.model_budget(3000, 300) == 30
 
-    conn = pilot_db
-    monkeypatch.setattr(dashboard, "db_pool", Mock(getconn=Mock(return_value=conn)))
-    handler = Mock()
-    handler.headers = {}
-    dispatch = dashboard.DashboardHandler._employer_request
-    dispatch(handler, "/api/workspaces", {})
-    assert handler.send_json.call_args.args[1] == 401
-    handler.headers = {"Authorization": "Bearer local-fixture"}
-    monkeypatch.setattr(dashboard, "verify_clerk_session_token",
-                        lambda token: {"sub": "user_registered"} if token == "local-fixture" else None)
-    monkeypatch.setattr(dashboard, "verified_email_for", lambda cur, actor: email)
-    monkeypatch.setattr(dashboard, "job_liveness_gate", lambda conn, job_id: {"state": "active"})
-    org, other = "org_test_employer", "org_test_university"
-    ashby_job, source, positive, negative, application, candidate = [str(uuid4()) for _ in range(6)]
-    posting = str(uuid4())
-    url = "https://jobs.ashbyhq.com/test-board/" + posting
-    email = "reviewer@example.com"
-    with conn.cursor() as cur:
-        cur.execute("INSERT INTO organizations (org_key,name,workspaces) VALUES (%s,'Company',%s) RETURNING id",
-                    (org, ["employers", "quant"]))
-        org_id = cur.fetchone()[0]
-        cur.execute("INSERT INTO organizations (org_key,name,workspaces) VALUES (%s,'University',%s)",
-                    (other, ["edu"]))
-        cur.execute("INSERT INTO jobs (id,url) VALUES (1,%s)", (url,))
-    conn.commit()
-    orgs.set_workspaces(conn, org, ["employers", "quant"])
-    with pytest.raises(ValueError, match="enabled workspace"):
-        orgs.set_audience(conn, org, "university")
-    conn.rollback()
-    assert orgs.set_audience(conn, org, "public_markets")
-    orgs.add_seat(conn, org, email, "org_admin", invited_by="ops", workspaces=["employers", "quant"])
-    orgs.add_seat(conn, other, email, "analyst", invited_by="ops", workspaces=["edu"])
-    dispatch(handler, "/api/workspaces", {})
-    seats = handler.send_json.call_args.args[0]["organizations"]
-    dispatch(handler, "/api/employers", {"org_key": other})
-    assert handler.send_json.call_args.args[1] == 403
-    dispatch(handler, "/api/employers", {"org_key": org})
-    assert handler.send_json.call_args.args[0]["applications"] == []
-    assert {seat["org_key"]: seat["workspaces"] for seat in seats} == {
-        org: ["employers", "quant"], other: ["edu"]}
-    seat = orgs.membership_for(conn, "user_registered", org_key=org)
-    assert not orgs.memberships_for(conn, "unregistered", email)
+    def test_org_grants_and_confirmed_referral_lifecycle(self):
+        import dashboard
 
-    pilot.save_role(conn, org_id, {"ashby_job_id": ashby_job, "title": "Engineer"})
-    now = datetime.now(timezone.utc)
-    records = {
-        key: {"id": key, "jobId": ashby_job, "createdAt": (now - timedelta(hours=1)).isoformat(),
-              "source": {"id": source_id}, "candidate": {"id": candidate}, "status": status,
-              "appliedViaJobPostingId": posting}
-        for key, source_id, status in [
-            (positive, source, "Active"), (negative, None, "Active"), (application, source, "Active")
-        ]
-    }
+        conn = self.enterContext(pilot_db())
+        self.enterContext(patch.object(dashboard, "db_pool", Mock(getconn=Mock(return_value=conn))))
+        handler = Mock()
+        handler.headers = {}
+        dispatch = dashboard.DashboardHandler._employer_request
+        dispatch(handler, "/api/workspaces", {})
+        assert handler.send_json.call_args.args[1] == 401
+        handler.headers = {"Authorization": "Bearer local-fixture"}
+        self.enterContext(patch.object(dashboard, "verify_clerk_session_token",
+                            lambda token: {"sub": "user_registered"} if token == "local-fixture" else None))
+        self.enterContext(patch.object(dashboard, "verified_email_for", lambda cur, actor: email))
+        self.enterContext(patch.object(dashboard, "job_liveness_gate", lambda conn, job_id: {"state": "active"}))
+        org, other = "org_test_employer", "org_test_university"
+        ashby_job, source, positive, negative, application, candidate = [str(uuid4()) for _ in range(6)]
+        posting = str(uuid4())
+        url = "https://jobs.ashbyhq.com/test-board/" + posting
+        email = "reviewer@example.com"
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO organizations (org_key,name,workspaces) VALUES (%s,'Company',%s) RETURNING id",
+                        (org, ["employers", "quant"]))
+            org_id = cur.fetchone()[0]
+            cur.execute("INSERT INTO organizations (org_key,name,workspaces) VALUES (%s,'University',%s)",
+                        (other, ["edu"]))
+            cur.execute("INSERT INTO jobs (id,url) VALUES (1,%s)", (url,))
+        conn.commit()
+        orgs.set_workspaces(conn, org, ["employers", "quant"])
+        with self.assertRaisesRegex(ValueError, "enabled workspace"):
+            orgs.set_audience(conn, org, "university")
+        conn.rollback()
+        assert orgs.set_audience(conn, org, "public_markets")
+        orgs.add_seat(conn, org, email, "org_admin", invited_by="ops", workspaces=["employers", "quant"])
+        orgs.add_seat(conn, other, email, "analyst", invited_by="ops", workspaces=["edu"])
+        dispatch(handler, "/api/workspaces", {})
+        seats = handler.send_json.call_args.args[0]["organizations"]
+        dispatch(handler, "/api/employers", {"org_key": other})
+        assert handler.send_json.call_args.args[1] == 403
+        dispatch(handler, "/api/employers", {"org_key": org})
+        assert handler.send_json.call_args.args[0]["applications"] == []
+        assert {seat["org_key"]: seat["workspaces"] for seat in seats} == {
+            org: ["employers", "quant"], other: ["edu"]}
+        seat = orgs.membership_for(conn, "user_registered", org_key=org)
+        assert not orgs.memberships_for(conn, "unregistered", email)
 
-    def fake_ashby(org_key, endpoint, body):
-        assert org_key == org
-        if endpoint == "application.list":
-            assert body["jobId"] == ashby_job
-            return {"results": [{k: v for k, v in record.items() if k != "appliedViaJobPostingId"}
-                                for record in records.values()]}
-        return {"results": records[body["applicationId"]]}
+        pilot.save_role(conn, org_id, {"ashby_job_id": ashby_job, "title": "Engineer"})
+        now = datetime.now(timezone.utc)
+        records = {
+            key: {"id": key, "jobId": ashby_job, "createdAt": (now - timedelta(hours=1)).isoformat(),
+                  "source": {"id": source_id}, "candidate": {"id": candidate}, "status": status,
+                  "appliedViaJobPostingId": posting}
+            for key, source_id, status in [
+                (positive, source, "Active"), (negative, None, "Active"), (application, source, "Active")
+            ]
+        }
 
-    monkeypatch.setattr(pilot, "_ashby", fake_ashby)
-    link = {"job_id": 1, "url": url + "?utm_source=pilot", "ashby_job_id": ashby_job,
-            "source_id": source, "fee_minor": 90000, "currency": "USD", "terms_ref": "pilot-eg",
-            "positive_app": positive, "negative_app": negative}
-    pilot.save_link(conn, org, "ops", link)
-    dashboard.DashboardHandler._handle_go(handler, "1", {"s": ["feed"]})
-    handler.send_header.assert_any_call("Location", link["url"])
-    with conn.cursor() as cur:
-        cur.execute("UPDATE employer_apply_links SET verified_at=NOW()-INTERVAL '25 minutes'")
-    conn.commit()
-    records[application]["createdAt"] = (now - timedelta(minutes=20)).isoformat()
-    pilot.sync_role(conn, seat, ashby_job)
-    apps = pilot.list_applications(conn, org_id, ashby_job)
-    assert {app["application_id"] for app in apps if app["referral_verified"]} == {application}
-    assert pilot.list_applications(conn, org_id + 1, ashby_job) == []
+        def fake_ashby(org_key, endpoint, body):
+            assert org_key == org
+            if endpoint == "application.list":
+                assert body["jobId"] == ashby_job
+                return {"results": [{k: v for k, v in record.items() if k != "appliedViaJobPostingId"}
+                                    for record in records.values()]}
+            return {"results": records[body["applicationId"]]}
 
-    feedback = {"application_id": application, "verdict": "mixed", "minutes": 12}
-    with pytest.raises(ValueError, match="No review access"):
-        pilot.save_review(conn, {**seat, "org_id": org_id + 1}, feedback)
-    pilot.save_review(conn, seat, feedback)
-    pilot.save_review(conn, seat, {**feedback, "verdict": "supported", "minutes": 8})
-    reviewed = next(app for app in pilot.list_applications(conn, org_id, ashby_job, seat["member_id"])
-                    if app["application_id"] == application)
-    assert (reviewed["review_verdict"], reviewed["review_minutes"]) == ("supported", 8)
-    assert all(app["review_verdict"] is None for app in apps)
-    metrics = pilot.review_metrics(conn, org_id, ashby_job)
-    assert (metrics["reviews"], metrics["reviewed"], metrics["median_minutes"]) == (1, 1, 8)
+        self.enterContext(patch.object(pilot, "_ashby", fake_ashby))
+        link = {"job_id": 1, "url": url + "?utm_source=pilot", "ashby_job_id": ashby_job,
+                "source_id": source, "fee_minor": 90000, "currency": "USD", "terms_ref": "pilot-eg",
+                "positive_app": positive, "negative_app": negative}
+        pilot.save_link(conn, org, "ops", link)
+        dashboard.DashboardHandler._handle_go(handler, "1", {"s": ["feed"]})
+        handler.send_header.assert_any_call("Location", link["url"])
+        with conn.cursor() as cur:
+            cur.execute("UPDATE employer_apply_links SET verified_at=NOW()-INTERVAL '25 minutes'")
+        conn.commit()
+        records[application]["createdAt"] = (now - timedelta(minutes=20)).isoformat()
+        pilot.sync_role(conn, seat, ashby_job)
+        apps = pilot.list_applications(conn, org_id, ashby_job)
+        assert {app["application_id"] for app in apps if app["referral_verified"]} == {application}
+        assert pilot.list_applications(conn, org_id + 1, ashby_job) == []
 
-    start = {"application_id": application, "actual_start": date.today().isoformat(), "attested": True}
-    with pytest.raises(ValueError, match="does not show"):
+        feedback = {"application_id": application, "verdict": "mixed", "minutes": 12}
+        with self.assertRaisesRegex(ValueError, "No review access"):
+            pilot.save_review(conn, {**seat, "org_id": org_id + 1}, feedback)
+        pilot.save_review(conn, seat, feedback)
+        pilot.save_review(conn, seat, {**feedback, "verdict": "supported", "minutes": 8})
+        reviewed = next(app for app in pilot.list_applications(conn, org_id, ashby_job, seat["member_id"])
+                        if app["application_id"] == application)
+        assert (reviewed["review_verdict"], reviewed["review_minutes"]) == ("supported", 8)
+        assert all(app["review_verdict"] is None for app in apps)
+        metrics = pilot.review_metrics(conn, org_id, ashby_job)
+        assert (metrics["reviews"], metrics["reviewed"], metrics["median_minutes"]) == (1, 1, 8)
+
+        start = {"application_id": application, "actual_start": date.today().isoformat(), "attested": True}
+        with self.assertRaisesRegex(ValueError, "does not show"):
+            pilot.confirm_start(conn, seat, email, start)
+        assert pilot.settlement(conn, org) == []
+        records[application]["status"] = "Hired"
+        with self.assertRaisesRegex(ValueError, "Attest"):
+            pilot.confirm_start(conn, seat, email, {**start, "attested": False})
+        dispatch(handler, "/api/employers", {"org_key": org, "action": "confirm-start", **start}, write=True)
+        assert handler.send_json.call_args.args[0] == {"ok": True}
         pilot.confirm_start(conn, seat, email, start)
-    assert pilot.settlement(conn, org) == []
-    records[application]["status"] = "Hired"
-    with pytest.raises(ValueError, match="Attest"):
-        pilot.confirm_start(conn, seat, email, {**start, "attested": False})
-    dispatch(handler, "/api/employers", {"org_key": org, "action": "confirm-start", **start}, write=True)
-    assert handler.send_json.call_args.args[0] == {"ok": True}
-    pilot.confirm_start(conn, seat, email, start)
-    assert [row["state"] for row in pilot.settlement(conn, org)] == ["payable"]
-    assert not pilot.settlement(conn, other)
-    with pytest.raises(ValueError, match="invoice"):
-        pilot.settlement(conn, org, {"application_id": application, "state": "settled"})
-    paid = pilot.settlement(conn, org, {"application_id": application, "state": "settled", "invoice_ref": "INV-1"})
-    assert [(row["state"], row["fee_minor"], row["invoice_ref"]) for row in paid] == [("settled", 90000, "INV-1")]
+        assert [row["state"] for row in pilot.settlement(conn, org)] == ["payable"]
+        assert not pilot.settlement(conn, other)
+        with self.assertRaisesRegex(ValueError, "invoice"):
+            pilot.settlement(conn, org, {"application_id": application, "state": "settled"})
+        paid = pilot.settlement(conn, org, {"application_id": application, "state": "settled", "invoice_ref": "INV-1"})
+        assert [(row["state"], row["fee_minor"], row["invoice_ref"]) for row in paid] == [("settled", 90000, "INV-1")]

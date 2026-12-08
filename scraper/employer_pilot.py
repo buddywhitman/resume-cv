@@ -133,8 +133,12 @@ def _provider_json(url, **options):
 
 
 def _ashby(org_key, endpoint, body):
-    key = json.loads(os.environ.get("EMPLOYER_ASHBY_KEYS", "{}")).get(org_key)
-    if not key:
+    try:
+        keys = json.loads(os.environ.get("EMPLOYER_ASHBY_KEYS") or "{}")
+    except ValueError as exc:
+        raise ProviderError("The Ashby connection configuration is invalid.") from exc
+    key = keys.get(org_key) if isinstance(keys, dict) else None
+    if not isinstance(key, str) or not key.strip():
         raise ValueError("Ask Ops to configure this organisation's Ashby connection.")
     response = _provider_json("https://api.ashbyhq.com/" + endpoint, method="POST",
                               auth=(key, ""), json=body)
@@ -693,8 +697,9 @@ def save_link(conn, org_key, actor, body):
                 raise ValueError("Use separate control applications.")
             samples = [_ashby(org_key, "application.info", {"applicationId": app})["results"]
                        for app in (positive, negative)]
-            if (any(_job(sample) != ashby_job_id or not _submitted(sample)
-                    or sample.get("appliedViaJobPostingId") != posting_id for sample in samples)
+            if (any(sample.get("id") != expected or _job(sample) != ashby_job_id or not _submitted(sample)
+                    or sample.get("appliedViaJobPostingId") != posting_id
+                    for sample, expected in zip(samples, (positive, negative)))
                     or _source(samples[0]) != source_id or _source(samples[1]) == source_id):
                 raise ValueError("The control submissions did not prove application source attribution.")
             verified = datetime.now(timezone.utc)
@@ -721,7 +726,17 @@ def confirm_start(conn, seat, actor, body):
     start = date.fromisoformat(str(body.get("actual_start") or ""))
     if start > datetime.now(timezone.utc).date() or body.get("attested") is not True:
         raise ValueError("Attest that the applicant actually started on this date.")
+    with conn.cursor() as cur:
+        cur.execute("""SELECT 1 FROM employer_applications a
+                       JOIN employer_roles r ON r.org_id=a.org_id AND r.ashby_job_id=a.ashby_job_id AND r.active
+                       WHERE a.org_id=%s AND a.application_id=%s AND a.referral_verified""",
+                    (seat["org_id"], app_id))
+        if not cur.fetchone():
+            raise ValueError("The application has no verified referral for this organisation.")
+    conn.commit()
     live = _ashby(seat["org_key"], "application.info", {"applicationId": app_id})["results"]
+    if live.get("id") != app_id:
+        raise ProviderError("Ashby returned a different application.")
     if str(live.get("status")).casefold() != "hired":
         raise ValueError("Ashby does not show this application as hired.")
     candidate_id = _uuid((live.get("candidate") or {}).get("id") or live.get("candidateId"))
