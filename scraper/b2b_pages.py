@@ -2,8 +2,10 @@
 
 Pure content, like connector_pages.py: dashboard.py wraps it in the site shell. Every number
 on the page comes from FACTS below, which mirrors docs/gtm/metrics-ledger-2026-11-15.md and
-carries its own date, so a reader always sees how old a figure is. Refresh FACTS (and the
-ledger) together; tests/test_b2b_page.py fails if a figure is shown without a date.
+carries its own date, so a reader always sees how old a figure is. The live-countable figures
+(LIVE_KEYS) are replaced daily from the database by apply_live(); the rest stay dated by
+ledger_as_of. Refresh the ledger-only figures and the ledger together; tests/test_b2b_page.py
+fails if a figure is shown without a date.
 
 What the page does NOT say, on purpose (docs/compliance/ has the evidence):
   - nothing about robots.txt handling, the crawler's user agent or an availability figure:
@@ -28,6 +30,9 @@ SLUG = "hiring-intelligence"
 # static page cites; the panel figures below were measured on that same day.
 FACTS = {
     "as_of": public_numbers.SNAPSHOT["as_of"],
+    # The figures below the live block were measured by hand on this day (metrics ledger) and
+    # cannot be counted at request time; the page shows this date beside them, never as_of.
+    "ledger_as_of": "2026-12-02",
     "live_postings": public_numbers.SNAPSHOT["live_postings"],
     "boards": public_numbers.SNAPSHOT["boards"],
     "employers": public_numbers.SNAPSHOT["employers"],
@@ -42,6 +47,23 @@ FACTS = {
     "sectors": 13,
     "industries": 169,
 }
+
+LIVE_KEYS = ("live_postings", "boards", "employers", "location_scopes", "panel_days")
+
+
+def apply_live(live: dict | None) -> bool:
+    """Replace the live-countable FACTS with figures read from the database today.
+
+    live is public_numbers.build_b2b(cur) or None. None (read failed, no database) leaves the dated
+    FACTS untouched, so the page keeps showing its old figures under their old date: it never
+    shows a made-up number and never a fresh date over a stale one."""
+    global DAYS_JS
+    if not live or any(live.get(k) is None for k in LIVE_KEYS + ("as_of",)):
+        return False
+    FACTS.update({k: live[k] for k in LIVE_KEYS}, as_of=live["as_of"])
+    DAYS_JS = _days_js()
+    return True
+
 
 # (dataset, rows, megabytes, what is in it) - catalog read 2026-11-16.
 DATASETS = [
@@ -167,22 +189,27 @@ def panel_days_today(today: datetime.date | None = None) -> int:
 
 def _live(markup: str) -> str:
     """{DAYS}/{TODAY} placeholders as spans that DAYS_JS keeps current in the browser."""
-    return (markup.replace("{DAYS}", f'<span data-pdays>{panel_days_today()}</span>')
+    return (markup.replace("{BOARDS}", _n(FACTS["boards"])).replace("{DAYS}", f'<span data-pdays>{panel_days_today()}</span>')
             .replace("{TODAY}", f'<span data-today>{datetime.date.today().isoformat()}</span>'))
 
 
 def _plain(text: str) -> str:
-    return text.replace("{DAYS}", str(panel_days_today())).replace("{TODAY}", datetime.date.today().isoformat())
+    return text.replace("{BOARDS}", _n(FACTS["boards"])).replace("{DAYS}", str(panel_days_today())).replace("{TODAY}", datetime.date.today().isoformat())
 
 
-DAYS_JS = """
+def _days_js() -> str:
+    return _DAYS_JS_T % (FACTS["panel_days"], FACTS["as_of"])
+
+
+_DAYS_JS_T = """
 (function(){
   var base=%d,asof=Date.parse("%s"),now=new Date();
   var days=base+Math.max(0,Math.floor((now.getTime()-asof)/864e5));
   [].forEach.call(document.querySelectorAll("[data-pdays]"),function(e){e.textContent=days;});
   [].forEach.call(document.querySelectorAll("[data-today]"),function(e){e.textContent=now.toISOString().slice(0,10);});
 })();
-""" % (FACTS["panel_days"], FACTS["as_of"])
+"""
+DAYS_JS = _days_js()
 
 
 def _e(s) -> str:
@@ -363,9 +390,9 @@ def _hero(f) -> str:
     rows = [
         ("Live postings", _n(f["live_postings"]), f"Read from the employer's own board. Not a count of employers or of people."),
         ("Employer boards", _n(f["boards"]), f"{_n(f['employers'])} employer names; {f['location_scopes']} location scopes."),
-        ("Tickers mapped", _n(f["tickers"]), f"{f['ticker_share_pct']}% of live postings. Reviewed mapping; no merge by name similarity."),
+        ("Tickers mapped", _n(f["tickers"]), f"{f['ticker_share_pct']}% of live postings, read {f['ledger_as_of']}. Reviewed mapping; no merge by name similarity."),
         ("Days of history", "{DAYS}", f"Since {f['panel_start']}, updated daily."),
-        ("Point-in-time rows", _n(f["export_rows"]), f"{f['export_symbols']} symbols, each row with asof_ts and knowledge_ts."),
+        ("Point-in-time rows", _n(f["export_rows"]), f"{f['export_symbols']} symbols, read {f['ledger_as_of']}; each row with asof_ts and knowledge_ts."),
     ]
     rows_html = "".join(
         f'<div class="b-row"><span class="b-l">{_e(l)}</span><span class="b-v">{_e(v)}</span><span class="b-c">{_e(c)}</span></div>'
@@ -383,7 +410,7 @@ def _hero(f) -> str:
       <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
       <a class="btn" href="#plans">See plans and the 30-day trial</a>
     </div>
-    <p class="b-asof" style="margin-top:14px">Figures as of {_e(f['as_of'])}. Coverage reports are free and carry no obligation.</p>
+    <p class="b-asof" style="margin-top:14px">Postings, boards and history as of {_e(f['as_of'])}; tickers and exports as of {_e(f['ledger_as_of'])}. Coverage reports are free and carry no obligation.</p>
   </div>
   <div class="b-sheet" role="group" aria-label="The panel today">
     <div class="b-sheet-h">The panel today <span>as of {_e(f['as_of'])}</span></div>
@@ -618,7 +645,8 @@ def llms_section(base: str) -> str:
     f = FACTS
     return (f"## Hiring intelligence for research desks, funds and institutions\n"
             f"- [Hiring intelligence page]({base}/{SLUG}): daily employer-board hiring panel "
-            f"({_n(f['live_postings'])} live postings, {_n(f['boards'])} boards, {_n(f['tickers'])} tickers, "
+            f"({_n(f['live_postings'])} live postings and {_n(f['boards'])} boards as of {f['as_of']}, "
+            f"{_n(f['tickers'])} tickers as of {f['ledger_as_of']}, "
             f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
             f"{audience_llms_lines(base)}"
             f"- Persona endpoints: /v1/intel/lm_* (breakdowns, skills, concepts, curriculum, regions, FDI, clusters, portfolio, peers, screener, market map, radar, weekly flow by city). "
@@ -737,7 +765,7 @@ MEASURED = [
     ("First seen, not posted", "A posting's date is when we first saw it on the employer's board, not when it was written. Boards new to us are excluded from flow counts so coverage growth is never read as hiring growth."),
     ("Same-store chain", "Trend views chain only boards present in both periods, so adding an employer never looks like growth."),
     ("Sourced and inferred stay apart", "Headquarters from an entity record is sourced; the country holding most of an employer's postings is inferred and labelled. Visa is only ever what a posting states."),
-    ("Live employer boards", f"Roles are read from about {_n(FACTS['boards'])} employer boards on their own applicant-tracking systems and careers pages. We do not buy aggregator feeds, and aggregator rows are excluded from employer views."),
+    ("Live employer boards", f"Roles are read from about {{BOARDS}} employer boards on their own applicant-tracking systems and careers pages. We do not buy aggregator feeds, and aggregator rows are excluded from employer views."),
 ]
 
 

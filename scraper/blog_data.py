@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-08T00:49:38Z'
+BLOG_AS_OF = '2026-12-08T05:12:08Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('do-us-job-postings-show-salary', '2026-12-08T12:00:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-same-store-index', '2026-12-08T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('software-engineer-fresher-skills-india', '2026-12-08T03:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('do-us-job-postings-show-salary', '2026-12-08T12:00:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-where-they-are', '2026-12-08T13:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-same-store-index', '2026-12-08T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('washington-job-posting-pay-range-rule', '2026-12-10T12:00:00Z'), ('who-is-hiring-freshers-india-now', '2026-12-08T08:30:00Z'))
 
-BLOG_SLUGS = ('data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -20952,10 +20952,451 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'be somewhat higher than '
                                                       '3.4%. Freelance and gig '
                                                       'platforms are not '
-                                                      'covered.</p>'}}
+                                                      'covered.</p>'},
+  'software-engineer-fresher-skills-india': { 'slug': 'software-engineer-fresher-skills-india',
+                                              'title': 'What Entry-Level '
+                                                       'Software Jobs in India '
+                                                       'Ask For: Skills Ranked '
+                                                       'From 895 Live Postings',
+                                              'description': 'Python, Java, '
+                                                             'JavaScript and '
+                                                             'SQL each appear '
+                                                             'in 37.1% to '
+                                                             '46.3% of '
+                                                             'entry-level '
+                                                             'software '
+                                                             'postings in '
+                                                             'India. The full '
+                                                             'ranking, and '
+                                                             'what it means '
+                                                             'for what to '
+                                                             'learn.',
+                                              'seo_title': 'Skills for Fresher '
+                                                           'Software Jobs in '
+                                                           'India, Ranked',
+                                              'seo_description': 'Python '
+                                                                 '46.3%, Java '
+                                                                 '43.4%, '
+                                                                 'JavaScript '
+                                                                 '38.4%, SQL '
+                                                                 '37.1%: the '
+                                                                 'skills named '
+                                                                 'in 895 '
+                                                                 'entry-level '
+                                                                 'software '
+                                                                 'postings '
+                                                                 'live on '
+                                                                 'employer '
+                                                                 'career sites '
+                                                                 'in India.',
+                                              'published_at': '2026-12-08T03:30:00Z',
+                                              'updated_at': '2026-12-08T03:30:00Z',
+                                              'author': { 'name': 'Guaq AI '
+                                                                  'Research '
+                                                                  'Team',
+                                                          'role': 'Career and '
+                                                                  'Hiring '
+                                                                  'Research',
+                                                          'url': 'https://jobs.guaqai.me',
+                                                          'avatar_url': '/assets/brand/wordmark-light.png'},
+                                              'category': 'Market Intelligence',
+                                              'tags': [ 'software-engineering',
+                                                        'skills',
+                                                        'freshers',
+                                                        'tech-stack'],
+                                              'reading_time_minutes': 5,
+                                              'word_count': 568,
+                                              'featured': False,
+                                              'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                              'faqs': [ { 'question': 'Which '
+                                                                      'programming '
+                                                                      'language '
+                                                                      'is most '
+                                                                      'in '
+                                                                      'demand '
+                                                                      'for '
+                                                                      'freshers '
+                                                                      'in '
+                                                                      'India?',
+                                                          'answer': 'Python, '
+                                                                    'named in '
+                                                                    '46.3% of '
+                                                                    'the 895 '
+                                                                    'entry-level '
+                                                                    'software '
+                                                                    'postings '
+                                                                    'in the '
+                                                                    'Employed '
+                                                                    'index '
+                                                                    '(India, '
+                                                                    'live 5 '
+                                                                    'November '
+                                                                    'to 5 '
+                                                                    'December '
+                                                                    '2026), '
+                                                                    'followed '
+                                                                    'by Java '
+                                                                    'at 43.4% '
+                                                                    'and '
+                                                                    'JavaScript '
+                                                                    'at '
+                                                                    '38.4%.'},
+                                                        { 'question': 'Should '
+                                                                      'a '
+                                                                      'fresher '
+                                                                      'learn '
+                                                                      'MERN, '
+                                                                      'Java '
+                                                                      'Spring '
+                                                                      'Boot or '
+                                                                      'Python?',
+                                                          'answer': 'In the '
+                                                                    'Employed '
+                                                                    'index '
+                                                                    'snapshot, '
+                                                                    'Java '
+                                                                    '(43.4%) '
+                                                                    'and '
+                                                                    'Python '
+                                                                    '(46.3%) '
+                                                                    'each '
+                                                                    'appear in '
+                                                                    'more '
+                                                                    'entry-level '
+                                                                    'software '
+                                                                    'postings '
+                                                                    'than '
+                                                                    'React '
+                                                                    '(23.5%) '
+                                                                    'or '
+                                                                    'Node.js '
+                                                                    '(10.6%). '
+                                                                    'SQL '
+                                                                    '(37.1%) '
+                                                                    'cuts '
+                                                                    'across '
+                                                                    'all of '
+                                                                    'them. One '
+                                                                    'backend '
+                                                                    'language '
+                                                                    'plus SQL '
+                                                                    'covers '
+                                                                    'the most '
+                                                                    'postings.'},
+                                                        { 'question': 'Do '
+                                                                      'fresher '
+                                                                      'software '
+                                                                      'jobs '
+                                                                      'ask for '
+                                                                      'cloud '
+                                                                      'skills?',
+                                                          'answer': 'Some do. '
+                                                                    'AWS '
+                                                                    'appears '
+                                                                    'in 17.7% '
+                                                                    'and Azure '
+                                                                    'in 17.4% '
+                                                                    'of '
+                                                                    'entry-level '
+                                                                    'software '
+                                                                    'postings '
+                                                                    'in the '
+                                                                    'Employed '
+                                                                    'index, '
+                                                                    'Docker in '
+                                                                    '13.0% and '
+                                                                    'Kubernetes '
+                                                                    'in '
+                                                                    '11.2%.'}],
+                                              'cross_links': [ { 'label': 'Why '
+                                                                          'entry-level '
+                                                                          'jobs '
+                                                                          'ask '
+                                                                          'for '
+                                                                          'experience',
+                                                                 'url': '/blogs/why-entry-level-jobs-ask-for-experience-india'},
+                                                               { 'label': 'Browse '
+                                                                          'live '
+                                                                          'software '
+                                                                          'roles',
+                                                                 'url': '/feed'}],
+                                              'data_sources': [ { '"Employed index snapshot': '895 '
+                                                                                              'entry-level '
+                                                                                              'India '
+                                                                                              'roles '
+                                                                                              'in '
+                                                                                              'the '
+                                                                                              'engineering/software '
+                                                                                              'category, '
+                                                                                              'live '
+                                                                                              'on '
+                                                                                              'employer '
+                                                                                              'career '
+                                                                                              'sites '
+                                                                                              '5 '
+                                                                                              'November '
+                                                                                              'to '
+                                                                                              '5 '
+                                                                                              'December '
+                                                                                              '2026; '
+                                                                                              'skills '
+                                                                                              'as '
+                                                                                              'named '
+                                                                                              'in '
+                                                                                              'the '
+                                                                                              'posting"'}],
+                                              'toc': [ { 'id': '1-the-ranking',
+                                                         'text': '1. The '
+                                                                 'ranking',
+                                                         'level': 2},
+                                                       { 'id': '2-one-backend-language-plus-sql-covers-the-most-ground',
+                                                         'text': '2. One '
+                                                                 'backend '
+                                                                 'language '
+                                                                 'plus SQL '
+                                                                 'covers the '
+                                                                 'most ground',
+                                                         'level': 2},
+                                                       { 'id': '3-frontend-is-narrower-than-the-hype-suggests',
+                                                         'text': '3. Frontend '
+                                                                 'is narrower '
+                                                                 'than the '
+                                                                 'hype '
+                                                                 'suggests',
+                                                         'level': 2},
+                                                       { 'id': '4-cloud-and-devops-show-up-as-a-bonus-not-a-gate',
+                                                         'text': '4. Cloud and '
+                                                                 'DevOps show '
+                                                                 'up as a '
+                                                                 'bonus, not a '
+                                                                 'gate',
+                                                         'level': 2},
+                                                       { 'id': '5-ai-tooling-has-arrived-in-fresher-postings',
+                                                         'text': '5. AI '
+                                                                 'tooling has '
+                                                                 'arrived in '
+                                                                 'fresher '
+                                                                 'postings',
+                                                         'level': 2},
+                                                       { 'id': '6-what-to-do-with-this',
+                                                         'text': '6. What to '
+                                                                 'do with this',
+                                                         'level': 2},
+                                                       { 'id': 'limits',
+                                                         'text': 'Limits',
+                                                         'level': 3}],
+                                              'html': '<p><strong>Four skills '
+                                                      'dominate entry-level '
+                                                      'software postings in '
+                                                      'India: Python, Java, '
+                                                      'JavaScript and '
+                                                      'SQL.</strong> Across '
+                                                      '895 entry-level '
+                                                      'software roles live on '
+                                                      'employer career sites '
+                                                      'in the Employed index '
+                                                      'between 5 November and '
+                                                      '5 December 2026, Python '
+                                                      'was named in 46.3%, '
+                                                      'Java in 43.4%, '
+                                                      'JavaScript in 38.4% and '
+                                                      'SQL in 37.1%. '
+                                                      'Everything else, '
+                                                      'including React, cloud '
+                                                      'and AI tooling, appears '
+                                                      'in a quarter of '
+                                                      'postings or fewer.</p>\n'
+                                                      '<p>These are the skills '
+                                                      'employers wrote into '
+                                                      'their own postings, '
+                                                      'extracted by Employed, '
+                                                      'not survey answers or '
+                                                      'course marketing.</p>\n'
+                                                      '<p>Checked on 5 '
+                                                      'December 2026.</p>\n'
+                                                      '<h2 id="1-the-ranking" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#1-the-ranking" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '1. The ranking</h2>\n'
+                                                      '<div '
+                                                      'class="table-wrap"><table '
+                                                      'class="reftable"><thead><tr><th>Skill '
+                                                      'named in the '
+                                                      'posting</th><th>Share '
+                                                      'of entry-level software '
+                                                      'postings</th></tr></thead><tbody><tr><td>Python</td><td>46.3%</td></tr><tr><td>Java</td><td>43.4%</td></tr><tr><td>JavaScript</td><td>38.4%</td></tr><tr><td>SQL</td><td>37.1%</td></tr><tr><td>Agile '
+                                                      'or '
+                                                      'Scrum</td><td>26.3%</td></tr><tr><td>React</td><td>23.5%</td></tr><tr><td>PHP</td><td>20.3%</td></tr><tr><td>CI/CD</td><td>18.4%</td></tr><tr><td>AWS</td><td>17.7%</td></tr><tr><td>Azure</td><td>17.4%</td></tr><tr><td>Django</td><td>16.0%</td></tr><tr><td>TypeScript</td><td>15.4%</td></tr><tr><td>Angular</td><td>13.9%</td></tr><tr><td>Docker</td><td>13.0%</td></tr><tr><td>NoSQL</td><td>13.0%</td></tr><tr><td>Microservices</td><td>11.7%</td></tr><tr><td>LLM '
+                                                      'tooling</td><td>11.6%</td></tr><tr><td>Kubernetes</td><td>11.2%</td></tr><tr><td>PostgreSQL</td><td>10.8%</td></tr><tr><td>Node.js</td><td>10.6%</td></tr></tbody></table></div>\n'
+                                                      '<p>Source: Employed '
+                                                      'index, 895 entry-level '
+                                                      'India roles in the '
+                                                      'engineering/software '
+                                                      'category, live 5 '
+                                                      'November to 5 December '
+                                                      '2026.</p>\n'
+                                                      '<h2 '
+                                                      'id="2-one-backend-language-plus-sql-covers-the-most-ground" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#2-one-backend-language-plus-sql-covers-the-most-ground" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '2. One backend language '
+                                                      'plus SQL covers the '
+                                                      'most ground</h2>\n'
+                                                      '<p>Python and Java are '
+                                                      'close (46.3% and 43.4% '
+                                                      'in the Employed index), '
+                                                      'and many postings '
+                                                      'accept either. SQL '
+                                                      'appears in 37.1% '
+                                                      'regardless of language, '
+                                                      'because almost every '
+                                                      'application stores '
+                                                      'data. If you are '
+                                                      'choosing what to deepen '
+                                                      'in your final year, our '
+                                                      'inference from this '
+                                                      'ranking is: one of '
+                                                      'Python or Java to a '
+                                                      'level where you can '
+                                                      'build and test a small '
+                                                      'service, and SQL to the '
+                                                      'level of joins, '
+                                                      'aggregation and '
+                                                      'indexes.</p>\n'
+                                                      '<h2 '
+                                                      'id="3-frontend-is-narrower-than-the-hype-suggests" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#3-frontend-is-narrower-than-the-hype-suggests" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '3. Frontend is narrower '
+                                                      'than the hype '
+                                                      'suggests</h2>\n'
+                                                      '<p>React is named in '
+                                                      '23.5% of entry-level '
+                                                      'software postings in '
+                                                      'the Employed index and '
+                                                      'Angular in 13.9%. '
+                                                      'JavaScript itself is '
+                                                      'broader at 38.4%, '
+                                                      'because it shows up in '
+                                                      'full-stack and testing '
+                                                      'roles as well. A pure '
+                                                      'frontend path is '
+                                                      'viable, but it is aimed '
+                                                      'at a smaller slice of '
+                                                      'postings than a backend '
+                                                      'or full-stack one.</p>\n'
+                                                      '<h2 '
+                                                      'id="4-cloud-and-devops-show-up-as-a-bonus-not-a-gate" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#4-cloud-and-devops-show-up-as-a-bonus-not-a-gate" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '4. Cloud and DevOps '
+                                                      'show up as a bonus, not '
+                                                      'a gate</h2>\n'
+                                                      '<p>AWS (17.7%), Azure '
+                                                      '(17.4%), CI/CD (18.4%), '
+                                                      'Docker (13.0%) and '
+                                                      'Kubernetes (11.2%) each '
+                                                      'appear in a minority of '
+                                                      'entry-level software '
+                                                      'postings in the '
+                                                      'Employed index. Knowing '
+                                                      'how to deploy a project '
+                                                      'you built, with a '
+                                                      'simple pipeline, is a '
+                                                      'differentiator; it is '
+                                                      'rarely the main '
+                                                      'requirement for a first '
+                                                      'job.</p>\n'
+                                                      '<h2 '
+                                                      'id="5-ai-tooling-has-arrived-in-fresher-postings" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#5-ai-tooling-has-arrived-in-fresher-postings" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '5. AI tooling has '
+                                                      'arrived in fresher '
+                                                      'postings</h2>\n'
+                                                      '<p>LLM-related skills '
+                                                      'appear in 11.6% of '
+                                                      'entry-level software '
+                                                      'postings in the '
+                                                      'Employed index, ahead '
+                                                      'of Node.js (10.6%). '
+                                                      'That does not mean '
+                                                      'every fresher needs to '
+                                                      'build models. It does '
+                                                      'mean that having used '
+                                                      'an LLM API in a project '
+                                                      'is now something some '
+                                                      'employers look for at '
+                                                      'entry level.</p>\n'
+                                                      '<h2 '
+                                                      'id="6-what-to-do-with-this" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#6-what-to-do-with-this" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      '6. What to do with '
+                                                      'this</h2>\n'
+                                                      '<ol><li>Pick Python or '
+                                                      'Java and build one '
+                                                      'complete project: an '
+                                                      'API, a database, '
+                                                      'tests.</li><li>Learn '
+                                                      'SQL properly; it is the '
+                                                      'most transferable skill '
+                                                      'on the '
+                                                      'list.</li><li>Add one '
+                                                      'deployment: a container '
+                                                      'or a cloud service with '
+                                                      'a basic '
+                                                      'pipeline.</li><li>Read '
+                                                      'each posting&#x27;s '
+                                                      'skills line before '
+                                                      'applying, and lead your '
+                                                      'resume with the ones '
+                                                      'you match.</li></ol>\n'
+                                                      '<p>Find live '
+                                                      'entry-level software '
+                                                      'roles from employer '
+                                                      'career sites, and the '
+                                                      'skills each one names, '
+                                                      'on <a '
+                                                      'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                      '<h3 id="limits" '
+                                                      'class="blog-heading"><a '
+                                                      'href="#limits" '
+                                                      'class="heading-anchor" '
+                                                      'aria-hidden="true">#</a> '
+                                                      'Limits</h3>\n'
+                                                      '<p>Skills are those '
+                                                      'named in the posting '
+                                                      'text, as extracted by '
+                                                      'Employed; a skill can '
+                                                      'be required, preferred '
+                                                      'or merely mentioned, '
+                                                      'and the extraction does '
+                                                      'not separate them. The '
+                                                      'category is '
+                                                      'Employed&#x27;s tag. '
+                                                      'Coverage is the roughly '
+                                                      '5,000 employer career '
+                                                      'sites the Employed '
+                                                      'index reads.</p>'}}
 
-BLOG_TAGS = { 'data-analyst': ['data-analyst-jobs-for-freshers-india'],
-  'freshers': [ 'data-analyst-jobs-for-freshers-india',
+BLOG_TAGS = { 'software-engineering': ['software-engineer-fresher-skills-india'],
+  'skills': [ 'software-engineer-fresher-skills-india',
+              'data-analyst-jobs-for-freshers-india'],
+  'freshers': [ 'software-engineer-fresher-skills-india',
+                'data-analyst-jobs-for-freshers-india',
                 'work-from-home-jobs-for-freshers-india',
                 'entry-level-jobs-by-city-india',
                 'tcs-fresher-hiring-2027-batch-status',
@@ -20992,7 +21433,8 @@ BLOG_TAGS = { 'data-analyst': ['data-analyst-jobs-for-freshers-india'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'skills': ['data-analyst-jobs-for-freshers-india'],
+  'tech-stack': ['software-engineer-fresher-skills-india'],
+  'data-analyst': ['data-analyst-jobs-for-freshers-india'],
   'entry-level': [ 'data-analyst-jobs-for-freshers-india',
                    'entry-level-jobs-by-city-india',
                    'india-entry-level-hiring-snapshot-december-2026',
@@ -21117,7 +21559,8 @@ BLOG_TAGS = { 'data-analyst': ['data-analyst-jobs-for-freshers-india'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'data-analyst-jobs-for-freshers-india',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'software-engineer-fresher-skills-india',
+                           'data-analyst-jobs-for-freshers-india',
                            'entry-level-jobs-by-city-india'],
   'Career & Hiring': [ 'work-from-home-jobs-for-freshers-india',
                        'tcs-fresher-hiring-2027-batch-status',
@@ -31594,13 +32037,274 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                             'state an arrangement, so the true '
                                             'remote share could be somewhat '
                                             'higher than 3.4%. Freelance and '
-                                            'gig platforms are not covered.\n'}
+                                            'gig platforms are not covered.\n',
+  'software-engineer-fresher-skills-india': '---\n'
+                                            'title: "What Entry-Level Software '
+                                            'Jobs in India Ask For: Skills '
+                                            'Ranked From 895 Live Postings"\n'
+                                            'slug: '
+                                            '"software-engineer-fresher-skills-india"\n'
+                                            'description: "Python, Java, '
+                                            'JavaScript and SQL each appear in '
+                                            '37.1% to 46.3% of entry-level '
+                                            'software postings in India. The '
+                                            'full ranking, and what it means '
+                                            'for what to learn."\n'
+                                            'seo_title: "Skills for Fresher '
+                                            'Software Jobs in India, Ranked"\n'
+                                            'seo_description: "Python 46.3%, '
+                                            'Java 43.4%, JavaScript 38.4%, SQL '
+                                            '37.1%: the skills named in 895 '
+                                            'entry-level software postings '
+                                            'live on employer career sites in '
+                                            'India."\n'
+                                            'published_at: '
+                                            '"2026-12-08T03:30:00Z"\n'
+                                            'updated_at: '
+                                            '"2026-12-08T03:30:00Z"\n'
+                                            'author:\n'
+                                            '  name: "Guaq AI Research Team"\n'
+                                            '  role: "Career and Hiring '
+                                            'Research"\n'
+                                            '  url: "https://jobs.guaqai.me"\n'
+                                            '  avatar_url: '
+                                            '"/assets/brand/wordmark-light.png"\n'
+                                            'category: "Market Intelligence"\n'
+                                            'tags:\n'
+                                            '  - "software-engineering"\n'
+                                            '  - "skills"\n'
+                                            '  - "freshers"\n'
+                                            '  - "tech-stack"\n'
+                                            'reading_time_minutes: 5\n'
+                                            'featured: false\n'
+                                            'og_image: '
+                                            '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                            'faqs:\n'
+                                            '  - question: "Which programming '
+                                            'language is most in demand for '
+                                            'freshers in India?"\n'
+                                            '    answer: "Python, named in '
+                                            '46.3% of the 895 entry-level '
+                                            'software postings in the Employed '
+                                            'index (India, live 5 November to '
+                                            '5 December 2026), followed by '
+                                            'Java at 43.4% and JavaScript at '
+                                            '38.4%."\n'
+                                            '  - question: "Should a fresher '
+                                            'learn MERN, Java Spring Boot or '
+                                            'Python?"\n'
+                                            '    answer: "In the Employed '
+                                            'index snapshot, Java (43.4%) and '
+                                            'Python (46.3%) each appear in '
+                                            'more entry-level software '
+                                            'postings than React (23.5%) or '
+                                            'Node.js (10.6%). SQL (37.1%) cuts '
+                                            'across all of them. One backend '
+                                            'language plus SQL covers the most '
+                                            'postings."\n'
+                                            '  - question: "Do fresher '
+                                            'software jobs ask for cloud '
+                                            'skills?"\n'
+                                            '    answer: "Some do. AWS appears '
+                                            'in 17.7% and Azure in 17.4% of '
+                                            'entry-level software postings in '
+                                            'the Employed index, Docker in '
+                                            '13.0% and Kubernetes in 11.2%."\n'
+                                            'cross_links:\n'
+                                            '  - label: "Why entry-level jobs '
+                                            'ask for experience"\n'
+                                            '    url: '
+                                            '"/blogs/why-entry-level-jobs-ask-for-experience-india"\n'
+                                            '  - label: "Browse live software '
+                                            'roles"\n'
+                                            '    url: "/feed"\n'
+                                            'data_sources:\n'
+                                            '  - "Employed index snapshot: 895 '
+                                            'entry-level India roles in the '
+                                            'engineering/software category, '
+                                            'live on employer career sites 5 '
+                                            'November to 5 December 2026; '
+                                            'skills as named in the posting"\n'
+                                            '---\n'
+                                            '\n'
+                                            '**Four skills dominate '
+                                            'entry-level software postings in '
+                                            'India: Python, Java, JavaScript '
+                                            'and SQL.** Across 895 entry-level '
+                                            'software roles live on employer '
+                                            'career sites in the Employed '
+                                            'index between 5 November and 5 '
+                                            'December 2026, Python was named '
+                                            'in 46.3%, Java in 43.4%, '
+                                            'JavaScript in 38.4% and SQL in '
+                                            '37.1%. Everything else, including '
+                                            'React, cloud and AI tooling, '
+                                            'appears in a quarter of postings '
+                                            'or fewer.\n'
+                                            '\n'
+                                            'These are the skills employers '
+                                            'wrote into their own postings, '
+                                            'extracted by Employed, not survey '
+                                            'answers or course marketing.\n'
+                                            '\n'
+                                            'Checked on 5 December 2026.\n'
+                                            '\n'
+                                            '## 1. The ranking\n'
+                                            '\n'
+                                            '| Skill named in the posting | '
+                                            'Share of entry-level software '
+                                            'postings |\n'
+                                            '|---|---|\n'
+                                            '| Python | 46.3% |\n'
+                                            '| Java | 43.4% |\n'
+                                            '| JavaScript | 38.4% |\n'
+                                            '| SQL | 37.1% |\n'
+                                            '| Agile or Scrum | 26.3% |\n'
+                                            '| React | 23.5% |\n'
+                                            '| PHP | 20.3% |\n'
+                                            '| CI/CD | 18.4% |\n'
+                                            '| AWS | 17.7% |\n'
+                                            '| Azure | 17.4% |\n'
+                                            '| Django | 16.0% |\n'
+                                            '| TypeScript | 15.4% |\n'
+                                            '| Angular | 13.9% |\n'
+                                            '| Docker | 13.0% |\n'
+                                            '| NoSQL | 13.0% |\n'
+                                            '| Microservices | 11.7% |\n'
+                                            '| LLM tooling | 11.6% |\n'
+                                            '| Kubernetes | 11.2% |\n'
+                                            '| PostgreSQL | 10.8% |\n'
+                                            '| Node.js | 10.6% |\n'
+                                            '\n'
+                                            'Source: Employed index, 895 '
+                                            'entry-level India roles in the '
+                                            'engineering/software category, '
+                                            'live 5 November to 5 December '
+                                            '2026.\n'
+                                            '\n'
+                                            '## 2. One backend language plus '
+                                            'SQL covers the most ground\n'
+                                            '\n'
+                                            'Python and Java are close (46.3% '
+                                            'and 43.4% in the Employed index), '
+                                            'and many postings accept either. '
+                                            'SQL appears in 37.1% regardless '
+                                            'of language, because almost every '
+                                            'application stores data. If you '
+                                            'are choosing what to deepen in '
+                                            'your final year, our inference '
+                                            'from this ranking is: one of '
+                                            'Python or Java to a level where '
+                                            'you can build and test a small '
+                                            'service, and SQL to the level of '
+                                            'joins, aggregation and indexes.\n'
+                                            '\n'
+                                            '## 3. Frontend is narrower than '
+                                            'the hype suggests\n'
+                                            '\n'
+                                            'React is named in 23.5% of '
+                                            'entry-level software postings in '
+                                            'the Employed index and Angular in '
+                                            '13.9%. JavaScript itself is '
+                                            'broader at 38.4%, because it '
+                                            'shows up in full-stack and '
+                                            'testing roles as well. A pure '
+                                            'frontend path is viable, but it '
+                                            'is aimed at a smaller slice of '
+                                            'postings than a backend or '
+                                            'full-stack one.\n'
+                                            '\n'
+                                            '## 4. Cloud and DevOps show up as '
+                                            'a bonus, not a gate\n'
+                                            '\n'
+                                            'AWS (17.7%), Azure (17.4%), CI/CD '
+                                            '(18.4%), Docker (13.0%) and '
+                                            'Kubernetes (11.2%) each appear in '
+                                            'a minority of entry-level '
+                                            'software postings in the Employed '
+                                            'index. Knowing how to deploy a '
+                                            'project you built, with a simple '
+                                            'pipeline, is a differentiator; it '
+                                            'is rarely the main requirement '
+                                            'for a first job.\n'
+                                            '\n'
+                                            '## 5. AI tooling has arrived in '
+                                            'fresher postings\n'
+                                            '\n'
+                                            'LLM-related skills appear in '
+                                            '11.6% of entry-level software '
+                                            'postings in the Employed index, '
+                                            'ahead of Node.js (10.6%). That '
+                                            'does not mean every fresher needs '
+                                            'to build models. It does mean '
+                                            'that having used an LLM API in a '
+                                            'project is now something some '
+                                            'employers look for at entry '
+                                            'level.\n'
+                                            '\n'
+                                            '## 6. What to do with this\n'
+                                            '\n'
+                                            '1. Pick Python or Java and build '
+                                            'one complete project: an API, a '
+                                            'database, tests.\n'
+                                            '2. Learn SQL properly; it is the '
+                                            'most transferable skill on the '
+                                            'list.\n'
+                                            '3. Add one deployment: a '
+                                            'container or a cloud service with '
+                                            'a basic pipeline.\n'
+                                            "4. Read each posting's skills "
+                                            'line before applying, and lead '
+                                            'your resume with the ones you '
+                                            'match.\n'
+                                            '\n'
+                                            'Find live entry-level software '
+                                            'roles from employer career sites, '
+                                            'and the skills each one names, on '
+                                            '[Employed](https://jobs.guaqai.me/feed).\n'
+                                            '\n'
+                                            '### Limits\n'
+                                            '\n'
+                                            'Skills are those named in the '
+                                            'posting text, as extracted by '
+                                            'Employed; a skill can be '
+                                            'required, preferred or merely '
+                                            'mentioned, and the extraction '
+                                            'does not separate them. The '
+                                            "category is Employed's tag. "
+                                            'Coverage is the roughly 5,000 '
+                                            'employer career sites the '
+                                            'Employed index reads.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 39,
-  "generated_at": "2026-12-07T13:30:00Z",
+  "total_posts": 40,
+  "generated_at": "2026-12-08T03:30:00Z",
   "posts": [
+    {
+      "slug": "software-engineer-fresher-skills-india",
+      "title": "What Entry-Level Software Jobs in India Ask For: Skills Ranked From 895 Live Postings",
+      "description": "Python, Java, JavaScript and SQL each appear in 37.1% to 46.3% of entry-level software postings in India. The full ranking, and what it means for what to learn.",
+      "published_at": "2026-12-08T03:30:00Z",
+      "updated_at": "2026-12-08T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/software-engineer-fresher-skills-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/software-engineer-fresher-skills-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "software-engineering",
+        "skills",
+        "freshers",
+        "tech-stack"
+      ],
+      "word_count": 568,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "data-analyst-jobs-for-freshers-india",
       "title": "Data Analyst Jobs for Freshers in India: Where They Are and the Skills They Ask For",
@@ -32553,8 +33257,35 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 13:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>What Entry-Level Software Jobs in India Ask For: Skills Ranked From 895 Live Postings</title>
+      <link>https://jobs.guaqai.me/blogs/software-engineer-fresher-skills-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/software-engineer-fresher-skills-india</guid>
+      <pubDate>Tue, 08 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Python, Java, JavaScript and SQL each appear in 37.1% to 46.3% of entry-level software postings in India. The full ranking, and what it means for what to learn.</description>
+      <content:encoded><![CDATA[<p><strong>Four skills dominate entry-level software postings in India: Python, Java, JavaScript and SQL.</strong> Across 895 entry-level software roles live on employer career sites in the Employed index between 5 November and 5 December 2026, Python was named in 46.3%, Java in 43.4%, JavaScript in 38.4% and SQL in 37.1%. Everything else, including React, cloud and AI tooling, appears in a quarter of postings or fewer.</p>
+<p>These are the skills employers wrote into their own postings, extracted by Employed, not survey answers or course marketing.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-ranking" class="blog-heading"><a href="#1-the-ranking" class="heading-anchor" aria-hidden="true">#</a> 1. The ranking</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named in the posting</th><th>Share of entry-level software postings</th></tr></thead><tbody><tr><td>Python</td><td>46.3%</td></tr><tr><td>Java</td><td>43.4%</td></tr><tr><td>JavaScript</td><td>38.4%</td></tr><tr><td>SQL</td><td>37.1%</td></tr><tr><td>Agile or Scrum</td><td>26.3%</td></tr><tr><td>React</td><td>23.5%</td></tr><tr><td>PHP</td><td>20.3%</td></tr><tr><td>CI/CD</td><td>18.4%</td></tr><tr><td>AWS</td><td>17.7%</td></tr><tr><td>Azure</td><td>17.4%</td></tr><tr><td>Django</td><td>16.0%</td></tr><tr><td>TypeScript</td><td>15.4%</td></tr><tr><td>Angular</td><td>13.9%</td></tr><tr><td>Docker</td><td>13.0%</td></tr><tr><td>NoSQL</td><td>13.0%</td></tr><tr><td>Microservices</td><td>11.7%</td></tr><tr><td>LLM tooling</td><td>11.6%</td></tr><tr><td>Kubernetes</td><td>11.2%</td></tr><tr><td>PostgreSQL</td><td>10.8%</td></tr><tr><td>Node.js</td><td>10.6%</td></tr></tbody></table></div>
+<p>Source: Employed index, 895 entry-level India roles in the engineering/software category, live 5 November to 5 December 2026.</p>
+<h2 id="2-one-backend-language-plus-sql-covers-the-most-ground" class="blog-heading"><a href="#2-one-backend-language-plus-sql-covers-the-most-ground" class="heading-anchor" aria-hidden="true">#</a> 2. One backend language plus SQL covers the most ground</h2>
+<p>Python and Java are close (46.3% and 43.4% in the Employed index), and many postings accept either. SQL appears in 37.1% regardless of language, because almost every application stores data. If you are choosing what to deepen in your final year, our inference from this ranking is: one of Python or Java to a level where you can build and test a small service, and SQL to the level of joins, aggregation and indexes.</p>
+<h2 id="3-frontend-is-narrower-than-the-hype-suggests" class="blog-heading"><a href="#3-frontend-is-narrower-than-the-hype-suggests" class="heading-anchor" aria-hidden="true">#</a> 3. Frontend is narrower than the hype suggests</h2>
+<p>React is named in 23.5% of entry-level software postings in the Employed index and Angular in 13.9%. JavaScript itself is broader at 38.4%, because it shows up in full-stack and testing roles as well. A pure frontend path is viable, but it is aimed at a smaller slice of postings than a backend or full-stack one.</p>
+<h2 id="4-cloud-and-devops-show-up-as-a-bonus-not-a-gate" class="blog-heading"><a href="#4-cloud-and-devops-show-up-as-a-bonus-not-a-gate" class="heading-anchor" aria-hidden="true">#</a> 4. Cloud and DevOps show up as a bonus, not a gate</h2>
+<p>AWS (17.7%), Azure (17.4%), CI/CD (18.4%), Docker (13.0%) and Kubernetes (11.2%) each appear in a minority of entry-level software postings in the Employed index. Knowing how to deploy a project you built, with a simple pipeline, is a differentiator; it is rarely the main requirement for a first job.</p>
+<h2 id="5-ai-tooling-has-arrived-in-fresher-postings" class="blog-heading"><a href="#5-ai-tooling-has-arrived-in-fresher-postings" class="heading-anchor" aria-hidden="true">#</a> 5. AI tooling has arrived in fresher postings</h2>
+<p>LLM-related skills appear in 11.6% of entry-level software postings in the Employed index, ahead of Node.js (10.6%). That does not mean every fresher needs to build models. It does mean that having used an LLM API in a project is now something some employers look for at entry level.</p>
+<h2 id="6-what-to-do-with-this" class="blog-heading"><a href="#6-what-to-do-with-this" class="heading-anchor" aria-hidden="true">#</a> 6. What to do with this</h2>
+<ol><li>Pick Python or Java and build one complete project: an API, a database, tests.</li><li>Learn SQL properly; it is the most transferable skill on the list.</li><li>Add one deployment: a container or a cloud service with a basic pipeline.</li><li>Read each posting&#x27;s skills line before applying, and lead your resume with the ones you match.</li></ol>
+<p>Find live entry-level software roles from employer career sites, and the skills each one names, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Skills are those named in the posting text, as extracted by Employed; a skill can be required, preferred or merely mentioned, and the extraction does not separate them. The category is Employed&#x27;s tag. Coverage is the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Data Analyst Jobs for Freshers in India: Where They Are and the Skills They Ask For</title>
       <link>https://jobs.guaqai.me/blogs/data-analyst-jobs-for-freshers-india</link>
