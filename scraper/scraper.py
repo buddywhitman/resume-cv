@@ -8453,7 +8453,13 @@ async def scrape_target(
     if not jobs and api_warnings.messages:
         api_failed = True
 
-    # Fallback to Playwright if API failed and we have a careers_url
+    # Fallback to Playwright if API failed and we have a careers_url. Not when that page's
+    # host does not exist: the API answered (an empty board, e.g. SmartRecruiters
+    # totalFound 0) and the dead careers host would turn "no roles" into an "error".
+    fb_url = target.get("careers_url") or target.get("scrape_url")
+    if api_failed and fb_url and not await host_resolves({"scrape_url": fb_url}):
+        log.info(f"  -> no Playwright fallback for {name}: {fb_url} does not resolve")
+        api_failed = False
     if (api_failed and not no_fallback_ctx.get() and method != "playwright_html"
             and (target.get("careers_url") or target.get("scrape_url"))):
         log.info(f"  -> Falling back to Playwright for {name} on {target.get('careers_url') or target.get('scrape_url')}")
