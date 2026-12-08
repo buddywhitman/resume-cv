@@ -23,3 +23,8 @@
   `https://jobs.guaqai.me`. Adjust `DATABASE_URL` per environment - don't hardcode one over the other. See
   `docs/deployment/edge_node.md` for the full host layout.
 
+
+## coverage_requests (2026-12)
+
+`coverage_requests.SCHEMA_SQL`: `id, name_norm, name, clerk_id, org_key, persona, note, status (open|scheduled|added|declined), times, created_at, updated_at`,
+UNIQUE `(name_norm, clerk_id)`. Created by the schema init and included in the schema fingerprint.

@@ -22,3 +22,7 @@ GPU inference serving for TTS/ASR in production, Terraform, Temporal, ClickHouse
 ## people_todo (browser routine)
 - LinkedIn people search: company "Smallest.ai", location Bengaluru, keywords "SRE" OR "infrastructure" OR "backend", school "Manipal": record name, title, profile URL only.
 - Founders: Sudarshan Kamath (CEO) and Akshat Mandloi: confirm titles and profile URLs before sending.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Sudarshan Kamath**: co-founder and CEO of Smallest AI (Series A coverage, 2026). Source: smallest.ai/blog/series-a-funding-13m-next-generation-voice-ai
+- **Akshat Mandloi**: co-founder of Smallest AI. Source: same Series A coverage

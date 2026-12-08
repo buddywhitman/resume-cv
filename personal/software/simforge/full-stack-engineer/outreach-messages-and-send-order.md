@@ -47,3 +47,11 @@ Hi <first name>, fellow MIT Manipal (EEE, 2027). I build data-heavy UIs: a WebGL
 ## Not to say
 - Do not quote 50 LPA to them. Ask for their band; reply with yours only if they ask, and from a range you set after hearing theirs.
 - No claims on Mapbox, Cesium, Three.js, Unreal/Unity or CARLA. No venue or reviewer status for the causal paper.
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Anuj Gupta** (266 characters)
+Hi Anuj, I build full-stack platforms solo: a 616K-posting job index with an OAuth 2.1 MCP server and 2,690 tests. SimForge's internal tools for scenario validation and simulation viewers are the work I want. Applying to Full Stack. Goa from May 2027, remote before.
+
+**Michael Vu** (255 characters)
+Hi Michael, I'm applying for SimForge's Full Stack role (internal tools, scenario validators, simulation viewers). I shipped a solo full-stack platform with 94% of 615 commits authored. Could you tell me what the first project would be? Goa from May 2027.

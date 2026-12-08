@@ -1,0 +1,194 @@
+{
+ "title": "Staff Software Engineer, Internal Products",
+ "company": "Anthropic",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Software Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
+ "tracks": [
+  "full-stack",
+  "backend",
+  "platform"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "evals",
+   "code review",
+   "LLM",
+   "LLMs",
+   "agents",
+   "MCP",
+   "Anthropic",
+   "Claude"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "evals",
+   "code review",
+   "LLM",
+   "LLMs",
+   "agents",
+   "MCP",
+   "Anthropic",
+   "Claude"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "idempotency"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.909
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.10",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.09",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.30",
+   "entry": "exp-dcpr",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.02",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "code review",
+   "end to end",
+   "anthropic",
+   "claude",
+   "mcp",
+   "api",
+   "hiring",
+   "multimodal",
+   "typescript",
+   "python"
+  ],
+  "in_kb_not_on_page": [
+   "human",
+   "laws",
+   "target",
+   "scaling",
+   "employers"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "san francisco",
+   "sponsor visas",
+   "meet every single",
+   "los angeles",
+   "fair chance ordinance",
+   "every single qualification",
+   "evals audit",
+   "data model",
+   "data integrity",
+   "business-critical data",
+   "audit trails",
+   "anthropic recruiters",
+   "agent should act"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

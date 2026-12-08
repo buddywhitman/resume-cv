@@ -21,3 +21,8 @@ Turn "we have agents" into "we shipped something a client uses": deploy cybersec
 
 ## people_todo
 - LinkedIn: "Mistral AI forward deployed engineer cybersecurity", "Mistral AI Applied AI Paris". Engineer on the team first (referral), then the hiring manager. No name is public for this team in the sources searched (job boards only). Do not guess.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Julien Denize**: Mistral engineer; GitHub juliendenize; team match to CyberSecurity unconfirmed, asked for a referral route. Source: github.com/juliendenize
+- **Nicolas Faurie**: Mistral engineer, mistral.ai address published on commits to mistralai/client-python; team match unconfirmed. Source: github.com/mistralai/client-python/commits
+- **Patrick von Platen**: Mistral engineer (public GitHub contributions to mistralai repos); team match unconfirmed. Source: github.com/mistralai/mistral-inference

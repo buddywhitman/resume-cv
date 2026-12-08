@@ -359,3 +359,91 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
 - **Global search caps hide a country.** The `amazon` target reads the newest 1,200 roles
   worldwide and held 3 Bengaluru rows; `amazon-india` passes `search_params`
   (`normalized_country_code[]=IND`, server-side, ~2,000 roles) and `max_pages`.
+
+## Custom career sites: `custom_site` (2026-12-07)
+
+For employers on no ATS (IBM, Oracle, SAP, Walmart, Flipkart, Myntra and the long tail).
+`scraper/custom_site.py` (pure, no scraper.py import) does the fetching; `CustomSiteScraper`
+in `scraper.py` turns records into `JobPosting`, so title cleaning, `is_eligible` and the main
+loop's `is_valid_job_url`/`is_probably_a_job_title` gate apply as for any ATS.
+
+Preference order for a site: (1) a public JSON endpoint the site itself uses, via `json_feed`;
+(2) `site.kind = "sitemap"` (job URLs from the sitemap, schema.org `JobPosting` JSON-LD on each
+detail page); (3) `"listing"` (JSON-LD on listing pages, optional `job_url` regex for links to
+detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; nothing is guessed.
+
+```json
+"scrape_method": "custom_site",
+"site": {"kind": "sitemap", "url": "https://x.com/sitemap.xml", "job_url": "/jobs/\d+", "max_details": 40}
+```
+
+- **Single fetch**: one conditional GET (ETag / Last-Modified, stored) for the sitemap, feed or
+  listing per run. A 304 costs no body. Detail pages are fetched only for URLs that are new or
+  whose sitemap `lastmod` moved (or, with no `lastmod`, after 7 days), at most `max_details` per
+  run; every cached record is re-emitted on later runs so the posting stays seen. A URL dropped
+  from the sitemap, or a 404/410, retires the posting.
+- **Conduct** (same rules as the rest, see "Crawl conduct"): the shared client carries the
+  `EmployedBot` UA and the `crawl_policy` robots.txt/Crawl-delay hook; one request at a time per
+  host and at least `CUSTOM_SITE_MIN_GAP` (2 s) apart; a short `Retry-After` is waited once; a
+  403/429 stops the site for the run and backs it off 24 h, doubling to 7 days
+  (`blocked_until` in the state file), with **no Playwright fallback**. A backed-off site returns
+  `None` (a failed read, never "no openings"), so its postings are not retired.
+- **State**: `scraper/custom_site_state/<target id>.json` (git-ignored; the dir is inside the
+  bind-mounted scraper directory, so it survives deploys).
+- XML from third parties refuses any DTD/entity declaration.
+- Tests: `tests/test_custom_site.py` (recorded fixture shapes, request counting, 304 reuse,
+  429/403 back-off, host spacing).
+
+## Niche startups and more ATS vendors (2026-12-08)
+
+- **New readers** (`scraper/niche_ats.py`, `scrape_method: niche_ats`, target `board: {vendor, slug}`):
+  Personio, Breezy, BambooHR, Rippling, Gem, Pinpoint. One GET per board per run through the
+  polite same-site fetch in `custom_site.py`. Dropped after checking: Teamtailor (tenant robots.txt
+  is `Disallow: /`), Freshteam (robots disallows the JSON path), Join, Homerun, Jobvite (no public
+  no-auth feed found). Breezy and BambooHR lists carry no description; BambooHR and Rippling carry
+  no posted date; those fields stay empty, never invented.
+- **Seed to board** (`scraper/discover_site_boards.py seeds.json out.json`, then
+  `scripts/coverage/apply_resolved.py out.json --apply`, a text edit that re-verifies each board):
+  for each seed `{name, url}` it reads the employer's own homepage and up to four careers-like
+  pages (robots.txt checked, 2 s per host, EmployedBot UA, stop on 403/429) and keeps the ATS link
+  the page itself carries (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, plus the niche
+  vendors). The board must answer with live roles. The target name is the seed's own. A board
+  claimed by two seeds is ambiguous and dropped (two seeds both linked Gem's own board).
+- **Seeds**: the public YC company list (name and website only, taken from the `yc-oss` mirror of
+  YC's public directory), active and hiring: 1,478 seeds gave 281 verified boards and 3,844 live
+  roles on 2026-12-08 (222 Ashby, 25 Greenhouse, 10 Lever, 24 niche); 275 written after dropping id
+  collisions and the ambiguous board. Other seed lists (accelerator portfolios, Indian startup
+  lists) run the same way: check the list's terms first, use only name and website.
+- `discover_ats_tenants.py` / `discover_targets.py` `--apply` still rewrite targets.json with
+  `json.dump`; do not use their `--apply`. Use their report, then `apply_resolved.py`.
+- **Not done**: Workday (429 from the dev machine; run the probes from the edge node), the 56
+  custom-site candidates and 51 no-board reasons in the notes folder, TCS (host hangs), Dell,
+  Nutanix, CBRE, Virtusa, DXC, Concentrix, S&P Global. IBM (AWS WAF challenge), Walmart (Workday
+  429, robots disallow), Flipkart (robots), Myntra (JS only), Google (no markup) cannot be read
+  respectfully today.
+- **Large employers repaired**: SAP (custom_site sitemap), Oracle (`oracle_api`), HCLTech (India
+  facet via `facet_filters`, 30 min limit), Wipro (30 min limit), plus new boards for Tata Capital,
+  Sobha, EXL, Aster DM, Kroger, Quest Global, Conduent, Lendingkart.
+
+`scripts/coverage/probe_custom_site.py candidates.json out.json` decides whether a career site can be
+read by `custom_site` (robots allows, sitemap lists posting URLs, two sampled detail pages carry
+JobPosting JSON-LD). Of the 56 large-employer candidates: 3 qualified (Parexel, IKEA, Times Internet;
+the first two added), 48 list no posting URLs in a sitemap (JS-rendered), 3 answered 403/429 and were
+left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); DXC is Workday
+`dxctechnology/DXCJobs`. A name-guessed board must be checked against the employer (a Greenhouse
+`virtu` board for Virtusa is Virtu Financial, not Virtusa).
+
+### Prod dry-run findings (2026-12-08, after PR #398 deployed)
+
+- `oracle` 3,066 roles, `exl` 2,399, `kroger` 2,799: read as expected.
+- **HCLTech reads 0 and cannot be fixed by timeouts or facets**: `careers.hcltech.com/robots.txt`
+  disallows `/services/recruiting/v1/jobs`, so the shared client skips it (and the Playwright fallback
+  on www.hcltech.com fails with ERR_HTTP2_PROTOCOL_ERROR). Stays skipped unless HCLTech gives written
+  permission (add the host to `ROBOTS_ALLOWLIST` with a dated record in docs/compliance/).
+- **SAP answered 403** to the sitemap detail pages from the edge node (curl and httpx get 403, a plain
+  urllib GET got 200 once: a fingerprint rule, not a rate we exceed). `custom_site` stopped and
+  backed the target off (24 h doubling to 7 d, one probe request per back-off). Not worked around.
+
+Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards verified, 104 written
+(4 dropped as id collisions or ambiguous). 2,471 had no ATS link on their own pages, 278 answered
+403/429 (left alone), 56 linked a board that was empty or dead. YC total: 379 startup boards.

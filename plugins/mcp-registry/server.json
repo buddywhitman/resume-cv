@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "me.guaqai.jobs/employed",
   "title": "Employed by Guaq AI",
-  "description": "Live jobs from 13,000+ employer ATS boards (Dec 2026), hiring profiles, your profile, tracker.",
-  "version": "1.4.0",
+  "description": "Live jobs from employers' own ATS boards, hiring profiles, your profile, tracker.",
+  "version": "1.4.1",
   "websiteUrl": "https://jobs.guaqai.me",
   "repository": {
     "url": "https://github.com/Guaq-AI/employed-plugins",

@@ -22,3 +22,8 @@ Prepared 2026-12-05. Nothing sent. Apply on the Tensordyne careers page for job 
 
 ## Named contacts searched 2026-12-06
 No name found for Tensordyne DevOps/MLOps (no CTO or Munich engineering head named in the sources found; the leadership postings are in Sunnyvale). Use the LinkedIn search strings above; do not guess names.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Gilles Backhus**: VP of AI at Tensordyne, Munich; profiled by The Next Platform (Jun 2026); leads the Munich AI team. Source: nextplatform.com/compute/2026/06/16/tensordyne-converts-ai-matrix-math-to-logs
+- **RK Anand**: co-founder of Tensordyne (ex-Recogni); named in The Next Platform on Napier and chip partners. Source: nextplatform.com (same article)
+- **Marc Bolitho**: CEO of Tensordyne; December 2025 interview describing Munich AI team and US hardware split. Source: investmentreports.co/interview/marc-bolitho-2153

@@ -1,0 +1,12 @@
+# Deep-tier override: Anthropic · Staff Software Engineer, Internal Products. Facts from career-kb only. Real gaps: Staff+ level and multi-quarter technical leadership of engineers across teams; no on-call-at-scale or multi-team record; solo/early-company scope only.
+headline: "Software Engineer · full-stack agent products with MCP, scoped access, evals and audit trails"
+summary: "Solo-built a full-stack job platform with an OAuth 2.1 MCP server used from Claude and ChatGPT, closed a reported consent-phishing vector, and kept it dependable with 2,690 automated tests and 30 architecture records; RAG that cites the exact document and page."
+availability: "Graduating July 2027; available from then, able to relocate with visa support."
+track: full-stack
+sections: [experience, open_source, projects, skills, education, publications]
+pin_entries: [exp-guaq, oss, exp-dcpr]
+pin_bullets: [exp-guaq.09, exp-guaq.10, exp-guaq.13, exp-guaq.33, exp-guaq.23, exp-dcpr.30, oss.06]
+rewrite:
+  exp-dcpr.30: "Built RAG over legal and zoning documents with OpenAI Assistants and LangChain on Pinecone and Qdrant vector stores that cites the exact document and page at 92% page-level accuracy, shortening compliance timelines for real-estate developers by ~60%."
+drop_entries: [proj-hft, proj-risc-v, exp-teachafy]
+extra_keywords: ["agents", "MCP", "full-stack", "TypeScript", "Python", "data integrity", "idempotency", "evals", "audit", "API", "LLM", "Claude"]

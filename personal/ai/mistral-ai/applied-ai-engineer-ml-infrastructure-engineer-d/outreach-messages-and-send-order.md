@@ -16,3 +16,14 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Applied AI ML Infrastructure role. I can send the write-up of the voice-agent outage post-mortem: what crashed and how host networking cut CPU 30%. Is a July 2027 start, with visa support, workable?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Julien Denize** (259 characters)
+Hi Julien, I contribute inference work to vLLM and SGLang and read mistral-common closely. Applying to Applied AI Engineer, ML Infrastructure/DevOps in Paris. I run a bare-metal Linux stack with CI/CD. Who is the hiring lead? India-based, visa support needed.
+
+**Nicolò Lucchesi** (248 characters)
+Hi Nicolò, your Mistral Large 4 work in vLLM is what I have been following; I contributed speculative decoding to vLLM and SGLang. Applying to ML Infrastructure/DevOps at Mistral. Could you point me to the right person? India-based, grad July 2027.
+
+**Nicolas Faurie** (228 characters)
+Hi Nicolas, your SSE stream-disconnect fix in the Python SDK is close to my Anthropic SDK streaming PR. Applying to ML Infrastructure/DevOps in Paris. Who should I send my CV to? India-based, visa support needed, grad July 2027.

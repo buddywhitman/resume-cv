@@ -134,6 +134,16 @@ def _fold(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
+def _narrowest(cards) -> Optional[str]:
+    """The one card whose spellings are all spellings of every other card too (a city inside a
+    metro card), or None."""
+    sets = {c: {p.strip("%").lower() for p in taxonomy.city_patterns(c)} for c in cards}
+    for c, sc in sets.items():
+        if all(sc < other for o, other in sets.items() if o != c):
+            return c
+    return None
+
+
 @functools.lru_cache(maxsize=1)
 def _alias_index() -> dict[str, list[tuple[str, str]]]:
     """alias (folded, lowercase) -> [(card, scope)]. An alias on two different cards inside
@@ -152,12 +162,33 @@ def _alias_index() -> dict[str, list[tuple[str, str]]]:
         for card, scope in hits:
             per_scope.setdefault(scope, set()).add(card)
         if any(len(v) > 1 for v in per_scope.values()):
+            # An alias two cards share is ambiguous, with one exception: a card's own name
+            # beats another card's alias for it. "Delhi" lists gurgaon, gurugram and noida as
+            # spellings (the feed filter means the whole NCR), which made every "Gurugram"
+            # and "Noida" string ambiguous and so unresolved (prod 2026-12-06: ~2,900 live
+            # roles in Gurugram alone, none of them in any city count).
+            keep = set()
+            for scope, cards in per_scope.items():
+                own = {c for c in cards if c.lower() == a}
+                narrow = _narrowest(cards)
+                if len(cards) == 1:
+                    keep |= {(c, scope) for c in cards}
+                elif len(own) == 1:
+                    keep |= {(c, scope) for c in own}
+                elif narrow:
+                    keep.add((narrow, scope))      # Gurugram's {gurugram, gurgaon} sits inside Delhi's
+                else:
+                    keep = None
+                    break
+            if keep:
+                out[a] = sorted(keep)
             continue
         out[a] = sorted(hits)
     return out
 
 
 _WORD = re.compile(r"[a-z0-9]+(?:['-][a-z0-9]+)*")
+_TOKEN = re.compile(r"[a-z0-9]+")
 
 
 @functools.lru_cache(maxsize=1)
@@ -179,14 +210,21 @@ def _lookup(text: str) -> Optional[tuple[str, str]]:
         return None
     if t in idx and len(idx[t]) == 1:
         return idx[t][0]
-    words = _WORD.findall(t)
-    longest = min(len(words), _max_alias_words())
-    for start in range(len(words)):
-        for n in range(min(longest, len(words) - start), 0, -1):
-            cand = " ".join(words[start:start + n])
-            hits = idx.get(cand)
-            if hits and len(hits) == 1 and len(cand) >= 4:
-                return hits[0]
+    # First as the text is written; then with hyphens as separators, because ATS address codes
+    # chain the city to its neighbours ("ind-bangalore electronic city", "in-ka-bengaluru-
+    # northgate", "bengaluru-epip industrial area") and _WORD keeps such a chain as one word.
+    # The second pass only runs when the first found nothing, so a vocabulary entry that
+    # contains a hyphen ("wilkes-barre") still wins as written.
+    for words in (_WORD.findall(t), _TOKEN.findall(t) if "-" in t else None):
+        if not words:
+            continue
+        longest = min(len(words), _max_alias_words())
+        for start in range(len(words)):
+            for n in range(min(longest, len(words) - start), 0, -1):
+                cand = " ".join(words[start:start + n])
+                hits = idx.get(cand)
+                if hits and len(hits) == 1 and len(cand) >= 4:
+                    return hits[0]
     return None
 
 

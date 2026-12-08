@@ -16,3 +16,14 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Applied AI FDE role. I can send a short write-up of the OAuth phishing fix: what was reported and how it was closed. Is a July 2027 start, with visa support, workable?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Julien Denize** (259 characters)
+Hi Julien, I am applying to Applied AI Forward Deployed Engineer, CyberSecurity. I shipped an MCP server with OAuth 2.1 and fixed a consent-phishing hole. Could you point me to the hiring lead? Honest gap: no customer-facing security deployments. India-based.
+
+**Nicolas Faurie** (241 characters)
+Hi Nicolas, I am applying to Applied AI Forward Deployed Engineer, CyberSecurity in Paris. I closed an OAuth consent-phishing vector in my MCP server. Gap: no CISO-facing deployments yet. Who owns that team? India-based, visa support needed.
+
+**Patrick von Platen** (242 characters)
+Hi Patrick, I admire the open Mistral tooling. I am applying to Applied AI FDE, CyberSecurity in Paris and shipped an OAuth 2.1 MCP server. Gap: no CISO-facing work yet. Could you point me to the hiring lead? India-based, visa support needed.

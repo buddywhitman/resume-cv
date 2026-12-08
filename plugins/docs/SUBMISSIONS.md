@@ -91,10 +91,10 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
 - **Tools**: syncs 19 tools, each with a title, `annotations.title` and all four hints. Read-only: search_jobs, count_jobs, get_job, list_companies, company_profile, market_signal, hiring_intel (organisation accounts), api_meta, get_my_profile, profile_options, get_my_feed, list_my_applications, get_my_alerts. Write (the signed-in person's own account only): update_my_profile, track_job, follow_company, set_email_alerts. Destructive (removes something they saved): untrack_job, unfollow_company. If the portal still shows "Missing title annotation", re-sync the tools after the deploy.
 - **Listing**
   - Server name: `Employed by Guaq AI`
-  - One-liner (200 max): `Search live jobs from over 13,000 employer career sites (Dec 2026), set up your job-search profile from a CV, get a ranked feed and track every application, all in chat.`
+  - One-liner (200 max): `Search live jobs from employers' own career sites, set up your job-search profile from a CV, get a ranked feed and track every application, all in chat.`
   - Description (2,000 max):
 
-    > Employed finds open jobs. Ask in plain language and it searches live postings read directly from employers' own career pages and applicant-tracking systems, over 13,000 employer boards as of December 2026 (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). Filter by role, seniority, location, work mode, technology and visa signal, count how many roles match, open one posting in full, list the employers hiring for a search, or look up an employer's hiring profile: seniority mix, functions, cities, technologies and how long roles stay open.
+    > Employed finds open jobs. Ask in plain language and it searches live postings read directly from employers' own career pages and applicant-tracking systems (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). Filter by role, seniority, location, work mode, technology and visa signal, count how many roles match, open one posting in full, list the employers hiring for a search, or look up an employer's hiring profile: seniority mix, functions, cities, technologies and how long roles stay open.
     >
     > Your Employed account works in the chat too. Paste a CV and Claude fills in your profile (education, target roles, cities, countries, work authorisation, experience) in one step instead of a long form, then shows your personal feed ranked against it. Save roles, record each application's status from applied to offer, and follow employers for new-role alerts: the same tracker you see on the website.
     >
@@ -188,7 +188,7 @@ https://cursor.com/marketplace/publish (publisher application; every plugin is r
 - Organization handle: `@guaq-ai`
 - Contact email: `support@guaqai.me`
 - Logotype URL: `https://jobs.guaqai.me/assets/brand/logo-square-1024.png`
-- Description: `Employed searches live job postings read from employers' own career sites (over 13,000 employer boards, December 2026) and shows employer hiring profiles, through a hosted MCP server with OAuth sign-in. It can also set up your job-search profile from a CV and track your applications. It never applies to jobs.`
+- Description: `Employed searches live job postings read from employers' own career sites and shows employer hiring profiles, through a hosted MCP server with OAuth sign-in. It can also set up your job-search profile from a CV and track your applications. It never applies to jobs.`
 - GitHub repository: `https://github.com/Guaq-AI/employed-plugins` (has `.cursor-plugin/plugin.json`)
 - Owner: the Guaq AI organization if offered, else individual.
 - Website URL: `https://jobs.guaqai.me`
@@ -378,7 +378,7 @@ Add `data/projects/employed.yaml`:
 ```yaml
 name: Employed by Guaq AI
 repo: https://github.com/Guaq-AI/employed-plugins
-tagline: Live job search MCP server and skills for OpenCode, from over 13,000 verified employer ATS boards (Dec 2026)
+tagline: Live job search MCP server and skills for OpenCode, from verified employer ATS boards
 description: Remote MCP server (OAuth, works with opencode mcp auth) plus Agent Skills for searching live roles, researching employers' hiring and tracking applications. Every result links to the employer's own apply page.
 ```
 
