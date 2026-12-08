@@ -63,8 +63,13 @@ if [ -n "$LOCAL_OK" ] && ! "$HOST_DUMP" --version | grep -qE " ${SRV_MAJOR}(\.|$
 if [ -n "$LOCAL_OK" ]; then CLIENT="host $HOST_DUMP"; else CLIENT="$PG_IMAGE"; fi
 echo "source server is PostgreSQL $SRV_MAJOR; client: $CLIENT"
 
-if [ "$IF_MISSING" = 1 ] && pgtool psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DST_DB'" -d "$ADMIN_URL" | grep -q 1; then
-  echo "$DST_DB exists; nothing to do (run without --if-missing to rebuild it)"
+# "Missing" means no COMPLETE clone, not no database: the first beta deploy created
+# job_alerts_beta, died in pg_restore, and every later --if-missing run skipped the
+# half-built database because it existed. A clone counts only once the last step below has
+# stamped it, so an interrupted one is rebuilt on the next deploy.
+CLONE_MARK="beta clone complete"
+if [ "$IF_MISSING" = 1 ] && pgtool psql -tAc "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname='$DST_DB'" -d "$ADMIN_URL" | grep -q "$CLONE_MARK"; then
+  echo "$DST_DB holds a complete clone; nothing to do (run without --if-missing to rebuild it)"
   exit 0
 fi
 
@@ -98,4 +103,6 @@ echo "restoring schema, then the public rows"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
 
+pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
+  -c "COMMENT ON DATABASE \"$DST_DB\" IS '$CLONE_MARK: $(date -u +%Y-%m-%dT%H:%MZ) from $SRC_DB';"
 echo "done: $DST_DB holds the public index of $SRC_DB, nothing else"

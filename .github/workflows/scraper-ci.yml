@@ -436,7 +436,11 @@ jobs:
             for keep in scraper_state.json scraper.log page_hashes.json dynamic_skills.json; do
               [ -e "$BETA/scraper/$keep" ] && cp -p "$BETA/scraper/$keep" "$BETA/scraper.new/$keep" || true
             done
-            rm -rf "$BETA/scraper.prev"; mv "$BETA/scraper" "$BETA/scraper.prev"
+            # Earlier containers wrote root-owned __pycache__ into the mounted code; remove
+            # what the runner cannot through the dashboard image it already has.
+            rm -rf "$BETA/scraper.prev" 2>/dev/null || docker run --rm -v "$BETA:/b" --entrypoint rm \
+              "$(docker inspect job-scraper-dashboard --format '{{.Image}}')" -rf /b/scraper.prev
+            mv "$BETA/scraper" "$BETA/scraper.prev"
           fi
           mv "$BETA/scraper.new" "$BETA/scraper"
           export BETA_IMAGE=$(docker inspect job-scraper-dashboard --format '{{.Image}}')
