@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "company": "Elastic",
+ "dedupe_key": "elasticseniorsoftwareengineerstorageenginedatabaseinternalselasticsearch",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-08T14:14:55Z",
+ "history": [],
+ "hold_reason": "not eligible: on-site abroad with no stated visa sponsorship",
+ "id": "ac0032d162",
+ "location": "Portugal",
+ "location_scope": "abroad",
+ "packet": "applications/ac0032d162",
+ "posted_at": "2026-12-07",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Senior Software Engineer - Storage Engine, Database Internals - Elasticsearch",
+ "track": "backend",
+ "updated_at": "2026-12-08T14:18:47Z",
+ "url": "https://jobs.elastic.co/jobs?gh_jid=8418955&gh_jid=8418955",
+ "work_mode": null
+}
