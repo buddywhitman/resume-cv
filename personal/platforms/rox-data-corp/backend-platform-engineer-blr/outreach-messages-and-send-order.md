@@ -24,3 +24,11 @@ Hi <first name>, one more data point: I took Employed from a waitlisted beta to 
 ## Contact 2: MIT Manipal alumnus at Rox (name from people_todo)
 **LinkedIn note**
 Hi <first name>, fellow MIT Manipal (EEE, 2027). I run a production job index solo: cron watchdogs, backups, a worker that deploys never restart. I'm applying to Rox's Backend Platform role in BLR. Could I ask how the team hires?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Ishan Mukherjee** (248 characters)
+Hi Ishan, I'm applying to Rox's Backend Platform Engineer role in Bengaluru. I run a 616K-posting ingestion pipeline with dedup and a self-hosted CI/CD. Honest gap: this is not Java at scale. Who owns that team? Remote now, Bengaluru from May 2027.
+
+**Shriram Sridharan** (248 characters)
+Hi Shriram, if you lead infra at Rox: I built a 616K-posting ingestion pipeline with per-host rate gates and a deploy manifest. Applying to Backend Platform Engineer (BLR). Could you point me to the hiring lead? Remote now, Bengaluru from May 2027.

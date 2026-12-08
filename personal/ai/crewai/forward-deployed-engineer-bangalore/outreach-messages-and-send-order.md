@@ -24,3 +24,8 @@ Hi <first name>, one more data point: my WhatsApp agent routes critical messages
 ## 2. CrewAI engineer with merged work (name from people_todo)
 **LinkedIn note**
 Hi <first name>, I read your <PR or issue>. I build agent systems for customers (hospital voice agent, ADK HR agent) and am applying to the Bangalore FDE team. Could I ask how the team handles customer-specific tools?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**João Moura** (248 characters)
+Hi João, I was a Forward Deployed Engineer at DCPR AI and deployed a hospital voice agent. Applying to CrewAI's Bangalore FDE role. Honest gap: no titled solutions-engineering role. Who leads the India FDE team? Remote now, in office from May 2027.
