@@ -462,3 +462,19 @@ Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards v
 Interim: the new boards had their first reads only partly done and playwright targets were mid-cycle
 (24 h read share 84% -> 60%, median age 20.9 h, to watch after the next full cycle). Re-run
 `city_coverage.py` after two full cycles and replace this table.
+
+### TCS iBegin (2026-12-08): moved, new API is gated
+
+`ibegin.tcsapps.com/candidate/` now 302s to a new Angular app at `/candidate/next/`. The old
+`api/v1/jobs/searchJ` answers empty, so `tcs_ibegin_api` fails and the Playwright fallback on tcs.com is
+"access denied". The new app lists 1,191 roles (jobs at `/candidate/next/en-IN/jobs/<id>`, search at
+`POST /candidate/next/api/en-IN/search/jobs`), but that endpoint answers 403 "You don't have permission"
+to a plain request that mirrors the page's call, i.e. it needs something the page establishes at load
+(session or token). Not forged or worked around. Options: ask TCS for a feed, or read the public
+detail pages if a sitemap appears (none found; robots.txt answers 302). The target stays in place and
+backs off on its own.
+
+### Prod dry runs (read-only), more
+
+`parexel` 61 eligible on a partial first read (the 200 s budget), `dell` 627, `dxc` 1,259, YC sample
+`close` 3, `smartasset` 1, `benchling` 59.
