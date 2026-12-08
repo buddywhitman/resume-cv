@@ -24,6 +24,8 @@ to `192.168.1.200` (LAN - the only one reachable from outside the home network r
 Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine to be on the
 tailnet). Docker/Compose files are in `scraper/deployment/`.
 
+> **Beta first (2026-12-06):** changes land on the `beta` branch and deploy to `job-scraper-beta` (:8051, own database, no live keys); `main` is promoted from it weekly and is the only thing that deploys production. See [beta.md](beta.md).
+
 ## CI/CD (`.github/workflows/scraper-ci.yml`)
 Triggers: push to `main` and pull requests, **path-filtered** to deployable code (`scraper/**`
 except `*.md`, `deploy.ps1`, `scripts/deploy_manual.sh`, `scripts/secret_scan.sh`, the workflow),
@@ -57,6 +59,8 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   minutes addendum.)*
 
 ## Actions minutes budget
+
+> **2026-12-06:** December 1-6 billed 481 hosted minutes (Scraper CI: pushes 229, pull requests 214), a pace of about 2,400 a month against the Free plan's 2,000. Most of the excess was the same commit tested twice: a pull request labelled `full-ci` ran all three suites, then the squash merge ran them again on `main`. Now the first step of `unit-tests` on a push (`scripts/ci_already_tested.sh`) finds the merged pull request, checks that its head's Scraper CI run passed `unit-tests`, `integration-tests` and `browser-e2e`, and checks that the pushed tree differs from that head in no file this workflow watches. If all three hold, every other `unit-tests` step and both other suites are skipped and `deploy` runs (it already accepts skipped suites). Any doubt (no pull request, no green run, a lookup failure, a watched file changed by the merge) runs the suites as before. A push merged from a green `full-ci` pull request now bills 1 minute instead of about 9. `main` moves several times a day (blog publisher, other agents), so an exact match is rare: when the only difference is `main`'s own commits since the pull request's run, in watched files the pull request did not touch, `unit-tests` runs in full (about 1 minute) and only `integration-tests` and `browser-e2e` are skipped (about 7 minutes saved). The first live merge (#375, 2026-12-07) ran everything because the blog publisher had changed `scraper/blog_data.py` in between, which is what led to this rule. Use `full-ci` only on pull requests that need the integration or browser suites before merge, and do not push empty commits to re-trigger CI: every push re-runs `unit-tests`.
 
 > **2026-12-01:** the new `Guaq-AI/employed` repository is on the Free plan (2,000 hosted minutes, not 3,000). Measured since the November trims: 635 min. Scheduled hosted work now runs under a governor and yields to CI; `browser-e2e` skips pushes that cannot change the UI. See [actions-offload.md](actions-offload.md). The October analysis below is kept for the history.
 

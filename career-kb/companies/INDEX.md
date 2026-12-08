@@ -82,6 +82,7 @@
 | [Mercury](mercury.md) |  | 1 | 0 |
 | [Microsoft](microsoft.md) |  | 2 | 2 |
 | [Mistral AI](mistral-ai.md) |  | 3 | 0 |
+| [Musixmatch](musixmatch.md) |  | 2 | 0 |
 | [N26](n26.md) |  | 1 | 0 |
 | [n8n](n8n.md) | Raised $5200M | 1 | 0 |
 | [Nebius](nebius.md) | Public | 2 | 0 |
@@ -119,11 +120,12 @@
 | [Smallest AI](smallest-ai.md) | Series A | 1 | 1 |
 | [Smartsheet](smartsheet.md) |  | 1 | 0 |
 | [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
+| [SPAN](span.md) | Series C | 1 | 0 |
 | [SS&C](ss-c.md) |  | 1 | 0 |
 | [StarTree](startree.md) | Series B | 2 | 0 |
 | [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
-| [Tailscale](tailscale.md) |  | 1 | 0 |
+| [Tailscale](tailscale.md) |  | 3 | 0 |
 | [Tensordyne](tensordyne.md) |  | 1 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
