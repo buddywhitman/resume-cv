@@ -54,6 +54,9 @@ SUSPECT_GAP_H = 6
 MAX_BODY = 300_000
 TIMEOUT_S = 15.0
 CLICK_TIMEOUT_S = 2.5
+# One posting, end to end: API probe, page fetch, redirects and the crawl-delay waits the
+# request hook adds. httpx's timeout is per read, so without this a slow host has no bound.
+CHECK_CAP_S = 45.0
 RECHECK_OPEN_H = 72          # an open row is checked again after this (sooner if clicked)
 RECHECK_UNKNOWN_H = 12
 
@@ -219,6 +222,12 @@ async def probe_many(rows: list, concurrency: int = 24, per_host: int = 2,
     budget a runner timeout discards every result, so nothing is ever verified - the failure
     this guards against. The per-host slot is taken before the global one: the other way round,
     a run of rows from one host parks every global slot behind that host's limit.
+
+    The budget also bounds probes already running: each check is cut at the deadline (and at
+    CHECK_CAP_S). Checking the deadline only before a probe starts was not enough: the
+    crawl-delay the request hook sleeps grows with a host's queue, so one probe begun just
+    before the deadline could sleep past the runner timeout and lose every finished result.
+    A probe cut by the budget is left out (it stays due); one cut by the cap is 'unknown'.
     """
     gate = asyncio.Semaphore(concurrency)
     hosts: dict[str, asyncio.Semaphore] = {}
@@ -229,9 +238,18 @@ async def probe_many(rows: list, concurrency: int = 24, per_host: int = 2,
             host = urlsplit(row["url"]).netloc.lower()
             hs = hosts.setdefault(host, asyncio.Semaphore(per_host))
             async with hs, gate:
-                if deadline is not None and time.monotonic() >= deadline:
-                    return
-                res = await check(client, row["url"])
+                cap = CHECK_CAP_S
+                if deadline is not None:
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        return
+                    cap = min(cap, left)
+                try:
+                    res = await asyncio.wait_for(check(client, row["url"]), cap)
+                except asyncio.TimeoutError:
+                    if deadline is not None and time.monotonic() >= deadline - 0.01:
+                        return
+                    res = {"state": UNKNOWN, "reason": "timeout", "http_status": None}
             out.append({**row, **res, "checked_ts": time.time()})
         await asyncio.gather(*(one(r) for r in rows))
     return out
