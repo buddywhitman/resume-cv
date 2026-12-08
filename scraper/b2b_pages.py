@@ -17,16 +17,20 @@ from __future__ import annotations
 import datetime
 import html
 
+import public_numbers
+
 SALES_EMAIL = "hello@guaqai.me"
 SALES_PHONE_DISPLAY = "+91 90030 37804"
 SALES_PHONE_TEL = "+919003037804"
 SLUG = "hiring-intelligence"
 
+# The headline counts and their date are public_numbers.SNAPSHOT, the one dated set every
+# static page cites; the panel figures below were measured on that same day.
 FACTS = {
-    "as_of": "2026-12-02",
-    "live_postings": 682_152,
-    "boards": 13_853,
-    "employers": 21_927,
+    "as_of": public_numbers.SNAPSHOT["as_of"],
+    "live_postings": public_numbers.SNAPSHOT["live_postings"],
+    "boards": public_numbers.SNAPSHOT["boards"],
+    "employers": public_numbers.SNAPSHOT["employers"],
     "tickers": 652,
     "ticker_share_pct": 53.1,
     "location_scopes": 175,

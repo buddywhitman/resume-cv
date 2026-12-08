@@ -11,7 +11,10 @@
 #
 #   scripts/beta/refresh_clone.sh          # URLs come from production's .env
 #   SRC_URL=... DST_URL=... scripts/beta/refresh_clone.sh
+#   scripts/beta/refresh_clone.sh --if-missing    # only when job_alerts_beta does not exist yet
 set -euo pipefail
+IF_MISSING=0
+[ "${1:-}" = "--if-missing" ] && IF_MISSING=1
 
 DATA_TABLES="jobs job_descriptions job_liveness target_health target_repairs source_windows company_daily company_entities panel_coverage intel_news_cache skill_candidates schema_meta"
 
@@ -33,24 +36,73 @@ if [ "$DST_DB" != "job_alerts_beta" ]; then echo "refusing: destination must be 
 
 ADMIN_URL=$(printf '%s' "$DST_URL" | sed -E 's#(/[^/?]+)(\?.*)?$#/postgres\2#')
 WORK=$(mktemp -d)
+chmod 777 "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 
+# The edge host has no PostgreSQL client (only postgresql-common's wrapper, which errors), so
+# the tools run from the official image on the host network, with the work dir mounted at the
+# same path. The client's major version must equal the server's: a newer pg_dump writes
+# settings an older server rejects on restore (17 emits SET transaction_timeout, which 16
+# does not know), so the image is picked from the server's own version. PG_IMAGE overrides.
+# Any working host client can read the server version; only one of the same major may dump.
+HOST_DUMP=$(command -v pg_dump 2>/dev/null || true)
+LOCAL_OK=""
+if [ -n "$HOST_DUMP" ] && "$HOST_DUMP" --version >/dev/null 2>&1; then LOCAL_OK=1; fi
+PG_IMAGE_SET="${PG_IMAGE:-}"
+PG_IMAGE="${PG_IMAGE:-postgres:17-alpine}"        # only for the version probe below
+pgtool() {
+  local tool="$1"; shift
+  if [ -n "$LOCAL_OK" ]; then nice -n 15 "$tool" "$@"
+  else nice -n 15 docker run --rm --network host -v "$WORK:$WORK" "$PG_IMAGE" "$tool" "$@"; fi
+}
+SRV_NUM=$(pgtool psql -tAc "SHOW server_version_num" -d "$SRC_URL" | tr -d '[:space:]')
+SRV_MAJOR=$(( ${SRV_NUM:-0} / 10000 ))
+if [ "$SRV_MAJOR" -lt 10 ]; then echo "could not read the server version (got '$SRV_NUM')" >&2; exit 1; fi
+PG_IMAGE="${PG_IMAGE_SET:-postgres:${SRV_MAJOR}-alpine}"
+if [ -n "$LOCAL_OK" ] && ! "$HOST_DUMP" --version | grep -qE " ${SRV_MAJOR}(\.|$| )"; then LOCAL_OK=""; fi
+if [ -n "$LOCAL_OK" ]; then CLIENT="host $HOST_DUMP"; else CLIENT="$PG_IMAGE"; fi
+echo "source server is PostgreSQL $SRV_MAJOR; client: $CLIENT"
+
+# "Missing" means no COMPLETE clone, not no database: the first beta deploy created
+# job_alerts_beta, died in pg_restore, and every later --if-missing run skipped the
+# half-built database because it existed. A clone counts only once the last step below has
+# stamped it, so an interrupted one is rebuilt on the next deploy.
+CLONE_MARK="beta clone complete"
+if [ "$IF_MISSING" = 1 ] && pgtool psql -tAc "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname='$DST_DB'" -d "$ADMIN_URL" | grep -q "$CLONE_MARK"; then
+  echo "$DST_DB holds a complete clone; nothing to do (run without --if-missing to rebuild it)"
+  exit 0
+fi
+
 echo "dumping schema of $SRC_DB"
-nice -n 15 pg_dump -Fc --schema-only --no-owner --no-privileges -n public -d "$SRC_URL" -f "$WORK/schema.dump"
+pgtool pg_dump -Fc --schema-only --no-owner --no-privileges -n public -d "$SRC_URL" -f "$WORK/schema.dump"
 
 echo "dumping rows of: $DATA_TABLES"
 TARGS=""
 for t in $DATA_TABLES; do TARGS="$TARGS -t public.$t"; done
 # shellcheck disable=SC2086
-nice -n 15 pg_dump -Fc --data-only --no-owner --no-privileges $TARGS -d "$SRC_URL" -f "$WORK/data.dump"
+pgtool pg_dump -Fc --data-only --no-owner --no-privileges $TARGS -d "$SRC_URL" -f "$WORK/data.dump"
 
 echo "recreating $DST_DB"
-psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
+pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
   -c "DROP DATABASE IF EXISTS $DST_DB WITH (FORCE);" \
   -c "CREATE DATABASE $DST_DB;"
+# The dump (-n public) recreates schema public; a fresh database already has it, and that one
+# error makes pg_restore exit non-zero, which under `set -e` stopped the run before any rows.
+pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "DROP SCHEMA public CASCADE;"
+# A -n public dump carries no CREATE EXTENSION, and the drop above removed any that lived in
+# public (pg_trgm backs the company/title trigram indexes), so recreate the source's own set.
+EXTS=$(pgtool psql -tAc "SELECT extname FROM pg_extension WHERE extname <> 'plpgsql' ORDER BY 1" -d "$SRC_URL")
+pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "CREATE SCHEMA public;"
+for ext in $EXTS; do
+  pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "CREATE EXTENSION IF NOT EXISTS \"$ext\" SCHEMA public;"
+done
+# The schema now exists, so its own CREATE SCHEMA entry is left out of the restore list.
+pgtool pg_restore -l "$WORK/schema.dump" | grep -vE '^[0-9]+; [0-9]+ [0-9]+ SCHEMA - public ' > "$WORK/schema.list"
 
 echo "restoring schema, then the public rows"
-pg_restore --no-owner --no-privileges -d "$DST_URL" "$WORK/schema.dump"
-pg_restore --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
+pgtool pg_restore --exit-on-error --no-owner --no-privileges -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
+pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
 
+pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
+  -c "COMMENT ON DATABASE \"$DST_DB\" IS '$CLONE_MARK: $(date -u +%Y-%m-%dT%H:%MZ) from $SRC_DB';"
 echo "done: $DST_DB holds the public index of $SRC_DB, nothing else"

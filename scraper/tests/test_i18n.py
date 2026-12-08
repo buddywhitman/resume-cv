@@ -77,14 +77,26 @@ class TestTheSuggestionIsOnlyASuggestion(unittest.TestCase):
     def test_declining_is_remembered(self):
         """Asked once. A bar that returns every visit is not a suggestion."""
         self.assertIn("LANG_ASKED_KEY", TEMPLATE)
-        i = TEMPLATE.index('$("langNo").onclick')
+        # Bound through the bar's own element, never $("langNo"): with two bars on the page
+        # that lookup wired the wrong one and the visible bar could not be dismissed.
+        i = TEMPLATE.index("no.onclick")
         self.assertIn("LANG_ASKED_KEY", TEMPLATE[i:i + 300])
+        self.assertNotIn('$("langNo")', TEMPLATE)
+        self.assertNotIn('$("langYes")', TEMPLATE)
 
     def test_the_bar_takes_focus(self):
         """A bar that appears outside the tab order cannot be dismissed by a keyboard
         user without hunting for it."""
         i = TEMPLATE.index("function maybeSuggestLang")
-        self.assertIn(".focus()", TEMPLATE[i:i + 1600])
+        body = TEMPLATE[i:TEMPLATE.index("\n}\n", i)]
+        self.assertIn("yes.focus()", body)
+
+    def test_only_one_bar_is_ever_built(self):
+        """maybeSuggestLang runs twice (timer, then the pricing response); the second call
+        must not stack another bar over the first."""
+        i = TEMPLATE.index("function maybeSuggestLang")
+        body = TEMPLATE[i:TEMPLATE.index("\n}\n", i)]
+        self.assertLess(body.index('querySelector(".lang-bar")'), body.index("createElement"))
 
     def test_a_manual_toggle_exists_on_both_surfaces(self):
         """Someone who declined, or who was never offered anything, still needs a way in

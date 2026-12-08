@@ -65,6 +65,8 @@ def lead_paras(row, data):
     o = data["orgs"][expansion(row)]
     rows = [r for r in o["local"] if r["skills"]]
     tot, ent = (sum(r[k] for r in o["local"]) for k in ("live", "entry"))
+    if seg == "edu" and row["country"] != "IN":
+        return abroad_paras(row, data, o, tot, ent)
     top = [f"{r['field']}: {r['live']:,} live, {r['entry']:,} entry level. Most named: "
            + ", ".join(f"{ACRONYMS.get(s, s)} {p}%" for s, p in r["skills"][:3]) for r in rows[:4]]
     intro = {"edu": "I run Employed. We read job openings directly from employers' own careers sites every day and turn them into a plain picture of what employers are asking for. Placement cells and academic teams can use it to see who is hiring at entry level and which skills to build into courses and training.",
@@ -75,6 +77,24 @@ def lead_paras(row, data):
         f"In {'the ' + o['area'] if o['area'].startswith('United') else o['area']} on {data['as_of']} we could classify {tot:,} live openings by field, {ent:,} of them entry level. The four largest fields:", top,
         "The attached report covers every field and the largest entry-level employers. Percentages are shares of tagged postings: demand named in adverts, not adoption or placements. Our history starts in September 2026.",
         f"Could you pass this to {who}? A free version for your own programmes or cities is one reply away, and universities and public bodies have a research plan with a free 30-day trial.",
+        "If you would rather not hear from us, reply \"no\" and I will not write again."]
+
+
+def abroad_paras(row, data, o, tot, ent):
+    """Careers services outside India: lead with entry-level roles that state visa sponsorship (employer's own words only)."""
+    vis = sum(r.get("visa", 0) for r in o["local"])
+    place = o["country"] if not o["country"].startswith("United") else "the " + o["country"]
+    stated = f"{vis:,} of them state that the employer sponsors a visa" if vis else "none of them state visa sponsorship in the posting text, and we count only what the posting says"
+    others = [f"{r['country']} {r['stated']:,}" for r in data.get("visa_by_country", []) if r["country"] != o["country"]][:3]
+    para = (f"In {place} on {data['as_of']} we could classify {tot:,} live openings by field from employers' own careers sites; {ent:,} are entry level "
+            f"(internship, new graduate or junior), and {stated}.")
+    if others:
+        para += " Entry-level postings that state sponsorship elsewhere: " + ", ".join(others) + "."
+    return f"{place[0].upper() + place[1:]}: entry-level roles and visa sponsorship stated, for your students", ["Hello,",
+        "I run Employed. We read job openings directly from employers' own careers sites every day. Careers and employability teams can use it to show international and domestic students which entry-level roles exist, which employers say they sponsor a visa, and which skills the postings name.",
+        para,
+        "The attached report breaks this down by field, with the skills named most and the largest entry-level employers. Percentages are shares of tagged postings: demand named in adverts, not placements or advice. Our history starts in September 2026, so it is a snapshot.",
+        "Could you pass this to the person who runs employer engagement or international careers? A free version cut to your own programmes, cities or cohorts is one reply away, and universities have a research plan with a free 30-day trial.",
         "If you would rather not hear from us, reply \"no\" and I will not write again."]
 
 
@@ -110,7 +130,7 @@ def build(slug, data):
     seg = slug["segment"] if isinstance(slug, dict) else "edu"
     if isinstance(slug, dict):
         subject, paras = lead_paras(slug, data)
-        o = {"country": {"IN": "India", "GB": "United Kingdom", "AU": "Australia", "AE": "United Kingdom", "SG": "United Kingdom", "IE": "United Kingdom"}.get(slug["country"], "")}
+        o = {"country": {"IN": "India", "GB": "United Kingdom", "AU": "Australia", "NZ": "Australia", "IE": "United Kingdom", "SG": "United Kingdom", "MY": "United Kingdom"}.get(slug["country"], "")}
         return render(subject, paras, o, seg)
     kind, _, opener = LEADS[slug]
     o = data["orgs"][slug]
