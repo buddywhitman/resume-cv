@@ -83,6 +83,13 @@ Use the `beta` deploy and register a synthetic employer and registered test emai
 
 Before adding production adapters, validate those controls on both Ashby and a second provider. Each adapter should expose the provider connection, application ID, requisition ID, posting ID when available, application-level source, submission time, eligibility answers and lifecycle state. The common workflow should grant referral attribution only after matching the expected source and opening in a verified provider record. Track ATS hiring status and actual start attestation separately and reconcile the ledger with a test invoice reference. Keep other ATS providers on outbound link tracking until their application-level source and lifecycle records pass the same controls.
 
+### Frappe HR staging adapter
+
+1. Register the staging org and its seats in Guaq Ops. Configure `EMPLOYER_FRAPPE_CONNECTIONS` in the beta secret store as a JSON object keyed by the Ops org key. Each entry has the HTTPS site `origin`, a dedicated read-only API `token` in key:secret format, and the Frappe site's IANA `timezone`. Grant reads of Job Opening, Job Applicant and the Employee fields needed to confirm the start. Register only the agreed pilot opening.
+2. Use a Frappe naming rule such as `HR-APP-2026-` plus a five-digit series for Job Applicants on the pilot site. The adapter stores these opaque IDs and rejects names that may contain an email address. Bind the Job Application form's source field to a server-validated pilot Job Applicant Source. Configure optional eligibility and GitHub field names on the role when the form stores those fields.
+3. In Ops use `frappe:<Job Opening ID>` as the requisition ID. Set its exact tagged URL on the Frappe site, with `job_title` and `source`. Submit the tagged and organic controls in separate browser contexts and enter their application IDs in Ops. After activation, submit a fresh application via `/go/<indexed-job-id>` and verify only that application gets an Employed referral badge. Attribution verifies the ATS channel.
+4. Check that Frappe shows the referred applicant as accepted and exactly one Employee in the opening's company is linked to that applicant with the actual joining date. An org admin attests that date in Employers. Ops checks for one payable row and records a synthetic invoice reference for a dry-run settlement. Repeat the transition and check that it still returns a single row. The dry run changes the ledger only.
+
 ## Build order and exit criteria
 
 | Slice | Deliverable and exit gate |

@@ -17175,7 +17175,9 @@ async function bootApp(){
         await registerDevice();
         $("view-landing").style.display = "none";
         state.profilePending = true;
-        $("view-app").style.display = "block"; enterApp();
+        var requestedScope = STAFF_INTEL ? intelWorkspaceScope() : {};
+        // The personal router replaces the URL with /feed and discards the Intel scope.
+        if (!requestedScope.org) { $("view-app").style.display = "block"; enterApp(); }
 
         // The header's Profile control shows the user's own avatar rather than a second
         // Clerk button beside our own tab - they were two controls for one idea. Clerk's
@@ -17214,6 +17216,7 @@ async function bootApp(){
           var oid = ev && ev.organization ? ev.organization.id : null;
           if (oid === _activeOrg) return;
           _activeOrg = oid;
+          if (requestedScope.org) return;
           if (ev.organization) {
             $("view-app").style.display = "none";
             $("view-org").style.display = "block";
@@ -17271,6 +17274,13 @@ async function bootApp(){
         var email = state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "user@local";
         var name = state.user.fullName || "User";
 
+        var requestedWorkspace = requestedScope.org ? authFetch("/api/workspaces")
+          .then(function(r){ return r.ok ? r.json() : {}; })
+          .then(function(d){
+            return (d.organizations || []).some(function(org){
+              return org.org_key === requestedScope.org && org.workspaces.includes(requestedScope.workspace);
+            });
+          }).catch(function(){ return false; }) : Promise.resolve(false);
         var loadProfile = function(attempt){
         authFetch("/api/user/profile?clerk_id=" + clerkId)
           .then(function(r){
@@ -17292,7 +17302,7 @@ async function bootApp(){
             }
             return r.json();
           })
-          .then(function(prof){
+          .then(async function(prof){
             if (!prof) return;
             state.profilePending = false;
             // The server could not verify who we are, so `prof` is a set of DEFAULTS,
@@ -17347,7 +17357,13 @@ async function bootApp(){
             if (prof.suspended) { showSuspended(prof.suspended, email); return; }
             handleUpgradeReturn();
 
-            if (STAFF_INTEL && (intelWorkspaceScope().org || state.role === "admin" || state.role === "analyst")) {
+            if (requestedScope.org && await requestedWorkspace) {
+              window.ORG_AUDIENCE = requestedScope.workspace;
+              enterIntel();
+              return;
+            }
+            if (requestedScope.org) { $("view-app").style.display = "block"; enterApp(); }
+            if (!requestedScope.org && STAFF_INTEL && (state.role === "admin" || state.role === "analyst")) {
               enterIntel();   // staff asked for the workspace with /?view=intel
             } else if (state.role === "admin") {
               // The OPS CONSOLE - accounts, scraper status, target health, risk queue.
@@ -17401,6 +17417,7 @@ async function bootApp(){
               return;
             }
             state.profilePending = false;
+            if (requestedScope.org) { $("view-app").style.display = "block"; enterApp(); }
             if (!state.onboarded) {
               state.ob.i = onboardingStepIndexFromUrl();
               $("obWrap").classList.add("on");
