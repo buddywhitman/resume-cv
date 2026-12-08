@@ -2343,6 +2343,8 @@ body.detail-open{overflow:hidden}
           <!-- Crawlable link into the public job hubs (job_hubs.py); the footer is shared
                with the docs, legal and blog pages, so every public page links in. -->
           <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
+          <!-- The same hubs drawn as maps (map_hubs.py): the shareable, visual twin. -->
+          <a href="/map" data-i18n="footer_jobs_map">Job map</a>
           <a href="/demo" data-i18n="footer_demo">Product demo</a>
           <a href="/hiring-intelligence" data-i18n="for_enterprise">Hiring intel</a>
         </div>
@@ -4368,6 +4370,7 @@ var I18N = {
     footer_col_company: "Company",
     footer_col_connect: "Connect",
     footer_jobs_by_country: "Jobs by country",
+    footer_jobs_map: "Job map",
     footer_demo: "Product demo",
     footer_tos: "Terms of Service",
     footer_privacy: "Privacy Policy",
@@ -4517,6 +4520,7 @@ var I18N = {
     footer_col_company: "Entreprise",
     footer_col_connect: "Contact",
     footer_jobs_by_country: "Emplois par pays",
+    footer_jobs_map: "Carte des emplois",
     footer_demo: "Démo du produit",
     footer_tos: "Conditions d’utilisation",
     footer_privacy: "Politique de confidentialité",
@@ -4666,6 +4670,7 @@ var I18N = {
     footer_col_company: "Unternehmen",
     footer_col_connect: "Kontakt",
     footer_jobs_by_country: "Jobs nach Land",
+    footer_jobs_map: "Jobkarte",
     footer_demo: "Produktdemo",
     footer_tos: "Nutzungsbedingungen",
     footer_privacy: "Datenschutzerklärung",
@@ -4815,6 +4820,7 @@ var I18N = {
     footer_col_company: "Empresa",
     footer_col_connect: "Contacto",
     footer_jobs_by_country: "Empleos por país",
+    footer_jobs_map: "Mapa de empleos",
     footer_demo: "Demo del producto",
     footer_tos: "Términos de servicio",
     footer_privacy: "Política de privacidad",
@@ -4964,6 +4970,7 @@ var I18N = {
     footer_col_company: "Empresa",
     footer_col_connect: "Contato",
     footer_jobs_by_country: "Vagas por país",
+    footer_jobs_map: "Mapa de vagas",
     footer_demo: "Demonstração do produto",
     footer_tos: "Termos de serviço",
     footer_privacy: "Política de privacidade",
@@ -5113,6 +5120,7 @@ var I18N = {
     footer_col_company: "Azienda",
     footer_col_connect: "Contatti",
     footer_jobs_by_country: "Lavori per paese",
+    footer_jobs_map: "Mappa dei lavori",
     footer_demo: "Demo del prodotto",
     footer_tos: "Termini di servizio",
     footer_privacy: "Informativa sulla privacy",
@@ -5262,6 +5270,7 @@ var I18N = {
     footer_col_company: "Bedrijf",
     footer_col_connect: "Contact",
     footer_jobs_by_country: "Vacatures per land",
+    footer_jobs_map: "Vacaturekaart",
     footer_demo: "Productdemo",
     footer_tos: "Servicevoorwaarden",
     footer_privacy: "Privacybeleid",
@@ -5411,6 +5420,7 @@ var I18N = {
     footer_col_company: "会社情報",
     footer_col_connect: "お問い合わせ",
     footer_jobs_by_country: "国別の求人",
+    footer_jobs_map: "求人マップ",
     footer_demo: "製品デモ",
     footer_tos: "利用規約",
     footer_privacy: "プライバシーポリシー",
@@ -5560,6 +5570,7 @@ var I18N = {
     footer_col_company: "公司",
     footer_col_connect: "联系方式",
     footer_jobs_by_country: "按国家/地区浏览职位",
+    footer_jobs_map: "职位地图",
     footer_demo: "产品演示",
     footer_tos: "服务条款",
     footer_privacy: "隐私政策",
@@ -5709,6 +5720,7 @@ var I18N = {
     footer_col_company: "회사",
     footer_col_connect: "연락처",
     footer_jobs_by_country: "국가별 채용",
+    footer_jobs_map: "채용 지도",
     footer_demo: "제품 데모",
     footer_tos: "이용약관",
     footer_privacy: "개인정보 처리방침",
@@ -5858,6 +5870,7 @@ var I18N = {
     footer_col_company: "Компания",
     footer_col_connect: "Связаться",
     footer_jobs_by_country: "Вакансии по странам",
+    footer_jobs_map: "Карта вакансий",
     footer_demo: "Демо продукта",
     footer_tos: "Условия использования",
     footer_privacy: "Политика конфиденциальности",
@@ -6007,6 +6020,7 @@ var I18N = {
     footer_col_company: "الشركة",
     footer_col_connect: "تواصل",
     footer_jobs_by_country: "وظائف حسب البلد",
+    footer_jobs_map: "خريطة الوظائف",
     footer_demo: "عرض توضيحي للمنتج",
     footer_tos: "شروط الخدمة",
     footer_privacy: "سياسة الخصوصية",
@@ -6156,6 +6170,7 @@ var I18N = {
     footer_col_company: "Perusahaan",
     footer_col_connect: "Kontak",
     footer_jobs_by_country: "Lowongan per negara",
+    footer_jobs_map: "Peta lowongan",
     footer_demo: "Demo produk",
     footer_tos: "Ketentuan Layanan",
     footer_privacy: "Kebijakan Privasi",
@@ -6305,6 +6320,7 @@ var I18N = {
     footer_col_company: "Công ty",
     footer_col_connect: "Liên hệ",
     footer_jobs_by_country: "Việc làm theo quốc gia",
+    footer_jobs_map: "Bản đồ việc làm",
     footer_demo: "Bản demo sản phẩm",
     footer_tos: "Điều khoản dịch vụ",
     footer_privacy: "Chính sách bảo mật",
@@ -6454,6 +6470,7 @@ var I18N = {
     footer_col_company: "Şirket",
     footer_col_connect: "İletişim",
     footer_jobs_by_country: "Ülkeye göre işler",
+    footer_jobs_map: "İş haritası",
     footer_demo: "Ürün demosu",
     footer_tos: "Hizmet Şartları",
     footer_privacy: "Gizlilik Politikası",
@@ -6603,6 +6620,7 @@ var I18N = {
     footer_col_company: "Firma",
     footer_col_connect: "Kontakt",
     footer_jobs_by_country: "Oferty według kraju",
+    footer_jobs_map: "Mapa ofert pracy",
     footer_demo: "Demo produktu",
     footer_tos: "Warunki korzystania z usługi",
     footer_privacy: "Polityka prywatności",
@@ -8014,6 +8032,12 @@ function setFeedView(v){
 }
 (function(){
   try { state.view = localStorage.getItem("guaq.feedView") || "table"; } catch (e) { state.view = "table"; }
+  // A link can open a given view (/feed?view=map from the public /map pages); it is
+  // remembered like a click on the view switch would be.
+  try {
+    var urlView = new URLSearchParams(location.search).get("view");
+    if (FEED_VIEWS.indexOf(urlView) > -1) setFeedView(urlView);
+  } catch (e) {}
   if (PHONE_MQ && PHONE_MQ.addEventListener) PHONE_MQ.addEventListener("change", function(){
     if (state.screen === "feed") renderList();
   });
