@@ -44,3 +44,4 @@ scraper/tests/_shots/
 
 # custom_site.py runtime validators and detail cache
 scraper/custom_site_state/
+shots_*/
