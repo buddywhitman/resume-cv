@@ -1,4 +1,5 @@
 import functools
+import freshness
 import gzip
 import itertools
 import os
@@ -44,9 +45,11 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
 import risk_engine
 import device_manager
 import organizations as orgs
+import audience_access
 from legal_pages import LEGAL_PAGES
 import connector_pages
 import b2b_pages
+import help_pages
 from blog_data import (
     BLOG_POSTS,
     BLOG_SLUGS,
@@ -79,6 +82,7 @@ import webhook_handlers
 from security_engine import verify_resend_webhook
 import public_api
 import resume_parser
+import public_numbers
 import taxonomy
 import inference
 import dodo_payments
@@ -154,6 +158,19 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 # deployment that never set this var - a real, silent monetization bug, not a hardening
 # nitpick. Local dev / CI must now set ENABLE_DEV_BYPASS=true explicitly.
 ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "false").lower() in ("true", "1", "yes")
+
+# The deploy channel. "beta" is the preview environment that every change reaches first
+# (docs/deployment/beta.md): a separate container and database with no personal data and no live
+# payment or email keys. It is never indexed and every page says so, so nobody mistakes it for
+# production. Anything else (unset) is production.
+APP_CHANNEL = os.getenv("APP_CHANNEL", "production").strip().lower()
+IS_BETA = APP_CHANNEL == "beta"
+_BETA_BADGE = (
+    '<div role="status" style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);'
+    'z-index:2147483000;background:#7c3aed;color:#fff;font:600 12px/1 system-ui,sans-serif;'
+    'padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.3);'
+    'pointer-events:none;letter-spacing:.02em">BETA - preview build, not production</div>'
+)
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@marketintel.local")
 # Where a suspended user is told to appeal. Shown on the block screen and in the appeal
@@ -304,19 +321,23 @@ def _single_flight(key: str):
 
 
 def _build_stats_live():
-    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok."""
+    """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok.
+
+    The numbers come from public_numbers.build(), the one definition every public page
+    shares. The original keys stay for existing readers; `numbers` carries the full set
+    with its as-of time."""
     total_jobs = total_targets = scraped_24h = 0
+    numbers = {}
     ok = False
     try:
         if db_pool:
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
-                    total_jobs = cur.fetchone()[0]
-                    cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
-                    total_targets = cur.fetchone()[0]
-                    # Active rows only: an inactive row re-touched by the purge is not a live listing.
+                    numbers = public_numbers.build(cur)
+                    total_jobs = numbers["live_postings"]
+                    total_targets = numbers["employers"]
+                    # Rows first seen in the last 24 hours ("fresh"), as before.
                     cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
                     scraped_24h = cur.fetchone()[0]
                 ok = True
@@ -324,8 +345,10 @@ def _build_stats_live():
                 db_pool.putconn(conn)
     except Exception as e:
         log.warning(f"Error fetching live stats: {e}")
+        numbers = {}
     return ({"total_jobs": total_jobs, "total_targets": total_targets,
-             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h}, ok)
+             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h,
+             "numbers": numbers}, ok)
 
 
 def _build_taxonomy_payload():
@@ -680,9 +703,16 @@ def intel_cached(conn, sub: str, query: dict):
 def intel_api(conn, name: str, params: dict, ent: dict):
     """(status, payload) for GET /v1/intel/<name>. Trial organisations see a capped history:
     every `days` parameter is clamped to their tier's `intel_history_days`."""
+    # An organisation key sees its audience's endpoints only (audience_access); the same rule
+    # as /api/intel/*, so a key cannot reach what the workspace hides.
+    actx = {"audience": ent.get("audience")} if ent.get("scope") == "organization" else None
     if not name:
         cap = ent.get("intel_history_days")
-        return 200, {"endpoints": {f"GET /v1/intel/{k}": v for k, v in INTEL_API_DOCS.items()},
+        if actx is not None and not actx["audience"]:
+            return 403, {"error": "workspace_pending", "message": audience_access.PENDING_MESSAGE}
+        visible = {k: v for k, v in INTEL_API_DOCS.items()
+                   if actx is None or audience_access.allowed(actx["audience"], k)}
+        return 200, {"endpoints": {f"GET /v1/intel/{k}": v for k, v in visible.items()},
                      "history_days": cap or "full panel",
                      "entity_keys": "T:<ticker>, P:<parent>, S:<GICS sector>, I:<industry> (append "
                                     "|sourced to drop inferred classifications), M:<market-cap band "
@@ -693,6 +723,9 @@ def intel_api(conn, name: str, params: dict, ent: dict):
     if name not in INTEL_API_DOCS:
         return 404, {"error": f"Unknown intel endpoint {name!r}.",
                      "endpoints": sorted(INTEL_API_DOCS)}
+    ok_aud, st_aud, body_aud = audience_access.decide(actx, name)
+    if not ok_aud:
+        return st_aud, body_aud
     q = {k: list(v) for k, v in (params or {}).items() if k != "api_key"}
     if ent.get("intel_history_days"):
         q = cap_intel_query(name, q, ent)
@@ -4657,7 +4690,8 @@ CARD_COLUMNS = ("id, target_id, company, title, url, location, job_id, posted_at
                 "clearance_req, employment_type, certifications, location_scope, work_arrangement, "
                 "visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, "
                 "is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, "
-                "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally").split(", ")
+                "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally, "
+                "is_aggregator").split(", ")
 
 
 def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -> dict:
@@ -4674,7 +4708,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
      # Appended to the SELECT rather than inserted mid-list, and unpacked in the
      # same place: this is positional, so a column added in the middle of one and
      # the end of the other silently shifts every field after it.
-     requires_local_residence, hires_globally) = row[:len(CARD_COLUMNS)]
+     requires_local_residence, hires_globally, is_aggregator) = row[:len(CARD_COLUMNS)]
 
     p_domain = industry_domain or "tech"
     r_level = rtype_raw or "internship"
@@ -4819,7 +4853,10 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         "role": title,
         "co": company,
         "brand": get_company_brand_color(company),
-        "logo_domain": guess_logo_domain(company, extract_domain_host(url)),
+        # A job board's logo is never shown as the employer's (design brief T3): for a row
+        # read from an aggregator the client draws the initial tile and says "via <board>".
+        "logo_domain": ("" if is_aggregator else guess_logo_domain(company, extract_domain_host(url))),
+        "via_board": bool(is_aggregator),
         # None when the source gave no location, not the fabricated string "Location
         # not specified" - that string was itself fabricated metadata of the exact
         # kind this codebase's own cards already refuse to show (see the "no
@@ -5552,6 +5589,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "employment_types": [e[0] for e in taxonomy.EMPLOYMENT_TYPES],
                     "cities": sorted(taxonomy.CITY_ALIASES),
                 }
+                # Data age per source, so a caller can tell how stale an answer may be.
+                with conn.cursor() as _fc:
+                    payload["freshness"] = freshness.get(_fc)
             else:
                 self.send_json({"error": f"Unknown endpoint /v1/{sub}",
                                 "endpoints": api_index()["endpoints"]}, status=404)
@@ -5984,10 +6024,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return role, None, False
         if clerk_id not in SYNTHETIC_IDENTITIES:
             seat = org_membership(conn, clerk_id)
-            if seat and seat.get("role") in ("org_admin", "analyst"):
+            # A viewer seat reads the workspace too ("may only look"); what it cannot do is
+            # administer the organisation, which no intel route does.
+            if seat and seat.get("role") in ("org_admin", "analyst", "viewer"):
                 if seat.get("trial_expired"):
                     return None, None, True
-                return "analyst", seat.get("entitlements") or {}, False
+                # A seat (never staff) carries its org's audience: the endpoint gate in
+                # audience_access reads it from here, and `seat_ent is None` means staff.
+                return ("analyst", dict(seat.get("entitlements") or {}, audience=seat.get("audience"),
+                                        seat=True), False)
         return ("analyst" if ENABLE_DEV_BYPASS else None), None, False
 
     def platform_role(self, cur, clerk_id: str) -> str:
@@ -6241,6 +6286,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
     _gzip_cache: dict = {}
 
     def send_html(self, html: str, status=200):
+        if IS_BETA and "</body>" in html:
+            html = html.replace("</body>", _BETA_BADGE + "</body>", 1)
         body_bytes = html.encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
         key = hashlib.sha1(body_bytes).digest()
@@ -6331,6 +6378,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
                                                "payment=(), usb=()")
+        if IS_BETA:
+            self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
+            self.send_header("X-App-Channel", "beta")
 
     def send_text(self, text: str, content_type: str, max_age: int = 0, allow_cors: bool = False):
         """Small public text resources (robots.txt, sitemap.xml, favicon, blog feeds). Cacheable,
@@ -6864,6 +6914,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(render_b2b_page(path.split("/")[-1]))
             return
 
+        # Help guides: public, no customer data (help_pages.py). /help/center.js is the in-product layer.
+        elif path == "/help/center.js":
+            self.send_text(help_pages.CENTER_JS, "application/javascript; charset=utf-8", max_age=300)
+            return
+        elif path.rstrip("/") == "/help" or (path.rstrip("/").startswith("/help/")
+                                               and path.rstrip("/").split("/")[-1] in ("basics", *help_pages.slugs())):
+            if path != "/help" and path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", path.rstrip("/"))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._cache_public = 600
+            which = path.rstrip("/").split("/")[-1]
+            self.send_html(render_help_page("" if which == "help" else which))
+            return
+
         # Marketplace-facing pages: connector documentation and support. Public, like /docs.
         elif path in ("/connectors", "/connectors/", "/docs/mcp", "/docs/mcp/"):
             if path.startswith("/docs/"):
@@ -6976,7 +7043,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._handle_go(path[len("/go/"):], query)
             return
         elif path == "/robots.txt":
-            self.send_text(ROBOTS_TXT, "text/plain; charset=utf-8", max_age=86400)
+            self.send_text("User-agent: *\nDisallow: /\n" if IS_BETA else ROBOTS_TXT,
+                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 86400)
             return
 
         elif path == "/sitemap.xml":
@@ -7208,6 +7276,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             user_info["organization"] = {
                                 "org_key": _m["org_key"], "name": _m["name"],
                                 "tier": _m["tier"], "role": _m["role"],
+                                "audience": orgs.clean_audience(_m.get("audience")),
                                 "entitlements": _m["entitlements"],
                             }
                             # An analyst seat reaches the intelligence workspace; a viewer
@@ -7875,6 +7944,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Guarded, unlike /api/org/hiring-intel which answers 200 to any anonymous curl
         # and ignores its own org_id. These re-check the role on the server every time:
         # the browser's copy is a routing hint, never an authorisation.
+        elif path == "/api/help":
+            # In-product help for the caller's own audience only. Staff pick one with ?persona=.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            conn = None
+            try:
+                if not db_pool:
+                    self.send_json({"error": "database unavailable"}, status=503)
+                    return
+                conn = db_pool.getconn()
+                role, seat_ent, _trial_ended = self.intel_gate(conn, clerk_id)
+                if role is None and seat_ent is None:
+                    self.send_json(INTEL_FORBIDDEN, status=403)
+                    return
+                if seat_ent is None:
+                    persona = (query.get("persona", [""])[0] or "edu")
+                    aud = {v: k for k, v in orgs.AUDIENCE_PERSONA.items()}.get(persona)
+                else:
+                    aud = seat_ent.get("audience")
+                    if not aud:
+                        self.send_json(dict(audience_access.decide({"audience": None}, "roles")[2]), status=403)
+                        return
+                if aud not in help_pages.C.GUIDES:
+                    self.send_json({"error": "unknown audience"}, status=400)
+                    return
+                self.send_json(help_pages.payload(aud))
+            finally:
+                if conn is not None:
+                    db_pool.putconn(conn)
+            return
         elif path.startswith("/api/intel/"):
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             conn = None
@@ -7892,6 +7990,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         self.send_json(INTEL_FORBIDDEN, status=403)
                     return
                 sub = path[len("/api/intel/"):].strip("/")
+                # Audience gate, before anything is read: a seat sees its own workspace's
+                # endpoints only (audience_access), by URL as much as by tab. Staff pass.
+                ok_aud, st_aud, body_aud = audience_access.decide(
+                    None if seat_ent is None else {"audience": seat_ent.get("audience")}, sub)
+                if not ok_aud:
+                    self.send_json(body_aud, status=st_aud)
+                    return
                 if seat_ent and seat_ent.get("intel_history_days"):
                     # A trial seat sees what the /v1 API shows a trial: the last N days only.
                     query = cap_intel_query(sub, query, seat_ent)
@@ -7903,8 +8008,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         return
                 if sub == "settings":
                     import intel as _intel
+                    aud = (seat_ent or {}).get("audience")
                     self.send_json({"settings": _intel.get_settings(conn, clerk_id),
-                                    "role": role})
+                                    "role": role,
+                                    # What the workspace may show this caller. `locked` seats see
+                                    # one audience; staff (locked False) keep every workspace.
+                                    "audience": aud,
+                                    "persona": orgs.AUDIENCE_PERSONA.get(aud),
+                                    "audience_label": orgs.AUDIENCE_LABELS.get(aud),
+                                    "locked": seat_ent is not None,
+                                    "pending": seat_ent is not None and not aud,
+                                    "pending_message": (audience_access.PENDING_MESSAGE
+                                                        if seat_ent is not None and not aud else None)})
                     return
                 status, payload = intel_cached(conn, sub, query)
                 if status != 200:
@@ -7933,7 +8048,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                "roles": list(orgs.ROLES), "tiers": orgs.TIERS}
                 else:
                     payload = {"organizations": orgs.list_orgs(conn),
-                               "roles": list(orgs.ROLES), "tiers": orgs.TIERS}
+                               "roles": list(orgs.ROLES), "tiers": orgs.TIERS,
+                               "audiences": [{"key": a, "label": orgs.AUDIENCE_LABELS[a]}
+                                             for a in orgs.AUDIENCES]}
                 self.send_json(payload)
             except Exception as e:
                 log.warning("admin orgs list failed: %s", e)
@@ -8172,7 +8289,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         with _gc.cursor() as _cur:
                             allowed = self.platform_role(_cur, clerk_id) in ("admin", "analyst")
                         _gc.commit()
-                        allowed = allowed or bool(org_membership(_gc, clerk_id))
+                        if not allowed:
+                            # Market aggregates are the public-markets workspace's data.
+                            _m = org_membership(_gc, clerk_id)
+                            allowed = bool(_m) and _m.get("audience") == "public_markets"
                     finally:
                         db_pool.putconn(_gc)
                 if not allowed:
@@ -9061,14 +9181,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out["repairs"] = [{"key": o or "pending", "n": n} for o, n in rows(
                         "SELECT outcome, COUNT(*) FROM target_repairs GROUP BY 1 ORDER BY 2 DESC")]
 
+                    # Bucketed by `last_seen_at` (last confirmed on the employer board), NOT
+                    # `scraped_at`: that is the first-insert time, so a role listed for months and
+                    # re-confirmed every scan read as "over 30 days" and the console showed ~410k
+                    # stale rows when ~53k were genuinely unconfirmed (staleness audit, 2026-12).
                     out["freshness"] = [{"key": b, "n": n} for b, n in rows(
                         "SELECT CASE"
-                        "   WHEN scraped_at > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
-                        "   WHEN scraped_at > NOW() - INTERVAL '30 days' THEN '7-30 days'"
+                        "   WHEN seen > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
+                        "   WHEN seen > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
+                        "   WHEN seen > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
+                        "   WHEN seen > NOW() - INTERVAL '30 days' THEN '7-30 days'"
                         "   ELSE 'over 30 days' END, COUNT(*)"
-                        " FROM jobs WHERE is_active GROUP BY 1 ORDER BY 2 DESC")]
+                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs WHERE is_active) t"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+                    # Rows nothing is confirming, by why: the board diff only retires a row when its
+                    # own target scraped cleanly, so these sit active until something else acts.
+                    out["unconfirmed"] = [{"key": k, "n": n} for k, n in rows(
+                        "SELECT CASE WHEN h.target_id IS NULL THEN 'target not scanned (orphaned)'"
+                        "            WHEN h.status = 'ok' THEN 'target healthy (diff will retire)'"
+                        "            ELSE 'target failing (' || COALESCE(h.status, '?') || ')' END, COUNT(*)"
+                        " FROM jobs j LEFT JOIN target_health h ON h.target_id = j.target_id"
+                        " WHERE j.is_active AND COALESCE(j.last_seen_at, j.scraped_at) < NOW() - INTERVAL '7 days'"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+                    out["read_freshness"] = freshness.get(cur)
                     lr = rows("SELECT MAX(last_run_at) FROM target_health")
                     out["last_scrape"] = lr[0][0].isoformat() if lr and lr[0][0] else None
 
@@ -11136,8 +11271,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         created_by=ADMIN_EMAIL,
                         seats=body.get("seats"),
                         deal_ref=body.get("deal_ref", ""),
-                        slug=body.get("slug", ""))
+                        slug=body.get("slug", ""),
+                        audience=body.get("audience", ""))
                     self.send_json({"organization": org})
+                elif action == "audience":
+                    if not orgs.set_audience(conn, body.get("org_key", ""), body.get("audience", "")):
+                        self.send_json({"error": "organisation not found"}, 404)
+                    else:
+                        self.send_json({"organizations": orgs.list_orgs(conn)})
                 elif action == "seats":
                     org_key = body.get("org_key", "")
                     if body.get("suspend") is not None:
@@ -12152,7 +12293,7 @@ _LEGAL_LANG_JS = """
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
-_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;padding:12px 14px;background:#111;color:#fff;border:2px solid #fff;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap;align-items:center\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:#bef264">Details</a></span><button type="button" data-c="denied" style="padding:6px 12px;font:inherit;cursor:pointer">Decline</button><button type="button" data-c="granted" style="padding:6px 12px;font:inherit;cursor:pointer;background:#bef264;border:0">Accept</button>\';\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();if(c===\'granted\')load()};\ndocument.body.appendChild(b)}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
+_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nvar dk=window.matchMedia&&matchMedia(\'(prefers-color-scheme: dark)\').matches,bg=dk?\'#1b1916\':\'#FFF9EC\',fg=dk?\'#FFF9EC\':\'#14120f\';\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:120px;overflow:auto;margin:0 auto;padding:10px 12px;background:\'+bg+\';color:\'+fg+\';border:2px solid \'+fg+\';border-radius:10px;box-shadow:4px 4px 0 \'+fg+\';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box\';\nvar bs=\'padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid \'+fg+\';min-height:36px;\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><button type="button" data-c="denied" style="\'+bs+\'background:\'+bg+\';color:\'+fg+\'">Decline</button><button type="button" data-c="granted" style="\'+bs+\'background:#CCFF33;color:#14120f">Accept</button>\';\nvar pad=document.body.style.paddingBottom;\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c===\'granted\')load()};\ndocument.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+\'px\'}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
 # /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
 # it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
 DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
@@ -12330,6 +12471,25 @@ def _render_b2b_page(audience, today):
                              header=_B2B_HEADER)
 
 
+def render_help_page(which=""):
+    return _render_help_page(which, datetime.date.today())
+
+
+@functools.lru_cache(maxsize=16)
+def _render_help_page(which, today):
+    """/help, /help/basics and /help/<audience>: help_pages.py in the site shell, full width."""
+    if which == "":
+        title, description, body, ld = help_pages.index_page(PUBLIC_BASE_URL)
+    elif which == "basics":
+        title, description, body, ld = help_pages.basics_page(PUBLIC_BASE_URL)
+    else:
+        title, description, body, ld = help_pages.guide_page(which, PUBLIC_BASE_URL)
+    slug = help_pages.SLUG + ("/" + which if which else "")
+    return _render_site_page(slug, title, description, body, jsonld=ld,
+                             wide=True, extra_css=b2b_pages.PAGE_CSS + help_pages.PAGE_CSS,
+                             default_light=True, header=_B2B_HEADER)
+
+
 def render_connector_page(which):
     """/connectors (connector documentation) and /support, in the site shell."""
     build = connector_pages.connectors_page if which == "connectors" else connector_pages.support_page
@@ -12378,7 +12538,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
@@ -12475,13 +12635,15 @@ def llms_txt() -> str:
         trial = (f"- Free API trial until {last.day} {last:%B %Y}: free accounts get "
                  f"{api_keys.FREE_TRIAL_CALLS} API / connector calls in total\n")
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
-            .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL)))
+            .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
+                     + help_pages.llms_lines(PUBLIC_BASE_URL)))
 
 
 def llms_full_markdown() -> str:
     """Concatenate API docs and all published blog posts for agent ingestion."""
     parts = [docs_markdown()]
-    parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL))
+    parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
+                 + help_pages.llms_lines(PUBLIC_BASE_URL))
     if BLOG_SLUGS:
         parts.append("\n\n---\n\n# Research & Blog Reports\n")
         for slug in BLOG_SLUGS:
@@ -12509,6 +12671,8 @@ def generate_sitemap_xml() -> str:
         "<changefreq>weekly</changefreq><priority>0.8</priority></url>",
         *(f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence/{s}</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
           "<changefreq>weekly</changefreq><priority>0.7</priority></url>" for s in b2b_pages.AUDIENCE_SLUGS),
+        *(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
+          for p in help_pages.sitemap_paths()),
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]
@@ -12848,7 +13012,7 @@ def render_blog_hub(active_tag=None) -> str:
 <main class="blog-hub">
   <section class="blog-hero">
     <h1>Engineering &amp; Labor Market Intelligence</h1>
-    <p>Empirical analyses of 460k+ live jobs, 17 ATS platforms, and global tech hiring dynamics.</p>
+    <p>Empirical analyses of live hiring, read from {public_numbers.boards_phrase()}. Each post states the date of the data it uses.</p>
   </section>
   <nav class="blog-tags-nav" aria-label="Topic filter">
     {tags_html}
@@ -13522,6 +13686,22 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       (note ? '<div class="note">'+esc(note)+'</div>' : '') + '</div>';
   }
 
+  // How recently boards were READ (not when postings were first seen): the number that says
+  // whether "nothing new today" means the market was quiet or the crawler was.
+  function readFreshness(){
+    var f = D.read_freshness || {};
+    if (!f.targets) return "";
+    var share = f.share_read_24h == null ? "n/a" : Math.round(f.share_read_24h*100) + "%";
+    var rows = [
+      {key: "targets read OK in 24h (" + share + ")", n: f.targets_read_24h},
+      {key: "targets not read in 24h", n: Math.max(0, f.targets - f.targets_read_24h)}
+    ];
+    var days = (f.first_seen_per_day || []).map(function(d){ return {key: "first seen " + d.day, n: d.first_seen}; });
+    return '<div class="sect">Board reads (median last-read age ' + (f.median_age_hours==null?"n/a":f.median_age_hours+"h") +
+      ', p90 ' + (f.p90_age_hours==null?"n/a":f.p90_age_hours+"h") + ')</div>' + bars(rows) +
+      '<div class="sect">Postings first seen per day</div>' + bars(days);
+  }
+
   function render(){
     var t = D.totals || {};
     document.getElementById("lastScrape").textContent =
@@ -13531,7 +13711,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
     document.getElementById("kpis").innerHTML =
       kpi("Live roles", num(t.active_jobs), num(t.companies)+" companies") +
-      kpi("Added 24h", num(t.added_24h), num(t.added_7d)+" in 7 days") +
+      kpi("First seen 24h", num(t.added_24h), num(t.added_7d)+" in 7 days · "+((D.read_freshness||{}).share_read_24h==null?"":Math.round(D.read_freshness.share_read_24h*100)+"% of boards read in 24h")) +
       kpi("Targets", num(t.targets_configured), "configured sources") +
       kpi("Users", num(t.users), num(t.onboarded)+" onboarded · "+num(t.pro_users)+" pro") +
       kpi("Denylisted", num((D.risk_totals||{}).denylisted), num((D.risk_totals||{}).shared_devices)+" shared devices");
@@ -13554,7 +13734,9 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       { tone: broken ? "bad" : "ok", text: broken ? (broken+" failing") : "all reachable" },
       '<div class="grid2"><div>' +
         '<div class="sect">Target status</div>' + bars(st) +
-        '<div class="sect">Index freshness</div>' + bars(D.freshness) +
+        '<div class="sect">Index freshness (last confirmed on the employer board)</div>' + bars(D.freshness) +
+        ((D.unconfirmed||[]).length ? '<div class="sect">Unconfirmed 7d+ by cause</div>' + bars(D.unconfirmed) : '') +
+        readFreshness() +
       '</div><div>' +
         '<div class="sect">Repairs applied</div>' + bars(D.repairs) +
         (pendingRepairs
@@ -13657,6 +13839,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<input id="orgDeal" placeholder="Deal ref (receipt / agreement no.)">' +
         '<input id="orgSlug" placeholder="URL slug (optional, e.g. acme-corp)" maxlength="48">' +
         '<select id="orgTier"></select>' +
+        '<select id="orgAudience" title="Which workspace this organisation sees"></select>' +
         '<button class="abtn" id="orgCreate">Create</button>' +
       '</div>' +
       '<div id="orgErr" class="note" role="alert" style="color:var(--bad)"></div>' +
@@ -13780,13 +13963,23 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           return '<option value="'+esc(t)+'">'+esc(t)+' ('+tiers[t].seats+' seats)</option>';
         }).join("");
       }
+      var auds = data.audiences || [];
+      var asel = document.getElementById("orgAudience");
+      if (asel && !asel.options.length) {
+        asel.innerHTML = '<option value="">Audience: not set yet</option>' + auds.map(function(a){
+          return '<option value="'+esc(a.key)+'">'+esc(a.label)+'</option>';
+        }).join("");
+      }
+      var audLabel = {}; auds.forEach(function(a){ audLabel[a.key] = a.label; });
       var orgs = data.organizations || [];
       var box = document.getElementById("orgBox");
       if (!orgs.length) { box.className = "empty"; box.textContent = "No organisations yet."; return; }
       box.className = "";
       box.innerHTML = orgs.map(function(o){
         return '<details class="orgrow"><summary><b>' + esc(o.name) + '</b> ' +
-          '<span class="hint">' + esc(o.tier) + ' · seats ' + fmtSeats(o) + ' · ' +
+          '<span class="hint">' + (o.audience ? '<b>' + esc(audLabel[o.audience] || o.audience) + '</b>'
+            : '<b class="warn">NO AUDIENCE (seats see a set-up screen)</b>') + ' · ' +
+          esc(o.tier) + ' · seats ' + fmtSeats(o) + ' · ' +
           esc(o.billing_email || "no billing email") +
           (o.deal_ref ? ' · deal ' + esc(o.deal_ref) : '') +
           (o.tier === 'trial' && o.trial_ends_at ? (o.trial_expired ? ' · TRIAL ENDED ' : ' · trial ends ') +
@@ -13806,6 +13999,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 }).join("") +
               '</select>' +
               '<button class="abtn tierSet">Change tier</button>' +
+              '<select class="audSel">' + '<option value="">not set</option>' + auds.map(function(a){
+                return '<option value="'+esc(a.key)+'"'+(a.key===o.audience?" selected":"")+'>'+esc(a.label)+'</option>';
+              }).join("") + '</select>' +
+              '<button class="abtn audSet">Set audience</button>' +
               (o.tier === 'trial' ? '<button class="abtn trialExtend">Extend trial 14 days</button>' : '') +
               '<button class="abtn orgSuspend" data-suspend="' + (o.suspended ? '0' : '1') + '">' +
                 (o.suspended ? 'Reinstate org' : 'Suspend org') + '</button>' +
@@ -13869,7 +14066,9 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           name: document.getElementById("orgName").value.trim(),
           billing_email: document.getElementById("orgEmail").value.trim(),
           tier: document.getElementById("orgTier").value,
+          audience: (document.getElementById("orgAudience") || {value: ""}).value,
           deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim(),
+          audience: (document.getElementById("orgAudience") || {value: ""}).value,
           slug: (document.getElementById("orgSlug") || {value: ""}).value.trim()
         }, function(){ loadOrgs(); });
       }
@@ -13905,6 +14104,14 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         var body6 = t.closest(".orgbody");
         if (!confirm("Remove this organisation? Every seat is deactivated and its members are taken out of Clerk. The Clerk organisation is kept.")) return;
         postOrg("/api/admin/orgs/remove", {org_key: body6.dataset.org}, function(){ loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("audSet")) {
+        var body7 = t.closest(".orgbody");
+        var newAud = body7.querySelector(".audSel").value;
+        if (!newAud && !confirm("Clear the audience? Every seat in this organisation will see a set-up screen.")) return;
+        postOrg("/api/admin/orgs/audience", {
+          org_key: body7.dataset.org, audience: newAud
+        }, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("tierSet")) {
         var body3 = t.closest(".orgbody");

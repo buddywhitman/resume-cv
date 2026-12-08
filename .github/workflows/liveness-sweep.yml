@@ -14,6 +14,10 @@ name: Liveness sweep (taken-down postings)
 #                                    to research_ledger.
 # Worst case per hosted run is its timeout (8 min): 2 runs a day is at most ~480 minutes, and the
 # ceiling stops scheduled work first when CI is burning the month. No DB credential in GitHub.
+# The probe carries its own wall-clock budget (--budget-seconds) a little under the job timeout,
+# so it stops starting probes, writes what finished and exits 0. Before that, a run that did not
+# finish was killed by the timeout and its artifact (and every result) was thrown away: nothing
+# was ever verified and ~16 hosted minutes a day were spent for nothing.
 # With the edge node offline nothing starts (no database to read), which costs nothing.
 
 on:
@@ -108,8 +112,9 @@ jobs:
         run: |
           python3 -m pip install -q httpx==0.26.0 python-dotenv==1.0.1
           cd scraper && python3 liveness.py probe --in ../liveness-candidates.jsonl \
-            --out ../liveness-results.jsonl --concurrency 24 --per-host 2
+            --out ../liveness-results.jsonl --concurrency 24 --per-host 2 --budget-seconds 330
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: liveness-results
           path: liveness-results.jsonl
@@ -124,9 +129,10 @@ jobs:
       - name: Probe at low concurrency (the hosted budget is spent)
         run: |
           docker exec -w /app job-scraper-worker sh -c \
-            'nice -n 15 python liveness.py probe --in /app/relay/liveness-candidates.jsonl --out /app/relay/liveness-results-edge.jsonl --concurrency 4 --per-host 1'
+            'nice -n 15 python liveness.py probe --in /app/relay/liveness-candidates.jsonl --out /app/relay/liveness-results-edge.jsonl --concurrency 4 --per-host 1 --budget-seconds 1800'
       - run: cp "$RELAY/liveness-results-edge.jsonl" ./liveness-results.jsonl
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: liveness-results
           path: liveness-results.jsonl

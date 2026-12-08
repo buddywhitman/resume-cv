@@ -340,6 +340,33 @@
   is a slow OOM on a public launch. Both sorts interleave companies within a tie band (score for "match",
   hour-of-discovery for "fresh") so one tenant's batch scrape cannot fill page one.
 
+## Public numbers (2026-12-07)
+
+Every headline count a visitor or an AI host reads comes from `scraper/public_numbers.py`. Before
+this, the blog hub said "460k+ live jobs", the MCP server and every plugin listing "about 5,000
+employers", the marquee "4,962+ career pages" and the landing markup "42,000+" / "4,000+", all
+true once and none dated.
+
+- **Live set**: `public_numbers.build(cur)`, served as `numbers` in `/api/stats/live` (cached
+  15 minutes, never a fallback number on a failed read). The landing caption, footer, stat
+  tiles, eyebrow and marquee read it, and stay hidden until it reports a positive figure.
+  - `live_postings`: active rows.
+  - `employers`: distinct employer names among them.
+  - `boards_live`: targets whose last successful read is within 7 days.
+  - `ats_families`: distinct scrape methods among those.
+  - `countries`: distinct codes in `location_scopes`.
+  - `checked_24h`: active rows confirmed on their board (`COALESCE(last_seen_at, scraped_at)`) in 24 hours.
+  - `as_of`.
+- **Dated set**: `public_numbers.SNAPSHOT`, for copy that cannot query: the b2b `FACTS` headline
+  counts, the connector page, the blog hub, `guaq_mcp.py` (stdlib-only, so a literal pinned
+  by test) and `plugins/scripts/build.py`. Each sentence is built with `boards_phrase()`, which
+  rounds down and carries the month, so a reader can tell a dated figure from a live one.
+  Refresh SNAPSHOT from `build()` when the copy is re-cut, then `python plugins/scripts/build.py write`.
+- **Locale**: numbers format in the chosen UI language, or the browser's locale on English.
+  They were hard-coded `'en-IN'`, so a French visitor read "6,82,152".
+- **Guard**: `tests/test_public_numbers.py` greps the template's visible text and script strings,
+  the blog hub, the connector page, the MCP text and every plugin listing for an undated count.
+
 ## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
 
 Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,
@@ -700,6 +727,15 @@ route through `dashboard._intel_compute` -> `labour_market.compute`, so they sha
   `via: none` when nothing matches at all. `tests/test_labour_market.py` pins them to real vocabulary.
 * Settings keys `persona`, `persona_prefs`, `tours_done`, `taught_skills`, `concepts` and the 16
   persona tab ids are validated in `intel.clean_settings` / `intel.TABS`.
+
+## Audience lock and help (2026-12-07)
+
+Org seats are locked to the audience staff tagged on the organisation; see
+`docs/b2b-personas.md` ("Audience tagging, enforcement and help"). In `dashboard.py`: `intel_gate`
+returns `audience` and `seat=True` for a seat (staff get `seat_ent=None`), `audience_access.decide`
+runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/api/help`,
+`/help*` and `/help/center.js` are served. `dashboard_template.html` carries only the lock
+(`iaAudienceLoad`, `iaAudienceApply`, `iaHelpLoad`); the help layer is the separate script.
 
 ## B2B page and org tier enforcement (2026-11-16)
 - **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror `docs/gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.

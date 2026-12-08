@@ -62,8 +62,8 @@ SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "
 # descriptions carry no instructions about model behaviour. Confirmation before a write comes
 # from the annotations (readOnlyHint/destructiveHint), which the hosts act on themselves.
 INSTRUCTIONS = (
-    "Employed indexes live job postings read from about 5,000 employers' own "
-    "applicant-tracking systems. "
+    "Employed indexes live job postings read from employers' own applicant-tracking "
+    "systems: over 13,000 employer boards (December 2026). "
     "Job search: count_jobs answers 'how many' questions, search_jobs lists matching roles, "
     "get_job opens one posting, list_companies and company_profile describe employers, and "
     "api_meta lists the accepted filter values. Visa sponsorship marked 'likely' is an "
@@ -130,7 +130,7 @@ TOOLS = [
         "title": "Search live jobs",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to find specific open roles. Searches live job postings "
-                       "read from ~5,000 employers' own application systems and returns "
+                       "read from employers' own application systems, over 13,000 employer boards (December 2026), and returns "
                        "at most 50 rows (title, employer, location, seniority, posted "
                        "date, visa signal, apply url) plus has_more/next_cursor. "
                        "count_jobs gives the total for the same filters.",

@@ -17,8 +17,12 @@ class Intervals(unittest.TestCase):
         self.assertEqual(S.quiet_interval_hours(0.5), 0.0)
         self.assertEqual(S.quiet_interval_hours(3), 16.0)
         self.assertEqual(S.quiet_interval_hours(10), 24.0)
-        self.assertEqual(S.quiet_interval_hours(90), 48.0)
-        self.assertEqual(S.quiet_interval_hours(None), 48.0)
+        # No board waits longer than MAX_READ_INTERVAL_HOURS (daily): it used to be 48h and
+        # left 79% of targets unread for two days at the median (audit 2026-12-06).
+        self.assertEqual(S.quiet_interval_hours(90), 24.0)
+        self.assertEqual(S.quiet_interval_hours(None), 24.0)
+        self.assertLessEqual(max(S.quiet_interval_hours(d) for d in (0.1, 1, 3, 9, 40, 400, None)),
+                             S.MAX_READ_INTERVAL_HOURS)
 
 
 class Filter(unittest.TestCase):

@@ -13,17 +13,24 @@ name: Scraper CI
 #   - the secret scan is a step of unit-tests here (every job bills at least one whole minute)
 #     and its own workflow on the self-hosted runner
 #   - path filters below, and a timeout on every hosted job
+#   - (2026-12-06, Free plan = 2,000/month; Dec 1-6 ran at ~2,400/month) a push to main that
+#     merges a pull request whose head already passed all three suites (`full-ci` label), with
+#     no watched file different from that head, skips the suites and only deploys
+#     (scripts/ci_already_tested.sh)
 # If the quota runs out again: remove push/pull_request below, deploy with
 # scripts/deploy_manual.sh, and run the suites locally (ship-and-verify skill).
 on:
   push:
-    branches: [main]
+    # `beta` is the preview channel every change reaches first (docs/deployment/beta.md); `main`
+    # is promoted from it at a much lower frequency and is the only branch that deploys production.
+    branches: [main, beta]
     paths:
       - "scraper/**"
       - "!scraper/**/*.md"
       - "deploy.ps1"
       - "scripts/deploy_manual.sh"
       - "scripts/secret_scan.sh"
+      - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
   pull_request:
     paths:
@@ -32,6 +39,7 @@ on:
       - "deploy.ps1"
       - "scripts/deploy_manual.sh"
       - "scripts/secret_scan.sh"
+      - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
   # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
   # workflows; it dispatches this one instead, and the deploy job accepts that event.
@@ -44,21 +52,49 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/beta' }}
 
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      tested: ${{ steps.prior.outputs.tested }}
+      heavy: ${{ steps.prior.outputs.heavy }}
     steps:
       - uses: actions/checkout@v5
 
+      # Records what this run tests: a hash of every watched file as checked out (on a pull
+      # request, GitHub's test merge into main). The push after the merge compares against it.
+      - name: Watched-files hash
+        if: github.event_name == 'pull_request'
+        run: echo "::notice title=watched files::$(bash scripts/ci_already_tested.sh hash)"
+
+      # A squash merge of a pull request whose run passed all three suites (full-ci label)
+      # against the same watched files needs no second run: the push skips the suites and goes
+      # straight to deploy, about 9 billed minutes saved per merge (Free plan, 2,000/month).
+      - name: Already tested on the pull request?
+        id: prior
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: bash scripts/ci_already_tested.sh
+
+
       - name: Refuse committed secrets
+        if: steps.prior.outputs.tested != 'true'
         # Was its own job until 2026-11-05: every job bills at least a whole minute, which
         # made a ~5 s grep cost 428 of October's 2,935 minutes. Here it still gates deploy.
         run: bash scripts/secret_scan.sh
 
       - uses: actions/setup-python@v6
+        if: steps.prior.outputs.tested != 'true'
         with:
           python-version: "3.11"
           cache: "pip"
@@ -67,12 +103,15 @@ jobs:
             scraper/requirements-dev.txt
 
       - name: Install Python dependencies
+        if: steps.prior.outputs.tested != 'true'
         run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
 
       - name: Fast syntax bytecode check
+        if: steps.prior.outputs.tested != 'true'
         run: python -m compileall scraper/ -q
 
       - name: Fast unit tests (no server, no DB)
+        if: steps.prior.outputs.tested != 'true'
         working-directory: scraper
         run: python tests/run_fast_tests.py -v
 
@@ -82,9 +121,10 @@ jobs:
     # only the unit tests and the secret scan; this suite runs on the push to main, where it
     # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
     # `full-ci` to run it there too.
+    needs: unit-tests
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
-      && !inputs.deploy_only
+      && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
     runs-on: ubuntu-22.04
     # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
     timeout-minutes: 20
@@ -170,9 +210,10 @@ jobs:
     # tests). Zero-cost: it reads the push payload, no extra job. An empty or unreadable file list
     # (merge commits, >20 commits) runs it, and workflow_dispatch always does. Skipped counts as
     # not-failed for the deploy gate below; the integration suite still runs on every push.
+    needs: unit-tests
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
-      && !inputs.deploy_only
+      && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
       && (github.event_name != 'push'
           || !contains(toJSON(github.event.commits.*.modified), '"')
           || contains(toJSON(github.event.commits.*.modified), 'scraper/dashboard')
@@ -287,7 +328,11 @@ jobs:
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
+<<<<<<< HEAD
           FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py crawl_policy.py secret_box.py retention.py data_export.py digest.py digest_runner.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json"
+=======
+          FILES="dashboard.py freshness.py public_numbers.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py crawl_policy.py secret_box.py retention.py data_export.py digest.py digest_runner.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json"
+>>>>>>> origin/main
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`
@@ -353,3 +398,67 @@ jobs:
           # in production from launch. Go red here instead. (Not rolled back: the image is
           # the same either way - the fix is a rebuild, which the output spells out.)
           docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
+
+  deploy-beta:
+    # A push to `beta` that passed the same suites production's deploy waits for goes to the
+    # beta container on port 8051 (docs/deployment/beta.md). Beta has its own database and no live
+    # keys, so a bad build here costs nothing. Production is untouched by this job.
+    needs: [unit-tests, integration-tests, browser-e2e]
+    if: >-
+      github.ref == 'refs/heads/beta' && github.event_name == 'push'
+      && !cancelled() && !contains(needs.*.result, 'failure') && needs.unit-tests.result == 'success'
+      && vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 25
+    concurrency:
+      group: beta-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ci-deploy-beta
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: ci-deploy-beta
+
+      - name: Deploy to beta (stage, swap, restart, smoke-test)
+        run: |
+          set -euo pipefail
+          BETA=~/guaq-ai/beta
+          mkdir -p "$BETA"
+          # One-time and idempotent: the env file (database login only; no live keys) and the
+          # database (the public job index cloned from production, no personal data).
+          bash scraper/scripts/beta/make_env.sh
+          # The host has no PostgreSQL client; the script runs psql/pg_dump from a container.
+          bash scraper/scripts/beta/refresh_clone.sh --if-missing
+          # Code: the whole directory (tests excluded), swapped by rename; the previous one is
+          # kept as scraper.prev for a manual rollback.
+          rm -rf "$BETA/scraper.new"
+          mkdir -p "$BETA/scraper.new"
+          tar -C scraper --exclude=tests --exclude=__pycache__ --exclude=.env -cf - . | tar -C "$BETA/scraper.new" -xf -
+          if [ -d "$BETA/scraper" ]; then
+            # Runtime state the app writes beside its code survives a deploy.
+            for keep in scraper_state.json scraper.log page_hashes.json dynamic_skills.json; do
+              [ -e "$BETA/scraper/$keep" ] && cp -p "$BETA/scraper/$keep" "$BETA/scraper.new/$keep" || true
+            done
+            # Earlier containers wrote root-owned __pycache__ into the mounted code; remove
+            # what the runner cannot through the dashboard image it already has.
+            rm -rf "$BETA/scraper.prev" 2>/dev/null || docker run --rm -v "$BETA:/b" --entrypoint rm \
+              "$(docker inspect job-scraper-dashboard --format '{{.Image}}')" -rf /b/scraper.prev
+            mv "$BETA/scraper" "$BETA/scraper.prev"
+          fi
+          mv "$BETA/scraper.new" "$BETA/scraper"
+          export BETA_IMAGE=$(docker inspect job-scraper-dashboard --format '{{.Image}}')
+          export BETA_ENV_FILE="$BETA/env/beta.env" BETA_CODE_DIR="$BETA/scraper"
+          docker compose -p employed-beta -f scraper/deployment/docker-compose.beta.yml up -d --force-recreate
+
+          for i in $(seq 1 45); do
+            curl -sf -o /dev/null --max-time 5 http://localhost:8051/healthz && break
+            [ "$i" = 45 ] && { echo "::error::beta /healthz never answered 200"; docker logs --tail 40 job-scraper-beta; exit 1; }
+            sleep 3
+          done
+          for path in /v1 /api/pricing; do
+            curl -sf -o /dev/null --max-time 10 "http://localhost:8051$path" || { echo "::error::beta $path failed"; exit 1; }
+          done
+          curl -sf http://localhost:8051/robots.txt | grep -q 'Disallow: /' || { echo "::error::beta robots.txt is not disallow-all"; exit 1; }
+          echo "beta healthy on :8051 ($(git rev-parse --short HEAD))"
