@@ -8607,6 +8607,10 @@ function fmtPayNum(v, comp){
     return v >= 100000 ? (Math.round(v / 10000) / 10).toString().replace(/\.0$/, "") + "L"
                        : Math.round(v).toLocaleString();
   }
+  /* A monthly 3,500 shown as "4k" is a different salary, so these print in full. */
+  if (comp.period === "month" || comp.period === "week") {
+    return Math.round(v).toLocaleString("en-US");
+  }
   return Math.round(v / 1000).toLocaleString() + "k";
 }
 function fmtPay(comp){

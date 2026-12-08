@@ -23,14 +23,18 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --student-types [--apply] # senior roles a description typed as internships;
                                                    # title-only volunteer/fellowship/postdoc claims
     python retag_jobs.py --domains [--apply]       # description-only domain claims a category contradicts
+    python retag_jobs.py --visa [--apply]          # re-read stated sponsorship from the posting text
+    python retag_jobs.py --restore-visa UNDO_JSON [--apply]
 """
 import argparse
+import asyncio
 import json
 import os
 import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import psycopg2
 import psycopg2.extras
@@ -848,6 +852,123 @@ def rejoin_levels(conn, apply_changes):
     print("done")
 
 
+VISA_SQL = ("UPDATE jobs SET visa_supported = %s, visa_likelihood = %s, visa_basis = %s,"
+            " inferred_signals = %s WHERE id = %s")
+VISA_COLS = ("visa_supported", "visa_likelihood", "visa_basis", "inferred_signals")
+# Descriptions worth re-reading: any that could state an answer, whatever the row holds now.
+VISA_TEXT_HINT = "sponsor|visa|immigration|work permit|employment pass|blue card"
+
+
+def visa_row(r, text):
+    """New (visa_supported, visa_likelihood, visa_basis, inferred_signals) for a stored row,
+    or None to leave it. `text` is the posting's description, None when there is none to read.
+
+    Without text a stored "sponsors" cannot be checked, and an unchecked one is not shown as
+    stated: it drops to unknown. A stored refusal or silence is left as it is."""
+    import inference
+    from hierarchical_tagger import detect_visa_support
+    old = r["visa_supported"]
+    if not text and old is not True:
+        return None
+    stated = detect_visa_support(f"{r['title'] or ''}\n{r['location'] or ''}\n{text}") if text else None
+    if stated == old:
+        return None
+    signals = list(r["inferred_signals"] or [])
+    p, basis = inference.sponsorship_likelihood(
+        stated, r["location_scope"], f"{r['title'] or ''}\n{r['location'] or ''}\n{text or ''}",
+        role_type=r["role_type"] or "", org_type=r["org_type"] or "", company=r["company"] or "",
+        employment_type=r["employment_type"] or "",
+        work_arrangement="" if "work_arrangement" in signals else (r["work_arrangement"] or ""),
+        hires_globally=r["hires_globally"])
+    signals = [s for s in signals if s != "visa"]
+    if stated is None and basis != "blocked":
+        signals.append("visa")
+    return stated, p, basis, signals
+
+
+async def _fetch_texts(rows, concurrency=6):
+    """{id: description} read from the employer's page, for rows with none stored."""
+    import httpx
+    targets = {t["id"]: t for t in json.loads((Path(__file__).parent / "targets.json").read_text("utf-8"))}
+    gate, out = asyncio.Semaphore(concurrency), {}
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30,
+                                 headers={"User-Agent": _scraper.BOT_UA}) as client:
+        async def one(r):
+            async with gate:
+                text = await _scraper.fetch_description(
+                    client, SimpleNamespace(url=r["url"]), targets.get(r["target_id"]) or {"id": r["target_id"]})
+            if text and len(text) > 200:
+                out[r["id"]] = text
+        await asyncio.gather(*(one(r) for r in rows if r["url"]), return_exceptions=True)
+    return out
+
+
+def visa_pass(conn, apply_changes):
+    """Re-read sponsorship for active rows after a detector change (see visa_row)."""
+    todo, undo, moves, missing, scanned = [], [], Counter(), [], 0
+
+    def judge(r, text):
+        new = visa_row(r, text)
+        if new is None:
+            return
+        moves[f"{r['visa_supported']} -> {new[0]}" + ("" if text else "  (no text to check)")] += 1
+        todo.append(new + (r["id"],))
+        undo.append({"id": r["id"], **{c: r[c] for c in VISA_COLS}})
+
+    # Server-side cursor: the descriptions of the whole index do not fit in memory at once.
+    with conn.cursor(name="visa_retag", cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            "SELECT j.id, j.title, j.location, j.url, j.target_id, j.company, j.location_scope,"
+            " j.role_type, j.org_type, j.employment_type, j.work_arrangement, j.hires_globally,"
+            " j.visa_supported, j.visa_likelihood::float AS visa_likelihood, j.visa_basis,"
+            " j.inferred_signals, d.description"
+            " FROM jobs j LEFT JOIN job_descriptions d ON d.fingerprint = j.fingerprint"
+            " WHERE j.is_active AND (j.visa_supported IS TRUE OR d.description ~* %s)",
+            (VISA_TEXT_HINT,))
+        for r in cur:
+            scanned += 1
+            text = r.pop("description")
+            if text:
+                judge(r, text)
+            elif r["visa_supported"] is True:
+                missing.append(r)
+    conn.commit()
+    print(f"scanned {scanned} active rows; {len(missing)} say 'sponsors' with no stored description")
+    if missing:
+        fetched = asyncio.run(_fetch_texts(missing))
+        print(f"  fetched {len(fetched)} of them from the employer's page")
+        for r in missing:
+            judge(r, fetched.get(r["id"]))
+    print(f"{len(todo)} rows would change")
+    for k, n in moves.most_common():
+        print(f"    {k:40} {n}")
+    if not apply_changes:
+        print("\n(dry run - pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"visa_undo_{stamp}.json"
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    _write_visa(conn, todo)
+
+
+def restore_visa(conn, undo_json, apply_changes):
+    todo = [tuple(u[c] for c in VISA_COLS) + (u["id"],)
+            for u in json.loads(Path(undo_json).read_text("utf-8"))]
+    print(f"{len(todo)} rows to restore")
+    if apply_changes:
+        _write_visa(conn, todo)
+
+
+def _write_visa(conn, todo):
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, VISA_SQL, todo[i:i + 2000])
+            conn.commit()
+            print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="actually write changes")
@@ -890,8 +1011,19 @@ def main():
                     help="with --categories: also move rows whose title now names another field")
     ap.add_argument("--inference", action="store_true",
                     help="only re-apply inference defaults + title skills (see inference_pass)")
+    ap.add_argument("--visa", action="store_true",
+                    help="only re-read stated sponsorship from the posting text (see visa_pass)")
+    ap.add_argument("--restore-visa", metavar="UNDO_JSON", default="",
+                    help="write back the values a --visa --apply run replaced")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
+
+    if args.visa:
+        visa_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.restore_visa:
+        restore_visa(psycopg2.connect(args.dsn), args.restore_visa, args.apply)
+        return
 
     if args.inference:
         inference_pass(psycopg2.connect(args.dsn), args.apply)

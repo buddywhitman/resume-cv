@@ -135,6 +135,12 @@ class TestFormattingNeverInventsAnything(unittest.TestCase):
                                  "currency": "USD", "period": "hour"}),
             "$15.15 – $18.15/hr")
 
+    def test_monthly_pay_is_not_rounded_to_thousands(self):
+        self.assertEqual(
+            format_compensation({"min": 2890, "max": 3500,
+                                 "currency": "EUR", "period": "month"}),
+            "€2,890 – €3,500/mo")
+
     def test_a_single_figure_is_not_rendered_as_a_range(self):
         self.assertEqual(
             format_compensation({"min": 124000, "max": 124000,
