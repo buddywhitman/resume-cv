@@ -29,6 +29,7 @@ from dotenv import load_dotenv
 
 # Import pluggable sector adapters & suitability scorer
 import sector_adapters
+import geo
 from sector_adapters import (
     classify_primary_domain,
     classify_role_level,
@@ -4760,6 +4761,9 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         # fields we didn't scrape" note just above). The client omits the segment
         # entirely rather than render an absence as a labelled fact.
         "city": location or None,
+        # [lat, lng] for the map view, only when the location names a city that means one
+        # place in the row's own country (geo.py); None keeps the role off the map.
+        "geo": geo.job_geo(location, m_loc),
         "mode": mode,
         "match": suitability,
         "mins": mins_ago,
@@ -6907,6 +6911,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Liveness that means something: the deploy smoke test used to curl `/`, which
         # is a static page and answers 200 with the database down. 200 here requires a
         # real round trip to Postgres.
+        # The feed's map background (geo.land): static data, cached for a day.
+        elif path == "/api/map/land":
+            self.send_json(geo.land(), cache_control="public, max-age=86400")
         elif path == "/healthz":
             ok, detail = False, "no database pool"
             if db_pool:
