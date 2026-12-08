@@ -17174,9 +17174,9 @@ async function bootApp(){
         setHadSession(true);
         await registerDevice();
         $("view-landing").style.display = "none";
-        state.profilePending = true;
         var requestedScope = STAFF_INTEL ? intelWorkspaceScope() : {};
         // The personal router replaces the URL with /feed and discards the Intel scope.
+        state.profilePending = true;
         if (!requestedScope.org) { $("view-app").style.display = "block"; enterApp(); }
 
         // The header's Profile control shows the user's own avatar rather than a second
