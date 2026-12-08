@@ -1,6 +1,6 @@
 # Employed by Guaq AI for DeepSeek Harness
 
-Live job search for [DeepSeek Harness](https://dsh-plugin.org) (dsh): search roles verified on about 5,000 employer applicant-tracking boards, open an employer's hiring profile, and brief a hiring market, from inside a dsh session.
+Live job search for [DeepSeek Harness](https://dsh-plugin.org) (dsh): search roles verified on employers' own applicant-tracking boards, open an employer's hiring profile, and brief a hiring market, from inside a dsh session.
 
 This bundle mounts two things:
 

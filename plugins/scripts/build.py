@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.3.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics)
 SITE = "https://jobs.guaqai.me"
@@ -51,12 +51,15 @@ URLS = {
     "terms": f"{SITE}/terms-of-service",
 }
 NAME = "employed"
+# Directories cache this text, so it carries no board count (it would go stale).
+_BOARDS_VERIFIED = "employers' own applicant-tracking boards"
+
 DISPLAY = "Employed by Guaq AI"
 SHORT = ("Search live jobs verified on real employer ATS boards, research employers' hiring, "
          "and brief hiring markets with Employed by Guaq AI.")
 LONG = (
-    "Employed by Guaq AI is a live job index built from about 5,000 verified employer "
-    "applicant-tracking boards (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). "
+    "Employed by Guaq AI is a live job index built from " + _BOARDS_VERIFIED + ", read on "
+    "their own applicant-tracking systems (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). "
     "Search roles by domain, seniority, location, work mode, technology and visa signal, open an "
     "employer's hiring profile, and turn the data into a short hiring-market brief. Every role links "
     "to the employer's own apply page. Visa sponsorship marked likely is an inference from posting "
@@ -333,7 +336,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.4.0"
+REGISTRY_VERSION = "1.4.1"
 
 
 def registry_server_json() -> dict:
@@ -346,7 +349,7 @@ def registry_server_json() -> dict:
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": REGISTRY_NAMESPACE,
         "title": DISPLAY,
-        "description": "Live jobs from ~5,000 employer ATS boards, hiring profiles, your job profile and tracker.",
+        "description": "Live jobs from employers' own ATS boards, hiring profiles, your profile, tracker.",
         "version": REGISTRY_VERSION,
         "websiteUrl": URLS["website"],
         "repository": {"url": PUBLIC_REPO, "source": "github"},

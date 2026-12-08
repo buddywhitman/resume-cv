@@ -1,0 +1,62 @@
+name: Retire unconfirmed rows
+
+# Hides active rows that no scan can confirm: rows of targets no longer in targets.json (orphans)
+# and rows of targets that have not scraped cleanly for weeks (scripts/maintenance/
+# retire_unconfirmed_rows.py, docs/liveness.md). Manual, edge node only: the database is not
+# reachable from GitHub. Default is a dry run with a probe sample so the decision rests on how
+# many of those rows are actually still open; --apply writes an undo file in scraper/relay.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Retire the rows (false = report only)"
+        type: boolean
+        default: false
+      sample:
+        description: "Rows per category to probe live (report only, read-only)"
+        default: "200"
+      orphan_days:
+        description: "Orphaned rows: unconfirmed for at least this many days"
+        default: "14"
+      failing_days:
+        description: "Failing-target rows: unconfirmed for at least this many days"
+        default: "21"
+
+concurrency:
+  group: retire-unconfirmed
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  retire:
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: ci-retire
+          sparse-checkout: scraper/scripts/maintenance/retire_unconfirmed_rows.py
+          sparse-checkout-cone-mode: false
+      - name: Run inside the worker
+        working-directory: ci-retire
+        env:
+          APPLY: ${{ inputs.apply }}
+          SAMPLE: ${{ inputs.sample }}
+          ODAYS: ${{ inputs.orphan_days }}
+          FDAYS: ${{ inputs.failing_days }}
+        run: |
+          set -o pipefail
+          args="--orphan-days $ODAYS --failing-days $FDAYS --undo-dir /app/relay"
+          if [ "$APPLY" = "true" ]; then args="$args --apply"; else args="$args --sample $SAMPLE"; fi
+          docker exec -i -w /app job-scraper-worker nice -n 15 python - $args \
+            < scraper/scripts/maintenance/retire_unconfirmed_rows.py | tee report.txt
+          { echo '### Retire unconfirmed rows'; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retire-unconfirmed-${{ github.run_number }}
+          path: ci-retire/report.txt
+          retention-days: 30

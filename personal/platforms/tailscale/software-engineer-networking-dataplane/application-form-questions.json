@@ -1,0 +1,149 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Are you located in or willing to relocate to the United States?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes, I live in the US.",
+   "No, but I am willing to relocate.",
+   "No, and I am not willing to relocate."
+  ]
+ },
+ {
+  "label": "Will you now or at any point in the future require visa sponsorship to work in the United States?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "How many years of working as a software engineer directly supporting a production system do you have?\n",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "<1",
+   "1-2",
+   "2-3",
+   "3-4",
+   "4-5",
+   "5+"
+  ]
+ },
+ {
+  "label": "Do you have professional experience building and shipping production-ready code in low-level compiled languages like Go, C/C++, or Rust?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Why are you interested in joining Tailscale? Thoughtful responses are encouraged.",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "We're always curious - have you used Tailscale before?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes, on my personal devices.",
+   "Yes, at work.",
+   "Yes, both personally and at work.",
+   "I haven’t used it, but I’m excited to learn more!"
+  ]
+ },
+ {
+  "label": "I have read and understand Tailscale's \"Candidate Privacy Policy\" and \"AI Guidelines\" regarding the collection and use of my personal information and use of AI tools in the hiring and interviewing process. These can also be reviewed on the Tailscale career site. ",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes"
+  ]
+ },
+ {
+  "label": "Address Line 1",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Address Line 2 (Optional)",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "City",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "State/Province",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Postal/Zip Code",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Country",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ }
+]

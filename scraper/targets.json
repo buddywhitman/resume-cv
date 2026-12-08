@@ -11119,6 +11119,12 @@
   },
   {
     "id": "hcltech",
+    "timeout_seconds": 1800,
+    "facet_filters": {
+      "custCountryRegion": [
+        "India"
+      ]
+    },
     "name": "HCLTech",
     "tier": 1,
     "track": [
@@ -18299,11 +18305,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.oracle.com/careers",
-    "scrape_url": "https://www.oracle.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "oracle",
+    "careers_url": "https://careers.oracle.com/jobs/",
+    "scrape_url": "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations&finder=findReqs;siteNumber=CX_45001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api"
   },
   {
     "id": "orange",
@@ -21582,9 +21587,15 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://sap.com",
-    "scrape_url": "https://sap.com",
-    "scrape_method": "playwright_html"
+    "careers_url": "https://jobs.sap.com/",
+    "scrape_url": "https://jobs.sap.com/en/jobs/sitemap.xml",
+    "scrape_method": "custom_site",
+    "site": {
+      "kind": "sitemap",
+      "url": "https://jobs.sap.com/en/jobs/sitemap.xml",
+      "job_url": "/en/jobs/\\d+/",
+      "max_details": 150
+    }
   },
   {
     "id": "sartorius",
@@ -27209,7 +27220,7 @@
   },
   {
     "id": "wipro",
-    "timeout_seconds": 900,
+    "timeout_seconds": 1800,
     "name": "Wipro",
     "tier": 1,
     "track": [
@@ -177866,5 +177877,4056 @@
       "software"
     ],
     "discovered_from": "bangalore_employer_list"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "tata-capital",
+    "name": "Tata Capital",
+    "ats": "peoplestrong",
+    "scrape_method": "peoplestrong_api",
+    "scrape_url": "https://tatacapital-careers.peoplestrong.com",
+    "careers_url": "https://www.tatacapital.com/careers.html",
+    "market": "india",
+    "evidence": "POST https://tatacapital-careers.peoplestrong.com/api/cp/rest/altone/cp/jobs/v1?offset=0&limit=3 -> totalRecords 706 (2026-12-08); linked from tatacapital.com/careers.html"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "sobha",
+    "name": "Sobha",
+    "ats": "peoplestrong",
+    "scrape_method": "peoplestrong_api",
+    "scrape_url": "https://sobhalimited-careers.peoplestrong.com",
+    "careers_url": "https://www.sobha.com/careers",
+    "market": "india",
+    "evidence": "same endpoint on sobhalimited-careers -> totalRecords 5, Hyderabad/Sobha roles posted 2026-11-19; linked from sobha.com/careers"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "exl",
+    "name": "EXL",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_2,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/jobs",
+    "market": "india",
+    "evidence": "recruitingCEJobRequisitions siteNumber=CX_2 -> TotalJobsCount 2388 (Chennai etc.); linked from exlservice.com/careers"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "aster-dm",
+    "name": "Aster DM Healthcare",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/jobs",
+    "evidence": "siteNumber=CX -> TotalJobsCount 652 (mostly Gulf; India share unverified); linked from asterdmhealthcare.com/about-us/careers"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "kroger",
+    "name": "Kroger",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://eluq.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_2001,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://www.krogerfamilycareers.com/en/sites/CX_2001",
+    "evidence": "siteNumber=CX_2001 -> TotalJobsCount 10526 (US stores; Bengaluru tech roles a small part); redirect from jobs.kroger.com"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "quest-global",
+    "name": "Quest Global",
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "scrape_url": "https://careers.quest-global.com/widgets",
+    "careers_url": "https://careers.quest-global.com/global/en/search-results",
+    "ref_num": "QGRQGAGLOBAL",
+    "evidence": "POST /widgets refineSearch -> totalHits 1932, first rows Bengaluru"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "conduent",
+    "name": "Conduent",
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "scrape_url": "https://careers.conduent.com/widgets",
+    "careers_url": "https://careers.conduent.com/us/en/search-results",
+    "ref_num": "COJCONUS",
+    "evidence": "POST /widgets refineSearch -> totalHits 448 (mostly US)"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "lendingkart",
+    "name": "Lendingkart",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/lendingkart/postings",
+    "careers_url": "https://www.lendingkart.com/careers",
+    "evidence": "company.name Lendingkart, totalFound 1 (Bengaluru); small but real"
+  },
+  {
+    "id": "sift",
+    "name": "Sift",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sift",
+    "careers_url": "https://sift.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "quartzy",
+    "name": "Quartzy",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/quartzy?mode=json",
+    "careers_url": "https://www.quartzy.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "rescale",
+    "name": "Rescale",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/rescale",
+    "careers_url": "https://rescale.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 19
+  },
+  {
+    "id": "radar",
+    "name": "RADAR",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/radar/jobs?content=true",
+    "careers_url": "https://goradar.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "influxdata",
+    "name": "InfluxData",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/influxdata",
+    "careers_url": "https://influxdata.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "picnicai",
+    "name": "PicnicAI",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/picnicai/jobs?content=true",
+    "careers_url": "https://picnic.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "cambly",
+    "name": "Cambly",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cambly",
+    "careers_url": "http://www.cambly.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "mashgin",
+    "name": "Mashgin",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/mashgin?mode=json",
+    "careers_url": "http://mashgin.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "deepgram",
+    "name": "Deepgram",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/deepgram",
+    "careers_url": "https://www.deepgram.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 38
+  },
+  {
+    "id": "eight-sleep",
+    "name": "Eight Sleep",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/eightsleep",
+    "careers_url": "http://eightsleep.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 28
+  },
+  {
+    "id": "human-interest",
+    "name": "Human Interest",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/humaninterest/jobs?content=true",
+    "careers_url": "http://humaninterest.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 50
+  },
+  {
+    "id": "podium",
+    "name": "Podium",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/podium81/jobs?content=true",
+    "careers_url": "https://podium.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 71
+  },
+  {
+    "id": "gecko-robotics",
+    "name": "Gecko Robotics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/gecko-robotics",
+    "careers_url": "https://www.geckorobotics.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 24
+  },
+  {
+    "id": "legalist",
+    "name": "Legalist",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/legalist/jobs?content=true",
+    "careers_url": "https://www.legalist.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "hioperator",
+    "name": "HiOperator",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "hioperator"
+    },
+    "scrape_url": "https://hioperator.breezy.hr/json",
+    "careers_url": "https://hioperator.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "nova-credit",
+    "name": "Nova Credit",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/novacredit/jobs?content=true",
+    "careers_url": "http://www.novacredit.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "speak",
+    "name": "Speak",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/speak",
+    "careers_url": "http://speak.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 30
+  },
+  {
+    "id": "multiply-labs",
+    "name": "Multiply Labs",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/multiplylabs?mode=json",
+    "careers_url": "http://multiplylabs.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 15
+  },
+  {
+    "id": "assemblyai",
+    "name": "AssemblyAI",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/assemblyai/jobs?content=true",
+    "careers_url": "https://www.assemblyai.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 17
+  },
+  {
+    "id": "spellbrush",
+    "name": "Spellbrush",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/spellbrush",
+    "careers_url": "https://spellbrush.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "skyways",
+    "name": "Skyways",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/skyways?mode=json",
+    "careers_url": "http://skyways.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "modern-health",
+    "name": "Modern Health",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/modernhealth/jobs?content=true",
+    "careers_url": "https://www.modernhealth.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "biorender",
+    "name": "BioRender",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/biorender-inc",
+    "careers_url": "https://www.biorender.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 21
+  },
+  {
+    "id": "weekend-fmr-volley",
+    "name": "Weekend (fmr. Volley)",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/weekend",
+    "careers_url": "https://weekend.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "promise",
+    "name": "Promise",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/promise",
+    "careers_url": "http://promise-pay.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "treasury-prime",
+    "name": "Treasury Prime",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/treasuryprime/jobs?content=true",
+    "careers_url": "https://treasuryprime.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "revenuecat",
+    "name": "RevenueCat",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/revenuecat",
+    "careers_url": "https://www.revenuecat.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "inscribe",
+    "name": "Inscribe",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/inscribeai",
+    "careers_url": "https://www.inscribe.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "titan",
+    "name": "Titan",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/titan",
+    "careers_url": "http://www.titan.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "verse-medical",
+    "name": "Verse Medical",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/versemedical",
+    "careers_url": "http://versemedical.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 34
+  },
+  {
+    "id": "duffel",
+    "name": "Duffel",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/duffel",
+    "careers_url": "https://duffel.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "jitx",
+    "name": "JITX",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/jitxinc?mode=json",
+    "careers_url": "http://www.jitx.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "meru-health",
+    "name": "Meru Health",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/meruhealth/jobs?content=true",
+    "careers_url": "http://www.meruhealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "prodigal",
+    "name": "Prodigal",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/prodigal/jobs?content=true",
+    "careers_url": "https://prodigaltech.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "mutiny",
+    "name": "Mutiny",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mutiny",
+    "careers_url": "https://www.mutinyhq.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "mytos",
+    "name": "Mytos",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/mytos?mode=json",
+    "careers_url": "https://www.mytos.bio",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "overview",
+    "name": "Overview",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/overview",
+    "careers_url": "https://overview.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 72
+  },
+  {
+    "id": "community-phone-company",
+    "name": "Community Phone Company",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "community-phone-careers"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/community-phone-careers/jobs",
+    "careers_url": "https://ats.rippling.com/community-phone-careers/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 13
+  },
+  {
+    "id": "postscript",
+    "name": "Postscript",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/postscript/jobs?content=true",
+    "careers_url": "https://postscript.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "nabis",
+    "name": "Nabis",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nabis/jobs?content=true",
+    "careers_url": "https://www.nabis.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 19
+  },
+  {
+    "id": "golinks",
+    "name": "GoLinks",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/golinks",
+    "careers_url": "https://www.golinks.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "dyneti-technologies",
+    "name": "Dyneti Technologies",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/dyneti",
+    "careers_url": "http://www.dyneti.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "middesk",
+    "name": "Middesk",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/middesk",
+    "careers_url": "http://www.middesk.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "bunkerhill-health",
+    "name": "Bunkerhill Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/bunkerhillhealth",
+    "careers_url": "http://bunkerhillhealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "alpaca",
+    "name": "Alpaca",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/alpaca/jobs?content=true",
+    "careers_url": "https://alpaca.markets/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 71
+  },
+  {
+    "id": "atlas",
+    "name": "Atlas",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/atlas",
+    "careers_url": "https://atlascard.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "volta-labs-inc",
+    "name": "Volta Labs, Inc.",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/voltalabs?mode=json",
+    "careers_url": "http://voltalabs.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "axel-travel",
+    "name": "Axel Travel",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/axel",
+    "careers_url": "https://helloaxel.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "method-financial",
+    "name": "Method Financial",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/method",
+    "careers_url": "https://methodfi.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "prolific",
+    "name": "Prolific",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/prolific/jobs?content=true",
+    "careers_url": "https://www.prolific.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 36
+  },
+  {
+    "id": "pair-team",
+    "name": "Pair Team",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/pairteam/jobs?content=true",
+    "careers_url": "https://pairteam.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "vouch",
+    "name": "Vouch",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "vouch-inc"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/vouch-inc/jobs",
+    "careers_url": "https://ats.rippling.com/vouch-inc/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 13
+  },
+  {
+    "id": "recidiviz",
+    "name": "Recidiviz",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/recidiviz/jobs?content=true",
+    "careers_url": "https://www.recidiviz.org/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "lineleap",
+    "name": "LineLeap",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "lineleap"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/lineleap/jobs",
+    "careers_url": "https://ats.rippling.com/lineleap/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "freshpaint",
+    "name": "Freshpaint",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/freshpaint",
+    "careers_url": "https://freshpaint.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "ophelia",
+    "name": "Ophelia",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ophelia/jobs?content=true",
+    "careers_url": "https://ophelia.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "deepnote",
+    "name": "Deepnote",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/deepnote",
+    "careers_url": "https://www.deepnote.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "paragon",
+    "name": "Paragon",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/paragon",
+    "careers_url": "http://useparagon.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "ello",
+    "name": "Ello",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ello",
+    "careers_url": "https://www.ello.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "benepass",
+    "name": "Benepass",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/benepass",
+    "careers_url": "https://www.benepass.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "general-proximity",
+    "name": "General Proximity",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/generalproximity/jobs?content=true",
+    "careers_url": "https://www.generalproximity.bio/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "vori",
+    "name": "Vori",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vori",
+    "careers_url": "https://www.vori.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "junction",
+    "name": "Junction",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/junction",
+    "careers_url": "https://www.junction.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "recall-ai",
+    "name": "Recall.ai",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/recall",
+    "careers_url": "https://www.recall.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "nomic-bio",
+    "name": "Nomic Bio",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/nomic",
+    "careers_url": "http://www.nomic.bio",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "belvo",
+    "name": "Belvo",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/belvo",
+    "careers_url": "https://belvo.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "luminai",
+    "name": "Luminai",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/luminai",
+    "careers_url": "https://www.luminai.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 15
+  },
+  {
+    "id": "roboflow",
+    "name": "Roboflow",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/roboflow",
+    "careers_url": "https://roboflow.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 37
+  },
+  {
+    "id": "datafold",
+    "name": "Datafold",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/datafold",
+    "careers_url": "https://datafold.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "lightdash",
+    "name": "Lightdash",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lightdash",
+    "careers_url": "http://lightdash.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "atob",
+    "name": "AtoB",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/atob",
+    "careers_url": "https://atob.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "blissway",
+    "name": "Blissway",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/blissway",
+    "careers_url": "https://www.blissway.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "notabene",
+    "name": "Notabene",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/notabene",
+    "careers_url": "https://notabene.id",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "vitable-health",
+    "name": "Vitable Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vitable",
+    "careers_url": "https://vitablehealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "kingdom",
+    "name": "Kingdom",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kingdom",
+    "careers_url": "https://kingdomsuperculture.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "ready",
+    "name": "Ready",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ready",
+    "careers_url": "https://ready.net",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "carbonchain",
+    "name": "CarbonChain",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/carbonchain/jobs?content=true",
+    "careers_url": "https://carbonchain.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "arketa",
+    "name": "Arketa",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/arketa",
+    "careers_url": "https://arketa.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "heron",
+    "name": "Heron",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/herondata",
+    "careers_url": "https://www.herondata.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "glimpse",
+    "name": "Glimpse",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/glimpse",
+    "careers_url": "https://tryglimpse.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "finch",
+    "name": "Finch",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/finch?mode=json",
+    "careers_url": "https://tryfinch.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "authzed",
+    "name": "authzed",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/authzed",
+    "careers_url": "https://authzed.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "abacum",
+    "name": "Abacum",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/abacum",
+    "careers_url": "https://www.abacum.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "humaans",
+    "name": "Humaans",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/humaans",
+    "careers_url": "https://humaans.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "fieldguide",
+    "name": "Fieldguide",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/fieldguide",
+    "careers_url": "http://fieldguide.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 36
+  },
+  {
+    "id": "spruceid",
+    "name": "SpruceID",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/spruceid",
+    "careers_url": "https://www.spruceid.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "nourish",
+    "name": "Nourish",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/usenourish/jobs?content=true",
+    "careers_url": "https://nourish.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 82
+  },
+  {
+    "id": "axle-health",
+    "name": "Axle Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/axle-health",
+    "careers_url": "https://www.axlehealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "gridware",
+    "name": "Gridware",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/gridware?mode=json",
+    "careers_url": "https://www.gridware.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "popl",
+    "name": "Popl",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/popl",
+    "careers_url": "https://popl.co/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "liveflow",
+    "name": "LiveFlow",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/liveflow",
+    "careers_url": "https://www.liveflow.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "topline-pro",
+    "name": "Topline Pro",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/topline-pro",
+    "careers_url": "https://www.toplinepro.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "anima",
+    "name": "Anima",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/anima",
+    "careers_url": "http://www.animahealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "quicknode",
+    "name": "Quicknode",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/quicknode",
+    "careers_url": "https://www.quicknode.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "enode",
+    "name": "Enode",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/enode",
+    "careers_url": "http://www.enode.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "slash",
+    "name": "Slash",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/slash-financial",
+    "careers_url": "https://www.slash.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "flutterflow",
+    "name": "FlutterFlow",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/flutterflow",
+    "careers_url": "https://flutterflow.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "svix",
+    "name": "Svix",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/svix",
+    "careers_url": "https://www.svix.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "gigs",
+    "name": "Gigs",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/gigs",
+    "careers_url": "https://gigs.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 43
+  },
+  {
+    "id": "ziina",
+    "name": "Ziina",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ziina",
+    "careers_url": "https://www.ziina.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "triomics",
+    "name": "Triomics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/triomics",
+    "careers_url": "https://triomics.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "epsilon3",
+    "name": "Epsilon3",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/epsilon3?mode=json",
+    "careers_url": "https://www.epsilon3.io/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "shepherd",
+    "name": "Shepherd",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/shepherd",
+    "careers_url": "https://shepherdinsurance.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 27
+  },
+  {
+    "id": "slope",
+    "name": "Slope",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/slope",
+    "careers_url": "http://www.slopepay.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "legion-health",
+    "name": "Legion Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/legionhealth",
+    "careers_url": "https://legionhealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 157
+  },
+  {
+    "id": "rootly",
+    "name": "Rootly",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "rootly"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/rootly/job_posts/",
+    "careers_url": "https://jobs.gem.com/rootly",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "confido",
+    "name": "Confido",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/confido",
+    "careers_url": "https://www.confidotech.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 36
+  },
+  {
+    "id": "arq",
+    "name": "ARQ",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/arq",
+    "careers_url": "https://www.arqfinance.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 38
+  },
+  {
+    "id": "replo",
+    "name": "Replo",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/replo",
+    "careers_url": "https://replo.app/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "double",
+    "name": "Double",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/double",
+    "careers_url": "https://www.doublehq.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "kodex",
+    "name": "Kodex",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kodex",
+    "careers_url": "https://www.kodexglobal.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "tavus",
+    "name": "Tavus",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tavus",
+    "careers_url": "https://www.tavus.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 19
+  },
+  {
+    "id": "forage",
+    "name": "Forage",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "-joinforage"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/-joinforage/job_posts/",
+    "careers_url": "https://jobs.gem.com/-joinforage",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "nira-energy",
+    "name": "Nira Energy",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/niraenergy/jobs?content=true",
+    "careers_url": "https://www.niraenergy.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "formance",
+    "name": "Formance",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/formance",
+    "careers_url": "https://formance.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "oneschema",
+    "name": "OneSchema",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/oneschema",
+    "careers_url": "https://www.oneschema.co",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "kaipod-learning",
+    "name": "KaiPod Learning",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "kaipod-learning"
+    },
+    "scrape_url": "https://kaipod-learning.breezy.hr/json",
+    "careers_url": "https://kaipod-learning.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "zensors",
+    "name": "Zensors",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/zensors",
+    "careers_url": "https://www.zensors.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "meticulous",
+    "name": "Meticulous",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/meticulous",
+    "careers_url": "https://www.meticulous.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "aleph",
+    "name": "Aleph",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/aleph",
+    "careers_url": "https://getaleph.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 19
+  },
+  {
+    "id": "adaptyv",
+    "name": "Adaptyv",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/adaptyv",
+    "careers_url": "https://www.adaptyvbio.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 38
+  },
+  {
+    "id": "mach9",
+    "name": "Mach9",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mach9",
+    "careers_url": "https://www.mach9.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 21
+  },
+  {
+    "id": "charge-robotics",
+    "name": "Charge Robotics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/charge-robotics",
+    "careers_url": "https://chargerobotics.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 15
+  },
+  {
+    "id": "stepful",
+    "name": "Stepful",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/stepful",
+    "careers_url": "https://www.stepful.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 43
+  },
+  {
+    "id": "agave",
+    "name": "Agave",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/agave",
+    "careers_url": "https://www.useagave.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "happl",
+    "name": "Happl",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/happl",
+    "careers_url": "https://happl.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "invert",
+    "name": "Invert",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/invert",
+    "careers_url": "http://www.invertbio.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "permitflow",
+    "name": "PermitFlow",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/permitflow",
+    "careers_url": "http://www.permitflow.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 28
+  },
+  {
+    "id": "complete",
+    "name": "Complete",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/complete",
+    "careers_url": "https://complete.so",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "cinder",
+    "name": "Cinder",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cinder",
+    "careers_url": "https://cinder.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "lunajoy-health",
+    "name": "LunaJoy Health",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "lunajoy"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/lunajoy/job_posts/",
+    "careers_url": "https://jobs.gem.com/lunajoy",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "rally",
+    "name": "Rally",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/rallyuxr",
+    "careers_url": "https://www.rallyuxr.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "fleek",
+    "name": "Fleek",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/fleek",
+    "careers_url": "https://www.joinfleek.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "remi",
+    "name": "Remi",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "remi"
+    },
+    "scrape_url": "https://remi.bamboohr.com/careers/list",
+    "careers_url": "https://remi.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "blee",
+    "name": "Blee",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/blee",
+    "careers_url": "https://www.blee.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "aviaryai",
+    "name": "AviaryAI",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "aviary"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/aviary/job_posts/",
+    "careers_url": "https://jobs.gem.com/aviary",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "metriport",
+    "name": "Metriport",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/metriport",
+    "careers_url": "https://metriport.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 14
+  },
+  {
+    "id": "kombo",
+    "name": "Kombo",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kombo",
+    "careers_url": "https://kombo.dev",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 22
+  },
+  {
+    "id": "oneleet",
+    "name": "Oneleet",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/oneleet",
+    "careers_url": "https://www.oneleet.com/?utm_source=yc&utm_medium=bookface",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "quindar",
+    "name": "Quindar",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/quindar",
+    "careers_url": "https://www.quindar.space",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 14
+  },
+  {
+    "id": "axle",
+    "name": "Axle",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/axleinsure",
+    "careers_url": "https://axle.insure",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "cambio",
+    "name": "Cambio",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cambio",
+    "careers_url": "https://www.cambio.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "firecrawl",
+    "name": "Firecrawl",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/firecrawl",
+    "careers_url": "https://www.firecrawl.dev",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "knowtex",
+    "name": "Knowtex",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ashby-embed-demo-org",
+    "careers_url": "http://www.knowtex.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "infisical",
+    "name": "Infisical",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/infisical",
+    "careers_url": "https://infisical.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "credal-ai",
+    "name": "Credal.ai",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/credal",
+    "careers_url": "https://credal.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "concourse",
+    "name": "Concourse",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/concourse",
+    "careers_url": "https://concourse.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "latent",
+    "name": "Latent",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/latent",
+    "careers_url": "https://latenthealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 26
+  },
+  {
+    "id": "rollstack",
+    "name": "Rollstack",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/rollstack",
+    "careers_url": "https://www.rollstack.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "numeral",
+    "name": "Numeral",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/numeral",
+    "careers_url": "https://www.numeral.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "salient",
+    "name": "Salient",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/salient",
+    "careers_url": "https://www.trysalient.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 13
+  },
+  {
+    "id": "nango",
+    "name": "Nango",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/nango",
+    "careers_url": "https://nango.dev",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "tennr",
+    "name": "Tennr",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tennr",
+    "careers_url": "https://www.tennr.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 25
+  },
+  {
+    "id": "goveagle",
+    "name": "GovEagle",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/goveagle",
+    "careers_url": "https://www.goveagle.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "kivo-health",
+    "name": "Kivo Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kivo-health",
+    "careers_url": "https://kivohealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "inkeep",
+    "name": "Inkeep",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/inkeep",
+    "careers_url": "https://inkeep.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "pirros",
+    "name": "Pirros",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pirros",
+    "careers_url": "http://pirros.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "cosine",
+    "name": "Cosine",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cosine",
+    "careers_url": "http://www.cosine.sh",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "fours",
+    "name": "Fours",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/fours",
+    "careers_url": "https://fours.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "variance",
+    "name": "Variance",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/variance",
+    "careers_url": "https://www.variance.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "vitalize",
+    "name": "Vitalize",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vitalize",
+    "careers_url": "https://vitalize.care",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "pylon",
+    "name": "Pylon",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pylon-labs",
+    "careers_url": "https://usepylon.com/?utm_source=bookface&utm_medium=referral&utm_campaign=pylon-profile",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "finni-health",
+    "name": "Finni Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/finni-health",
+    "careers_url": "https://www.finnihealth.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 140
+  },
+  {
+    "id": "litellm",
+    "name": "LiteLLM",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/litellm",
+    "careers_url": "https://www.litellm.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 21
+  },
+  {
+    "id": "vector",
+    "name": "Vector",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gomotive/jobs?content=true",
+    "careers_url": "https://vector.co",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 182
+  },
+  {
+    "id": "y-n",
+    "name": "Y/n",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/y-n",
+    "careers_url": "https://yn.app",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "hockeystack",
+    "name": "HockeyStack",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/hockeystack",
+    "careers_url": "https://hockeystack.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "elyos-ai",
+    "name": "Elyos AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/elyos",
+    "careers_url": "https://www.elyos.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "casca",
+    "name": "Casca",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/casca",
+    "careers_url": "https://www.cascading.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "every",
+    "name": "Every",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/every-io",
+    "careers_url": "https://every.io/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "hyperbound",
+    "name": "Hyperbound",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/hyperbound",
+    "careers_url": "https://hyperbound.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "electric-air",
+    "name": "Electric Air",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/electricair",
+    "careers_url": "https://www.electricair.io/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "prosper",
+    "name": "Prosper",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/prosper-ai",
+    "careers_url": "https://www.getprosper.ai?utm_source=yc&utm_medium=directory&utm_campaign=yc_directory",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "solve-intelligence",
+    "name": "Solve Intelligence",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/solveintelligence",
+    "careers_url": "https://www.solveintelligence.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "outset",
+    "name": "Outset",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/outset",
+    "careers_url": "https://outset.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 35
+  },
+  {
+    "id": "decoda-health",
+    "name": "Decoda Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/decodahealth",
+    "careers_url": "https://decodahealth.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "campfire",
+    "name": "Campfire",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/campfire",
+    "careers_url": "https://campfire.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 43
+  },
+  {
+    "id": "bretton-ai",
+    "name": "Bretton AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/brettonai",
+    "careers_url": "https://www.bretton.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "letter-ai",
+    "name": "Letter AI",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "letter-ai"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/letter-ai/job_posts/",
+    "careers_url": "https://jobs.gem.com/letter-ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "proof-of-human",
+    "name": "Proof of Human",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/proofofhuman",
+    "careers_url": "https://poh.org",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "safetykit",
+    "name": "SafetyKit",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/safetykit",
+    "careers_url": "https://www.safetykit.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "converge",
+    "name": "Converge",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "converge"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/converge/job_posts/",
+    "careers_url": "https://jobs.gem.com/converge",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "strada",
+    "name": "Strada",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/stradahq",
+    "careers_url": "https://www.getstrada.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "trayd",
+    "name": "Trayd",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "buildtrayd-com"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/buildtrayd-com/job_posts/",
+    "careers_url": "https://jobs.gem.com/buildtrayd-com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "giga",
+    "name": "Giga",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/gigaml",
+    "careers_url": "https://giga.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 32
+  },
+  {
+    "id": "healthtech-1",
+    "name": "Healthtech 1",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/healthtech-1",
+    "careers_url": "https://www.healthtech1.uk/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "nowadays",
+    "name": "Nowadays",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/nowadays",
+    "careers_url": "http://nowadays.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "momentic",
+    "name": "Momentic",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/momentic",
+    "careers_url": "https://momentic.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "reducto",
+    "name": "Reducto",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/reducto",
+    "careers_url": "https://reducto.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 40
+  },
+  {
+    "id": "tekton-dynamics",
+    "name": "Tekton Dynamics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tekton-dynamics",
+    "careers_url": "https://www.tekton-dynamics.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "tuesday-labs",
+    "name": "Tuesday Labs",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tuesday-labs",
+    "careers_url": "https://www.tuesdaylabs.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "garage",
+    "name": "Garage",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/garage",
+    "careers_url": "https://www.shopgarage.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 15
+  },
+  {
+    "id": "pivot-robotics",
+    "name": "Pivot Robotics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pivotrobotics",
+    "careers_url": "https://pivotrobotics.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "arini",
+    "name": "Arini",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/arini",
+    "careers_url": "https://www.arini.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "alex",
+    "name": "Alex",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/alexai",
+    "careers_url": "https://alex.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "paradigm",
+    "name": "Paradigm",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/paradigmai",
+    "careers_url": "https://www.paradigmai.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "greenboard",
+    "name": "Greenboard",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/greenboard",
+    "careers_url": "https://www.greenboard.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "tamarind-bio",
+    "name": "Tamarind Bio",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tamarindbio",
+    "careers_url": "https://www.tamarind.bio",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "astro-mechanica",
+    "name": "Astro Mechanica",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/astro-mechanica",
+    "careers_url": "https://astromecha.co/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 47
+  },
+  {
+    "id": "conduit",
+    "name": "Conduit",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/conduitai",
+    "careers_url": "https://conduit.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "offdeal",
+    "name": "OffDeal",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/offdeal",
+    "careers_url": "https://offdeal.io",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "raindrop",
+    "name": "Raindrop",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/raindrop",
+    "careers_url": "https://www.raindrop.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "retell-ai",
+    "name": "Retell AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/retell-ai",
+    "careers_url": "https://retellai.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "spur",
+    "name": "Spur",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pear-vc",
+    "careers_url": "https://www.spurtest.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 111
+  },
+  {
+    "id": "piramidal",
+    "name": "Piramidal",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/piramidalinc/jobs?content=true",
+    "careers_url": "https://piramidal.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "blacksmith",
+    "name": "Blacksmith",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/blacksmith",
+    "careers_url": "https://blacksmith.sh/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "spaceium-inc",
+    "name": "Spaceium Inc",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/spaceium/jobs?content=true",
+    "careers_url": "https://spaceium.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "ultra",
+    "name": "Ultra",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "ultra"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/ultra/job_posts/",
+    "careers_url": "https://jobs.gem.com/ultra",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 17
+  },
+  {
+    "id": "claimsorted",
+    "name": "ClaimSorted",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/claimsorted",
+    "careers_url": "https://claimsorted.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "phonely",
+    "name": "Phonely",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/phonely",
+    "careers_url": "https://phonely.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "firstwork",
+    "name": "FirstWork",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/firstwork",
+    "careers_url": "https://firstwork.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "pulse",
+    "name": "Pulse",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pulse",
+    "careers_url": "https://www.runpulse.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "kastle",
+    "name": "Kastle",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kastle",
+    "careers_url": "https://kastle.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "conveo",
+    "name": "Conveo",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/conveo",
+    "careers_url": "https://conveo.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 25
+  },
+  {
+    "id": "saturn",
+    "name": "Saturn",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "saturn"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/saturn/jobs",
+    "careers_url": "https://ats.rippling.com/saturn/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "zeit-ai",
+    "name": "Zeit AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/zeit-ai",
+    "careers_url": "https://zeit-ai.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "finny-ai",
+    "name": "FINNY AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/finny",
+    "careers_url": "https://www.finny.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "the-forecasting-company",
+    "name": "The Forecasting Company",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tfc",
+    "careers_url": "https://www.theforecastingcompany.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "simple-ai",
+    "name": "Simple AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/simple-ai",
+    "careers_url": "https://www.usesimple.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "diode-computers-inc",
+    "name": "Diode Computers, Inc.",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/diode",
+    "careers_url": "https://diode.computer",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "usul",
+    "name": "Usul",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/usul",
+    "careers_url": "https://www.usul.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "ctgt",
+    "name": "CTGT",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ctgt",
+    "careers_url": "https://www.ctgt.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "abundant",
+    "name": "Abundant",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/abundant",
+    "careers_url": "https://www.abundant.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "ember",
+    "name": "Ember",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/emberai",
+    "careers_url": "https://www.embercopilot.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "capy",
+    "name": "Capy",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/capy",
+    "careers_url": "https://capy.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "laminar",
+    "name": "Laminar",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/laminar-jobs",
+    "careers_url": "https://laminar.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "apolink",
+    "name": "Apolink",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/apolink",
+    "careers_url": "https://apolink.space",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "weave",
+    "name": "Weave",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/weave-os",
+    "careers_url": "https://weaveos.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "salespatriot",
+    "name": "SalesPatriot",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/salespatriot",
+    "careers_url": "https://www.salespatriot.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "solidroad",
+    "name": "Solidroad",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/solidroad",
+    "careers_url": "https://solidroad.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "harper",
+    "name": "Harper",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/harperinsure",
+    "careers_url": "https://www.harperinsure.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 42
+  },
+  {
+    "id": "afterquery",
+    "name": "AfterQuery",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/afterquery",
+    "careers_url": "https://afterquery.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 43
+  },
+  {
+    "id": "artifact",
+    "name": "Artifact",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/antares",
+    "careers_url": "https://www.artifact.engineer/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 86
+  },
+  {
+    "id": "mercura",
+    "name": "Mercura",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mercura",
+    "careers_url": "https://www.mercura.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "claim-health",
+    "name": "Claim Health",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/claim-health",
+    "careers_url": "https://www.claimhealth.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "auctor",
+    "name": "Auctor",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/auctor",
+    "careers_url": "https://getauctor.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "avallon-ai",
+    "name": "Avallon AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/avallon",
+    "careers_url": "https://www.avallon.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "sim",
+    "name": "Sim",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sim",
+    "careers_url": "https://sim.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "lucis",
+    "name": "Lucis",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lucis",
+    "careers_url": "https://www.lucis.life",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 13
+  },
+  {
+    "id": "sygaldry-technologies",
+    "name": "Sygaldry Technologies",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sygaldry-technologies",
+    "careers_url": "https://www.sygaldry.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 19
+  },
+  {
+    "id": "lapel",
+    "name": "Lapel",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lapel",
+    "careers_url": "https://lapel.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "eloquent-ai",
+    "name": "Eloquent AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/eloquentai",
+    "careers_url": "https://eloquentai.co",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 13
+  },
+  {
+    "id": "halluminate",
+    "name": "Halluminate",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/halluminate",
+    "careers_url": "https://halluminate.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "dedalus-labs",
+    "name": "Dedalus Labs",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/dedalus-labs",
+    "careers_url": "https://www.dedaluslabs.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "agentmail",
+    "name": "AgentMail",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/agentmail",
+    "careers_url": "https://agentmail.to",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "flai",
+    "name": "Flai",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/flai",
+    "careers_url": "https://www.useflai.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 20
+  },
+  {
+    "id": "finto",
+    "name": "Finto",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/finto",
+    "careers_url": "https://www.gofinto.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "idler",
+    "name": "idler",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/idler",
+    "careers_url": "https://idler.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "interfere",
+    "name": "Interfere",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/interfere",
+    "careers_url": "https://interfere.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "avent",
+    "name": "Avent",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/avent-industrial-inc",
+    "careers_url": "https://www.aventindustrial.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "burnt",
+    "name": "burnt",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "theburntapp-com"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/theburntapp-com/job_posts/",
+    "careers_url": "https://jobs.gem.com/theburntapp-com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "f2",
+    "name": "F2",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/f2-ai",
+    "careers_url": "http://f2.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "bolna-ai",
+    "name": "Bolna AI",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/bolna",
+    "careers_url": "https://bolna.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 9
+  },
+  {
+    "id": "uplane",
+    "name": "Uplane",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/uplane",
+    "careers_url": "https://uplane.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 17
+  },
+  {
+    "id": "nox-metals",
+    "name": "Nox Metals",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/nox-metals",
+    "careers_url": "https://noxmetals.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 30
+  },
+  {
+    "id": "hypercubic",
+    "name": "Hypercubic",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/hypercubic",
+    "careers_url": "https://www.hypercubic.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "sf-tensor",
+    "name": "SF Tensor",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sf-tensor",
+    "careers_url": "https://sf-tensor.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "zalos",
+    "name": "Zalos",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "zalos-ai"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/zalos-ai/job_posts/",
+    "careers_url": "https://jobs.gem.com/zalos-ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "rovi-health",
+    "name": "Rovi Health",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "rovihealth"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/rovihealth/job_posts/",
+    "careers_url": "https://jobs.gem.com/rovihealth",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "diligencesquared",
+    "name": "DiligenceSquared",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/diligencesquared",
+    "careers_url": "https://diligencesquared.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "ploy",
+    "name": "Ploy",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ployai",
+    "careers_url": "https://ploy.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "lance",
+    "name": "Lance",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lance",
+    "careers_url": "https://www.lance.live",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "cardboard",
+    "name": "Cardboard",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cardboard",
+    "careers_url": "https://cardboard.ai",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "9-mothers",
+    "name": "9 Mothers",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/9-mothers",
+    "careers_url": "https://9mothers.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "revion",
+    "name": "Revion",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/revion",
+    "careers_url": "https://revion.inc",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "polymath",
+    "name": "Polymath",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/polymath",
+    "careers_url": "https://polymathlabs.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "pocket",
+    "name": "Pocket",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pocket",
+    "careers_url": "https://heypocket.com/now",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 13
+  },
+  {
+    "id": "litmus",
+    "name": "Litmus",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/litmushiring",
+    "careers_url": "https://litmushiring.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "hedge",
+    "name": "Hedge",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/hedge",
+    "careers_url": "https://www.hedgespecialty.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "complir",
+    "name": "Complir",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/complir",
+    "careers_url": "https://complir.io/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "amboras",
+    "name": "Amboras",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/amboras",
+    "careers_url": "https://amboras.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "context-dev",
+    "name": "Context.dev",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "contextdev"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/contextdev/job_posts/",
+    "careers_url": "https://jobs.gem.com/contextdev",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "cosmic-robotics",
+    "name": "Cosmic Robotics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cosmic-robotics",
+    "careers_url": "https://www.cosmicrobotics.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "allia-health",
+    "name": "Allia Health",
+    "ats": "gem",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "gem",
+      "slug": "allia-health"
+    },
+    "scrape_url": "https://api.gem.com/job_board/v0/allia-health/job_posts/",
+    "careers_url": "https://jobs.gem.com/allia-health",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "inflection-space-systems",
+    "name": "Inflection Space Systems",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "inflection-space"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/inflection-space/jobs",
+    "careers_url": "https://ats.rippling.com/inflection-space/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "yc_directory_careers_page",
+    "discovered_roles": 4
   }
 ]

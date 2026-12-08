@@ -22,7 +22,7 @@ Needs the `employed` MCP tools (see the `employed-jobs` skill). `market_signal` 
 
 ## Limits to state every time
 
-- The index covers verified postings on roughly 5,000 employer boards. It is not every job in the economy, and employers using other channels are under-represented.
+- The index covers verified postings on employers' own applicant-tracking boards. It is not every job in the economy, and employers using other channels are under-represented.
 - Counts are a snapshot of live postings on the day of the query, not hires or vacancies filled.
 - Say which counts are inferred (for example `visa=likely`).
 - Never present a number you did not retrieve in this conversation.

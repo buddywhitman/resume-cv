@@ -31,11 +31,37 @@ def verify(e: dict) -> int:
     if m == "workday_api":
         mo = re.match(r"https://([^.]+)\.(wd\d+)\.myworkdayjobs\.com/wday/cxs/([^/]+)/([^/]+)/jobs", url)
         return P.workday_roles(mo.group(3), mo.group(2), mo.group(4)) if mo else 0
+    if m == "niche_ats":
+        import custom_site, niche_ats, asyncio, httpx
+        from crawl_policy import BOT_UA
+        v, sl = e["board"]["vendor"], e["board"]["slug"]
+
+        async def go():
+            async with httpx.AsyncClient(headers={"User-Agent": BOT_UA}, timeout=20, trust_env=False) as c:
+                _, text, _ = await custom_site.polite_get(c, url, site={"url": url})
+            return len(niche_ats.parse(v, text or "", sl))
+        try:
+            return asyncio.run(go())
+        except Exception:
+            return 0
     kind = {"greenhouse_api": "greenhouse_api", "lever_api": "lever_api", "ashby_api": "ashby_api",
             "smartrecruiters_api": "smartrecruiters_api", "workable_api": "workable_api"}.get(m)
     if kind:
         slug = re.search(r"(?:boards/|postings/|job-board/|companies/|accounts/)([^/?]+)", url).group(1)
         return P.board_roles(kind, slug)
+    cls = {"peoplestrong_api": "PeopleStrongScraper", "oracle_api": "OracleCloudHCMScraper",
+           "phenom_api": "PhenomPeopleScraper", "recruitee_api": "RecruiteeScraper"}.get(m)
+    if cls:   # read the board with the production scraper itself, through the polite client
+        import asyncio, httpx, scraper, crawl_policy
+
+        async def go():
+            async with httpx.AsyncClient(headers={"User-Agent": crawl_policy.BOT_UA}, follow_redirects=True, trust_env=False,
+                                         event_hooks={"request": [crawl_policy.request_hook]}) as c:
+                return len(await getattr(scraper, cls)(c).scrape(dict(e)) or [])
+        try:
+            return asyncio.run(go())
+        except Exception:
+            return 0
     return 0
 
 

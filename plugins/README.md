@@ -1,6 +1,6 @@
 # Employed by Guaq AI: agent plugin
 
-Live job search for AI agents. [Employed by Guaq AI](https://jobs.guaqai.me) indexes roles verified on about 5,000 real employer applicant-tracking boards (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). This plugin connects your agent to it, so you can ask for jobs in plain language and get live roles with the employer's own apply link.
+Live job search for AI agents. [Employed by Guaq AI](https://jobs.guaqai.me) indexes roles verified on employers' own applicant-tracking boards (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). This plugin connects your agent to it, so you can ask for jobs in plain language and get live roles with the employer's own apply link.
 
 <img src="assets/icon-512.png" alt="Employed by Guaq AI logo" width="96" height="96">
 

@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-为 AI 智能体提供实时职位搜索。[Employed by Guaq AI](https://jobs.guaqai.me) 收录了约 5,000 个雇主招聘系统（Greenhouse、Lever、Workday、Ashby、SmartRecruiters 等）上经过验证的在招职位。安装本插件后，可以用自然语言查询职位，每个职位都附带雇主官方的申请链接。
+为 AI 智能体提供实时职位搜索。[Employed by Guaq AI](https://jobs.guaqai.me) 收录了雇主自有招聘板（Greenhouse、Lever、Workday、Ashby、SmartRecruiters 等）上经过验证的在招职位。安装本插件后，可以用自然语言查询职位，每个职位都附带雇主官方的申请链接。
 
 ## 包含内容
 
