@@ -76,6 +76,12 @@ services:
       # Clerk Backend API key - only needed by merge_accounts.py --require-clerk, which
       # confirms an address is verified before folding two identities together.
       - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
+      - EMPLOYER_ASHBY_KEYS=${EMPLOYER_ASHBY_KEYS:-}
+      - EMPLOYER_FRAPPE_CONNECTIONS=${EMPLOYER_FRAPPE_CONNECTIONS:-}
+      - EMPLOYER_GITHUB_TOKEN=${EMPLOYER_GITHUB_TOKEN:-}
+      - EMPLOYER_MODEL_URL=${EMPLOYER_MODEL_URL:-}
+      - EMPLOYER_MODEL_NAME=${EMPLOYER_MODEL_NAME:-}
+      - EMPLOYER_MODEL_TOKEN=${EMPLOYER_MODEL_TOKEN:-}
       # Signs the /admin session cookie. Unset falls back to a hash of ADMIN_PASSWORD, so
       # a generated password (see above) logs every admin out on each restart.
       - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET:-}

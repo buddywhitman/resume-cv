@@ -1,0 +1,180 @@
+{
+ "title": "Research Engineer / Scientist, Pre-training",
+ "company": "Anthropic",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Research Engineer / Scientist)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head (Research Engineer / Scientist)",
+   "official": "Systems Head",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "research",
+  "ml-eng",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.987,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PyTorch",
+   "speculative decoding",
+   "ETL",
+   "inference",
+   "Anthropic",
+   "GPU",
+   "throughput",
+   "Kubernetes"
+  ],
+  "on_page": [
+   "Python",
+   "PyTorch",
+   "speculative decoding",
+   "ETL",
+   "inference",
+   "Anthropic",
+   "GPU",
+   "throughput",
+   "Kubernetes"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "large language models",
+   "attention",
+   "reinforcement learning",
+   "GPUs"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.692
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.44",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "stretch"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-market-os.01",
+   "entry": "proj-market-os",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.01",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.06",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "research",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "speculative decoding",
+   "research",
+   "anthropic",
+   "python",
+   "pytorch",
+   "kubernetes",
+   "laws",
+   "multimodal",
+   "gpu"
+  ],
+  "in_kb_not_on_page": [
+   "machine",
+   "human",
+   "scaling",
+   "target",
+   "transformer",
+   "hiring",
+   "employers"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "san francisco",
+   "machine learning",
+   "training infrastructure",
+   "sponsor visas",
+   "single cohesive",
+   "scientist pre-training",
+   "research projects",
+   "research engineer scientist",
+   "reinforcement learning",
+   "meet every single",
+   "los angeles",
+   "large language models",
+   "fair chance ordinance",
+   "every single qualification",
+   "anthropic recruiters"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

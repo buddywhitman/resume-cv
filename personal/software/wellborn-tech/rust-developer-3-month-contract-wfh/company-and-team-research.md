@@ -17,3 +17,6 @@ Prepared 2026-12-06 at the owner's request. Nothing sent. Source: a LinkedIn mes
 
 ## people
 - Videshwari Rathore, recruiter (the sender). Nobody else known. A LinkedIn search for "Wellborn Tech" may show the company page and employees.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Videshwari Rathore**: recruiter at Wellborn Tech who messaged on LinkedIn on 2026-12-05 (hr@wellborntech.in). Source: the LinkedIn message

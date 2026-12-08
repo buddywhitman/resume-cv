@@ -10,3 +10,8 @@ Run `python jobhunt/tracker.py packet 0677f01058 --force` again with the JD save
 
 ## Not to say
 - No claim of Rust experience, learning projects included. No ID, bank or address details. Do not agree to pay anything.
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Videshwari Rathore** (234 characters)
+Hi Videshwari, thank you for the Rust contract. I have done systems work in C++20 and Python but no shipped Rust yet, so I'd like the project scope, the client and the rate first. Remote from India works. What is the end date and pay?

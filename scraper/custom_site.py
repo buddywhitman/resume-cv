@@ -40,6 +40,7 @@ log = logging.getLogger("job_scraper.custom_site")
 STATE_DIR = Path(os.getenv("CUSTOM_SITE_STATE_DIR", str(Path(__file__).parent / "custom_site_state")))
 MIN_HOST_GAP = float(os.getenv("CUSTOM_SITE_MIN_GAP", "2.0"))   # seconds between requests to one host
 DEFAULT_MAX_DETAILS = 40          # detail fetches per run per site; the rest wait for the next run
+TIME_BUDGET = float(os.getenv("CUSTOM_SITE_TIME_BUDGET", "200"))   # s of detail fetching per run; the target limit is 300 s
 RECHECK_DAYS = 7                  # a cached record without a sitemap lastmod is re-fetched after this
 MAX_BACKOFF_HOURS = 168
 MAX_RETRY_AFTER = 120.0           # never sleep longer than this inside a run; stop instead
@@ -354,6 +355,7 @@ class CustomSiteReader:
         site = target["site"]
         tid = target["id"]
         state = load_state(tid)
+        state["_id"] = tid
         if blocked_until(state) > 0:
             log.info("[%s] backed off for %.1f h more", tid, blocked_until(state) / 3600)
             return None
@@ -367,10 +369,12 @@ class CustomSiteReader:
             else:
                 raise ValueError(f"unknown custom site kind {site['kind']!r}")
         except SiteBlocked as e:
+            state.pop("_id", None)
             mark_blocked(state, int(str(e)[:3] or 0))
             save_state(tid, state)
             log.warning("[%s] %s; stopped, backing off", tid, e)
             return None
+        state.pop("_id", None)
         state.pop("block_strikes", None)
         state.pop("blocked_until", None)
         save_state(tid, state)
@@ -428,6 +432,8 @@ class CustomSiteReader:
         cache = state.setdefault("details", {})
         budget = int(site.get("max_details", DEFAULT_MAX_DETAILS))
         now = time.time()
+        deadline = time.monotonic() + float(site.get("time_budget", TIME_BUDGET))
+        fetched = 0
         out, live = [], set()
         for url, lastmod in entries:
             if not same_site(url, site):   # cached/third-party URLs never skip the check
@@ -438,7 +444,7 @@ class CustomSiteReader:
             if fresh:
                 out += c["records"]
                 continue
-            if budget <= 0:
+            if budget <= 0 or time.monotonic() > deadline:
                 out += c["records"] if c else []   # stale beats gone; refreshed on a later run
                 continue
             budget -= 1
@@ -457,6 +463,9 @@ class CustomSiteReader:
             recs = detail_records(text or "", url)
             cache[url] = {"lastmod": lastmod, "fetched": now, "val": val, "records": recs}
             out += recs
+            fetched += 1
+            if fetched % 10 == 0:   # progress survives a target timeout
+                save_state(state["_id"], state)
         for url in set(cache) - live:   # dropped from the sitemap: gone
             cache.pop(url)
         return out

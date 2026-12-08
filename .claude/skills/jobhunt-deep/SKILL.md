@@ -40,6 +40,10 @@ experience, cohort, Series A+ or 12 LPA+ stated). Do not spend research on `watc
    company's GitHub organisation, its engineering blog and the posting). `python jobhunt/people.py repo owner/repo --path <dir> --domain <company domain>` narrows to a team's code.
    Each person comes with their recent commit subjects: that is the line of work to open the message with. Then read their blog posts, talks or papers (one search each, at most 3 people).
    `python jobhunt/people.py proof` lists maintainers near the candidate's own contributions (vLLM scheduler, SGLang speculative decoding, Vidur, LiveKit agents).
+3a0. **Named contacts are mandatory (owner standing order 2026-12-08).** Every deep packet ends with at least 2 named people (3 where findable) and one personalised note each in `outreach.md`.
+   `people_todo` with `<first name>` placeholders is no longer an acceptable finish. Escalate until names exist: `people.py` commit history, papers and arXiv author lists, conference and podcast speakers,
+   engineering-blog bylines, GitHub org members, résumés or CVs people publish, LinkedIn search results, Apollo/Clay-style enrichment where a connector is signed in. State each name's public source and mark it "verify on LinkedIn" when the team match is unconfirmed.
+   Never invent a name or an email; use only addresses the person published (commit addresses count).
 3. **People.** Read `jobhunt/outreach.md` section 1 and pick up to 3 contacts for this company's size (it overrides `contact_strategy` in `targets.yaml` where they differ).
    For each: who they are, their role, and the exact public work to reference (a paper, PR, talk, post) with its link.
    Prefer someone on the exact team; an engineer who merged or reviewed work near the candidate's own PRs (vLLM, SGLang, Vidur, LiveKit);

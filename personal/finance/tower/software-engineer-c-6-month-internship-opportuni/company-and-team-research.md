@@ -22,3 +22,6 @@ Quantitative trading firm (founded 1998) building low-latency trading infrastruc
 ## people (public sources; verify on LinkedIn before sending)
 - Erica Ross: Core Engineering Director, Technical Program Management (Crypto), Tower, Singapore, since February 2026, per a third-party profile (https://www.thebigwhale.io/peoples/erica-ross). Unverified; her crypto remit matches the JD's blockchain line.
 - No recruiter named. Tower's Singapore talent-acquisition team runs campus hiring (NUS career fair pages). Search LinkedIn: "Tower Research Capital Singapore talent acquisition" and "Tower Research Core Engineering Singapore".
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Erica Ross**: Core Engineering Director, Technical Program Management (Crypto), Tower Singapore, per a third-party profile; unverified. Source: thebigwhale.io/peoples/erica-ross

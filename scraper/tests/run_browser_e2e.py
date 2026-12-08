@@ -27,6 +27,7 @@ BROWSER_SUITES = [
     "test_intel_workspace_e2e.py",
     "test_intel_personas_e2e.py",
     "test_intel_responsive_e2e.py",
+    "test_employer_workspace_e2e.py",
     "test_hero_video_fullscreen.py",
     "test_dark_mode_contrast.py",
     "test_tier_cta_responsive.py",
@@ -39,6 +40,7 @@ BROWSER_SUITES = [
     "test_onboarding_followups_e2e.py",
     "test_hamburger_overlap_e2e.py",
     "test_lang_bar_e2e.py",
+    "test_feed_views_e2e.py",
 ]
 
 
