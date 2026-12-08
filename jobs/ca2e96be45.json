@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Tailscale",
+ "coverage": 1.0,
  "dedupe_key": "tailscalesoftwareengineernetworkingdataplane",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:43:44Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-08T02:17:17Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "ca2e96be45",
+ "jd_match": 0.9,
  "location": "Remote (United States)",
  "location_scope": "remote",
+ "packet": "applications/ca2e96be45",
  "posted_at": "2026-09-10",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -28,11 +39,11 @@
  ],
  "score": 73,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Software Engineer, Networking (Dataplane)",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:11Z",
+ "updated_at": "2026-12-08T02:17:59Z",
  "url": "https://job-boards.greenhouse.io/tailscale/jobs/4732897005",
  "work_mode": "remote"
 }

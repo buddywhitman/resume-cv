@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Inferact",
+ "dedupe_key": "inferactmemberoftechnicalstaffcloudorchestrationremote",
+ "first_seen": "2026-12-08T02:16:52Z",
+ "history": [],
+ "id": "3324ad6382",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Member of Technical Staff, Cloud Orchestration (Remote)",
+ "track": null,
+ "updated_at": "2026-12-08T02:16:52Z",
+ "url": "https://jobs.ashbyhq.com/inferact/c0f52cce-53fc-478c-894e-1ee601148cc6",
+ "work_mode": "remote"
+}

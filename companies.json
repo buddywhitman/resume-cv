@@ -245,6 +245,13 @@
   "source": "posting text: \"since 2012\"",
   "stage": "Established"
  },
+ "Casap": {
+  "checked": "2026-12-08",
+  "kind": "startup",
+  "raised_musd": 56.0,
+  "source": "https://www.fintechfutures.com/venture-capital-funding/november-2026-top-five-fintech-funding-stories-of-the-month",
+  "stage": "Series B"
+ },
  "Celonis": {
   "checked": "2026-12-04",
   "kind": "startup",
@@ -1225,6 +1232,12 @@
   "raised_musd": 85.0,
   "source": "https://yourstory.com/2026/09/ultraviolette-raises-85-million-series-e",
   "stage": "Series E"
+ },
+ "Verda": {
+  "checked": "2026-12-08",
+  "kind": "startup",
+  "source": "posting text: \"raised over $450m\"",
+  "stage": "Raised $450M"
  },
  "Warp": {
   "checked": "2026-11-15",

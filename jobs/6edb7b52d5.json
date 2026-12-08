@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Inferact",
+ "dedupe_key": "inferactmemberoftechnicalstaffexceptionalgeneralistremote",
+ "first_seen": "2026-12-08T02:16:52Z",
+ "history": [],
+ "id": "6edb7b52d5",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Member of Technical Staff, Exceptional Generalist (Remote)",
+ "track": null,
+ "updated_at": "2026-12-08T02:16:52Z",
+ "url": "https://jobs.ashbyhq.com/inferact/f0d2619d-28e0-4b25-8d30-3ac555071abb",
+ "work_mode": "remote"
+}
