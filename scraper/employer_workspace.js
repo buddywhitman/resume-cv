@@ -188,7 +188,9 @@ async function sync() {
 }
 async function start() {
   if (!window.Clerk) throw new Error('Sign-in is unavailable.');
-  await Clerk.load({signInForceRedirectUrl:location.pathname + location.search});
+  const options = {signInForceRedirectUrl:location.pathname + location.search};
+  if (window.__internal_ClerkUICtor) options.ui = {ClerkUI: window.__internal_ClerkUICtor};
+  await Clerk.load(options);
   if (!Clerk.session) {
     for (const id of ['signIn', 'headerSignIn']) {
       const button = ui(id);

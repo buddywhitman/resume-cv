@@ -25,3 +25,5 @@ numpy==2.2.6
 # upload, not stdlib's own ElementTree.
 pypdf==6.6.0
 defusedxml==0.7.1
+# Frappe HR timestamps use the site's IANA time zone.
+tzdata==2026.2
