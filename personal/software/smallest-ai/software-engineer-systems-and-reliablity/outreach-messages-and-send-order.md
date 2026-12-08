@@ -22,3 +22,11 @@ One new fact: I led a production outage post-mortem (CPU down 30%). Would a 15-m
 
 ## 3. Akshat Mandloi · short note
 Hi Akshat, I build real-time voice backends (LiveKit, SIP, Redis concurrency) and applied for Systems & Reliability. One question: which failure hurts customers most today, call drops or latency tails?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Sudarshan Kamath** (268 characters)
+Hi Sudarshan, I run production on bare-metal Linux and led a May 2026 outage post-mortem (host networking, baked models, CPU down 30%). Applying to Systems and Reliability at Smallest. Bengaluru in-office from May 2027, remote before. Where does reliability hurt most?
+
+**Akshat Mandloi** (260 characters)
+Hi Akshat, Smallest's low-latency TTS on Tenstorrent and NVIDIA is the kind of system I want to keep up. I run a voice agent and a bare-metal stack with rollbacks. Applying to Systems and Reliability. Bengaluru from May 2027, remote before. Who owns that hire?

@@ -43,6 +43,8 @@ the single most consequential thing we could put on a card.
 import re
 from typing import Optional
 
+from compensation_eu import parse_european_compensation
+
 # Words that make a nearby figure a salary rather than a revenue number, a product price
 # or a funding round. A match must sit within CONTEXT_WINDOW characters of one of these.
 _CONTEXT = (
@@ -83,12 +85,12 @@ _NUM = r"\d{1,3}(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?"
 # in the replacement while trying to fix it.
 _SUF = r"(?:(?P<%s>k|m|l|lakhs?|cr)\b)?"
 _RANGE_RE = re.compile(
-    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£€])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok") +
+    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok") +
     r"\s*(?:-|–|-|to|up to)\s*"
-    r"(?:US\$|C\$|A\$|S\$|[$₹£€])?\s*(?P<hi>" + _NUM + r")\s*" + (_SUF % "hik"),
+    r"(?:US\$|C\$|A\$|S\$|[$₹£])?\s*(?P<hi>" + _NUM + r")\s*" + (_SUF % "hik"),
     re.I)
 _SINGLE_RE = re.compile(
-    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£€])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok"),
+    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok"),
     re.I)
 
 # An ISO code sitting right after the amount. "$" is shared by at least a dozen
@@ -217,7 +219,14 @@ def parse_compensation(text: str) -> Optional[dict]:
 
     None is the honest and common answer - roughly two thirds of postings say nothing -
     and it must stay cheap to return, because this runs on every ingested row.
+
+    Euro and zloty amounts follow their own conventions and are read by compensation_eu.
     """
+    return _parse_symbol_first(text) or parse_european_compensation(text)
+
+
+def _parse_symbol_first(text: str) -> Optional[dict]:
+    """Dollar, pound and rupee pay, written symbol-first with comma thousands."""
     if not text:
         return None
     low = text.lower()
@@ -405,7 +414,10 @@ def format_compensation(comp: Optional[dict]) -> str:
             return f"{v:,.2f}".rstrip("0").rstrip(".")
         if comp["currency"] == "INR":
             return f"{v/100000:,.1f}L".replace(".0L", "L") if v >= 100000 else f"{v:,.0f}"
-        return f"{v/1000:,.0f}k" if v >= 1000 else f"{v:,.0f}"
+        # A monthly 3,500 shown as "4k" is a different salary, so these print in full.
+        if comp["period"] in ("month", "week"):
+            return f"{v:,.0f}"
+        return f"{v/1000:,.0f}k"
 
     if comp["min"] == comp["max"]:
         return f"{sym}{n(comp['min'])}{per}"

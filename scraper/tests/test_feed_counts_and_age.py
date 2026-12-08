@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -232,10 +233,36 @@ class TestTemplateReadsBothClocks(unittest.TestCase):
     def test_landing_counts_are_not_hardcoded(self):
         """Every user-facing figure comes from /api/stats/live. Hardcoding one is how
         "92,000+" once sat on the page against a 42k index."""
-        for stale in ("40,000+ new listings", "4,962+ global company"):
+        for stale in ("40,000+ new listings", "4,962+ global company",
+                      # Seen on production 2026-12-08: placeholders the footer showed on
+                      # every static page (/demo, legal) that never runs the stats fetch,
+                      # and the marquee's frozen board count.
+                      ">42,000+<", ">4,000+<", "'4,962+ career pages'",
+                      # Lakh grouping ("7,26,411+") on the English page.
+                      "toLocaleString('en-IN')"):
             self.assertNotIn(stale, self.tpl)
         self.assertIn("live-dailycount", self.tpl)
         self.assertIn("live-targetcount", self.tpl)
+        # Every "N open positions across M career pages" line stays hidden until both
+        # live numbers arrive, so the page never shows a number nobody measured.
+        lines = re.findall(r'<[^>]*class="[^"]*live-only[^"]*"[^>]*>', self.tpl)
+        self.assertEqual(len(lines), 2, lines)
+        for tag in lines:
+            self.assertIn('display:none', tag)
+        # Each count means what its label says (public_numbers.build, read by _build_stats_live):
+        # boards with a live posting, not distinct employer names; postings confirmed in 24 h.
+        src = (Path(__file__).parent.parent / "public_numbers.py").read_text(encoding="utf-8")
+        self.assertIn("COUNT(DISTINCT target_id) FILTER (WHERE is_aggregator IS NOT TRUE)", src)
+        self.assertIn("COALESCE(last_seen_at, scraped_at) >= NOW() - INTERVAL '24 hours'", src)
+
+    def test_mcp_and_connector_copy_has_no_frozen_employer_count(self):
+        """Directories cache the MCP instructions and tool descriptions, so they carry no
+        board count at all (it read "about 5,000" while the index had ~13,900)."""
+        for name in ("guaq_mcp.py", "connector_pages.py"):
+            with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+                src = fh.read()
+            for stale in ("5,000 employer", "~5,000"):
+                self.assertNotIn(stale, src, name)
 
 
 class TestResponsiveSpecificity(unittest.TestCase):

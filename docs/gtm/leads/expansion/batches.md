@@ -193,3 +193,5 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 
 ## Abroad careers services (2026-12-07 and 12-08)
 41 first touches to verified careers-service role mailboxes in AU, NZ, GB, IE, AE, SG, MY, CA, US (list: leads/universities/abroad-routes.csv). 40 delivered, 1 bounced (placements@dubai.bits-pilani.ac.in, do not contact). Touch 2 due 2026-12-12. MAHE and Amity are on hold (founder in talks).
+
+2026-12-08 abroad batch 2: 16 careers services (AU, NZ, IE, SG, MY, CA, UK), all delivered. Touch 2 due 2026-12-13. Four generic or procurement mailboxes (partnerships@bath, enquiries@shu and lboro, procurement@tus.ie) were deliberately not sent.

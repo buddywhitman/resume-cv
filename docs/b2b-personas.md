@@ -176,4 +176,23 @@ A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HE
   overnight board steps or a re-tag (checked on prod 2026-12-03: 10-23, 11-05..07, 11-16
   and 11-19 all coincide).
 
+## Private vs public markets, pickers and portfolio mode (2026-12)
+
+- Persona keys are unchanged (`vc`, `quant`, URLs `/hiring-intelligence/investors|markets`), the labels changed: `vc` is
+  "Private markets" (VC, PE, angels, accelerators, family offices, corporate development) and `quant` is "Public
+  markets" (funds, quant, research, IB).
+- Every picker is a combobox (ARIA listbox, arrow keys, Enter, Esc). Choosing an option applies it at once; there are no
+  Add buttons. Suggestions come from `lm_search` (in memory, any employer of any size, any city or country).
+- Portfolio mode (`vc_home`): paste or upload any number of companies (up to 500 per call, paged). Each name gets a
+  status: `matched`, `suggested` (spelling, needs a click to accept), `ambiguous`, `no_open_roles`, `not_covered`.
+  "Request coverage" records the name in `coverage_requests` (admin: `GET /api/admin/coverage-requests`).
+- Aggregates cover the whole portfolio: same-store trend, new roles, levels, functions, locations, skills with lift,
+  vendor mentions, JD mention trends (description coverage is partial and always stated), competitors of any size.
+- Concepts: every concept states how it matches (title/skill/description patterns), previews its live count with
+  sample postings, and when thin or zero it says so and offers a broader parent (`lm_concept_check`). Skills are
+  browsable by taxonomy category (`lm_skill_tree`). The weekly first-seen series is built from matched live roles, so
+  it is never empty when roles exist.
+- Region scorecard shows the full live region count, then the filters applied and how many roles they excluded.
+  (Bangalore ~6k: the previous card applied the active filters silently; the unfiltered city count is now shown.)
+
 Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).

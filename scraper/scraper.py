@@ -66,6 +66,8 @@ import analytics
 
 from playwright_stealth import Stealth
 import crawl_policy
+import custom_site as custom_site_reader
+import niche_ats
 
 # Same ordering rule as dashboard.py, and it was wrong here in the same two ways:
 # logging must be configured before anything logs, and .env must be loaded before
@@ -4502,7 +4504,8 @@ class SuccessFactorsScraper:
             try:
                 r = await self.client.post(
                     origin + self.JSON_PATH,
-                    json={"locale": "en_US", "pageNumber": page},
+                    json={"locale": "en_US", "pageNumber": page,
+                          **({"facetFilters": target["facet_filters"]} if target.get("facet_filters") else {})},
                     headers=headers, timeout=REQUEST_TIMEOUT, follow_redirects=True)
             except Exception as e:
                 if page == 0:
@@ -5323,6 +5326,75 @@ class JsonFeedScraper:
             if not new or len(raw or []) < int(feed.get("page_size", 100)):
                 break
         return jobs
+
+
+class CustomSiteScraper:
+    r"""A career site that sits on no ATS, read through its own sitemap, JSON-LD or RSS.
+
+        "scrape_method": "custom_site",
+        "site": {"kind": "sitemap", "url": "https://x.com/sitemap.xml", "job_url": "/jobs/\d+",
+                 "max_details": 40}            # detail pages fetched per run (new/changed only)
+        | {"kind": "listing", "urls": [...], "job_url": "optional regex for links to detail pages"}
+        | {"kind": "rss", "url": "https://x.com/jobs.rss"}
+
+    custom_site.py does the fetching (one conditional GET per list, robots.txt, one request at a
+    time per host, 403/429 back-off). Here every record becomes a JobPosting, so the data-quality
+    choke point and eligibility apply exactly as for an ATS. Returns None while the site is
+    backed off, so the read is a failure and never "no openings"."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.reader = custom_site_reader.CustomSiteReader(client)
+
+    @staticmethod
+    def to_postings(records: list[dict], target: dict) -> list[JobPosting]:
+        jobs, seen = [], set()
+        for rec in records:
+            title = " ".join(str(rec.get("title") or "").split())
+            url = rec.get("url") or ""
+            if not title or not url or url in seen:
+                continue
+            description = html_to_text(str(rec.get("description") or ""))
+            location = rec.get("location") or target.get("site", {}).get("default_location", "")
+            if not is_eligible(title, location, description):
+                continue
+            seen.add(url)
+            posting = JobPosting(
+                target_id=target["id"], company=rec.get("company") or target["name"], title=title,
+                url=url, location=location, posted_at=str(rec.get("posted_at") or ""),
+                job_id=str(rec.get("job_id") or ""), description=description)
+            posting.from_markup = True
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> Optional[list[JobPosting]]:
+        records = await self.reader.read(target)
+        if records is None:
+            mark_read_incomplete("custom site backed off or blocked")
+            no_fallback_ctx.set(True)   # a blocked site is never retried through a browser
+            return None
+        return self.to_postings(records, target)
+
+
+class NicheAtsScraper:
+    r"""Small ATS vendors that publish a public no-auth feed (niche_ats.VENDORS: Personio, Breezy,
+    BambooHR, Rippling, Gem, Pinpoint). Target: "scrape_method": "niche_ats",
+    "board": {"vendor": "gem", "slug": "acme"}. One GET per board per run through the polite,
+    same-site, robots-checked fetch in custom_site; records become JobPostings as for any ATS."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> Optional[list[JobPosting]]:
+        vendor, slug = target["board"]["vendor"], target["board"]["slug"]
+        url = niche_ats.feed_url(vendor, slug)
+        try:
+            _, text, _ = await custom_site_reader.polite_get(self.client, url, site={"url": url})
+        except custom_site_reader.SiteBlocked as e:
+            log.warning(f"[{target['id']}] {e}; not retried")
+            no_fallback_ctx.set(True)
+            return None
+        return CustomSiteScraper.to_postings(niche_ats.parse(vendor, text or "", slug), target)
 
 
 class PeopleStrongScraper:
@@ -8254,6 +8326,8 @@ async def scrape_target(
     zoho_recruit_scraper: Optional["ZohoRecruitScraper"] = None,
     jobsyn_scraper: Optional["JobsynScraper"] = None,
     amazon_scraper: Optional["AmazonScraper"] = None,
+    custom_site_scraper: Optional["CustomSiteScraper"] = None,
+    niche_ats_scraper: Optional["NicheAtsScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -8321,6 +8395,8 @@ async def scrape_target(
         "zoho_recruit_api": zoho_recruit_scraper,
         "jobsyn_api": jobsyn_scraper,
         "amazon_api": amazon_scraper,
+        "custom_site": custom_site_scraper,
+        "niche_ats": niche_ats_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -8422,6 +8498,7 @@ CADENCE_METHODS = {
     "ashby_api", "workday_api", "smartrecruiters_api", "successfactors_api", "workable_api",
     "oracle_api", "icims_api", "taleo_api", "brassring_api", "phenom_api", "eightfold_api",
     "recruitee_api", "keka_api", "peoplestrong_api", "zwayam_api", "zappyhire_api", "jobsyn_api",
+    "custom_site", "niche_ats",
 }
 # A run starts ~8h after the last; allow slack so a 16h interval is not missed by minutes.
 CADENCE_SLACK_HOURS = 1.5
@@ -8789,6 +8866,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             zoho_recruit = ZohoRecruitScraper(client)
             jobsyn = JobsynScraper(client)
             amazon = AmazonScraper(client)
+            custom_site = CustomSiteScraper(client)
+            niche = NicheAtsScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
             # Both were named in CLAUDE.md as measured gaps with no reader at all -
@@ -9006,7 +9085,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong,
                                 recruitee_scraper=recruitee, keka_scraper=keka, zwayam_scraper=zwayam,
                                 zappyhire_scraper=zappyhire, zoho_recruit_scraper=zoho_recruit, jobsyn_scraper=jobsyn,
-                                amazon_scraper=amazon
+                                amazon_scraper=amazon,
+                                custom_site_scraper=custom_site,
+                                niche_ats_scraper=niche
                             ),
                             timeout=target_timeout(target)
                         )

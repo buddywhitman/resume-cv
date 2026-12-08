@@ -136,8 +136,7 @@
  "claims_allowed": [
   "ship",
   "ship-labelled",
-  "stretch",
-  "risky"
+  "stretch"
  ],
  "section_order": [
   "experience",
@@ -166,9 +165,9 @@
   ],
   "in_kb_not_on_page": [
    "automated tests",
-   "job postings",
    "code",
    "human-in-the-loop review",
+   "job postings",
    "postings"
   ],
   "repeated_in_jd_not_in_kb": [

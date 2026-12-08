@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.3.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics)
 SITE = "https://jobs.guaqai.me"
@@ -51,12 +51,8 @@ URLS = {
     "terms": f"{SITE}/terms-of-service",
 }
 NAME = "employed"
-# The board count and its date come from scraper/public_numbers.py, the one dated set every
-# static description cites (this script never ships to the public mirror, the server does).
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scraper"))
-import public_numbers  # noqa: E402
-
-_BOARDS_VERIFIED = public_numbers.boards_phrase().replace("employer boards", "verified employer boards")
+# Directories cache this text, so it carries no board count (it would go stale).
+_BOARDS_VERIFIED = "employers' own applicant-tracking boards"
 
 DISPLAY = "Employed by Guaq AI"
 SHORT = ("Search live jobs verified on real employer ATS boards, research employers' hiring, "
@@ -340,7 +336,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.4.0"
+REGISTRY_VERSION = "1.4.1"
 
 
 def registry_server_json() -> dict:
@@ -353,7 +349,7 @@ def registry_server_json() -> dict:
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": REGISTRY_NAMESPACE,
         "title": DISPLAY,
-        "description": "Live jobs from 13,000+ employer ATS boards (Dec 2026), hiring profiles, your profile, tracker.",
+        "description": "Live jobs from employers' own ATS boards, hiring profiles, your profile, tracker.",
         "version": REGISTRY_VERSION,
         "websiteUrl": URLS["website"],
         "repository": {"url": PUBLIC_REPO, "source": "github"},

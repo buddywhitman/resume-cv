@@ -40,3 +40,6 @@ hr_os_deployment/
 # job-hunt state worktree (lives on the jobhunt-state branch)
 .jobhunt-state/
 scraper/datasets_store/
+
+# custom_site.py runtime validators and detail cache
+scraper/custom_site_state/

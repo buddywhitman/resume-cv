@@ -15,7 +15,7 @@ investor pages said 13,853 boards. All four were true once. None of them said wh
 Definitions (docs/dashboard.md, "Public numbers", repeats them):
   live_postings  active rows in jobs
   employers      distinct employer names among those rows
-  boards_live    employer boards (targets) whose last successful read is within 7 days
+  boards_live    distinct employer boards (target_id, aggregators excluded) with a live posting
   ats_families   distinct scrape methods among those boards (Greenhouse, Workday, ...)
   countries      distinct country codes in the active rows' location_scopes
   checked_24h    active rows confirmed on their board in the last 24 hours
@@ -48,13 +48,16 @@ def build(cur) -> dict:
     out = {"as_of": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()}
     cur.execute(
         "SELECT COUNT(*), COUNT(DISTINCT company), "
-        "       COUNT(*) FILTER (WHERE COALESCE(last_seen_at, scraped_at) >= NOW() - INTERVAL '24 hours') "
+        "       COUNT(*) FILTER (WHERE COALESCE(last_seen_at, scraped_at) >= NOW() - INTERVAL '24 hours'), "
+        # boards = employer boards (target_id, aggregators excluded) that hold a live posting;
+        # a board that was read but has no live role is not a "career page" we index.
+        "       COUNT(DISTINCT target_id) FILTER (WHERE is_aggregator IS NOT TRUE) "
         "FROM jobs WHERE is_active = TRUE")
-    out["live_postings"], out["employers"], out["checked_24h"] = cur.fetchone()
+    out["live_postings"], out["employers"], out["checked_24h"], out["boards_live"] = cur.fetchone()
     cur.execute(
-        "SELECT COUNT(*), COUNT(DISTINCT scrape_method) FROM target_health "
+        "SELECT COUNT(DISTINCT scrape_method) FROM target_health "
         "WHERE last_ok_at >= NOW() - INTERVAL '7 days'")
-    out["boards_live"], out["ats_families"] = cur.fetchone()
+    out["ats_families"] = cur.fetchone()[0]
     cur.execute(
         "SELECT COUNT(DISTINCT c) FROM (SELECT unnest(location_scopes) AS c FROM jobs "
         "WHERE is_active = TRUE AND location_scopes IS NOT NULL) s WHERE c <> ''")

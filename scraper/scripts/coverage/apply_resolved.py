@@ -31,11 +31,50 @@ def verify(e: dict) -> int:
     if m == "workday_api":
         mo = re.match(r"https://([^.]+)\.(wd\d+)\.myworkdayjobs\.com/wday/cxs/([^/]+)/([^/]+)/jobs", url)
         return P.workday_roles(mo.group(3), mo.group(2), mo.group(4)) if mo else 0
+    if m == "custom_site":   # read two detail pages through the real reader: records prove markup + same-site fetch
+        import asyncio, httpx, custom_site
+        from crawl_policy import BOT_UA, request_hook
+        probe = {"id": "probe-" + e["id"], "name": e["name"], "site": {**e["site"], "max_details": 2}}
+
+        async def go():
+            async with httpx.AsyncClient(headers={"User-Agent": BOT_UA}, trust_env=False,
+                                         event_hooks={"request": [request_hook]}) as c:
+                return len(await custom_site.CustomSiteReader(c).read(probe) or [])
+        try:
+            return asyncio.run(go())
+        finally:
+            (custom_site.STATE_DIR / ("probe-" + e["id"] + ".json")).unlink(missing_ok=True)
+    if m == "niche_ats":
+        import custom_site, niche_ats, asyncio, httpx
+        from crawl_policy import BOT_UA
+        v, sl = e["board"]["vendor"], e["board"]["slug"]
+
+        async def go():
+            async with httpx.AsyncClient(headers={"User-Agent": BOT_UA}, timeout=20, trust_env=False) as c:
+                _, text, _ = await custom_site.polite_get(c, url, site={"url": url})
+            return len(niche_ats.parse(v, text or "", sl))
+        try:
+            return asyncio.run(go())
+        except Exception:
+            return 0
     kind = {"greenhouse_api": "greenhouse_api", "lever_api": "lever_api", "ashby_api": "ashby_api",
             "smartrecruiters_api": "smartrecruiters_api", "workable_api": "workable_api"}.get(m)
     if kind:
         slug = re.search(r"(?:boards/|postings/|job-board/|companies/|accounts/)([^/?]+)", url).group(1)
         return P.board_roles(kind, slug)
+    cls = {"peoplestrong_api": "PeopleStrongScraper", "oracle_api": "OracleCloudHCMScraper",
+           "phenom_api": "PhenomPeopleScraper", "recruitee_api": "RecruiteeScraper"}.get(m)
+    if cls:   # read the board with the production scraper itself, through the polite client
+        import asyncio, httpx, scraper, crawl_policy
+
+        async def go():
+            async with httpx.AsyncClient(headers={"User-Agent": crawl_policy.BOT_UA}, follow_redirects=True, trust_env=False,
+                                         event_hooks={"request": [crawl_policy.request_hook]}) as c:
+                return len(await getattr(scraper, cls)(c).scrape(dict(e)) or [])
+        try:
+            return asyncio.run(go())
+        except Exception:
+            return 0
     return 0
 
 
@@ -53,13 +92,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("resolved")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--trust-verified-roles", action="store_true",
+                    help="when this machine is throttled (Workday 429), accept an entry carrying `verified_roles` > 0 "
+                         "that was proven from another host (edge node) today")
     a = ap.parse_args()
     items = json.loads(Path(a.resolved).read_text(encoding="utf-8"))
     raw = TARGETS.read_bytes().decode("utf-8")
     nl = "\r\n" if "\r\n" in raw else "\n"
     done = 0
     for e in items:
-        n = verify(e)
+        n = verify(e) or (int(e.get("verified_roles") or 0) if a.trust_verified_roles else 0)
         if n <= 0:
             print(f"SKIP {e['id']}: board did not answer with roles")
             continue

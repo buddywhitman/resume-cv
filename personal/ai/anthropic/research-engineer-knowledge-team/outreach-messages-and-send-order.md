@@ -16,3 +16,14 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the Knowledge team. I can send a short write-up of how I evaluate retrieval quality on Employed and what it caught. Is a July 2027 start, with visa support, workable?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Daniel Ford** (249 characters)
+Hi Daniel, your Contextual Retrieval post shaped my RAG work (citations at page level, 92% accuracy). I contribute to the Anthropic SDK and vLLM. Applying to Research Engineer, Knowledge. Gap: no RL fine-tuning at scale. India-based, grad July 2027.
+
+**Jeremy Hadfield** (244 characters)
+Hi Jeremy, your multi-agent research system post matched how I built agentic search over a 616K-posting index with evals. Applying to Research Engineer, Knowledge. Is that team close to yours? India-based, grad July 2027, GRPO rollouts on file.
+
+**Barry Zhang** (230 characters)
+Hi Barry, I shipped an MCP server (OAuth 2.1) and evals that caught real failures, in the spirit of your multi-agent research post. Applying to Research Engineer, Knowledge. Who owns hiring? Honest gap: no RL fine-tuning at scale.
