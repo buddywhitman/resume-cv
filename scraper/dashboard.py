@@ -116,7 +116,7 @@ telemetry.init_sentry("dashboard")
 analytics.init("dashboard")
 
 
-def _track_blog_view(handler, kind: str, slug: str = "") -> None:
+def _track_blog_view(handler, kind: str, slug: str = "", event: str = "blog_view") -> None:
     """One cookieless `blog_view` event per /blogs request (see analytics.py).
 
     No cookie, no IP, no person profile: the distinct id is a constant and person
@@ -127,7 +127,7 @@ def _track_blog_view(handler, kind: str, slug: str = "") -> None:
         ref_host, ref_source = analytics.classify_referrer(handler.headers.get("Referer", ""))
         from urllib.parse import parse_qs, urlparse
         qs = parse_qs(urlparse(handler.path).query)
-        analytics.capture("blog_view", "blog-anonymous", kind=kind, slug=slug,
+        analytics.capture(event, "blog-anonymous", kind=kind, slug=slug,
                           agent=agent, agent_type=agent_type,
                           referrer_host=ref_host, referrer_source=ref_source,
                           utm_source=(qs.get("utm_source") or [""])[0][:64],
@@ -6074,6 +6074,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
         """
         return self.intel_gate(conn, clerk_id)[0]
 
+    def intel_seat_checks(self, seat_ent, sub: str, query: dict):
+        """The checks every workspace route runs after intel_gate, in one place so the GET
+        route and the POST (long portfolio) route cannot drift apart: the audience gate
+        (a seat reaches only its own workspace's endpoints, by URL as much as by tab;
+        staff pass) and the trial history cap. Returns (query, None) when the request may
+        go ahead, else (None, (status, body))."""
+        ok_aud, st_aud, body_aud = audience_access.decide(
+            None if seat_ent is None else {"audience": seat_ent.get("audience")}, sub)
+        if not ok_aud:
+            return None, (st_aud, body_aud)
+        if seat_ent and seat_ent.get("intel_history_days"):
+            # A trial seat sees what the /v1 API shows a trial: the last N days only.
+            query = cap_intel_query(sub, query, seat_ent)
+            if query is None:
+                return None, (403, {"error": "upgrade_required",
+                                    "message": f"{sub} spans the whole panel and is part of "
+                                               "paid plans. Contact hello@guaqai.me.",
+                                    "upgrade_required": True})
+        return query, None
+
     def intel_gate(self, conn, clerk_id: str, org_key=None, workspace=None):
         """(role, seat_entitlements, trial_ended). `seat_entitlements` is the organisation
         tier's entitlement dict when access comes from a seat (staff get None: unlimited),
@@ -7137,6 +7157,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path == "/jobs" or path.startswith("/jobs/"):
             page = render_job_hub(path.rstrip("/") or "/jobs")
+            # Cookieless, like blog_view: the hub pages are where search traffic lands, and
+            # they carry no PostHog script, so this is the only record of that channel.
+            _track_blog_view(self, "hub", path, event="hub_view")
             if page is None:
                 self.send_html(render_hub_404(), status=404)
                 return
@@ -8075,22 +8098,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         self.send_json(INTEL_FORBIDDEN, status=403)
                     return
                 sub = path[len("/api/intel/"):].strip("/")
-                # Audience gate, before anything is read: a seat sees its own workspace's
-                # endpoints only (audience_access), by URL as much as by tab. Staff pass.
-                ok_aud, st_aud, body_aud = audience_access.decide(
-                    None if seat_ent is None else {"audience": seat_ent.get("audience")}, sub)
-                if not ok_aud:
-                    self.send_json(body_aud, status=st_aud)
+                # Audience gate and trial cap, before anything is read (intel_seat_checks).
+                query, refused = self.intel_seat_checks(seat_ent, sub, query)
+                if refused:
+                    self.send_json(refused[1], status=refused[0])
                     return
-                if seat_ent and seat_ent.get("intel_history_days"):
-                    # A trial seat sees what the /v1 API shows a trial: the last N days only.
-                    query = cap_intel_query(sub, query, seat_ent)
-                    if query is None:
-                        self.send_json({"error": "upgrade_required",
-                                        "message": f"{sub} spans the whole panel and is part of "
-                                                   "paid plans. Contact hello@guaqai.me.",
-                                        "upgrade_required": True}, status=403)
-                        return
                 if sub == "settings":
                     import intel as _intel
                     aud = (seat_ent or {}).get("audience")
@@ -10016,7 +10028,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 role, seat_ent, ended = self.intel_gate(conn, clerk_id)
                 if role is None:
-                    self.send_json(INTEL_FORBIDDEN, 403)
+                    if ended:
+                        self.send_json({"error": "trial_ended", "message": orgs.TRIAL_ENDED_MESSAGE,
+                                        "upgrade_required": True}, status=403)
+                    else:
+                        self.send_json(INTEL_FORBIDDEN, 403)
                     return
                 sub = path[len("/api/intel/"):]
                 q = {str(k): [str(x) for x in (v if isinstance(v, list) else [v])]
@@ -10025,8 +10041,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if isinstance(names, str):
                     names = names.splitlines()
                 q["companies_nl"] = ["\n".join(str(n) for n in names[:500])]
-                if seat_ent and seat_ent.get("intel_history_days"):
-                    q = cap_intel_query(sub, q, seat_ent)
+                # Same audience gate and trial cap as the GET route: without them any seat
+                # could reach another workspace's portfolio endpoints by POSTing to them.
+                q, refused = self.intel_seat_checks(seat_ent, sub, q)
+                if refused:
+                    self.send_json(refused[1], status=refused[0])
+                    return
                 status, payload = intel_cached(conn, sub, q)
                 self.send_json(payload, status=status)
             finally:
@@ -13420,7 +13440,7 @@ def render_blog_post(slug: str) -> str:
           <h3>Explore Live Roles Matching This Analysis</h3>
           <p>Employed indexes 460,000+ live verified tech postings with zero candidate application fees.</p>
           <div class="blog-live-callout-btns">
-            <a href="/feed" class="btn-blog-action" style="background:var(--lime,#CCFF33);color:#14110F;">Browse Live Feed &rarr;</a>
+            <a href="/feed?utm_source=seo&utm_medium=blog&utm_campaign={_esc(slug)}" class="btn-blog-action" style="background:var(--lime,#CCFF33);color:#14110F;">Browse Live Feed &rarr;</a>
           </div>
         </div>
       </section>
@@ -15196,7 +15216,12 @@ def run_server(port=8050):
     _first.start()
     _first.join(timeout=12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
-    threading.Thread(target=_warm_intel_forever, daemon=True).start()
+    # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
+    # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
+    # each restart in both containers and sat at the top of the edge node CPU. Prod waits
+    # 5 minutes so a burst of deploys does not run it once per restart.
+    if not IS_BETA:
+        threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")
