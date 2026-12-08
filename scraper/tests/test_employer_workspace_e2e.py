@@ -1,6 +1,7 @@
 """Chromium through Ops, employer and candidate pages with local PostgreSQL and fake providers."""
 
 import base64
+import hashlib
 import json
 import os
 import sys
@@ -63,6 +64,11 @@ class TestEmployerBrowser(unittest.TestCase):
         import employer_pilot
 
         self.app = dashboard
+        self.enterContext(patch.multiple(
+            dashboard,
+            ADMIN_EMAIL=OPS_EMAIL,
+            ADMIN_PASSWORD_HASH=hashlib.sha256(OPS_PASSWORD.encode()).hexdigest(),
+        ))
         control = connect(dsn)
         self.addCleanup(control.close)
         control.autocommit = True

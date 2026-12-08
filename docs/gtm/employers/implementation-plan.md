@@ -98,6 +98,8 @@ Before adding production adapters, validate those controls on both Ashby and a s
 - A date that did not match the Employee record was rejected. Repeating confirmation of the linked Employee's actual start returned one payable ledger entry for USD 900.00 with a blank invoice reference.
 - A local Frappe fixture can use a private SSH reverse tunnel. Point the staging-only connection at its `127.0.0.1` listener and set `EMPLOYER_FRAPPE_BETA_LOOPBACK=1`. Production connections require HTTPS. The public careers link is a separate dependency and must be tested in a browser before inviting candidates.
 
+- The live test used a temporary Qwen2.5-Coder 1.5B endpoint. The edge-node model was stopped after verification. For the next staging run, configure a model endpoint hosted outside edge-node in the beta secret store.
+
 ## Build order and exit criteria
 
 | Slice | Deliverable and exit gate |
