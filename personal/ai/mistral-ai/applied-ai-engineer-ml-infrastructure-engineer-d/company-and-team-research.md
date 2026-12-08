@@ -20,3 +20,8 @@ Customer-facing: onboard customers onto Mistral's products, guide deployment and
 
 ## people_todo
 - LinkedIn: "Mistral AI Applied AI engineer Paris", "Mistral AI ML infrastructure customer". Engineer first (referral), then hiring manager. No name is public for this team in the sources searched. Do not guess.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Julien Denize**: Mistral engineer; GitHub juliendenize; maintains mistral-common and mistral-inference. Source: github.com/juliendenize
+- **Nicolò Lucchesi**: led Mistral Large 4 support in vLLM with the Mistral Inference team (vLLM day-0 post, Oct 2026); employer to verify. Source: vllm.ai/blog/2026-10-29-mistral-large-4
+- **Nicolas Faurie**: Mistral engineer, mistral.ai address published on commits to mistralai/client-python (SSE and streaming fixes, Jul 2026). Source: github.com/mistralai/client-python/commits
