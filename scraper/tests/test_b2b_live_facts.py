@@ -15,9 +15,10 @@ LIVE = {"as_of": "2026-12-09", "live_postings": 700_001, "employers": 22_001, "b
 
 
 class Cur:
-    """Answers build_b2b's queries in order: jobs counts, boards, countries, snapshot days."""
+    """Answers build_b2b's queries in order: jobs counts (with live boards), ATS families,
+    countries, boards, snapshot days."""
     def __init__(self):
-        self.rows = iter([(700_001, 22_001, 5), (13_901, 4), (180,), (13_901,), (86,)])
+        self.rows = iter([(700_001, 22_001, 5, 13_901), (4,), (180,), (13_901,), (86,)])
 
     def execute(self, sql, *a):
         pass
