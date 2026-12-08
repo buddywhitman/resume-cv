@@ -6504,7 +6504,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return _strip_nuls(json.loads(raw.decode("utf-8")))
         except Exception as exc:
             # Request bodies can contain credentials and applicant data.
-            route = urlparse(self.path).path
+            route = self.path.partition('?')[0]
             log.warning("Unparseable JSON body on %s (%s)", route, type(exc).__name__)
         return {}
 

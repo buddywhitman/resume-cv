@@ -149,6 +149,13 @@ class TestEmployerBrowser(unittest.TestCase):
             return {"choices": [{"message": {"content": json.dumps(findings)}}]}
         self.assertEqual(host, "api.github.com")
         responses = {
+            "/users/fixture": {"created_at": "2019-01-02T00:00:00Z", "public_repos": 2},
+            "/users/fixture/repos": [{"fork": False, "pushed_at": datetime.now(timezone.utc).isoformat()},
+                                     {"fork": True, "pushed_at": "2020-01-01T00:00:00Z"}],
+            "/repos/upstream/compiler/pulls/53": {
+                "merged_at": "2025-06-07T00:00:00Z", "user": {"login": "fixture"}, "title": "Add a compiler pass",
+            },
+            "/repos/upstream/compiler/pulls/53/files": [{"patch": "+impl OptimizationPass for FixturePass {}"}],
             "/repos/fixture/compiler": {"description": "Rust compiler work", "fork": False},
             "/repos/fixture/compiler/languages": {"Rust": 2700},
             "/repos/fixture/compiler/readme": {
@@ -171,7 +178,9 @@ class TestEmployerBrowser(unittest.TestCase):
             elif url.netloc == "jobs.ashbyhq.com":
                 if route.request.method == "POST":
                     source = self.source if parse_qs(url.query).get("utm_source") == ["employed-pilot"] else None
-                    app = self.application(source, "https://github.com/fixture/compiler" if source else "")
+                    proof = ("https://github.com/fixture/compiler https://github.com/fixture "
+                             "https://github.com/upstream/compiler/pull/53")
+                    app = self.application(source, proof if source else "")
                     route.fulfill(content_type="text/html", body=f"<h1>Application submitted</h1><output>{app}</output>")
                 else:
                     route.fulfill(content_type="text/html", body=(
@@ -333,13 +342,23 @@ class TestEmployerBrowser(unittest.TestCase):
         card = recruiter.locator("article").filter(has_text=attributed)
         expect(card).to_contain_text("Work authorization · meets")
         expect(card).to_contain_text("Rust 2,700 bytes")
+        expect(card).to_contain_text("public GitHub account")
+        expect(card).to_contain_text("Add a compiler pass")
+        expect(card.get_by_role("link", name="public pull request")).to_have_attribute(
+            "href", "https://github.com/upstream/compiler/pull/53")
         expect(card).to_contain_text("Model-assisted claim review")
         expect(card.get_by_role("link", name="Rust compiler development · supported")).to_have_attribute(
             "href", "https://github.com/fixture/compiler")
         expect(recruiter.locator("article").filter(has_text=rejected)).to_contain_text("Approved location · review")
         self.assertEqual(len(self.model_inputs), 1)
         self.assertIn("Implemented a Rust compiler pass.", self.model_inputs[0]["evidence"][0]["excerpt"])
+        self.assertIn("impl OptimizationPass", self.model_inputs[0]["evidence"][2]["excerpt"])
         self.assertFalse(any("must-not-fetch" in path for _, path in self.requests))
+        with self.control.cursor() as cur:
+            cur.execute("SELECT findings::text FROM employer_applications WHERE application_id=%s", (attributed,))
+            stored = cur.fetchone()[0]
+            self.assertNotIn("Never store this fixture name", stored)
+            self.assertNotIn("Implemented a Rust compiler pass.", stored)
         recruiter.locator("#source").select_option("referral")
         expect(recruiter.locator("article")).to_have_count(1)
         expect(card).to_be_visible()
@@ -356,7 +375,18 @@ class TestEmployerBrowser(unittest.TestCase):
         self.write(panel.locator(".employerCommissions"), "/api/admin/orgs/commissions")
         expect(panel.locator(".employerLedger")).to_have_text("No confirmed starts.")
         self.records[attributed]["status"] = "Hired"
+        self.write(panel.locator(".employerRemoveLink"), "/api/admin/orgs/apply-link")
+        fallback = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0)
+        self.assertEqual(fallback.headers["location"], self.careers + "?utm_source=employed-all")
+        self.write(panel.locator(".employerRemoveTarget"), "/api/admin/orgs/apply-link")
+        fallback = candidate.request.get(f"{self.base}/go/{self.indexed}?s=email", max_redirects=0)
+        self.assertEqual(fallback.headers["location"], self.careers)
+        after_stop = self.application(self.source)
         self.sync(recruiter)
+        recruiter.locator("#source").select_option("all")
+        expect(recruiter.locator("article").filter(has_text=after_stop)).not_to_contain_text("Verified Employed referral")
+        recruiter.locator("#source").select_option("referral")
+        expect(recruiter.locator("article")).to_have_count(1)
         self.assertEqual(len(self.model_inputs), 1)
 
         analyst = self.new_page()
@@ -366,6 +396,11 @@ class TestEmployerBrowser(unittest.TestCase):
         expect(analyst.get_by_role("button", name="Confirm start")).to_have_count(0)
         self.employer_post(analyst, org, "confirm-start", 403, **start)
         self.employer_post(recruiter, org, "confirm-start", 400, **{**start, "attested": False})
+        tomorrow = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
+        self.employer_post(recruiter, org, "confirm-start", 400, **{**start, "actual_start": tomorrow})
+        self.records[attributed]["source"] = None
+        self.employer_post(recruiter, org, "confirm-start", 400, **start)
+        self.records[attributed]["source"] = {"id": self.source}
         card.get_by_label("Actual start date").fill(actual)
         card.get_by_label("I confirm this person started work on this date").check()
         self.write(card.get_by_role("button", name="Confirm start"), "/api/employers")
