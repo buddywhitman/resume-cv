@@ -9888,6 +9888,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if self.refuse_anonymous_write(clerk_id):
                 return
+            query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
             conn = db_pool.getconn()
             try:
                 if self.intel_gate(conn, clerk_id, query.get("org", [None])[0],

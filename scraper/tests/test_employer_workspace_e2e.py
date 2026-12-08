@@ -267,15 +267,28 @@ class TestEmployerBrowser(unittest.TestCase):
         recruiter.set_viewport_size({"width": 390, "height": 844})
         expect(recruiter.locator("#title")).to_have_text("Fixture Labs")
         expect(recruiter.locator("#workspaces a")).to_have_count(5)
+        token = recruiter.evaluate("Clerk.session.getToken()")
+        headers = {"Authorization": "Bearer " + token}
         for workspace in ("quant", "gov", "vc", "edu"):
             recruiter.locator(f'#workspaces a[href*="workspace={workspace}"]').click()
             expect(recruiter.locator("#intelScreen")).to_be_visible()
+            scope_org = university if workspace == "edu" else org
+            settings = recruiter.request.post(
+                self.base + f"/api/intel/settings?org={scope_org}&workspace={workspace}",
+                headers=headers, data={"settings": {"persona": workspace}},
+            )
+            self.assertEqual(settings.status, 200, settings.text())
             picker = recruiter.get_by_role("combobox", name="Switch workspace")
             expect(picker).to_be_visible()
             target = f"/employers?org={org}&workspace=employers"
             picker.select_option(target)
             expect(recruiter.locator("#title")).to_have_text("Fixture Labs")
         with self.subTest("cross-organization access"):
+            settings = recruiter.request.post(
+                self.base + f"/api/intel/settings?org={org}&workspace=edu",
+                headers=headers, data={"settings": {"persona": "edu"}},
+            )
+            self.assertEqual(settings.status, 403, settings.text())
             self.employer_post(recruiter, university, "sync", 403, ashby_job_id=self.job)
             outsider = self.new_page()
             self.sign_in(outsider, "outsider", path=f"/employers?org={org}")
