@@ -127,10 +127,13 @@ class V1Door(unittest.TestCase):
 class WiringInTheServer(unittest.TestCase):
     def test_web_endpoint_checks_the_audience_before_reading(self):
         h = DASH.split('elif path.startswith("/api/intel/"):')[1].split("elif path ==")[0]
-        self.assertIn("audience_access.decide(", h)
-        self.assertLess(h.index("audience_access.decide("), h.index("intel_cached(conn, sub, query)"))
+        # the route runs the shared checks (audience gate + trial cap) before any read
+        self.assertIn("self.intel_seat_checks(seat_ent, sub, query)", h)
+        self.assertLess(h.index("intel_seat_checks("), h.index("intel_cached(conn, sub, query)"))
+        helper = DASH.split("def intel_seat_checks(")[1].split("\n    def ")[0]
+        self.assertIn("audience_access.decide(", helper)
         # staff are the only callers with seat_ent None
-        self.assertIn("None if seat_ent is None", h)
+        self.assertIn("None if seat_ent is None", helper)
 
     def test_gate_carries_the_audience_for_seats_not_staff(self):
         g = DASH.split("def intel_gate(self, conn, clerk_id")[1].split("\n    def ")[0]
