@@ -320,26 +320,36 @@ def _single_flight(key: str):
 def _build_stats_live():
     """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok."""
     total_jobs = total_targets = scraped_24h = 0
+    new_24h = 0
     ok = False
     try:
         if db_pool:
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
-                    total_jobs = cur.fetchone()[0]
-                    cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
-                    total_targets = cur.fetchone()[0]
-                    # Active rows only: an inactive row re-touched by the purge is not a live listing.
+                    # The landing page labels these "career pages" and "listings checked in
+                    # the last 24 hours", so each count must be exactly that:
+                    # - total_targets: employer boards (target_id) with a live posting, not
+                    #   aggregators. Counting distinct company names instead gave
+                    #   21k against ~13.9k boards on 2026-12-08, an overstatement.
+                    # - scraped_24h: live postings re-read in the last 24 h (last_seen_at,
+                    #   bumped on every scrape). scraped_at is set once at insert, so it
+                    #   counted NEW postings (~14.6k) under a "checked" label.
+                    cur.execute("""
+                        SELECT COUNT(*),
+                               COUNT(DISTINCT target_id) FILTER (WHERE is_aggregator IS NOT TRUE),
+                               COUNT(*) FILTER (WHERE last_seen_at >= NOW() - INTERVAL '24 hours')
+                        FROM jobs WHERE is_active = TRUE""")
+                    total_jobs, total_targets, scraped_24h = cur.fetchone()
                     cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
-                    scraped_24h = cur.fetchone()[0]
+                    new_24h = cur.fetchone()[0]
                 ok = True
             finally:
                 db_pool.putconn(conn)
     except Exception as e:
         log.warning(f"Error fetching live stats: {e}")
     return ({"total_jobs": total_jobs, "total_targets": total_targets,
-             "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h}, ok)
+             "scraped_24h": scraped_24h, "fresh_jobs": new_24h}, ok)
 
 
 def _build_taxonomy_payload():

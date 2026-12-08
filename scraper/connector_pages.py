@@ -81,7 +81,7 @@ def connectors_page(base: str) -> tuple[str, str, str]:
     body = f"""
 <h1>Employed connector for Claude, ChatGPT and other AI assistants</h1>
 <p>Employed by Guaq AI is a job search for people who can actually apply. The connector lets an
-AI assistant search the same live index: open roles read straight from about 5,000 employers' own
+AI assistant search the same live index: open roles read straight from employers' own
 applicant-tracking systems, filtered by role, seniority, location, work mode, skills and visa
 signals, each with a link to the employer's own application page. It also reaches your own
 account, so you can do in the chat what the web app's Profile, Feed and Saved tabs do: set up or

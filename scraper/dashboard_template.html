@@ -1995,7 +1995,7 @@ body.detail-open{overflow:hidden}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
-        <p class="caption"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
+        <p class="caption live-stats" style="display:none"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
       </div>
     </div>
   </section>
@@ -2298,7 +2298,7 @@ body.detail-open{overflow:hidden}
              read it. Reusing hero_caption_mid/suffix rather than writing "open roles ·
              career pages" keeps the footer translated in all 16 languages for nothing -
              new English here would be the only untranslated line on the page. -->
-        <span><span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span></span>
+        <span class="live-stats" style="display:none"><span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span></span>
       </div>
     </div>
   </footer>
@@ -12472,67 +12472,55 @@ function fetchFeedbackIdeas(){
     }).catch(function(){});
 }
 
-// Set once the daily count is fetched, read again on every language switch so the
-// highlighted "N,NNN+ jobs" text relabels into the new language without a second
-// network call - see applyLang() below and the comment at its call site.
-var LAST_DAILY_COUNT_TXT = null;
+// The live figures from /api/stats/live, kept as numbers so every language switch can
+// re-render them in that language's digit grouping (applyLang() calls
+// applyDailyCountText()). They used to be formatted with a fixed Indian locale, which
+// printed lakh grouping ("7,26,411+") on the English page. Each figure is shown only once the endpoint reports
+// it as a positive number; until then its container stays hidden, so no hardcoded
+// placeholder ever reads as a live count (the footer's hardcoded placeholders did, for
+// months, on every static page that reuses this footer and never runs this fetch).
+var LIVE_STATS = null;
+function fmtCount(n){
+  try { return Number(n).toLocaleString(currentLang()); } catch (e) { return Number(n).toLocaleString("en"); }
+}
 function applyDailyCountText(){
-  if (!LAST_DAILY_COUNT_TXT) return;
-  Array.prototype.forEach.call(document.querySelectorAll(".live-dailycount"), function(el){
-    // The hardcoded " jobs" here used to override whatever language the h2 around it
-    // was in - the exact "translates the header but not the generated content" bug
-    // this batch fixes elsewhere, just hiding inside a live-count updater instead of
-    // static markup.
-    el.textContent = el.classList.contains("hl") ? LAST_DAILY_COUNT_TXT + " " + t("jobs", "jobs") : LAST_DAILY_COUNT_TXT;
-  });
+  var s = LIVE_STATS;
+  if (!s) return;
+  function fill(els, txt){
+    Array.prototype.forEach.call(els, function(el){ el.textContent = txt; });
+  }
+  // scraped: live postings re-read in the last 24 hours. targets: employer boards with
+  // a live posting. jobs: live postings. See _build_stats_live in dashboard.py.
+  if (s.scraped > 0) {
+    // No "+": it is an exact count. The highlighted copy takes the translated word,
+    // never a hardcoded " jobs".
+    var dtxt = fmtCount(s.scraped);
+    Array.prototype.forEach.call(document.querySelectorAll(".live-dailycount"), function(el){
+      el.textContent = el.classList.contains("hl") ? dtxt + " " + t("jobs", "jobs") : dtxt;
+    });
+    var sc = $("stat-scraped");
+    if (sc) { sc.textContent = dtxt; sc.parentNode.style.display = ""; }
+    ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
+  }
+  if (s.targets > 0) {
+    fill(document.querySelectorAll(".live-targetcount"), fmtCount(s.targets) + "+");
+    var st = $("stat-targets");
+    if (st) { st.textContent = fmtCount(s.targets) + "+"; st.parentNode.style.display = ""; }
+  }
+  if (s.jobs > 0) fill(document.querySelectorAll(".live-jobcount"), fmtCount(s.jobs) + "+");
+  // The "N open positions across M career pages" lines need both numbers to read.
+  if (s.jobs > 0 && s.targets > 0) {
+    Array.prototype.forEach.call(document.querySelectorAll(".live-stats"), function(el){ el.style.display = ""; });
+  }
 }
 
 function fetchLiveLandingStats(){
   fetch("/api/stats/live")
     .then(function(r){ return r.json(); })
     .then(function(s){
-      // Every figure below is shown only once the endpoint reports it as a positive
-      // number. `if (s.scraped_24h)` used to skip a 0 and leave the hardcoded "40,217" /
-      // "40,000+" from the markup on screen as though it were live.
-      var scraped = Number(s.scraped_24h) || 0, targets = Number(s.total_targets) || 0;
-      var sc = $("stat-scraped");
-      if (sc && scraped > 0) {
-        sc.textContent = scraped.toLocaleString('en-IN');
-        sc.parentNode.style.display = "";
-      }
-      var st = $("stat-targets");
-      if (st && targets > 0) {
-        st.textContent = targets.toLocaleString('en-IN') + "+";
-        st.parentNode.style.display = "";
-      }
-      // The catalogue size was hardcoded as "92,000+" in three places while the index
-      // actually held ~42k. Overstating it is the same class of problem as the fabricated
-      // per-job metadata this codebase already removed - and it is checkable by the user
-      // the moment they scroll the feed. Drive it from the real count instead.
-      if (s.total_jobs) {
-        var txt = Number(s.total_jobs).toLocaleString('en-IN') + "+";
-        Array.prototype.forEach.call(document.querySelectorAll(".live-jobcount"), function(el){
-          el.textContent = txt;
-        });
-      }
-      // The daily crawl rate and the company count were hardcoded too, and both were
-      // wrong in the direction that matters: a visitor can check them. The rate claim in
-      // particular is the one a reader can least verify and we can least defend, so it
-      // comes from scraped_24h or it does not get made.
-      if (scraped > 0) {
-        // Cached so applyLang() can redraw the translated " jobs" word on a later
-        // language switch without another network round trip just to relabel one word.
-        // No "+": it is an exact count, and "over 2,889+" said the same thing twice.
-        LAST_DAILY_COUNT_TXT = scraped.toLocaleString('en-IN');
-        applyDailyCountText();
-        ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
-      }
-      if (s.total_targets) {
-        var ttxt = Number(s.total_targets).toLocaleString('en-IN') + "+";
-        Array.prototype.forEach.call(document.querySelectorAll(".live-targetcount"), function(el){
-          el.textContent = ttxt;
-        });
-      }
+      LIVE_STATS = { scraped: Number(s.scraped_24h) || 0, targets: Number(s.total_targets) || 0,
+                     jobs: Number(s.total_jobs) || 0 };
+      applyDailyCountText();
     }).catch(function(){});
 }
 
@@ -16742,7 +16730,7 @@ function ensureLandingLight(){
 
 /* ── Live Marquee Ticker Setup ───────────────────────── */
 var SOURCES_LIST = [
-  '4,962+ career pages', 'Greenhouse', 'Lever', 'Workday', 'Ashby',
+  'Employer career pages', 'Greenhouse', 'Lever', 'Workday', 'Ashby',
   'Eightfold', 'SmartRecruiters', 'iCIMS', 'Naukri', 'Indeed', 'Internshala', 'RemoteOK', 'Campus portals'
 ];
 var band = document.getElementById('band');

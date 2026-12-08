@@ -190,6 +190,14 @@
   rate and the target count were hardcoded too** and are now `.live-dailycount` / `.live-targetcount`, driven
   from `scraped_24h` / `total_targets`. The rate claim is the one a visitor can least verify and we can least
   defend, so it comes from the endpoint or it does not get made.
+  Each count must mean what its label says (fixed 2026-12-08, YC review): `total_targets` is employer boards
+  (`target_id`, aggregators excluded) with a live posting, not distinct company names (21k names vs ~13.9k
+  boards); `scraped_24h` is live postings re-read in 24 h (`last_seen_at`), not rows inserted in 24 h
+  (`scraped_at` is set once, so that was "new", labelled "checked"); `fresh_jobs` keeps the new-in-24h count.
+  The template formats them in the page's language (`currentLang()`, re-run by `applyLang`), never a fixed
+  locale, and every "N positions across M career pages" line (`.live-stats`) stays hidden until both numbers
+  arrive: static pages reuse the landing footer and never fetch, so a placeholder there read as a live count.
+  MCP instructions/tool descriptions (`guaq_mcp.py`) carry no board count: directories cache them.
 - **`jobs.posted_at` is TEXT, not a timestamp, and holds four different formats** - ISO date, ISO datetime
   (sometimes with an offset), epoch seconds, and epoch **milliseconds**. `dashboard.parse_posted_at` takes all
   four and returns `None` for anything else, including a date in the future, which is a parsing artefact
