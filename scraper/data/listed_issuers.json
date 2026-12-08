@@ -1620,7 +1620,7 @@
    "evidence": "jobs.deere.com/eightfold"
   },
   {
-   "canonical": "delhivery",
+   "canonical": "delhivery [nse:delhivery]",
    "name": "Delhivery",
    "ticker": "DELHIVERY",
    "exchange": "NSE",
@@ -1628,11 +1628,16 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "www.delhivery.com/partner",
+   "evidence": "exact-only: generic canonical; Indian logistics brand, no other employer of the name; 43% India",
    "indices": [
     "Nifty 500",
     "Nifty Smallcap 250",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "delhivery",
+    "delhivery limited",
+    "delhivery ltd"
    ]
   },
   {
@@ -2832,7 +2837,7 @@
    "evidence": "beta.jobs.nhs.uk/candidate"
   },
   {
-   "canonical": "hcl",
+   "canonical": "hcl [nse:hcltech]",
    "name": "HCL Technologies Limited (HCL)",
    "ticker": "HCLTECH",
    "exchange": "NSE",
@@ -2840,12 +2845,17 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "unstop.com/jobs",
+   "evidence": "exact-only: generic canonical",
    "indices": [
     "Nifty 100",
     "Nifty 50",
     "Nifty 500",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "hcl technologies limited hcl",
+    "hcl technologies limited hcl limited",
+    "hcl technologies limited hcl ltd"
    ]
   },
   {
@@ -3461,7 +3471,7 @@
    "evidence": "krystalbiotech.applytojob.com/apply"
   },
   {
-   "canonical": "ksb",
+   "canonical": "ksb [nse:ksb]",
    "name": "KSB Company",
    "ticker": "KSB",
    "exchange": "NSE",
@@ -3469,11 +3479,16 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "in.linkedin.com/jobs",
+   "evidence": "exact-only: generic canonical",
    "indices": [
     "Nifty 500",
     "Nifty Smallcap 250",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "ksb company",
+    "ksb company limited",
+    "ksb company ltd"
    ]
   },
   {
@@ -3710,7 +3725,7 @@
    "evidence": "lumentum.wd5.myworkdayjobs.com/en-US"
   },
   {
-   "canonical": "lupin",
+   "canonical": "lupin [nse:lupin]",
    "name": "Lupin",
    "ticker": "LUPIN",
    "exchange": "NSE",
@@ -3718,11 +3733,16 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "careers.lupin.com/job",
+   "evidence": "exact-only: generic canonical; Indian pharma; postings 48% India, remainder US/EU sites of the same group",
    "indices": [
     "Nifty 500",
     "Nifty Midcap 150",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "lupin",
+    "lupin limited",
+    "lupin ltd"
    ]
   },
   {
@@ -5862,7 +5882,7 @@
    "evidence": "in.linkedin.com/jobs"
   },
   {
-   "canonical": "titan",
+   "canonical": "titan [nse:titan]",
    "name": "Titan Company",
    "ticker": "TITAN",
    "exchange": "NSE",
@@ -5870,12 +5890,17 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "www.naukri.com/job-listings-media-planner-tanishq-titan-company-bengaluru-0-to-0-years-170926014774",
+   "evidence": "exact-only: generic canonical",
    "indices": [
     "Nifty 100",
     "Nifty 50",
     "Nifty 500",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "titan company",
+    "titan company limited",
+    "titan company ltd"
    ]
   },
   {
@@ -6007,7 +6032,7 @@
    "evidence": "in.linkedin.com/jobs"
   },
   {
-   "canonical": "trent",
+   "canonical": "trent [nse:trent]",
    "name": "Trent Limited",
    "ticker": "TRENT",
    "exchange": "NSE",
@@ -6015,12 +6040,16 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "unstop.com/jobs",
+   "evidence": "exact-only: generic canonical",
    "indices": [
     "Nifty 100",
     "Nifty 50",
     "Nifty 500",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "trent limited",
+    "trent ltd"
    ]
   },
   {
@@ -6152,7 +6181,7 @@
    ]
   },
   {
-   "canonical": "upl",
+   "canonical": "upl [nse:upl]",
    "name": "UPL",
    "ticker": "UPL",
    "exchange": "NSE",
@@ -6160,11 +6189,16 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "careers.upl-ltd.com/job",
+   "evidence": "exact-only: generic canonical; Indian agrochemicals group; global sites of the same company; 15% India",
    "indices": [
     "Nifty 500",
     "Nifty Midcap 150",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "upl",
+    "upl limited",
+    "upl ltd"
    ]
   },
   {
@@ -6201,7 +6235,7 @@
    "evidence": "job-boards.greenhouse.io/upwork"
   },
   {
-   "canonical": "urban",
+   "canonical": "urban [nse:urbanco]",
    "name": "Urban Company",
    "ticker": "URBANCO",
    "exchange": "NSE",
@@ -6209,11 +6243,16 @@
    "parent": null,
    "aliases": [],
    "source": "Nifty 500, 2026-10-14",
-   "evidence": "in.linkedin.com/jobs",
+   "evidence": "exact-only: generic canonical; Indian services marketplace; 45% India, rest UAE/SG/AU sites of the same company",
    "indices": [
     "Nifty 500",
     "Nifty Smallcap 250",
     "Nifty Total Market"
+   ],
+   "exact": [
+    "urban company",
+    "urban company limited",
+    "urban company ltd"
    ]
   },
   {
@@ -6818,7 +6857,7 @@
    "evidence": ""
   },
   {
-   "canonical": "aaa",
+   "canonical": "aaa [nse:aaatech]",
    "name": "AAA Technologies",
    "ticker": "AAATECH",
    "exchange": "NSE",
@@ -6830,7 +6869,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "aaa technologies",
+    "aaa technologies limited",
+    "aaa technologies ltd"
+   ]
   },
   {
    "canonical": "aadhar housing finance",
@@ -7362,7 +7406,7 @@
    "evidence": ""
   },
   {
-   "canonical": "acc",
+   "canonical": "acc [nse:acc]",
    "name": "ACC",
    "ticker": "ACC",
    "exchange": "NSE",
@@ -7376,7 +7420,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Smallcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "acc limited",
+    "acc ltd"
+   ]
   },
   {
    "canonical": "accelya solutions india [nse:accelya]",
@@ -7584,7 +7632,7 @@
    "evidence": ""
   },
   {
-   "canonical": "acs",
+   "canonical": "acs [nse:acstech]",
    "name": "ACS Technologies",
    "ticker": "ACSTECH",
    "exchange": "NSE",
@@ -7596,7 +7644,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "acs technologies",
+    "acs technologies limited",
+    "acs technologies ltd"
+   ]
   },
   {
    "canonical": "active infrastructures",
@@ -11569,7 +11622,7 @@
    "evidence": ""
   },
   {
-   "canonical": "avalon",
+   "canonical": "avalon [nse:avalon]",
    "name": "Avalon Technologies",
    "ticker": "AVALON",
    "exchange": "NSE",
@@ -11582,7 +11635,12 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty Microcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "avalon technologies",
+    "avalon technologies limited",
+    "avalon technologies ltd"
+   ]
   },
   {
    "canonical": "avana electrosystems",
@@ -13514,7 +13572,7 @@
    "evidence": ""
   },
   {
-   "canonical": "birla",
+   "canonical": "birla [nse:birlacorpn]",
    "name": "Birla Corporation",
    "ticker": "BIRLACORPN",
    "exchange": "NSE",
@@ -13527,7 +13585,12 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty Microcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "birla corporation",
+    "birla corporation limited",
+    "birla corporation ltd"
+   ]
   },
   {
    "canonical": "aditya birla money",
@@ -13621,7 +13684,7 @@
    "evidence": ""
   },
   {
-   "canonical": "blb",
+   "canonical": "blb [nse:blblimited]",
    "name": "BLB",
    "ticker": "BLBLIMITED",
    "exchange": "NSE",
@@ -13633,7 +13696,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "blb limited",
+    "blb ltd"
+   ]
   },
   {
    "canonical": "behari lal engineering",
@@ -14231,7 +14298,7 @@
    "evidence": ""
   },
   {
-   "canonical": "bpl",
+   "canonical": "bpl [nse:bpl]",
    "name": "BPL",
    "ticker": "BPL",
    "exchange": "NSE",
@@ -14243,7 +14310,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "bpl limited",
+    "bpl ltd"
+   ]
   },
   {
    "canonical": "bharat parenterals",
@@ -14430,7 +14501,7 @@
    "evidence": ""
   },
   {
-   "canonical": "bse",
+   "canonical": "bse [nse:bse]",
    "name": "BSE",
    "ticker": "BSE",
    "exchange": "NSE",
@@ -14445,7 +14516,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 100, Nifty 50, Nifty 500, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "bse limited",
+    "bse ltd"
+   ]
   },
   {
    "canonical": "bombay super hybrid seeds",
@@ -14463,7 +14538,7 @@
    "evidence": ""
   },
   {
-   "canonical": "bsl",
+   "canonical": "bsl [nse:bsl]",
    "name": "BSL",
    "ticker": "BSL",
    "exchange": "NSE",
@@ -14475,7 +14550,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "bsl limited",
+    "bsl ltd"
+   ]
   },
   {
    "canonical": "bodhi tree multimedia",
@@ -16063,7 +16142,7 @@
    ]
   },
   {
-   "canonical": "coastal",
+   "canonical": "coastal [nse:coastcorp]",
    "name": "Coastal Corporation",
    "ticker": "COASTCORP",
    "exchange": "NSE",
@@ -16075,7 +16154,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "coastal corporation",
+    "coastal corporation limited",
+    "coastal corporation ltd"
+   ]
   },
   {
    "canonical": "cochin shipyard",
@@ -16808,7 +16892,7 @@
    "evidence": ""
   },
   {
-   "canonical": "csm",
+   "canonical": "csm [nse:csm]",
    "name": "CSM Technologies",
    "ticker": "CSM",
    "exchange": "NSE",
@@ -16820,7 +16904,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "csm technologies",
+    "csm technologies limited",
+    "csm technologies ltd"
+   ]
   },
   {
    "canonical": "clear secured services",
@@ -17219,7 +17308,7 @@
    "evidence": ""
   },
   {
-   "canonical": "d b",
+   "canonical": "d b [nse:dbcorp]",
    "name": "D.B.Corp",
    "ticker": "DBCORP",
    "exchange": "NSE",
@@ -17231,7 +17320,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "d b corp",
+    "d b corp limited",
+    "d b corp ltd"
+   ]
   },
   {
    "canonical": "deepak builders & engineers india [nse:dbeil]",
@@ -17392,7 +17486,7 @@
    "evidence": ""
   },
   {
-   "canonical": "dcm",
+   "canonical": "dcm [nse:dcm]",
    "name": "DCM",
    "ticker": "DCM",
    "exchange": "NSE",
@@ -17404,7 +17498,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "dcm limited",
+    "dcm ltd"
+   ]
   },
   {
    "canonical": "dcm financial services",
@@ -17482,7 +17580,7 @@
    "evidence": ""
   },
   {
-   "canonical": "dcw",
+   "canonical": "dcw [nse:dcw]",
    "name": "DCW",
    "ticker": "DCW",
    "exchange": "NSE",
@@ -17494,7 +17592,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "dcw limited",
+    "dcw ltd"
+   ]
   },
   {
    "canonical": "dcx systems",
@@ -18450,7 +18552,7 @@
    "evidence": ""
   },
   {
-   "canonical": "dlf",
+   "canonical": "dlf [nse:dlf]",
    "name": "DLF",
    "ticker": "DLF",
    "exchange": "NSE",
@@ -18464,7 +18566,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 100, Nifty 500, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "dlf limited",
+    "dlf ltd"
+   ]
   },
   {
    "canonical": "d-link (india) [nse:dlinkindia]",
@@ -19419,7 +19525,7 @@
    "evidence": ""
   },
   {
-   "canonical": "eih",
+   "canonical": "eih [nse:eihotel]",
    "name": "EIH",
    "ticker": "EIHOTEL",
    "exchange": "NSE",
@@ -19433,7 +19539,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Smallcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "eih limited",
+    "eih ltd"
+   ]
   },
   {
    "canonical": "eimco elecon (india) [nse:eimcoeleco]",
@@ -20225,7 +20335,7 @@
    "evidence": ""
   },
   {
-   "canonical": "epl",
+   "canonical": "epl [nse:epl]",
    "name": "EPL",
    "ticker": "EPL",
    "exchange": "NSE",
@@ -20238,7 +20348,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty Microcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "epl limited",
+    "epl ltd"
+   ]
   },
   {
    "canonical": "epw india [nse:epwindia]",
@@ -20887,7 +21001,7 @@
    "evidence": ""
   },
   {
-   "canonical": "fdc",
+   "canonical": "fdc [nse:fdc]",
    "name": "FDC",
    "ticker": "FDC",
    "exchange": "NSE",
@@ -20899,7 +21013,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "fdc limited",
+    "fdc ltd"
+   ]
   },
   {
    "canonical": "fedders",
@@ -22286,7 +22404,7 @@
    "evidence": ""
   },
   {
-   "canonical": "gfl",
+   "canonical": "gfl [nse:gfllimited]",
    "name": "GFL",
    "ticker": "GFLLIMITED",
    "exchange": "NSE",
@@ -22298,7 +22416,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "gfl limited",
+    "gfl ltd"
+   ]
   },
   {
    "canonical": "ganesh green bharat",
@@ -22540,7 +22662,7 @@
    "evidence": ""
   },
   {
-   "canonical": "gkw",
+   "canonical": "gkw [nse:gkwlimited]",
    "name": "GKW",
    "ticker": "GKWLIMITED",
    "exchange": "NSE",
@@ -22552,7 +22674,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "gkw limited",
+    "gkw ltd"
+   ]
   },
   {
    "canonical": "gland pharma",
@@ -23724,7 +23850,7 @@
    "evidence": ""
   },
   {
-   "canonical": "grp",
+   "canonical": "grp [nse:grpltd]",
    "name": "GRP",
    "ticker": "GRPLTD",
    "exchange": "NSE",
@@ -23736,7 +23862,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "grp limited",
+    "grp ltd"
+   ]
   },
   {
    "canonical": "garden reach shipbuilders & engineers",
@@ -23893,7 +24023,7 @@
    "evidence": ""
   },
   {
-   "canonical": "gtl",
+   "canonical": "gtl [nse:gtl]",
    "name": "GTL",
    "ticker": "GTL",
    "exchange": "NSE",
@@ -23905,7 +24035,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "gtl limited",
+    "gtl ltd"
+   ]
   },
   {
    "canonical": "gtl infrastructure",
@@ -24691,7 +24825,7 @@
    "evidence": ""
   },
   {
-   "canonical": "heg",
+   "canonical": "heg [nse:hegraphite]",
    "name": "HEG",
    "ticker": "HEGRAPHITE",
    "exchange": "NSE",
@@ -24703,7 +24837,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "heg limited",
+    "heg ltd"
+   ]
   },
   {
    "canonical": "heidelbergcement india [nse:heidelberg]",
@@ -25247,7 +25385,7 @@
    "evidence": ""
   },
   {
-   "canonical": "hlv",
+   "canonical": "hlv [nse:hlvltd]",
    "name": "HLV",
    "ticker": "HLVLTD",
    "exchange": "NSE",
@@ -25259,7 +25397,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "hlv limited",
+    "hlv ltd"
+   ]
   },
   {
    "canonical": "hma agro industries",
@@ -25277,7 +25419,7 @@
    "evidence": ""
   },
   {
-   "canonical": "hmt",
+   "canonical": "hmt [nse:hmt]",
    "name": "HMT",
    "ticker": "HMT",
    "exchange": "NSE",
@@ -25289,7 +25431,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "hmt limited",
+    "hmt ltd"
+   ]
   },
   {
    "canonical": "hindustan media ventures",
@@ -27584,7 +27730,7 @@
    "evidence": ""
   },
   {
-   "canonical": "iti",
+   "canonical": "iti [nse:iti]",
    "name": "ITI",
    "ticker": "ITI",
    "exchange": "NSE",
@@ -27598,7 +27744,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Smallcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "iti limited",
+    "iti ltd"
+   ]
   },
   {
    "canonical": "itl industries",
@@ -27661,7 +27811,7 @@
    "evidence": ""
   },
   {
-   "canonical": "ivp",
+   "canonical": "ivp [nse:ivp]",
    "name": "IVP",
    "ticker": "IVP",
    "exchange": "NSE",
@@ -27673,7 +27823,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "ivp limited",
+    "ivp ltd"
+   ]
   },
   {
    "canonical": "iware supplychain services",
@@ -27800,7 +27954,7 @@
    "evidence": ""
   },
   {
-   "canonical": "jai",
+   "canonical": "jai [nse:jaicorpltd]",
    "name": "Jai Corp",
    "ticker": "JAICORPLTD",
    "exchange": "NSE",
@@ -27812,7 +27966,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "jai corp",
+    "jai corp limited",
+    "jai corp ltd"
+   ]
   },
   {
    "canonical": "jainam ferro alloys (i) [nse:jainam]",
@@ -28754,7 +28913,7 @@
    "evidence": ""
   },
   {
-   "canonical": "jsw",
+   "canonical": "jsw [nse:jswhl]",
    "name": "JSW Holdings",
    "ticker": "JSWHL",
    "exchange": "NSE",
@@ -28766,7 +28925,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "jsw holdings",
+    "jsw holdings limited",
+    "jsw holdings ltd"
+   ]
   },
   {
    "canonical": "jsw infrastructure",
@@ -29565,7 +29729,7 @@
    "evidence": ""
   },
   {
-   "canonical": "kcp",
+   "canonical": "kcp [nse:kcp]",
    "name": "KCP",
    "ticker": "KCP",
    "exchange": "NSE",
@@ -29577,7 +29741,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "kcp limited",
+    "kcp ltd"
+   ]
   },
   {
    "canonical": "kcp sugar and industries",
@@ -30871,7 +31039,7 @@
    "evidence": ""
   },
   {
-   "canonical": "kse",
+   "canonical": "kse [nse:kse]",
    "name": "KSE",
    "ticker": "KSE",
    "exchange": "NSE",
@@ -30883,7 +31051,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "kse limited",
+    "kse ltd"
+   ]
   },
   {
    "canonical": "ksh international",
@@ -31803,7 +31975,7 @@
    "evidence": ""
   },
   {
-   "canonical": "lmw",
+   "canonical": "lmw [nse:lmw]",
    "name": "LMW",
    "ticker": "LMW",
    "exchange": "NSE",
@@ -31815,7 +31987,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "lmw limited",
+    "lmw ltd"
+   ]
   },
   {
    "canonical": "vaibhav vyapaar",
@@ -33247,7 +33423,7 @@
    "evidence": ""
   },
   {
-   "canonical": "mastek",
+   "canonical": "mastek [nse:mastek]",
    "name": "Mastek",
    "ticker": "MASTEK",
    "exchange": "NSE",
@@ -33260,7 +33436,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty Microcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "mastek limited",
+    "mastek ltd"
+   ]
   },
   {
    "canonical": "master components",
@@ -34199,7 +34379,7 @@
    "evidence": ""
   },
   {
-   "canonical": "midwest",
+   "canonical": "midwest [nse:midwestltd]",
    "name": "Midwest",
    "ticker": "MIDWESTLTD",
    "exchange": "NSE",
@@ -34211,7 +34391,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "midwest limited",
+    "midwest ltd"
+   ]
   },
   {
    "canonical": "manglam infra & engineering",
@@ -35066,7 +35250,7 @@
    "evidence": ""
   },
   {
-   "canonical": "mps",
+   "canonical": "mps [nse:mpsltd]",
    "name": "MPS",
    "ticker": "MPSLTD",
    "exchange": "NSE",
@@ -35078,7 +35262,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "mps limited",
+    "mps ltd"
+   ]
   },
   {
    "canonical": "madhya pradesh today media",
@@ -35096,7 +35284,7 @@
    "evidence": ""
   },
   {
-   "canonical": "mrf",
+   "canonical": "mrf [nse:mrf]",
    "name": "MRF",
    "ticker": "MRF",
    "exchange": "NSE",
@@ -35110,7 +35298,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Midcap 150, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "mrf limited",
+    "mrf ltd"
+   ]
   },
   {
    "canonical": "mahendra realtors & infrastructure",
@@ -35955,7 +36147,7 @@
    "evidence": ""
   },
   {
-   "canonical": "ncc",
+   "canonical": "ncc [nse:ncc]",
    "name": "NCC",
    "ticker": "NCC",
    "exchange": "NSE",
@@ -35969,7 +36161,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Smallcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "ncc limited",
+    "ncc ltd"
+   ]
   },
   {
    "canonical": "ncl industries",
@@ -38859,7 +39055,7 @@
    "evidence": ""
   },
   {
-   "canonical": "pds",
+   "canonical": "pds [nse:pdsl]",
    "name": "PDS",
    "ticker": "PDSL",
    "exchange": "NSE",
@@ -38872,7 +39068,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty Microcap 250, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "pds limited",
+    "pds ltd"
+   ]
   },
   {
    "canonical": "pearl polymers",
@@ -40213,7 +40413,7 @@
    "evidence": ""
   },
   {
-   "canonical": "premier",
+   "canonical": "premier [nse:premier]",
    "name": "Premier",
    "ticker": "PREMIER",
    "exchange": "NSE",
@@ -40225,7 +40425,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "premier limited",
+    "premier ltd"
+   ]
   },
   {
    "canonical": "premier energies",
@@ -41953,7 +42157,7 @@
    "evidence": ""
   },
   {
-   "canonical": "rec",
+   "canonical": "rec [nse:recltd]",
    "name": "REC",
    "ticker": "RECLTD",
    "exchange": "NSE",
@@ -41967,7 +42171,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Midcap 150, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "rec limited",
+    "rec ltd"
+   ]
   },
   {
    "canonical": "redington",
@@ -46918,7 +47126,7 @@
    ]
   },
   {
-   "canonical": "sis",
+   "canonical": "sis [nse:sis]",
    "name": "SIS",
    "ticker": "SIS",
    "exchange": "NSE",
@@ -46930,7 +47138,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "sis limited",
+    "sis ltd"
+   ]
   },
   {
    "canonical": "siti networks",
@@ -48006,7 +48218,7 @@
    "evidence": ""
   },
   {
-   "canonical": "srf",
+   "canonical": "srf [nse:srf]",
    "name": "SRF",
    "ticker": "SRF",
    "exchange": "NSE",
@@ -48020,7 +48232,11 @@
     "Nifty Total Market"
    ],
    "source": "NSE Nifty 500, Nifty Midcap 150, Nifty Total Market, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "srf limited",
+    "srf ltd"
+   ]
   },
   {
    "canonical": "srg housing finance",
@@ -51082,7 +51298,7 @@
    "evidence": ""
   },
   {
-   "canonical": "til",
+   "canonical": "til [nse:til]",
    "name": "TIL",
    "ticker": "TIL",
    "exchange": "NSE",
@@ -51094,7 +51310,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "til limited",
+    "til ltd"
+   ]
   },
   {
    "canonical": "timescan logistics (india) [nse:timescan]",
@@ -51653,7 +51873,7 @@
    "evidence": ""
   },
   {
-   "canonical": "trf",
+   "canonical": "trf [nse:trf]",
    "name": "TRF",
    "ticker": "TRF",
    "exchange": "NSE",
@@ -51665,7 +51885,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "trf limited",
+    "trf ltd"
+   ]
   },
   {
    "canonical": "trident",
@@ -51888,7 +52112,7 @@
    "evidence": ""
   },
   {
-   "canonical": "t t",
+   "canonical": "t t [nse:ttl]",
    "name": "T T",
    "ticker": "TTL",
    "exchange": "NSE",
@@ -51900,7 +52124,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "t t",
+    "t t limited",
+    "t t ltd"
+   ]
   },
   {
    "canonical": "tata teleservices (maharashtra) [nse:ttml]",
@@ -51985,7 +52214,7 @@
    "evidence": ""
   },
   {
-   "canonical": "tvs",
+   "canonical": "tvs [nse:tvshltd]",
    "name": "TVS Holdings",
    "ticker": "TVSHLTD",
    "exchange": "NSE",
@@ -51997,7 +52226,12 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "tvs holdings",
+    "tvs holdings limited",
+    "tvs holdings ltd"
+   ]
   },
   {
    "canonical": "tvs motor",
@@ -54795,7 +55029,7 @@
    "evidence": ""
   },
   {
-   "canonical": "vtm",
+   "canonical": "vtm [nse:vtmltd]",
    "name": "VTM",
    "ticker": "VTMLTD",
    "exchange": "NSE",
@@ -54807,7 +55041,11 @@
     "NSE main board"
    ],
    "source": "NSE NSE main board, 2026-12-08",
-   "evidence": ""
+   "evidence": "exact-only: generic canonical",
+   "exact": [
+    "vtm limited",
+    "vtm ltd"
+   ]
   },
   {
    "canonical": "waaree energies",

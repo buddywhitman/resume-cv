@@ -26,6 +26,38 @@ Goal: every NSE-listed issuer maps to its own ticker, and every index issuer has
 
 Mapping alone raises the live share a little; the remaining ~86% of Nifty 500 need a hiring source (below).
 
+## Collision guard (generic names) - 2026-12-09
+
+Risk: entities.py matches employer names exactly, so a generic canonical ("avalon", "titan", "urban", "birla", "acc") would put a foreign employer's hiring on an Indian ticker. A mis-attributed employer is worse than a missing row.
+
+**Guard** (`scripts/audits/ticker_registry/guard_generic.py`, idempotent). A registry NSE/BSE row is *generic* when its canonical is at most 3 characters, or is a whole word in at least 3 distinct live employer names (the corpus is the dictionary), or is itself a live employer name with a non-India majority. A generic row becomes exact-only and maps through: (1) its legal-name forms of two or more words; (2) employer names seen live with 3+ roles and a majority in India; (3) a short reviewed list with the reason stored in the row's `evidence`. The bare word never maps alone. `tests/test_entities_symbols.py` pins this: bare Avalon/Titan/Urban/Birla/Trent/KSB/ACC/DLF must not map; "Avalon Technologies Limited", "Titan Company Limited", "Urban Company", "Trent Limited", "ACC Limited" must; no NSE/BSE row with a canonical of 3 characters or fewer may stay bare.
+
+**Result against production (read-only query, 22,142 live employer names).** Before: 158 names resolved to an NSE issuer (12,727 live roles). After: 155 (12,403). Dropped: KSB (290 roles, 40% India: the German KSB group, not provably the Indian issuer), Titan (7 roles, 0% India), Mastek (27 roles, 0% India; "Mastek Limited" still maps). 55 rows were made exact-only; the bare name no longer maps for 51 of them (list in the commit). Known limit: a generic word that appears in fewer than 3 live employer names today (for example "astral") still maps bare until a collision shows up; re-run the audit after every scrape and registry change, it exits 1 on a suspect.
+
+**Audit** (`scripts/audits/nse_collision_audit.py employers.tsv`; the query is in its docstring). Names that still resolve to an NSE issuer with 3+ live roles and under half in India (reviewed: these are distinctive full names of Indian groups with large overseas payrolls, or need a follow-up):
+
+| employer | ticker | method | live roles | India roles | India share |
+|---|---|---|---|---|---|
+| Tata Capital | TATACAP | registry | 812 | 63 | 8% |
+| Wipro | WIPRO | registry | 583 | 180 | 31% |
+| Hexaware Technologies | HEXT | registry | 295 | 127 | 43% |
+| Indian Oil Corporation | IOC | registry | 197 | 1 | 1% |
+| Fractal Analytics | FRACTAL | registry | 128 | 18 | 14% |
+| Lupin | LUPIN | exact | 58 | 28 | 48% |
+| UPL | UPL | exact | 33 | 5 | 15% |
+| LTIMindtree | LTM | registry | 30 | 2 | 7% |
+| Nykaa | NYKAA | registry | 18 | 0 | 0% |
+| Urban Company | URBANCO | exact | 11 | 5 | 45% |
+| Heritage Foods | HERITGFOOD | registry | 9 | 4 | 44% |
+| Delhivery | DELHIVERY | exact | 7 | 3 | 43% |
+| SAIL | SAIL | alias | 7 | 0 | 0% |
+| Tata Elxsi | TATAELXSI | registry | 7 | 1 | 14% |
+| Bhel | BHEL | alias | 5 | 0 | 0% |
+| Alembic Pharmaceuticals | APLLTD | registry | 3 | 0 | 0% |
+| Tech Mahindra | TECHM | registry | 3 | 1 | 33% |
+
+Follow-ups: Indian Oil Corporation (197 roles, 1% India) and Nykaa (18 roles, 0%) look like aggregator or mislocated rows, not issuer-verified; check their boards before relying on them. Tata Capital (812 roles, 8% India) likewise.
+
 ## Phase 1b: hiring sources
 
 ### Landed (batch 1, 2026-12-08)

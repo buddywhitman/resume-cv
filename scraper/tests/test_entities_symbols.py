@@ -185,3 +185,25 @@ class TestBasketsUseStoredSymbols(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GenericIndianNamesNeedEvidence(unittest.TestCase):
+    """A generic word must never put a foreign employer's hiring on an Indian ticker
+    (scripts/audits/ticker_registry/guard_generic.py, docs/india-listed-coverage.md)."""
+
+    def test_bare_generic_names_do_not_map(self):
+        for name in ("Avalon", "Titan", "Urban", "Birla", "Trent", "KSB", "ACC", "DLF"):
+            r = E.resolve(name)
+            self.assertNotEqual((r or {}).get("exchange"), "NSE", name)
+
+    def test_real_issuers_map_by_their_distinctive_full_name(self):
+        for name, sym in (("Avalon Technologies Limited", "AVALON"), ("Titan Company Limited", "TITAN"),
+                          ("Urban Company", "URBANCO"), ("Trent Limited", "TRENT"), ("ACC Limited", "ACC")):
+            r = E.resolve(name)
+            self.assertEqual(((r or {}).get("ticker"), (r or {}).get("exchange")), (sym, "NSE"), name)
+
+    def test_short_canonicals_are_exact_only(self):
+        doc = json.loads((Path(E.__file__).parent / "data" / "listed_issuers.json").read_text(encoding="utf-8"))
+        for r in doc["issuers"]:
+            if r.get("exchange") in ("NSE", "BSE") and "[nse:" not in r["canonical"]:
+                self.assertGreater(len(r["canonical"]), 3, r["canonical"])
