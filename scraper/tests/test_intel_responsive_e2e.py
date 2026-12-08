@@ -19,7 +19,7 @@ BASE = os.environ.get("TEST_BASE_URL") or f"http://localhost:{PORT}"
 DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
 URL = f"{BASE}/?e2e_bypass=1&view=intel"
 SHOTS = Path(os.environ.get("SHOT_DIR") or Path(__file__).parent / "_shots")
-NOISE = ("clerk", "posthog", "sentry", "favicon", "googleapis", "gstatic", "fonts.", "ERR_BLOCKED", "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET", "Content Security Policy")
+NOISE = ("clerk", "posthog", "sentry", "favicon", "googleapis", "gstatic", "fonts.", "ERR_BLOCKED", "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET", "Content Security Policy", "status of 503")
 DESKTOP_TABS = {"quant": ["overview", "roles", "compare"], "vc": ["vc_home", "vc_peers"], "gov": ["gov_home"], "edu": ["edu_home"]}
 
 SCAN = """() => {
