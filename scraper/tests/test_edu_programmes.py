@@ -332,9 +332,9 @@ class TestUploadGate(unittest.TestCase):
         h = SRC.split('if path == "/api/intel/syllabus/parse":')[1].split('if path == "/api/intel/settings":')[0]
         self.assertIn("refuse_anonymous_write", h)
         self.assertIn("self.intel_gate(conn, clerk_id)", h)
-        self.assertIn("audience_access.decide", h)                    # university workspace only
+        self.assertIn("intel_seat_checks(", h)                          # university workspace only
         self.assertLess(h.index("intel_gate"), h.index("parse_syllabus_upload"))
-        self.assertLess(h.index("audience_access.decide"), h.index("parse_syllabus_upload"))
+        self.assertLess(h.index("intel_seat_checks("), h.index("parse_syllabus_upload"))
         self.assertIn("syllabus_rate_limited", h)
         self.assertIn("SYLLABUS_SLOTS.acquire(blocking=False)", h)
         self.assertIn("SYLLABUS_SLOTS.release()", h)

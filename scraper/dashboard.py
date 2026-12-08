@@ -10171,13 +10171,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             if role is None:
-                self.send_json(INTEL_FORBIDDEN, 403)
+                if _trial:
+                    self.send_json({"error": "trial_ended", "message": orgs.TRIAL_ENDED_MESSAGE,
+                                    "upgrade_required": True}, status=403)
+                else:
+                    self.send_json(INTEL_FORBIDDEN, 403)
                 return
             # University workspace only: the same audience rule as the lm_programme* endpoints.
-            _ok_aud, _st_aud, _body_aud = audience_access.decide(
-                None if _seat is None else {"audience": _seat.get("audience")}, "lm_programmes")
-            if not _ok_aud:
-                self.send_json(_body_aud, _st_aud)
+            _q, _refused = self.intel_seat_checks(_seat, "lm_programmes", {})
+            if _refused:
+                self.send_json(_refused[1], status=_refused[0])
                 return
             try:
                 _fname, _data = decode_syllabus_upload(body)
