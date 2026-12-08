@@ -25,3 +25,6 @@ AI Engineer / FDE, 4+ years, Bangalore hybrid. Stack: Python, GenAI or agentic A
 
 ## people
 - Kalyan Dasari, Senior Talent Acquisition (the sender). No hiring manager is named. Do not guess one; after the call, ask who the team lead is.
+
+## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
+- **Sanjay Menon**: Managing Director for India at Publicis Sapient, per coverage; senior route only, verify. Source: publicissapient.com news (India)

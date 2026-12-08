@@ -32,3 +32,6 @@ Status: forced past a gate "no" at the owner's request (the posting asks 3-5 yea
 
 ## Pay
 Not stated. York's recruiters ask for CTC first. Do not name a figure until you have the band.
+
+## Named contacts (2026-12-08)
+York Solutions: the recruiter who wrote to the owner is the only person; no name is on file in the packet. Owner: add the recruiter's name from the message. The end client is Target; no Target engineer is publicly tied to this requisition.
