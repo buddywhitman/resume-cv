@@ -55,10 +55,12 @@ class TestEmployerPilot(unittest.TestCase):
 
     def test_frappe_loopback_requires_beta_opt_in(self):
         key = "synthetic"
-        config = {key: {"origin": "http://127.0.0.1:18121", "token": "test:key", "timezone": "UTC"}}
+        config = {key: {"origin": "http://127.0.0.1:18121", "careers_origin": "https://careers.example.org",
+                        "token": "test:key", "timezone": "UTC"}}
         with patch.dict(os.environ, {"EMPLOYER_FRAPPE_CONNECTIONS": json.dumps(config),
                                     "EMPLOYER_FRAPPE_BETA_LOOPBACK": "1", "APP_CHANNEL": "beta"}):
             assert pilot._frappe_connection(key)[0] == config[key]["origin"]
+            assert pilot._frappe_connection(key, for_careers=True)[0] == config[key]["careers_origin"]
             with patch.dict(os.environ, {"APP_CHANNEL": "production"}), self.assertRaises(ValueError):
                 pilot._frappe_connection(key)
             with patch.dict(os.environ, {"EMPLOYER_FRAPPE_BETA_LOOPBACK": "0"}), self.assertRaises(ValueError):
@@ -104,6 +106,19 @@ class TestEmployerPilot(unittest.TestCase):
               patch.object(pilot, "_provider_json") as request):
             assert pilot._model(claims, evidence) == []
             request.assert_not_called()
+
+    def test_openrouter_pilot_routes_only_to_free_providers_with_json_support(self):
+        settings = {"EMPLOYER_MODEL_URL": "https://openrouter.ai/api/v1/chat/completions",
+                    "EMPLOYER_MODEL_NAME": "openrouter/free"}
+        response = {"choices": [{"message": {"content": '{"findings":[]}'}}]}
+        with (patch.dict(os.environ, settings),
+              patch.object(pilot, "_model_excerpt", return_value="Compiler evidence"),
+              patch.object(pilot, "_provider_json", return_value=response) as request):
+            pilot._model(["Compiler"], [{"kind": "public repository", "url": "https://github.com/fixture/compiler"}])
+            assert request.call_args.kwargs["json"]["provider"] == {
+                "data_collection": "deny", "require_parameters": True,
+                "max_price": {"prompt": 0, "completion": 0, "request": 0},
+            }
 
     def test_org_grants_and_confirmed_referral_lifecycle(self):
         import dashboard
