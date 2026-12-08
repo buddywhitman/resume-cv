@@ -16,3 +16,14 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the developer platform role. I can send a short write-up of how I cut CI to 25 seconds for 1,957 tests. Is a contractor arrangement or a July 2027 start workable?
+
+## Notes to the named contacts, 2026-12-08 (DRAFT, nothing sent; each <=280 characters)
+
+**Gilles Backhus** (278 characters)
+Hi Gilles, Tensordyne's log-domain arithmetic for inference is a sharp idea. I contribute speculative decoding to vLLM and SGLang and ran GRPO rollouts. Applying to the LLM Quantization working-student role. Is a remote or contractor start possible? India-based, grad July 2027.
+
+**RK Anand** (265 characters)
+Hi RK, I read the Next Platform piece on Napier's logarithmic number format. I work on LLM inference (vLLM, SGLang contributions). Applying for the quantization working-student role. Honest gap: no quantization-hardware work yet. Who should I speak to? India-based.
+
+**Marc Bolitho** (252 characters)
+Hi Marc, your interview on the Munich AI team and the Silicon Valley hardware split explains the role I am applying for (LLM Quantization & Inference). I contribute to vLLM and SGLang. Could you point me to the hiring lead? India-based, grad July 2027.
