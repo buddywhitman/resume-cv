@@ -36,8 +36,17 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Run as a file in the repo, or piped to `python -` inside the worker (no __file__ there).
-APP = Path(globals().get("__file__", "/app/scripts/maintenance/x.py")).resolve().parents[2]
+# Run as a file in the repo, or piped to `python -` inside the worker, where __file__ is the
+# string "<stdin>" (not absent), so the fallback is chosen by whether the file exists.
+# (Python 3.10, the worker's version; newer versions leave it unset.)
+
+
+def app_dir(file) -> Path:
+    """scraper/ when run from the repo, /app when piped into the worker."""
+    return Path(file).resolve().parents[2] if file and Path(file).is_file() else Path("/app")
+
+
+APP = app_dir(globals().get("__file__"))
 BAD_HEALTH = {"error", "timeout", "empty", "degraded"}
 VERIFIED_OPEN_DAYS = 14
 
