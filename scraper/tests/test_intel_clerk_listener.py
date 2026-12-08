@@ -24,7 +24,7 @@ class OrgListener(unittest.TestCase):
 
     def test_no_organisation_never_ejects_a_seat_holder(self):
         b = self.block()
-        m = re.search(r"\} else if \(state\.role !== \"analyst\" && !\(state\.role === \"admin\" && STAFF_INTEL\)\) \{\s*(.*?)\n\s*\}", b, re.S)
+        m = re.search(r"\} else if \(state\.role !== \"analyst\" && !\(STAFF_INTEL && \(intelWorkspaceScope\(\)\.org \|\| state\.role === \"admin\"\)\)\) \{\s*(.*?)\n\s*\}", b, re.S)
         self.assertIsNotNone(m, "the no-organisation branch must be guarded by the analyst role")
         self.assertIn('$("view-app").style.display = "block"', m.group(1))
 
@@ -48,7 +48,23 @@ class PlanGate(unittest.TestCase):
 class StaffView(unittest.TestCase):
     def test_view_intel_keeps_staff_in_the_workspace(self):
         self.assertIn('var STAFF_INTEL = typeof location !== "undefined" && new URLSearchParams(location.search).get("view") === "intel";', TPL)
-        self.assertIn('if (STAFF_INTEL && (state.role === "admin" || state.role === "analyst")) {', TPL)
+        self.assertRegex(
+            TPL,
+            r'if \(!requestedScope\.org && STAFF_INTEL && '
+            r'\(state\.role === "admin" \|\| state\.role === "analyst"\)\) \{\s+enterIntel\(\);',
+        )
+
+    def test_scoped_intel_requires_workspace_access_before_routing(self):
+        i = TPL.index("var loadProfile = function(attempt)")
+        b = TPL[i:TPL.index("loadProfile(0);", i)]
+        match = re.search(
+            r'if \(requestedScope\.org && await requestedWorkspace\) \{\s+'
+            r'window\.ORG_AUDIENCE = requestedScope\.workspace;\s+enterIntel\(\);\s+return;',
+            b,
+        )
+        self.assertIsNotNone(match)
+        self.assertLess(b.index("if (prof.suspended)"), match.start())
+        self.assertLess(match.end(), b.index('if (requestedScope.org) {'))
 
 
 if __name__ == "__main__":

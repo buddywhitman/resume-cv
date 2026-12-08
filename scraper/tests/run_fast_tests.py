@@ -37,6 +37,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_a11y_keyboard_e2e",
     "test_dark_mode_contrast",
     "test_detail_pane_e2e",
+    "test_employer_workspace_e2e",
     "test_full_ui_e2e",
     "test_hamburger_overlap_e2e",
     "test_hero_video_fullscreen",

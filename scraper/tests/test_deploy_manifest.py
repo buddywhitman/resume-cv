@@ -118,6 +118,11 @@ class TestDeployManifest(unittest.TestCase):
         self.assertFalse(only_ps1, f"in deploy.ps1 but not in CI: {only_ps1}")
         self.assertFalse(only_ci, f"in CI but not in deploy.ps1: {only_ci}")
 
+    def test_employer_workspace_assets_are_deployed(self):
+        for name in ("employer_workspace.html", "employer_workspace.js"):
+            self.assertIn(name, _deploy_ps1_files())
+            self.assertIn(name, _ci_files())
+
     def test_targets_json_is_deployed(self):
         """Not an import, but the file that decides what gets scraped at all."""
         self.assertIn("targets.json", _deploy_ps1_files())
