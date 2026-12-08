@@ -177877,5 +177877,122 @@
       "software"
     ],
     "discovered_from": "bangalore_employer_list"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "tata-capital",
+    "name": "Tata Capital",
+    "ats": "peoplestrong",
+    "scrape_method": "peoplestrong_api",
+    "scrape_url": "https://tatacapital-careers.peoplestrong.com",
+    "careers_url": "https://www.tatacapital.com/careers.html",
+    "market": "india",
+    "evidence": "POST https://tatacapital-careers.peoplestrong.com/api/cp/rest/altone/cp/jobs/v1?offset=0&limit=3 -> totalRecords 706 (2026-12-08); linked from tatacapital.com/careers.html"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "sobha",
+    "name": "Sobha",
+    "ats": "peoplestrong",
+    "scrape_method": "peoplestrong_api",
+    "scrape_url": "https://sobhalimited-careers.peoplestrong.com",
+    "careers_url": "https://www.sobha.com/careers",
+    "market": "india",
+    "evidence": "same endpoint on sobhalimited-careers -> totalRecords 5, Hyderabad/Sobha roles posted 2026-11-19; linked from sobha.com/careers"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "exl",
+    "name": "EXL",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_2,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/jobs",
+    "market": "india",
+    "evidence": "recruitingCEJobRequisitions siteNumber=CX_2 -> TotalJobsCount 2388 (Chennai etc.); linked from exlservice.com/careers"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "aster-dm",
+    "name": "Aster DM Healthcare",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/jobs",
+    "evidence": "siteNumber=CX -> TotalJobsCount 652 (mostly Gulf; India share unverified); linked from asterdmhealthcare.com/about-us/careers"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "kroger",
+    "name": "Kroger",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
+    "scrape_url": "https://eluq.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_2001,limit=100,sortBy=POSTING_DATES_DESC",
+    "careers_url": "https://www.krogerfamilycareers.com/en/sites/CX_2001",
+    "evidence": "siteNumber=CX_2001 -> TotalJobsCount 10526 (US stores; Bengaluru tech roles a small part); redirect from jobs.kroger.com"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "quest-global",
+    "name": "Quest Global",
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "scrape_url": "https://careers.quest-global.com/widgets",
+    "careers_url": "https://careers.quest-global.com/global/en/search-results",
+    "ref_num": "QGRQGAGLOBAL",
+    "evidence": "POST /widgets refineSearch -> totalHits 1932, first rows Bengaluru"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "conduent",
+    "name": "Conduent",
+    "ats": "phenom",
+    "scrape_method": "phenom_api",
+    "scrape_url": "https://careers.conduent.com/widgets",
+    "careers_url": "https://careers.conduent.com/us/en/search-results",
+    "ref_num": "COJCONUS",
+    "evidence": "POST /widgets refineSearch -> totalHits 448 (mostly US)"
+  },
+  {
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "discovered_from": "bangalore_employer_list",
+    "id": "lendingkart",
+    "name": "Lendingkart",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/lendingkart/postings",
+    "careers_url": "https://www.lendingkart.com/careers",
+    "evidence": "company.name Lendingkart, totalFound 1 (Bengaluru); small but real"
   }
 ]

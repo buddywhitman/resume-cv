@@ -37,7 +37,7 @@ def verify(e: dict) -> int:
         v, sl = e["board"]["vendor"], e["board"]["slug"]
 
         async def go():
-            async with httpx.AsyncClient(headers={"User-Agent": BOT_UA}, timeout=20) as c:
+            async with httpx.AsyncClient(headers={"User-Agent": BOT_UA}, timeout=20, trust_env=False) as c:
                 _, text, _ = await custom_site.polite_get(c, url, site={"url": url})
             return len(niche_ats.parse(v, text or "", sl))
         try:
@@ -49,6 +49,19 @@ def verify(e: dict) -> int:
     if kind:
         slug = re.search(r"(?:boards/|postings/|job-board/|companies/|accounts/)([^/?]+)", url).group(1)
         return P.board_roles(kind, slug)
+    cls = {"peoplestrong_api": "PeopleStrongScraper", "oracle_api": "OracleCloudHCMScraper",
+           "phenom_api": "PhenomPeopleScraper", "recruitee_api": "RecruiteeScraper"}.get(m)
+    if cls:   # read the board with the production scraper itself, through the polite client
+        import asyncio, httpx, scraper, crawl_policy
+
+        async def go():
+            async with httpx.AsyncClient(headers={"User-Agent": crawl_policy.BOT_UA}, follow_redirects=True, trust_env=False,
+                                         event_hooks={"request": [crawl_policy.request_hook]}) as c:
+                return len(await getattr(scraper, cls)(c).scrape(dict(e)) or [])
+        try:
+            return asyncio.run(go())
+        except Exception:
+            return 0
     return 0
 
 
