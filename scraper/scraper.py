@@ -204,9 +204,12 @@ BRASSRING_DAYFIRST = os.getenv("BRASSRING_DAYFIRST", "false").lower() in ("1","t
 WORKDAY_PAGE_CONCURRENCY = int(os.getenv("WORKDAY_PAGE_CONCURRENCY", "8"))
 # Across all tenants in one process. Every tenant is its own host but one vendor behind one
 # IP: six targets x 8 pages drew 429s that left ~190 boards partly read.
-WORKDAY_GLOBAL_CONCURRENCY = int(os.getenv("WORKDAY_GLOBAL_CONCURRENCY", "12"))
+# 2026-12-09: 12 still drew 429 on 195 boards (a single request from the same IP got 429 while
+# a laptop on another IP got 200 for the same tenants), so the whole vendor is throttled per
+# IP. Fewer in flight and a longer shared pause after a 429 trade run time for complete reads.
+WORKDAY_GLOBAL_CONCURRENCY = int(os.getenv("WORKDAY_GLOBAL_CONCURRENCY", "4"))
 # How long a 429 from any tenant pauses the others.
-WORKDAY_SHARED_COOLDOWN_MAX = 5.0
+WORKDAY_SHARED_COOLDOWN_MAX = 15.0
 _workday_gates: dict = {}
 _workday_cool_until = 0.0
 
@@ -2814,7 +2817,7 @@ class WorkdayScraper:
                         api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
                 if r.status_code in (403, 429):
                     if r.status_code == 429:
-                        workday_cool_down(2.0 * (_retried + 1))
+                        workday_cool_down(5.0 * (_retried + 1))
                     # One retry, honouring Retry-After when the server names a wait -
                     # nvidia.wd5.myworkdayjobs.com in particular is a 2,000+ role board
                     # walked at WORKDAY_PAGE_CONCURRENCY=8 concurrent requests, which is
