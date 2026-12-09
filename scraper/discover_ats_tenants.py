@@ -591,7 +591,8 @@ def vendor_gaps():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--apply", action="store_true", help="DISABLED (see --emit)")
+    ap.add_argument("--emit", default="", help="write the verified candidates to this JSON file")
     ap.add_argument("--vendor", default="", help="only this vendor")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0, help="cap candidates verified this run")
@@ -690,20 +691,13 @@ def main():
     for t in new_targets[:20]:
         print(f"   {t['id']:34} {t['discovered_roles']:>4} roles  {t['name'][:38]}")
 
-    if not args.apply:
-        print("\n(dry run - pass --apply to write targets.json)")
-    elif new_targets:
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        backup = TARGETS_FILE.with_suffix(f".json.bak-tenants-{stamp}")
-        shutil.copy2(TARGETS_FILE, backup)
-        TARGETS_FILE.write_text(json.dumps(targets + new_targets, indent=2),
-                                encoding="utf-8")
-        print(f"\nbackup:  {backup}")
-        print(f"written: {len(targets) + len(new_targets)} targets (+{len(new_targets)})")
-    else:
-        # A byte-identical rewrite is not worth a backup file, and a run that leaves one
-        # behind looks from the outside like a run that changed something.
-        print(f"\nnothing new - {len(targets)} targets left untouched")
+    if args.apply:
+        print("--apply is disabled (it rewrote targets.json with json.dump); use --emit FILE, then "
+              "python scripts/coverage/apply_resolved.py FILE --trust-verified-roles --apply")
+    if args.emit:
+        out = [dict(t, verified_roles=t["discovered_roles"]) for t in new_targets]
+        Path(args.emit).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"emitted {len(out)} verified candidates to {args.emit}")
 
     if blocked:
         print(f"\nFAILED: no directory read for {', '.join(blocked)}")
