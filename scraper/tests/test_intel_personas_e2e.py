@@ -2,7 +2,7 @@
 
 Covers: first-visit wizard -> audience saved; every persona tab renders (no endless skeleton, no
 console errors, no horizontal page overflow) in light and dark; guided tour opens, traps focus,
-steps and closes on Escape; hash permalinks with Back/Forward; the mobile section select.
+steps and closes on Escape; hash permalinks with Back/Forward; the mobile section drawer.
 
 Run: python tests/test_intel_personas_e2e.py
 """
@@ -186,21 +186,24 @@ async def main():
             # ---- Mobile 375, dark: section select, no overflow -------------------------------
             ctx, page, errors = await new_page(browser, width=375, scheme="dark", persona="vc")
             await page.goto(URL, wait_until="networkidle")
-            await page.wait_for_selector("#iaNavSel", state="attached", timeout=15000)
+            await page.wait_for_selector("#iaBurger", state="attached", timeout=15000)
             assert not await page.locator("#iaNav").is_visible()
-            assert await page.locator("#iaNavSel").is_visible()
+            assert await page.locator("#iaBurger").is_visible()
             for tab in TABS["vc"] + ["settings"]:
-                await page.select_option("#iaNavSel", tab)
+                await page.click("#iaBurger")
+                await page.click(f"#iaDrawer [data-itab='{tab}']")
                 await settle(page, tab)
                 over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 assert over <= 2, f"mobile {tab}: overflows by {over}px"
-            await page.click("#iaTourBtn")
+            # The header tour button is hidden on phones; the drawer carries it.
+            await page.click("#iaBurger")
+            await page.click("#iaDrTour")
             await page.wait_for_selector("#iaTourPop")
             box = await page.locator("#iaTourPop").bounding_box()
             assert box["x"] >= 0 and box["x"] + box["width"] <= 376, box
             await page.keyboard.press("Escape")
             assert not errors, errors[:5]
-            print("  [OK] mobile 375 dark: section select, tabs fit, tour card inside viewport")
+            print("  [OK] mobile 375 dark: section drawer, tabs fit, tour card inside viewport")
             await ctx.close()
 
             # ---- Pickers apply on selection, portfolio mode, filter statement -------------------
