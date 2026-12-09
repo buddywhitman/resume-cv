@@ -20,6 +20,7 @@ from typing import Optional
 
 import numpy as np
 
+import coverage_requests
 import labour_market as lm
 import lm_jd
 import lm_search
@@ -50,7 +51,11 @@ def _key_form(name: str) -> bool:
 
 def resolve_one(ctx, conn, name: str, fuzzy_budget=None) -> dict:
     fuzzy_budget = fuzzy_budget if fuzzy_budget is not None else [60]
-    out = {"input": name, "status": "not_covered", "value": None, "label": name, "roles": 0,
+    raw = name
+    pc = coverage_requests.parse_company(name)
+    if pc["domain"]:
+        name = pc["name"]            # a website or domain is matched by its name; the raw text is kept for the request
+    out = {"input": raw, "status": "not_covered", "value": None, "label": name, "roles": 0, "domain": pc["domain"],
            "candidates": [], "ticker": None, "sector": None, "stage": None}
     if _key_form(name):
         try:
@@ -150,7 +155,7 @@ def competitors(ctx, matched_codes: list, per: list, limit: int = 15) -> list:
     mine = set(matched_codes)
     agg: dict = {}
     for name, codes in per[:15]:
-        for c, shared, post in lm.talent_overlap(ctx, codes, 15):
+        for c, shared, post, _r, _ratio in lm.similar_employers(ctx, codes, 15):
             if c in mine:
                 continue
             a = agg.setdefault(c, {"shared": 0, "post": 0, "with": []})
