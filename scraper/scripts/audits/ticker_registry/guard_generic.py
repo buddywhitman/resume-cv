@@ -72,10 +72,25 @@ def main(tsv: str) -> None:
         changed += 1
         if E.exact_key(old) not in keep:
             dropped.append(r["ticker"])
+    # Hard rule: 5+ live roles, under 10% in India, board not verified for the issuer -> quarantine.
+    q, verified = doc.setdefault("quarantine", {}), doc.get("verified_boards") or {}
+    E._load_listed.__globals__["QUARANTINE"].update(q)       # names already quarantined resolve to nothing
+    quarantined = []
+    for ln in Path(tsv).read_text(encoding="utf-8").splitlines():
+        p = ln.split("	")
+        if len(p) < 3 or not p[1].isdigit() or int(p[1]) < 5 or int(p[2]) / int(p[1]) >= 0.10:
+            continue
+        res = E.resolve(p[0])
+        if res.get("exchange") in ("NSE", "BSE") and res["local_ticker"] not in verified:
+            q[res["local_ticker"]] = (f"auto: employer '{p[0]}' has {p[1]} live roles and {p[2]} in India "
+                                      f"(under 10%), board not verified for the issuer")
+            E.QUARANTINE[res["local_ticker"]] = q[res["local_ticker"]]
+            quarantined.append(res["local_ticker"])
     for k, v in list(doc.get("aliases", {}).items()):
         if v in moved:
             doc["aliases"][k] = moved[v]
     FILE.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"quarantined by the hard rule: {' '.join(quarantined) or 'none new'}")
     print(f"{changed} rows made exact-only; bare name no longer maps for {len(dropped)}: {' '.join(sorted(dropped))}")
 
 

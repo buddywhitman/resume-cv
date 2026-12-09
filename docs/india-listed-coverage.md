@@ -56,7 +56,11 @@ Risk: entities.py matches employer names exactly, so a generic canonical ("avalo
 | Alembic Pharmaceuticals | APLLTD | registry | 3 | 0 | 0% |
 | Tech Mahindra | TECHM | registry | 3 | 1 | 33% |
 
-Follow-ups: Indian Oil Corporation (197 roles, 1% India) and Nykaa (18 roles, 0%) look like aggregator or mislocated rows, not issuer-verified; check their boards before relying on them. Tata Capital (812 roles, 8% India) likewise.
+**Quarantine (2026-12-09).** Rule: a name that resolves to an Indian-exchange ticker with 5+ live roles and under 10% of them in India does not map unless the issuer is in `verified_boards` (its roles come from a board checked to be the issuer's own). Stored in `listed_issuers.json` as `quarantine` {ticker: reason}; `entities.resolve` returns no ticker for it. `guard_generic.py` applies the rule; `nse_collision_audit.py` exits 1 if it is broken.
+
+Quarantined: Indian Oil Corporation (197 roles, 1% India, iocl.com playwright board), Nykaa (18, 0%), Alembic Pharmaceuticals (3 roles, 0%, listed by reviewer request). The hand aliases `sail` (it matched an unrelated Ashby "sail" board) and `bhel` (careers.bhel.in, 0% India) were removed from `entities.ALIASES`; "Steel Authority of India" and "Bharat Heavy Electricals" still map.
+
+Verified boards kept (each checked against the production target and posting host): Wipro (careers.wipro.com SuccessFactors, 559 roles), Hexaware (own Oracle HCM tenant, 294), LTIMindtree (careers.ltm.com, 30), Tech Mahindra (techmahindra.com/careers), Fractal (own Workday tenant `fractal`, 128 roles, locations unset so the India share reads low), Tata Elxsi (own SmartRecruiters company, 6 roles), Tata Capital (own PeopleStrong tenant `tatacapital-careers`, 801 roles; locations are Indian states, so `location_scope` under-tags: 6% India is a tagging gap, not a foreign employer). Tata Capital was on the reviewer's quarantine list; its board is the issuer's own, so it stays mapped. Flip it with one line in `quarantine` if that is not enough.
 
 ## Phase 1b: hiring sources
 

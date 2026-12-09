@@ -207,3 +207,21 @@ class GenericIndianNamesNeedEvidence(unittest.TestCase):
         for r in doc["issuers"]:
             if r.get("exchange") in ("NSE", "BSE") and "[nse:" not in r["canonical"]:
                 self.assertGreater(len(r["canonical"]), 3, r["canonical"])
+
+
+class QuarantinedIndianMappings(unittest.TestCase):
+    def test_quarantined_names_resolve_to_nothing(self):
+        for name in ("Indian Oil Corporation", "Nykaa", "Alembic Pharmaceuticals", "SAIL", "Bhel"):
+            self.assertIsNone(E.resolve(name).get("ticker"), name)
+
+    def test_full_names_of_alias_only_quarantines_still_map(self):
+        self.assertEqual(E.resolve("Steel Authority of India")["local_ticker"], "SAIL")
+        self.assertEqual(E.resolve("Bharat Heavy Electricals")["local_ticker"], "BHEL")
+
+    def test_verified_boards_keep_their_mapping(self):
+        for name, sym in (("Wipro", "WIPRO"), ("Tata Capital", "TATACAP"), ("LTIMindtree", "LTM")):
+            self.assertEqual(E.resolve(name)["local_ticker"], sym, name)
+
+    def test_quarantine_and_verified_never_overlap(self):
+        doc = json.loads((ROOT / "data" / "listed_issuers.json").read_text(encoding="utf-8"))
+        self.assertFalse(set(doc["quarantine"]) & set(doc["verified_boards"]))

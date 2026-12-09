@@ -56359,5 +56359,19 @@
   "Google / DeepMind India": "alphabet",
   "Microsoft Research India": "microsoft",
   "RBC - Royal Bank of Canada": "royal bank of canada"
+ },
+ "quarantine": {
+  "IOC": "own-domain board (iocl.com, playwright_html) yields 197 live roles with 1% in India: not credible as the issuer's hiring until the reader is verified",
+  "NYKAA": "nykaa.com playwright_html board yields 18 live roles, 0% India: not verified as the issuer's own hiring",
+  "APLLTD": "3 live roles, 0% India, from a playwright_html careers page that has not been verified against the issuer"
+ },
+ "verified_boards": {
+  "WIPRO": "target wipro: successfactors careers.wipro.com (559 roles)",
+  "HEXT": "target hexaware: Oracle HCM tenant fa-etqo (294 roles)",
+  "LTM": "target ltimindtree: successfactors careers.ltm.com (30 roles)",
+  "TECHM": "target tech-mahindra: techmahindra.com/careers",
+  "FRACTAL": "workday tenant fractal.wd1.myworkdayjobs.com (128 roles, locations unset so India share reads low)",
+  "TATAELXSI": "target tata-elxsi: SmartRecruiters company tataelxsi",
+  "TATACAP": "target tata-capital: tatacapital-careers.peoplestrong.com (801 roles; locations are Indian states, location_scope tagging reads 6% India)"
  }
 }
