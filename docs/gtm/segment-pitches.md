@@ -1,4 +1,4 @@
-> Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Figures: [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md). Leads: [leads/](leads/README.md).
+> Part of the GTM pack, issues #227 and #228. Index: [README](README.md). Figures: [metrics-ledger-2026-12-09.md](metrics-ledger-2026-12-09.md) (counts) and [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Leads: [leads/](leads/README.md).
 
 # Segment pitches
 
@@ -8,7 +8,7 @@ One block per buyer segment: the question they ask, what answers it today, a sam
 - **Live:** `/v1/intel/*` (every workspace view over an org API key), `/v1/datasets` (six daily Hive Parquet panels with a sha256 catalog), sectors and industries (sourced plus labelled inferred), Skills & vendors, Data & API tab, earnings event study, posting lifecycle, Python client, CLI and stdio MCP tool.
 - **Live since #274:** firm-size taxonomy for listed issuers: market-cap bands (mega, large, mid, small, micro, nano), employee bands and founding year (`M:<band>`, `E:<band>` keys; `sectors(level=cap_band|employee_band)`; `movers group=cap_band`), and `hiring_intel` on the hosted MCP.
 - **Not available:** startup funding stage and valuation (no licensed source; private employers carry NULL, never a guess), company age for most private employers, S3 delivery until the R2 mirror is configured on the edge node (R2 is enabled on the Cloudflare account; `R2_*` are not yet set on the box), visa structural-break statistics (due after 2026-11-26).
-- **Limits to state first:** panel history is 64 days (since 2026-09-06), not years; coverage differs by employer and by source; time open is a lower bound; stated visa only, never inferred; skills are share of mentions in postings, not headcount or adoption.
+- **Limits to state first:** panel history is 86 days (since 2026-09-06), not years; coverage differs by employer and by source; time open is a lower bound; stated visa only, never inferred; skills are share of mentions in postings, not headcount or adoption.
 - **Pricing:** see [pricing-strategy.md](pricing-strategy.md). Do not quote competitor prices.
 
 ---
@@ -27,7 +27,7 @@ g = Guaq()
 g.intel("series", entity="S:Health Care", days=60, dim="country", key="GB")
 g.intel("geography", level="city", days=30)
 ```
-**Method note to include:** use `roles_ex_coverage` or the chained index, not raw counts, because raw counts move when our reader gains a board. **Limit:** 64 days cannot support seasonal adjustment; offer a pilot that grows with the panel. **Tier:** Research (or Team) for the API and Parquet; the 30-day trial for evaluation.
+**Method note to include:** use `roles_ex_coverage` or the chained index, not raw counts, because raw counts move when our reader gains a board. **Limit:** 86 days cannot support seasonal adjustment; offer a pilot that grows with the panel. **Tier:** Research (or Team) for the API and Parquet; the 30-day trial for evaluation.
 
 ## 2. Government workforce and economic-development agencies
 **Question:** which employers are expanding in my region, which sectors and skills are growing, where are local skills gaps, who competes for the same talent?
@@ -51,7 +51,7 @@ g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)
 **Question:** is there a clean, point-in-time hiring feature per ticker that I can join to my price panel?
 **Answers it:** datasets `ticker_features` (chained same-store index, 7d and 28d change, coverage events, `knowledge_ts`), `company_daily`, `entity_map` (security master as of each day); `/v1/intel/series`, `/v1/intel/tickers`.
 **Sample:** `guaq datasets ticker_features --download ./employed --since 2026-10-01`, then read with `pandas.read_parquet`/DuckDB over the Hive layout; verify the sha256 in `_catalog.json`.
-**Limits:** 62 days of features and 318 exported symbols (US and NSE tickers); the first backtest is a pipeline check on 10 priced names and is not evidence. Rows backfilled before today carry `backfilled: true`. Lead with the restatement log. **Tier:** team or enterprise (datasets).
+**Limits:** 85 days of features and 330 exported symbols (US and NSE tickers); the first backtest is a pipeline check on 10 priced names and is not evidence. Rows backfilled before today carry `backfilled: true`. Lead with the restatement log. **Tier:** team or enterprise (datasets).
 
 ## 5. Hedge funds (fundamental) and family offices
 **Question:** is this company hiring ahead of or behind its peers, where, and in what functions? What happened before the last earnings report?

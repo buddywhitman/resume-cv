@@ -1,4 +1,4 @@
-> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/hedge-funds-quants-hft.csv](../leads/hedge-funds-quants-hft.csv). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) sections 4, 5 and 9. DDQ answers: [../ddq-answer-bank.md](../ddq-answer-bank.md).
+> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/hedge-funds-quants-hft.csv](../leads/hedge-funds-quants-hft.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) sections 4, 5 and 9. DDQ answers: [../ddq-answer-bank.md](../ddq-answer-bank.md).
 
 # Outreach pack: hedge funds, quants and HFT
 
@@ -13,13 +13,13 @@ The buyer is a data-sourcing, data-strategy or data-platform team that evaluates
 - **HFT and prop:** Jump Trading Group (Data Strategy Group; the ad is listed under Jump Crypto), Hudson River Trading (data strategist). Segment pitch 9 says HFT is low priority: the data is daily, so do not chase it for revenue.
 - **Platform and marketplaces:** Maiden Century (IDEA platform already integrates a LinkUp feed), Neudata (free self-listing, research call, DDQ), Eagle Alpha (vendor listing, no fee, FISD DDQ), BattleFin (Ensemble catalog, paid Discovery Day events; next Miami event 20-22 January 2027 per the CSV), FactSet Open:FactSet Marketplace (onboarding is said to take six months or more), S&P Global Marketplace (Data Partners questionnaire; expect an identifier-mapping step).
 
-Incumbents named in the CSV notes: LinkUp, Revelio and Thinknum. Every buyer here will test point-in-time rigor and history depth first, and a 64-day history will limit backtest interest, so the realistic first deal is a pilot with the coverage report and event study as the first deliverables. Marketplaces are introductions and listings, not buyers.
+Incumbents named in the CSV notes: LinkUp, Revelio and Thinknum. Every buyer here will test point-in-time rigor and history depth first, and an 86-day history will limit backtest interest, so the realistic first deal is a pilot with the coverage report and event study as the first deliverables. Marketplaces are introductions and listings, not buyers.
 
 ## 2. Hook per sub-type, with proof point and sample call
 
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
-| Systematic and quant funds | A daily per-ticker hiring feature, with `asof_ts` and `knowledge_ts`, a dated restatement log and coverage flags, delivered as sha256-catalogued Parquet. | `ticker_features`: 16,994 rows today; the point-in-time export holds 16,691 rows, 318 symbols, 62 days, latest asof 2026-11-14; 698 tickers mapped (53.5% of live postings by count). | `guaq datasets ticker_features --download ./employed --since 2026-10-01` |
+| Systematic and quant funds | A daily per-ticker hiring feature, with `asof_ts` and `knowledge_ts`, a dated restatement log and coverage flags, delivered as sha256-catalogued Parquet. | `ticker_features`: 16,994 rows on 2026-11-16; the point-in-time export holds 22,791 rows, 330 symbols, 85 days, latest asof 2026-12-09; 699 tickers mapped (54.3% of live postings by count). | `guaq datasets ticker_features --download ./employed --since 2026-10-01` |
 | Fundamental and multi-manager funds | Is this company hiring ahead of or behind its peers, where, and in what functions, and what happened in the weeks before its last earnings report? | `/v1/intel/earnings` shows hiring before each report next to the price move: 9 events, descriptive, with no significance claim. | `g.intel("compare", entity="T:NVDA,T:AMD,T:AVGO", days=60, dim="function")` |
 | HFT and prop firms | Daily lifecycle data (opened and closed roles) and talent-market intelligence (who is hiring FPGA, low-latency and quant roles), as a slow fundamental covariate. | `/v1/intel/lifecycle`; `skill_trends` and `/v1/jobs` filters for talent-market reads. Time open is a lower bound, not time to fill. | `g.intel("skill_trends", days=30, entity="S:Information Technology")` |
 | Data marketplaces and platforms | A provider listing with a full DDQ, a sha256 catalog and a coverage report per vendor universe. | Six daily datasets, about 250 MB total; DDQ answers with status markers. | Provider listing or questionnaire, not a sales email. |
@@ -49,9 +49,9 @@ Subject: Point-in-time hiring panel for your data sourcing intake: DDQ first
 ```text
 Hello,
 
-Employed by Guaq AI publishes a daily per-ticker hiring panel from employer careers boards: 698 tickers mapped, same-store indices that exclude our own coverage changes, and asof_ts and knowledge_ts on every row, with a dated restatement log.
+Employed by Guaq AI publishes a daily per-ticker hiring panel from employer careers boards: 699 tickers mapped, same-store indices that exclude our own coverage changes, and asof_ts and knowledge_ts on every row, with a dated restatement log.
 
-The history is 64 days (since 2026-09-06), so we expect a pilot, not an underwriting decision. We would like to send our DDQ answers and a free coverage report on your universe.
+The history is 86 days (since 2026-09-06), so we expect a pilot, not an underwriting decision. We would like to send our DDQ answers and a free coverage report on your universe.
 
 Which vendor-intake route should we use?
 
@@ -87,7 +87,7 @@ Hello,
 
 Plain disclosure before any trial.
 
-1. History is 64 days; ticker_features covers 62 days and 318 exported symbols (US and NSE tickers). Rows backfilled before launch carry backfilled: true.
+1. History is 86 days; ticker_features covers 85 days and 330 exported symbols (US and NSE tickers). Rows backfilled before launch carry backfilled: true.
 2. Our earnings event study has 9 events and no significance claim. Our first backtest is a pipeline check on 10 priced names and is not evidence.
 3. Raw counts move when our reader gains a board; use the same-store index and the coverage flags.
 4. S3-compatible delivery is rolling out; API and Parquet download work today.
@@ -118,7 +118,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Minutes | Step | What to do |
 |---|---|---|
-| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 64 days old (since 2026-09-06) and that you will cover limits before price. |
+| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 86 days old (since 2026-09-06) and that you will cover limits before price. |
 | 3 to 12 | Their situation | Ask the qualifying questions below; listen for the incumbent, the owner of the budget and the decision route. |
 | 12 to 20 | Show, do not tell | Run one sample call on their own universe, from the coverage report. Show the flags, not just the headline series. |
 | 20 to 26 | Rights and compliance | Invite their data-rights and compliance questions; answer from the table below; log anything you cannot answer as an action. |
@@ -149,10 +149,10 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Security and incident response? Uptime? | Inbound security reports go to support@guaqai.me. For Enterprise agreements the company offers a 99.95% availability commitment as a contract target; it is not a measured past figure. Ingestion runs on a single edge host `[FOUNDER: backups and disaster-recovery facts]`. |
 | Subprocessors? | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs.]` |
 | Redistribution and exclusivity? | Standard exclusivity and redistribution terms apply and are stated in the order form `[TO VERIFY: send the current wording]`. |
-| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (64 days as of 2026-11-16). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
+| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (86 days as of 2026-12-09). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
 | Can we have S3 delivery? | S3-compatible delivery is rolling out and is not serving yet. The API and Parquet download are live today. |
 | Does the data predict or lead returns? | We make no performance claims. Our earnings event study has 9 events and no significance claim, and the first back-test is a pipeline check on 10 priced names. A buyer should run their own test on the Parquet, on their own holdout. |
-| Where does the ticker mapping come from, and how are errors handled? | Mapping is reviewed against the employer's board and index constituent lists read on the day, with 36 rejections enforced so look-alike names never merge. 698 tickers are mapped, covering 53.5% of live postings by count. |
+| Where does the ticker mapping come from, and how are errors handled? | Mapping is reviewed against the employer's board and index constituent lists read on the day, with 36 rejections enforced so look-alike names never merge. 699 tickers are mapped, covering 54.3% of live postings by count. |
 | What do you do when you change a number? | We restate with a dated log and never back-date `knowledge_ts`. Backfilled rows carry `backfilled: true`. |
 | Single point of failure? | Ingestion runs on a single edge host `[FOUNDER: backups, hosting and disaster-recovery facts]`. For Enterprise agreements we offer a 99.95% availability commitment as a contract target, not a measured history. |
 
@@ -160,7 +160,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Objection | Answer |
 |---|---|
-| Only 64 days of history; we need years. | Yes, and we say so in touch 1. We are not asking you to underwrite a back-series. We offer a pilot with a written success test on your own holdout, the coverage report first, and the restatement log so you see exactly what changed. History grows by a day each day. |
+| Only 86 days of history; we need years. | Yes, and we say so in touch 1. We are not asking you to underwrite a back-series. We offer a pilot with a written success test on your own holdout, the coverage report first, and the restatement log so you see exactly what changed. History grows by a day each day. |
 | We already use LinkUp, Revelio, Thinknum or a similar vendor. | Keep them. The difference is the shape: we publish what is not hiring (coverage and tagging flags), map tickers by review, and deliver point-in-time features. A second source is useful if it disagrees usefully, and the coverage report shows where. We do not claim to replace a vendor you trust. |
 | Free or official series (government vacancy data) cover macro hiring. | They do at the macro level. Our unit is the employer and the ticker, daily, with function and seniority mix. If a free macro series answers the question, use it. |
 | Procurement and DDQ: you are small. | We expect a DDQ and Compliance review before any trial. We can send FISD-based answers, mark each open item, and complete a third-party risk questionnaire. Inbound security reports go to support@guaqai.me. Marketplace listings (Neudata, Eagle Alpha, FactSet, S&P) are a route if you source through them. |
@@ -195,17 +195,17 @@ The opening sentences cite only what the CSV evidence column says. There are 20 
 |---|---|---|---|---|
 | 1 | Point72 (multi-manager) | Enterprise Data Sourcing (Strategy team) and Market Intelligence proprietary research | We saw a public job ad describing an Enterprise Data Sourcing team that evaluates new data ecosystems and onboards content providers with Compliance, so we would like to start with your vendor-intake and compliance process. | https://boards.greenhouse.io/point72/jobs/8885528002?gh_jid=8885528002 |
 | 2 | Point72 (London Market Intelligence) (multi-manager) | Market Intelligence proprietary research team (London) | We saw a public job ad saying the London Market Intelligence team works on alternative data sets with the Compliance team; this is the same firm as the Enterprise Data Sourcing row, so send once through one route only. | https://careers.point72.com/CSJobDetail?jobCode=PIT-0013870&jobName=data-scientist-proprietary-research&locale=English&location=London&retURL=%2FCSCareerSearch |
-| 3 | Citadel (multi-manager) | Data Strategies Group (DSG) | We read that the Data Strategies Group identifies, assesses and enhances alternative datasets, and we would like to submit a point-in-time hiring dataset for evaluation with its 64-day history stated up front. | https://www.citadel.com/careers/details/quantitative-researcher-data-strategies-group/ |
+| 3 | Citadel (multi-manager) | Data Strategies Group (DSG) | We read that the Data Strategies Group identifies, assesses and enhances alternative datasets, and we would like to submit a point-in-time hiring dataset for evaluation with its 86-day history stated up front. | https://www.citadel.com/careers/details/quantitative-researcher-data-strategies-group/ |
 | 4 | Millennium Management (multi-manager) | Equities data science team working with the data sourcing team | We saw a public job ad saying the equities data science team back-tests datasets against company KPIs with the data sourcing team, so we would lead with our earnings event study as a first deliverable. | https://jobs.alooba.com/gb/job/millennium-management-data-scientist-equities-850653/ |
 | 5 | Two Sigma (quant / systematic) | Alternative data team and Data Sourcing function | A third-party profile describes an alternative data team and a long-built data sourcing function, so we would first confirm your current vendor-submission route before sending anything. | https://www.rebellionresearch.com/2025-top-15-wall-street-data-minds-of-the-year |
 | 6 | Balyasny Asset Management (multi-manager) | Data Intelligence Group (data sourcing) and the Antenna data ingestion tool | We read press reports that the Data Intelligence Group runs a data sourcing team and an ingestion tool (Antenna, described in a 2022 article) for provider datasets, and we would like to confirm the current route. | https://www.efinancialcareers.com/news/hedge-funds-and-market-makers-need-data-strategists-as-war-heats-up |
 | 7 | Man Group (quant / systematic) | Data and AI group, Data Sourcing and Strategy team | We saw a public job ad saying the Data Scouting and Strategy team manages trial and licence processes and vets new sources with compliance and legal, so we would like to begin that process with our DDQ answers. | https://builtin.com/job/data-sourcing-strategy-analyst-12m-ftc/8426241 |
-| 8 | WorldQuant (quant / systematic) | Data sourcing team | We saw a job ad (posted 2026-08-09) for a data sourcing specialist covering alternative-data procurement and onboarding, and we would like to offer coverage for US and NSE-listed tickers (318 exported symbols). | https://www.career.com/job/worldquant/data-sourcing-specialist-broker-alternative-data/j202606031030457303100 |
+| 8 | WorldQuant (quant / systematic) | Data sourcing team | We saw a job ad (posted 2026-08-09) for a data sourcing specialist covering alternative-data procurement and onboarding, and we would like to offer coverage for US and NSE-listed tickers (330 exported symbols). | https://www.career.com/job/worldquant/data-sourcing-specialist-broker-alternative-data/j202606031030457303100 |
 | 9 | Jump Trading Group (HFT / prop) | Data Strategy Group (data scout / vendor intake) | We saw a Data Scout ad, listed under Jump Crypto on an aggregator, saying the group sources datasets via marketplaces and events and keeps a vendor pipeline, so we would first confirm the Jump data-vendor route. | https://www.jobleads.com/gb/job/data-scout-sourcing-vetting-alternative-data--greater-london--e473413dd04dbccec3b8b6ee920fe4ce1 |
 | 10 | Qube Research & Technologies (QRT) (quant / systematic) | Data Analyst team (dataset onboarding), Mumbai | We saw a Greenhouse ad (2026-08-07) saying the Mumbai data analyst team onboards vendor datasets including alternative datasets, and we would offer our Parquet schema and sha256 catalog for that review. | https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8675448002 |
 | 11 | Maiden Century (IDEA platform) (multi-manager) | IDEA platform content and partnerships | We read your partner announcement that a LinkUp job-listings feed is integrated into the IDEA platform, and we would offer an additional source for your content team to review. | https://www.linkup.com/partners/maiden-century |
 | 12 | Neudata (data marketplace) | Provider self-listing (free) and analyst research call; AltDating vendor meetings | We read your articles on job-postings data vendors and investor adoption, and we would like to self-list as a provider and book a research call, understanding that a DDQ is required. | https://www.neudata.co/blog/how-do-data-providers-work-with-the-financial-services-industry |
-| 13 | Eagle Alpha (data marketplace) | Vendor listing (no fee, no commission) and Data Sourcing and Advisory team | We read that your Employment Data category lists a Job Postings subcategory, and we would like to apply to list through the vendor route, stating our 64-day history plainly. | https://dsg.eaglealpha.com/employment-alternative-data/ |
+| 13 | Eagle Alpha (data marketplace) | Vendor listing (no fee, no commission) and Data Sourcing and Advisory team | We read that your Employment Data category lists a Job Postings subcategory, and we would like to apply to list through the vendor route, stating our 86-day history plainly. | https://dsg.eaglealpha.com/employment-alternative-data/ |
 | 14 | BattleFin (Ensemble catalog and Discovery Day) (data marketplace) | Ensemble provider profile and New Data Provider Showcase | We read that Discovery Day events match hedge fund sourcing teams with providers, and we would like to create an Ensemble provider profile and enquire about the New Data Provider Showcase. | https://www.battlefin.com/data-providers-finance |
 | 15 | FactSet (Open:FactSet Marketplace) (data marketplace) | Open:FactSet Product Management (partner questionnaire and registration) | We read your partner brochure listing Human Capital: Job Listings as a priority theme, and we would like to request the partner questionnaire, knowing that onboarding can take six months or more. | https://go.factset.com/hubfs/Website/Resources%20Section/Brochures/benefits-of-becoming-an-open-factset-marketplace-partner-brochure.pdf |
 | 16 | S&P Global Marketplace (data marketplace) | Data Partners questionnaire | We read that S&P Global has an Alternative Data Vetting team and a Data Partners route, and we would like to submit the questionnaire and expect a mapping step to your identifiers. | https://www.marketplace.spglobal.com/en/support/data-partners |
@@ -217,16 +217,16 @@ The opening sentences cite only what the CSV evidence column says. There are 20 
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep 64 days of history in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-12-09.md or a newer one) and refresh every number you quote; keep 86 days of history in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
-- [ ] Say the limits early: 64 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
+- [ ] Say the limits early: 86 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
 - [ ] Never use the never-say words or claims listed in README.md. No competitor prices. No performance claims.
 - [ ] Attribute the company's own statements on rights and compliance as the company's position dated 2026-11-16, and mark unconfirmed items `[TO VERIFY]`.
 - [ ] Stop on any reply, any unsubscribe request or any "not us". Log it and do not re-contact.
 - [ ] Make no performance claims of any kind. Say the earnings event study is descriptive with 9 events, and the first back-test is a pipeline check.
 - [ ] Send one route per firm: Point72, Cubist (Point72) and the Millennium rows are the same firm or group; choose the best single route.
 - [ ] Do not reveal or imply knowledge of any named person at a firm; the sources are job ads and press, not contacts.
-- [ ] State 64 days of history and the 62-day, 318-symbol feature coverage in the second message at the latest.
+- [ ] State 86 days of history and the 85-day, 330-symbol feature coverage in the second message at the latest.
 - [ ] Do not claim S3 is live. Do not quote a marketplace's or competitor's price.
 - [ ] Re-read the BattleFin event date and every aggregator-copy job ad before sending; ads close and teams rename.

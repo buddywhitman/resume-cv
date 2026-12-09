@@ -87,8 +87,8 @@ Coverage grows through four running mechanisms, not one:
 (0) seedless vendor-directory discovery (`discover_ats_tenants.py`)
 (1) seed-based discovery from already-ingested ATS URLs (`discover_targets.py`/`repair_targets.py`/`verify_targets.py`)
 (2) better deterministic tagging (`hierarchical_tagger.py`/`sector_adapters.py`/`taxonomy.py`/`skill_syncer.py`/`inference.py`)
-(3) fixing what's already wrong (`target_health` + `classify_health_status`, ongoing not one-time). None of it is an LLM crawling the open web - it's a fixed, verified catalogue of ~5,000 known
-employer boards, each independently proven live before being kept. Niche/non-tech verticals (hardware, legal, medical, mechanical, hospitality, ...) are first-class targets, not an afterthought.
+(3) fixing what's already wrong (`target_health` + `classify_health_status`, ongoing not one-time). None of it is an LLM crawling the open web - it's a fixed, verified catalogue of employer boards
+(15,078 in `target_health`, 14,129 with a live posting on 2026-12-09; see docs/ingestion.md for what each number counts), each independently proven live before being kept. Niche/non-tech verticals (hardware, legal, medical, mechanical, hospitality, ...) are first-class targets, not an afterthought.
 
 Full mechanism-by-mechanism detail, measurements and the "don't sell this as a web crawler" framing live in **[docs/mission.md](docs/mission.md)**.
 
@@ -105,7 +105,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 
 - **[docs/ingestion.md](docs/ingestion.md)** - `scraper.py`/`target_resolver.py`: `targets.json`
   as source of truth (and how ADR 015's fabricated entries got there), per-ATS scrapers
-  (Greenhouse/Lever/Workday/SuccessFactors/iCIMS/Darwinbox/Phenom/JazzHR/...), concurrency,
+  (Greenhouse/Lever/Workday/SuccessFactors/iCIMS/Darwinbox/Phenom/JazzHR/niche ATS/`custom_site`/...), concurrency,
   DNS pre-check, backoff, `target_health`, discovery (`discover_targets.py`,
   `discover_ats_tenants.py`), `verify_targets.py`'s safety rules, dedup by URL fingerprint,
   and the known-gap list (India's unreadable graduate employers, TLD-guessing traps).

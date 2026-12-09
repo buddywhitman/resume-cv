@@ -8,7 +8,7 @@ These posts live in **this repo** (`buddywhitman/resume-cv`). The separate guaqa
 
 1. A post is a Markdown file `scraper/content/blogs/YYYY-MM-DD-<slug>.md` with YAML frontmatter.
 2. `python scraper/scripts/maintenance/build_blogs.py` validates every post against `scraper/schemas/blog_post.schema.json` and compiles them into `scraper/blog_data.py`. A post whose `published_at` is in the future is withheld from that build.
-3. `.github/workflows/blog-publish.yml` runs hourly (minute 7) on the edge-node self-hosted runner. It checks out `main` fresh (no `git pull` needed on the edge node), rebuilds `blog_data.py`, and if the file changed it commits to `main` (if it did not change but the newest due post is not live, it still deploys, so posts a commit already carried are never left undeployed), deploys with `EDGE_LOCAL=1 scripts/deploy_manual.sh`, and pings IndexNow.
+3. `.github/workflows/blog-publish.yml` runs twice an hour (minutes 7 and 37; GitHub skips scheduled runs under load, so one slot is not enough) on the edge-node self-hosted runner. It checks out `main` fresh (no `git pull` needed on the edge node), rebuilds `blog_data.py`, and if the file changed it commits to `main` (if it did not change but the newest due post is not live, it still deploys, so posts a commit already carried are never left undeployed), deploys with `EDGE_LOCAL=1 scripts/deploy_manual.sh`, and pings IndexNow.
 4. When nothing is due the run ends with "Nothing due". When no scheduled posts remain it also raises the warning "Blog queue empty".
 
 A post is therefore live within about 30 minutes of its `published_at`.

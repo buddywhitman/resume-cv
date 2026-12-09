@@ -22,9 +22,16 @@ Sign in at <https://jobs.guaqai.me/profile> and generate a key (`guaq_sk_...`).
 ## Hiring intelligence (organisation seats)
 
 The `hiring_intel` MCP tool and `employed intel [name]` read `/v1/intel`: same-store trends and
-the persona analytics `lm_*` (universities, government, investors). `employed intel` lists
-endpoints; `--param key=value` passes any other parameter, e.g.
-`employed intel lm_flow --param city=bengaluru` (1.3.0 and later).
+the persona analytics `lm_*` for four audiences (universities, government, private-markets investors,
+public-markets analysts). A seat sees only its own audience's endpoints: another audience's endpoint
+returns 403 `audience_forbidden`, an organisation not yet assigned one returns 403 `workspace_pending`.
+`employed intel` lists the endpoints this key may call; `--param key=value` passes any other
+parameter, e.g. `employed intel lm_flow --param city=bengaluru` (1.3.0 and later). 1.4.0 adds the
+university endpoints (`lm_programmes`, `lm_programme`, `lm_programme_compare`, `lm_unit`,
+`lm_unit_compare`, `lm_match`, `lm_skill_groups`) and the investor pickers (`lm_search`, `lm_resolve`,
+`lm_portfolio_skills`, `lm_concept_check`, `lm_skill_tree`) to the MCP tool's endpoint list. `/v1/meta`
+carries `freshness` (data age per source). Skill with vocabulary and workflows: `hiring-intelligence`
+in the [plugin bundle](https://github.com/Guaq-AI/employed-plugins).
 
 ## MCP server
 

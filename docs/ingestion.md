@@ -1,6 +1,26 @@
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Ingestion (`scraper.py`, `target_resolver.py`)
+
+## What the catalogue numbers count (read-only prod, 2026-12-09 12:44 UTC; [ledger](gtm/metrics-ledger-2026-12-09.md))
+
+Older prose in this file and elsewhere says "~5,000 employer boards". That was the catalogue's size
+in October; it is not a current figure. Quote the number that matches the thing you mean:
+
+| Number | Value | What it counts |
+|---|---|---|
+| Catalogue boards | 15,078 | `target_health` rows; also the entry count of `scraper/targets.json` at this commit. 12,204 had status `ok` at their last run |
+| Boards with a live posting | 14,129 | distinct `target_id` on `is_active` rows (the public `boards_live` in `public_numbers.py` also excludes aggregators) |
+| Employers with a live posting | 22,169 | distinct company strings, not entities |
+| Live postings | 753,788 | `is_active` rows (`/llms.txt` read 753,793 later the same day) |
+| Live postings seen in 24 h | 489,180 | `last_seen_at` within 24 h: a freshness measure, not a count of new roles |
+
+Live postings by source type, same read: Workday 266,194 (440 boards), SmartRecruiters 115,112 (329),
+JazzHR 82,237 (6,607), Greenhouse 37,952 (441), Oracle 27,483 (23), SuccessFactors 22,020 (87),
+HiringThing 19,924 (4,184), Phenom 19,514 (17), JobSyn 16,569 (3), Ashby 14,041 (447), NHS Jobs
+10,466 (1), Lever 9,383 (119). Boards here are those with a live posting; the catalogue holds more
+(JazzHR 7,069 and HiringThing 4,575 configured at this commit). Counts of configured targets by
+`scrape_method` change with every `targets.json` edit: count them, do not copy them.
 - **`SCRAPE_ROLE_TYPE=all` is the default and means "ask upstream for everything"** (`role_search_terms()`,
   shared by the Workday/Google/Microsoft/Eightfold/HN scrapers) - see ADR 011. Each of those used to build its
   upstream query only from early-career keywords ("intern", "graduate", "sde 1", …), which is a coverage
@@ -10,16 +30,16 @@
   targeted re-scrapes. If you pin `SCRAPE_ROLE_TYPE` in a deployment config, you re-introduce the ceiling -
   all of `deployment/` was flipped from `both` to `all` for exactly this reason.
 - `MAX_JOBS_PER_TARGET` (default 1200) bounds one target's share of a run; in "all" mode a single large
-  Workday tenant would otherwise starve the other ~4,900 targets.
+  Workday tenant would otherwise starve every other target.
 - **A large share of `targets.json` was fabricated by the bulk generators** (ADR 015). 3,000 entries are
   literally `global-enterprise-1` … `global-enterprise-3000` with invented hostnames, and hundreds of real
   companies had their URL guessed as `https://www.<id>.com/careers` - `www.eicher-motors.com`,
-  `www.10x-genomics.com`, neither of which exists. Measured: **3,335 of 4,962 hostnames do not resolve**. This
+  `www.10x-genomics.com`, neither of which exists. Measured when the catalogue held 4,962 entries (October): **3,335 of 4,962 hostnames did not resolve**. This
   is why `playwright_html` reads as "6% of targets work" - the denominator is mostly fiction, and most of a
   scrape's wall clock is spent waiting for DNS to fail. Use `python prune_dead_targets.py` (dry-run by
   default) to repair/remove; it **repairs before removing** (de-hyphenating recovers ~40% of them as real
   companies) and never touches a target that has ever produced a job, whatever DNS says today.
-- `targets.json` (~2MB) is the source of truth: ~5,000+ companies, each with `id`, `tier`, `track`, `ats`,
+- `targets.json` (~2MB) is the source of truth: 15,078 entries on 2026-12-09 (see the table above), each with `id`, `tier`, `track`, `ats`,
   `scrape_url`, `scrape_method`. Adding a company = adding an entry here (see `scraper/README.md` for the schema).
 - Per-target scraping dispatches on `scrape_method`: `greenhouse_api` / `lever_api` / `ashby_api` /
   `workday_api` / `google_api` / `microsoft_api` / `github_api` all hit public/hidden JSON APIs directly.
@@ -64,7 +84,7 @@
   (nothing is deleted, a domain that starts resolving is picked up next pass) and treats *only* a definitive
   NXDOMAIN as failure, since a resolver timeout must not read as "this employer doesn't exist".
 - **Targets are scraped concurrently** (`SCRAPE_CONCURRENCY`, default 12) - see ADR 014. Sequentially a full
-  pass over ~4,960 targets took **~7 hours** against an 8-hour cron, so runs routinely didn't finish and
+  pass over the then-~4,960 targets took **~7 hours** against an 8-hour cron, so runs routinely didn't finish and
   `last_seen_at` never advanced for whatever they didn't reach: 68% of the live catalogue had gone 15-18 days
   without a refresh. Measured on the same 60 targets: 4m08s sequential vs 53s at concurrency 12 (4.7x), with
   identical results. Don't make this sequential again to "be polite" - different targets are different hosts;
@@ -178,7 +198,7 @@
 - **`target_health` records how every target's last scrape actually went** (status
   ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) - written by
   `DB.record_target_health()` from the main scrape loop, read by `python target_health_report.py`
-  (`--status error`, `--never-run`). It exists because ~3,100 of ~4,960 configured targets produce zero rows
+  (`--status error`, `--never-run`). It exists because ~3,100 of the then-~4,960 configured targets produced zero rows
   and nothing distinguished "this employer has no openings" from "this scraper has thrown for a month"; the
   only signal was a WARNING in a log nobody reads. Scrapers that swallow their own fetch errors and return `[]`
   are still caught: `ScrapeWarningCapture` watches what they log during a target's scrape, so a zero-row run
@@ -307,8 +327,9 @@
   only ever verify vendors it already knows, so a vendor with no reader is invisible to it
   however many employers sit on it. First run surfaced `brassring.com` (IBM/Kenexa - 2,164
   jobs, 3 employers, no scraper) and the parked-domain rows below. It also showed the
-  catalogue is heavily concentrated: Workday alone is 601 employers and 251,782 jobs, ~65%
-  of the index.
+  catalogue is heavily concentrated. That reading (Workday 601 employers, 251,782 jobs, ~65% of the
+  index) predates the JazzHR and HiringThing catalogues; on 2026-12-09 Workday is 440 boards and
+  266,194 of 753,788 live postings (35%).
 - Older dedup note: fingerprint on the `jobs` table; a target's postings not seen in the latest scan get
   `is_active = FALSE` via `last_seen_at` tracking rather than being deleted.
 - `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,
@@ -331,8 +352,23 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
 ## City coverage and read cadence (2026-12-07)
 
 - **Cadence**: every reachable board is read at least daily; root cause, numbers and the knobs
-  (`MAX_READ_INTERVAL_HOURS`, `RUN_DEADLINE_HOURS`) are in
-  [deployment/read-cadence.md](deployment/read-cadence.md).
+  (`MAX_READ_INTERVAL_HOURS` 24, `RUN_DEADLINE_HOURS` 7.5) are in
+  [deployment/read-cadence.md](deployment/read-cadence.md). Who runs what, from code (`ops/edge-node/crontab`,
+  `ops/edge-node/bin/maintenance.sh`, `.github/workflows/`):
+  - **Scrape**: cron `0 */8 * * *` on the edge node, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`, under
+    `flock -n /tmp/job_scraper.lock`; a board is skipped until its interval has elapsed (`quiet_interval_hours`:
+    0 h if a posting was first seen in the last 2 days, 16 h up to 7 days, else 24 h; failing boards back off
+    per `backoff_hours`, `empty` boards capped at 24 h). Per-target limit `TARGET_TIMEOUT_SECONDS` 300 s.
+  - **Daily 06:30 maintenance**: tagging gaps, junk purge, panel snapshot backstop, entity refresh,
+    `market_export`, datasets. **Weekly Sunday 06:45**: `discover_targets`, `repair_targets`, URL dedupe.
+    **Monthly 1st 07:15**: `verify_targets`, `prune_dead_targets`, `discover_campus_boards`.
+  - **Liveness sweep**: GitHub Actions at 06:17 and 18:17 UTC (`liveness-sweep.yml`); the check at the Apply
+    click is on demand. See [liveness.md](liveness.md).
+  - **Retire unconfirmed rows**: manual `workflow_dispatch` only (`retire-unconfirmed.yml`, edge runner), not a
+    schedule. Dry run by default; `--apply` retires only `orphan_duplicate` rows unless `categories` widens it
+    (see "Retire unconfirmed rows" below).
+  - **Freshness** is `freshness.py`: `/v1/meta` carries `freshness` (`last_read_at`, `share_read_24h`,
+    `median_age_hours`, `p90_age_hours`, per-source ages), cached 120 s, computed from `target_health`.
 - **Measure a city**: `scripts/audits/city_coverage.py` (read-only; `--psql-cmd` runs the SQL
   through `docker exec ... psql` so no DB class is constructed on production). It prints per-city
   live roles, employers, new-in-7-days and seen-in-24-hours, how many of the 416 employers in
@@ -388,11 +424,42 @@ detail pages); (4) `"rss"`. A page with no JobPosting markup yields no record; n
   403/429 stops the site for the run and backs it off 24 h, doubling to 7 days
   (`blocked_until` in the state file), with **no Playwright fallback**. A backed-off site returns
   `None` (a failed read, never "no openings"), so its postings are not retired.
+- **Time budget and state saves**: detail fetching stops after `CUSTOM_SITE_TIME_BUDGET` seconds per
+  target (default 200, overridable per site as `site.time_budget`) so the 300 s target limit
+  (`TARGET_TIMEOUT_SECONDS`) cannot discard a half-read site; the state file is saved after every 10
+  detail fetches, so a timeout keeps what was read and the next run continues. Unfetched URLs wait for the
+  next run (`max_details` caps new fetches per run, default 40).
 - **State**: `scraper/custom_site_state/<target id>.json` (git-ignored; the dir is inside the
   bind-mounted scraper directory, so it survives deploys).
 - XML from third parties refuses any DTD/entity declaration.
 - Tests: `tests/test_custom_site.py` (recorded fixture shapes, request counting, 304 reuse,
   429/403 back-off, host spacing).
+
+## Retire unconfirmed rows (2026-12-07/08)
+
+`scripts/maintenance/retire_unconfirmed_rows.py` hides active rows that no scan can confirm or retire:
+*orphans* (the row's `target_id` is no longer in `targets.json`) and rows of *failing* targets (not scraped
+cleanly). Defaults: orphans unconfirmed 14 days, failing 21 days; rows the liveness sweep verified open
+in the last 14 days are never touched. Orphans split three ways: `orphan_duplicate` (a current target
+confirmed a twin, same employer, title and location, within 3 days, and at least as many fresh twins as
+orphans with that key, so a twin covers one orphan, not every orphan with its title), `orphan` (employer
+still read, no twin) and `orphan_uncovered` (no current target reads the employer). Only `orphan_duplicate`
+is retired by default: the 2026-12-08 dry-run sample found 89 of 200 `orphan` rows and 117 of 200 `failing`
+rows still open on the employer's site. Every `--apply` writes an undo file (`--restore FILE`) and a later
+scrape of a row sets `is_active` back. Run it through the manual `Retire unconfirmed rows` workflow; detail in
+[liveness.md](liveness.md).
+
+## Reader inventory (counted from `scraper/targets.json` at this commit, 2026-12-09)
+
+Configured targets by `scrape_method`: `jazzhr_api` 7,069, `hiringthing_html` 4,575, `playwright_html` 1,136,
+`greenhouse_api` 463, `ashby_api` 457, `workday_api` 442, `smartrecruiters_api` 405, `lever_api` 124,
+`successfactors_api` 89, `niche_ats` 52 (Gem 20, Rippling 14, Breezy 11, BambooHR 5, Personio 2),
+`neogov_html` 48, `zoho_recruit_api` 30, `oracle_api` 24, `workable_api` 24, `phenom_api` 17,
+`linkedin_jobs_api` 17, `icims_api` 13, `peoplestrong_api` 10, `keka_api` 10, `eightfold_api` 9,
+`talentbrew_api` 6, `darwinbox_api` 5, `zwayam_api` 4, `recruitee_api` 4, `taleo_api` 3, `custom_site` 3
+(SAP, Parexel, IKEA), `jobsyn_api` 3, `kula_api` 2. The Indian HRMS and niche readers (Keka, PeopleStrong,
+Zwayam, Zoho Recruit, Kula, Darwinbox) landed on 2026-10-15; `niche_ats` and the seed-to-board discovery on
+2026-12-08. Targets are configured, not necessarily live: compare with the board counts above.
 
 ## Niche startups and more ATS vendors (2026-12-08)
 
@@ -447,3 +514,40 @@ left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); 
 Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards verified, 104 written
 (4 dropped as id collisions or ambiguous). 2,471 had no ATS link on their own pages, 278 answered
 403/429 (left alone), 56 linked a board that was empty or dead. YC total: 379 startup boards.
+
+### Before / after (read-only prod SQL, `city_coverage.py`)
+
+| | 2026-12-07 (before) | 2026-12-08 (interim, mid-cycle) |
+|---|---|---|
+| targets | 14,687 | 14,970 (+283: 8 large employers, 379 YC boards not all deployed yet, Dell, DXC, Parexel; 15,078 on 2026-12-09) |
+| boards read in 24 h | 89% (13,070) | 89% (13,350); median age 20.7 h -> 6.5 h, p90 24.1 h -> 25.0 h |
+| Ashby / Greenhouse targets | 191 / 419 | 410 / 444 |
+| Bengaluru live roles | 20,741 (1,334 employers) | 22,510 (1,347 employers) |
+| Hyderabad / Pune / Chennai / Mumbai / Delhi NCR | 6,352 / 5,084 / 3,882 / 5,745 / 8,095 | 6,593 / 5,491 / 4,163 / 5,784 / 9,459 |
+| Kochi | 441 | 636 |
+
+Interim: the new boards had their first reads only partly done and playwright targets were mid-cycle
+(24 h read share 84% -> 60%, median age 20.9 h, to watch after the next full cycle). Re-run
+`city_coverage.py` after two full cycles and replace this table (not yet re-run; this table is as of 2026-12-08).
+
+### TCS iBegin (2026-12-09): moved to /candidate/next, read through its CSRF handshake
+
+`ibegin.tcsapps.com/candidate/` now 302s to an Angular app at `/candidate/next/`; the old `searchJ` API is
+dead. The new search API (`POST /candidate/next/api/en-IN/search/jobs`) answered 403 until the request
+carried what the page itself sends every visitor: the anti-CSRF token the server hands out on any GET to
+`/api/...` (`X-NEXT-XSRF-TOKEN` response header, echoed back as a `NEXT-XSRF-TOKEN` request header, with the
+cookie jar and the page's `Origin`/`Referer`). `TcsIbeginScraper._scrape_next` does exactly that with the honest
+EmployedBot UA (about 1,197 roles, 50 per page, 1-based `page`; 200 per page is a 400). A 403/429 stops the read
+with no browser fallback. Roles link to `/candidate/next/en-IN/jobs/<id>`; the listing has an apply-by date only,
+so `posted_at` stays empty. The legacy path stays as a fallback.
+
+### Vendor-directory pass (2026-12-09)
+
+`discover_ats_tenants.py` no longer writes targets.json: `--apply` is disabled (it used `json.dump`);
+`--emit FILE` writes the verified candidates, then `scripts/coverage/apply_resolved.py FILE
+--trust-verified-roles --apply` adds them as text. First pass after the 24 h cadence work: JazzHR 686 and
+HiringThing 630 newly verified boards (live roles, not lapsed), 1,316 verified (686 JazzHR already landed via another PR; 630 HiringThing net new) after dropping id collisions and
+boards two tenants share. Workable (India slice) and Wikidata-seeded startup discovery follow in later PRs.
+
+Workable (India slice, `--location India --pages 190`): 51 verified boards added. `scripts/coverage/append_targets.py FILE --apply`
+appends many already-verified entries in one text pass (skips existing ids and scrape_urls).

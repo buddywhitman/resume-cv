@@ -77,6 +77,23 @@ def entry(seed: dict, kind: str, found) -> dict:
             "track": ["general"], "discovered_from": "seed_careers_page"}
 
 
+def public_host(url: str) -> bool:
+    """False for a host that is not a public internet address: loopback, private, link-local, reserved,
+    multicast, or an internal-looking name. Every address the name resolves to must be public (an
+    internal address among them is enough to refuse). Redirects are never followed here, so checking
+    each URL before it is fetched covers the whole read."""
+    import ipaddress
+    import socket
+    host = (urllib.parse.urlsplit(url).hostname or "").rstrip(".").lower()
+    if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa")):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except OSError:
+        return False
+    return bool(infos) and all(ipaddress.ip_address(i[4][0].split("%")[0]).is_global for i in infos)
+
+
 async def read_seed(client: httpx.AsyncClient, seed: dict):
     home = seed["url"]
     host = (urllib.parse.urlsplit(home).hostname or "").lower()
@@ -86,7 +103,7 @@ async def read_seed(client: httpx.AsyncClient, seed: dict):
     seen = set()
     while pages and len(seen) < 5:
         u = pages.pop(0)
-        if u in seen or not is_allowed(u):
+        if u in seen or not is_allowed(u) or not public_host(u):
             continue
         seen.add(u)
         try:

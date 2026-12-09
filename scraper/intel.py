@@ -754,6 +754,31 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
                     "not counted as demand and do not dilute older skills."}
 
 
+def signals(conn, companies: list, days: int = 180) -> dict:
+    """Momentum, baseline z-score and dated events for one entity (hiring_signals.py).
+
+    Reads the same chained same-store series as `series`, plus the entity's own mix rows
+    (country, city, seniority summed over its observed companies) for geography and
+    leadership events. One entity per call; the answer is cached by the dashboard."""
+    import hiring_signals
+    days = max(_days(days), 60)
+    ser = series(conn, companies, days)["series"]
+    mix: dict = {}
+    with conn.cursor() as cur:
+        cur.execute("""SELECT snapshot_date, by_country, by_city, by_seniority FROM company_daily
+                       WHERE company = ANY(%s) AND observed AND snapshot_date >= CURRENT_DATE - %s""",
+                    (companies, days))
+        for d, *cols in cur.fetchall():
+            row = mix.setdefault(d.isoformat(), {"d": d.isoformat(), "observed": True,
+                                                 "by_country": {}, "by_city": {}, "by_seniority": {}})
+            for name, val in zip(("by_country", "by_city", "by_seniority"), cols):
+                for k, n in (val or {}).items():
+                    row[name][k] = row[name].get(k, 0) + int(n or 0)
+    out = hiring_signals.signals(ser, sorted(mix.values(), key=lambda r: r["d"]))
+    out.update({"days": days, "companies": len(companies)})
+    return out
+
+
 def lifecycle(conn, companies: list, days: int = 90) -> dict:
     """How long postings stay open and how often they come back, for one entity.
 
@@ -1586,7 +1611,8 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
-PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_curriculum", "edu_programmes", "edu_outreach",
+PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
+                   "edu_compare", "edu_outreach", "edu_report",
                    "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast",
                    "vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
 TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
@@ -1616,6 +1642,56 @@ DEFAULT_SETTINGS = {
 
 def _s(v, n=80) -> str:
     return re.sub(r"[\x00-\x1f]", "", str(v or ""))[:n]
+
+
+EDU_PROGRAMME_LEVELS = ("certificate", "diploma", "ug", "pg", "doctoral")
+EDU_MAX_PROGRAMMES = 30
+
+
+def clean_edu_programmes(items: list) -> list:
+    """The programmes a university has confirmed (from an uploaded brochure/syllabus or picked
+    from the catalogue). Only the structured result is kept; the document itself is never stored.
+    Every field is bounded; skills are lower-cased keys, courses keep a code, title, credits and
+    semester."""
+    out, seen = [], set()
+    for it in items[:EDU_MAX_PROGRAMMES * 2]:
+        if not isinstance(it, dict):
+            continue
+        name = _s(it.get("name"), 120).strip()
+        if not name:
+            continue
+        pid = re.sub(r"[^a-z0-9_\-]+", "-", _s(it.get("id") or name, 60).lower()).strip("-") or "programme"
+        if pid in seen:
+            continue
+        seen.add(pid)
+        rec = {"id": pid, "name": name,
+               "source": it.get("source") if it.get("source") in ("document", "catalogue", "manual") else "manual",
+               "level": it.get("level") if it.get("level") in EDU_PROGRAMME_LEVELS else None,
+               "degree": _s(it.get("degree"), 40), "specialisation": _s(it.get("specialisation"), 100),
+               "catalogue_id": _s(it.get("catalogue_id"), 40) or None, "document": _s(it.get("document"), 120) or None}
+        try:
+            rec["years"] = max(0.0, min(float(it["years"]), 10.0)) if it.get("years") is not None else None
+        except (TypeError, ValueError):
+            rec["years"] = None
+        for k, cap, n in (("skills", 200, 60), ("topics", 80, 100), ("functions", 15, 30), ("categories", 20, 60)):
+            v = it.get(k) if isinstance(it.get(k), list) else []
+            rec[k] = list(dict.fromkeys(x for x in (_s(a, n).strip().lower() for a in v[:cap * 2]) if x))[:cap]
+        courses = []
+        for c in (it.get("courses") if isinstance(it.get("courses"), list) else [])[:150]:
+            if isinstance(c, dict) and _s(c.get("title"), 120).strip():
+                try:
+                    cr = float(c["credits"]) if c.get("credits") is not None else None
+                except (TypeError, ValueError):
+                    cr = None
+                sem = c.get("semester")
+                courses.append({"code": _s(c.get("code"), 20), "title": _s(c.get("title"), 120).strip(),
+                                "credits": cr if cr is not None and 0 < cr <= 40 else None,
+                                "semester": sem if isinstance(sem, int) and 0 < sem <= 20 else None})
+        rec["courses"] = courses
+        out.append(rec)
+        if len(out) >= EDU_MAX_PROGRAMMES:
+            break
+    return out
 
 
 def clean_settings(doc: Any) -> dict:
@@ -1685,6 +1761,21 @@ def clean_settings(doc: Any) -> dict:
     if isinstance(doc.get("taught_skills"), list):
         out["taught_skills"] = list(dict.fromkeys(x for x in (_s(v, 60).strip().lower() for v in
                                                               doc["taught_skills"][:400]) if x))[:200]
+    if isinstance(doc.get("edu_programmes"), list):
+        out["edu_programmes"] = clean_edu_programmes(doc["edu_programmes"])
+    if isinstance(doc.get("custom_skills"), list):          # skills the user asked us to track, as typed
+        out["custom_skills"] = list(dict.fromkeys(x for x in (_s(v, 60).strip().lower() for v in doc["custom_skills"][:120]) if x))[:60]
+    if isinstance(doc.get("edu_cities"), list):             # the cities a university recruits in, listed first
+        out["edu_cities"] = list(dict.fromkeys(x for x in (_s(v, 40).strip().lower() for v in doc["edu_cities"][:40]) if x))[:20]
+    if isinstance(doc.get("edu_units"), list):              # campuses, schools or departments the user defines
+        us = []
+        for u in doc["edu_units"][:16]:
+            if not isinstance(u, dict) or not _s(u.get("label"), 60).strip():
+                continue
+            cs = [x for x in (_s(c, 40).strip().lower() for c in (u.get("cities") if isinstance(u.get("cities"), list) else [])[:40]) if x]
+            ps = [x for x in (_s(c, 60).strip().lower() for c in (u.get("programmes") if isinstance(u.get("programmes"), list) else [])[:80]) if x]
+            us.append({"label": _s(u["label"], 60).strip(), "cities": list(dict.fromkeys(cs))[:20], "programmes": list(dict.fromkeys(ps))[:60]})
+        out["edu_units"] = us[:8]
     if isinstance(doc.get("concepts"), list):
         cs = []
         for c in doc["concepts"][:60]:
