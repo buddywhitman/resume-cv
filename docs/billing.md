@@ -121,3 +121,12 @@ a different product.
   whoever next has budget for it, since re-deriving from live subscriptions needs a
   `customer_id`/`subscription_id` round-trip per webhook this module doesn't currently do.
 
+
+## Referral coins (2026-12)
+A referral no longer pays cash. When a friend's first paid plan lands, `grant_referral_reward` credits the referrer
+coins (99 for an India-band referrer, 1 elsewhere; one coin is one whole unit of the holder's billing currency).
+At checkout `dashboard._reserve_coin_discount` turns free coins into a single-use Dodo percentage code
+(`dodo_payments.create_discount_code`, basis points, `usage_limit` 1, `subscription_cycles` 1, restricted to the product),
+capped at 25% of that payment by `referral_coins.plan`. The coins are only reserved (`coin_redemptions`, `pending`, 120 min);
+the activating webhook flips the row to `redeemed` exactly once and subtracts them. If Dodo refuses the code, checkout runs
+at full price. Cash payout details (`referral_payouts.py`) remain only for rewards earned before the change.
