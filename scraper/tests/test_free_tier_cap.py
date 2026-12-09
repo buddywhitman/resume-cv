@@ -16,7 +16,7 @@ class FreeTier(unittest.TestCase):
 
     def test_free_never_pages_and_is_sliced_after_every_filter(self):
         self.assertIn("if not is_pro_access:\n                            page_no = 0", DASH)
-        self.assertIn("jobs = jobs[:FREE_TIER_ROWS]", DASH)
+        self.assertIn('jobs = self._free_visible(user_clerk_id, jobs, key="id")', DASH)
 
     def test_free_trial_is_off_by_default(self):
         self.assertIn('"FREE_API_TRIAL_CALLS", "0"', API)
@@ -27,3 +27,18 @@ class FreeTier(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LedgerIsWiredEverywhere(unittest.TestCase):
+    """The ten roles are one ledger per visitor, so no surface may cut its own ten."""
+
+    def test_map_jobs_uses_the_ledger_not_a_per_pin_cap(self):
+        self.assertIn("self._free_visible(cid, rows", DASH)
+        self.assertNotIn("MAP_ANON_ROWS", DASH)
+
+    def test_the_ledger_table_and_module_ship(self):
+        self.assertIn("CREATE TABLE IF NOT EXISTS free_reveals", DASH)
+        self.assertIn("import free_reveals", DASH)
+
+    def test_the_ledger_fails_closed(self):
+        self.assertIn("log.warning(f\"[free-ledger] {e}\")\n            return []", DASH)

@@ -70,6 +70,7 @@ import company_alerts
 import clerk_oauth
 import referral_payouts
 import referral_coins
+import free_reveals
 import ops_integrations
 import ops_progress
 import feed_relax
@@ -1055,7 +1056,6 @@ def _externalize_app_script(html: str) -> str:
 
 # The interactive map's script, content-hashed like the app script so the edge keeps it forever.
 _JOBMAP_JS: dict = {}
-MAP_ANON_ROWS = int(os.getenv("MAP_ANON_ROWS", "3"))
 
 
 def _jobmap_asset() -> dict:
@@ -1639,6 +1639,14 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                -- The free tier's ten roles per visitor, across every surface (free_reveals.py).
+                CREATE TABLE IF NOT EXISTS free_reveals (
+                    visitor TEXT NOT NULL,
+                    job_id BIGINT NOT NULL,
+                    first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    PRIMARY KEY (visitor, job_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_free_reveals_seen ON free_reveals (first_seen);
                 -- Coins reserved at checkout and spent when the payment lands. 'pending' rows
                 -- hold coins for referral_coins.RESERVATION_MINUTES; the webhook flips one to
                 -- 'redeemed' exactly once (the WHERE status='pending' is the idempotency guard).
@@ -6010,6 +6018,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "anon"
         return "paid" if row[0] in ("pro", "ultimate") else "free"
 
+    def _free_visible(self, clerk_id, rows, key="id"):
+        """The rows a free or anonymous visitor may see: their ledger plus any free slots
+        (free_reveals.py). Fails closed: when the ledger cannot be read, show nothing rather
+        than ten fresh roles."""
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            return []
+        try:
+            vis = free_reveals.visitor_key(clerk_id, self.get_client_ip())
+            ids, _ = free_reveals.admit(conn, vis, [r.get(key) for r in rows])
+            keep = set(ids)
+            return [r for r in rows if r.get(key) in keep]
+        except Exception as e:
+            conn.rollback()
+            log.warning(f"[free-ledger] {e}")
+            return []
+        finally:
+            db_pool.putconn(conn)
+
     def _handle_map_api(self, path, query):
         idx = self._map_index()
         if idx is None:
@@ -6049,15 +6076,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             offset = max(0, int(query.get("offset", ["0"])[0] or 0))
         except ValueError:
             offset = 0
-        cap = {"anon": MAP_ANON_ROWS, "free": FREE_TIER_ROWS}.get(tier)
-        limit = 20 if cap is None else max(0, min(20, cap - offset))
-        rows = map_pins.jobs(db_pool, idx, key, co, limit, offset) if limit else []
+        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset) or []
         total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
         gate = None
-        if cap is not None and offset + len(rows) >= cap and total > cap:
-            gate = "signin" if tier == "anon" else "upgrade"
-        self.send_json({"jobs": rows or [], "total": total, "gate": gate,
-                        "more": cap is None and offset + len(rows or []) < total},
+        if tier != "paid":
+            # The ten free roles are counted per visitor across every pin, the feed and the
+            # swipe stack - not per pin - so walking from company to company reveals nothing new.
+            cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
+            seen = len(rows)
+            rows = self._free_visible(cid, rows, key="id")
+            if len(rows) < seen or total > offset + len(rows):
+                gate = "signin" if tier == "anon" else "upgrade"
+        self.send_json({"jobs": rows, "total": total, "gate": gate,
+                        "more": tier == "paid" and offset + len(rows) < total},
                        cache_control="private, no-store")
 
     def _serve_jobmap_js(self, path):
@@ -8159,8 +8190,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # devtools Network tab away for anyone who looked. A paywall the
                         # server does not enforce is not a paywall.
                         paywall_triggered = not is_pro_access and total_eligible > FREE_TIER_ROWS
+                        free_locked = False
                         if not is_pro_access:
-                            jobs = jobs[:FREE_TIER_ROWS]
+                            # One ledger per visitor, shared with the map: the same ten roles
+                            # wherever they are asked for, never a fresh ten because a filter,
+                            # sort, page or pin changed (free_reveals.py).
+                            jobs = self._free_visible(user_clerk_id, jobs, key="id")
+                            free_locked = len(jobs) < min(FREE_TIER_ROWS, total_eligible)
 
                         self.send_json({
                             "jobs": jobs,
@@ -8174,6 +8210,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
+                            # True when the free ten were already shown for other filters, so
+                            # this view holds fewer than ten of its own.
+                            "free_locked": free_locked,
                             # Paging through the whole eligible set: the browser asks for
                             # page + 1 while has_more, as the reader scrolls.
                             "page": getattr(scored_jobs, "page", 0),
