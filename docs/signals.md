@@ -17,5 +17,8 @@ Events inside a window holding a source event are not emitted: that is our crawl
 ## For traders
 Hiring moves over weeks. Daily z-scores are not a day-trading signal; use `surge`/`freeze` as regime flags and read them beside the earnings window (`/v1/intel/earnings`). Evidence of any link to prices lives in `market_export.py` (`forward_spread`, `earnings_study`) and `scripts/audits/hiring_backtest.py`; this module claims none.
 
+## Screener (`/v1/intel/screener`)
+`intel.screener` ranks `intel.tickers()` (same-store change, 7 days and N days) and `hiring_signals.screen` adds `universe_pctile_7d`, `universe_pctile_n`, `sector_pctile_7d` (a group under 8 names gets none), `indices` (registry tags such as `Nifty 50`; filter is an exact tag match) and filters `sector`, `country`, `index`, `min_roles` (default 10; thinner tickers are neither ranked nor counted). One cached call (1800 s), no per-click SQL. It is a watchlist and regime filter, not a day-trading signal.
+
 ## Not built yet
-Sector/index percentiles (`percentile()` exists, no cross-section feeds it), function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
+Function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.

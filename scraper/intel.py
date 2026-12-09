@@ -779,6 +779,22 @@ def signals(conn, companies: list, days: int = 180) -> dict:
     return out
 
 
+def screener(conn, days: int = 30, min_roles: int = 10, sector: str = "", country: str = "",
+             index: str = "", sort: str = "chg_7_pct", limit: int = 50) -> dict:
+    """The ticker universe ranked by same-store hiring change, with universe and sector percentiles."""
+    import entities
+    import hiring_signals
+    t = tickers(conn, days)
+    for r in t["tickers"]:
+        r["local_ticker"] = str(r.get("ticker") or "").split(".")[0].upper()
+    out = hiring_signals.screen(t["tickers"], _days(days), int(min_roles), sector or None, country or None,
+                                index or None, sort, int(limit), entities.INDICES)
+    out["as_of"] = t.get("as_of")
+    for r in out["rows"]:
+        r.pop("local_ticker", None)
+    return out
+
+
 def lifecycle(conn, companies: list, days: int = 90) -> dict:
     """How long postings stay open and how often they come back, for one entity.
 

@@ -490,6 +490,9 @@ def _load_listed() -> int:
         ALIASES.setdefault(normalize(a), canon)
     REJECTED.update(normalize(s) for s in (doc.get("rejected") or {}))
     QUARANTINE.update(doc.get("quarantine") or {})
+    for r in doc.get("issuers", []):
+        if r.get("indices") and r.get("ticker"):
+            INDICES.setdefault(str(r["ticker"]).upper(), list(r["indices"]))
     return added
 
 
@@ -501,6 +504,9 @@ REJECTED: set[str] = set()
 # the issuer backs it ({"IOC": reason}, from listed_issuers.json "quarantine"; the rule and
 # the audit are in docs/india-listed-coverage.md). The name resolves to nothing, not to a guess.
 QUARANTINE: dict[str, str] = {}
+
+# NSE ticker -> index tags from the registry ("Nifty 50", "Nifty Midcap 150", ...), for the screener.
+INDICES: dict[str, list] = {}
 
 
 LISTED_LOADED = _load_listed()
