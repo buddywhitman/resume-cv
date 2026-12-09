@@ -280,7 +280,7 @@ def get_target_ats(target_id: str) -> str:
 # least-recently-used eviction.
 from collections import OrderedDict as _OrderedDict
 RESPONSE_CACHE: "_OrderedDict[str, tuple]" = _OrderedDict()
-RESPONSE_CACHE_MAX = int(os.getenv("RESPONSE_CACHE_MAX", "256"))
+RESPONSE_CACHE_MAX = int(os.getenv("RESPONSE_CACHE_MAX", "1200"))   # ~40 intel views x 4 audiences x variants must all fit, or LRU eviction makes warm views cold again
 _cache_lock = threading.Lock()
 
 
@@ -404,26 +404,27 @@ INTEL_FORBIDDEN = {"error": "forbidden",
 INTEL_TTL = {"overview": 600, "company": 600, "vendors": 900, "technologies": 900,
              "flow": 900, "tickers": 1800, "series": 1800, "compare": 1800, "movers": 1800,
              "geography": 1800, "visa": 1800, "visa_series": 1800, "visa_breaks": 1800, "entity": 1800, "skills": 1800, "lifecycle": 1800,
-             "roles": 120, "facets": 180, "news": 900, "earnings": 3600,
+             "roles": 300, "facets": 600, "news": 900, "earnings": 3600,
              "sectors": 1800, "skill_trends": 1800, "data": 600,
              # persona analytics (labour_market.py): answered from the in-memory FeedIndex
-             "lm_meta": 1800, "lm_breakdown": 900, "lm_skills": 900, "lm_concepts": 900, "lm_curriculum": 900,
-             "lm_employers": 900, "lm_flow": 1800, "lm_region": 900, "lm_regions": 900, "lm_fdi": 900,
-             "lm_clusters": 900, "lm_portfolio": 900, "lm_peers": 900, "lm_screener": 900,
-             "lm_market_map": 900, "lm_radar": 900, "lm_search": 300, "lm_resolve": 600,
-             "lm_portfolio_skills": 900, "lm_concept_check": 900, "lm_skill_tree": 900,
+             "lm_meta": 1800, "lm_breakdown": 1800, "lm_skills": 1800, "lm_concepts": 1800, "lm_curriculum": 1800,
+             "lm_employers": 1800, "lm_flow": 1800, "lm_region": 1800, "lm_regions": 1800, "lm_fdi": 1800,
+             "lm_clusters": 1800, "lm_portfolio": 1800, "lm_peers": 1800, "lm_screener": 1800,
+             "lm_market_map": 1800, "lm_radar": 1800, "lm_search": 300, "lm_resolve": 600,
+             "lm_portfolio_skills": 1800, "lm_concept_check": 1800, "lm_skill_tree": 1800,
              # universities workspace (labour_market_edu.py): the catalogue is static, the rest is index reads
-             "lm_programmes": 3600, "lm_programme": 900, "lm_programme_compare": 900,
-             "lm_unit": 900, "lm_unit_compare": 900, "lm_match": 900, "lm_skill_groups": 1800}
+             "lm_programmes": 3600, "lm_programme": 1800, "lm_programme_compare": 1800,
+             "lm_unit": 1800, "lm_unit_compare": 1800, "lm_match": 1800, "lm_skill_groups": 1800}
 # Answered straight from the in-memory index in microseconds: no cache slot, no queue (a picker
 # calls them on every keystroke).
 INTEL_FAST = {"lm_search"}
-_INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email"}
+_INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email", "org", "workspace", "api_key"}   # who asks never changes the answer
 
 
 def intel_cache_key(sub: str, query: dict) -> str:
-    items = sorted((k, ",".join(sorted(v))) for k, v in query.items()
+    items = sorted((k, ",".join(sorted(x for x in v if x != ""))) for k, v in query.items()
                    if k not in _INTEL_IGNORED_PARAMS)
+    items = [(k, v) for k, v in items if v != ""]       # `a=` and no `a` are the same question
     items = [(k, v if len(v) <= 200 else "sha1:" + hashlib.sha1(v.encode("utf-8")).hexdigest()) for k, v in items]
     return "intel:" + sub + ":" + "&".join(f"{k}={v}" for k, v in items)
 
@@ -599,8 +600,8 @@ def _intel_compute(conn, sub: str, query: dict):
 INTEL_SLOTS = threading.BoundedSemaphore(max(1, int(os.getenv("INTEL_CONCURRENCY", "2"))))
 INTEL_QUEUE_WAIT = 20
 INTEL_STATEMENT_TIMEOUT_MS = 150_000      # a runaway query must not hold a slot for ever
-INTEL_STALE_MAX_AGE = 6 * 3600
-INTEL_STALE_MAX = 256
+INTEL_STALE_MAX_AGE = 24 * 3600   # the panel moves once a scrape: yesterday's answer beats a 20 s wait
+INTEL_STALE_MAX = 1200
 _intel_stale: dict = {}                   # key -> (payload, stored_at); oldest first
 _intel_stale_lock = threading.Lock()
 _INTEL_BUSY = {"error": "busy", "retry_after": 10,
@@ -667,6 +668,30 @@ def _intel_refresh(sub: str, query: dict, key: str):
         flight.release()
 
 
+_intel_tls = threading.local()      # .state = "hit" | "stale" | "miss" | "fast" for the response header
+
+
+def _note(state: str):
+    _intel_tls.state = state
+
+
+def intel_peek(sub: str, query: dict):
+    """(state, payload) when the answer is already in memory ("hit": fresh, "stale": expired
+    but served while one background thread rebuilds it), else None. Never touches the database,
+    so a bootstrap can answer every cached card without checking out a connection."""
+    if sub not in INTEL_TTL or sub in INTEL_FAST:
+        return None
+    key = intel_cache_key(sub, query)
+    hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
+    if hit is not None:
+        return "hit", hit
+    stale = _intel_stale_get(key)
+    if stale is not None:
+        threading.Thread(target=_intel_refresh, args=(sub, query, key), daemon=True).start()
+        return "stale", stale
+    return None
+
+
 def intel_cached(conn, sub: str, query: dict):
     """(status, payload) for one /api/intel/<sub> read, from the cache when it can be.
 
@@ -674,6 +699,7 @@ def intel_cached(conn, sub: str, query: dict):
     if sub not in INTEL_TTL:
         return 404, {"error": f"Unknown intel endpoint {sub!r}.", "endpoints": sorted(INTEL_TTL)}
     if sub in INTEL_FAST:
+        _note("fast")
         try:
             return 200, _intel_compute(conn, sub, query)
         except ValueError as e:
@@ -683,17 +709,16 @@ def intel_cached(conn, sub: str, query: dict):
                 return 503, {"error": "index_not_ready",
                              "message": "The live index is still building; retry in a minute."}
             raise
+    peek = intel_peek(sub, query)
+    if peek is not None:
+        _note(peek[0])
+        return 200, peek[1]
     key = intel_cache_key(sub, query)
-    hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
-    if hit is not None:
-        return 200, hit
-    stale = _intel_stale_get(key)
-    if stale is not None:
-        threading.Thread(target=_intel_refresh, args=(sub, query, key), daemon=True).start()
-        return 200, stale
+    _note("miss")
     with _single_flight(key):
         hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
         if hit is not None:
+            _note("hit")
             return 200, hit
         if not INTEL_SLOTS.acquire(timeout=INTEL_QUEUE_WAIT):
             return 503, dict(_INTEL_BUSY)
@@ -716,6 +741,84 @@ def intel_cached(conn, sub: str, query: dict):
             return 404, {"error": f"Unknown intel endpoint {sub!r}."}
         _intel_store(key, payload, INTEL_TTL[sub])
         return 200, payload
+
+
+# One seat cannot hold the box: at most INTEL_SEAT_MAX requests in flight per identity. A
+# bootstrap is one request, so a normal tab open uses one slot; a script hammering the
+# endpoints (or a stuck retry loop in a browser) is told to back off with a 429.
+INTEL_SEAT_MAX = int(os.getenv("INTEL_SEAT_MAX", "6"))
+_seat_inflight: dict = {}
+_seat_lock = threading.Lock()
+
+
+def seat_enter(identity: str) -> bool:
+    with _seat_lock:
+        n = _seat_inflight.get(identity, 0)
+        if n >= INTEL_SEAT_MAX:
+            return False
+        _seat_inflight[identity] = n + 1
+        return True
+
+
+def seat_leave(identity: str):
+    with _seat_lock:
+        n = _seat_inflight.get(identity, 0) - 1
+        if n > 0:
+            _seat_inflight[identity] = n
+        else:
+            _seat_inflight.pop(identity, None)
+
+
+INTEL_BATCH_MAX = 24
+INTEL_BATCH_DEADLINE = 8.0      # a card still computing after this is told "pending" and re-asked alone
+_batch_pool = None
+
+
+def _batch_compute(sub: str, q: dict):
+    conn = db_pool.getconn()
+    try:
+        return intel_cached(conn, sub, q)
+    finally:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        db_pool.putconn(conn)
+
+
+def intel_batch(requests: list):
+    """{request string: {status, cache, data}} for up to INTEL_BATCH_MAX already-gated
+    (sub, query) pairs. Cached cards are answered from memory without a connection; the cold
+    ones run in parallel (bounded by INTEL_SLOTS) and anything still running at the deadline
+    comes back as 202/pending so the first paint is never held by the slowest card."""
+    import concurrent.futures as cf
+    global _batch_pool
+    out, cold = {}, {}
+    for raw, sub, q in requests:
+        peek = intel_peek(sub, q)
+        if peek is not None:
+            out[raw] = {"status": 200, "cache": peek[0], "data": peek[1]}
+        elif sub in INTEL_FAST:
+            st, payload = intel_cached(None, sub, q)
+            out[raw] = {"status": st, "cache": "fast", "data": payload}
+        else:
+            cold[raw] = (sub, q)
+    if cold:
+        if _batch_pool is None:
+            _batch_pool = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="intel-batch")
+        futs = {raw: _batch_pool.submit(_batch_compute, sub, q) for raw, (sub, q) in cold.items()}
+        cf.wait(list(futs.values()), timeout=INTEL_BATCH_DEADLINE)
+        for raw, fut in futs.items():
+            if not fut.done():
+                out[raw] = {"status": 202, "cache": "pending", "data": {"pending": True, "retry_after": 3}}
+                continue
+            try:
+                st, payload = fut.result()
+                out[raw] = {"status": st, "cache": "miss", "data": payload}
+            except Exception as e:
+                log.warning("intel batch %s: %s", raw[:80], e)
+                out[raw] = {"status": 500, "cache": "miss", "data": {"error": "Something went wrong on our side."}}
+    return out
 
 
 def intel_api(conn, name: str, params: dict, ent: dict):
@@ -941,10 +1044,56 @@ INTEL_WARM_QUERIES = [
     ("lm_skill_tree", {}),
     ("lm_skills", {"limit": ["300"]}),
 ]
+# Every card the four workspaces open with (measured 2026-12-09 from a signed-in run of every tab; the
+# regression test compares this list with tests/data/intel_boot_views.json). Warmed with the rest.
+INTEL_BOOT_VIEWS = [
+    ('overview', {}),
+    ('flow', {'weeks': ['6']}),
+    ('technologies', {}),
+    ('vendors', {'category': ['data_platform']}),
+    ('sectors', {'days': ['30']}),
+    ('tickers', {'days': ['30']}),
+    ('lm_breakdown', {'by': ['level']}),
+    ('lm_breakdown', {'by': ['function'], 'level': ['entry'], 'limit': ['12']}),
+    ('lm_breakdown', {'by': ['function'], 'level': ['entry'], 'limit': ['50']}),
+    ('lm_employers', {'level': ['entry'], 'limit': ['25'], 'sort': ['entry']}),
+    ('lm_breakdown', {'by': ['education'], 'level': ['entry']}),
+    ('lm_skills', {'level': ['entry'], 'limit': ['80']}),
+    ('lm_skill_groups', {'min_roles': ['10'], 'per_group': ['60'], 'sort': ['roles']}),
+    ('lm_meta', {}),
+    ('lm_programmes', {}),
+    ('lm_skill_groups', {'min_roles': ['1'], 'per_group': ['400']}),
+    ('lm_breakdown', {'by': ['education,function'], 'limit': ['20']}),
+    ('lm_breakdown', {'by': ['function,country'], 'limit': ['20']}),
+    ('lm_programme', {'programme': ['cse']}),
+    ('lm_employers', {'level': ['entry'], 'limit': ['200'], 'sort': ['entry']}),
+    ('lm_region', {'country': ['us']}),
+    ('lm_regions', {'regions': ['city:bengaluru,city:new york,city:london,city:singapore']}),
+    ('lm_flow', {'by': ['city'], 'forecast': ['0'], 'keys': ['bengaluru,new york,london,singapore'], 'weeks': ['26']}),
+    ('lm_fdi', {'country': ['us']}),
+    ('lm_clusters', {'candidates': ['country'], 'w_competition': ['2'], 'w_demand': ['5'], 'w_experienced': ['3'], 'w_growth': ['3']}),
+    ('lm_employers', {'limit': ['300'], 'sort': ['roles']}),
+    ('lm_screener', {'limit': ['200'], 'listed': ['private,unknown'], 'min_roles': ['10'], 'sort': ['growth']}),
+    ('lm_skill_tree', {'sort': ['roles']}),
+    ('series', {'days': ['30'], 'dim': ['total']}),
+    ('movers', {'days': ['7'], 'group': ['market'], 'kind': ['country']}),
+    ('earnings', {}),
+    ('movers', {'days': ['7'], 'group': ['company'], 'kind': ['total'], 'limit': ['40'], 'min_base': ['10']}),
+    ('sectors', {'days': ['30'], 'level': ['sector']}),
+    ('compare', {'days': ['30'], 'dim': ['total'], 'entity': ['S:Industrials', 'S:Health Care', 'S:Information Technology', 'S:Financials', 'S']}),
+    ('skill_trends', {'days': ['30'], 'limit': ['40'], 'min_mentions': ['30']}),
+    ('skill_trends', {'category': ['data_platform'], 'days': ['30']}),
+    ('roles', {'limit': ['50'], 'offset': ['0'], 'sort': ['newest']}),
+    ('facets', {'sort': ['newest']}),
+    ('geography', {'days': ['30'], 'level': ['country']}),
+    ('visa', {'group': ['country'], 'min_roles': ['50']}),
+    ('visa_series', {'days': ['90']}),
+]
+INTEL_WARM_QUERIES = list(INTEL_WARM_QUERIES) + [v for v in INTEL_BOOT_VIEWS if v not in INTEL_WARM_QUERIES]
 # A warmed answer must outlive the gap to the next warm pass (the sleep plus the pass
 # itself), or views with a short INTEL_TTL are cold again for most of every cycle.
-INTEL_WARM_INTERVAL = 1500
-INTEL_WARM_MIN_TTL = INTEL_WARM_INTERVAL + 900
+INTEL_WARM_INTERVAL = 900
+INTEL_WARM_MIN_TTL = 3 * 3600        # the panel moves once a scrape; a pass only fills what is missing or expired
 
 
 def _warm_intel_once():
@@ -955,6 +1104,8 @@ def _warm_intel_once():
         for sub, q in INTEL_WARM_QUERIES:
             try:
                 key = intel_cache_key(sub, q)
+                if get_cached_response(key) is not None:
+                    continue                      # still fresh: recomputing it every pass was constant background load
                 # one slot, so a warm pass leaves the other for whoever is waiting
                 with _single_flight(key), INTEL_SLOTS:
                     payload = _intel_timed(conn, sub, q)
@@ -6417,9 +6568,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
         body_bytes = json.dumps(data, ensure_ascii=False,
                                 default=self._json_default).encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
+        etag = None
+        if cache_control and status == 200:
+            # A cacheable answer carries a validator, so a revalidation that finds the same
+            # bytes costs a header, not the payload (intel cards re-ask on every tab open).
+            etag = '"' + hashlib.sha1(body_bytes).hexdigest()[:20] + '"'
+            if etag in (self.headers.get("If-None-Match") or ""):
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", cache_control)
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Connection", "close")
+                self.close_connection = True
+                self.end_headers()
+                return
 
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        if etag:
+            self.send_header("ETag", etag)
+        icache = getattr(_intel_tls, "state", None)
+        if icache:
+            self.send_header("X-Intel-Cache", icache)
+            _intel_tls.state = None
         if cache_control and status == 200:
             self.send_header("Cache-Control", cache_control)
         else:
@@ -8177,6 +8348,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/intel/"):
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             conn = None
+            if not seat_enter(clerk_id):
+                self.send_json({"error": "busy", "retry_after": 2,
+                                "message": "Too many requests at once from this account. Retry in a moment."},
+                               status=429)
+                return
             try:
                 if not db_pool:
                     self.send_json({"error": "database unavailable"}, status=503)
@@ -8192,6 +8368,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         self.send_json(INTEL_FORBIDDEN, status=403)
                     return
                 sub = path[len("/api/intel/"):].strip("/")
+                if sub == "batch":
+                    # Every card of one tab in a single request (iaGet coalesces them): the
+                    # gate and the trial cap run per card, exactly as for a single read.
+                    reqs = []
+                    for raw in query.get("r", [])[:INTEL_BATCH_MAX]:
+                        sub_i, _, qs_i = raw.partition("?")
+                        sub_i = sub_i.strip("/")
+                        if sub_i in ("batch", "settings") or sub_i not in INTEL_TTL:
+                            continue
+                        q_i = {k: v for k, v in urllib.parse.parse_qs(qs_i).items() if k != "clerk_id"}
+                        q_i, refused_i = self.intel_seat_checks(seat_ent, sub_i, q_i)
+                        reqs.append((raw, sub_i, q_i) if not refused_i else (raw, None, refused_i))
+                    done = intel_batch([r for r in reqs if r[1]])
+                    for raw, sub_i, refused_i in reqs:
+                        if sub_i is None:
+                            done[raw] = {"status": refused_i[0], "cache": "none", "data": refused_i[1]}
+                    states = {v["cache"] for v in done.values()}
+                    ok_all = all(v["status"] == 200 for v in done.values())
+                    _note("hit" if states <= {"hit", "stale", "fast"} else "miss")
+                    self.send_json({"items": done, "_role": role},
+                                   cache_control="private, max-age=60, stale-while-revalidate=600" if ok_all else None)
+                    return
                 # Audience gate and trial cap, before anything is read (intel_seat_checks).
                 query, refused = self.intel_seat_checks(seat_ent, sub, query)
                 if refused:
@@ -8218,11 +8416,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 # Private: per-seat data. A reload within two minutes is served by the
                 # browser; everything older is a server cache read (intel_cached).
-                self.send_json(dict(payload, _role=role), cache_control="private, max-age=120")
+                self.send_json(dict(payload, _role=role),
+                               cache_control="private, max-age=300, stale-while-revalidate=1800")
             except Exception as e:
                 log.warning("intel endpoint %s failed: %s", path, e)
                 self.send_json({"error": str(e)}, status=500)
             finally:
+                seat_leave(clerk_id)
                 if conn:
                     db_pool.putconn(conn)
             return
