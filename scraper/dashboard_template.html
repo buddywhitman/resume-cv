@@ -1833,7 +1833,7 @@ body.detail-open{overflow:hidden}
 .po-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:18px;padding:4px 0}
 .po-actions .btn{min-height:46px;padding:12px 24px;white-space:nowrap}
 .po-actions .s{flex:1 1 140px;min-width:0}
-#shPayout .panel>.btn[data-close],#shNotif .panel>.btn[data-close]{display:inline-block;white-space:nowrap;min-width:96px;min-height:44px;margin-top:18px}
+#shPayout .panel>.btn[data-close]{display:inline-block;white-space:nowrap;min-width:96px;min-height:44px;margin-top:18px}
 .po-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:6px}
 .po-form .wide{grid-column:1/-1}
 @media (max-width:560px){.po-form{grid-template-columns:1fr}}
@@ -2601,7 +2601,7 @@ body.detail-open{overflow:hidden}
              positioning rule needed, which is the whole "alignment issues under Profile"
              failure mode from the last two header regressions (docs/profile.png,
              docs/dashboard-hamburger.png). -->
-        <button class="tab tab-settings" data-go="settings" aria-current="false">Settings<span class="n" id="notifN">0</span></button>
+        <button class="tab tab-settings" data-go="settings" aria-current="false" data-i18n="settings">Settings</button>
         <!-- A real page, not a screen swap - /docs is public and worth a real URL, and a
              signed-in user reads the same reference. A plain <a>, not another data-go
              tab, so it doesn't need an #s-docs screen no one else uses. -->
@@ -2801,10 +2801,8 @@ body.detail-open{overflow:hidden}
     <div class="pane wrapmid">
       <div class="sec-h" style="font-size:22px">Settings</div>
       <p class="sub"><span class="s">Alerts, notifications, support and your account.</span></p>
-      <div class="pf" style="display:flex;margin-top:16px" id="settingsNotifLink">
-        <div><span class="k">Notifications</span><div class="v">New roles at companies you track, and your digests</div></div>
-        <button class="btn" data-go="notifications">Open notifications</button>
-      </div>
+      <div class="sec-h" style="font-size:18px;margin-top:20px">Notification preferences</div>
+      <div class="pf" id="notifPrefsCard" style="display:block;margin-top:10px"></div>
       <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
            A raw input asks the same question every visit - what is your ID - with no way
            to see whether alerts are actually on, or to turn them off without erasing the
@@ -2903,7 +2901,7 @@ body.detail-open{overflow:hidden}
         <div class="pf"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
           <button class="btn primary" data-go="refer">Invite friends</button></div>
         <div class="pf"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
-          <button class="btn" data-go="notifications">Open</button></div>
+          <button class="btn" data-go="notifications">Open <span class="n" id="notifN">0</span></button></div>
       </div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
@@ -2966,13 +2964,6 @@ body.detail-open{overflow:hidden}
     <div class="sec-h" id="shPayoutH" style="font-size:20px">Payout details</div>
     <div class="pf" id="payoutCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
     <button class="btn" data-close="shPayout" style="margin-top:14px">Close</button>
-  </div>
-</div>
-<div class="sheet" id="shNotif" role="dialog" aria-modal="true" aria-labelledby="shNotifH">
-  <div class="panel">
-    <div class="sec-h" id="shNotifH" style="font-size:20px">Notification preferences</div>
-    <div class="pf" id="notifPrefsCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
-    <button class="btn" data-close="shNotif" style="margin-top:14px">Close</button>
   </div>
 </div>
 
@@ -4337,6 +4328,7 @@ var I18N = {
     b_seen: "Seen {ago}",
     b_posted: "Posted {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Invite friends",
+    settings: "Settings",
     feedback: "Community", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
@@ -4487,7 +4479,8 @@ var I18N = {
     b_seen: "Vu {ago}",
     b_posted: "Publié {ago}",
     feed: "Flux", saved: "Suivi", referrals: "Inviter des amis",
-    feedback: "Retours", profile: "Profil", refresh: "Actualiser",
+    settings: "Paramètres",
+    feedback: "Communauté", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
     filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
     hide_filters: "Masquer les filtres",
@@ -4637,7 +4630,8 @@ var I18N = {
     b_seen: "Gesehen {ago}",
     b_posted: "Veröffentlicht {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Freunde einladen",
-    feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
+    settings: "Einstellungen",
+    feedback: "Community", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
     filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
     hide_filters: "Filter ausblenden",
@@ -4787,7 +4781,8 @@ var I18N = {
     b_seen: "Visto {ago}",
     b_posted: "Publicado {ago}",
     feed: "Ofertas", saved: "Seguimiento", referrals: "Invitar amigos",
-    feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
+    settings: "Ajustes",
+    feedback: "Comunidad", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
     filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
     hide_filters: "Ocultar filtros",
@@ -4937,7 +4932,8 @@ var I18N = {
     b_seen: "Vista {ago}",
     b_posted: "Publicada {ago}",
     feed: "Vagas", saved: "Acompanhamento", referrals: "Convidar amigos",
-    feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
+    settings: "Configurações",
+    feedback: "Comunidade", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
     filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
     hide_filters: "Ocultar filtros",
@@ -5087,7 +5083,8 @@ var I18N = {
     b_seen: "Vista {ago}",
     b_posted: "Pubblicata {ago}",
     feed: "Offerte", saved: "Tracciamento", referrals: "Invita amici",
-    feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
+    settings: "Impostazioni",
+    feedback: "Community", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
     filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
     hide_filters: "Nascondi filtri",
@@ -5237,7 +5234,8 @@ var I18N = {
     b_seen: "Gezien {ago}",
     b_posted: "Geplaatst {ago}",
     feed: "Vacatures", saved: "Tracker", referrals: "Vrienden uitnodigen",
-    feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
+    settings: "Instellingen",
+    feedback: "Community", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
     filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
     hide_filters: "Filters verbergen",
@@ -5387,7 +5385,8 @@ var I18N = {
     b_seen: "{ago}に確認",
     b_posted: "{ago}に掲載",
     feed: "求人", saved: "トラッカー", referrals: "友達を招待",
-    feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
+    settings: "設定",
+    feedback: "コミュニティ", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
     filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
     hide_filters: "フィルターを非表示",
@@ -5537,7 +5536,8 @@ var I18N = {
     b_seen: "{ago}发现",
     b_posted: "{ago}发布",
     feed: "职位", saved: "追踪", referrals: "邀请好友",
-    feedback: "反馈", profile: "个人资料", refresh: "刷新",
+    settings: "设置",
+    feedback: "社区", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
     filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
     hide_filters: "隐藏筛选",
@@ -5687,7 +5687,8 @@ var I18N = {
     b_seen: "{ago} 확인",
     b_posted: "{ago} 게시",
     feed: "채용", saved: "트래커", referrals: "친구 초대",
-    feedback: "피드백", profile: "프로필", refresh: "새로고침",
+    settings: "설정",
+    feedback: "커뮤니티", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
     filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
     hide_filters: "필터 숨기기",
@@ -5837,7 +5838,8 @@ var I18N = {
     b_seen: "Замечено {ago}",
     b_posted: "Опубликовано {ago}",
     feed: "Вакансии", saved: "Трекер", referrals: "Пригласить друзей",
-    feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
+    settings: "Настройки",
+    feedback: "Сообщество", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
     filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
     hide_filters: "Скрыть фильтры",
@@ -5987,7 +5989,8 @@ var I18N = {
     b_seen: "رُصدت {ago}",
     b_posted: "نُشرت {ago}",
     feed: "الوظائف", saved: "المتابعة", referrals: "ادعُ أصدقاءك",
-    feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
+    settings: "الإعدادات",
+    feedback: "المجتمع", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
     filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
     hide_filters: "إخفاء المرشحات",
@@ -6137,7 +6140,8 @@ var I18N = {
     b_seen: "Terlihat {ago}",
     b_posted: "Diposting {ago}",
     feed: "Lowongan", saved: "Pelacak", referrals: "Undang teman",
-    feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
+    settings: "Pengaturan",
+    feedback: "Komunitas", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
     filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
     hide_filters: "Sembunyikan filter",
@@ -6287,7 +6291,8 @@ var I18N = {
     b_seen: "Thấy {ago}",
     b_posted: "Đăng {ago}",
     feed: "Việc làm", saved: "Theo dõi", referrals: "Mời bạn bè",
-    feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
+    settings: "Cài đặt",
+    feedback: "Cộng đồng", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
     filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
     hide_filters: "Ẩn bộ lọc",
@@ -6437,7 +6442,8 @@ var I18N = {
     b_seen: "{ago} görüldü",
     b_posted: "{ago} yayınlandı",
     feed: "İlanlar", saved: "Takip", referrals: "Arkadaşlarını davet et",
-    feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
+    settings: "Ayarlar",
+    feedback: "Topluluk", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
     filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
     hide_filters: "Filtreleri gizle",
@@ -6587,7 +6593,8 @@ var I18N = {
     b_seen: "Zauważono {ago}",
     b_posted: "Opublikowano {ago}",
     feed: "Oferty", saved: "Śledzenie", referrals: "Zaproś znajomych",
-    feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
+    settings: "Ustawienia",
+    feedback: "Społeczność", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
     filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
     hide_filters: "Ukryj filtry",
@@ -9212,7 +9219,7 @@ window.editProfileStep = function(stepKey) {
   // their own sheet instead of reopening the wizard. #payoutCard/#notifPrefsCard are kept
   // live by loadPayout()/loadNotificationPrefs() on sign-in, so there's nothing to render here.
   if (stepKey === "payout") { $("shPayout").classList.add("on"); return; }
-  if (stepKey === "notifications") { $("shNotif").classList.add("on"); return; }
+  if (stepKey === "notifications") { go("notifications"); return; }
   // Re-upload a CV: the wizard's own CV flow (read it, show the summary, ask only what it
   // left blank), then back to the profile. Not an edit of one answer, and never asks for a
   // referral code (state.onboarded is true by now).
@@ -17541,7 +17548,7 @@ document.addEventListener("mousedown", function(e){
   var b = e.target.closest && e.target.closest("[data-qs]");
   if (b) { e.preventDefault(); pickSuggest(+b.dataset.qs); }
 });
-["shPay", "shWhy", "shPayout", "shNotif", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"].forEach(function(id){
+["shPay", "shWhy", "shPayout", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"].forEach(function(id){
   var el = $(id);
   if (el) el.addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 });
