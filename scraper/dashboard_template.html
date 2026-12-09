@@ -1286,15 +1286,7 @@ body.detail-open{overflow:hidden}
 }
 /* Map: drawn in-page from our own data (see mapHTML). */
 .feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px}
-.map-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.map-note{font-size:12.5px;color:var(--muted)}
-.map-svg{display:block;width:100%;height:auto;aspect-ratio:2/1;background:var(--surface-2)}
-.map-land{fill:var(--line);opacity:.13}
-.map-dot{fill:var(--lime);stroke:var(--ink);stroke-width:.25;cursor:pointer;vector-effect:non-scaling-stroke}
-.map-dot.on{fill:var(--violet)}
-.map-dot:focus{outline:none;stroke:var(--violet);stroke-width:3}
-.map-city{margin-top:12px;border-top:2px solid var(--line)}
-.map-city-h{padding:10px 4px;font-size:15px}
+.jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:var(--surface-2);--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .swipe-stage{touch-action:pan-y;user-select:none}
@@ -8113,79 +8105,30 @@ function tableHeadHTML(){
 // A role is on the map only when the server placed it (card.geo, geo.py): a city that means
 // one place in the role's own country. Remote roles, several-city roles and street addresses
 // stay off it, and the note under the map says how many that is.
-var MAP_LAND = null, MAP_LAND_LOADING = false;
-function loadMapLand(){
-  if (MAP_LAND || MAP_LAND_LOADING) return;
-  MAP_LAND_LOADING = true;
-  fetch("/api/map/land").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    MAP_LAND_LOADING = false;
-    if (!d || !d.land) return;
-    var bin = atob(d.land), W = d.land_w, H = d.land_h, deg = d.land_deg, path = [];
-    for (var i = 0; i < W * H; i++) {
-      if ((bin.charCodeAt(i >> 3) >> (i & 7)) & 1) {
-        var x = (i % W) * deg, y = Math.floor(i / W) * deg;
-        path.push("M" + x + " " + y + "h" + deg + "v" + deg + "h-" + deg + "z");
-      }
-    }
-    MAP_LAND = path.join("");
-    if (state.screen === "feed" && feedView() === "map") renderList();
-  }).catch(function(){ MAP_LAND_LOADING = false; });
-}
-function mapClusters(list){
-  var by = {}, out = [];
-  list.forEach(function(j){
-    if (!j.geo) return;
-    var k = j.geo[0].toFixed(1) + "," + j.geo[1].toFixed(1);
-    if (!by[k]) { by[k] = { key: k, lat: j.geo[0], lng: j.geo[1], jobs: [], name: "" }; out.push(by[k]); }
-    by[k].jobs.push(j);
-  });
-  out.forEach(function(c){
-    // The city as the postings write it: the most common first part of their location.
-    var names = {};
-    c.jobs.forEach(function(j){ var n = String(j.city || "").split(",")[0].trim(); if (n) names[n] = (names[n] || 0) + 1; });
-    c.name = Object.keys(names).sort(function(a, b){ return names[b] - names[a]; })[0] || "";
-  });
-  return out.sort(function(a, b){ return b.jobs.length - a.jobs.length; });
-}
-function mapViewBox(clusters){
-  if (state.mapWorld || !clusters.length) return [0, 6, 360, 142];
-  var x0 = 360, x1 = 0, y0 = 180, y1 = 0;
-  clusters.forEach(function(c){
-    var x = c.lng + 180, y = 90 - c.lat;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-  });
-  var w = Math.max(24, (x1 - x0) * 1.25), h = Math.max(12, (y1 - y0) * 1.25);
-  if (w < h * 2) w = h * 2; else h = w / 2;          // keep the map 2:1
-  w = Math.min(w, 360); h = Math.min(h, 180);
-  var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  return [Math.max(0, Math.min(360 - w, cx - w / 2)), Math.max(0, Math.min(180 - h, cy - h / 2)), w, h];
-}
+var JM_ROOT = null;
 function mapHTML(list){
-  loadMapLand();
-  var clusters = mapClusters(list), placed = 0;
-  clusters.forEach(function(c){ placed += c.jobs.length; });
-  var vb = mapViewBox(clusters), unit = vb[2] / 360;
-  var max = clusters.length ? clusters[0].jobs.length : 1;
-  var sel = clusters.filter(function(c){ return c.key === state.mapCity; })[0] || clusters[0];
-  var dots = clusters.slice().reverse().map(function(c){
-    var r = (1.2 + 5 * Math.sqrt(c.jobs.length / max)) * Math.max(unit, 0.12);
-    var label = (c.name || "") + " · " + c.jobs.length.toLocaleString();
-    return '<circle class="map-dot' + (sel && c.key === sel.key ? ' on' : '') + '" cx="' + (c.lng + 180).toFixed(2) +
-      '" cy="' + (90 - c.lat).toFixed(2) + '" r="' + r.toFixed(2) + '" data-mapcity="' + c.key + '" tabindex="0" role="button" aria-label="' +
-      esc(label) + '"><title>' + esc(label) + '</title></circle>';
-  }).join("");
-  var html = '<div class="feed-map">' +
-    '<div class="map-tools"><button type="button" class="opt sm" data-mapworld="' + (state.mapWorld ? "0" : "1") + '">' +
-      esc(state.mapWorld ? t("map_fit") : t("map_world")) + '</button>' +
-      '<span class="map-note">' + esc(fmt(t("map_note"), { a: placed.toLocaleString(), b: list.length.toLocaleString() })) + '</span></div>' +
-    '<svg class="map-svg" viewBox="' + vb.join(" ") + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      esc(t("view_map")) + '">' +
-      (MAP_LAND ? '<path class="map-land" d="' + MAP_LAND + '"/>' : '') + dots + '</svg>';
-  if (sel) {
-    html += '<div class="map-city"><div class="map-city-h"><b>' + esc(sel.name || "") + '</b> · ' +
-      sel.jobs.length.toLocaleString() + '</div>' + tableHeadHTML() + sel.jobs.map(rowHTML).join("") + '</div>';
+  // The map draws and loads its own pins (/api/map/*, jobmap.js), so it does not depend on
+  // which roles are loaded into the feed. It is mounted once and moved back in after every
+  // re-render, so it keeps its position when the list around it refreshes.
+  setTimeout(mountAppMap, 0);
+  return '<div class="feed-map"><div id="jmApp" class="jmapp"></div></div>';
+}
+function mountAppMap(){
+  var host = $("jmApp");
+  if (!host) return;
+  if (JM_ROOT) { host.appendChild(JM_ROOT); return; }
+  function go(){
+    if (!window.JobMap || !$("jmApp")) return;
+    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch,
+      auth: { state: isPaidPlan() ? "paid" : "free",
+        saved: function(id){ return !!state.saved[id]; },
+        save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
+        upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } } });
+    JM_ROOT = $("jmApp").firstChild;
   }
-  return html + '</div>';
+  if (window.JobMap) return go();
+  var sc = document.createElement("script");
+  sc.src = "/assets/jobmap.js"; sc.onload = go; document.head.appendChild(sc);
 }
 
 // ── Swipe (phones) ───────────────────────────────────────────────────
@@ -8249,14 +8192,6 @@ document.addEventListener("keydown", function(e){
   if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
   if (e.key === "ArrowRight") { e.preventDefault(); swipeStep("save"); }
   if (e.key === "ArrowLeft") { e.preventDefault(); swipeStep("skip"); }
-});
-document.addEventListener("keydown", function(e){
-  var d = e.target.closest && e.target.closest("[data-mapcity]");
-  if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); state.mapCity = d.getAttribute("data-mapcity"); renderList(); }
-});
-document.addEventListener("click", function(e){
-  var d = e.target.closest && e.target.closest("[data-mapcity]");
-  if (d) { state.mapCity = d.getAttribute("data-mapcity"); renderList(); }
 });
 
 function renderList(){
@@ -16901,11 +16836,6 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.swipe) return swipeStep(b.dataset.swipe);
-  if (b.dataset.mapworld) {
-    state.mapWorld = b.dataset.mapworld === "1";
-    renderList();
-    return;
-  }
   if (b.dataset.sort) {
     // The order comes from the server (the whole eligible set is ranked there), so a new
     // sort is a new first page, not a reshuffle of what happens to be loaded.

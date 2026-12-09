@@ -74,13 +74,23 @@ class TestWiring(unittest.TestCase):
             self.assertIn(hook, row)
 
     def test_map_draws_no_third_party_tiles(self):
-        block = TPL.split("// ── Map ──")[1].split("// ── Swipe")[0]
-        self.assertIn('fetch("/api/map/land")', block)
+        js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn('fetch("/api/map/land")', js)
+        self.assertIn("/api/map/pins", js)
         for host in ("tile.openstreetmap", "leaflet", "mapbox", "googleapis.com/maps"):
-            self.assertNotIn(host, block.lower())
+            self.assertNotIn(host, (js + TPL.split("var JM_ROOT")[1].split("// ── Swipe")[0]).lower())
+
+    def test_app_map_mounts_once_and_survives_rerenders(self):
+        block = TPL.split("var JM_ROOT")[1].split("// ── Swipe")[0]
+        self.assertIn("host.appendChild(JM_ROOT)", block)
+        self.assertIn("fetch: authFetch", block)
+
+    def test_map_api_is_wired(self):
+        for route in ('"/api/map/pins"', '"/api/map/place"', '"/api/map/jobs"'):
+            self.assertIn(route, DASH)
 
     def test_view_labels_exist_in_every_language(self):
-        for key in ("view_table", "view_cards", "view_map", "view_swipe", "col_role", "map_note",
+        for key in ("view_table", "view_cards", "view_map", "view_swipe", "col_role",
                     "swipe_hint", "swipe_done", "swipe_skip"):
             self.assertEqual(TPL.count(" " + key + ': "'), 16, key)
 
