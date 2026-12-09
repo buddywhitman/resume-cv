@@ -97,6 +97,7 @@ $Files = @(
     "role_alerts.py",
     "referral_payouts.py",
     "referral_coins.py",
+    "free_reveals.py",
     "user_notify.py",
     "account_deletion.py",
     "crawl_policy.py",
