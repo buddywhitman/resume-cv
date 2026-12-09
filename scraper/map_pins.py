@@ -19,6 +19,8 @@ Nothing here is per-user. Free and logged-out limits are applied where the roles
 """
 import gzip
 import json
+import math
+import os
 import re
 import threading
 import time
@@ -39,6 +41,41 @@ WHERE {job_hubs.LIVE_DIRECT} AND location IS NOT NULL AND location <> ''
 GROUP BY 1, 2, 3
 """
 OFFICES_SQL = "SELECT company, label, lat, lng FROM company_offices"
+
+_LOCALITIES = None
+
+
+def _localities():
+    """data/localities.json: ([(name, (lat, lng))], max_km). Longest names first so
+    "electronic city phase 2" cannot lose to a shorter area."""
+    global _LOCALITIES
+    if _LOCALITIES is None:
+        try:
+            with open(os.path.join(os.path.dirname(__file__), "data", "localities.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            areas = sorted(((k, tuple(v)) for k, v in d["areas"].items()), key=lambda kv: -len(kv[0]))
+            _LOCALITIES = (areas, float(d.get("max_km", 45)))
+        except Exception:
+            _LOCALITIES = ([], 0.0)
+    return _LOCALITIES
+
+
+def _km(a, b) -> float:
+    dlat = math.radians(b[0] - a[0])
+    dlng = math.radians(b[1] - a[1]) * math.cos(math.radians((a[0] + b[0]) / 2))
+    return 6371.0 * math.hypot(dlat, dlng)
+
+
+def locality_for(text: str, city_pt):
+    """(area name, [lat, lng]) when the location text names a known business district that is
+    near the city it resolved to, else None."""
+    areas, max_km = _localities()
+    low = (text or "").lower()
+    for name, pt in areas:
+        if re.search(r"(?<![a-z])" + re.escape(name) + r"(?![a-z])", low) and _km(city_pt, pt) <= max_km:
+            return name, list(pt)
+    return None
+
 
 _INDEX: dict = {"data": None, "at": 0.0}
 _lock = threading.Lock()
@@ -75,7 +112,12 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 if lab in low:
                     pin_name, pin_pt = original, list(opt)
                     break
-            ident = (city_key, company, pin_name)
+            area = None
+            if pin_name is None:
+                loc_hit = locality_for(part, pt) or locality_for(loc, pt)
+                if loc_hit:
+                    area, pin_pt = loc_hit
+            ident = (city_key, company, pin_name or area)
             if ident in seen:
                 continue
             seen.add(ident)
@@ -84,8 +126,9 @@ def build(rows, offices=(), logo_for=None) -> dict:
             name_votes[city_key][seg.title()] += n
             c["n"] += n
             c["locs"][loc] += n
-            co_key = (company, pin_name)
-            co = c["cos"].setdefault(co_key, {"co": company, "n": 0, "pt": pin_pt, "office": pin_name})
+            co_key = (company, pin_name or area)
+            co = c["cos"].setdefault(co_key, {"co": company, "n": 0, "pt": pin_pt, "office": pin_name,
+                                              "area": area})
             co["n"] += n
     out_cities, by_city = [], {}
     for ck, c in cities.items():
@@ -100,7 +143,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
             "k": ck, "name": name, "cc": c["scope"], "n": c["n"],
             "pins": [{"co": x["co"], "logo": logo_for(x["co"]), "n": x["n"],
                       "lat": round(x["pt"][0], 4), "lng": round(x["pt"][1], 4),
-                      **({"office": x["office"]} if x["office"] else {})} for x in top[:300]],
+                      **({"office": x["office"]} if x["office"] else {}),
+                      **({"area": x["area"]} if x.get("area") else {})} for x in top[:300]],
             "locs": [l for l, _ in c["locs"].most_common(MAX_LOCS_PER_CITY)],
         }
     out_cities.sort(key=lambda x: -x["n"])
