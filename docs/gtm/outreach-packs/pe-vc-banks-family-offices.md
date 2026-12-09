@@ -1,4 +1,4 @@
-> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/pe-vc-banks-family-offices.csv](../leads/pe-vc-banks-family-offices.csv). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) sections 5 to 8. DDQ answers: [../ddq-answer-bank.md](../ddq-answer-bank.md).
+> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/pe-vc-banks-family-offices.csv](../leads/pe-vc-banks-family-offices.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) sections 5 to 8. DDQ answers: [../ddq-answer-bank.md](../ddq-answer-bank.md).
 
 # Outreach pack: PE, VC, banks and family offices
 
@@ -20,8 +20,8 @@ What they lack, and what we cannot supply: PE and VC want private-company covera
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
 | PE diligence and portfolio monitoring | How is a target's or portfolio company's hiring moving against its competitors, by function, seniority and geography? | `compare` takes up to eight entities with function mix; `P:Parent` rollups handle groups; dataset `company_breakdown` (25,927,718 rows) feeds a diligence workbook. | `g.intel("compare", entity="T:NVDA,T:AMD,T:AVGO", days=60, dim="function")` |
-| VC and growth data platforms | Which startups are hiring fast, in what functions, and which vendors do funded companies adopt? Found by name or sector, with no funding stage. | `company`, `movers` (group=company), `skill_trends` by category and `technologies`; 13,725 boards read. | `g.intel("skill_trends", days=30, category="data_platform")` |
-| Family offices and sovereign investors | A daily per-ticker hiring panel for public-equity and private-equity research teams, with coverage flags and point-in-time columns. | 698 tickers mapped (53.5% of live postings by count); `ticker_features` carries `knowledge_ts`; 62 days and 318 symbols in the point-in-time export. | `guaq datasets ticker_features --download ./employed --since 2026-10-01` |
+| VC and growth data platforms | Which startups are hiring fast, in what functions, and which vendors do funded companies adopt? Found by name or sector, with no funding stage. | `company`, `movers` (group=company), `skill_trends` by category and `technologies`; 14,129 boards read. | `g.intel("skill_trends", days=30, category="data_platform")` |
+| Family offices and sovereign investors | A daily per-ticker hiring panel for public-equity and private-equity research teams, with coverage flags and point-in-time columns. | 699 tickers mapped (54.3% of live postings by count); `ticker_features` carries `knowledge_ts`; 85 days and 330 symbols in the point-in-time export. | `guaq datasets ticker_features --download ./employed --since 2026-10-01` |
 | Bank research data units | Sector-level hiring colour and competitor comparison for coverage notes and pitch books, with a repeatable pull. | `sectors`, `compare`, `skill_trends` and `earnings` (9 events, descriptive); the Data and API tab for repeatable pulls; 13 sectors and 169 industries. | `g.intel("compare", entity="T:NVDA,T:AMD,T:AVGO", days=60, dim="function")` |
 
 ```python
@@ -44,9 +44,9 @@ Subject: Hiring panel for deal teams and portfolio monitoring: free coverage rep
 ```text
 Hello,
 
-Employed by Guaq AI reads live postings (676,980 on 2026-11-15) from 13,725 employer careers boards, mapped to 698 tickers, and shows hiring by function, seniority and geography with our own coverage changes excluded.
+Employed by Guaq AI reads live postings (753,788 on 2026-12-09) from 14,129 employer careers boards, mapped to 699 tickers, and shows hiring by function, seniority and geography with our own coverage changes excluded.
 
-We would like to send your data team a free coverage report on a list of companies you name: public names, or private companies that run a public board we read. We cannot show funding stage, and our history is 64 days, so we expect a pilot.
+We would like to send your data team a free coverage report on a list of companies you name: public names, or private companies that run a public board we read. We cannot show funding stage, and our history is 86 days, so we expect a pilot.
 
 Could you point us to the right vendor-intake route?
 
@@ -82,7 +82,7 @@ Hello,
 
 Caveats first.
 
-1. History is 64 days (since 2026-09-06): no multi-year view.
+1. History is 86 days (since 2026-09-06): no multi-year view.
 2. Private companies appear only if they run a public board we read. Funding stage and valuation are not available, and size bands (market cap, employees) exist for listed issuers only.
 3. Same-store change counts only employers read on both days; raw counts move when our reader gains a board.
 4. Sector labels are sourced for listed issuers and labelled inferred otherwise.
@@ -115,7 +115,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Minutes | Step | What to do |
 |---|---|---|
-| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 64 days old (since 2026-09-06) and that you will cover limits before price. |
+| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 86 days old (since 2026-09-06) and that you will cover limits before price. |
 | 3 to 12 | Their situation | Ask the qualifying questions below; listen for the incumbent, the owner of the budget and the decision route. |
 | 12 to 20 | Show, do not tell | Run one sample call on their own universe, from the coverage report. Show the flags, not just the headline series. |
 | 20 to 26 | Rights and compliance | Invite their data-rights and compliance questions; answer from the table below; log anything you cannot answer as an action. |
@@ -146,7 +146,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Security and incident response? Uptime? | Inbound security reports go to support@guaqai.me. For Enterprise agreements the company offers a 99.95% availability commitment as a contract target; it is not a measured past figure. Ingestion runs on a single edge host `[FOUNDER: backups and disaster-recovery facts]`. |
 | Subprocessors? | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs.]` |
 | Redistribution and exclusivity? | Standard exclusivity and redistribution terms apply and are stated in the order form `[TO VERIFY: send the current wording]`. |
-| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (64 days as of 2026-11-16). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
+| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (86 days as of 2026-12-09). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
 | Can we have S3 delivery? | S3-compatible delivery is rolling out and is not serving yet. The API and Parquet download are live today. |
 | Can sell-side desks redistribute the data or derived notes to clients? | Redistribution needs a written agreement; the standard terms are for internal use `[TO VERIFY: wording]`. Derived research notes that cite the source are a conversation to have before use. |
 | Do you cover private companies? | Only those that run a public careers board we read. We carry no funding stage or valuation, and size bands exist for listed issuers only. |
@@ -156,9 +156,9 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Objection | Answer |
 |---|---|
-| Only 64 days of history. | True. We say it first. It matters less for diligence and monitoring questions (who is hiring now, in what functions and where) than for back-tests. We offer a coverage report, a 30-day trial and a 6-month paid pilot with a written success test, and the panel grows daily. |
+| Only 86 days of history. | True. We say it first. It matters less for diligence and monitoring questions (who is hiring now, in what functions and where) than for back-tests. We offer a coverage report, a 30-day trial and a 6-month paid pilot with a written success test, and the panel grows daily. |
 | We already use LinkUp, Revelio, RavenPack, PredictLeads or a similar vendor. | Keep it. We complement: direct-from-ATS freshness, per-employer function and seniority splits, same-store change with flags, reviewed ticker mapping, and point-in-time delivery. The coverage report shows overlap and gaps on your list before you decide. We do not claim to replace a vendor you trust. |
-| Free sources (company websites, public filings, official statistics) cover this. | Public careers pages are free to read for one company. We read 13,725 boards daily, keep a same-store panel and tag function and seniority. For a handful of names, do it yourself; the trial shows where scale matters. |
+| Free sources (company websites, public filings, official statistics) cover this. | Public careers pages are free to read for one company. We read 14,129 boards daily, keep a same-store panel and tag function and seniority. For a handful of names, do it yourself; the trial shows where scale matters. |
 | Procurement and DDQ: banks and sovereign funds have heavy onboarding. | We expect formal procurement and compliance review, and will complete DDQ and third-party risk questionnaires; the DDQ answers carry status markers for open items. Marketplace routes (FactSet, S&P, Databricks) are an option but slow: FactSet onboarding is said to take six months or more. |
 | MNPI: how do we know it is clean? | Inputs are postings that employers themselves published on their own careers pages. Nothing is read from behind a login. We are willing to covenant in the order form that the data contains no material non-public information and nothing obtained in breach of a third party's duty. `[TO VERIFY: counsel to approve the covenant text.]` |
 | Data rights: is scraping allowed? | Sources are public career-site endpoints, read within robots.txt: paths that robots.txt disallows are not scraped. The reader uses an honest browser user agent that identifies the company and gives a way to contact it. We use no proxies and no CAPTCHA solvers; headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ. SmartRecruiters has approved data sharing. We have had no litigation to date. A source-by-source rights review is documented in our DDQ answers (position stated by the company on 2026-11-16; we have not independently verified it). We do not claim blanket compliance with every vendor's terms of use. `[TO VERIFY: written SmartRecruiters approval on file before attributing it to a buyer; Workday customer-hosted sites: counsel opinion status.]` |
@@ -205,10 +205,10 @@ The opening sentences cite only what the CSV evidence column says. There are 12 
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep 64 days of history in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-12-09.md or a newer one) and refresh every number you quote; keep 86 days of history in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
-- [ ] Say the limits early: 64 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
+- [ ] Say the limits early: 86 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
 - [ ] Never use the never-say words or claims listed in README.md. No competitor prices. No performance claims.
 - [ ] Attribute the company's own statements on rights and compliance as the company's position dated 2026-11-16, and mark unconfirmed items `[TO VERIFY]`.
 - [ ] Stop on any reply, any unsubscribe request or any "not us". Log it and do not re-contact.

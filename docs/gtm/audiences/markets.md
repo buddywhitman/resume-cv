@@ -1,4 +1,4 @@
-> Draft, 2026-12-02. Not sent to anyone. Public page: /hiring-intelligence/markets. Spec: [../../b2b-personas.md](../../b2b-personas.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). State limits first: panel history is 64 days, coverage differs by country and source, stated visa only, no prediction claims.
+> Draft, 2026-12-02. Not sent to anyone. Public page: /hiring-intelligence/markets. Spec: [../../b2b-personas.md](../../b2b-personas.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). State limits first: panel history is 86 days, coverage differs by country and source, stated visa only, no prediction claims.
 
 # Audience: markets (quant, HFT, banks, research)
 
@@ -23,7 +23,7 @@ Markets persona (existing tabs): tickers, same-store series, movers, sectors, vi
 6. Restatement log.
 
 ## Objections and honest answers
-- History is short (64 days). True; treat it as a pilot that grows; the price reflects it.
+- History is short (86 days). True; treat it as a pilot that grows; the price reflects it.
 - Predicts prices? No claim.
 - Availability SLA? Do not quote 99.95%; measured availability is lower (see ../../compliance/ddq-closure-2026-11-16.md).
 - S3 delivery? Do not sell as live until tested.

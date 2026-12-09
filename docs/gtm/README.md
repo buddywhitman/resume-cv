@@ -26,7 +26,7 @@ read, or it is a placeholder marked `[FOUNDER: ...]` / `[TO VERIFY: ...]`.
 ## Contents
 | File | For | State |
 |---|---|---|
-| [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md) | everyone, B2B assets | generated from production 2026-11-15 (adds datasets, sectors, skills) |
+| [metrics-ledger-2026-12-09.md](metrics-ledger-2026-12-09.md) (counts) and [metrics-ledger-2026-11-15.md](metrics-ledger-2026-11-15.md) (skills, datasets, size bands) | everyone, B2B assets | counts generated from production 2026-12-09; the 2026-11-15 ledger still carries datasets, sectors, skills, size bands and entitlements |
 | [metrics-ledger-2026-10-16.md](metrics-ledger-2026-10-16.md) | older assets | superseded for B2B; B2C cohort tables still cite it |
 | [segment-pitches.md](segment-pitches.md) | #227 | ten buyer segments: use cases, endpoints, sample calls, tier fit |
 | [pricing-strategy.md](pricing-strategy.md) | #227, #228 | B2B tier ladder, design-partner terms, reconciliation with the model |

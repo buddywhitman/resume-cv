@@ -263,7 +263,7 @@
     "/v1/meta": {
       "get": {
         "summary": "Get metadata and filter vocabularies",
-        "description": "Returns authenticated plan tier, daily quota usage, and authoritative vocabulary choices for domains, role types, and cities.",
+        "description": "Returns authenticated plan tier, daily quota usage, and authoritative vocabulary choices for domains, role types, and cities. Also returns freshness: how old the data is, overall and per source type.",
         "operationId": "getMeta",
         "responses": {
           "200": {
@@ -294,7 +294,7 @@
             }
           },
           "403": {
-            "description": "Not an organisation seat"
+            "description": "Not an organisation seat, or the endpoint is outside the organisation's audience. Bodies: {\"error\": \"audience_forbidden\", \"audience\": ...} when the endpoint belongs to another audience (university, government, private_markets, public_markets); {\"error\": \"workspace_pending\"} when the organisation has no audience yet; {\"upgrade_required\": true} when the plan does not cover the window. GET /v1/intel lists only the endpoints the key may call."
           }
         }
       }
@@ -432,7 +432,7 @@
             }
           },
           "403": {
-            "description": "Not an organisation seat"
+            "description": "Not an organisation seat, or the endpoint is outside the organisation's audience. Bodies: {\"error\": \"audience_forbidden\", \"audience\": ...} when the endpoint belongs to another audience (university, government, private_markets, public_markets); {\"error\": \"workspace_pending\"} when the organisation has no audience yet; {\"upgrade_required\": true} when the plan does not cover the window. GET /v1/intel lists only the endpoints the key may call."
           }
         }
       }
@@ -613,7 +613,8 @@
           "domains": { "type": "array", "items": { "type": "string" } },
           "role_types": { "type": "array", "items": { "type": "string" } },
           "employment_types": { "type": "array", "items": { "type": "string" } },
-          "cities": { "type": "array", "items": { "type": "string" } }
+          "freshness": {"type": "object", "description": "Data age: as_of, last_read_at, last_run_at, targets, targets_read_24h, share_read_24h, median_age_hours, p90_age_hours, postings_first_seen_24h, first_seen_per_day and per-source rows (source, targets, last_read_at, median_age_hours, read_24h_share). Cached two minutes.", "additionalProperties": true},
+        "cities": { "type": "array", "items": { "type": "string" } }
         }
       }
     },

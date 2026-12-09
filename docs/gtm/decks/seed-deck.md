@@ -37,20 +37,20 @@ data both a candidate and an analyst can trust. One pipeline serves both.
 ## 6. Traction `[LEDGER]`
 | | |
 |---|---|
-| Registered users | 471 on 2026-11-15, including 2 internal (first signup 2026-08-19) |
-| Signups, last 7 / 30 days | 51 / 251 |
-| Onboarding completed | 352 |
-| Paid plans | 14 holding pro or ultimate (9 pro, 5 ultimate), 2 of them internal; 12 organic payers per [claims reconciliation](../accelerators/00-claims-reconciliation.md); billing provider is the source for revenue |
+| Registered users | 675 on 2026-12-09, including 10 @guaqai.me internal addresses (first signup 2026-08-19) |
+| Signups, last 7 / 30 days | 114 / 251 |
+| Onboarding completed | 490 |
+| Paid plans | 16 holding pro or ultimate on 2026-12-09 (7 pro, 9 ultimate; internal share not measured that day); 12 organic payers as last reconciled 2026-11-13, see [claims reconciliation](../accelerators/00-claims-reconciliation.md); billing provider is the source for revenue |
 | Weekly signups | 6 to 29 a week in closed beta, then 108 in the week of 2026-10-05 (public launch) and 31 in the week of 2026-10-12 |
 | Paid by cohort | 0 of 77 beta signups; 14 of 139 since launch (11 of the 108 in launch week) |
-| Live postings | 676,980 across 13,725 boards |
-| Tickers mapped | 698 (53.5% of live postings) |
-| Point-in-time export | 16,691 rows, 318 symbols, 62 days |
-| Bulk Parquet panels | six datasets, about 250 MB, 64 daily partitions, API delivery; S3 mirror rolling out |
-| Firm size and sector | 960 listed issuers sized (market cap, employees); 5,354 employers with a sector (867 sourced) |
-Frame (cohort rows are the 2026-10-16 reading; re-cut before use): closed beta until 2026-10-05, live production since. Launch-week conversion of 11 in 108 (about 10%) is the first live-product read; one week is not a rate. `[FOUNDER: launch channels that drove the 108 (for example which post or listing), revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the ledger counts 2 internal addresses). Add organisation pilots and letters of intent if any.]`
+| Live postings | 753,788 across 14,129 boards |
+| Tickers mapped | 699 (54.3% of live postings) |
+| Point-in-time export | 22,791 rows, 330 symbols, 85 days |
+| Bulk Parquet panels | six datasets, about 250 MB, 64 daily partitions on 2026-11-16 (one per panel day), API delivery; S3 mirror rolling out |
+| Firm size and sector | 960 listed issuers sized (market cap, employees); 5,354 employers with a sector (867 sourced), 2026-11-15 |
+Frame (cohort rows are the 2026-10-16 reading; re-cut before use): closed beta until 2026-10-05, live production since. Launch-week conversion of 11 in 108 (about 10%) is the first live-product read; one week is not a rate. `[FOUNDER: launch channels that drove the 108 (for example which post or listing), revenue and MRR from the billing provider's dashboard; internal and test accounts to subtract (the 2026-12-09 ledger counts 10 @guaqai.me addresses). Add organisation pilots and letters of intent if any.]`
 
-*Notes*: signups slowed from the launch spike (51 in the last 7 days against 251 in 30); do not describe the trend as accelerating. The 14 paid plans are not a conversion rate: see the cohort table in the reconciliation. `[LEDGER 2026-11-15]` (the weekly cohort rows above are from the 2026-10-16 ledger). Do not call it product-market fit; call it early and accelerating, and show the cohort
+*Notes*: signups slowed after the launch spike, then rose again (114 in the last 7 days against 251 in 30 on 2026-12-09, after 51 / 251 on 2026-11-15); two readings are not a trend. The paid plans are not a conversion rate: see the cohort table in the reconciliation. `[LEDGER 2026-12-09]` (the weekly cohort rows above are from the 2026-10-16 ledger). Do not call it product-market fit; call it early and accelerating, and show the cohort
 table once built.
 
 ## 7. The data moat (and its honest limits)

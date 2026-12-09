@@ -12,7 +12,7 @@
 - **Not found:** LinkUp, Thinknum, Textkernel, Burning Glass prices; any state workforce agency or central-bank award; Revelio university reseller prices. Do not put a competitor price in any asset.
 
 ## Our position
-We have 64 days of history against buyers' 3 to 10 year norms, a pending data-rights position on about 17% of live postings (SmartRecruiters, 117,319 of 676,980), and no B2B reference customer. We have what the others have not published: same-store series with flags, reviewed ticker mapping, sector and size cuts, skills and vendor share, Parquet delivery with sha256 catalog, and an API. **Price below the quoted range for mature vendors, charge for the pilot, and re-price as history and rights improve.** Do not discount to zero: a free product trains buyers to treat it as a sample, and funds report needing long trials only if the vendor is serious.
+We have 86 days of history against buyers' 3 to 10 year norms, a pending data-rights position on about 15% of live postings (SmartRecruiters, 115,112 of 753,788, 2026-12-09 ledger), and no B2B reference customer. We have what the others have not published: same-store series with flags, reviewed ticker mapping, sector and size cuts, skills and vendor share, Parquet delivery with sha256 catalog, and an API. **Price below the quoted range for mature vendors, charge for the pilot, and re-price as history and rights improve.** Do not discount to zero: a free product trains buyers to treat it as a sample, and funds report needing long trials only if the vendor is serious.
 
 ## Recommended structure (USD a year; INR at about 85 per US$, `[TO VERIFY]` the day of quote)
 | Tier | Who | Entitlements (enforced in code) | Recommended price |

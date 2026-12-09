@@ -547,7 +547,11 @@ GUIDES = {
              ("Entry-level demand by field", "lm_breakdown", 'g.intel("lm_breakdown", by="function", level="entry", country="india")'),
              ("Rising skills", "lm_skills", 'g.intel("lm_skills", level="entry", limit=30)'),
              ("Compare ideas", "lm_concepts", 'g.intel("lm_concepts", c="Serving:vllm|tensorrt;Training:deepspeed|megatron")'),
-             ("Employers for placement", "lm_employers", 'g.intel("lm_employers", level="entry", sort="entry", limit=100)')],
+             ("Employers for placement", "lm_employers", 'g.intel("lm_employers", level="entry", sort="entry", limit=100)'),
+             ("Compare programmes", "lm_programme_compare", 'g.intel("lm_programme_compare", programmes="nursing_prog,pharmacy_prog", country="india")'),
+             ("Demand for a campus or school", "lm_unit", 'g.intel("lm_unit", unit="Main campus~pune+mumbai~nursing_prog", country="india")'),
+             ("How a custom skill is matched", "lm_match", 'g.intel("lm_match", terms="python,sql")'),
+             ("Grouped skill list", "lm_skill_groups", 'g.intel("lm_skill_groups", sort="growth", per_group=20)')],
     ),
     "government": dict(
         name="Government and policy",
@@ -710,7 +714,11 @@ GUIDES = {
              ("Peer benchmark", "lm_peers", 'g.intel("lm_peers", company="Company A")'),
              ("Private screener", "lm_screener", 'g.intel("lm_screener", listed="private", min_roles=20, sort="growth")'),
              ("Thesis map", "lm_market_map", 'g.intel("lm_market_map", kw="vllm,tensorrt-llm")'),
-             ("Threat radar", "lm_radar", 'g.intel("lm_radar", kw="vllm", companies="Company A,Company B")')],
+             ("Threat radar", "lm_radar", 'g.intel("lm_radar", kw="vllm", companies="Company A,Company B")'),
+             ("Resolve pasted names", "lm_resolve", 'g.intel("lm_resolve", companies="Company A,Company B")'),
+             ("Find a company or place", "lm_search", 'g.intel("lm_search", kind="company", q="Comp")'),
+             ("Portfolio skills", "lm_portfolio_skills", 'g.intel("lm_portfolio_skills", companies="Company A,Company B")'),
+             ("Check one concept", "lm_concept_check", 'g.intel("lm_concept_check", c="Serving:vllm|tensorrt")')],
     ),
     "public_markets": dict(
         name="Public markets (funds, banks, research desks)",
@@ -792,16 +800,19 @@ GUIDES = {
              ("Index for an entity", "series", 'g.intel("series", entity="T:NVDA", days=60)'),
              ("Compare names", "compare", 'g.intel("compare", entity="T:NVDA,T:AMD", days=60, dim="function")'),
              ("Movers", "movers", 'g.intel("movers", group="ticker", days=30)'),
-             ("Hiring before earnings", "earnings", 'g.intel("earnings")')],
+             ("Hiring before earnings", "earnings", 'g.intel("earnings")'),
+             ("Stated sponsorship over time", "visa_series", 'g.intel("visa_series", country="us", days=60)'),
+             ("Dated sponsorship breaks", "visa_breaks", 'g.intel("visa_breaks", country="us")'),
+             ("Days open and reposts", "lifecycle", 'g.intel("lifecycle", entity="T:NVDA")')],
     ),
 }
 
 # Spots in the guides that name screens or features the in-flight branches may change. Re-check
 # after feat/universities-tab, feat/investor-markets-pickers and feat/intel-responsive merge.
 RECHECK = [
-    ("university", "TABS edu_*", "feat/universities-tab landed with the upload, insights, compare and report pages. Re-check the guide when those screens are renamed or reordered."),
-    ("private_markets", "TABS vc_*; tasks portfolio, thesis", "Portfolio and thesis pickers (feat/investor-markets-pickers) change how companies and keywords are added."),
-    ("public_markets", "TABS overview..skills; tasks watch, compare", "Ticker and company pickers in Watchlist and Compare."),
+    ("university", "TABS edu_*", "The universities tab (upload, insights, compare, report) merged 2026-12. Confirm tab names and order still match the guide when a screen is renamed."),
+    ("private_markets", "TABS vc_*; tasks portfolio, thesis", "The portfolio and thesis pickers (investor markets pickers) merged 2026-12. Confirm the steps that add companies and keywords after any picker change."),
+    ("public_markets", "TABS overview..skills; tasks watch, compare", "Ticker and company pickers in Watchlist and Compare. The signals view (hiring_signals) is not in the guide yet; add a task when it ships."),
     ("all", "TAB_HELP first/empty and CARD_HELP", "Card headings are matched by their visible text. A renamed card falls back to its tab's help until CARD_HELP is updated."),
-    ("all", "Help button placement", "feat/intel-responsive moves the header. The Help button is injected next to the tour button; confirm it still shows at 360 px."),
+    ("all", "Help button placement", "The responsive layout (intel responsive) merged 2026-12 and moved the header. Confirm the Help button shows at 360 px."),
 ]

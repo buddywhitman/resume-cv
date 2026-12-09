@@ -155,8 +155,88 @@ workspace choice, then tag in the console. It never overwrites a tag and skips s
 reset tips), a first-run tip card per tab (`localStorage guaq.help.seen.<tab>`), a "?" on each card
 (measures, source, caveat) and next-step text in empty states. `GET /api/help` returns the caller's
 own audience help only; staff pick with `?persona=`. `help_content.RECHECK` lists what to re-read
-after `feat/universities-tab`, `feat/investor-markets-pickers` and `feat/intel-responsive` merge.
+when a screen is renamed (the universities tab, investor pickers and responsive layout have merged).
 A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HELP`; a test enforces it.
+
+## Endpoint index by audience (2026-12-09)
+
+Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or the `hiring_intel` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request`, and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills` and `lm_radar` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
+
+**Shared (every audience)**
+
+| Endpoint | What it returns |
+|---|---|
+| `company` | One employer's profile, talent competitors and posting flow |
+| `entity` | Resolve one key to its employers |
+| `facets` | Counts of live postings by facet for the same filters |
+| `flow` | Weekly opened/closed postings |
+| `geography` | Where an entity or the market hires |
+| `lm_breakdown` | Live roles grouped by one or two dimensions (pivot) |
+| `lm_concept_check` | Live preview of one custom concept: count, how it is matched (fields, rule, patterns), a count per keyword, ... |
+| `lm_concepts` | Concept demand (skills or title phrases): c=Name:kw1|kw2;preset_id |
+| `lm_employers` | Employers ranked by roles, new_30d, entry roles or same-store growth; sourced hq and inferred home labelled ... |
+| `lm_flow` | Weekly first-seen postings (new boards excluded) with an optional Holt damped-trend forecast and 80% interval |
+| `lm_match` | How custom skills or concept keywords are matched, before saving: terms=a,b |
+| `lm_meta` | Vocabularies with live counts, concept and programme presets, limits |
+| `lm_resolve` | Resolve a pasted list of company names to our employers with a status per name (matched, suggested, ... |
+| `lm_search` | Typeahead over every employer, city, country, skill and sector in the live index, with aliases (Bangalore = ... |
+| `lm_skill_groups` | Every tracked skill grouped by taxonomy area with live roles, entry share, growth and new roles |
+| `lm_skill_tree` | Skills grouped by taxonomy skill area with live counts, new_30d and share |
+| `lm_skills` | Ranked skills with share, new_30d, 4-week growth, top employers; focus=<skill> adds co-occurrence |
+| `news` | Workforce news for an entity |
+| `overview` | Market overview and panel health |
+| `roles` | Live postings behind any view (filters as /v1/jobs), entity |
+| `sectors` | Every group at level=sector|industry|cap_band|employee_band|funding_stage with open roles, same-store change ... |
+| `skill_trends` | Emerging, declining and new skills by share of all mentions, same-store; with category=<vendor category>, ... |
+| `skills` | Skill share-of-mentions momentum |
+| `technologies` | Technology adoption across employers |
+| `vendors` | Vendor share within a category |
+| `visa` | Stated visa sponsorship share (stated only, never inferred) |
+| `visa_breaks` | Structural breaks in the stated sponsorship share, same-store, per country (country=* for the market): break ... |
+| `visa_series` | Stated sponsorship share over time |
+
+**`university` only**
+
+| Endpoint | What it returns |
+|---|---|
+| `lm_curriculum` | Syllabus coverage against demand: taught=a,b or programme=<preset> |
+| `lm_programme` | Demand for one programme's graduates: entry roles, education stated, internship mix, countries, cities, ... |
+| `lm_programme_compare` | Programmes side by side under the same filters |
+| `lm_programmes` | Tiered programme catalogue (level > discipline > programme > specialisation), a reviewed generic taxonomy on ... |
+| `lm_unit` | Market-side demand for a unit you define (campus, school or department): unit=Label~city1+city2~prog1+prog2 ... |
+| `lm_unit_compare` | Units, campuses or peers side by side and programme by programme, from market data only |
+
+**`government` only**
+
+| Endpoint | What it returns |
+|---|---|
+| `lm_clusters` | Rank countries or cities for a sector cluster |
+| `lm_fdi` | Foreign employers in a region, entrants and prospects hiring in peer regions but not here |
+| `lm_region` | Scorecard for a region (country= and/or city=): mix, employers, skills, foreign share, new entrants, salary ... |
+| `lm_regions` | Scorecards side by side |
+
+**`private_markets` only**
+
+| Endpoint | What it returns |
+|---|---|
+| `lm_market_map` | Employers hiring for a theme |
+| `lm_peers` | One company against talent-overlap and same-sector peers |
+| `lm_portfolio` | Hiring profile of up to 500 companies, paged: roles, same-store 30/90 day change (null with growth_flag / ... |
+| `lm_portfolio_skills` | What a portfolio asks for: skills with lift against the market, vendor/tool mentions, thesis keyword mentions ... |
+| `lm_radar` | Theme entrants, contracting employers and competitors hiring for the portfolio's skills |
+| `lm_screener` | Private employers ranked by same-store growth |
+
+**`public_markets` only**
+
+| Endpoint | What it returns |
+|---|---|
+| `compare` | Up to eight entities on one axis, with their function mix |
+| `earnings` | Hiring before each earnings report, next to the price reaction |
+| `lifecycle` | Days open, same-day closes, repost rate |
+| `movers` | Largest same-store changes |
+| `series` | Daily same-store index for an entity, a dimension or the market |
+| `tickers` | Every ticker we map, with open roles and same-store change |
+
 
 ## Status (2026-12-03)
 
