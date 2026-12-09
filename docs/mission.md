@@ -18,7 +18,7 @@ not having the row at all, because they cost the user's trust rather than their 
    directory is a complete employer list we can read directly. This exists because
    mechanism 1 below is **seed-bound** - it can only reach an employer whose board is
    already linked from a posting we ingested, so an entire vendor none of our sources link
-   to is invisible to it for ever. Measured: `applytojob.com` (JazzHR) appeared in **0** of
+   to is invisible to it for ever. Measured early on (an older measurement, not the current index size): `applytojob.com` (JazzHR) appeared in **0** of
    386,014 live rows while JazzHR's own directory listed **7,600 tenants and ~115,000 open
    roles**. Being listed is not sufficient - every candidate is fetched, must not be a
    lapsed tenant, and must return real roles before an entry is written (91% did on the
@@ -38,7 +38,9 @@ not having the row at all, because they cost the user's trust rather than their 
    of postings already
    ingested (every scrape that finds a new board is a lead for the next one),
    `repair_targets.py` re-detects an employer that migrated ATS, and `verify_targets.py`
-   removes only what's provably gone. None of these guess - every addition is verified to
+   removes only what's provably gone. Since 2026-12-08 `discover_site_boards.py` also reads an
+   employer's own homepage and careers pages for the ATS link it carries, and `niche_ats.py` /
+   `custom_site.py` read vendors and career sites with no big-ATS API. None of these guess - every addition is verified to
    answer its own API and return live roles first (ADR 015/019/022's whole point).
 2. **Better tagging**: `hierarchical_tagger.py`/`sector_adapters.py`/`taxonomy.py` decide
    domain, seniority, category, and eligibility signals from title+description text -
@@ -60,8 +62,10 @@ not having the row at all, because they cost the user's trust rather than their 
 
 **None of this is an LLM crawling "the whole internet" autonomously**, and it should not
 be sold or described that way. It is closer to a large, disciplined, continuously-run
-verification pipeline: a fixed catalogue of ~5,000 known employer boards, each on a
-specific ATS integration or Playwright, re-scraped on a schedule, with automated discovery
+verification pipeline: a fixed catalogue of known employer boards (15,078 in
+`target_health` on 2026-12-09, 14,129 of them with a live posting; what each number counts is in
+[ingestion.md](ingestion.md)), each on a
+specific ATS integration, a `custom_site` reader or Playwright, re-scraped at least daily when reachable (8-hourly scrape, see ingestion.md), with automated discovery
 adding *candidates* that are only kept once they are independently proven live. If asked
 to make it "search all of Google/the web for jobs" or similar - that is a different,
 much lower-precision product (an aggregator, not an index), and should be flagged as a

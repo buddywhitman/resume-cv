@@ -1,4 +1,4 @@
-# Distributing the `employed-jobs` skill
+# Distributing the `employed-jobs` and `hiring-intelligence` skills
 
 This is a [Claude Agent Skill](https://docs.claude.com/en/docs/agents/skills) - a
 `SKILL.md` plus (optionally) bundled scripts/references. Unlike the npm package next
@@ -13,6 +13,7 @@ publish step**, unlike the npm package.
 ```bash
 # Claude Code / Claude.ai (via npx skills)
 npx skills add buddywhitman/resume-cv --skill employed-jobs
+npx skills add buddywhitman/resume-cv --skill hiring-intelligence   # B2B, organisation accounts
 
 # Codex
 npx agent-skills-cli add buddywhitman/resume-cv --agent codex --skill employed-jobs
@@ -33,7 +34,7 @@ entire update mechanism; the next `npx skills add` picks up the new copy.
 ## Claude Code Plugin & Marketplace
 
 This repo defines both:
-- `plugins/.claude-plugin/plugin.json`: Claude Code plugin manifest (remote MCP server, five skills, agents, commands). `plugins/` is the single source for all marketplaces, see `docs/plugins.md`.
+- `plugins/.claude-plugin/plugin.json`: Claude Code plugin manifest (remote MCP server, six skills, agents, commands). `plugins/` is the single source for all marketplaces, see `docs/plugins.md`.
 - `.claude-plugin/marketplace.json`: Plugin marketplace catalog.
 
 Users can add this repo as a marketplace in Claude Code:
@@ -45,6 +46,13 @@ Or test locally with:
 ```
 claude --plugin-dir ./plugins
 ```
+
+## Where each copy comes from
+
+`plugins/skills/<name>/` is the source; `python plugins/scripts/build.py write` mirrors
+`employed-jobs` and `hiring-intelligence` into `skills/`, `scraper/skills/`, `.codex/skills/` and
+`.agents/plugins/employed/skills/` (never edit those copies; `references/cli.md` of
+`employed-jobs` is the one hand-kept file there) and repacks `employed-jobs.skill`.
 
 ## Keeping it in sync with the CLI
 

@@ -713,6 +713,7 @@ Universities, government, investors and markets share one backend module. Spec:
 `lm_fdi`, `lm_clusters`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
 route through `dashboard._intel_compute` -> `labour_market.compute`, so they share `intel_cached`,
 `/v1/intel/lm_*`, `openapi.json` (enum checked against `INTEL_API_DOCS`), `guaq intel --param` and the MCP `hiring_intel` tool with everything else.
+`tests/test_b2b_docs_sync.py` fails when an endpoint is missing from the MCP enum (or its named alternative tool), `openapi.json`, `/docs`, `llms.txt`/`llms-full.txt` or `docs/b2b-personas.md`; `test_audience_access` fails when it is not classified; `test_help_pages` fails when no guide lists it (or it is on its skip list). `/v1/meta` also returns `freshness` (`freshness.get`, cached 2 min); `/docs` and `openapi.json` describe it and the `audience_forbidden` / `workspace_pending` 403 bodies.
 
 * **Live views never touch `jobs` per request.** `labour_market.Ctx` derives per-row dimensions
   (country, resolved city, function, level, yoe bucket, employer attributes) once per FeedIndex
