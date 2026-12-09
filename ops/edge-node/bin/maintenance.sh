@@ -96,6 +96,9 @@ case "$PROFILE" in
     run entity_refresh      15 -c "import psycopg2,os,entities as E;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(E.refresh(c))"
     # Per-ticker hiring features for market-os (family employed_hiring). Writes unless
     # MARKETOS_EXPORT=0 is set in the container's .env. See scraper/market_export.py.
+    # Coverage requests from organisation seats: read each requested employer's own careers page for a
+    # verified ATS board and add it to targets.json (text edit; pushed back below). See scraper/coverage_worker.py.
+    run coverage_worker     30 coverage_worker.py --apply --limit 40
     run market_export       20 market_export.py
     # Retention for raw IPs / device ids / audit UA strings (privacy policy s.6). See scraper/retention.py.
     run retention_purge     5  retention.py
