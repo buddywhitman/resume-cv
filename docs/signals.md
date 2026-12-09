@@ -1,0 +1,21 @@
+# Hiring signals (public markets, phase 2)
+
+`scraper/hiring_signals.py` turns the chained same-store series (`intel.series`, built from `company_daily`) into momentum and dated events. Pure functions, no I/O; `intel.signals` feeds it and `/api/intel/signals` + `/v1/intel/signals` serve it (`entity` required, `days`, default 180). Audience: public_markets. Cached 30 min through `intel_cached`.
+
+## Momentum (latest observed day)
+`chg_7d_pct`, `chg_28d_pct`, `chg_90d_pct` (chained index), `z_7d` (this week's change against the entity's own prior weekly changes, overlapping windows, ordinal not a p-value), `net_openings_7d`, `opened_7d`, `closed_7d`, `source_events_28d`, `history_days`. A change is blank when a source event (new board, coverage step) falls in its window; `z_7d` is blank with `z_blank_reason` until 8 prior weekly changes exist. Under 10 open roles: no row.
+
+## Events
+Each has `type`, `date`, `magnitude`, `confidence`, `basis`. One per type per 14 days.
+- `surge`: 7-day change >= +20% and z >= 2 (high at z >= 3; low when z is not yet available).
+- `freeze`: 7-day opens <= 20% of the prior four-week weekly average (average >= 5, level >= 20).
+- `mass_removal`: closes in 7 days >= 30% of the level a week ago; high when opens are under a quarter of closes.
+- `new_geography`: a country or city with 0 roles on every observed day of the prior 28 days and >= 3 now.
+- `leadership_hiring`: `lead_exec` roles at least 3 above and at least double the prior-28-day median.
+Events inside a window holding a source event are not emitted: that is our crawler, not the employer.
+
+## For traders
+Hiring moves over weeks. Daily z-scores are not a day-trading signal; use `surge`/`freeze` as regime flags and read them beside the earnings window (`/v1/intel/earnings`). Evidence of any link to prices lives in `market_export.py` (`forward_spread`, `earnings_study`) and `scripts/audits/hiring_backtest.py`; this module claims none.
+
+## Not built yet
+Sector/index percentiles (`percentile()` exists, no cross-section feeds it), function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
