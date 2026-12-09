@@ -1,0 +1,10 @@
+# Deep-tier override: Tensordyne · Working Student, LLM Quantization & Inference Performance (Munich). Facts from career-kb only. Real gaps: posting asks current master's enrolment (BTech to July 2027); no quantization experiments on a résumé bullet; PyTorch evidence is thin.
+headline: "Working Student · LLM inference performance and evaluation; vLLM and SGLang contributor"
+summary: "Contributed speculative-decoding and streaming work to vLLM, SGLang and the Anthropic Python SDK; built evaluation suites that caught real failures (P@5 0.817 against a 0.888 ceiling) and cut query latency about 7x; ran asynchronous VeRL/miles GRPO rollouts."
+availability: "Graduating July 2027; remote part-time before that, available to relocate to Munich afterwards."
+track: ml-infra
+sections: [open_source, experience, research, projects, skills, education, publications]
+pin_entries: [oss, exp-guaq]
+pin_bullets: [oss.07, oss.01, oss.06, exp-guaq.17, exp-guaq.19, exp-guaq.44]
+drop_entries: [proj-risc-v, exp-teachafy, proj-market-os]
+extra_keywords: ["quantization", "inference", "PyTorch", "evaluation", "benchmarks", "latency", "throughput", "profiling", "LLM", "Python", "reproducible experiments"]
