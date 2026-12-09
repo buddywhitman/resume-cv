@@ -363,10 +363,13 @@ jobs:
           # /healthz answers 200 only when the app can reach Postgres (SELECT 1); /v1 and
           # /api/pricing prove the API and billing modules imported. `curl -sf /` alone
           # stayed green while whole features were dead behind a lazy import.
+          # The edge node scrapes while it serves, so a cold dashboard start (schema init plus
+          # index warm-up) measured 60-90 s on 2026-12-09 and a 60 s window rolled back two
+          # healthy releases. Wait up to ~3 min; a genuinely broken start still fails.
           smoke() {
-            for i in $(seq 1 30); do
+            for i in $(seq 1 90); do
               curl -sf -o /dev/null --max-time 5 http://localhost:8050/healthz && break
-              [ "$i" = 30 ] && { echo "/healthz never answered 200"; return 1; }
+              [ "$i" = 90 ] && { echo "/healthz never answered 200"; return 1; }
               sleep 2
             done
             for path in /v1 /api/pricing; do
