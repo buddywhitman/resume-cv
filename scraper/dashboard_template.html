@@ -1545,7 +1545,7 @@ body.detail-open{overflow:hidden}
 /* ---- B2B persona workspaces (edu / gov / vc / markets) ---------------------------------- */
 #intelScreen.ia-shell{display:grid;grid-template-columns:216px minmax(0,1fr);column-gap:28px;align-content:start}
 #intelScreen.ia-shell > *{grid-column:2;min-width:0}
-#intelScreen.ia-shell > #iaNav{grid-column:1;grid-row:1 / span 80;position:sticky;top:0;align-self:start;max-height:calc(100vh - 80px);overflow-y:auto}
+#intelScreen.ia-shell > #iaNav{grid-column:1;grid-row:1 / span 80;position:static;align-self:start}
 .ia-side{display:flex;flex-direction:column;gap:14px;padding-right:4px}
 .ia-sh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px 10px}
 .ia-sitem{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -1557,7 +1557,7 @@ body.detail-open{overflow:hidden}
 .ia-pbtn{white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ia-pbtn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .ia-tourbtn{flex:none;white-space:nowrap}
-#iaFilters{position:sticky;top:-32px;z-index:25;background:var(--bg);padding:8px 0 10px;margin:0 0 10px;border-bottom:1px solid var(--surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#iaFilters{position:sticky;top:var(--ia-hh,64px);z-index:25;background:var(--bg);padding:8px 0 10px;margin:0 0 10px;border-bottom:1px solid var(--surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #iaFilters[hidden]{display:none}
 #iaFilters .ia-fl{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
 .ia-dd{position:relative}
@@ -1659,7 +1659,6 @@ body.detail-open{overflow:hidden}
   #view-org .nav{flex-wrap:wrap;row-gap:6px}
   #iaPersonas{order:9;flex:1 1 100%;flex-wrap:wrap;overflow-x:visible}
   .ia-tourbtn{order:8}
-  #iaFilters{top:-14px}
   .ia-hb{grid-template-columns:minmax(70px,38%) minmax(0,1fr) auto}
   .ia-kpi b{font-size:22px}
 }
@@ -1746,7 +1745,7 @@ body.detail-open{overflow:hidden}
 .ia-compact .ia-card{padding:12px;margin-bottom:12px}
 .ia-navsel{display:none;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 14px}
 .ia-navsel select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}
-@media (max-width:900px){.ia-navsel{display:flex}#iaNav{display:none !important}}
+@media (max-width:900px){#iaNav{display:none !important}}
 .ia-compact .ia-table td{padding:4px 6px}
 .ia-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;min-height:32px}
 .ia-collapse>summary::-webkit-details-marker{display:none}
@@ -1775,20 +1774,102 @@ body.detail-open{overflow:hidden}
 .ia-how2 code{display:inline-block;max-width:100%;overflow-wrap:anywhere;white-space:normal;background:var(--surface-2);padding:1px 5px;border-radius:5px;font-size:11.5px}
 .ia-print{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
 .ia-skg{margin:0 0 6px}
+@media (max-width:900px){.ia-filtbtn{display:inline-block}}
 @media (max-width:700px){
-  .ia-filtbtn{display:inline-block}
-  .ia-filtbox:not(.open){display:none !important}
-  .ia-table.ia-cards thead{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .ia-table.ia-cards,.ia-table.ia-cards tbody,.ia-table.ia-cards tr,.ia-table.ia-cards td{display:block;width:100%}
-  .ia-table.ia-cards tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--surface)}
-  .ia-table.ia-cards td{display:flex;justify-content:space-between;gap:12px;text-align:right;border:0;padding:4px 0;overflow-wrap:anywhere}
-  .ia-table.ia-cards td::before{content:attr(data-label);font-weight:600;color:var(--muted);text-align:left;flex:none;max-width:45%}
-  .ia-table.ia-cards td.num{white-space:normal}
   .ia-rrow>*{flex:1 1 100%}
 }
 @media print{.ia-btn,.ia-filtbtn,.ia-drop{display:none !important}}
 @media (max-width:700px){#intelScreen{padding:16px !important}.ia-head h3{font-size:20px}.ia-div{width:44px}}
 @media (forced-colors: active){.ia-line{stroke:CanvasText}.ia-div i{background:CanvasText}}
+
+/* ---- Responsive intel workspace. Generic on purpose: .ia-cc (collapsible card), .ia-sheet-*
+   (bottom sheet), .ia-drawer (off-canvas menu), .ia-table (labelled, stacks on phones) are
+   not tied to a tab, so any workspace section picks them up by using .ia-card / .ia-table. ---- */
+#view-org{--ia-hh:64px}
+/* Full width on desktop. The page is the only vertical scroller: #intelScreen used to be a
+   max-width:1280px box with height:100vh and overflow-y:auto, which is the scrollbar that
+   showed up mid-screen on wide monitors. */
+#intelScreen.ia-shell{padding:24px clamp(14px,2.4vw,40px) 40px;max-width:none;width:100%;margin:0;height:auto;overflow:visible}
+@media (min-width:901px) and (min-height:880px){#intelScreen.ia-shell > #iaNav{position:sticky;top:calc(var(--ia-hh) + 12px)}}
+.ia-mbar,.ia-drawer,.ia-scrim,.ia-sheet-head,.ia-sheet-foot,#iaRlBar{display:none}
+.ia-cc-btn{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;margin:-4px 2px -4px -6px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.ia-cc-btn:hover{background:var(--surface-2);color:var(--text)}
+.ia-cc-btn:focus-visible{outline:2px solid var(--ia-s1,#2a78d6);outline-offset:2px}
+.ia-cc-btn svg{width:18px;height:18px;transition:transform .15s}
+.ia-cc[data-cc="0"] .ia-cc-btn svg{transform:rotate(-90deg)}
+.ia-cc > .ia-cardhead{cursor:pointer;justify-content:flex-start}
+.ia-cc > .ia-cardhead > .sec-h{flex:1 1 auto;min-width:0}
+.ia-cc[data-cc="0"] > :not(.ia-cardhead){display:none !important}
+.ia-cc[data-cc="0"] > .ia-cardhead{margin-bottom:0}
+.ia-ccbar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px}
+.ia-ccbar .ia-btn{padding:4px 10px;font-size:12px}
+/* The printable report preview carries its own plain tables: keep a wide one inside its card on a phone. */
+.eduRep{overflow-x:auto;max-width:100%}
+.eduRep table{min-width:0}
+.ia-tablewrap{position:relative}
+.ia-table th:first-child,.ia-table td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--surface-2)}
+.ia-table th:first-child{z-index:2}
+.ia-table tr.ia-click:hover td:first-child{background:var(--surface-2)}
+.ia-table tbody tr.ia-more-row{display:none}
+.ia-showall{display:flex;justify-content:center;margin:8px 0 0}
+.ia-icon-svg,.ia-burger svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ia-burger svg{width:22px;height:22px}
+.ia-mb-n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--text);color:var(--bg);font-size:12px}
+@media (max-width:900px){
+  #view-org{--ia-hh:0px}
+  #view-org header.site-header{position:static}
+  #intelScreen.ia-shell{padding:0 14px 28px !important}
+  .ia-tourbtn{display:none}
+  #iaPersonas{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ia-mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:60;background:var(--bg);margin:0 -14px 12px;padding:8px 14px;border-bottom:1px solid var(--surface-2)}
+  .ia-burger{width:44px;height:44px;flex:none}
+  .ia-mb-cur{flex:1 1 auto;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ia-mb-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .ia-mb-btn[hidden],.ia-mb-n[hidden]{display:none}
+  .ia-scrim{display:block;position:fixed;inset:0;z-index:2090;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+  .ia-scrim.on{opacity:1;pointer-events:auto}
+  .ia-drawer{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:2100;width:min(320px,86vw);background:var(--surface);color:var(--text);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;box-shadow:8px 0 30px rgba(0,0,0,.25)}
+  .ia-drawer.ia-on{transform:none;visibility:visible;transition:transform .22s ease}
+  .ia-dr-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);font-size:16px}
+  .ia-dr-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:14px}
+  .ia-drawer .ia-sitem{min-height:44px;font-size:15px}
+  .ia-dr-body .ia-sgrp{display:flex;flex-direction:column;gap:2px}
+  /* Cards: one column, one hairline, no offset shadow. */
+  #intelScreen .ia-card{box-shadow:none;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;cursor:default}
+  .ia-cc-btn{width:44px;height:44px;margin:-10px 0 -10px -12px}
+  .ia-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  /* Bottom sheets: the global filters and the role explorer form. */
+  #iaFilters,#iaRlForm,.ia-filtbox{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:2100;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;max-height:86dvh;overflow-y:auto;margin:0;padding:0 16px;background:var(--surface);color:var(--text);border:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.3);transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s}
+  #iaFilters[hidden]{display:none}
+  #iaFilters.ia-on,#iaRlForm.ia-on,.ia-filtbox.ia-on{transform:none;visibility:visible;transition:transform .22s ease}
+  #iaFilters .ia-fl,#iaFClear,#iaRlReset{display:none}
+  .ia-sheet-head{display:flex;position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;margin:0 -16px;padding:10px 12px 10px 16px;background:var(--surface);border-bottom:1px solid var(--line);font-size:16px}
+  .ia-sheet-foot{display:flex;position:sticky;bottom:0;z-index:2;gap:10px;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .ia-sheet-foot .ia-btn{flex:1;min-height:44px;font-size:15px}
+  .ia-sheet-foot .ia-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+  #iaFilters .ia-dd summary{max-width:none;min-height:44px;display:flex;align-items:center;border-radius:12px}
+  #iaFilters .ia-ddp{position:static;width:auto;max-height:260px;margin-top:6px;box-shadow:none}
+  #iaRlForm .ia-f input,#iaRlForm .ia-f select,.ia-filtbox .ia-f input,.ia-filtbox .ia-f select{min-height:44px;font-size:16px;width:100%}
+  #iaRlBar{display:flex;align-items:center;gap:8px;margin:0 -14px 10px;padding:0 14px}
+  #iaRlChips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0;flex:1;min-width:0}
+  #iaRlChips::-webkit-scrollbar{display:none}
+  .ia-chip{flex:none;scroll-snap-align:start;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+  .ia-chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .ia-ccbar{display:none}
+}
+@media (max-width:640px){
+  /* Tables stack: each row becomes a card, the first column its title, the rest label/value pairs. */
+  .ia-table:not(.ia-heat):not(.ia-keep) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ia-table:not(.ia-heat):not(.ia-keep),.ia-table:not(.ia-heat):not(.ia-keep) tbody,.ia-table:not(.ia-heat):not(.ia-keep) tr,.ia-table:not(.ia-heat):not(.ia-keep) td{display:block;width:100%}
+  .ia-table:not(.ia-heat):not(.ia-keep) tr{padding:10px 0;border-bottom:1px solid var(--surface-2)}
+  .ia-table:not(.ia-heat):not(.ia-keep) td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;border:0;text-align:right;min-width:0;overflow-wrap:anywhere}
+  .ia-table:not(.ia-heat):not(.ia-keep) td::before{content:attr(data-label);flex:none;max-width:45%;color:var(--muted);font-size:12px;font-weight:600;text-align:left}
+  .ia-table:not(.ia-heat):not(.ia-keep) td:not([data-label])::before{display:none}
+  .ia-table:not(.ia-heat):not(.ia-keep) td:first-child{position:static;display:block;box-shadow:none;background:transparent;text-align:left;font-weight:700;padding-bottom:4px}
+  .ia-table:not(.ia-heat):not(.ia-keep) td:first-child::before{display:none}
+  .ia-table .num{text-align:right}
+}
+@media (prefers-reduced-motion:reduce){.ia-drawer,.ia-scrim,#iaFilters,#iaRlForm,.ia-filtbox,.ia-cc-btn svg{transition:none !important}}
 
 /* Landing header's enterprise link. Deliberately a plain nav link (.n), not a .btn -
    styled as a button it sat directly beside "Sign in" and read as a second auth action,
@@ -2444,9 +2525,20 @@ body.detail-open{overflow:hidden}
       <div id="clerk-user-button-b2b" style="margin-left:8px;"></div>
     </div>
   </header>
-  <div class="screen on ia-shell" id="intelScreen" style="padding:32px; max-width:1280px; margin:0 auto; height:100vh; overflow-y:auto;">
+  <div class="screen on ia-shell" id="intelScreen">
     <nav id="iaNav" class="ia-side" aria-label="Hiring intelligence sections"></nav>
-    <label class="ia-navsel"><span>Section</span><select id="iaNavSel" aria-label="Hiring intelligence section"></select></label>
+    <div class="ia-mbar" id="iaMbar">
+      <button type="button" class="icon-btn ia-burger" id="iaBurger" aria-label="Open sections menu" aria-expanded="false" aria-controls="iaDrawer" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" class="ico-burger" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="ia-mb-cur" id="iaCurTab" aria-live="polite"></div>
+      <button type="button" class="ia-mb-btn" id="iaFiltBtn" aria-expanded="false" aria-controls="iaFilters" aria-haspopup="dialog" hidden>Filters<span class="ia-mb-n" id="iaFiltN" hidden></span></button>
+    </div>
+    <div class="ia-scrim" id="iaScrim"></div>
+    <aside class="ia-drawer" id="iaDrawer" role="dialog" aria-modal="true" aria-label="Sections">
+      <div class="ia-dr-head"><b>Sections</b><button type="button" class="icon-btn ia-burger" id="iaDrClose" aria-label="Close sections menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="ia-dr-body" id="iaDrawerNav"></div>
+    </aside>
     <div id="iaFilters" role="group" aria-label="Filters" hidden></div>
     <section data-itab="overview">
     <div style="display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
@@ -13510,7 +13602,7 @@ function iaSortBar(shown, sortKey, dir, n){
 }
 function iaTable(el, cols, rows, opts){
   opts = opts || {};
-  var sortKey = opts.sortKey || null, dir = -1;
+  var sortKey = opts.sortKey || null, dir = -1, expanded = !!opts.all, lim = opts.limit || 15;
   function draw(){
     var data = rows.slice(), shown = cols.filter(function(c){ return !c.csvOnly; });
     if (sortKey) {
@@ -13528,15 +13620,18 @@ function iaTable(el, cols, rows, opts){
         (sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none") + "'>" +
         (c.label ? esc(c.label) : "<span class='sr-only'>" + esc(iaNice(c.key)) + "</span>") +
         (sortKey === c.key ? (dir > 0 ? " ▲" : " ▼") : "") + "</th>";
-    }).join("") + "</tr></thead><tbody>" + (data.length ? data.map(function(r){
-      return "<tr>" + shown.map(function(c){
+    }).join("") + "</tr></thead><tbody>" + (data.length ? data.map(function(r, ri){
+      return "<tr" + (!expanded && ri >= lim ? " class='ia-more-row'" : "") + ">" + shown.map(function(c){
         var v = c.fmt ? c.fmt(r) : esc(r[c.key] == null ? "–" : String(r[c.key]));
         return "<td" + (c.num ? " class='num'" : "") + ">" + v + "</td>";
       }).join("") + "</tr>";
     }).join("") : "<tr><td colspan='" + shown.length + "' class='intel-note'>" + esc(opts.empty || "Nothing matches.") + "</td></tr>") +
       "</tbody></table></div>";
+    if (!opts.all && data.length > lim + 3) h += "<div class='ia-showall'><button type='button' class='ia-btn ia-showall-btn' aria-expanded='" + expanded + "'>" + (expanded ? "Show first " + lim : "Show all " + data.length) + "</button></div>";
     if (opts.csv) h += "<button type='button' class='ia-btn ia-csv'>Download CSV</button>";
     el.innerHTML = h;
+    var sa = el.querySelector(".ia-showall-btn");
+    if (sa) sa.onclick = function(){ expanded = !expanded; draw(); var nb = el.querySelector(".ia-showall-btn"); if (nb) nb.focus(); };
     el.querySelectorAll("th").forEach(function(th){
       var go = function(){ var k = th.getAttribute("data-k"); dir = sortKey === k ? -dir : -1; sortKey = k; draw(); };
       th.onclick = go;
@@ -13857,7 +13952,8 @@ function iaShow(tab, opt){
   if (opt.fresh && IA_EXT[tab]) { var fs = iaSec(tab); if (fs) { fs._load = null; fs.innerHTML = ""; } }
   document.querySelectorAll("#iaNav [data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === tab ? "true" : "false"); });
   document.querySelectorAll("#iaPersonas [data-p]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-p") === IA.persona)); });
-  if ($("iaNavSel")) $("iaNavSel").value = tab;
+  iaCurTab(tab);
+  iaCcInit();
   document.querySelectorAll("#intelScreen > section[data-itab]").forEach(function(s){ s.hidden = s.getAttribute("data-itab") !== tab; });
   try { sessionStorage.setItem("guaq.itab", tab); } catch (e) {}
   iaBuildFilters();
@@ -13866,7 +13962,8 @@ function iaShow(tab, opt){
              geography: iaRenderGeography, visa: iaRenderVisa, roles: iaRenderRoles, news: iaRenderNews,
              settings: iaRenderSettings }[tab];
   if (fn) fn();
-  var sc = $("intelScreen"); if (sc) sc.scrollTop = 0;
+  iaLayer(IA._layer && IA._layer.el, false);
+  window.scrollTo(0, 0);
 }
 
 function iaRenderOverview(){
@@ -14603,7 +14700,8 @@ function iaRenderRoles(){
   if (!IA.built.roles) {
     IA.built.roles = true;
     sec.innerHTML = "<div class='ia-head'><h3>Role explorer</h3><p class='sub'>Every live role in the index with every tag, filterable and sortable, rolled up by ticker when you pick one. Counts beside each filter are for your current filter.</p></div>" +
-      "<div class='ia-controls' id='iaRlForm'><label class='ia-f'><span>Ticker or employer group</span><span id='iaRlEnt'></span></label>" +
+      "<div id='iaRlBar'><button type='button' class='ia-chip ia-chip-main' id='iaRlOpen' aria-haspopup='dialog' aria-expanded='false' aria-controls='iaRlForm'>Filters<span class='ia-mb-n' id='iaRlN' hidden></span></button><div id='iaRlChips' role='group' aria-label='Active and quick filters'></div></div>" +
+      "<div class='ia-controls' id='iaRlForm'><div class='ia-sheet-head'><b>Role filters</b><button type='button' class='icon-btn ia-burger' id='iaRlClose' aria-label='Close filters'>" + IA_X_SVG + "</button></div><label class='ia-f'><span>Ticker or employer group</span><span id='iaRlEnt'></span></label>" +
       IA_ROLE_FILTERS.map(function(f){
         var input;
         if (f[2] === "facet") input = "<select data-f='" + f[0] + "'><option value=''>Any</option></select>";
@@ -14613,7 +14711,8 @@ function iaRenderRoles(){
       }).join("") +
       "<label class='ia-f'><span>Sort</span><select id='iaRlSort'><option value='newest'>Newest</option><option value='posted'>Posted date</option><option value='oldest'>Open longest</option><option value='company'>Employer</option><option value='title'>Title</option><option value='visa'>Sponsorship</option><option value='experience'>Most experience</option></select></label>" +
       "<label class='ia-f'><span>Per page</span><select id='iaRlLimit'><option>25</option><option selected>50</option><option>100</option></select></label>" +
-      "<button type='button' class='ia-btn' id='iaRlReset'>Clear filters</button></div><div id='iaRlViews'></div>" +
+      "<button type='button' class='ia-btn' id='iaRlReset'>Clear filters</button>" +
+      "<div class='ia-sheet-foot'><button type='button' class='ia-btn' id='iaRlReset2'>Reset</button><button type='button' class='ia-btn ia-primary' id='iaRlApply'>Show roles</button></div></div><div id='iaRlViews'></div>" +
       "<div class='ia-facets' id='iaRlFacets'></div><div class='card ia-card'><div class='sec-h' id='iaRlCount'>Roles</div><div id='iaRlTable'></div>" +
       "<div class='ia-pager'><button type='button' class='ia-btn' id='iaRlPrev'>Previous</button><span id='iaRlPage'></span><button type='button' class='ia-btn' id='iaRlNext'>Next</button></div></div>";
     // Employer, city and skill are searchable pickers (lm_search), not bare text boxes; the combobox input
@@ -14630,7 +14729,14 @@ function iaRenderRoles(){
     sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.oninput = reload; i.onchange = reload; });
     ent.querySelector("input").onchange = reload;
     $("iaRlSort").onchange = reload; $("iaRlLimit").onchange = reload;
-    $("iaRlReset").onclick = function(){ sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.value = ""; }); ent.clear(); reload(); };
+    var rlReset = function(){ sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.value = ""; }); ent.clear(); reload(); iaRlChips(); };
+    $("iaRlReset").onclick = rlReset; $("iaRlReset2").onclick = rlReset;
+    sec.querySelectorAll("#iaRlForm [data-f]").forEach(function(i){ i.addEventListener("input", iaRlChips); i.addEventListener("change", iaRlChips); });
+    ent.querySelector("input").addEventListener("change", iaRlChips);
+    $("iaRlOpen").onclick = function(){ iaLayer($("iaRlForm"), true, $("iaRlOpen")); };
+    $("iaRlClose").onclick = function(){ iaLayer($("iaRlForm"), false); };
+    $("iaRlApply").onclick = function(){ iaLayer($("iaRlForm"), false); IA.roleOffset = 0; loadRoles(); };
+    iaRlChips();
     $("iaRlPrev").onclick = function(){ IA.roleOffset = Math.max(0, IA.roleOffset - Number($("iaRlLimit").value)); loadRoles(); };
     $("iaRlNext").onclick = function(){ IA.roleOffset += Number($("iaRlLimit").value); loadRoles(); };
     $("iaRlViews").appendChild(iaViewBar("roles", iaRoleParams, function(p){
@@ -14660,7 +14766,7 @@ function loadRoles(){
       { key: "visa_supported", label: "Visa", fmt: function(r){ return r.visa_supported === true ? "Stated yes" : r.visa_supported === false ? "Stated no" : (r.visa_likelihood >= 0.5 ? "Likely (inferred)" : "–"); },
         csv: function(r){ return r.visa_supported === true ? "stated_yes" : r.visa_supported === false ? "stated_no" : (r.visa_likelihood >= 0.5 ? "likely" : ""); } },
       { key: "posted_at", label: "Posted", fmt: function(r){ return esc(String(r.posted_at || r.scraped_at || "").slice(0, 10)); } }
-    ], d.rows || [], { csv: "roles_page", empty: "No live roles match these filters." });
+    ], d.rows || [], { csv: "roles_page", all: true, empty: "No live roles match these filters." });
     $("iaRlPage").textContent = "Rows " + (IA.roleOffset + 1) + "–" + (IA.roleOffset + (d.rows || []).length);
     $("iaRlPrev").disabled = IA.roleOffset === 0; $("iaRlNext").disabled = !d.has_more;
   }).catch(function(e){ iaErr(t, e, loadRoles); });
@@ -15216,7 +15322,7 @@ function iaBuildChrome(){
     }).join("");
     pb.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaSetPersona(b.getAttribute("data-p")); }; });
   }
-  var P = IA_PERSONAS[IA.persona], nav = $("iaNav"), sel = $("iaNavSel");
+  var P = IA_PERSONAS[IA.persona], nav = $("iaNav");
   function grp(label, tabs){
     return "<div class='ia-sgrp' role='group' aria-label='" + esc(label) + "'><div class='ia-sh'>" + esc(label) + "</div>" + tabs.map(function(t){
       return "<button type='button' class='ia-sitem' data-itab='" + t + "' aria-current='" + (t === IA.tab) + "'>" + esc(iaTabLabel(t)) + "</button>"; }).join("") + "</div>";
@@ -15225,12 +15331,196 @@ function iaBuildChrome(){
     nav.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Tools", IA_TOOLS);
     nav.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
   }
-  if (sel) {
-    sel.innerHTML = P.groups.concat([["Tools", IA_TOOLS]]).map(function(g){
-      return "<optgroup label='" + esc(g[0]) + "'>" + g[1].map(function(t){ return "<option value='" + t + "'>" + esc(iaTabLabel(t)) + "</option>"; }).join("") + "</optgroup>"; }).join("");
-    sel.value = IA.tab; sel.onchange = function(){ iaShow(sel.value); };
+  var dn = $("iaDrawerNav");
+  if (dn) {
+    dn.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Tools", IA_TOOLS) +
+      "<div class='ia-sgrp'><button type='button' class='ia-sitem' id='iaDrTour'>Take the tour</button></div>";
+    dn.querySelectorAll("[data-itab]").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
+    $("iaDrTour").onclick = function(){ iaLayer($("iaDrawer"), false); var t = $("iaTourBtn"); if (t) t.click(); };
+  }
+  iaCurTab(IA.tab); iaMeasure();
+}
+// ---- Responsive workspace: collapsible cards, labelled tables, off-canvas menu, bottom sheets ----
+// Generic on purpose: anything rendered as .ia-card / table.ia-table inside #intelScreen is picked
+// up by a MutationObserver, so tabs (including ones another change adds) need no wiring.
+var IA_X_SVG = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg>";
+var IA_CHEV_SVG = "<svg viewBox='0 0 20 20' aria-hidden='true'><path d='M5 7.5l5 5 5-5' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+var IA_CC_KEY = "guaq.ia.cc";
+function iaCcState(){ try { return JSON.parse(localStorage.getItem(IA_CC_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function iaCcKey(card){
+  var sec = card.closest("section[data-itab]"), tab = sec ? sec.getAttribute("data-itab") : "x";
+  var id = card.getAttribute("data-iacard");
+  if (!id) { var inner = card.querySelector("[id]"); id = inner ? inner.id : ""; }
+  if (!id) { var h = card.querySelector(".sec-h"); id = h ? h.textContent.toLowerCase().replace(/[0-9,.%]+/g, "").replace(/[^a-z]+/g, "-").slice(0, 40) : "card"; }
+  return tab + "." + id;
+}
+function iaEnhanceCard(card){
+  var head = null, kids = card.children, i, t = null;
+  for (i = 0; i < kids.length; i++) { if (kids[i].classList.contains("ia-cardhead")) { head = kids[i]; break; } }
+  if (!head) {
+    for (i = 0; i < kids.length; i++) { if (kids[i].classList.contains("sec-h")) { t = kids[i]; break; } }
+    if (!t) return;
+    head = document.createElement("div"); head.className = "ia-cardhead";
+    card.insertBefore(head, t); head.appendChild(t);
+  }
+  card.setAttribute("data-cc-done", "1"); card.classList.add("ia-cc");
+  var title = head.querySelector(".sec-h"), btn = document.createElement("button");
+  btn.type = "button"; btn.className = "ia-cc-btn"; btn.innerHTML = IA_CHEV_SVG;
+  head.insertBefore(btn, head.firstChild);
+  var key = iaCcKey(card);
+  function set(open, save){
+    card.setAttribute("data-cc", open ? "1" : "0"); btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", (open ? "Collapse " : "Expand ") + (title ? title.textContent.trim().slice(0, 60) : "section"));
+    if (save) { var st = iaCcState(); st[key] = open ? 1 : 0; try { localStorage.setItem(IA_CC_KEY, JSON.stringify(st)); } catch (e) {} }
+  }
+  var st0 = iaCcState();
+  set(st0[key] === undefined ? card.getAttribute("data-cc-default") !== "closed" : st0[key] === 1, false);
+  btn.onclick = function(e){ e.stopPropagation(); set(card.getAttribute("data-cc") !== "1", true); };
+  head.addEventListener("click", function(e){
+    if (e.target.closest("button,a,input,select,textarea,summary,label,details")) return;
+    set(card.getAttribute("data-cc") !== "1", true);
+  });
+  card._ccSet = set;
+}
+function iaLabelTable(t){
+  t.setAttribute("data-lbl", "1");
+  var ths = t.querySelectorAll("thead th"); if (!ths.length) return;
+  t.querySelectorAll("tbody tr").forEach(function(tr){
+    var c = 0;
+    Array.prototype.forEach.call(tr.children, function(td){
+      var th = ths[c];
+      if (th && !td.getAttribute("colspan")) td.setAttribute("data-label", th.textContent.replace(/[▲▼]/g, "").trim());
+      c += Number(td.getAttribute("colspan") || 1);
+    });
+  });
+}
+// details.ia-collapse cards (iaCollapseCard) are the native form of the same pattern: share the per-user state.
+function iaEnhanceDetails(d){
+  d.setAttribute("data-cc-done", "1");
+  var key = "d." + d.getAttribute("data-cid"), st = iaCcState();
+  if (st[key] !== undefined) d.open = st[key] === 1;
+  d.addEventListener("toggle", function(){ var cur = iaCcState(); cur[key] = d.open ? 1 : 0; try { localStorage.setItem(IA_CC_KEY, JSON.stringify(cur)); } catch (e) {} });
+  d._ccSet = function(open){ d.open = open; };
+}
+function iaCcBar(sec){
+  var cards = sec.querySelectorAll(".ia-cc, details.ia-collapse[data-cid]");
+  if (cards.length < 3 || sec.querySelector(".ia-ccbar")) return;
+  var bar = document.createElement("div"); bar.className = "ia-ccbar";
+  bar.innerHTML = "<button type='button' class='ia-btn' data-all='0'>Collapse all</button><button type='button' class='ia-btn' data-all='1'>Expand all</button>";
+  bar.querySelectorAll("button").forEach(function(b){ b.onclick = function(){
+    var open = b.getAttribute("data-all") === "1";
+    sec.querySelectorAll(".ia-cc, details.ia-collapse[data-cid]").forEach(function(c){ if (c._ccSet) c._ccSet(open, true); });
+  }; });
+  var head = sec.querySelector(".ia-head");
+  if (head && head.parentNode === sec) sec.insertBefore(bar, head.nextSibling); else sec.insertBefore(bar, sec.firstChild);
+}
+var iaCcPending = false;
+function iaEnhanceAll(){
+  iaCcPending = false;
+  var root = $("intelScreen"); if (!root) return;
+  root.querySelectorAll(".ia-card:not(.ia-collapse):not([data-cc-done])").forEach(iaEnhanceCard);
+  root.querySelectorAll("details.ia-collapse[data-cid]:not([data-cc-done])").forEach(iaEnhanceDetails);
+  // Re-label whenever a table holds unlabelled cells: most tables render empty first and fill
+  // their tbody when data arrives, so a once-only flag left phone rows without labels.
+  root.querySelectorAll("table.ia-table").forEach(function(t){ if (t.querySelector("tbody td:not([data-label]):not([colspan])")) iaLabelTable(t); });
+  root.querySelectorAll("section[data-itab]").forEach(iaCcBar);
+}
+function iaCcInit(){
+  var root = $("intelScreen"); if (!root || root._ccObs) return;
+  root._ccObs = new MutationObserver(function(){ if (!iaCcPending) { iaCcPending = true; requestAnimationFrame(iaEnhanceAll); } });
+  root._ccObs.observe(root, { childList: true, subtree: true });
+  iaEnhanceAll();
+}
+function iaCurTab(tab){ var c = $("iaCurTab"); if (c) c.textContent = iaTabLabel(tab); var dn = $("iaDrawerNav"); if (dn) dn.querySelectorAll("[data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === tab ? "true" : "false"); }); }
+// The sticky header's height, so the sticky filter bar sits right under it.
+function iaMeasure(){
+  var h = document.querySelector("#view-org header.site-header"), v = $("view-org");
+  if (h && v && window.innerWidth > 900) v.style.setProperty("--ia-hh", Math.round(h.getBoundingClientRect().height) + "px");
+  else if (v) v.style.removeProperty("--ia-hh");
+}
+window.addEventListener("resize", iaDebounce(function(){ iaMeasure(); if (window.innerWidth > 900 && IA._layer) iaLayer(IA._layer.el, false); }, 150));
+function iaFiltCount(){
+  var n = 0, vis = iaTabFilters(IA.tab);
+  vis.forEach(function(k){ n += (IA.f[k] || []).length; });
+  var b = $("iaFiltBtn"), c = $("iaFiltN");
+  if (b) b.hidden = !vis.length;
+  if (c) { c.hidden = !n; c.textContent = n; }
+  return n;
+}
+// One modal layer at a time: drawer or bottom sheet. Esc closes, Tab stays inside, focus returns.
+IA._layer = null;
+function iaLayerKey(e){
+  var L = IA._layer; if (!L) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); iaLayer(L.el, false); return; }
+  if (e.key !== "Tab") return;
+  var f = Array.prototype.filter.call(L.el.querySelectorAll("button,a[href],input,select,textarea,summary,[tabindex='0']"), function(x){ return !x.disabled && x.offsetParent !== null; });
+  if (!f.length) return;
+  var first = f[0], last = f[f.length - 1], out = !L.el.contains(document.activeElement);
+  if (e.shiftKey && (document.activeElement === first || out)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || out)) { e.preventDefault(); first.focus(); }
+}
+function iaLayer(el, open, opener){
+  var scrim = $("iaScrim");
+  if (!el) return;
+  if (open) {
+    if (IA._layer) iaLayer(IA._layer.el, false);
+    el.classList.add("ia-on");
+    if (el.id !== "iaDrawer") { el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); }
+    if (scrim) scrim.classList.add("on");
+    IA._layer = { el: el, opener: opener || null };
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", iaLayerKey, true);
+    if (opener) opener.setAttribute("aria-expanded", "true");
+    var f = el.querySelector("[aria-current='true']") || el.querySelector("button,input,select,summary");
+    if (f) setTimeout(function(){ try { f.focus(); } catch (e) {} }, 30);
+  } else {
+    var L = IA._layer; if (!L || L.el !== el) return;
+    el.classList.remove("ia-on");
+    if (el.id !== "iaDrawer") { el.setAttribute("role", "group"); el.removeAttribute("aria-modal"); }
+    if (scrim) scrim.classList.remove("on");
+    IA._layer = null; document.body.style.overflow = "";
+    document.removeEventListener("keydown", iaLayerKey, true);
+    if (L.opener) { L.opener.setAttribute("aria-expanded", "false"); try { L.opener.focus(); } catch (e) {} }
   }
 }
+(function(){
+  function wire(){
+    var b = $("iaBurger"), d = $("iaDrawer"), sc = $("iaScrim"), fb = $("iaFiltBtn");
+    if (!b || b._w) return; b._w = 1;
+    b.onclick = function(){ iaLayer(d, !d.classList.contains("ia-on"), b); };
+    $("iaDrClose").onclick = function(){ iaLayer(d, false); };
+    d.addEventListener("click", function(e){ if (e.target.closest("[data-itab]")) iaLayer(d, false); });
+    sc.onclick = function(){ if (IA._layer) iaLayer(IA._layer.el, false); };
+    fb.onclick = function(){ iaLayer($("iaFilters"), true, fb); };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+})();
+// Role explorer on a phone: active filters as removable chips plus quick chips in one scrolling row.
+function iaRlChips(){
+  var box = $("iaRlChips"); if (!box) return;
+  var h = "", n = 0, quick = ["location_scope", "role_type", "work_mode", "tech"];
+  IA_ROLE_FILTERS.forEach(function(f){
+    var el = document.querySelector("#iaRlForm [data-f='" + f[0] + "']"); if (!el) return;
+    var v = (el.value || "").trim();
+    if (v) { n++; var lab = el.tagName === "SELECT" && el.selectedOptions[0] ? el.selectedOptions[0].text : v; h += "<button type='button' class='ia-chip on' data-clear='" + esc(f[0]) + "' aria-label='Remove filter " + esc(f[1]) + ": " + esc(lab) + "'>" + esc(f[1]) + ": " + esc(lab) + " &times;</button>"; }
+    else if (quick.indexOf(f[0]) >= 0) h += "<button type='button' class='ia-chip' data-open='" + esc(f[0]) + "'>" + esc(f[1]) + "</button>";
+  });
+  var ent = IA.rlEnt ? IA.rlEnt.value() : "";
+  if (ent) { n++; h = "<button type='button' class='ia-chip on' data-clear='__ent' aria-label='Remove employer filter'>" + esc(ent) + " &times;</button>" + h; }
+  box.innerHTML = h;
+  var c = $("iaRlN"); if (c) { c.hidden = !n; c.textContent = n; }
+  box.querySelectorAll("[data-clear]").forEach(function(b){ b.onclick = function(){
+    var k = b.getAttribute("data-clear");
+    if (k === "__ent") { if (IA.rlEnt) IA.rlEnt.clear(); }
+    else { var el = document.querySelector("#iaRlForm [data-f='" + k + "']"); if (el) { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); } }
+    IA.roleOffset = 0; loadRoles(); iaRlChips();
+  }; });
+  box.querySelectorAll("[data-open]").forEach(function(b){ b.onclick = function(){
+    iaLayer($("iaRlForm"), true, $("iaRlOpen"));
+    var el = document.querySelector("#iaRlForm [data-f='" + b.getAttribute("data-open") + "']"); if (el) setTimeout(function(){ el.focus(); }, 60);
+  }; });
+}
+
 function iaSetPersona(p, opt){
   if (!IA_PERSONAS[p]) return;
   if (IA.locked && IA.lockedPersona && p !== IA.lockedPersona) return;
@@ -15255,9 +15545,10 @@ function iaBuildFilters(){
   var vis = iaTabFilters(IA.tab);
   bar.hidden = !vis.length;
   if (!vis.length) { bar.innerHTML = ""; return; }
-  bar.innerHTML = "<span class='ia-fl'>Filters</span>" + vis.map(function(k){
+  bar.innerHTML = "<div class='ia-sheet-head'><b>Filters</b><button type='button' class='icon-btn ia-burger' id='iaFClose' aria-label='Close filters'>" + IA_X_SVG + "</button></div><span class='ia-fl'>Filters</span>" + vis.map(function(k){
     return "<details class='ia-dd" + ((IA.f[k] || []).length ? " on" : "") + "' data-k='" + k + "'><summary aria-label='" + esc(IA_FLABEL[k] + " filter") + "'>" + esc(iaFilterSummary(k)) + "</summary><div class='ia-ddp'></div></details>";
-  }).join("") + "<button type='button' class='ia-btn' id='iaFClear'>Clear</button>";
+  }).join("") + "<button type='button' class='ia-btn' id='iaFClear'>Clear</button><div class='ia-sheet-foot'><button type='button' class='ia-btn' id='iaFReset'>Reset</button><button type='button' class='ia-btn ia-primary' id='iaFApply'>Done</button></div>";
+  iaFiltCount();
   bar.querySelectorAll("details").forEach(function(dd){
     var k = dd.getAttribute("data-k"), panel = dd.querySelector(".ia-ddp");
     dd.addEventListener("toggle", function(){
@@ -15288,10 +15579,13 @@ function iaBuildFilters(){
     });
     dd.addEventListener("keydown", function(e){ if (e.key === "Escape" && dd.open) { dd.open = false; dd.querySelector("summary").focus(); e.stopPropagation(); } });
   });
-  $("iaFClear").onclick = function(){ vis.forEach(function(k){ IA.f[k] = []; }); iaFiltersChanged(); iaBuildFilters(); };
+  var clr = function(){ vis.forEach(function(k){ IA.f[k] = []; }); iaFiltersChanged(); iaBuildFilters(); };
+  $("iaFClear").onclick = clr; $("iaFReset").onclick = clr;
+  $("iaFClose").onclick = function(){ iaLayer(bar, false); };
+  $("iaFApply").onclick = function(){ iaLayer(bar, false); };
 }
 function iaSetFilter(k, vals){
-  IA.f[k] = vals; iaFiltersChanged();
+  IA.f[k] = vals; iaFiltersChanged(); iaFiltCount();
   var dd = document.querySelector("#iaFilters details[data-k='" + k + "']");
   if (dd) { dd.classList.toggle("on", vals.length > 0); dd.querySelector("summary").textContent = iaFilterSummary(k); }
 }
@@ -15426,7 +15720,7 @@ function iaWizard(opt){
 var IA_TOURS = {
   edu: [
     { sel: "#iaPersonas", title: "Pick your audience", body: "Switch between Universities, Government, Private markets (VC, PE, angels) and Public markets (funds, quant, research) here. Each has its own pages, and your filters are remembered per audience." },
-    { sel: "#iaNav|#iaNavSel", title: "Pages for your job", body: "Entry-level market, programmes and employers are grouped on the left. Tools (role explorer, geography, visa, data and API, settings) are shared by every audience." },
+    { sel: "#iaNav|#iaBurger", title: "Pages for your job", body: "Entry-level market, programmes and employers are grouped on the left. Tools (role explorer, geography, visa, data and API, settings) are shared by every audience." },
     { sel: "#iaFilters", title: "Filters shape every page", body: "Region, function, level, education and sector apply to every number on the page and are saved with a shareable link." },
     { tab: "edu_home", sel: "[data-itab='edu_home'] [data-tour='kpis']", title: "What the market asks of graduates", body: "Entry-level roles now, by function and degree level, with the skills that are rising and the employers hiring most." },
     { tab: "edu_catalogue", sel: "[data-itab='edu_catalogue'] [data-tour='upload']", title: "Read your brochures and syllabi", body: "Drop a PDF, DOCX or TXT. We read the programmes, courses and the skills they teach, you review and fix them, and only what you confirm is saved. The file itself is never stored." },
@@ -15441,7 +15735,7 @@ var IA_TOURS = {
   ],
   gov: [
     { sel: "#iaPersonas", title: "Pick your audience", body: "Government pages are tuned for regions, foreign employers and clusters. Switch audience here at any time." },
-    { sel: "#iaNav|#iaNavSel", title: "Region, attraction, outlook", body: "Start with the region scorecard, compare peers, then use foreign employers, the cluster planner and the forecast." },
+    { sel: "#iaNav|#iaBurger", title: "Region, attraction, outlook", body: "Start with the region scorecard, compare peers, then use foreign employers, the cluster planner and the forecast." },
     { tab: "gov_home", sel: "[data-itab='gov_home'] [data-tour='region']", title: "Choose a region", body: "Any country or city. The scorecard shows hiring volume, how experienced it is, sector mix and top employers." },
     { tab: "gov_home", sel: "[data-itab='gov_home'] [data-tour='kpis']", title: "Sourced versus inferred", body: "Foreign-employer share is shown twice, once from company records (sourced) and once from where postings sit (inferred), never blended." },
     { tab: "gov_fdi", sel: "[data-itab='gov_fdi'] [data-tour='table']", title: "Who to approach", body: "Prospects hire in peer regions but not yours. Save the ones you will contact and export the list." },
@@ -15450,7 +15744,7 @@ var IA_TOURS = {
   ],
   vc: [
     { sel: "#iaPersonas", title: "Pick your audience", body: "Private-markets pages follow your portfolio and thesis. Switch audience here at any time." },
-    { sel: "#iaNav|#iaNavSel", title: "Portfolio and deal flow", body: "The board and peer benchmark follow your companies; the screener, thesis map and radar find new ones." },
+    { sel: "#iaNav|#iaBurger", title: "Portfolio and deal flow", body: "The board and peer benchmark follow your companies; the screener, thesis map and radar find new ones." },
     { tab: "vc_home", sel: "[data-itab='vc_home'] [data-tour='portfolio']", title: "Your portfolio board", body: "Add companies here. Each card shows open roles, 30 and 90 day same-store change, function mix and where it ranks among peers." },
     { tab: "vc_screener", sel: "[data-itab='vc_screener'] [data-tour='table']", title: "Screen private companies", body: "Ranked by same-store hiring growth. Add any row to your portfolio or watchlist." },
     { tab: "vc_map", sel: "[data-itab='vc_map'] [data-tour='thesis']", title: "Map your thesis", body: "Enter skills or technologies. Companies are plotted by how much they hire for the theme and how focused they are on it." },
@@ -15458,7 +15752,7 @@ var IA_TOURS = {
   ],
   quant: [
     { sel: "#iaPersonas", title: "Pick your audience", body: "Public markets keeps the original workspace. The other audiences have their own pages." },
-    { sel: "#iaNav|#iaNavSel", title: "Your tabs", body: "Overview, watchlist, compare, movers, sectors and skills, plus the shared Tools." },
+    { sel: "#iaNav|#iaBurger", title: "Your tabs", body: "Overview, watchlist, compare, movers, sectors and skills, plus the shared Tools." },
     { tab: "overview", sel: "[data-itab='overview'] [data-iacard='ov-index']", title: "Same-store hiring index", body: "Change is measured only over employers read on both days, then chained, so coverage growth never reads as hiring." },
     { tab: "data", sel: "[data-itab='data']", title: "Datasets and API", body: "Export panels and use the API with your key from Data & API." }
   ]
@@ -15613,22 +15907,21 @@ function iaCollapsible(root){
     if (narrow && !d._touched) d.open = false;
   });
 }
-function iaTableCards(el){
-  if (!el) return;
-  function fix(){
-    el.querySelectorAll(".ia-table").forEach(function(t){
-      var h = [].map.call(t.querySelectorAll("thead th"), function(x){ return x.textContent.replace(/[\u25b2\u25bc]/g, "").trim(); });
-      t.classList.add("ia-cards");
-      t.querySelectorAll("tbody tr").forEach(function(tr){ [].forEach.call(tr.children, function(td, i){ if (h[i] && !td.hasAttribute("colspan")) td.setAttribute("data-label", h[i]); }); });
-    });
-  }
-  fix();
-  if (!el._tcObs && window.MutationObserver) { el._tcObs = new MutationObserver(iaDebounce(fix, 30)); el._tcObs.observe(el, { childList: true, subtree: true }); }
-}
+// Kept for callers: labelling and stacking are automatic for every .ia-table (iaEnhanceAll), so this only asks for a pass now.
+function iaTableCards(el){ if (!el) return; el.querySelectorAll(".ia-table").forEach(function(t){ t.classList.add("ia-cards"); }); if (typeof iaEnhanceAll === "function") iaEnhanceAll(); }
 function iaFiltersButton(boxId){ return "<button type='button' class='ia-btn ia-filtbtn' aria-expanded='false' aria-controls='" + boxId + "' data-ffor='" + boxId + "'>Filters</button>"; }
 function iaBindFilterButtons(root){
   (root || document).querySelectorAll("[data-ffor]").forEach(function(b){
-    b.onclick = function(){ var box = $(b.getAttribute("data-ffor")); if (!box) return; var on = box.classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); };
+    var box = $(b.getAttribute("data-ffor")); if (!box) return;
+    if (!box.querySelector(".ia-sheet-head")) {
+      var h = document.createElement("div"); h.className = "ia-sheet-head";
+      h.innerHTML = "<b>Filters</b><button type='button' class='icon-btn ia-burger' aria-label='Close filters'>" + IA_X_SVG + "</button>";
+      var f = document.createElement("div"); f.className = "ia-sheet-foot";
+      f.innerHTML = "<button type='button' class='ia-btn ia-primary'>Done</button>";
+      box.insertBefore(h, box.firstChild); box.appendChild(f);
+      h.querySelector("button").onclick = f.querySelector("button").onclick = function(){ iaLayer(box, false); };
+    }
+    b.onclick = function(){ iaLayer(box, !box.classList.contains("ia-on"), b); };
   });
 }
 // How a term is matched, in plain words: used by custom skills and custom concepts.
@@ -17011,7 +17304,7 @@ iaTab("vc_home", function(sec){
         "<div class='ia-controls' id='vhPg'><button type='button' class='ia-btn' id='vhPrev' " + (pg.offset ? "" : "disabled") + ">Previous</button><button type='button' class='ia-btn' id='vhNext' " + (pg.offset + PAGE < pg.matched ? "" : "disabled") + ">Next</button></div></div>";
       out.innerHTML = h;
       wireAgg(d.aggregate);
-      if (table) iaTable($("vhList"), CS, rows, { sortKey: "roles", csv: "portfolio", empty: "No data." }); else $("vhList").innerHTML = cards(rows);
+      if (table) iaTable($("vhList"), CS, rows, { sortKey: "roles", csv: "portfolio", all: true, empty: "No data." }); else $("vhList").innerHTML = cards(rows);
       $("vhPrev").onclick = function(){ offset = Math.max(0, offset - PAGE); refresh(); };
       $("vhNext").onclick = function(){ offset += PAGE; refresh(); };
       if ((d.no_roles_in_filters || []).length) out.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Matched, but no role passes your current filters: " + esc(d.no_roles_in_filters.join(", ")) + ".</p>");
