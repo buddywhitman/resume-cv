@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-08T20:19:31Z'
+BLOG_AS_OF = '2026-12-09T05:11:37Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-old-are-live-job-postings-india', '2026-12-09T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('washington-job-posting-pay-range-rule', '2026-12-10T12:00:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('customer-support-jobs-for-freshers-india', '2026-12-10T08:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('eu-pay-transparency-directive-job-applicants', '2026-12-09T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hr-jobs-for-freshers-india', '2026-12-09T08:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-data-curriculum-review', '2026-12-09T15:00:00Z'), ('job-posting-data-point-in-time-look-ahead-bias', '2026-12-11T15:00:00Z'), ('job-posting-duplicates-vacancy-counts', '2026-12-11T12:00:00Z'), ('marketing-content-jobs-for-freshers-india', '2026-12-10T13:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('non-tech-jobs-for-freshers-india', '2026-12-09T13:30:00Z'), ('ontario-job-posting-rules-2026-pay-ai-canadian-experience', '2026-12-10T15:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('sales-business-development-jobs-for-freshers-india', '2026-12-10T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('washington-job-posting-pay-range-rule', '2026-12-10T12:00:00Z'))
 
-BLOG_SLUGS = ('job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -22648,18 +22648,390 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'Employer names are grouped as '
                                                 'they appear on their career '
                                                 'sites, with obvious '
-                                                'duplicates merged.</p>'}}
+                                                'duplicates merged.</p>'},
+  'how-old-are-live-job-postings-india': { 'slug': 'how-old-are-live-job-postings-india',
+                                           'title': 'How Old Are the Jobs You '
+                                                    'Are Applying To? What '
+                                                    '39,902 Live Postings Show',
+                                           'description': '45.5% of live India '
+                                                          'job postings on '
+                                                          'employer career '
+                                                          'sites were '
+                                                          'published in the '
+                                                          'last 30 days; 18.8% '
+                                                          'are over 90 days '
+                                                          'old. How to read a '
+                                                          'posting date, and '
+                                                          'what an old one '
+                                                          'means.',
+                                           'seo_title': 'How Old Are Live Job '
+                                                        'Postings in India?',
+                                           'seo_description': 'Of live India '
+                                                              'postings with a '
+                                                              'date, 45.5% are '
+                                                              'under 30 days '
+                                                              'old and 18.8% '
+                                                              'over 90. What '
+                                                              'an old posting '
+                                                              'means, and why '
+                                                              'it is not '
+                                                              'automatically a '
+                                                              'ghost job.',
+                                           'published_at': '2026-12-09T03:30:00Z',
+                                           'updated_at': '2026-12-09T03:30:00Z',
+                                           'author': { 'name': 'Guaq AI '
+                                                               'Research Team',
+                                                       'role': 'Career and '
+                                                               'Hiring '
+                                                               'Research',
+                                                       'url': 'https://jobs.guaqai.me',
+                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                           'category': 'Market Intelligence',
+                                           'tags': [ 'job-search',
+                                                     'ghost-jobs',
+                                                     'freshers',
+                                                     'applications'],
+                                           'reading_time_minutes': 5,
+                                           'word_count': 545,
+                                           'featured': False,
+                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                           'faqs': [ { 'question': 'Is a job '
+                                                                   'posting '
+                                                                   'that is 3 '
+                                                                   'months old '
+                                                                   'still '
+                                                                   'worth '
+                                                                   'applying '
+                                                                   'to?',
+                                                       'answer': 'Sometimes. '
+                                                                 'If it is '
+                                                                 'still live '
+                                                                 'on the '
+                                                                 "employer's "
+                                                                 'own careers '
+                                                                 'page, the '
+                                                                 'requisition '
+                                                                 'is open. '
+                                                                 'Evergreen '
+                                                                 'and pipeline '
+                                                                 'roles stay '
+                                                                 'posted by '
+                                                                 'design. But '
+                                                                 'a role first '
+                                                                 'posted '
+                                                                 'months ago '
+                                                                 'has had more '
+                                                                 'applicants, '
+                                                                 'so '
+                                                                 'prioritise '
+                                                                 'newer '
+                                                                 'postings '
+                                                                 'when time is '
+                                                                 'short.'},
+                                                     { 'question': 'How many '
+                                                                   'live job '
+                                                                   'postings '
+                                                                   'in India '
+                                                                   'are older '
+                                                                   'than 90 '
+                                                                   'days?',
+                                                       'answer': 'In the '
+                                                                 'Employed '
+                                                                 'index, 7,511 '
+                                                                 'of the '
+                                                                 '39,902 live '
+                                                                 'India '
+                                                                 'postings '
+                                                                 'with a '
+                                                                 'posting date '
+                                                                 '(18.8%) were '
+                                                                 'first posted '
+                                                                 'more than 90 '
+                                                                 'days before '
+                                                                 '5 December '
+                                                                 '2026, while '
+                                                                 'still live '
+                                                                 'on the '
+                                                                 "employer's "
+                                                                 'site.'},
+                                                     { 'question': 'Is an old '
+                                                                   'job '
+                                                                   'posting a '
+                                                                   'ghost job?',
+                                                       'answer': 'Not '
+                                                                 'necessarily. '
+                                                                 'A ghost job '
+                                                                 'is one the '
+                                                                 'employer '
+                                                                 'does not '
+                                                                 'intend to '
+                                                                 'fill. An old '
+                                                                 'posting that '
+                                                                 'is still '
+                                                                 'live may be '
+                                                                 'a role being '
+                                                                 'filled '
+                                                                 'slowly, a '
+                                                                 'role that '
+                                                                 'hires '
+                                                                 'continuously, '
+                                                                 'or a stale '
+                                                                 'listing. The '
+                                                                 'posting date '
+                                                                 'alone cannot '
+                                                                 'tell you '
+                                                                 'which.'}],
+                                           'cross_links': [ { 'label': 'Who is '
+                                                                       'hiring '
+                                                                       'freshers '
+                                                                       'in '
+                                                                       'India '
+                                                                       'right '
+                                                                       'now?',
+                                                              'url': '/blogs/who-is-hiring-freshers-india-now'},
+                                                            { 'label': 'Browse '
+                                                                       'the '
+                                                                       'newest '
+                                                                       'roles',
+                                                              'url': '/feed'}],
+                                           'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                           'roles '
+                                                                                           'confirmed '
+                                                                                           'live '
+                                                                                           'on '
+                                                                                           'employer '
+                                                                                           'career '
+                                                                                           'sites, '
+                                                                                           '5 '
+                                                                                           'November '
+                                                                                           'to '
+                                                                                           '5 '
+                                                                                           'December '
+                                                                                           '2026, '
+                                                                                           'with '
+                                                                                           'the '
+                                                                                           'posting '
+                                                                                           'date '
+                                                                                           'the '
+                                                                                           'employer '
+                                                                                           'site '
+                                                                                           'shows"'}],
+                                           'toc': [ { 'id': '1-the-age-profile-of-live-postings',
+                                                      'text': '1. The age '
+                                                              'profile of live '
+                                                              'postings',
+                                                      'level': 2},
+                                                    { 'id': '2-entry-level-postings-are-slightly-fresher',
+                                                      'text': '2. Entry-level '
+                                                              'postings are '
+                                                              'slightly '
+                                                              'fresher',
+                                                      'level': 2},
+                                                    { 'id': '3-an-old-posting-is-not-automatically-a-ghost-job',
+                                                      'text': '3. An old '
+                                                              'posting is not '
+                                                              'automatically a '
+                                                              'ghost job',
+                                                      'level': 2},
+                                                    { 'id': '4-how-to-use-posting-dates',
+                                                      'text': '4. How to use '
+                                                              'posting dates',
+                                                      'level': 2},
+                                                    { 'id': 'limits',
+                                                      'text': 'Limits',
+                                                      'level': 3}],
+                                           'html': '<p><strong>Most live job '
+                                                   'postings in India are '
+                                                   'recent, but almost one in '
+                                                   'five has been up for more '
+                                                   'than three '
+                                                   'months.</strong> Of the '
+                                                   '39,902 India postings in '
+                                                   'the Employed index that '
+                                                   'show a posting date and '
+                                                   'were still live on the '
+                                                   'employer&#x27;s careers '
+                                                   'site between 5 November '
+                                                   'and 5 December 2026, 45.5% '
+                                                   'had been posted within the '
+                                                   'last 30 days and 18.8% '
+                                                   'more than 90 days '
+                                                   'earlier.</p>\n'
+                                                   '<p>That matters because a '
+                                                   'posting forwarded to you '
+                                                   'today may be weeks or '
+                                                   'months old. The date, and '
+                                                   'whether the role is still '
+                                                   'live on the '
+                                                   'employer&#x27;s own site, '
+                                                   'are the two things to '
+                                                   'check before spending an '
+                                                   'hour on an '
+                                                   'application.</p>\n'
+                                                   '<p>Checked on 5 December '
+                                                   '2026.</p>\n'
+                                                   '<h2 '
+                                                   'id="1-the-age-profile-of-live-postings" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#1-the-age-profile-of-live-postings" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '1. The age profile of live '
+                                                   'postings</h2>\n'
+                                                   '<div '
+                                                   'class="table-wrap"><table '
+                                                   'class="reftable"><thead><tr><th>Age '
+                                                   'of posting on 5 Dec '
+                                                   '2026</th><th>Live India '
+                                                   'postings</th><th>Share</th></tr></thead><tbody><tr><td>7 '
+                                                   'days or '
+                                                   'less</td><td>6,278</td><td>15.7%</td></tr><tr><td>8 '
+                                                   'to 30 '
+                                                   'days</td><td>11,874</td><td>29.8%</td></tr><tr><td>31 '
+                                                   'to 90 '
+                                                   'days</td><td>14,239</td><td>35.7%</td></tr><tr><td>91 '
+                                                   'to 365 '
+                                                   'days</td><td>6,548</td><td>16.4%</td></tr><tr><td>More '
+                                                   'than a '
+                                                   'year</td><td>963</td><td>2.4%</td></tr></tbody></table></div>\n'
+                                                   '<p>Source: Employed index, '
+                                                   'India roles live 5 '
+                                                   'November to 5 December '
+                                                   '2026 that show a posting '
+                                                   'date. Another 11,446 live '
+                                                   'roles (22.3%) show no '
+                                                   'posting date on the '
+                                                   'employer site.</p>\n'
+                                                   '<h2 '
+                                                   'id="2-entry-level-postings-are-slightly-fresher" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#2-entry-level-postings-are-slightly-fresher" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '2. Entry-level postings '
+                                                   'are slightly fresher</h2>\n'
+                                                   '<p>Of the 7,611 '
+                                                   'entry-level India postings '
+                                                   'in the Employed index that '
+                                                   'show a date, 18.6% were '
+                                                   'posted in the last 7 days '
+                                                   'and 48.6% in the last 30, '
+                                                   'while 16.4% were more than '
+                                                   '90 days old. Fresher roles '
+                                                   'turn over a little faster '
+                                                   'than the market as a '
+                                                   'whole, which fits how many '
+                                                   'of them are filled in '
+                                                   'batches (our '
+                                                   'inference).</p>\n'
+                                                   '<h2 '
+                                                   'id="3-an-old-posting-is-not-automatically-a-ghost-job" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#3-an-old-posting-is-not-automatically-a-ghost-job" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '3. An old posting is not '
+                                                   'automatically a ghost '
+                                                   'job</h2>\n'
+                                                   '<p>It is tempting to call '
+                                                   'every months-old posting '
+                                                   'fake. The data does not '
+                                                   'support that. A role still '
+                                                   'live on the '
+                                                   'employer&#x27;s site after '
+                                                   'three months can be:</p>\n'
+                                                   '<ul><li>a '
+                                                   '<strong>continuous or '
+                                                   'pipeline role</strong>, '
+                                                   'such as sales or support '
+                                                   'positions hired all '
+                                                   'year;</li><li>a '
+                                                   '<strong>hard-to-fill '
+                                                   'role</strong> that is '
+                                                   'genuinely still '
+                                                   'open;</li><li>a '
+                                                   '<strong>stale '
+                                                   'listing</strong> nobody '
+                                                   'has taken down.</li></ul>\n'
+                                                   '<p>From the posting alone, '
+                                                   'these look the same. What '
+                                                   'you can check is whether '
+                                                   'the role is still live on '
+                                                   'the employer&#x27;s own '
+                                                   'careers page, rather than '
+                                                   'only on a job board or a '
+                                                   'group forward, and when it '
+                                                   'was first posted.</p>\n'
+                                                   '<h2 '
+                                                   'id="4-how-to-use-posting-dates" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#4-how-to-use-posting-dates" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '4. How to use posting '
+                                                   'dates</h2>\n'
+                                                   '<ol><li><strong>Prioritise '
+                                                   'the last 30 days.</strong> '
+                                                   'Almost half of live '
+                                                   'postings in the Employed '
+                                                   'index fall in that window; '
+                                                   'they are where your effort '
+                                                   'is least likely to be '
+                                                   'wasted.</li><li><strong>Check '
+                                                   'the source.</strong> Open '
+                                                   'the employer&#x27;s '
+                                                   'careers page. If the role '
+                                                   'is gone there, it is gone, '
+                                                   'whatever a group message '
+                                                   'says.</li><li><strong>Do '
+                                                   'not skip old postings in '
+                                                   'continuous-hire '
+                                                   'roles.</strong> For sales, '
+                                                   'support or operations '
+                                                   'roles, an older live '
+                                                   'posting is often still '
+                                                   'filling '
+                                                   'seats.</li><li><strong>Use '
+                                                   'alerts, not '
+                                                   'scrolling.</strong> '
+                                                   'Following a handful of '
+                                                   'employers gets you new '
+                                                   'postings in their first '
+                                                   'week, when 15.7% of live '
+                                                   'roles in the Employed '
+                                                   'index were '
+                                                   'posted.</li></ol>\n'
+                                                   '<p>Employed shows when '
+                                                   'each role was posted and '
+                                                   'checks it against the '
+                                                   'employer&#x27;s careers '
+                                                   'page; filter to the newest '
+                                                   'roles on <a '
+                                                   'href="https://jobs.guaqai.me/feed">the '
+                                                   'live feed</a>.</p>\n'
+                                                   '<h3 id="limits" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#limits" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   'Limits</h3>\n'
+                                                   '<p>Posting dates are those '
+                                                   'shown on employer sites, '
+                                                   'which some employers '
+                                                   'refresh when they repost a '
+                                                   'role, so true ages may be '
+                                                   'older. Whether applying '
+                                                   'early improves your '
+                                                   'chances was not measured '
+                                                   'here.</p>'}}
 
-BLOG_TAGS = { 'global': [ 'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'alternative-data': ['job-posting-data-same-store-index'],
-  'investors': ['job-posting-data-same-store-index'],
-  'hiring-signals': ['job-posting-data-same-store-index'],
-  'job-posting-data': ['job-posting-data-same-store-index'],
-  'internships': [ 'internships-in-india-where-they-are',
-                   'early-career-tech-hiring-trends-2026'],
-  'students': ['internships-in-india-where-they-are'],
-  'freshers': [ 'internships-in-india-where-they-are',
+BLOG_TAGS = { 'job-search': [ 'how-old-are-live-job-postings-india',
+                  'do-us-job-postings-show-salary',
+                  'why-entry-level-jobs-ask-for-experience-india',
+                  'best-job-portals-for-freshers-india'],
+  'ghost-jobs': ['how-old-are-live-job-postings-india'],
+  'freshers': [ 'how-old-are-live-job-postings-india',
+                'internships-in-india-where-they-are',
                 'who-is-hiring-freshers-india-now',
                 'software-engineer-fresher-skills-india',
                 'data-analyst-jobs-for-freshers-india',
@@ -22699,14 +23071,22 @@ BLOG_TAGS = { 'global': [ 'job-posting-data-same-store-index',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'applications': [ 'how-old-are-live-job-postings-india',
+                    'immediate-joiner-notice-period-freshers-explained'],
+  'global': [ 'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'alternative-data': ['job-posting-data-same-store-index'],
+  'investors': ['job-posting-data-same-store-index'],
+  'hiring-signals': ['job-posting-data-same-store-index'],
+  'job-posting-data': ['job-posting-data-same-store-index'],
+  'internships': [ 'internships-in-india-where-they-are',
+                   'early-career-tech-hiring-trends-2026'],
+  'students': ['internships-in-india-where-they-are'],
   'cities': [ 'internships-in-india-where-they-are',
               'entry-level-jobs-by-city-india'],
   'us-jobs': ['do-us-job-postings-show-salary'],
   'salary': ['do-us-job-postings-show-salary'],
   'pay-transparency': ['do-us-job-postings-show-salary'],
-  'job-search': [ 'do-us-job-postings-show-salary',
-                  'why-entry-level-jobs-ask-for-experience-india',
-                  'best-job-portals-for-freshers-india'],
   'companies': [ 'who-is-hiring-freshers-india-now',
                  'tcs-fresher-hiring-2027-batch-status',
                  'deloitte-usi-analyst-eligibility-freshers',
@@ -22814,7 +23194,6 @@ BLOG_TAGS = { 'global': [ 'job-posting-data-same-store-index',
   'joining': ['medical-fitness-requirements-indian-it-companies'],
   'mtech': ['mtech-freshers-off-campus-eligibility-rules'],
   'notice-period': ['immediate-joiner-notice-period-freshers-explained'],
-  'applications': ['immediate-joiner-notice-period-freshers-explained'],
   'bca': ['bca-bsc-cs-graduates-sde-eligibility-india'],
   'percentage-criteria': ['10th-12th-percentage-criteria-it-companies-india'],
   'education-gap': ['education-gap-rules-indian-it-companies'],
@@ -22835,7 +23214,8 @@ BLOG_TAGS = { 'global': [ 'job-posting-data-same-store-index',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'job-posting-data-same-store-index',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'how-old-are-live-job-postings-india',
+                           'job-posting-data-same-store-index',
                            'internships-in-india-where-they-are',
                            'who-is-hiring-freshers-india-now',
                            'software-engineer-fresher-skills-india',
@@ -34325,13 +34705,239 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       "employer's count is never its total "
                                       'hiring. Employer names are grouped as '
                                       'they appear on their career sites, with '
-                                      'obvious duplicates merged.\n'}
+                                      'obvious duplicates merged.\n',
+  'how-old-are-live-job-postings-india': '---\n'
+                                         'title: "How Old Are the Jobs You Are '
+                                         'Applying To? What 39,902 Live '
+                                         'Postings Show"\n'
+                                         'slug: '
+                                         '"how-old-are-live-job-postings-india"\n'
+                                         'description: "45.5% of live India '
+                                         'job postings on employer career '
+                                         'sites were published in the last 30 '
+                                         'days; 18.8% are over 90 days old. '
+                                         'How to read a posting date, and what '
+                                         'an old one means."\n'
+                                         'seo_title: "How Old Are Live Job '
+                                         'Postings in India?"\n'
+                                         'seo_description: "Of live India '
+                                         'postings with a date, 45.5% are '
+                                         'under 30 days old and 18.8% over 90. '
+                                         'What an old posting means, and why '
+                                         'it is not automatically a ghost '
+                                         'job."\n'
+                                         'published_at: '
+                                         '"2026-12-09T03:30:00Z"\n'
+                                         'updated_at: "2026-12-09T03:30:00Z"\n'
+                                         'author:\n'
+                                         '  name: "Guaq AI Research Team"\n'
+                                         '  role: "Career and Hiring '
+                                         'Research"\n'
+                                         '  url: "https://jobs.guaqai.me"\n'
+                                         '  avatar_url: '
+                                         '"/assets/brand/wordmark-light.png"\n'
+                                         'category: "Market Intelligence"\n'
+                                         'tags:\n'
+                                         '  - "job-search"\n'
+                                         '  - "ghost-jobs"\n'
+                                         '  - "freshers"\n'
+                                         '  - "applications"\n'
+                                         'reading_time_minutes: 5\n'
+                                         'featured: false\n'
+                                         'og_image: '
+                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                         'faqs:\n'
+                                         '  - question: "Is a job posting that '
+                                         'is 3 months old still worth applying '
+                                         'to?"\n'
+                                         '    answer: "Sometimes. If it is '
+                                         "still live on the employer's own "
+                                         'careers page, the requisition is '
+                                         'open. Evergreen and pipeline roles '
+                                         'stay posted by design. But a role '
+                                         'first posted months ago has had more '
+                                         'applicants, so prioritise newer '
+                                         'postings when time is short."\n'
+                                         '  - question: "How many live job '
+                                         'postings in India are older than 90 '
+                                         'days?"\n'
+                                         '    answer: "In the Employed index, '
+                                         '7,511 of the 39,902 live India '
+                                         'postings with a posting date (18.8%) '
+                                         'were first posted more than 90 days '
+                                         'before 5 December 2026, while still '
+                                         'live on the employer\'s site."\n'
+                                         '  - question: "Is an old job posting '
+                                         'a ghost job?"\n'
+                                         '    answer: "Not necessarily. A '
+                                         'ghost job is one the employer does '
+                                         'not intend to fill. An old posting '
+                                         'that is still live may be a role '
+                                         'being filled slowly, a role that '
+                                         'hires continuously, or a stale '
+                                         'listing. The posting date alone '
+                                         'cannot tell you which."\n'
+                                         'cross_links:\n'
+                                         '  - label: "Who is hiring freshers '
+                                         'in India right now?"\n'
+                                         '    url: '
+                                         '"/blogs/who-is-hiring-freshers-india-now"\n'
+                                         '  - label: "Browse the newest '
+                                         'roles"\n'
+                                         '    url: "/feed"\n'
+                                         'data_sources:\n'
+                                         '  - "Employed index snapshot: India '
+                                         'roles confirmed live on employer '
+                                         'career sites, 5 November to 5 '
+                                         'December 2026, with the posting date '
+                                         'the employer site shows"\n'
+                                         '---\n'
+                                         '\n'
+                                         '**Most live job postings in India '
+                                         'are recent, but almost one in five '
+                                         'has been up for more than three '
+                                         'months.** Of the 39,902 India '
+                                         'postings in the Employed index that '
+                                         'show a posting date and were still '
+                                         "live on the employer's careers site "
+                                         'between 5 November and 5 December '
+                                         '2026, 45.5% had been posted within '
+                                         'the last 30 days and 18.8% more than '
+                                         '90 days earlier.\n'
+                                         '\n'
+                                         'That matters because a posting '
+                                         'forwarded to you today may be weeks '
+                                         'or months old. The date, and whether '
+                                         'the role is still live on the '
+                                         "employer's own site, are the two "
+                                         'things to check before spending an '
+                                         'hour on an application.\n'
+                                         '\n'
+                                         'Checked on 5 December 2026.\n'
+                                         '\n'
+                                         '## 1. The age profile of live '
+                                         'postings\n'
+                                         '\n'
+                                         '| Age of posting on 5 Dec 2026 | '
+                                         'Live India postings | Share |\n'
+                                         '|---|---|---|\n'
+                                         '| 7 days or less | 6,278 | 15.7% |\n'
+                                         '| 8 to 30 days | 11,874 | 29.8% |\n'
+                                         '| 31 to 90 days | 14,239 | 35.7% |\n'
+                                         '| 91 to 365 days | 6,548 | 16.4% |\n'
+                                         '| More than a year | 963 | 2.4% |\n'
+                                         '\n'
+                                         'Source: Employed index, India roles '
+                                         'live 5 November to 5 December 2026 '
+                                         'that show a posting date. Another '
+                                         '11,446 live roles (22.3%) show no '
+                                         'posting date on the employer site.\n'
+                                         '\n'
+                                         '## 2. Entry-level postings are '
+                                         'slightly fresher\n'
+                                         '\n'
+                                         'Of the 7,611 entry-level India '
+                                         'postings in the Employed index that '
+                                         'show a date, 18.6% were posted in '
+                                         'the last 7 days and 48.6% in the '
+                                         'last 30, while 16.4% were more than '
+                                         '90 days old. Fresher roles turn over '
+                                         'a little faster than the market as a '
+                                         'whole, which fits how many of them '
+                                         'are filled in batches (our '
+                                         'inference).\n'
+                                         '\n'
+                                         '## 3. An old posting is not '
+                                         'automatically a ghost job\n'
+                                         '\n'
+                                         'It is tempting to call every '
+                                         'months-old posting fake. The data '
+                                         'does not support that. A role still '
+                                         "live on the employer's site after "
+                                         'three months can be:\n'
+                                         '\n'
+                                         '- a **continuous or pipeline role**, '
+                                         'such as sales or support positions '
+                                         'hired all year;\n'
+                                         '- a **hard-to-fill role** that is '
+                                         'genuinely still open;\n'
+                                         '- a **stale listing** nobody has '
+                                         'taken down.\n'
+                                         '\n'
+                                         'From the posting alone, these look '
+                                         'the same. What you can check is '
+                                         'whether the role is still live on '
+                                         "the employer's own careers page, "
+                                         'rather than only on a job board or a '
+                                         'group forward, and when it was first '
+                                         'posted.\n'
+                                         '\n'
+                                         '## 4. How to use posting dates\n'
+                                         '\n'
+                                         '1. **Prioritise the last 30 days.** '
+                                         'Almost half of live postings in the '
+                                         'Employed index fall in that window; '
+                                         'they are where your effort is least '
+                                         'likely to be wasted.\n'
+                                         '2. **Check the source.** Open the '
+                                         "employer's careers page. If the role "
+                                         'is gone there, it is gone, whatever '
+                                         'a group message says.\n'
+                                         '3. **Do not skip old postings in '
+                                         'continuous-hire roles.** For sales, '
+                                         'support or operations roles, an '
+                                         'older live posting is often still '
+                                         'filling seats.\n'
+                                         '4. **Use alerts, not scrolling.** '
+                                         'Following a handful of employers '
+                                         'gets you new postings in their first '
+                                         'week, when 15.7% of live roles in '
+                                         'the Employed index were posted.\n'
+                                         '\n'
+                                         'Employed shows when each role was '
+                                         'posted and checks it against the '
+                                         "employer's careers page; filter to "
+                                         'the newest roles on [the live '
+                                         'feed](https://jobs.guaqai.me/feed).\n'
+                                         '\n'
+                                         '### Limits\n'
+                                         '\n'
+                                         'Posting dates are those shown on '
+                                         'employer sites, which some employers '
+                                         'refresh when they repost a role, so '
+                                         'true ages may be older. Whether '
+                                         'applying early improves your chances '
+                                         'was not measured here.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 44,
-  "generated_at": "2026-12-08T15:00:00Z",
+  "total_posts": 45,
+  "generated_at": "2026-12-09T03:30:00Z",
   "posts": [
+    {
+      "slug": "how-old-are-live-job-postings-india",
+      "title": "How Old Are the Jobs You Are Applying To? What 39,902 Live Postings Show",
+      "description": "45.5% of live India job postings on employer career sites were published in the last 30 days; 18.8% are over 90 days old. How to read a posting date, and what an old one means.",
+      "published_at": "2026-12-09T03:30:00Z",
+      "updated_at": "2026-12-09T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/how-old-are-live-job-postings-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/how-old-are-live-job-postings-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "job-search",
+        "ghost-jobs",
+        "freshers",
+        "applications"
+      ],
+      "word_count": 545,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "job-posting-data-same-store-index",
       "title": "Job Posting Data for Investors: Why a Raw Count Can Mislead",
@@ -35406,8 +36012,33 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 08 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How Old Are the Jobs You Are Applying To? What 39,902 Live Postings Show</title>
+      <link>https://jobs.guaqai.me/blogs/how-old-are-live-job-postings-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/how-old-are-live-job-postings-india</guid>
+      <pubDate>Wed, 09 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>45.5% of live India job postings on employer career sites were published in the last 30 days; 18.8% are over 90 days old. How to read a posting date, and what an old one means.</description>
+      <content:encoded><![CDATA[<p><strong>Most live job postings in India are recent, but almost one in five has been up for more than three months.</strong> Of the 39,902 India postings in the Employed index that show a posting date and were still live on the employer&#x27;s careers site between 5 November and 5 December 2026, 45.5% had been posted within the last 30 days and 18.8% more than 90 days earlier.</p>
+<p>That matters because a posting forwarded to you today may be weeks or months old. The date, and whether the role is still live on the employer&#x27;s own site, are the two things to check before spending an hour on an application.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-age-profile-of-live-postings" class="blog-heading"><a href="#1-the-age-profile-of-live-postings" class="heading-anchor" aria-hidden="true">#</a> 1. The age profile of live postings</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Age of posting on 5 Dec 2026</th><th>Live India postings</th><th>Share</th></tr></thead><tbody><tr><td>7 days or less</td><td>6,278</td><td>15.7%</td></tr><tr><td>8 to 30 days</td><td>11,874</td><td>29.8%</td></tr><tr><td>31 to 90 days</td><td>14,239</td><td>35.7%</td></tr><tr><td>91 to 365 days</td><td>6,548</td><td>16.4%</td></tr><tr><td>More than a year</td><td>963</td><td>2.4%</td></tr></tbody></table></div>
+<p>Source: Employed index, India roles live 5 November to 5 December 2026 that show a posting date. Another 11,446 live roles (22.3%) show no posting date on the employer site.</p>
+<h2 id="2-entry-level-postings-are-slightly-fresher" class="blog-heading"><a href="#2-entry-level-postings-are-slightly-fresher" class="heading-anchor" aria-hidden="true">#</a> 2. Entry-level postings are slightly fresher</h2>
+<p>Of the 7,611 entry-level India postings in the Employed index that show a date, 18.6% were posted in the last 7 days and 48.6% in the last 30, while 16.4% were more than 90 days old. Fresher roles turn over a little faster than the market as a whole, which fits how many of them are filled in batches (our inference).</p>
+<h2 id="3-an-old-posting-is-not-automatically-a-ghost-job" class="blog-heading"><a href="#3-an-old-posting-is-not-automatically-a-ghost-job" class="heading-anchor" aria-hidden="true">#</a> 3. An old posting is not automatically a ghost job</h2>
+<p>It is tempting to call every months-old posting fake. The data does not support that. A role still live on the employer&#x27;s site after three months can be:</p>
+<ul><li>a <strong>continuous or pipeline role</strong>, such as sales or support positions hired all year;</li><li>a <strong>hard-to-fill role</strong> that is genuinely still open;</li><li>a <strong>stale listing</strong> nobody has taken down.</li></ul>
+<p>From the posting alone, these look the same. What you can check is whether the role is still live on the employer&#x27;s own careers page, rather than only on a job board or a group forward, and when it was first posted.</p>
+<h2 id="4-how-to-use-posting-dates" class="blog-heading"><a href="#4-how-to-use-posting-dates" class="heading-anchor" aria-hidden="true">#</a> 4. How to use posting dates</h2>
+<ol><li><strong>Prioritise the last 30 days.</strong> Almost half of live postings in the Employed index fall in that window; they are where your effort is least likely to be wasted.</li><li><strong>Check the source.</strong> Open the employer&#x27;s careers page. If the role is gone there, it is gone, whatever a group message says.</li><li><strong>Do not skip old postings in continuous-hire roles.</strong> For sales, support or operations roles, an older live posting is often still filling seats.</li><li><strong>Use alerts, not scrolling.</strong> Following a handful of employers gets you new postings in their first week, when 15.7% of live roles in the Employed index were posted.</li></ol>
+<p>Employed shows when each role was posted and checks it against the employer&#x27;s careers page; filter to the newest roles on <a href="https://jobs.guaqai.me/feed">the live feed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Posting dates are those shown on employer sites, which some employers refresh when they repost a role, so true ages may be older. Whether applying early improves your chances was not measured here.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Job Posting Data for Investors: Why a Raw Count Can Mislead</title>
       <link>https://jobs.guaqai.me/blogs/job-posting-data-same-store-index</link>
