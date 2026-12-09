@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.3.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics)
 SITE = "https://jobs.guaqai.me"
@@ -86,7 +86,9 @@ PROMPTS = [
     "Is Stripe hiring in London right now?",
 ]
 SKILLS = ["employed-jobs", "job-search-from-resume", "employer-research",
-          "hiring-market-brief", "application-tracker"]
+          "hiring-market-brief", "application-tracker", "hiring-intelligence"]
+# Skills also mirrored into the older install paths (skills/, scraper/skills/, .codex, .agents).
+LEGACY_SKILLS = ["employed-jobs", "hiring-intelligence"]
 AGENTS = ["job-search-agent", "employer-research-agent"]
 SCHEMA_AP = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 SCHEMA_AP_MCP = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
@@ -336,7 +338,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.4.1"
+REGISTRY_VERSION = "1.5.0"
 
 
 def registry_server_json() -> dict:
@@ -400,18 +402,18 @@ def copilot_agents() -> dict[str, str]:
     return out
 
 
-def legacy_skill_targets() -> list[Path]:
-    """Older install paths in resume-cv that must carry the same employed-jobs skill."""
+def legacy_skill_targets(skill: str) -> list[Path]:
+    """Older install paths in resume-cv that must carry the same copy of a skill."""
     if not (REPO / ".git").exists() and not (REPO / ".git").is_file():
         return []
-    return [REPO / "skills" / "employed-jobs",
-            REPO / "scraper" / "skills" / "employed-jobs",
-            REPO / ".codex" / "skills" / "employed-jobs",
-            REPO / ".agents" / "plugins" / "employed" / "skills" / "employed-jobs"]
+    return [REPO / "skills" / skill,
+            REPO / "scraper" / "skills" / skill,
+            REPO / ".codex" / "skills" / skill,
+            REPO / ".agents" / "plugins" / "employed" / "skills" / skill]
 
 
-def skill_files() -> dict[str, bytes]:
-    base = ROOT / "skills" / "employed-jobs"
+def skill_files(skill: str = "employed-jobs") -> dict[str, bytes]:
+    base = ROOT / "skills" / skill
     return {str(p.relative_to(base)).replace("\\", "/"): p.read_bytes()
             for p in sorted(base.rglob("*")) if p.is_file()}
 
@@ -446,12 +448,13 @@ LEGACY_LINE = (b"Use the `employed` MCP server tools; if they are not connected,
 
 def legacy_plan() -> dict[Path, bytes]:
     plan: dict[Path, bytes] = {}
-    for target in legacy_skill_targets():
-        for rel, data in skill_files().items():
-            if rel == "SKILL.md":
-                assert MCP_ONLY_LINE in data, "employed-jobs SKILL.md intro changed: update MCP_ONLY_LINE"
-                data = data.replace(MCP_ONLY_LINE, LEGACY_LINE)
-            plan[target / rel] = data
+    for skill in LEGACY_SKILLS:
+        for target in legacy_skill_targets(skill):
+            for rel, data in skill_files(skill).items():
+                if skill == "employed-jobs" and rel == "SKILL.md":
+                    assert MCP_ONLY_LINE in data, "employed-jobs SKILL.md intro changed: update MCP_ONLY_LINE"
+                    data = data.replace(MCP_ONLY_LINE, LEGACY_LINE)
+                plan[target / rel] = data
     # The packaged .skill archive is rebuilt from the same files.
     return plan
 

@@ -1,4 +1,4 @@
-> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/government-workforce-and-econdev.csv](../leads/government-workforce-and-econdev.csv). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 2.
+> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/government-workforce-and-econdev.csv](../leads/government-workforce-and-econdev.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 2.
 
 # Outreach pack: government workforce and economic development
 
@@ -18,7 +18,7 @@ Incumbents are Lightcast and the Conference Board HWOL series. The segment pitch
 
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
-| State labour-market-information units | A daily employer-level panel of who is opening roles in your state, by function and skill, to supplement your existing posting analytics. | 676,980 live postings from 13,725 employer boards; 175 location scopes carry live postings. | `g.intel("movers", group="industry", days=30, entity="S:Information Technology")` |
+| State labour-market-information units | A daily employer-level panel of who is opening roles in your state, by function and skill, to supplement your existing posting analytics. | 753,788 live postings from 14,129 employer boards; 176 location scopes carry live postings. | `g.intel("movers", group="industry", days=30, entity="S:Information Technology")` |
 | Workforce boards and skills bodies | Skills rising and falling in your region, ranked by share of all skill mentions so a change in how we read postings cannot fake a trend. | In the last 30 days of one vendor category, Databricks 39.3%, Snowflake 33.2%, BigQuery 12.4% of mentions: an example of the read, not a regional finding. | `g.intel("skill_trends", days=30, entity="S:Information Technology")` |
 | Economic-development agencies | Which employers are expanding in your region, in which functions, and who competes with them for talent. | The `company` view gives profile, talent competitors and posting flow; `roles` lists the live postings behind any view. | `g.intel("movers", group="company", days=30)` |
 
@@ -42,9 +42,9 @@ Subject: Employer-level hiring data for your region: free coverage report
 ```text
 Hello,
 
-Employed by Guaq AI reads live postings (676,980 on 2026-11-15) directly from employers' own careers boards and shows, for any region, which employers are opening roles, in which functions and skills, and who they compete with for talent.
+Employed by Guaq AI reads live postings (753,788 on 2026-12-09) directly from employers' own careers boards and shows, for any region, which employers are opening roles, in which functions and skills, and who they compete with for talent.
 
-We would like to send your labour market information team a free coverage report for your state or region, so you can see how well we cover it before any discussion. Our panel is 64 days old, so this is a supplement to your existing sources.
+We would like to send your labour market information team a free coverage report for your state or region, so you can see how well we cover it before any discussion. Our panel is 86 days old, so this is a supplement to your existing sources.
 
 Could you tell us the right team or vendor-registration route?
 
@@ -80,7 +80,7 @@ Hello,
 
 A short method note, including where the panel is weak.
 
-1. History starts 2026-09-06 (64 days), so there is no year-on-year comparison yet.
+1. History starts 2026-09-06 (86 days), so there is no year-on-year comparison yet.
 2. Coverage differs by employer and source; strongest in the US, UK, Europe and India, and we check the target region before any pilot.
 3. Same-store change counts only employers we read on both days, so a new board never looks like a hiring surge.
 4. Sources are public career-site endpoints read within robots.txt. The source-by-source rights review is documented in our DDQ answers, which we can send to your procurement or legal team.
@@ -112,7 +112,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Minutes | Step | What to do |
 |---|---|---|
-| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 64 days old (since 2026-09-06) and that you will cover limits before price. |
+| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 86 days old (since 2026-09-06) and that you will cover limits before price. |
 | 3 to 12 | Their situation | Ask the qualifying questions below; listen for the incumbent, the owner of the budget and the decision route. |
 | 12 to 20 | Show, do not tell | Run one sample call on their own universe, from the coverage report. Show the flags, not just the headline series. |
 | 20 to 26 | Rights and compliance | Invite their data-rights and compliance questions; answer from the table below; log anything you cannot answer as an action. |
@@ -143,15 +143,15 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Security and incident response? Uptime? | Inbound security reports go to support@guaqai.me. For Enterprise agreements the company offers a 99.95% availability commitment as a contract target; it is not a measured past figure. Ingestion runs on a single edge host `[FOUNDER: backups and disaster-recovery facts]`. |
 | Subprocessors? | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs.]` |
 | Redistribution and exclusivity? | Standard exclusivity and redistribution terms apply and are stated in the order form `[TO VERIFY: send the current wording]`. |
-| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (64 days as of 2026-11-16). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
+| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (86 days as of 2026-12-09). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
 | Can we have S3 delivery? | S3-compatible delivery is rolling out and is not serving yet. The API and Parquet download are live today. |
-| Can we use it to evidence a funding application or publish a regional report? | Internal analysis is covered by the licence. Publishing figures in a public report needs a written agreement on attribution and redistribution `[TO VERIFY: wording]`. Always state the 64-day history and the coverage caveats. |
+| Can we use it to evidence a funding application or publish a regional report? | Internal analysis is covered by the licence. Publishing figures in a public report needs a written agreement on attribution and redistribution `[TO VERIFY: wording]`. Always state the 86-day history and the coverage caveats. |
 
 ## 5. Objection handling
 
 | Objection | Answer |
 |---|---|
-| Only 64 days of history. | True. There is no year-on-year view yet. The panel suits employer-level questions that a stock of current postings can answer today: who is hiring, in what functions and skills, where. History grows daily and the 30-day trial costs nothing, so you can test it on your own region. |
+| Only 86 days of history. | True. There is no year-on-year view yet. The panel suits employer-level questions that a stock of current postings can answer today: who is hiring, in what functions and skills, where. History grows daily and the 30-day trial costs nothing, so you can test it on your own region. |
 | We already pay for Lightcast or Conference Board HWOL. | Keep them. We are a supplement: postings read directly from employers' own careers pages, no aggregator duplicates, same-store change, and per-employer function and seniority views. The coverage report shows where our region view agrees or disagrees with what you already hold. |
 | Free official series already cover this (for example state job-ad counts). | If a free series answers your question you should use it. Ours adds employer, skill and seniority detail by region. The trial is how you check whether that detail changes a decision. |
 | Procurement and DDQ: we need a formal process. | We expect that. We can send FISD-based DDQ answers with status markers, complete a vendor questionnaire, and keep the first step free so no contract is needed. Billing is a manual invoice, not an online checkout, which usually suits a purchase-order process. |
@@ -189,10 +189,10 @@ The opening sentences cite only what the CSV evidence column says. There are 3 p
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep 64 days of history in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-12-09.md or a newer one) and refresh every number you quote; keep 86 days of history in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
-- [ ] Say the limits early: 64 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
+- [ ] Say the limits early: 86 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
 - [ ] Never use the never-say words or claims listed in README.md. No competitor prices. No performance claims.
 - [ ] Attribute the company's own statements on rights and compliance as the company's position dated 2026-11-16, and mark unconfirmed items `[TO VERIFY]`.
 - [ ] Stop on any reply, any unsubscribe request or any "not us". Log it and do not re-contact.

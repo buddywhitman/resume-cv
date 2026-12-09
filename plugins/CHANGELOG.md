@@ -2,6 +2,12 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.0 (2026-12-09)
+
+- New skill `hiring-intelligence` for organisation accounts: the four audiences (universities, government, private-markets investors, public-markets analysts), which endpoints each may call, per-audience workflows, entity keys, fact-versus-deduction rules, and how to handle 403 `audience_forbidden` and `workspace_pending`. Calls go through the `hiring_intel` tool, `guaq intel <endpoint> --param key=value`, or `GET /v1/intel/<name>`.
+- `employed-jobs` and `hiring-market-brief` point to it; `employed-jobs/references/cli.md` pin updated to employed-mcp 1.3.0 (the `intel` subcommand).
+- Release notes for the npm launcher (employed-mcp 1.4.0, not yet published): `hiring_intel` endpoint list gains the university and investor-picker endpoints. Until it is published the bundle keeps `NPM_PIN` at 1.3.0 and the remote connector is unaffected.
+
 ## 1.4.1
 
 - Listing copy no longer states an employer-board count (directories cache it, so it went stale); it says "employers' own applicant-tracking boards".

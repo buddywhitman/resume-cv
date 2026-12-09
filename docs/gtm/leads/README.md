@@ -21,7 +21,7 @@ Priority: A = already uses labour-market or alternative data and has a buying or
 - Free official series (Australia's Internet Vacancy Index, Indeed Hiring Lab) cap willingness to pay among statistical agencies.
 - Weak evidence: India and Singapore buyers mostly cite surveys or their own platforms; no IIT, IIM, ABET or NAAC postings use was found.
 - Treat "A" as a lead-quality rating, not a forecast. Some A rows cite a vendor's own marketing page; re-read the source before use. Procurement notices (for example Cedefop's 2020-2024 call) may be out of date.
-- Marketplaces: Eagle Alpha says job-postings data typically carries 7 to 10 years of history and prices around $40k to $100k, and quant buyers want 75+ tickers; our 63 days is the gap, so pitch pilots. FactSet's marketplace onboarding is said to take six months or more. Neudata and Eagle Alpha list for free after a research call and DDQ. Many large funds advertise alt-data vetting teams, so expect compliance review.
+- Marketplaces: Eagle Alpha says job-postings data typically carries 7 to 10 years of history and prices around $40k to $100k, and quant buyers want 75+ tickers; our 86 days is the gap, so pitch pilots. FactSet's marketplace onboarding is said to take six months or more. Neudata and Eagle Alpha list for free after a research call and DDQ. Many large funds advertise alt-data vetting teams, so expect compliance review.
 
 ## Rules
 - Re-verify each row on the day of outreach (`[TO VERIFY]`).

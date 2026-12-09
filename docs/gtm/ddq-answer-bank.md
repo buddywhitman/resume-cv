@@ -16,7 +16,7 @@ and carries a `[STATUS]`; do not soften it. Re-verify on the day it is used.
 | How is the Data delivered and who can access which part? | `/v1/intel/*` over an organisation API key (trial orgs: 30 days of history, 500 calls a day); `/v1/datasets` Parquet for team and enterprise orgs only. Entitlements are enforced in code (`organizations.TIERS`). Keys are per organisation and revocable. | true |
 | Are labels or classifications inferred? | Sector and industry are sourced where a reviewed index source exists and labelled `inferred:*` otherwise; the two are never mixed unless the user asks. Tagging is deterministic, no language model. | true |
 | Do you use generative AI on the Data? | Tagging and classification are deterministic pattern matching, no language model (docs/classification.md). `[TO VERIFY: any model use elsewhere in the pipeline.]` | true; verify |
-| History | Panel since 2026-09-06, 63 days as of 2026-11-15 `[LEDGER]`. Source postings retained since 2026-07 `[LEDGER: earliest scraped_at]`. | true |
+| History | Panel since 2026-09-06, 86 days as of 2026-12-09 `[LEDGER]`. Source postings retained since 2026-07 `[LEDGER: earliest scraped_at]`. | true |
 | Point-in-time | `asof_ts` and `knowledge_ts` stored; backfilled rows are flagged; a dated restatement log is kept. | true |
 
 ## Collection and web scraping (Appendix 2)

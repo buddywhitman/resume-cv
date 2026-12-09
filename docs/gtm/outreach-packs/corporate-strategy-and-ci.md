@@ -1,4 +1,4 @@
-> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/corporate-strategy-and-ci.csv](../leads/corporate-strategy-and-ci.csv). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 10.
+> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/corporate-strategy-and-ci.csv](../leads/corporate-strategy-and-ci.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 10.
 
 # Outreach pack: corporate strategy and competitive intelligence
 
@@ -13,14 +13,14 @@ The buyer is a research, market-intelligence, talent-intelligence or data-partne
 - **HR-tech platforms:** Beamery (TalentNeuron partnership), Orgvue (Lightcast embedded, March 2025), One Model (Lightcast alliance, October 2023). These are partner or channel conversations, not a first call, and some are competitors in the broader talent-data market.
 - **Talent-intelligence teams inside corporates:** Roche (TalentNeuron), Stryker (Stratigens).
 
-Incumbents named in the CSV: Lightcast, Burning Glass, Textkernel, TalentNeuron, Stratigens. Several evidence rows are vendor marketing or vendor case studies, so re-read each source before quoting it. Our history is 64 days, so pitch a named-employer add-on, a competitor-hiring view and a vendor-share read, not a replacement panel.
+Incumbents named in the CSV: Lightcast, Burning Glass, Textkernel, TalentNeuron, Stratigens. Several evidence rows are vendor marketing or vendor case studies, so re-read each source before quoting it. Our history is 86 days, so pitch a named-employer add-on, a competitor-hiring view and a vendor-share read, not a replacement panel.
 
 ## 2. Hook per sub-type, with proof point and sample call
 
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
 | Strategy consultancies and market-intelligence teams | A named-employer add-on to posting-based skills research: employer-level skill and vendor share of mentions that a broad panel cannot show. | Data-platform vendor share of mentions, last 30 days: Databricks 39.3%, Snowflake 33.2%, BigQuery 12.4%, Redshift 5.7%, ClickHouse 4.2% (up 1.0 point), on 12,598 mentions, with the base set after the last tagging break. | `g.intel("skill_trends", days=30, category="data_platform")` |
-| Staffing and RPO market-intelligence teams | Which employers are opening roles, in which functions and cities, read from employers' own boards, to find clients and size demand. | 676,980 live postings from 13,725 boards in 175 location scopes. | `g.intel("movers", group="company", days=30)` |
+| Staffing and RPO market-intelligence teams | Which employers are opening roles, in which functions and cities, read from employers' own boards, to find clients and size demand. | 753,788 live postings from 14,129 boards in 176 location scopes. | `g.intel("movers", group="company", days=30)` |
 | HR-tech and people-analytics platforms (partner route) | An employer-board source with function, seniority and skill fields and a sha256-catalogued Parquet delivery for embedding competitor-hiring views. | Six daily Parquet datasets (about 250 MB total, 64 partitions each) with a sha256 catalog; `company_daily` carries cap and employee bands for listed issuers. | `guaq datasets company_daily --download ./employed --since 2026-10-01` |
 | Corporate talent-intelligence teams (Roche, Stryker) | Where competitors are expanding, which technologies they hire for, and who competes for your talent. | The `company` view: profile, talent competitors and posting flow; `lifecycle` shows how long roles stay open (a lower bound, not time to fill). | `g.intel("compare", entity="C:Roche,C:Novartis", days=30, dim="function")` `[TO VERIFY: C: entity names resolve]` |
 
@@ -44,9 +44,9 @@ Subject: Named-employer hiring data to complement your labour-market sources
 ```text
 Hello,
 
-Employed by Guaq AI reads live postings (676,980 on 2026-11-15) directly from 13,725 employer careers boards, and shows where named competitors are expanding, in which functions, and which technologies and vendors they hire for.
+Employed by Guaq AI reads live postings (753,788 on 2026-12-09) directly from 14,129 employer careers boards, and shows where named competitors are expanding, in which functions, and which technologies and vendors they hire for.
 
-We would like to send your team a free coverage report on the employers or sectors you track, as a complement to your current sources rather than a replacement. Our history is only 64 days, so we would suggest a short trial first.
+We would like to send your team a free coverage report on the employers or sectors you track, as a complement to your current sources rather than a replacement. Our history is only 86 days, so we would suggest a short trial first.
 
 Which team or partnership route should we use?
 
@@ -82,7 +82,7 @@ Hello,
 
 A method note with the caveats first.
 
-1. History starts 2026-09-06 (64 days). We cannot show multi-year trends.
+1. History starts 2026-09-06 (86 days). We cannot show multi-year trends.
 2. Vendor and skill figures are share of mentions in postings in a window, a demand signal, not installed base or adoption.
 3. Same-store change counts only employers read on both days, so a new board never reads as expansion.
 4. Sector labels are sourced for listed issuers; others are labelled inferred. Size bands exist for listed issuers only.
@@ -115,7 +115,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Minutes | Step | What to do |
 |---|---|---|
-| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 64 days old (since 2026-09-06) and that you will cover limits before price. |
+| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 86 days old (since 2026-09-06) and that you will cover limits before price. |
 | 3 to 12 | Their situation | Ask the qualifying questions below; listen for the incumbent, the owner of the budget and the decision route. |
 | 12 to 20 | Show, do not tell | Run one sample call on their own universe, from the coverage report. Show the flags, not just the headline series. |
 | 20 to 26 | Rights and compliance | Invite their data-rights and compliance questions; answer from the table below; log anything you cannot answer as an action. |
@@ -146,7 +146,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Security and incident response? Uptime? | Inbound security reports go to support@guaqai.me. For Enterprise agreements the company offers a 99.95% availability commitment as a contract target; it is not a measured past figure. Ingestion runs on a single edge host `[FOUNDER: backups and disaster-recovery facts]`. |
 | Subprocessors? | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs.]` |
 | Redistribution and exclusivity? | Standard exclusivity and redistribution terms apply and are stated in the order form `[TO VERIFY: send the current wording]`. |
-| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (64 days as of 2026-11-16). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
+| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (86 days as of 2026-12-09). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
 | Can we have S3 delivery? | S3-compatible delivery is rolling out and is not serving yet. The API and Parquet download are live today. |
 | Can we embed it in a client deliverable or our product? | Client deliverables that cite derived figures are a conversation about attribution; embedding raw or near-raw data in a product is redistribution and needs a written agreement `[TO VERIFY: wording]`. The standard terms are for internal use. |
 | Are you a competitor to our data supplier? | We are an employer-board source with a short history, not a replacement for a broad panel. For HR-tech partners we would structure it as an added source. |
@@ -155,9 +155,9 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Objection | Answer |
 |---|---|
-| Only 64 days of history. | True. Our value for you is the named-employer view and the freshness of postings read directly from employer boards, not history depth. A 30-day trial or a paid 6-month pilot tests that on your own list while the panel grows. |
+| Only 86 days of history. | True. Our value for you is the named-employer view and the freshness of postings read directly from employer boards, not history depth. A 30-day trial or a paid 6-month pilot tests that on your own list while the panel grows. |
 | We already have Lightcast, Textkernel, TalentNeuron, Burning Glass or Stratigens. | Keep it. We pitch a named-employer, ATS-direct complement: no aggregator duplicates, same-store change, function and seniority splits per employer and vendor share by category. The coverage report shows overlap and differences on your list before you decide. We will not criticise your supplier. |
-| A free official series or our own scraper already covers this. | Where a free series answers the question, use it. If you run your own scraper, ask whether you want to maintain 13,725 boards and the tagging and coverage flags; the trial is how you compare. |
+| A free official series or our own scraper already covers this. | Where a free series answers the question, use it. If you run your own scraper, ask whether you want to maintain 14,129 boards and the tagging and coverage flags; the trial is how you compare. |
 | Procurement and DDQ. | We can send DDQ answers (FISD-based, with state markers), sign an NDA and complete a vendor questionnaire. Billing is a manual invoice. For an enterprise purchase we quote only after the coverage report. |
 | Is any of this material non-public information? | Inputs are postings that employers themselves published on their own careers pages. Nothing is read from behind a login. We are willing to covenant in the order form that the data contains no material non-public information and nothing obtained in breach of a third party's duty. `[TO VERIFY: counsel to approve the covenant text.]` |
 | Data rights: is scraping allowed? | Sources are public career-site endpoints, read within robots.txt: paths that robots.txt disallows are not scraped. The reader uses an honest browser user agent that identifies the company and gives a way to contact it. We use no proxies and no CAPTCHA solvers; headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ. SmartRecruiters has approved data sharing. We have had no litigation to date. A source-by-source rights review is documented in our DDQ answers (position stated by the company on 2026-11-16; we have not independently verified it). We do not claim blanket compliance with every vendor's terms of use. `[TO VERIFY: written SmartRecruiters approval on file before attributing it to a buyer; Workday customer-hosted sites: counsel opinion status.]` |
@@ -201,10 +201,10 @@ The opening sentences cite only what the CSV evidence column says. There are 10 
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep 64 days of history in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-12-09.md or a newer one) and refresh every number you quote; keep 86 days of history in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
-- [ ] Say the limits early: 64 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
+- [ ] Say the limits early: 86 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
 - [ ] Never use the never-say words or claims listed in README.md. No competitor prices. No performance claims.
 - [ ] Attribute the company's own statements on rights and compliance as the company's position dated 2026-11-16, and mark unconfirmed items `[TO VERIFY]`.
 - [ ] Stop on any reply, any unsubscribe request or any "not us". Log it and do not re-contact.

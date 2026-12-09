@@ -14,7 +14,10 @@ name: Publish scheduled blog posts
 # integration and browser suites (about 8 billed minutes per published post before).
 on:
   schedule:
-    - cron: "7 * * * *"
+    # Two minutes past each half hour: GitHub drops scheduled runs under load (no run between 8 Dec 20:18 and
+    # 9 Dec 05:11 UTC, issues #373 and #406), so each hour gets two chances. Runs are free on the edge runner and
+    # the concurrency group serialises them; the second finds nothing due and does nothing.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:

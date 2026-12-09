@@ -12,15 +12,15 @@ The buyer is a curriculum, portfolio, planning, institutional-research or career
 - **US institutions:** University of Minnesota Twin Cities ODL (four Lightcast Analyst seats), Dallas College Labor Market Intelligence Center (a vendor blog source), Eastern Connecticut State (small institution), Austin Peay (Career Coach widgets, funded by a grant that may have ended), Virginia Peninsula Community College (Career Coach, 318 institutions use the product per its page).
 - **Canada:** LMIC-CIMT's Job Trends Dashboard, used by colleges and career practitioners, sources its postings from Lightcast; the CSV note says Lightcast reports capturing over 98% of Canadian postings by its own estimate, and that Canada is not our strongest region.
 
-Lightcast is the incumbent in every row. Pitch a daily same-store employer panel with ATS-direct freshness, not breadth of history: ours starts on 2026-09-06 (88 days on 2026-12-03). Gaps to say out loud: we have no CIP-to-SOC or CIP-to-O*NET crosswalks. Many of these buyers are small, so lead with the free report and the Research tier, not an enterprise conversation.
+Lightcast is the incumbent in every row. Pitch a daily same-store employer panel with ATS-direct freshness, not breadth of history: ours starts on 2026-09-06 (86 days on 2026-12-09). Gaps to say out loud: we have no CIP-to-SOC or CIP-to-O*NET crosswalks. Many of these buyers are small, so lead with the free report and the Research tier, not an enterprise conversation.
 
 ## 2. Hook per sub-type, with proof point and sample call
 
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
 | Curriculum and portfolio teams | Which skills are emerging and declining in the fields your graduates enter, ranked by share of all mentions so a tagging change cannot fake a trend. | Last 30 days, data-platform postings: Databricks 40.2% of mentions, Snowflake 32.6%, BigQuery 11.8%, ClickHouse 4.0% (up 0.5 point), on 12,001 category mentions (2026-12-03). A teaching-priority input, not an adoption census. | `g.intel("skill_trends", days=30, category="data_platform")` |
-| Careers and employability services | Entry-level roles and the employers posting them, by city, with stated visa-sponsorship flags. | `role_type=new_grad` and `seniority` filters on `/v1/jobs`; stated visa only, never inferred; 175 location scopes with live postings. | `g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)` |
-| Programme approval and accreditation | Posting counts by skill and region as evidence of live employer demand in a proposal or accreditation report. | 687,596 live postings from 13,869 employer boards; `roles` lists the live postings behind any view. | `g.intel("facets", days=30)` `[TO VERIFY: facets call parameters]` |
+| Careers and employability services | Entry-level roles and the employers posting them, by city, with stated visa-sponsorship flags. | `role_type=new_grad` and `seniority` filters on `/v1/jobs`; stated visa only, never inferred; 176 location scopes with live postings. | `g.intel("skill_trends", days=30, entity="S:Industrials", limit=30)` |
+| Programme approval and accreditation | Posting counts by skill and region as evidence of live employer demand in a proposal or accreditation report. | 753,788 live postings from 14,129 employer boards; `roles` lists the live postings behind any view. | `g.intel("facets", days=30)` `[TO VERIFY: facets call parameters]` |
 
 ```python
 from guaq_client import Guaq
@@ -42,7 +42,7 @@ Subject: Which skills are rising in your graduates' fields? A free coverage repo
 ```text
 Hello,
 
-Employed by Guaq AI reads live postings (687,596 on 2026-12-03) from employers' own careers boards and ranks skills by share of all skill mentions, so a change in how we read postings cannot fake a trend.
+Employed by Guaq AI reads live postings (753,788 on 2026-12-09) from employers' own careers boards and ranks skills by share of all skill mentions, so a change in how we read postings cannot fake a trend.
 
 We would like to send your curriculum or careers team a free report for the fields and cities your graduates enter. As an example, in data-platform postings over the last 30 days, Databricks made up 40.2% of platform mentions and Snowflake 32.6%. That is demand named in postings, not adoption, and our history starts on 2026-09-06.
 
@@ -144,7 +144,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Security and incident response? Uptime? | Inbound security reports go to support@guaqai.me. For Enterprise agreements the company offers a 99.95% availability commitment as a contract target; it is not a measured past figure. Ingestion runs on a single edge host `[FOUNDER: backups and disaster-recovery facts]`. |
 | Subprocessors? | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs.]` |
 | Redistribution and exclusivity? | Standard exclusivity and redistribution terms apply and are stated in the order form `[TO VERIFY: send the current wording]`. |
-| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (64 days as of 2026-11-16). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
+| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (86 days as of 2026-12-09). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
 | Can we have S3 delivery? | S3-compatible delivery is rolling out and is not serving yet. The API and Parquet download are live today. |
 | Can students and staff use it? Can we put it in a student-facing tool? | Seats are named per organisation (5 on the Research tier). Embedding the data in a student-facing tool is a redistribution question and needs a written agreement `[TO VERIFY: wording]`. |
 | Do you have occupation or CIP crosswalks? | No. We tag function, seniority and skills deterministically, and do not map to CIP or O*NET. Mapping to your programme codes is manual today. |
@@ -199,7 +199,7 @@ The opening sentences cite only what the CSV evidence column says. There are 11 
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep history from 2026-09-06 in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-12-09.md or a newer one) and refresh every number you quote; keep history from 2026-09-06 in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
 - [ ] Say the limits early: history from 2026-09-06, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.

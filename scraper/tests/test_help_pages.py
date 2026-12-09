@@ -74,11 +74,21 @@ class Content(unittest.TestCase):
         self.assertLessEqual(emails, {C.SUPPORT_EMAIL}, "only the support address may appear")
         self.assertNotRegex(blob, r"(?i)\b(acme|lorem ipsum|todo|tbd|xxx)\b")
 
-    def test_recheck_list_names_the_pending_branches(self):
-        text = " ".join(" ".join(r) for r in C.RECHECK)
-        for b in ("universities-tab", "investor-markets-pickers", "intel-responsive"):
-            self.assertIn(b, text.lower())
+    def test_recheck_entries_are_well_formed(self):
+        self.assertTrue(C.RECHECK)
+        for aud, where, why in C.RECHECK:
+            self.assertTrue(aud == "all" or aud in C.GUIDES, aud)
+            self.assertTrue(where and why)
 
+    # Endpoints the guides skip on purpose: the workspace pages read them, no task needs a call.
+    NOT_IN_GUIDES = {"facets", "roles", "overview", "technologies", "flow", "news", "geography", "lm_meta", "lm_skill_tree", "entity"}
+
+    def test_every_intel_endpoint_is_in_a_guide_or_listed_as_skipped(self):
+        import dashboard
+        blob = " ".join(str(g.get("api")) + " " + str(g.get("tasks")) for g in C.GUIDES.values()) + " " + " ".join(
+            " ".join(map(str, v)) if isinstance(v, (list, tuple)) else str(v) for v in C.API_BASICS)
+        missing = [k for k in dashboard.INTEL_API_DOCS if k not in blob and k not in self.NOT_IN_GUIDES]
+        self.assertEqual(missing, [], "add these endpoints to a guide's api list, or to NOT_IN_GUIDES")
 
 class Pages(unittest.TestCase):
     def test_index_basics_and_guides_render(self):

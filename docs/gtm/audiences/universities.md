@@ -1,4 +1,4 @@
-> Draft, 2026-12-02. Not sent to anyone. Public page: /hiring-intelligence/universities. Spec: [../../b2b-personas.md](../../b2b-personas.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). State limits first: panel history is 64 days, coverage differs by country and source, stated visa only, no prediction claims.
+> Draft, 2026-12-02. Not sent to anyone. Public page: /hiring-intelligence/universities. Spec: [../../b2b-personas.md](../../b2b-personas.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). State limits first: panel history is 86 days, coverage differs by country and source, stated visa only, no prediction claims.
 
 # Audience: universities and colleges
 
@@ -23,7 +23,7 @@ Universities persona: curriculum coverage (lm_curriculum), concept tracker (lm_c
 6. Open the how-this-is-measured note.
 
 ## Objections and honest answers
-- Only 64 days? Yes, as of 2026-11-15. It shows current demand and recent movement, not multi-year trends.
+- Only 86 days? Yes, as of 2026-12-09. It shows current demand and recent movement, not multi-year trends.
 - Does it cover us? Send the region; the coverage report answers before any trial.
 - Does it show who gets hired? No, it shows what employers ask for.
 - Skills are share of mentions in postings, not headcount.

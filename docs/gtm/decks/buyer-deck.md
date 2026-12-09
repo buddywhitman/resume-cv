@@ -33,13 +33,13 @@ indices, reviewed ticker mapping, delivered daily.
 ## 4. Scale today `[LEDGER]`
 | | |
 |---|---|
-| Live postings | 676,980 |
-| Careers boards with live postings | 13,725 |
-| Distinct tickers mapped | 698 (53.5% of live postings) |
-| Location scopes | 175 |
-| Panel | 63 days since 2026-09-06 |
+| Live postings | 753,788 |
+| Careers boards with live postings | 14,129 |
+| Distinct tickers mapped | 699 (54.3% of live postings) |
+| Location scopes | 176 |
+| Panel | 86 days since 2026-09-06 |
 | Bulk Parquet | six datasets, about 244.5 MB, 25.3M breakdown rows |
-(Ledger 2026-11-15, [metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md).)
+(Counts: [metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md); datasets, skills and size bands: [metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands).)
 
 *Notes*: say the panel depth out loud on this slide. Hiding it costs the deal later.
 `[STATUS: access to SmartRecruiters-sourced postings is under negotiation; they are excluded from any figure quoted as institutional coverage.]`
@@ -71,7 +71,7 @@ Template per case: what moved, which flags applied, what we know, what we do not
 prediction.]`
 
 ## 9. What we have not proven (say it before they ask)
-- History is 63 days (since 2026-09-06), not years. We are not claiming alpha.
+- History is 86 days (since 2026-09-06), not years. We are not claiming alpha.
 - The first backtest (10 priced names, 8 to 17 dates) is a pipeline check.
 - Time open is a lower bound quantised by scrape cadence; some feeds rotate.
 - Coverage differs by employer. Each ticker carries a tier from the coverage report
